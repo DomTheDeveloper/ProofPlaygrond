@@ -5,6 +5,7 @@
 - [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
 - [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)
 - [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](one-time-pad-thesis/) · [PDF](one-time-pad-thesis/paper.pdf)
+- [Equal Pairwise GCDs and LCMs in Families of Almost Primes](papers/gcd-sunflowers/paper.pdf) · [Markdown](papers/gcd-sunflowers/paper.md) · [Lean](lean/projects/gcd-sunflowers/) · [Witnesses and verification](artifacts/gcd-sunflowers/)
 - [Original binary multiplication paper](binary-multiplication/)
 
 ## Seven-volume research series

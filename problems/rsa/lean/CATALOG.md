@@ -4,6 +4,8 @@ Counts include private lemmas and repeated historical versions. A matched source
 
 [Five freshly recompiled historical projects](receipts/fresh-historical-builds.json) · [Every declaration location](declarations.tsv) · [Project and source archive hashes](projects.json) · [Exact historical build fingerprints](receipts/matched-builds.json) · [Conjectures and open formalizations](QUESTIONS.md)
 
+[Equal GCD and LCM families: theorem map, sharp thresholds and capacity supplements](../artifacts/gcd-sunflowers/README.md)
+
 | Project | Volumes | Lean files | Theorems and lemmas | Lake matches | Original verification |
 | --- | --- | ---: | ---: | ---: | --- |
 | [restoration](projects/restoration/) | 1 | 14 | 115 | 13 | — |

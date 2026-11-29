@@ -18,6 +18,7 @@ by Dom the Developer
 
 - [Fixed Points of a Proper-Divisor Sum](https://domthedeveloper.com/math/problems/divisor-sums/) · [PDF](problems/divisor-sums/paper.pdf) · [LaTeX](problems/divisor-sums/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/divisor-sums/lean)
 - [The Eventual Minimum for Perfect-Power Products](https://domthedeveloper.com/math/problems/power-products/) · [PDF](problems/power-products/paper.pdf) · [LaTeX](problems/power-products/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/power-products/lean)
+- [Equal Pairwise GCDs and LCMs in Families of Almost Primes](problems/rsa/papers/gcd-sunflowers/paper.pdf) · [Markdown](problems/rsa/papers/gcd-sunflowers/paper.md) · [Lean](problems/rsa/lean/projects/gcd-sunflowers/) · [Witnesses and verification](problems/rsa/artifacts/gcd-sunflowers/)
 - [Equal GCDs among Seven Semiprimes](https://domthedeveloper.com/math/problems/seven-semiprimes/) · [PDF](problems/seven-semiprimes/paper.pdf) · [LaTeX](problems/seven-semiprimes/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/seven-semiprimes/lean)
 
 ## Integer sequences and divisibility

@@ -212,6 +212,7 @@ These established problem pages provide the paper, its source, and the supportin
 - **Binary Multiplication with Missing Digits Is NP-Complete** · [Paper](../rsa/binary-multiplication/paper.pdf) · [Problem and sources](../rsa/binary-multiplication/)
 - **Perfect 2048** · [Paper](../perfect-2048/paper.pdf) · [Problem and sources](../perfect-2048/)
 - **The Eventual Minimum for Perfect-Power Products** · [Paper](../power-products/paper.pdf) · [Problem and sources](../power-products/)
+- [Equal Pairwise GCDs and LCMs in Families of Almost Primes](../rsa/papers/gcd-sunflowers/paper.pdf) · [Markdown](../rsa/papers/gcd-sunflowers/paper.md) · [Lean](../rsa/lean/projects/gcd-sunflowers/) · [Witnesses and verification](../rsa/artifacts/gcd-sunflowers/)
 - **Equal GCDs among Seven Semiprimes** · [Paper](../seven-semiprimes/paper.pdf) · [Problem and sources](../seven-semiprimes/)
 - **Multiplicative Persistence in Base Sixty** · [Paper](../base-sixty/paper.pdf) · [Problem and sources](../base-sixty/)
 - **The Lower Bound for A069004 Fails** · [Paper](../gaussian-primes/paper.pdf) · [Problem and sources](../gaussian-primes/)
