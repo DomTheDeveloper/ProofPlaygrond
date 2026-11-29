@@ -1,6 +1,6 @@
 import RSA
 
-/-- Executable arithmetic and residue-partition checks for this edition. -/
+/- Executable arithmetic and residue-partition checks for this edition. -/
 #guard RSA.ToothCounts.arithmeticReplay
 #guard RSA.ToothCounts.splitBases.all (fun r => RSA.ToothCounts.splitTableOK r true)
 #guard RSA.ToothCounts.inertBases.all (fun r => RSA.ToothCounts.splitTableOK r false)
