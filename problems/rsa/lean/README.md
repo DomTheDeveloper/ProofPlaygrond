@@ -45,3 +45,5 @@ Open research propositions appear as definitions of type Prop. The catalogue ide
 [Factoring exponent proofs, exact public rank and certification](projects/factoring-exponents/README.md)
 
 [Tooth geometry, square forms and midpoint counts, with declaration names and proof status](TOOTH-FORMULAS.md).
+
+[Pascal prediction and the RSA-280 certificate](pascal-prediction/) includes the 97-word row bound, two-word recovery, the modular midpoint check and the paper’s open uniform predictor. [Claim register](../artifacts/pascal-prediction/claims.md).

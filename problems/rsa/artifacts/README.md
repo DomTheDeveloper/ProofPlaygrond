@@ -24,3 +24,5 @@ The one-square-root theorem assumes the factor form in its statement. Finding a 
 [Factoring exponents, weighted divisor counts and the verified benchmark suite](factoring-exponents/README.md)
 
 [Prime-product rows, square forms and exact midpoint counts](tooth-midpoint/README.md) · [Paper](../papers/tooth-midpoint/paper.pdf) · [Lean](../lean/TOOTH-FORMULAS.md) · [Python](../code/tooth-midpoint/).
+
+[Pascal prediction and RSA-280](pascal-prediction/README.md) · [Claim-by-claim Lean register](pascal-prediction/claims.md)
