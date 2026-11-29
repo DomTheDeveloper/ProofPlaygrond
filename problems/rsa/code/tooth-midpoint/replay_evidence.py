@@ -58,12 +58,19 @@ def main():
             assert 1 < label < product and divmod(product, label) == (cofactor, 0)
             verified += 1
     assert len(cases) == 15 and verified == 13
+    earlier = json.loads((root / "earlier-cases.json").read_text())
+    assert len(earlier) == 27
+    earlier_verified = [case for case in earlier if case["label"] is not None]
+    assert len(earlier_verified) == 15
+    for case in earlier_verified:
+        product, label, cofactor = (int(case[key]) for key in ("N", "label", "cofactor"))
+        assert divmod(product, label) == (cofactor, 0)
     case21 = json.loads((root / "case-21.json").read_text())
     blind = int(case21["N"])
     assert int(case21["root_floor"]) == isqrt(blind)
     assert ((isqrt(blind)+1)**2-blind)%4 == case21["first_depth_mod_4"]
     print("Replayed both finite bounds, both false witnesses, 36 row crossings, "
-          "three full-width controls, 13 supplied labels, and the case-21 initial residue.")
+          "three full-width controls, 28 supplied labels, and the case-21 initial residue.")
 
 
 if __name__ == "__main__":

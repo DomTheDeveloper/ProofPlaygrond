@@ -20,3 +20,5 @@ import RSA
 #print axioms RSA.ToothCases.labeled_products
 #print axioms RSA.ToothCases.three_first_centers
 #print axioms RSA.ToothCases.paired_relation
+
+#print axioms RSA.ToothCases.earlier_products

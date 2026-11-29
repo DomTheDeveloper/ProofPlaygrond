@@ -6,9 +6,10 @@
 
 | File | What it records | How to check it |
 | --- | --- | --- |
-| [crossings.csv](crossings.csv) | Every rising-row crossing at heights 187 and 191, 18 per height. The first ten rows in the conversation figure contain five per height. The index is an exact reduced fraction. | Generate the rows through prime 541 and compare every CSV field. All larger rows start above both heights. |
+| [crossings.csv](crossings.csv) | Every rising-row crossing at heights 187 and 191, 18 per height. The first ten rows in the conversation figure contain five per height. The index is an exact reduced fraction. | Generate the rows through the first 101 primes and compare every CSV field. All larger rows start above both heights. |
 | [oeis.md](oeis.md) | Sequence definitions and the translation from the thread’s one-based index to the catalogue offset. | Follow the primary OEIS entries. |
 | [three-controls.json](three-controls.json) | Three constructed 2,048-bit products. Each true half-sum is the first integer above the square root. | Multiply each pair and check both neighboring squares and the squared half-gap. |
+| [earlier-cases.json](earlier-cases.json) | 27 inputs from the opening, first tooth, parabola and refined-geometry series. The series name disambiguates reused numbers. | The replay checks all 15 supplied labels. A null label means this series did not disclose a factor. |
 | [labeled-cases.json](labeled-cases.json) | The later numbered series 1–12 and 19–21. Thirteen supplied labels divide their corresponding N exactly. The records for 12 and 21 contain the blind inputs. | Check each division and cofactor using integers. A repeated case number in an earlier series denotes a different input. |
 | [case-21.json](case-21.json) | Initial quadratic depth modulo four and the previously reported finite-segment experiment on case 21. | The replay recomputes the initial residue. The longer iteration counts are historical. |
 | [midpoint.json](midpoint.json) | Full RSA-2048 challenge integer, half-sum endpoints, both integer count enclosures, common residue, period and two false witnesses. | Replay both bounds, locate the witnesses on opposite sides, and test their depths modulo 709. |
