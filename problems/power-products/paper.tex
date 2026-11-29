@@ -9,7 +9,7 @@
 \setlength{\parskip}{6pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\pagestyle{empty}
+\pagestyle{plain}
 \raggedbottom
 \hypersetup{pdftitle={A Counterexample for Perfect-Power Products},pdfsubject={OEIS A343881}}
 \begin{document}
@@ -17,7 +17,7 @@
 {\sffamily\small\color{accent}Math Playground\hfill OEIS A343881\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries A Counterexample for Perfect-Power Products\par}
-\vspace{8pt}\textbf{Abstract.} For a prime $p$ and a fixed integer $k>1$, when can $k^x m^y$ be a perfect $p$th power with $0<x,y<p$? The proposed eventual formula for the least admissible $m$ fails at $k=12$. Divisibility at 2 and 3 rules out the predicted value 72 for every prime $p$.
+\vspace{8pt}\textbf{Abstract.} For a prime $p$ and a fixed integer $k>1$, when can $k^x m^y$ be a perfect $p$th power with $0<x,y<p$? The proposed eventual formula for the least admissible $m$ fails at $k=12$. Divisibility at 2 and 3 rules out the predicted value 72 for every prime $p$. We give the eventual minimum for each fixed $k$ and determine it at $k=12$ for every prime $p\ge7$.
 
 \section*{The proposed value}
 For $n\ge2$ and $k\ge1$, let $T(n,k)$ be the least $m>k$ such that $k^x m^y=c^n$ for positive integers $c,x,y$ with $x,y<n$. The conjecture proposes that for each fixed $k>1$ and all sufficiently large primes $p$,
@@ -34,14 +34,35 @@ Fix a prime $p$ and suppose that $12^x72^y=c^p$. Since $12=2^2\cdot3$ and $72=2^
 \]
 Twice the second expression minus the first equals $y$. It follows that $p\mid y$, contradicting $0<y<p$. Therefore $72$ is inadmissible for every prime exponent. The same $k$ defeats every proposed threshold.
 
-There are admissible candidates in this example. For instance $m=12^{p+1}$, $x=p-1$, and $y=1$ give $12^x m^y=12^{2p}$. Determining the least admissible value is unnecessary for the counterexample.
+There are admissible candidates in this example. For instance $m=12^{p+1}$, $x=p-1$, and $y=1$ give $12^x m^y=12^{2p}$. The public trureturing project also gives the determinant obstruction and proposes a corrected eventual minimum on the basis of finite computations.
 
 \section*{Sources}
 {\small
 \begin{itemize}
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \item \href{https://oeis.org/A343881}{Peter Kagey, OEIS A343881}
+\item \href{https://www.trureturing.org/research/kagey343881-powerproducts/}{Prior counterexample and computational prediction for the eventual minimum}
 \item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/7db1d1a3347619a7c3f5d0662c43d77ed47e130e/FormalConjectures/OEIS/343881.lean}{Lean proof of the counterexample for every prime exponent}
 \end{itemize}
 }
+
+\clearpage
+{\sffamily\small\color{accent}Math Playground\hfill OEIS A343881\par}
+\section*{The eventual minimum}
+For fixed $k>1$, let $d$ be the gcd of the positive exponents in its prime factorization. Write $k=g^d$, so the exponent vector of $g$ is primitive. Define $M=g^{d+1}$ and $D=\lfloor\log_2 M\rfloor$.
+
+\textbf{Theorem.} For every prime $p>\max\{d+1,D^2\}$, the minimum is $T(p,k)=M$. Thus the original prediction agrees with the eventual value exactly when all positive prime exponents of $k$ are equal.
+
+\textit{Proof.} Take $m=M$, $x=p-d-1$ and $y=d$. These are valid exponents, and
+\[
+             k^xM^y=g^{d(p-d-1)+(d+1)d}=g^{dp}=k^p .
+\]
+For minimality, suppose $k<m<M$ works. Put $a_q=v_q(k)$ and $b_q=v_q(m)$ on the union of their prime supports. The equation imposes $xa_q+yb_q\equiv0\bmod p$ for every $q$. Since $y$ is invertible modulo $p$, every determinant $a_q b_t-a_t b_q$ vanishes modulo $p$. Each exponent is between zero and $D$, hence each determinant has absolute value at most $D^2<p$. All the determinants therefore vanish as integers.
+
+Choose $q$ with $a_q>0$. The determinant identities show that $b_t=\lambda(a_t/d)$ for every $t$, for a single rational $\lambda$. The integers $a_t/d$ have gcd one. A B\'ezout combination equalling one shows that $\lambda$ is an integer because every $b_t$ is integral. Hence $m=g^\lambda$. The strict inequalities $g^d<m<g^{d+1}$ leave no integer exponent. Finally $M=k\,g$ equals $k\,\mathrm{rad}(k)$ exactly when every positive exponent of $g$ is one. \hfill$\square$
+
+\section*{An exact threshold for the example}
+For $k=12$, the value $m=144$ works for every prime $p\ge3$ by taking $x=p-2$ and $y=1$. For $p\ge7$ any candidate below $144$ has no prime factor $q\ge5$. Such a prime would have exponent a positive multiple of $p$, whereas $5^7>144$. Thus $m=2^a3^b$ with $0\le a\le7$, $0\le b\le4$, and the two valuation equations imply $p\mid a-2b$. For $p\ge11$ we obtain $a=2b$, so $m=12^b$. For $p=7$ the only additional possibilities in the indicated ranges are $a-2b=7$ at $(7,0)$ and $a-2b=-7$ at $(1,4)$. The first forces $x=0\bmod 7$ at the prime 3. The second gives $m=162$. This excludes all $12<m<144$.
+
+At $p=5$, $m=54$ is already admissible since $12\cdot54^3=18^5$. Consequently $7$ is the first \emph{prime} from which $144$ persists. The accompanying Lean file verifies the original counterexample. The general minimum and the threshold on this page have mathematical proofs above.
 \end{document}

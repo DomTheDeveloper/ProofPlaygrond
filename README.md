@@ -13,3 +13,5 @@ This is a playground for math work in progress. Official results are published i
 | [Equal GCDs among Seven Semiprimes](problems/seven-semiprimes/) | Seven distinct semiprimes always contain three with equal pairwise gcds. Six can fail. | [PDF](problems/seven-semiprimes/paper.pdf) · [TeX](problems/seven-semiprimes/paper.tex) · [Lean](problems/seven-semiprimes/lean/) |
 | [Spanning-Tree Leaves and Local Independence](problems/tree-leaves/) | A lower bound for spanning-tree leaves from average neighborhood independence. | [PDF](problems/tree-leaves/paper.pdf) · [TeX](problems/tree-leaves/paper.tex) · [Lean](problems/tree-leaves/lean/) |
 | [A Coloring for the Bound W(3,20) ≥ 389](problems/w3-20/) | A 388-integer coloring certifies a mixed van der Waerden lower bound. | [PDF](problems/w3-20/paper.pdf) · [TeX](problems/w3-20/paper.tex) · [Lean](problems/w3-20/lean/) |
+
+[Proof review, prior work, and publication readiness](problems/REVIEW.md)
