@@ -1,0 +1,7 @@
+# Witness calculations
+
+- [One square root and CRT multiplier](upper-words/README.md) gives the complete integer arithmetic for the two 2,048-bit cases, the order witnesses for their four primes and the small example for 77.
+- [Carry recurrence](carry-recurrence/README.md) links the positive cases, ordinary controls and inconsistent predictor blocks.
+- [Interval search](interval-residues/README.md) gives a worked divisor-interval example and the original signed and unsigned records.
+- [Binary carries](carry-factor/README.md) works through the first labeled product.
+- [Nested addition](nested-restoration/addition.txt) and [counting](nested-restoration/counting.txt) give exhaustive replay totals. The [prime-product record](prime-products/enumeration.txt) gives the separate correlation and cover counts.

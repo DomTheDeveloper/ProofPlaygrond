@@ -1,0 +1,194 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in,top=0.84in,bottom=0.83in,headheight=15pt,headsep=16pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{162B37}
+\definecolor{accent}{HTML}{11615C}
+\definecolor{muted}{HTML}{536670}
+\hypersetup{pdftitle={Factoring semiprimes from multiplication carries},pdfsubject={A polynomial-time promise and an obstruction to local prediction},pdfauthor={Research note}}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.8pt plus 0.5pt minus 0.4pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}Factoring semiprimes from multiplication carries}
+\fancyhead[R]{\small\color{muted}Research note}
+\fancyfoot[L]{\small\color{muted}November 28, 2026}
+\fancyfoot[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\sect}[1]{\par\vspace{3pt}{\Large\bfseries\color{accent}#1}\par\vspace{3pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\large\bfseries #1}\par}
+\newcommand{\named}[1]{\textcolor{accent}{\textbf{#1.}}\ }
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}
+\newcommand{\bit}{\operatorname{bit}}
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\color{muted}COMPUTATIONAL NUMBER THEORY\hfill NOVEMBER 28, 2026}\par
+\vspace{7pt}
+{\fontsize{29}{32}\selectfont\bfseries Factoring semiprimes from\\ multiplication carries}\par
+\vspace{4pt}
+{\large\color{accent}A polynomial-time promise and an obstruction to local prediction}\par
+\vspace{9pt}
+For an odd semiprime $N=pq$ of bit length $n$, the carries of ordinary multiplication turn its public binary digits into an integer polynomial whose factors reveal $p$ and $q$. This note asks how much of the carry sequence must be guessed. A fixed-dimensional causal linear rule with a bounded number of errors suffices, even when the rule and every exceptional column are unknown. A second theorem constructs balanced semiprimes on which every fixed-memory predictor in a broad class makes arbitrarily many errors. The positive and negative results also extend to rounded scores. General deterministic polynomial-time factoring is the open Lean statement \texttt{PolyTime.isPolyTime\_primeFactorsList} [8].
+
+\sect{1. From a carry sequence to a divisor}
+Write $N=\sum_{i=0}^{n-1} N_i2^i$ and $F(X)=\sum_iN_iX^i$. Let $P,Q$ be the binary digit polynomials of the factors, with leading coefficient one, and write $a_i=[X^i]PQ$. Starting at $c_0=0$, ordinary multiplication gives
+\[
+ a_i+c_i=N_i+2c_{i+1},\qquad c_n=0,\qquad
+ C(X)=\sum_{i=0}^{n-1} c_{i+1}X^i .
+\]
+Consequently
+\[
+                 P(X)Q(X)=F(X)+(2-X)C(X).                     \tag{1}
+\]
+The carry before the first column and after the last column vanishes, so multiplying the column equations by $X^i$ and summing proves (1) without a boundary term. If the factors have $u$ and $v$ binary digits then $u+v\le n+1$. The number of possible summands in column $i$ is at most $m_i=\min(i+1,n-i)$. In particular $0\le a_i\le m_i$ and, inductively, $0\le c_i\le n$.
+
+\named{Extraction lemma}For each candidate $C$, form $H=F+(2-X)C$. Take a gcd of the coefficient content with $N$, then factor the primitive part over $\Q$. For each primitive integer irreducible factor $D$ test $\gcd(|D(2)|,N)$ by exact division. For the true $C$ one of these tests splits $N$.
+
+\textit{Proof.} For the true transcript, $H=PQ$ is monic. Factor the monic $P$ into monic integer irreducibles by Gauss's lemma. The product of the absolute evaluations at $2$ is $P(2)=p$, a prime, so one absolute evaluation is $p$. That irreducible also divides $H$. Every candidate has $H(2)=N$, and every proposed divisor is checked. LLL gives deterministic polynomial bit cost for factoring the primitive univariate polynomial [1]. Its degree is $O(n)$ and its coefficient bit sizes are $O(\log n)$ for these lifts.
+
+\newpage
+\sect{2. Learning the carries while enumerating lifts}
+At column $i$, a public feature map calculates a rational vector
+\[
+ x_i=\phi(N,i,c_1,\ldots,c_i)\in\Q^d .
+\]
+The map may inspect all bits of $N$ and the previously guessed carries. It must run in polynomial bit time on bounded candidate prefixes. Its inputs exclude the unknown factors and future carries.
+
+\named{Theorem 1}Fix $d,s$ and a feature map as above. Suppose that for the true carries of $N$ there is a linear functional $f:\Q^d\to\Q$ with $c_{i+1}=f(x_i)$ at all but $s$ columns. A deterministic algorithm given only $N$ finds a proper divisor in polynomial bit time. With $K=n+1$, the number of complete lifts tested, counting repeats, is at most
+\[
+                   K^d\sum_{j=0}^{\min(s,n)}\binom{n}{j}K^j .     \tag{2}
+\]
+An intercept is included by adding the constant coordinate $1$. The coefficients may depend on $N$ and need never be supplied.
+
+\textit{Proof.} Enumerate every exception set $E$ of at most $s$ indices. Process columns in order, maintaining an independent basis of feature rows and their candidate labels. At a member of $E$ branch over possible carry values and omit that observation from the basis. At a clean column whose row is independent of the basis, branch over its label and insert the row. Otherwise express the row in the retained basis. Linearity forces its label with the same coefficients. Reject a nonintegral prediction or any choice violating
+\[
+ 0\le N_i+2c_{i+1}-c_i\le m_i,\qquad 0\le c_{i+1}\le n,
+ \qquad c_n=0 .
+\]
+For the actual exception set, induction follows the true labels throughout. The extraction lemma then supplies a factor. For a fixed $j$-element set, each path branches at most $d+j$ times and each branch offers at most $K$ choices. Truncating the search tree at any depth gives the same width bound, including prefixes that eventually die. Thus all enumerations together cost at most $O(n)$ times (2) node visits. Evaluate features and do exact Gaussian elimination at each node. The retained basis is an elimination of at most $d$ original rows with bounded entries and labels. Determinant bounds give polynomial bit length for the rational arithmetic. The total is $n^{d+2s+O(1)}$ for fixed $d,s$ and a fixed polynomial-cost feature map.
+
+\subh{An eight-bit example}
+For $143=11\cdot13$, the public bits from low to high are $(1,1,1,1,0,0,0,1)$. The true outgoing carries are $(0,0,0,1,1,1,1,0)$. The rule $c_{i+1}=c_i$ has two exceptions. Using only $143$, one lag and a budget of two, the reference solver returns $13$ after testing 47 complete lifts. A different valid lift can also reveal a divisor, so this count is specific to the stated enumeration order. For $1591$ the same search exhausts 126 lifts without a divisor.
+
+\subh{A sufficient guarantee for a probabilistic predictor}
+Suppose a public model computes the exact rational mass of any carry prefix in polynomial bit time. Give the root mass one, assign nonnegative masses, and require the sum of the child masses to be at most their parent's. If a divisor-revealing full transcript has mass at least $1/T$, keeping all prefixes of mass at least $1/T$ finds a divisor with at most $O(nKT)$ mass queries. Indeed each prefix on that path survives, and at every depth at most $T$ prefixes can survive. A polynomial $T$ would suffice for polynomial-time factoring on any family satisfying this guarantee. Per-column accuracy alone does not bound the mass of a complete transcript.
+
+\newpage
+\sect{3. Rounded scores and linear programming}
+An exact linear equation is a demanding prediction target. In a rounded model the score need only land in the appropriate unit interval. Polynomially bounded integer features make this broader promise tractable.
+
+\named{Theorem 1b}Fix $d,s$. Suppose the public causal features $x_i$ have integer coordinates of absolute value at most $U=n^{O(1)}$ on the true path, with a known public bound $U$. A real vector $w$ may depend on $N$. If $c_{i+1}=\lfloor w\cdot x_i+1/2\rfloor$ outside at most $s$ columns, a deterministic algorithm given only $N$ finds a factor in polynomial bit time. The hypotheses impose no bound on $w$ and no minimum separation between its scores and a rounding boundary.
+
+\textit{Proof.} Temporarily fix the true clean rows and labels $y_i$. These rows specify
+\[
+   2y_i-1\le2w\cdot x_i,\qquad 2w\cdot x_i+\delta\le 2y_i+1,
+   \qquad 0\le\delta\le1.
+\]
+A common $\delta>0$ exists because each of the finitely many upper inequalities was strict before introducing $\delta$. Select a closed orthant containing $w$, and maximize $\delta$ in that orthant. The feasible polyhedron is pointed, its objective is bounded, and the fundamental theorem of linear programming gives an optimum at a vertex. Let $D=d+1$ and $M=2\max(U,n+1)+2$. An invertible $D$-row subsystem determines this vertex. Its matrix and right-hand side have integer entries of absolute value at most $M$. Cramer's rule and the determinant expansion give a common denominator $1\le b\le G=D!M^D$ and numerators $|a_j|\le G$. The optimum still has positive slack. Thus the rational vector $(a_1,\ldots,a_d)/b$ has the same rounded labels on the entire true clean path, including ties at the lower boundary.
+
+The algorithm never needs those true rows. Enumerate at most $G(2G+1)^d$ public rational vectors. For each, follow rounded predictions, branching on a guessed exception set and its carry values. Physical bounds, the extraction lemma and induction on the prefix give success. The total time is $n^{O(d^2)+2s+O(1)}$ for a fixed exponent in the bound on $U$. In one dimension it is cheaper to enumerate the finitely many rounding thresholds, their equality points and the intervals between them. A reference implementation compares every output on small inputs against an independent interval-intersection test.
+
+\named{Role of the LP theorem}The November 24 strongly polynomial LP result [10] applies directly to fitting scores on any \emph{given} labeled path. The argument above uses finite-dimensional geometry to bound the number of possible models without seeing the path. The factor digits and labels are discrete unknowns, so applying an LP solver to the fitting inequalities alone cannot select the true transcript.
+
+\newpage
+\sect{4. A limit on local carry predictors}
+Can a few extra public bits make a short carry predictor universal? Consider models that read the previous $d$ carries, any $b$ Boolean signals and the column position $i$. For each fixed carry history and Boolean pattern, the output is a polynomial in $i$ of degree at most $e$ over $\Q$. The polynomials may change with $N$. The Boolean signals can use the entire public input. This includes arbitrary lookup tables in the signals and an affine trend in the column index.
+
+\named{Theorem 2}For every fixed $d,b,e,s\ge0$, infinitely many semiprimes with two distinct primes of the same bit length force more than $s$ errors for every such predictor on the true carries. The same inputs work simultaneously for all choices of the Boolean signals and polynomials.
+
+\textit{Polynomial bound.} On marks with the same preceding $d$ carries there are at most $B=2^b$ available polynomials. Of $H=B+1$ distinct target heights, one height $h$ occurs as none of the constant polynomials. Each polynomial takes this value at at most $e$ distinct positions. The total number of correct predictions on positions of that height is at most $Be$, regardless of how the Boolean labels are assigned.
+
+\textit{Making the marks in a product.} Let $L=2H$, choose $g>d+\lceil\log_2(L+1)\rceil+2$, and prescribe the low bits of $p$ to have ones at $0,g,\ldots,(L-1)g$. Start the low part of $q$ with a one. For each $h=1,\ldots,H$ add $Be+s+1$ disjoint blocks, each with ones at $a,a+g,\ldots,a+(2h-1)g$. Choose the starts $a$ at multiples of $g$ successively far enough apart that the entire product-column intervals from different blocks, including the initial one, are disjoint with a gap of at least $g$. Mark position $i=a+(L-1)g$ in each block.
+
+At this position exactly $2h$ digit pairs align: the $q$-bit indexed by $a+jg$ meets the $p$-bit indexed by $(L-1-j)g$. All nonzero raw columns lie on the $g$-spaced grid. Every raw column is at most $L$, and each carry stays at most $L$ by induction. Between grid points, the carry is repeatedly replaced by its integer half. It has therefore been zero for the last $d$ input carries at each mark, and the outgoing carry is $h$. The polynomial bound gives at least $(Be+s+1)-Be=s+1$ errors.
+
+Fix a power $2^m$ beyond these low product columns and prescribe the two odd residues modulo $2^m$ exactly as described. Higher bits cannot affect the marks. For fixed $m$, the prime number theorem in arithmetic progressions [2] supplies primes in both classes in every sufficiently large dyadic interval $[2^w,2^{w+1})$. Each class contains arbitrarily many choices, so the primes can be distinct. Taking $w>m$ also puts every mark in the increasing part of $m_i=\min(i+1,n-i)$, where $m_i=i+1$. This proves the claim.
+
+\named{Rounded predictors}The same obstruction holds if each polynomial score is rounded to the nearest integer, with ties rounded upward. Arrange the blocks in cycles, one block of each height $1,\ldots,H$ per cycle, and use $s+1+Be(H-1)$ cycles. Clip the rounded outputs to $[1,H]$. For the $B$ states and $H-1$ thresholds $j+1/2$, at most $Be(H-1)$ distinct real roots arise from nonidentically-zero polynomial differences. A score identically at a threshold gives one fixed clipped answer. Each root can meet the closed interval of marks of at most one cycle. On every root-free cycle each state keeps one clipped answer by continuity, so at most $B$ heights can be correct. At least $s+1$ cycles force an error. This covers both exact and rounded fits with the eight features on page 5 at the marked positions.
+
+\newpage
+\sect{5. Two experiments with different conclusions}
+\named{A positive family from signed digits}For $B=2^t$, $t\ge2$, expand $N$ in the centered digits $[-B/2,B/2)$. Let $H_B$ denote its digit polynomial. Suppose $p=U(B)$ and $q=V(B)$ for nonconstant primitive $U,V\in\Z[X]$, and every coefficient of $UV$ is in this interval. Then $H_B=UV$: reducing modulo $B$ fixes the constant digit uniquely, and subtracting it and dividing by $B$ recovers each successive digit. Factoring $H_B$ and testing evaluations at $B$ splits $N$ by the extraction argument. If a suitable $t$ lies in $[2,n]$, searching that entire interval has polynomial bit cost. Signed-digit polynomial encoding is a form of Kronecker substitution [3].
+
+To generate positive cases, choose degrees $h\in\{2,3,4,5\}$ and signed coefficients of absolute value at most $D=\lfloor\sqrt{(B/2-1)/(h+1)}\rfloor$. Every product coefficient has absolute value at most $(h+1)D^2<B/2$. For prime evaluations exceeding all coefficient magnitudes, the input polynomials are primitive. Both factors were sampled between $0.80\cdot2^w$ and $0.95\cdot2^w$. The controls used the same interval and primality conditions with ordinary sampled odd integers. The solver received only $N$ and used four predetermined widths $\lfloor(2w+2h)/(2h+1)\rfloor+2$, where $w=\lceil n/2\rceil$. Reference factors were retained for independent validation.
+
+\begin{center}
+\begin{tabular}{rccc}
+\toprule
+Product bits & Structured splits & Control splits & Control error bounds\\
+\midrule
+384  & 4/4 & 0/4 & 50, 50, 50, 52\\
+512  & 4/4 & 0/4 & 69, 69, 68, 68\\
+2048 & 4/4 & 0/4 & 274, 278, 277, 276\\
+\bottomrule
+\end{tabular}
+\end{center}
+All 48 factor inputs in this table passed a proving primality test. Every split was checked by exact division. At 2,048 bits the successful widths were 412, 295, 230 and 189. Their binary transcripts had 2,042, 2,044, 2,044 and 2,025 nonzero carries, respectively. The larger radix makes structure visible even in these carry-dense products. A follow-up sweep tried every width from 2 through 2,048 on each 2,048-bit control. All 8,188 of these lifts failed to split the corresponding product.
+
+\named{A certified negative result}With zero padding for negative indices, the tested feature row was
+\[
+ (1,c_i,c_{i-1},m_i,N_i,N_{i+1},(\lfloor\sqrt N\rfloor)_i,
+             \tbinom{N}{i+1}\!\bmod2).
+\]
+Pascal parity is the submask test $(i+1)\mathbin{\&}\neg N=0$. From known factors used only to score the model, build rows with true labels $y_i=c_{i+1}$. End a block at the first strict rank increase $\operatorname{rank}[X\mid y]>\operatorname{rank}X$, then start afresh. Every such block forces one prediction error for every rational coefficient vector. Disjoint blocks add. The last column of the table counts independently verified disjoint witnesses, establishing lower bounds on the best possible fit. For rounded scores, retain an integer dependence $\sum_j w_jx_j=0$ satisfying $|2\sum_j w_j y_j|>\sum_j|w_j|$. If a real linear score rounded correctly on its support, the triangle inequality would give the reverse inequality. Disjoint exact certificates of this form force at least 210, 214, 218 and 210 errors on the four ordinary 2,048-bit controls. Theorem 2 supplies the separate worst-case argument.
+
+\newpage
+\sect{6. Missing digits and the sawtooth branch}
+The missing-digits addition argument groups low-digit choices by the carry they pass to the high digits. For multiplication, a low factor word determines a whole affine congruence.\par
+\named{An exact next-block count}Let $M=2^k$. Given an odd low factor word $u$, take $v=Nu^{-1}\bmod M$ in $[0,M)$ and $c=(N-uv)/M$. The next words $a,b$ match the next $k$ product bits exactly when
+\[
+ (u+Ma)(v+Mb)\equiv N\pmod{M^2}
+ \quad\Longleftrightarrow\quad b\equiv Aa+D\pmod M .
+\]
+Here $A\equiv-vu^{-1}$ and $D\equiv cu^{-1}\pmod M$. Expand the product, cancel $M$, and multiply by $u^{-1}$ in $\Z/M\Z$. In a public rectangle $L\le a<U$, $l\le b<h$ inside $[0,M)^2$, the number of admissible pairs equals
+\[
+ \sum_{a=L}^{U-1}\left(
+ \left\lfloor\frac{Aa+D-l}{M}\right\rfloor-
+ \left\lfloor\frac{Aa+D-h}{M}\right\rfloor\right).
+\]
+Each summand is the indicator that the residue belongs to $[l,h)$. Both sums use Euclidean floor-sum recursion with $O(k)$ integer divisions for reduced $A,D$. This provides an exact polynomial-cost query for one fixed low word.
+
+\named{Why the low words still matter}For $k\ge3$ the slopes $A=-Nu^{-2}\bmod M$ take at least $2^{k-3}$ distinct values. Use the $2^{k-3}$ representatives $u=1+4j$ for $0\le j<2^{k-3}$. For unequal representatives $u,v$, $u+v$ is exactly twice an odd integer and $0<|u-v|<M/2$. Hence $M$ cannot divide $(u-v)(u+v)$. Their squares, inverse squares and slopes are distinct. Two affine graphs of different slopes differ on at least one input $a$, as their values at $0$ and $1$ determine the slope. A deterministic low-word-first checker answering every possible high-word query must distinguish at least this many histories. This bound concerns that interface. A global factoring algorithm may organize its computation differently.
+
+\named{An exact sawtooth comparison}For distinct primes $p>q$, $\sigma(N)=N+1+p+q$. For an integer $t>\sqrt N$ we have $t>q$, and therefore
+\[
+ p\ge t\quad\Longleftrightarrow\quad(t-q)(p-t)\ge0
+ \quad\Longleftrightarrow\quad
+ \sigma(N)\ge N+1+t+\left\lceil N/t\right\rceil.             \tag{3}
+\]
+This gives an exact binary-search direction from one divisor-sum threshold. Shunia's Theorem 1.2 [4] converts the threshold into at most one abundance decision on an integer of $O(n^2)$ bits. Binary search uses $O(n)$ adaptive decisions. Shunia already gives the deterministic semiprime consequence from one recovered divisor sum in Section 5.3. Equation (3) identifies the individual row test. Its unanswered computational step is deciding those abundance instances in time polynomial in $n$.
+
+\newpage
+\sect{7. Evidence, sources and the open step}
+\named{A constructed 2,048-bit witness}A separate pair in the archive provides an explicit small realization of the obstruction for the eight tested features. Modulo $2^{880}$ put ones in $p$ at $0,8,\ldots,104$. In $q$ put a one at zero and successive groups of $4,8,12$ ones at spacing eight starting at $129,385,641$. Choose distinct 1,024-bit primes in the prescribed classes. At the marked positions below, the two previous carries vanish, both public product bits vanish, Pascal parity is zero, and $m_i=i+1$. Only the bit of the integer square root may vary.
+\[
+\begin{array}{c|l}
+\text{Outgoing carry}&\text{Marked indices, inclusive, step eight}\\\hline
+2 &153,161,\ldots,233\\
+4 &441,449,\ldots,489\\
+6 &729,737,745
+\end{array}
+\]
+There are only two possible affine polynomials in $i$ at these marks. A line that takes the same value at two distinct inputs is constant. Each of the three heights occurs at least three times, so no such fit can be correct everywhere. The included program proves primality, recomputes the carries and verifies all eight features at every marked position.
+
+\named{Formal scope}The Lean project checks the carry identity, forced linear predictions, exact prefix enumeration, the dimension and branching bounds, uniqueness of signed digits, disjoint-error certificates, the polynomial obstruction for finitely many states, the modular next-block identity, a repeated binary pulse and the divisor-sum comparison. The bit-cost arguments, rounded-score bounds, general spaced-digit construction and its prime-distribution step are proved in the text. The experiments use FLINT for practical polynomial factorization and integer rank. The complexity theorem invokes [1] for its deterministic worst-case guarantee. A separate Isabelle/HOL development verifies the polynomial-factorization algorithm [9].
+
+\named{Recent factoring claims}St\u{a}nic\u{a}'s November 4 preprint refines an $N^{1/5}$ deterministic sieve bound [5]. The November 25 Cogentic manuscript states a deterministic $O(\exp(3(\ln N)^{3/4}))$ bound [6]. The November 26 multilevel-descent preprint states expected $L_N[1/3,2.97]$ under Dirichlet GRH [7]. These are superpolynomial bounds in $n$. Their relation or sieve estimates provide no uniform bound on the number of carry exceptions. A remaining route is to build a public polynomial-size list of integer polynomial lifts containing one that exposes a proper divisor for every semiprime.
+
+\subh{References}
+{\small
+[1] A. K. Lenstra, H. W. Lenstra Jr. and L. Lov\'asz (1982). \href{https://doi.org/10.1007/BF01457454}{Factoring polynomials with rational coefficients}.\par
+[2] Graduate Seminar on Analysis (2020). \href{https://w3.impa.br/~goncalves/NotesDavenport.pdf}{Analytic Number Theory, Theorem 3.1} (prime number theorem in arithmetic progressions).\par
+[3] D. Harvey (2009). \href{https://arxiv.org/abs/0712.4046}{Faster polynomial multiplication via multipoint Kronecker substitution}.\par
+[4] J. M. Shunia (2026). \href{https://arxiv.org/abs/2611.34242}{Deterministic integer factorization from abundance decisions}.\par
+[5] P. St\u{a}nic\u{a} (2026). \href{https://arxiv.org/abs/2611.06580}{Improved deterministic integer factorization by quadratic-image sieving}.\par
+[6] Cogentic (2026). \href{https://github.com/google-research/google-research/tree/master/cogentic_research_papers/deterministic_factoring_l34}{Unconditional deterministic subexponential integer factoring and quadratic nonresidue construction}.\par
+[7] The KeyBreak Cryptanalysis Agent (2026). \href{https://crypto.sjtu.edu.cn/factoring.pdf}{Provable integer factorization via multilevel descent}.\par
+[8] Google DeepMind, Formal Conjectures. \href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/IntegerFactorization.lean}{IntegerFactorization.lean}.\par
+[9] J. Divas\'on, S. Joosten, R. Thiemann and A. Yamada (2018). \href{https://isa-afp.org/entries/LLL_Factorization.html}{A verified factorization algorithm for integer polynomials with polynomial complexity}.\par
+[10] OpenAI (2026). \href{https://github.com/openai/math/tree/main/preprints/Strongly-polynomial-linear-programming-November-24-2026}{Strongly polynomial linear programming}.\par
+}
+\end{document}

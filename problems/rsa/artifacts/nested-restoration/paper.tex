@@ -1,0 +1,158 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.90in,top=0.86in,bottom=0.82in,headheight=15pt,headsep=14pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{1B2934}\definecolor{accent}{HTML}{185C60}\definecolor{quiet}{HTML}{58636A}
+\hypersetup{pdftitle={Nested Addition with Missing Digits Is in P},pdfsubject={Answers to three questions on meta-restoration and counting quantifiers}}
+\color{ink}\raggedbottom
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{quiet}Nested addition with missing digits}
+\fancyhead[R]{\small\sffamily\color{quiet}November 28, 2026}\fancyfoot[R]{\small\sffamily\color{quiet}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\sect}[1]{\par\vspace{3pt}{\LARGE\sffamily\bfseries\color{accent}#1\par}\vspace{4pt}}
+\newcommand{\subh}[1]{\par\vspace{4pt}{\large\sffamily\bfseries\color{accent}#1\par}}
+\newcommand{\End}{\unskip\nobreak\hfill\(\square\)}
+\newcommand{\PP}{\mathsf{PP}}\newcommand{\NP}{\mathsf{NP}}\newcommand{\Pclass}{\mathsf P}
+\newcommand{\ZP}{\mathsf C_{=}\mathsf P}\newcommand{\PS}{\mathsf{PSPACE}}
+\newcommand{\citekey}[2]{\href{#1}{\textsf{#2}}}
+\begin{document}
+{\sffamily\bfseries\color{accent}\fontsize{25}{29}\selectfont Nested Addition with Missing Digits Is in P\par}
+\vspace{3pt}{\large Exact counting and local reductions in arithmetic puzzles\par}
+{\small\sffamily\color{quiet}Research note for @DomTheDeveloper \enspace$\cdot$\enspace November 28, 2026}
+\vspace{6pt}
+
+\textbf{Abstract.}
+At every fixed nesting depth, missing-digit addition and subtraction of two numbers can be decided in deterministic time \(O_k(m\log(n+1))\) for \(m\) columns in radix \(n\). A finite automaton checks the arithmetic and a truncated count eliminates each block of blanks. Two further results address the other questions in Section~7 of Chapman et al.~[1]. Rank normal form for a linear system preserves solutions bijectively but can destroy locality. For Boolean circuits, replacing each inner uniqueness quantifier with an exact count \(t\) preserves \(\Sigma_k^P\)-completeness for every fixed positive \(t\). Requiring exactly half of a block's assignments to succeed gives an oracle characterization in the counting hierarchy. The original binary multiplication reduction transfers the fixed-count hardness to a printed tableau with one known factor.
+
+\subh{The three questions}
+Chapman et al.\ prove that level-two additive restoration is in \(\Pclass\) and establish the general multiplication hierarchy, building on Matsui [2]. Their final section asks about higher levels of addition and subtraction, about solution-preserving reductions, and about two other ways to count assignments [1]. Here a puzzle has independent blank cells, each with a type from \(1\) to \(k\). Given an arithmetic validity predicate \(R\), the decision is
+\[
+ \exists x_k\;\exists!x_{k-1}\ \cdots\ \exists!x_1
+          \ R(x_k,\ldots,x_1).
+\]
+Each \(x_i\) fills every blank of type \(i\). A block of zero blanks has one assignment, the empty tuple. Fixed printed cells and canonical leading-digit rules are part of \(R\). The Boolean questions use the same prefix and an explicitly supplied Boolean circuit as \(R\).
+
+\subh{A three-level example}
+In binary, take three one-digit numerals \(x_3+y_2=z_1\) with their types shown as subscripts. With \(x=0\), both values of \(y\) admit a unique \(z\), so this choice of \(x\) fails the middle uniqueness test. With \(x=1\), only \(y=0\) admits a unique \(z\). The other sum needs a second digit. Thus \(x=1\) wins. This illustrates why counting complete fillings once cannot decide the nested puzzle.
+
+\subh{How the original proof enters}
+The binary multiplication construction [3] places a copy of every choice bit at a known blank of one factor. Consequently its bijection still works after fixing any subset of those bits. We use this for multiplication on page~5. The addition algorithm uses a different feature of the arithmetic, the carry between consecutive columns.
+
+\newpage
+\sect{1.\enspace Addition at arbitrary fixed depth}
+\textbf{Theorem 1 (Question 3).}
+For every fixed \(k\ge1\), a two-operand addition or subtraction puzzle of level \(k\), with \(m\) explicitly written columns in base \(n\ge2\), is decidable in \(O_k(mL)\) time on a serial digit-bit encoding, where \(L=\lceil\log_2(n+1)\rceil\). The automaton for this encoding is independent of \(n\).
+
+\textbf{Arithmetic.} Right-align the operands and result, padding absent cells with forced zeroes. Mark the leading digit of any multidigit row. Scan columns from least to most significant. In a column, read the \(L\)-bit words for the digits \(a,b,z\) and for \(n\) in parallel, least significant bit first. An incoming carry \(c\) and outgoing carry \(d\) are bits. The column equation is
+\[
+                       a+b+c=z+nd.
+\]
+Start with residual \(u=c\). On bit \(j\), form \(v=u+a_j+b_j-z_j-dn_j\). Discard an odd \(v\), and otherwise replace \(u\) by \(v/2\). Accept the column when its final residual is zero. After \(j\) steps the residual times \(2^j\) equals \(c\) plus the contributions of the consumed bits. This proves exactness. Since each bit contribution lies in \([-2,2]\), every surviving residual stays in \([-2,2]\).
+
+A three-valued comparison for each digit against \(n\) keeps the order at the last unequal bit. At column end this gives the order of the two full words. Also keep a flag for whether any digit bit was one. These finite tests enforce \(a,b,z<n\) and the leading rule. Feed \(d\) into the next column, starting and ending the whole word with carry zero. The column equations telescope. Conversely, division with remainder by \(n\) gives the usual carries for any valid sum. Retain the \emph{set} of possible carry/residual states to obtain a deterministic scanner on completed input.
+
+\textbf{Counting one block.} Let a deterministic scanner have state set \(Q\). For a partially written letter \(s\), let \(E(s)\) consist of its refinements for the current type. A bit at a cell of another type has exactly one neutral refinement. A refinement of the whole word specifies one bit string per current blank. Each valid digit has one encoding. An invalid outer digit has no accepting extension, and each quantifier in Theorem~1 is false on zero successes. For an exact-\(t\) test set \(b=t+1\). Starting with weight one at the start state, update by
+\[
+ v'(q')=\min\!\left(b,\sum_{q\in Q}
+           \ \sum_{\substack{e\in E(s)\\ \delta(q,e)=q'}} v(q)\right).
+\]
+Induction on the prefix length shows that each weight equals its true number of refinements truncated at \(b\). Add accepting weights with the same cap, then test equality to \(t\). Capping at one and testing positivity handles existence. The vector \(v\in\{0,\ldots,b\}^Q\) is a finite deterministic state. The construction can therefore be repeated on the next block.
+
+\textbf{Cost and subtraction.} Apply the projection \(k-1\) times with \(t=1\), and once for existence. A fixed \(k\) gives fixed state and alphabet sizes, so one scan takes \(O_k(mL)\) steps. An ordinary compact encoding can be expanded to the padded stream in polynomial time even if many cells are blanks and \(n\) is written in binary. Subtraction \(A-B=C\) is the addition \(B+C=A\) after permuting the three rows, with every original blank and leading restriction preserved. \End
+
+\newpage
+\sect{2.\enspace Locality and fixed exact counts}
+\textbf{Theorem 2 (Question 2).}
+Gaussian elimination to rank normal form over \(\mathbb F_2\) is a polynomial-time parsimonious reduction on binary linear systems that can fail to be locally parsimonious in Definition~6 of [1].
+
+\textbf{Proof.} Call a coordinate varying if it takes two values among the solutions. Local reproduction assigns each source coordinate a disjoint block of target coordinates. On every solution, the restriction to that block is an injective encoding of the source coordinate's feasible values. Every varying source coordinate therefore needs at least one varying target coordinate. Disjointness makes the number of varying target coordinates an upper bound on the number of varying source coordinates.
+
+Invertible row and column operations bring a system \(Ax=b\) to rank normal form in polynomial time. Row operations are applied to \(b\), and the invertible change of variables bijects the solution sets, also when they are empty. Apply the change
+\[
+ (u_0,u_1,u_2)=(x_0,x_1,x_0\mathbin\oplus x_1\mathbin\oplus x_2)
+\]
+to the equation \(x_0\oplus x_1\oplus x_2=0\). Its image is \(u_2=0\). Each system has four solutions in three coordinates. All three source coordinates vary, while only two vary in the image. The inequality above rules out every possible local bijection between these solution sets. A convention putting the pivot first merely permutes coordinates. \End
+
+\subh{Exactly two, and exactly any fixed positive number}
+Write \(E_t y\,P\) when exactly \(t\) strings in the quantified block satisfy \(P\). An ordinary existential quantifier is retained on the outside.
+
+\textbf{Theorem 3 (Question 1, fixed counts).}
+Fix \(t,k\ge1\). Deciding \(\exists x_k E_t x_{k-1}\cdots E_t x_1\,F\) for Boolean circuits \(F\) is \(\Sigma_k^P\)-complete under polynomial-time many-one reductions.
+
+\textbf{Membership.} The matrix is decidable in \(\Delta_1^P=\Pclass\). For a body in \(\Delta_j^P\), an \(\NP^{\Sigma_{j-1}^P}\) machine guesses \(t\) distinct strings and verifies the body on each. This decides the at-least-\(t\) predicate in \(\Sigma_j^P\). Two queries, for \(t\) and \(t+1\), decide exactness in \(\Delta_{j+1}^P\). Iterating and applying the final existential guess gives \(\Sigma_k^P\).
+
+\textbf{Hardness.} Rewrite an alternating QBF as an outer existential followed by \(k-1\) copies of \(N_yP=\neg\exists y\,P\), choosing the sign of the final matrix accordingly. Give each inner block a tagged alphabet of real payloads and \(t\) dummy symbols. If every block is real, evaluate the matrix. When the first dummy occurs, accept the leaf exactly when all later symbols are dummies. Reject noncanonical encodings. After a first dummy followed only by dummies the remaining test succeeds recursively, since exactly the \(t\) next dummy choices succeed. After a later real symbol or any invalid encoding there are zero successes at every remaining depth, since \(t>0\). Before the first dummy there are \(t+s\) successful choices, where \(s\) counts successful real continuations. This equals \(t\) precisely when \(s=0\). Induction simulates every \(N_y\). Tags, padded payloads and the guard use polynomial-size circuits uniformly in the depth. \End
+
+\newpage
+\sect{3.\enspace Exactly half of the assignments}
+Let \(H y\,P\) mean \(2\#\{y:P\}=2^{|y|}\), with \(|y|\) the positive bit length of the block. Set \(C_0=\Pclass\), \(C_{j+1}=\PP^{C_j}\), and \(Z_{j+1}=\ZP^{C_j}\). An oracle superscript allows any fixed language in the indicated class. A \(\PP\) test checks a positive gap of computation paths. A \(\ZP\) test checks gap zero. We use the standard closure of gap functions under subtraction, products and polynomially indexed sums, including relative to a fixed oracle [4,5].
+
+\textbf{Theorem 4 (Question 1, half).} For fixed \(j\ge1\), Boolean circuit truth with \(j\) successive \(H\)-blocks is \(Z_j\)-complete. With an ordinary existential block outside those \(j\) blocks, it is \(\NP^{C_j}\)-complete. In particular, \(\exists x\,H y\,F(x,y)\) is \(\NP^{\PP}\)-complete.
+
+\textbf{Proof.} An exact-half test is a zero-gap test. Conversely a gap \(f-h\), expressed as a difference of two accepting counts, vanishes exactly when a tagged machine accepts half its strings. On one tag accept the first machine's accepting strings, and on the other accept the complement of the second's. Equalize string lengths with unique zero padding before taking the complement. These statements relativize. Moreover \(Z_j\subseteq C_j\), since \(g=0\) iff \(1-g^2>0\). Induction on \(j\) gives both upper bounds.
+
+For the lower bound, \(j=1\) is the tagged construction above. Suppose \(j\ge2\). A machine for \(Z_j\) accepts when exactly \(2^{m-1}\) of its \(m\)-bit strings \(r\) accept, using an oracle in \(C_{j-1}\). Take \(m\ge1\) by duplicating paths if necessary. The oracle returns the sign test of a gap \(g(q)\) computed with a \(C_{j-2}\) oracle. On fixed \(r\), guess a transcript \(u\) of the \emph{exact signed values} of all these gaps. A fixed polynomial bit width, one encoding of zero and all-zero unused slots give exactly one correct transcript. Simulating the machine with the proposed signs reconstructs its adaptive queries \(q_i\) in polynomial time.
+
+The relation that this simulation accepts and has correct transcript is in \(Z_{j-1}\). Use the gap
+\[
+       \mathrm{bad}(r,u)+\sum_i \bigl(g(q_i)-u_i\bigr)^2.
+\]
+Here \(\mathrm{bad}\) is one for a rejecting simulation or malformed transcript and zero otherwise. The sum is over issued queries. All summands are nonnegative and the gap operations are available relative to \(C_{j-2}\). Thus the gap vanishes exactly on the required relation. The number of accepting pairs \((r,u)\) is the number of accepting original strings \(r\).
+
+Let \(u\) have \(h\) bits and \(D=2^{m+h}\). Introduce one more tag. On tag zero accept the first \(D-2^{m-1}\) pairs in lexicographic order. On tag one use the transcript relation. This combined inner predicate stays in \(Z_{j-1}\) by deterministic case selection and hence has a representation by \(j-1\) half quantifiers. Of its \(2D\) outer strings exactly \(D\) succeed iff the original machine accepts. This proves the reverse inclusion for \(H^j\).
+
+For an \(\NP^{C_j}\) machine, existentially guess its path and the canonical transcript of its \(C_j\)-oracle gaps. The same sum of squares, now relative to \(C_{j-1}\), checks acceptance and correctness in \(Z_j\). Apply the established \(H^j\) characterization. Compiling the polynomial-time matrix to a circuit gives a uniform construction at each fixed depth. This gives polynomial-time many-one completeness. \End
+
+\newpage
+\sect{4.\enspace Transfer to binary multiplication}
+\textbf{Theorem 5.} For fixed \(k,t\ge1\), deciding a level-\(k\) binary long-multiplication puzzle with an outer existential block and inner exact-\(t\) blocks is \(\Sigma_k^P\)-complete even with one factor fully printed. If the depth is supplied as an explicit prefix, the fixed-\(t\) problem is \(\PS\)-complete.
+
+\textbf{Proof.} Start with a Boolean circuit and write a bounded-arity constraint table for each gate and the required output value. Every satisfying input has exactly one extension to the wires. Compile the tables to Exact Cover. For each variable make a pair of columns, one per value. For each constraint make one column per allowed local tuple. Put in a row requiring exactly one column per variable and one per table. For each port add a consistency row containing the true-value column of its wire and the tuple columns in which the port is false. Exactly one selected column hits that row if and only if the chosen wire bit equals the chosen tuple bit. The rule also works when two ports use the same wire.
+
+A model therefore determines one cover and conversely. The true-value column copies each input bit. With \(v\) wires and \(g\) tables padded to four ports there are \(v+5g\) rows and at most \(2v+16g\) columns. The dense incidence matrix has polynomial size. The earlier binary printer [3] produces one completed tableau per cover, holding one factor fixed and putting selection bit \(j\) at bit position \((r+2)j\) of the other factor for \(r\) cover columns. These positions are genuine blanks, independent of their assigned values.
+
+Give the marked copy of each input bit its quantified type. Give all auxiliary blanks the innermost type. For every fixed assignment of higher-type bits, each satisfying full input extends uniquely to a completed tableau. Thus the innermost counts agree. Induction preserves the count of successful choices at every higher level. Verification takes polynomial time, giving the upper bound by the proof of Theorem~3. For variable depth, enumerate assignments depth-first, capping fixed counts at \(t+1\). The total assignment length and the recursion stack are polynomial. Conversely the guard in Theorem~3 works uniformly on an arbitrary alternating QBF, a \(\PS\)-complete input [6]. It yields a polynomial-size circuit and the same single multiplication tableau. \End
+
+\textbf{Double restoration.} For a fixed outer choice \(x\), let \(S_x\) be the counterexamples \(y\) to a Boolean condition \(F(x,y)\). A branch bit either forces \emph{all} inner variables to zero, or requires a valid rejecting computation of \(F\). The first branch gives exactly one assignment, including its auxiliary wires. The second gives one per counterexample. After the reduction the printed puzzle has exactly \(1+|S_x|\) completions consistent with \(x\). Its marked type-two cells admit a winning assignment iff \(\exists x\,\forall y\,F(x,y)\).
+
+\textbf{Variable-depth half on Boolean circuits.} Full QBF can be put in alternating single-bit blocks by inserting unused variables. Give each inner bit two dummy and two real symbols, encoded by two bits. Exactly half of these four choices is exactly two, so the uniform guard proves \(\PS\)-hardness for Boolean circuits with an outer existential and arbitrarily many half quantifiers. Depth-first evaluation uses polynomial space. Auxiliary tableau bits change the denominator in a half test. The multiplication transfer above concerns fixed cardinalities.
+
+\newpage
+\sect{5.\enspace Verification and sources}
+\small
+\subh{What Lean checks}
+The accompanying Lean~4.35.0 project includes the original binary printer [3] and its Mathlib version pin. The new declarations establish the following mathematical statements.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item \texttt{Automata} identifies a refinement count with the cardinality of its witness type and proves finite-state closure for existence, uniqueness and exact \(t\).
+\item \texttt{Nested} proves finite-state recognition for arbitrarily nested typed digit cells with whole-number addition at the leaves. \texttt{RadixAddition}, \texttt{SumColumns} and \texttt{DigitScanner} verify the bit residual, carry equations and complete digit scanner.
+\item \texttt{Locality} proves the varying-coordinate bound and supplies both the four-solution bijection and a proof that no local bijection exists.
+\item \texttt{Layers} and \texttt{ExactCounts} prove the guarded alternating-quantifier identity by induction on arbitrary depth. \texttt{Half} proves the transcript cardinality identity, simultaneous zero test and half-threshold padding identity.
+\item \texttt{Marked}, \texttt{Tables}, \texttt{Double} and \texttt{Finite} connect local choices to the printed factor, prove marked positions are blanks, and establish the counterexample count and the double-restoration equivalence.
+\end{itemize}
+The time bounds and oracle-class statements use the written machine and encoding arguments on pages~2--5. The Python reference solver implements the forward count-vector algorithm. It agreed with a separate direct evaluation on all 2,980 one-column cases across bases \(2,3,5\) and depths \(1\) through \(4\), and on 96 seeded multicolumn cases including base \(10\). The tests include leading-zero, carry and unequal-width cases.
+
+\subh{Why the additive automaton cannot simply count half}
+For a word \(w\) over \(\{a,b\}\), give a regular verifier one initial tag bit and one witness bit per letter. On tag zero accept if all bits on \(a\)'s are zero. On tag one accept if some bit on a \(b\) is one. The number of accepting witnesses is
+\[
+        2^{\#b}+\bigl(2^{|w|}-2^{\#a}\bigr).
+\]
+This is half of \(2^{|w|+1}\) exactly when \(\#a=\#b\). Intersecting with \(a^*b^*\) gives the nonregular language \(\{a^j b^j:j\ge0\}\). This identifies a limit of the projection method for general regular relations. The arithmetic half-quantifier problem for addition is a separate question.
+
+\subh{References}
+{\small
+[1] B. Chapman, L. Chung, E. D. Demaine, Y. Irino, D. Hendrickson, T. Kamata and R. Uehara. \emph{A Bookworm Climbs up the Polynomial Hierarchy: Meta-Restoration Complexity in Arithmetic Puzzles.} FUN 2026, article 12. Definitions 5--6, Theorems 1--2 and Section 7. \citekey{https://doi.org/10.4230/LIPIcs.FUN.2026.12}{DOI.}
+
+[2] T. Matsui. \emph{NP-completeness of Arithmetical Restorations.} Journal of Information Processing 21(3), 402--404, 2013. \citekey{https://doi.org/10.2197/ipsjjip.21.402}{DOI.}
+
+[3] @DomTheDeveloper. Binary multiplication with missing digits. Lean source and paper, revision \texttt{579bfee}. \citekey{https://github.com/DomTheDeveloper/math/tree/579bfeee97f1aa86dcedf27184276c9a1013d3d6/problems/missing-digits}{Repository.}
+
+[4] S. Fenner, L. Fortnow and S. Kurtz. \emph{Gap-definable counting classes.} Journal of Computer and System Sciences 48(1), 116--148, 1994. \citekey{https://doi.org/10.1016/S0022-0000(05)80024-8}{DOI.}
+
+[5] J. Tor\'an. \emph{Complexity Classes Defined by Counting Quantifiers.} Journal of the ACM 38(3), 753--774, 1991. \citekey{https://doi.org/10.1145/116825.116858}{DOI.}
+
+[6] Cornell CS 6810. \emph{Theory of Computing}, Spring 2026, lecture 7. Quantified Boolean formulas and space complexity. \citekey{https://www.cs.cornell.edu/courses/cs6810/2026sp/lec7.pdf}{Lecture notes.}
+}
+\end{document}
