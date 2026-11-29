@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[Factor-error study and the four archived experiments](factor-error/README.md)
+
 [Certified midpoint exclusions and signed measurements](signed-midpoints/README.md)
 
 | Topic | Paper or research record | Lean | Python | Witnesses |

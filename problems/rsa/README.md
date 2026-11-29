@@ -22,6 +22,8 @@ Seven illustrated papers on integer multiplication, the information visible in a
 | VI | [Pascal counts and the cost of predicting them](pascal/paper.pdf) | [TeX](pascal/paper.tex) · [Evidence](pascal/data/) · [Lean](lean/RSA/Pascal.lean) |
 | VII | [Multiplication carries and factor information](carries/paper.pdf) | [TeX](carries/paper.tex) · [Evidence](carries/data/) · [Lean](lean/RSA/Carries.lean) |
 
+[The error curve of a semiprime factor estimate](papers/factor-error/paper.pdf) · [Markdown](papers/factor-error/paper.md) · [Lean proofs](lean/projects/factor-error/README.md) · [Experiment archive](artifacts/factor-error/README.md)
+
 ## What the results establish
 
 The missing-digits paper gives an Exact Cover reduction for an explicit multiplication puzzle. The product-hull paper proves a lower bound for an exact linear representation of a family of binary strings. The middle-bits and sawtooth papers prove limits for particular observations of a prime product. The Pascal and carry papers identify extra information that suffices under stated hypotheses. The benchmark paper measures empirical gains over explicit baselines. These claims have different quantifiers. General polynomial-time classical factoring and a factorization of the public RSA-2048 challenge remain open in this collection.
