@@ -62,7 +62,7 @@ $$
 
 This identity moves close ratios to a weighted level. Its hypotheses include the choice of useful weights and the cost of finding that level. A band $[a,b]$ known to contain a factor yields the ratio estimate $\max(ab/N,N/(ab))$ within multiplicative factor $b/a$. Indeed centering the factor at $\sqrt{ab}$ incurs at most half the log-band width, doubling gives the log-ratio error, and taking absolute values cannot increase it. A learned band supplies information about the generator. Its width and transfer rate must be measured on independent products.
 
-Three full-width constructed inputs ending in 64683011, 44921911 and 42526509 reach their true center on the first probe. In base $M=2^{1024}$ put $p=M-a,\ q=M-b,\ N=Mu+v,\ ab=Mj+v$. Expansion gives $a+b=M-u+j$ and $j=M+u-2m$. When $0\le j\le M+u-2\lceil\sqrt N\rceil=0$, the sum and product of $a,b$ are known. These examples obey that condition. The fixed data file records exact integers for multiplication checks. Case 21 and the published challenge are distinct integers.
+Three full-width constructed inputs ending in 64683011, 44921911 and 42526509 reach their true center on the first probe. The six prime factors have verified ECPP certificates. In base $M=2^{1024}$ put $p=M-a,\ q=M-b,\ N=Mu+v,\ ab=Mj+v$. Expansion gives $a+b=M-u+j$ and $j=M+u-2m$. When $0\le j\le M+u-2\lceil\sqrt N\rceil=0$, the sum and product of $a,b$ are known. These examples obey that condition. The fixed data file records exact integers for multiplication checks. Case 21 and the published challenge are distinct integers.
 
 ## Square forms and square congruences
 
@@ -128,9 +128,9 @@ One common regular residue modulo $W=16\prod_{3\le r\le701,\ r\ {\rm prime}}r$ r
 
 ## What would constitute a faster result
 
-A uniform classical prefix theorem must specify a bit-machine, a single program and a polynomial budget in the input bit length that covers every admissible product and threshold. A weighted version must bound the cost of producing its list, the list length and the distance from each predicted starting level to a useful hit. The Lean file declares both properties as open propositions. Verifying a supplied factor, a square dependency or a fitted line can be cheap even when obtaining it dominates the calculation. No bound on finding the prime pair of RSA-2048 follows from the finite counts.
+The open question is a single program with worst-case bit cost polynomial in the input length for every admissible product and threshold. A weighted search must also bound candidate generation, list length and distance to a useful level. The Lean register states both requirements.
 
-The companion claim register gives Lean names, exact finite witnesses and the conditions of the statistical observations. Its entries distinguish an algebraic identity, a certified arithmetic evaluation, a sampling-law bound and an empirical observation. In particular, the reported AUCs and the original runtime table are retained as historical measurements. The claimed exact square-root correction from the Riemann hypothesis supplies no premise to the formulas above.
+The AUCs and probe counts are historical measurements. The universal link from the truncated sieve to the actual all-power count has a written proof and a Lean specification. The formulas use no Riemann-hypothesis assumption.
 
 ## References
 
