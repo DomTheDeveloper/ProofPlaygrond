@@ -104,7 +104,9 @@ def sameLeftover (B left right : Nat) : Prop := B < left ∧ left ≤ B^2 ∧ le
 theorem error_orientation (p q L y c t : Int) (h : 0 < c*t)
     (positive : p*L^2-q*y^2=c*t) : q*y^2 < p*L^2 := by omega
 theorem two_step_example : secondReverse 19897 141 139 48 ∧
-    roundingCondition 1 5 2 12 ∧ signedError 101 197 7 5 2 12 2 := by decide
+    roundingCondition 1 5 2 12 ∧ signedError 101 197 7 5 2 12 2 := by
+  unfold secondReverse roundingCondition signedError
+  decide
 theorem stored_census_arithmetic :
     17810+7491+315001=340302 ∧ 539133+529671=1068804 ∧
     17848+4503+255654+62297=340302 := by decide

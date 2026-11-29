@@ -1,6 +1,8 @@
 import RSA.ToothCatalogue
 import Std
 
+set_option exponentiation.threshold 4096
+
 namespace RSA.ToothModels
 open RSA.ToothCatalogue RSA.ToothGeometry
 
@@ -57,7 +59,9 @@ def firstStep (N : Nat) : Bool :=
 
 def firstCutoffClaim (p q : Nat) : Prop :=
     firstStep (p*q) = true ↔ firstTwoUpdates ((p*q).sqrt) ((q-p)/2)
-theorem sharp_91 : firstCutoffClaim 7 13 ∧ (13-7)^2=4*(91:Nat).sqrt := by decide
+theorem sharp_91 : firstCutoffClaim 7 13 ∧ (13-7)^2=4*(91:Nat).sqrt := by
+  unfold firstCutoffClaim firstTwoUpdates
+  decide
 
 /-- Squared rational forms of the terminal rounding and componentwise relative-error bounds. -/
 def roundsTo (N L y p : Nat) : Prop :=

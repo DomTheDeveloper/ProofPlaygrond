@@ -4,6 +4,9 @@ import Std
 /-! Integer numerators for the truncated prime-power models. The denominator in
 a Model is shared by its density coefficients. A separate list counts
 progressions using their original (usually shorter) moduli. -/
+set_option exponentiation.threshold 4096
+set_option maxRecDepth 12000
+
 namespace RSA.ToothCounts
 open RSA.ToothCertificate
 

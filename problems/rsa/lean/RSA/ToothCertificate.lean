@@ -4,6 +4,9 @@ import RSA.ToothMidpoint
 one nonzero square root and the inverse of twice that root for each odd base.
 The lifting theorem ranges over every exponent, including exponents above
 the size at which the finite table was computed. -/
+set_option exponentiation.threshold 4096
+set_option maxRecDepth 12000
+
 namespace RSA.ToothCertificate
 open RSA.ToothMidpoint
 
