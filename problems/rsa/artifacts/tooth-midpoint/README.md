@@ -2,6 +2,8 @@
 
 [Formula paper (PDF)](../../papers/tooth-midpoint/paper.pdf) · [TeX](../../papers/tooth-midpoint/paper.tex) · [Markdown](../../papers/tooth-midpoint/paper.md) · [Lean claim register](../../lean/TOOTH-FORMULAS.md) · [Python and notebooks](../../code/tooth-midpoint/)
 
+[Source hashes, kernel build and independent replays](verification.md) · [Axiom report](lean-axioms.txt)
+
 ## Evidence
 
 | File | What it records | How to check it |

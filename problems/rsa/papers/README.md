@@ -8,6 +8,8 @@ The [RSA collection](../README.md) also indexes the previously published papers 
 
 ## Companion papers in this directory
 
+- [Factor-error curves and the case-21 experiment](factor-error/)
 - [Factoring exponents and certificates](factoring-exponents/)
 - [Equal GCD and LCM families](gcd-sunflowers/)
+- [Sawtooth and regulator comparisons](sawtooth-regulator/)
 - [Signed midpoint observations](signed-midpoints/)

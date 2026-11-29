@@ -20,7 +20,7 @@ The source uses the repository’s Lean 4.35.0 standard-library project. All new
 | Per-example evidence and observational accuracy | [ToothCases](RSA/ToothCases.lean) contains 13 later and 15 earlier supplied-label multiplications and three first-center certificates. [ToothModels](RSA/ToothModels.lean) records the historical probe table and direction AUCs. The finite product checks establish the multiplication identities. The six first-center primes also have checked [PARI ECPP certificates](../artifacts/tooth-midpoint/prime-certificates.json). The PARI verification is external to Lean. |
 | Complexity target | [ToothCatalogue.FastPrefix and FastLevels](RSA/ToothCatalogue.lean) specify uniform bit-cost and bounded weighted-list guarantees relative to a fixed evaluator. Both are open research requirements. The signed direction, elapsed verification time, first-center successes and observed AUCs do not prove these properties. |
 
-From this directory, run the following commands to build the pinned project, evaluate the finite arithmetic, and print axiom dependencies for the selected declarations.
+From this directory, run the following commands to build the pinned project, evaluate the finite arithmetic, and print axiom dependencies for all 119 named theorems and lemmas in this edition. [Build record and source hashes](../artifacts/tooth-midpoint/verification.md) · [Axiom report](../artifacts/tooth-midpoint/lean-axioms.txt).
 
 ```sh
 lake build
