@@ -13,7 +13,7 @@ import search_fixed_points as integer
 
 
 def search_tasks():
-    unresolved = {1, 33, 81}
+    unresolved = {1, 81}
     return [(a, a + 1, 0, None) for a in range(1, 653)
             if a not in unresolved]
 
@@ -44,12 +44,12 @@ def main():
     rational_patterns = sum(p for p, _ in rational_results)
     rational_hits = [hit for _, hits in rational_results for hit in hits]
 
-    assert integer_patterns == rational_patterns == 22_898
-    assert search_nodes == 815_406
+    assert integer_patterns == rational_patterns == 22_950
+    assert search_nodes == 819_775
     assert integer_hits == rational_hits == []
     print(653, integer_patterns, search_nodes, integer_hits,
           rational_patterns, rational_hits)
-    print("All leading exponents except 1, 33, and 81 "
+    print("All leading exponents except 1 and 81 "
           "are excluded at least prime 653.")
 
 
