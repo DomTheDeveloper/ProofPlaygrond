@@ -29,3 +29,5 @@ The replay uses the standard library. It recomputes the two midpoint enclosures,
 ## Interpretation
 
 The half-share enclosure concerns candidate counts under every prime-power test with base at most 701 and the stated factor-width hypothesis. The arithmetic gives approximately \(1.41567\times10^{266}\) surviving levels in **each** half and a witness in each of the \(2^{42}\) equal-bisection cells. The residues modulo 709 disqualify the two exhibited witnesses as integer squares. The calculation establishes no factor pair for the public challenge. The [Lean register](../../lean/TOOTH-FORMULAS.md) identifies the formal statements, proof scripts, finite evaluations and remaining general results.
+
+The [factor-error archive](../factor-error/README.md) preserves the original case-21 experiment, held-out measurements and associated paper. The [signed midpoint archive](../signed-midpoints/README.md) contains the harmonic/lattice cohorts, and the [sawtooth index](../sawtooth/README.md) links the earlier ten studies on direction and carries.

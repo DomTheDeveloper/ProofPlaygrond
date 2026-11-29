@@ -55,6 +55,11 @@ jobs:
           grep -q '701' proof-text.txt
           grep 'Overfull' paper.log || true
           pdftoppm -scale-to 360 -png paper.pdf "$RUNNER_TEMP/check-page"
+          for page in "$RUNNER_TEMP"/check-page-*.png; do
+            echo "PAGE_PREVIEW_BEGIN"
+            base64 "$page"
+            echo "PAGE_PREVIEW_END"
+          done
       - name: Publish the compiled PDF on the preparation branch
         run: |
           git config user.name 'github-actions[bot]'

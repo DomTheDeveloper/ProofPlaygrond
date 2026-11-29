@@ -26,3 +26,7 @@ From this directory, run the following commands to build the pinned project, eva
 lake build
 lake env lean ToothAudit.lean
 ```
+
+## Related formal developments already in the repository
+
+The [factor-error formalization](projects/factor-error/README.md) gives the signed log-error V, the minimax grid, the exact conditional rounding statements and the case-21 measurements. The [signed midpoint formalization](projects/signed-midpoints/README.md) covers integer cuts, harmonic identities, signed observations and their hypotheses. The [sawtooth evidence index](../artifacts/sawtooth/README.md) links the ten companion studies on ratio calibration, row ambiguity and binary turns. The [factoring-exponent formalization](projects/factoring-exponents/README.md) gives the small-factor size promises and distinguishes the sixth-root parameter regime from a balanced full-width input.
