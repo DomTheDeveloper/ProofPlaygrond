@@ -1,5 +1,7 @@
 # RSA, factorization and cryptography
 
+[Certified midpoint exclusions and signed measurements](papers/signed-midpoints/paper.pdf)
+
 - [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
 - [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)
 - [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](one-time-pad-thesis/) · [PDF](one-time-pad-thesis/paper.pdf)
@@ -61,5 +63,7 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 ## Experiments
 
 [RSA experiment records and data](experiments/)
+
+[Reciprocal exponents in semiprime factoring](papers/factoring-exponents/paper.pdf) · [Formal results](lean/projects/factoring-exponents/README.md) · [Data](artifacts/factoring-exponents/README.md)
 
 [Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)

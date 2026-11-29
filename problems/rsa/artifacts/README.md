@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[Certified midpoint exclusions and signed measurements](signed-midpoints/README.md)
+
 | Topic | Paper or research record | Lean | Python | Witnesses |
 | --- | --- | --- | --- | --- |
 | Prime products and binary multiplication | [Paper](../binary-product-polytopes/paper.pdf) · [TeX](prime-products/paper.tex) | [Restoration](../lean/projects/restoration/) · [GCD sunflowers](../lean/projects/gcd-sunflowers/) | [Enumeration](../code/prime-products/) | [Counts](../witness/prime-products/) |
@@ -13,5 +15,7 @@
 The one-square-root theorem assumes the factor form in its statement. Finding a useful multiplier or a fourth-root-accurate gap list on every semiprime in deterministic polynomial bit time remains open. [Formal statements and proof status](../lean/FACTORING-STUDY.md).
 
 [Companion sawtooth studies](sawtooth/README.md)
+
+[Factoring exponents, weighted divisor counts and the verified benchmark suite](factoring-exponents/README.md)
 
 [Pascal prediction and RSA-280](pascal-prediction/README.md) · [Claim-by-claim Lean register](pascal-prediction/claims.md)

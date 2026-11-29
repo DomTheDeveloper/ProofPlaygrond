@@ -21,7 +21,7 @@ Here the inverse is modular. Multiplying the congruence by $2r$ verifies that $r
 
 Over $Q=2^{17}$ with the word written in 17-bit coefficient blocks, each polynomial has degree at most $d=27$. A polynomial distinct from the truth agrees at at most $d$ field inputs. The union of coincidence rows for $m$ wrong candidates therefore has size at most $md$. At any other row, a nonzero binary linear form vanishes on exactly half the masks, irrespective of the row sign. The total number of correct answers is at most $Q(Q+md)/2$. This proof allows the row selection and sign to depend on the row arbitrarily. Replacing $E$ individual answer bits can add at most $E$ correct answers.
 
-For $m=97$ the ceiling is **50.9990692138671875%**. The 51% threshold is 8,761,733,284 correct answers, so at least 159,908 further favorable changes would be needed even at the ceiling. With two guesses the ceiling is 50.020599365234375%. These are deterministic bounds for the specified predictor family. Agreement with the unknown true word was never measured. The full grid was handled symbolically.
+For $m=97$ the ceiling is **50.9990692138671875%**. The 51% threshold is 8,761,733,284 correct answers, so at least 159,908 further favorable changes would be needed even at the ceiling. Under this bound, at least 98 distinct wrong full words would be necessary to have any chance of attaining 51%. With two guesses the ceiling is 50.020599365234375%. These are deterministic bounds for the specified predictor family. Agreement with the unknown true word was never measured. The full grid was handled symbolically.
 
 | Target at 51% | Low bits | Field size | Degree | Full-grid questions | Conditional maximum list |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -49,11 +49,12 @@ The previous 2,048-bit controls used known factors to generate labels. Four fact
 
 ## Proof and source inventory
 
-The [claim register](claims.md) identifies Lean declarations and verification status for every section of the one-bit paper, the associated earlier reductions, and this RSA-280 experiment. The [earlier sawtooth research](../sawtooth/README.md) contains the separate diagonal, carry, midpoint, prefix and residue studies. The [factoring study](../../lean/FACTORING-STUDY.md) covers the additional bounded searches. The prior [RSA-280 small-divisor experiment](../../experiments/rsa-280/) used a different test. The reported small-prime cutoff there is 8,590,065,663.
+The [claim register](claims.md) identifies Lean declarations and verification status for every section of the one-bit paper, the associated earlier reductions, and this RSA-280 experiment. The [earlier sawtooth research](../sawtooth/README.md) contains the separate diagonal, carry, midpoint, prefix and residue studies. The [factoring study](../../lean/FACTORING-STUDY.md) covers the additional bounded searches. The prior [RSA-280 small-divisor experiment](../../experiments/rsa-280/) used a different test. The reported small-prime cutoff there is 8,590,065,663. The [sixth-root paper](../../small-factor-sixth-root/paper.pdf) derives a fast factorial-block bound when the smaller prime is at most the cube root of the product. Whether RSA-280 meets that size hypothesis is unknown.
 
 From the RSA directory, run the two commands below with Python 3.10 or later.
 
 ~~~sh
 python code/pascal-prediction/rsa280.py --check
 python code/pascal-prediction/modular_certificate.py
+python code/pascal-prediction/grid_census.py
 ~~~

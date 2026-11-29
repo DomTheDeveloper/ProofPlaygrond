@@ -1,5 +1,7 @@
 # Lean proofs and conjectures
 
+[Certified midpoint exclusions and signed measurements](projects/signed-midpoints/README.md)
+
 [Theorem and source catalogue](CATALOG.md) · [Open questions, by paper](QUESTIONS.md) · [Declaration locations](declarations.tsv) · [Original project manifest](projects.json) · [Build evidence](receipts/)
 
 ## Verify the shared edition
@@ -34,5 +36,7 @@ For a historical replay, prepare the matching environment under **environments/*
 Open research propositions appear as definitions of type Prop. The catalogue identifies any historical proof that uses native evaluation for a finite check. The count of source declarations includes earlier versions and private lemmas.
 
 [Factoring and restoration study, with theorem locations and open search specifications](FACTORING-STUDY.md)
+
+[Factoring exponent proofs, exact public rank and certification](projects/factoring-exponents/README.md)
 
 [Pascal prediction and the RSA-280 certificate](pascal-prediction/) includes the 97-word row bound, two-word recovery, the modular midpoint check and the paper’s open uniform predictor. [Claim register](../artifacts/pascal-prediction/claims.md).

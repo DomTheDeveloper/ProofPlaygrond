@@ -9,6 +9,8 @@ This standalone Lean 4.35.0 project uses mathlib v4.35.0. Its [subject catalogue
 | [Coding](PascalPrediction/Coding.lean) | Exact cancellation of distinct binary characters, polynomial collision counts, row selection from a finite menu, list-bound algebra and the two-word identity |
 | [Interpolation](PascalPrediction/Interpolation.lean) | Vanishing with multiplicity, many-row specialization and the finite-field seed root count |
 | [Midpoints](PascalPrediction/Midpoints.lean) | Periodic bit-mask doubling, necessity of each modular test, the empty intersection and the million-midpoint exclusion |
+| [Finite](PascalPrediction/Finite.lean) | Degree-nine binary field modulus certificate and minimum menu size at the 51% threshold |
+| [Connections](PascalPrediction/Connections.lean) | Relates the polynomial root and degree theorems to their statements from the paper |
 | [Paper](PascalPrediction/Paper.lean) | Precise predictor, model of deterministic bit computation, analytic limit, entropy parameters, finite query and census statements |
 
 To compile this project and print its terminal axiom dependencies, run the following from this directory.

@@ -1,5 +1,7 @@
 # Mathematics work
 
+[Certified midpoint exclusions and signed measurements](problems/rsa/papers/signed-midpoints/paper.pdf)
+
 by Dom the Developer
 
 ## Featured work

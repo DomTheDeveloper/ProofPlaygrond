@@ -4,3 +4,5 @@ import PascalPrediction.Coding
 import PascalPrediction.Midpoints
 import PascalPrediction.Paper
 import PascalPrediction.Interpolation
+import PascalPrediction.Connections
+import PascalPrediction.Finite

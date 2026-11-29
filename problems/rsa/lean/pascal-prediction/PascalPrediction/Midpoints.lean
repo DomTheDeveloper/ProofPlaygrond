@@ -105,6 +105,32 @@ theorem no_square {i h : ℕ} (hi : i < width) : (start+i)^2 ≠ N+h^2 := by
   have hbit := survives wheels wheels_valid hi heq
   simpa [empty_intersection] using hbit
 
+def firstUntestedOdd : ℕ := start+width+1
+def minimumGap : ℕ := 18840890250637729685551573706582886180488396214722331099764035044708787876
+
+theorem gap_rounding :
+    start%2=0 ∧ width%2=0 ∧ minimumGap=2*(minimumGap/2) ∧
+    (minimumGap/2-1)^2+N < firstUntestedOdd^2 ∧
+    firstUntestedOdd^2 ≤ (minimumGap/2)^2+N ∧ 2^243 ≤ minimumGap ∧ minimumGap < 2^244 := by
+  decide +kernel
+
+theorem bound_for_midpoint {a h : ℕ} (ha : start ≤ a) (odd : a%2=1)
+    (he : a^2=N+h^2) : minimumGap ≤ 2*h := by
+  obtain ⟨hs, hw, hEven, hlow, _, _, _⟩ := gap_rounding
+  have beyond : firstUntestedOdd ≤ a := by
+    by_contra! small
+    unfold firstUntestedOdd at small
+    have offset : a-start < width := by omega
+    have bad := no_square (i := a-start) (h := h) offset
+    have recover : start+(a-start)=a := by omega
+    exact bad (by rw [recover]; exact he)
+  have lowerSq : firstUntestedOdd^2 ≤ a^2 := by gcongr
+  by_contra! tooSmall
+  have lower : h ≤ minimumGap/2-1 := by omega
+  have upperSq : h^2 ≤ (minimumGap/2-1)^2 := by gcongr
+  omega
+
+#print axioms bound_for_midpoint
 #print axioms no_square
 #print axioms empty_intersection
 end PascalPrediction.Midpoints

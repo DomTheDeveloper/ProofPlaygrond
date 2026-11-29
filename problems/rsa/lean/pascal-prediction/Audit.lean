@@ -17,3 +17,13 @@ import PascalPrediction
 
 #print axioms PascalPrediction.Interpolation.multiplicity_cutoff
 #print axioms PascalPrediction.Interpolation.seed_root_count
+
+#print axioms PascalPrediction.Interpolation.weighted_substitution
+#print axioms PascalPrediction.Midpoints.bound_for_midpoint
+
+#print axioms PascalPrediction.Paper.multiplicityVanishing_proof
+#print axioms PascalPrediction.Paper.seedRootBound_proof
+#print axioms PascalPrediction.Paper.weightSubstitution_proof
+
+#print axioms PascalPrediction.Finite.no_small_binary_divisor
+#print axioms PascalPrediction.Finite.minimum_wrong_menu
