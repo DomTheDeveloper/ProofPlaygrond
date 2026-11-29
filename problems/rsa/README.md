@@ -1,5 +1,7 @@
 # RSA, factorization and cryptography
 
+[Certified sawtooth decisions for balanced semiprimes](papers/sawtooth-regulator/paper.pdf) · [TeX](papers/sawtooth-regulator/paper.tex) · [Markdown](papers/sawtooth-regulator/paper.md) · [Lean](lean/projects/sawtooth-regulator/) · [Evidence](artifacts/sawtooth-regulator/) · [Python](code/sawtooth-regulator/)
+
 [Certified midpoint exclusions and signed measurements](papers/signed-midpoints/paper.pdf)
 
 - [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
@@ -68,5 +70,7 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 [RSA experiment records and data](experiments/)
 
 [Reciprocal exponents in semiprime factoring](papers/factoring-exponents/paper.pdf) · [Formal results](lean/projects/factoring-exponents/README.md) · [Data](artifacts/factoring-exponents/README.md)
+
+[Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)
 
 [Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)

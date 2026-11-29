@@ -1,5 +1,7 @@
 # Claims and open questions
 
+[Sawtooth search questions, with quantified Lean definitions for uniform midpoint cost, scheduled moments, uniform L-value precision and prescribed-field incidence](projects/sawtooth-regulator/)
+
 | Paper | Proved or measured | What remains |
 | --- | --- | --- |
 | Missing digits | The Exact Cover printer and canonical restoration are equivalent. The formal development includes equality of solution counts and polynomial printing and verification bounds in its explicit cost model. | The separately encoded Matsui NP-completeness propositions require an end-to-end complexity-library proof. The masked-prime existence variant on paper permits several prime lifts of one cover. |
@@ -28,3 +30,5 @@ The project establishes neither an unconditional worst-case polynomial-bit-time 
 [Ten study reports, methods, score tables and full example transcripts](../artifacts/sawtooth/README.md)
 
 [Open factoring models and paper-level proof obligations](projects/factoring-exponents/README.md)
+
+[Tooth and midpoint claim register](TOOTH-FORMULAS.md) records the open uniform bit-cost specifications `FastPrefix` and `FastLevels`, the generic CRT/count-to-model proof obligation, and the status of the first-step and probability bounds.

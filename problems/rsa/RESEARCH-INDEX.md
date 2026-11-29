@@ -1,5 +1,7 @@
 # Research threads and their outcomes
 
+[Character moments, regulator-ratio certification, fixed-field descent and structured 2048-bit recovery](papers/sawtooth-regulator/paper.md) · [Eight source releases](artifacts/sawtooth-regulator/)
+
 | Conversations or study family | What became precise | Where to look |
 | --- | --- | --- |
 | Prime-pair dumps, geometric inversion, tips, shards and fitted curves | Triangular indices are unique. A band in product height may cross many rows. Its best attainable exact-row accuracy is a count over those collisions. | [Sawtooth](sawtooth/paper.pdf) |
@@ -41,3 +43,5 @@ Conversation titles below are included where recoverable. Two different conversa
 **Measuring an unknown quantity.** A reference harmonic evaluated using known primes can accurately label first directions. In the archived blind harmonic study a size-only bound produced two narrow first-harmonic intervals among 4,096 independent products. Both intervals crossed the decision cutoff. Similarly, supplying true carry parities or Pascal count bits and predicting those bits from the product define different experiments. [Conditional mathematical statements](lean/QUESTIONS.md)
 
 **Moving between problem definitions.** Hardness of restoring partially erased multiplication, high extension complexity of an exact linear representation, and limited information in a selected window each quantify a different task. Together they identify rigorous advances in understanding these models. Their proofs leave classical worst-case factorization open.
+
+[Prime-product row geometry, the exact midpoint prefix and the RSA-2048 prime-power count](artifacts/tooth-midpoint/README.md) · [Lean claim register](lean/TOOTH-FORMULAS.md).

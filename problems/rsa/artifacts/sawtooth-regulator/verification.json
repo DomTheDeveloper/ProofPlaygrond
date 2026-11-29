@@ -1,0 +1,136 @@
+{
+  "release_date": "2026-11-29",
+  "target": {
+    "name": "number 15",
+    "file": "results/number-15.json",
+    "first_direction": null,
+    "factorization": null
+  },
+  "source_integrity": {
+    "original_releases": 8,
+    "original_non_directory_members": 434,
+    "editable_original_files": 127,
+    "original_python_files": 109,
+    "standalone_original_reports": 6,
+    "check": "python3 verify_archive.py"
+  },
+  "lean": {
+    "lean_version": "4.35.0",
+    "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+    "modules": 23,
+    "declarations": 310,
+    "theorems_audited": 174,
+    "axioms_used": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "build": "lake build",
+    "audit": "lake env lean Audit.lean",
+    "formal_data_check": "python3 lean_data.py --check",
+    "regenerated_modules": [
+      "Bands",
+      "Bounds",
+      "Records",
+      "RegulatorRecords",
+      "Templates"
+    ]
+  },
+  "paper": {
+    "class": "IEEEtran",
+    "format": "US Letter, two columns",
+    "pages": 5,
+    "render": "Pandoc and pdfLaTeX, two LaTeX passes; original figures and plots in the archived reports"
+  },
+  "verification": {
+    "regulator": {
+      "commands": [
+        "make check"
+      ],
+      "passed": true,
+      "transcript": "checks/regulator.txt",
+      "scope": "Recomputed 156 independent algebraic comparisons, 270 exact moment comparisons, 244 Pell and class-count comparisons, 990 parity recoveries and the jump implementation checks.",
+      "full_independent_jumps": {
+        "command": "python3 verify_jumps.py all",
+        "completed_cases": 21,
+        "target_coverage_lower_bound_verified": true,
+        "transcript": "checks/regulator-jumps.txt"
+      }
+    },
+    "membership": {
+      "commands": [
+        "make verify"
+      ],
+      "passed": true,
+      "transcript": "checks/membership.txt",
+      "scope": "Reviewed 128 public-input analytic records, ten independent templates and both labeled 4096-product cohorts against stored outputs."
+    },
+    "analytic-midpoint": {
+      "commands": [
+        "python3 experiment.py check"
+      ],
+      "passed": true,
+      "transcript": "checks/analytic-midpoint.txt",
+      "scope": "Recomputed finite log-sine comparisons on 244 small squarefree discriminant cases at X=4096."
+    },
+    "local-intervals": {
+      "commands": [
+        "python3 check.py",
+        "python3 interval_certificates.py check --file cut-root-wide.json",
+        "python3 interval_certificates.py check --file cut-left-wide.json --address L",
+        "python3 interval_certificates.py check --file cut-right-wide.json --address R"
+      ],
+      "passed": true,
+      "transcript": "checks/local-intervals.txt",
+      "scope": "Recomputed small centers, chart checks and each large polynomial certificate from its public midpoint and coefficients."
+    },
+    "descent": {
+      "commands": [
+        "python3 verify.py"
+      ],
+      "passed": true,
+      "transcript": "checks/descent.txt",
+      "scope": "Independently reconstructed 19 descent receipts, seven successful control factor certificates and 73 primes in the certificate trees."
+    },
+    "continued-fractions": {
+      "commands": [
+        "python3 check.py",
+        "python3 verify_primes.py"
+      ],
+      "passed": true,
+      "transcript": "checks/continued-fractions.txt",
+      "scope": "Checked local and small-field formulas, nine structured control splits, the twelve public control records and 24 ECPP prime certificates."
+    },
+    "parity": {
+      "commands": [
+        "python3 verify.py"
+      ],
+      "passed": true,
+      "transcript": "checks/parity.txt",
+      "scope": "Verified the 16 matched paths, the common observations and 43 primality certificates."
+    },
+    "recovery": {
+      "commands": [
+        "python3 verify.py",
+        "python3 lift.py --test",
+        "python3 affine_products.py --test"
+      ],
+      "passed": true,
+      "transcript": "checks/recovery.txt",
+      "scope": "Checked the 24 products and their paths, 56 prime certificates, 15120 floor sums, 21501 decided residue checks and 6585 rational reconstructions. The exhaustive large no-square search totals are taken from the archived runs."
+    }
+  },
+  "separate_measurements": {
+    "new_48_bit_run": "results/ratio-48.json",
+    "indices": 66226033,
+    "kernel_calls": 4547,
+    "exact_ratio": "1/3",
+    "comparison": "3*T-U strictly between -1 and 1; refined endpoints match the original archival fractions"
+  },
+  "historical_exhaustive_sweeps": {
+    "value_levels": 36919538876416,
+    "valuation_levels": 65642886734690,
+    "complete_sweeps_reexecuted_for_this_edition": false,
+    "data": "recovery release, ratio-results and dyadic-results"
+  }
+}

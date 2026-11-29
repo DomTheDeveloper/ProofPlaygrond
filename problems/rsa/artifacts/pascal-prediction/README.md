@@ -65,11 +65,20 @@ The field is defined by $X^9+X^4+1$. Two 463-bit guessed words have degree at mo
 
 The previous 2,048-bit controls used known factors to generate labels. Four factorizations were recovered there using 3,056 replies per product and 191 deliberate errors. Those controls demonstrated factor recovery under supplied information. The public challenge run demonstrates error correction when the supplied information encodes guesses. [Prior one-bit paper](../../pascal/sources/one-bit.pdf) · [Prior raw controls](../../pascal/data/assisted-575.json)
 
+## How the other techniques apply to this same integer
+
+| Technique | What the public RSA-280 evidence establishes |
+| --- | --- |
+| Factorial blocks and the small-factor sixth-root estimate | The [completed small-divisor run](../../experiments/rsa-280/) rules out every prime through 8,590,065,663. The [sixth-root time bound](../../small-factor-sixth-root/paper.pdf) assumes a prime factor at most $N^{1/3}$ and still grows exponentially in the binary input length. The RSA-280 run establishes only its reported finite cutoff. |
+| Special-form tests | An [earlier run](../signed-midpoints/rsa280-special-forms.json) found zero square hits in 268,435,456 multiplied-Fermat trials, a gcd of 1 at stage one of the base-2 Pollard $p-1$ test with bound 1,000,000, and no divisor in 64 ECM curves with bounds 5,000 and 50,000. These are bounded experiments. |
+| Sawtooth and signed midpoints | The [earlier signed-measurement study](../signed-midpoints/README.md) records two finite windows. The trillion consecutive midpoints above extend its diagonal window and give explicit bounds in both factor coordinates. The [geometric claim register](../../lean/TOOTH-FORMULAS.md) gives the precise remaining decision problem for a general midpoint. |
+| Factor bits, carries and the regulator | The [carry and prefix studies](../sawtooth/README.md) report measurements on labeled cohorts. For this public RSA-280 input the complete words and the qualifying prediction accuracy are unknown. The [regulator archive](../sawtooth-regulator/README.md) documents the interval precision and independent unit information used on its own inputs. Its control factorizations do not determine an RSA-280 factor. |
+
 ## Proof and source inventory
 
 The manuscripts and selected historical data are available in this folder through the `manuscripts` and `historical-data` directory links. These links refer to the canonical repository copies. The [claim register](claims.md) identifies Lean declarations and verification status for every section of the one-bit paper, the associated earlier reductions, and this RSA-280 experiment. The [earlier sawtooth research](../sawtooth/README.md) contains the separate diagonal, carry, midpoint, prefix and residue studies. The [factoring study](../../lean/FACTORING-STUDY.md) covers the additional bounded searches. The prior [RSA-280 small-divisor experiment](../../experiments/rsa-280/) used a different test. The reported small-prime cutoff there is 8,590,065,663. The [sixth-root paper](../../small-factor-sixth-root/paper.pdf) derives a fast factorial-block bound when the smaller prime is at most the cube root of the product. Whether RSA-280 meets that size hypothesis is unknown.
 
-From the RSA directory, run the two commands below with Python 3.10 or later.
+From the RSA directory, run the following commands with Python 3.10 or later.
 
 ~~~sh
 python code/pascal-prediction/rsa280.py --check

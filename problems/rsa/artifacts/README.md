@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[Sawtooth midpoints, regulator evaluations and structured 2048-bit recovery](sawtooth-regulator/)
+
 [Factor-error study and the four archived experiments](factor-error/README.md)
 
 [Certified midpoint exclusions and signed measurements](signed-midpoints/README.md)
@@ -20,5 +22,7 @@ The one-square-root theorem assumes the factor form in its statement. Finding a 
 [Companion sawtooth studies](sawtooth/README.md)
 
 [Factoring exponents, weighted divisor counts and the verified benchmark suite](factoring-exponents/README.md)
+
+[Prime-product rows, square forms and exact midpoint counts](tooth-midpoint/README.md) · [Paper](../papers/tooth-midpoint/paper.pdf) · [Lean](../lean/TOOTH-FORMULAS.md) · [Python](../code/tooth-midpoint/).
 
 [Pascal prediction and RSA-280](pascal-prediction/README.md) · [Claim-by-claim Lean register](pascal-prediction/claims.md)
