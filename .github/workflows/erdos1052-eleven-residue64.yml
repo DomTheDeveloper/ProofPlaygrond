@@ -1,4 +1,4 @@
-name: Check the repeated-11 exponent-64 proof
+name: Check both repeated-11 exponent submissions
 on:
   push:
     branches: [audit-erdos1052-eleven-four-cases]
@@ -45,6 +45,17 @@ jobs:
           sparse-checkout: |
             /proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R2.H2.R1.H1.R1.H1.lean
 
+      - name: Check out the exponent reduction
+        uses: actions/checkout@v4
+        with:
+          repository: DomTheDeveloper/open-math-agents
+          ref: b27886e8d090d1eb9bde5f81c9f81d2fda41d232
+          path: residual
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R2.H2.R1.H1.R1.H2.R1.lean
+
       - name: Check out the pinned Formal Conjectures project
         uses: actions/checkout@v4
         with:
@@ -89,6 +100,7 @@ jobs:
           key: erdos1052-parent-linux64-lean4331-fc9097e2f-omace90ac3-v1
 
       - name: Warm Mathlib and the merged parent modules
+        id: warm
         working-directory: fc
         run: |
           set -euo pipefail
@@ -105,6 +117,7 @@ jobs:
         working-directory: checker
         run: |
           set -euo pipefail
+          mkdir -p "$(dirname "$SUBMISSION")"
           cp "../submitted/$SUBMISSION" "$SUBMISSION"
           export OMA_FC="$GITHUB_WORKSPACE/fc"
           rc=0
@@ -113,10 +126,29 @@ jobs:
           test "$rc" = 0
           jq -e '.verdict == "accepted" and .theorem == "OMA.solution"' "$GITHUB_WORKSPACE/verdict.json"
 
+      - name: Compile the exponent split and audit the reduction
+        if: ${{ !cancelled() && steps.warm.outcome == 'success' }}
+        working-directory: checker
+        env:
+          SPLIT: reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R2.H2.R1.H1.R1.H2.R1.lean
+        run: |
+          set -euo pipefail
+          test "$(git hash-object "../residual/$SPLIT")" = cc07224cd3dfb271dbe502e42e2ea46301027ca0
+          mkdir -p "$(dirname "$SPLIT")"
+          cp "../residual/$SPLIT" "$SPLIT"
+          export OMA_FC="$GITHUB_WORKSPACE/fc"
+          rc=0
+          bash tools/check.sh "$SPLIT" "$GITHUB_WORKSPACE/verdict-split.json" || rc=$?
+          jq -r '.verdict, .reason, .log' "$GITHUB_WORKSPACE/verdict-split.json"
+          test "$rc" = 0
+          jq -e '.verdict == "accepted"' "$GITHUB_WORKSPACE/verdict-split.json"
+
       - name: Preserve the checker verdict
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: repeated-eleven-residue64-verdict
-          path: verdict.json
+          path: |
+            verdict.json
+            verdict-split.json
           if-no-files-found: ignore
