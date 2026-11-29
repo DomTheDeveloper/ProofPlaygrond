@@ -30,3 +30,5 @@ The project establishes neither an unconditional worst-case polynomial-bit-time 
 [Ten study reports, methods, score tables and full example transcripts](../artifacts/sawtooth/README.md)
 
 [Open factoring models and paper-level proof obligations](projects/factoring-exponents/README.md)
+
+[Tooth and midpoint claim register](TOOTH-FORMULAS.md) records the open uniform bit-cost specifications `FastPrefix` and `FastLevels`, the generic CRT/count-to-model proof obligation, and the status of the first-step and probability bounds.

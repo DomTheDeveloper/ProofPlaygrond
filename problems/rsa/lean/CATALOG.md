@@ -68,3 +68,5 @@ The finite checks using native evaluation and any explicit proof placeholders or
 | Feature | Location |
 | --- | --- |
 | native_decide | [projects/prediction-checks/ExactCountBit.lean, line 19](projects/prediction-checks/ExactCountBit.lean#L19) |
+
+[Tooth geometry, square-form and midpoint declarations](TOOTH-FORMULAS.md) · [Arithmetic and axiom audit](ToothAudit.lean).
