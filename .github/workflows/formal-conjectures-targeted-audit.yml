@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'audit/formal-conjectures-target.env'
+      - '.github/audit/formal-conjectures-target.env'
   pull_request:
     branches: [main]
     paths:
-      - 'audit/formal-conjectures-target.env'
+      - '.github/audit/formal-conjectures-target.env'
   workflow_dispatch:
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source controller/audit/formal-conjectures-target.env
+          source controller/.github/audit/formal-conjectures-target.env
           test -n "${REPOSITORY:-}"
           test -n "${COMMIT_SHA:-}"
           test -n "${MODULE:-}"

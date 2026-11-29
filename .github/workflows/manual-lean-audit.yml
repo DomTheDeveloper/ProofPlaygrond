@@ -17,6 +17,10 @@ on:
         description: Exact commit SHA preferred; branch names are allowed during development
         required: true
         type: string
+      problem:
+        description: Optional folder name under problems/ for the Lean project to audit
+        required: false
+        type: string
       target_kind:
         description: How to invoke Lean
         required: true
@@ -77,14 +81,33 @@ jobs:
 
       - name: Record resolved commit and locate the Lean project
         id: source
+        env:
+          PROBLEM: ${{ inputs.problem }}
         run: |
           set -euo pipefail
           git rev-parse HEAD | tee "$RUNNER_TEMP/resolved-sha.txt"
-          if [[ -f lean/lean-toolchain && ! -f lean-toolchain ]]; then
-            echo 'project=lean' >> "$GITHUB_OUTPUT"
-          else
-            echo 'project=.' >> "$GITHUB_OUTPUT"
+          project=.
+          if [[ -n "$PROBLEM" ]]; then
+            project="problems/$PROBLEM/lean"
+            if [[ ! "$PROBLEM" =~ ^[a-zA-Z0-9_-]+$ || ! -f "$project/lean-toolchain" ]]; then
+              echo 'Choose a problem folder containing a Lean project.' >&2
+              exit 1
+            fi
+          elif [[ ! -f lean-toolchain ]]; then
+            if [[ -f lean/lean-toolchain ]]; then
+              project=lean
+            else
+              shopt -s nullglob
+              pins=(problems/*/lean/lean-toolchain)
+              if (( ${#pins[@]} == 1 )); then
+                project="${pins[0]%/lean-toolchain}"
+              elif (( ${#pins[@]} > 1 )); then
+                echo 'Multiple Lean projects found. Select a problem for this audit.' >&2
+                exit 1
+              fi
+            fi
           fi
+          echo "project=$project" >> "$GITHUB_OUTPUT"
           printf 'Requested ref: %s\n' '${{ inputs.source_ref }}'
           printf 'Resolved SHA: %s\n' "$(cat "$RUNNER_TEMP/resolved-sha.txt")"
 

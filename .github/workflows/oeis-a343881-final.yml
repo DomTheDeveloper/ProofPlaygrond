@@ -7,12 +7,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'audit/oeis-a343881-final.trigger'
+      - 'problems/oeis-a343881/audit/oeis-a343881-final.trigger'
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize]
     paths:
-      - 'audit/oeis-a343881-final.trigger'
+      - 'problems/oeis-a343881/audit/oeis-a343881-final.trigger'
   workflow_dispatch:
 
 permissions:
@@ -48,8 +48,8 @@ jobs:
           set -euo pipefail
           cd proof
           test "$(git rev-parse HEAD)" = "7db1d1a3347619a7c3f5d0662c43d77ed47e130e"
-          mkdir -p ../checker/audit/results
-          git rev-parse HEAD > ../checker/audit/results/oeis-a343881-resolved-sha.txt
+          mkdir -p ../checker/problems/oeis-a343881/audit/results
+          git rev-parse HEAD > ../checker/problems/oeis-a343881/audit/results/oeis-a343881-resolved-sha.txt
 
       - name: Install repository-pinned Lean
         shell: bash
@@ -82,17 +82,17 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          : > ../checker/audit/results/oeis-a343881-final.log
+          : > ../checker/problems/oeis-a343881/audit/results/oeis-a343881-final.log
           "$HOME/.elan/bin/lake" build 'FormalConjectures.OEIS.«343881»' \
-            2>&1 | tee ../checker/audit/results/oeis-a343881-final.log
+            2>&1 | tee ../checker/problems/oeis-a343881/audit/results/oeis-a343881-final.log
           cat > "$RUNNER_TEMP/A343881AxiomAudit.lean" <<'EOF'
           import FormalConjectures.OEIS.«343881»
           #print axioms OeisA343881.conjecture
           EOF
           "$HOME/.elan/bin/lake" env lean "$RUNNER_TEMP/A343881AxiomAudit.lean" \
-            2>&1 | tee -a ../checker/audit/results/oeis-a343881-final.log
+            2>&1 | tee -a ../checker/problems/oeis-a343881/audit/results/oeis-a343881-final.log
           if grep -E 'sorryAx|Lean\.(trustCompiler|ofReduce|ofReduceBool)' \
-              ../checker/audit/results/oeis-a343881-final.log; then
+              ../checker/problems/oeis-a343881/audit/results/oeis-a343881-final.log; then
             echo 'Forbidden axiom or compiler-trust dependency detected.' >&2
             exit 1
           fi
@@ -102,10 +102,10 @@ jobs:
         working-directory: checker
         shell: bash
         run: |
-          printf 'outcome=%s\n' '${{ steps.compile.outcome }}' > audit/results/oeis-a343881-outcome.txt
+          printf 'outcome=%s\n' '${{ steps.compile.outcome }}' > problems/oeis-a343881/audit/results/oeis-a343881-outcome.txt
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add audit/results/oeis-a343881-*
+          git add problems/oeis-a343881/audit/results/oeis-a343881-*
           git commit -m 'Record final OEIS A343881 audit transcript [skip ci]' || true
           git push origin HEAD:main
 
