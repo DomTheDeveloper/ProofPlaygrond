@@ -1,0 +1,9 @@
+import BinaryMultiplication
+
+#print axioms BinaryMultiplication.binary_restoration_reduction
+#print axioms BinaryMultiplication.binary_restoration_verification
+#print axioms BinaryMultiplication.canonicalEquiv
+#print axioms BinaryMultiplication.solution_counts_equal
+#print axioms BinaryMultiplication.finite_solutions
+#print axioms BinaryMultiplication.dense_print_work
+#print axioms BinaryMultiplication.transfer_decider

@@ -1,0 +1,193 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in,top=0.92in,bottom=0.9in,headheight=15pt,headsep=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{1D2C36}
+\definecolor{accent}{HTML}{175B60}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\hypersetup{pdftitle={Binary Multiplication with Missing Digits Is NP-Complete},
+  pdfauthor={@DomTheDeveloper},pdfsubject={A solution-preserving reduction for binary arithmetical restoration}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Binary multiplication with missing digits}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\raggedbottom
+\begin{document}
+\color{ink}\thispagestyle{first}
+{\LARGE\sffamily\bfseries Binary Multiplication with Missing Digits\\[3pt] Is NP-Complete\par}
+\vspace{6pt}
+{\normalsize\texttt{@DomTheDeveloper}\hfill November 28, 2026\par}
+\vspace{12pt}
+\textbf{Abstract.}
+Given a binary long multiplication with some digits erased, can its blanks be
+filled consistently? We prove NP-completeness even when the multiplier is
+printed in full. We encode one variable per block of the multiplicand and make
+selected blocks of the product count how often each row of an incidence matrix
+is covered. The blocks are wide enough to prevent carries between counts.
+The construction gives a bijection between exact covers and completed
+multiplications. The accompanying Lean development verifies the bijection, the
+puzzle printer and its polynomial work bound, and a verifier for the
+printed-multiplier problem.
+
+\section{The decision problem}
+An instance prints a multiplicand, a multiplier, one partial row for every
+multiplier bit, and a product. Each cell is $0$, $1$, or a blank that can be
+filled independently. A numeral occupying more than one cell must start with
+$1$. A single cell may contain $0$. The partial row for bit $i$, starting at the
+least significant bit, is shifted left by $i$ places. Its numeral must equal
+the multiplicand if that bit is $1$, and must be the single digit $0$ otherwise.
+A completion fills all the cells and satisfies the multiplication.
+For the binary input encoding, the pairs $00,01,10,11$ denote zero, one, a
+blank, and a row terminator, respectively. This determines every row uniquely.
+
+Matsui proved hardness for every fixed base at least three and identified the
+binary case as open in 2013 \cite[p.~403]{matsui}. We use the same independent
+blanks and leading-digit convention. The binary construction will put several
+ordinary bit positions between the quantities it needs to distinguish.
+
+\begin{theorem}\label{thm:main}
+Deciding whether a binary long multiplication with missing digits has a
+completion is NP-complete. The problem remains NP-complete when every
+digit of the multiplier is printed. There is a polynomial-time reduction
+from Exact Cover to this restriction that preserves the number of solutions.
+\end{theorem}
+
+\textit{Membership in $\NP$.}
+Guess both operands in their displayed widths. Check their printed cells and
+leading digits, form their product by shift-and-add, and check the product
+and every partial row against the given masks and widths. The witness length
+is at most the input length, and the number of elementary bit operations is
+polynomial in that length. This works for both versions of the problem.
+
+\section{Encoding exact-cover counts}
+Let $A\in\{0,1\}^{m\times r}$ be a dense incidence matrix. A witness
+$x\in\{0,1\}^{r}$ is an exact cover when $Ax=\mathbf 1$ over the integers.
+The subproblem with exactly three ones in each row is Monotone One-in-Three
+3SAT and is NP-complete \cite{matsui,schaefer}. We use zero-based indices.
+
+\newpage
+Set $s=r+1$, $b=r+2$, $B=2^b$, and $L=ms$. Give row $i$ the target block
+$k_i=is+r$. Define
+\[
+ U(x)=\sum_{j=0}^{r-1}x_jB^j,\qquad
+ V=\sum_{i=0}^{m-1}\sum_{j=0}^{r-1}A_{ij}B^{k_i-j}.
+\]
+Here $V$ depends only on the input matrix. Within row $i$, the exponents
+$k_i-j$ run through $is+1,\ldots,is+r$. These intervals are disjoint, so
+each digit of $V$ in base $B$ is either $0$ or $1$.
+
+\begin{lemma}\label{lem:counts}
+The base-$B$ digit of $U(x)V$ at $k_i$ equals $\sum_{j<r}A_{ij}x_j$.
+\end{lemma}
+\begin{proof}
+Write $v_t$ for digit $t$ of $V$, with $v_t=0$ outside its support.
+In the formal product the coefficient at $k$ is
+$c_k=\sum_{j<r}x_jv_{k-j}$. At most $r$ terms contribute, hence
+$0\le c_k\le r<B$. All these coefficients are therefore already base-$B$
+digits. At $k=k_i$ the construction gives $v_{k_i-j}=A_{ij}$ for every
+$j<r$.
+\end{proof}
+
+\subsection*{The printed multiplication}
+Let $H=b(r+L+3)$ and $R=2^H$. The two operands will be
+\[
+                    p=R+U(x),\qquad q=R+V .
+\]
+Print the following rows, with bit position $0$ at the right.
+\begin{itemize}\setlength\itemsep{2pt}
+\item In the $H+1$ cells for $p$, print the leading $1$. Leave bit $bj$
+blank for each $0\le j<r$ and print zero in every other cell.
+\item Print all $H+1$ bits of $q$. For each $1$ of $q$, print a partial
+row of width $H+1$ with a leading $1$ and all remaining cells blank.
+For each $0$ of $q$, print the single digit $0$. Place the rows at their
+usual shifts.
+\item Print a product of width $2H+1$ with a leading $1$. Fix all $b$ bits
+of block $k_i$ to the binary representation of one for every $i<m$. In
+each such block only its least significant bit is $1$. Leave all remaining
+product cells blank.
+\end{itemize}
+Since $U<B^r$, $V<B^L$, and both bounds are at most $R/4$, the operands
+have exactly the printed widths. Their product satisfies
+\[
+           R^2\le pq < (5R/4)^2<2R^2,
+           \qquad pq\equiv U(x)V\pmod{2^H}.
+\]
+Every required block ends below bit $H$, since $k_i<L$ and $bL<H$.
+Lemma~\ref{lem:counts} shows that its full pattern matches precisely when row
+$i$ has count one. The other product bits and all partial rows are then
+forced by $p$ and $q$. Conversely, every completion has the specified
+multiplicand mask, so reading its bits $bj$ recovers a unique $x$.
+These maps are inverse, including when either solution set is empty.
+
+\newpage
+\subsection*{Size and running time}
+Write $S=1+m+r+mr$. Then
+\[
+ H=(r+2)(r+mr+m+3)\le (S+3)^2.
+\]
+The three main rows use $4H+3$ cells, and the $H+1$ partial rows use at
+most $(H+1)^2$ more. Row delimiters add linear overhead. The printer can
+visit each cell using indices bounded by $2H+1$ for word positions. It
+computes each block and offset by division by $b$ and $s$, and reads the
+corresponding incidence bit when one is needed. Even a sequential scan
+of all $mr$ input bits for each lookup takes polynomial time. For positive
+dimensions, including the hard family, $S\le 3mr+1$. Alternatively,
+unary dimension markers and the dense matrix give an explicit input of
+length $O(S)$ in every dimension.
+This proves a polynomial-time many-one reduction to both puzzle
+languages and completes the proof of Theorem~\ref{thm:main}.
+
+\subsection*{A two-row example}
+Take $A=\left(\begin{smallmatrix}1&0\\1&1\end{smallmatrix}\right)$.
+Now $B=16$, $H=44$, $k_0=2$, $k_1=5$, and $V=16^2+16^4+16^5$.
+The two tested blocks read $x_0$ and $x_0+x_1$. The values below are the
+integer values of the four-bit blocks.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$x_0$ & $x_1$ & block 2 & block 5 & completion \\
+\midrule
+0 & 0 & 0 & 0 & no \\
+1 & 0 & 1 & 1 & yes \\
+0 & 1 & 0 & 1 & no \\
+1 & 1 & 1 & 2 & no \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{What Lean verifies}
+In the companion project, \code{canonicalEquiv} constructs the bijection,
+and \code{solution\_counts\_equal} proves equality of the finite solution
+counts. The theorem \code{binary\_restoration\_reduction} combines correctness,
+a polynomial bound on the work of the explicit printer, and a bound on its
+output length. The theorem \code{binary\_restoration\_verification} certifies a
+bit-level verifier for arbitrary puzzles with a printed multiplier. It
+bounds the charged work by $80(\mathrm{serialSize}(P)+|w|+2)^2$ for a
+puzzle $P$ and a candidate word $w$.
+
+A separate Lean file states both NP-completeness claims for explicit binary
+languages in a Turing-machine complexity library. That package currently
+gives definitions for those claims. The source problem's NP-hardness and
+the polynomial-time Turing-machine implementation of the list operations are
+the steps supplied by the mathematical argument. The repository contains the
+Lean source, build instructions, and an axiom audit.\enspace
+\href{https://github.com/DomTheDeveloper/math}{\textsf{github.com/DomTheDeveloper/math}}
+
+\begin{thebibliography}{2}\small
+\bibitem{matsui} T. Matsui. NP-completeness of Arithmetical Restorations.
+\textit{Journal of Information Processing} 21(3), 402--404, 2013.
+\href{https://doi.org/10.2197/ipsjjip.21.402}{doi:10.2197/ipsjjip.21.402}.
+\bibitem{schaefer} T. J. Schaefer. The complexity of satisfiability problems.
+\textit{Proceedings of the Tenth Annual ACM Symposium on Theory of Computing},
+216--226, 1978. \href{https://doi.org/10.1145/800133.804350}{doi:10.1145/800133.804350}.
+\end{thebibliography}
+\end{document}
