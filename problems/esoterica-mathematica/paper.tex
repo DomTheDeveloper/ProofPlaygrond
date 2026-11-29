@@ -1,0 +1,249 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Esoterica Mathematica},
+  pdfauthor={Dom the Developer},
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Esoterica Mathematica}
+\author{Dom the Developer}
+\date{July 2026 discussions. Reading edition, November 28, 2026}
+
+\begin{document}
+\maketitle
+
+The July 2026 New Math discussions proposed several ways of doing arithmetic with more structure than a numerical answer can show. Genealogical Algebra retains an expression's ancestry. Accessible Cardinality counts distinctions available to a specified observer. Axiom Dynamics lets the assumptions of a theory change over time. The notes below put these ideas in finite models where a reader can calculate both sides of each claim.
+
+The names, guiding questions, the two ways to make five, and the proposed connectives for impossible numbers come from the July discussions. The proofs and finite worked models are presented here in a November 2026 reading edition. Standard constructions retain their customary mathematical names.
+
+\subsection{Genealogical Algebra}\label{genealogical-algebra}
+
+Suppose two students arrive at five. One writes \(2+3\) and the other writes \(1+4\). A numerical answer key marks both as correct. A description of their work has to distinguish them. Write
+
+\[5_{[2,3]} =_{\mathrm{value}} 5_{[1,4]}, \qquad 5_{[2,3]} \ne_{\mathrm{lineage}} 5_{[1,4]}.\]
+
+Take expressions to be finite rooted ordered trees. A leaf records a numeral and an internal node records an operation. Evaluation \(\mathrm{ev}\) replaces each leaf with its integer value and each internal node with the result of its operation. Two trees have equal lineage if their labeled ordered trees agree. They have equal value if their evaluations agree.
+
+\textbf{Proposition.} Value equality is a congruence for addition and multiplication of these trees. If \(s\) and \(s'\) have the same evaluation, replacing \(s\) with \(s'\) inside any expression preserves its value.
+
+\textbf{Proof.} A context is a tree with one hole. In the bare hole the claim is the hypothesis. At each enclosing node the other child's value is fixed and the value in the hole is unchanged. Applying the node operation therefore leaves the parent's value unchanged. Induction on the depth of the hole reaches the root.
+
+This proves precisely when an ordinary simplification is justified. Replacing \(2+3\) with \(5\) preserves the result of later multiplication by seven. It changes the answer to ``How many additions were performed?'' A model intended to answer that question must retain more information.
+
+\subsection{Which history do we keep?}\label{lineage-quotients}
+
+Write \(T\) for the set of trees and identify trees with the same evaluation. The map from the resulting equivalence classes to the integers represented by \(T\), sending a class to its common value, is a bijection. It is well defined by the definition of a class, injective because equal values give the same class, and surjective onto the represented integers by construction.
+
+Between full syntax and the final value there are useful intermediate descriptions. With ordinary addition, one can forget the order of two siblings while retaining each operand. A different description retains the number of additions. These descriptions can separate different pairs of trees.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2000}}
+  >{\centering\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\centering\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\centering\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Expressions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Equal value?
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Same multiset of leaves?
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Same number of additions?
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(2+3\) and \(3+2\) & yes & yes & yes \\
+\(2+3\) and \(1+4\) & yes & no & yes \\
+\((1+1)+3\) and \(2+3\) & yes & no & no \\
+\end{longtable}
+
+The example suggests a design question. Which facts about a computation should survive rewriting? Ordered trees retain more than the table records. In database provenance, a related question leads to polynomials that record how input facts support an output. Green, Karvounarakis and Tannen develop that construction for relational queries.
+
+\subsection{Accessible Cardinality and Privacy}\label{accessible-cardinality}
+
+Let \(S\) be a finite nonempty set. An observation \(o\) is a function on \(S\). Given a family \(\Omega\) of permitted observations, identify \(x\) and \(y\) when \(o(x)=o(y)\) for every \(o\in\Omega\). This is an equivalence relation because equality of each observation is reflexive, symmetric and transitive. Define
+
+\[\operatorname{Acc}_{\Omega}(S)=|S/{\equiv_\Omega}|.\]
+
+Equivalently, send \(s\) to the tuple of all its observable values. Two elements have the same tuple exactly when they are equivalent. Accessible cardinality is therefore the size of the image of the tuple map.
+
+Take \(S=\{0,1,2,3,4,5\}\). Parity alone has two accessible classes. The remainder modulo three has three. Taken together, their six pairs distinguish all six elements. To see this, equal remainders in both coordinates force the difference to be divisible by six. Two distinct elements of \(S\) differ by less than six.
+
+In a privacy application, releasing both observations reveals more than either release viewed on its own. The class count also misses an important detail. A partition into blocks of sizes \((3,3)\) and one into sizes \((5,1)\) both have accessible cardinality two. Only the second contains a singleton. When the question is how much a particular disclosure reveals about a particular person, the block containing that observation matters.
+
+\subsection{The price of a second question}\label{refinement}
+
+If \(\Omega\subseteq\Lambda\), every \(\Lambda\)-class lies in a single \(\Omega\)-class. Sending a fine class to that containing class is surjective. For finite \(S\) this proves \(\operatorname{Acc}_{\Omega}(S)\leq\operatorname{Acc}_{\Lambda}(S)\).
+
+For two single observations \(u\) and \(v\) write \(a=|u(S)|\), \(b=|v(S)|\). Their joint observation obeys
+
+\[\max(a,b)\leq |(u,v)(S)|\leq \min(|S|,ab).\]
+
+The upper bound counts pairs of possible outputs. Projection of the joint image onto either coordinate gives the lower bound. Repeating the same observation twice attains the lower bound if both image sizes agree. The preceding example with remainders modulo two and three attains the product bound.
+
+A second question may be chosen after hearing the first answer. Its output is then a transcript whose second component depends on the first. Inside each first-answer block \(B\), count only the answers that the chosen follow-up can produce on \(B\). The sum of those counts is the number of possible transcripts. This elementary decomposition links the observer model to the separate \emph{Question Algebra} monograph.
+
+\subsection{Axiom Dynamics}\label{axiom-dynamics}
+
+The proposal begins with a sequence of axiom sets \(A_0,A_1,\ldots\). Before counting persistent or oscillating theorems, one needs a consequence relation. Here the language consists of propositions \(p,q\) and ordinary Boolean connectives. Write \(A\models\varphi\) if every truth assignment satisfying all members of \(A\) satisfies \(\varphi\).
+
+Consider the two recurring states \(A=\{p\}\) and \(B=\{q\}\). Alternate them forever. The sentence \(p\lor q\) holds in every state. The sentence \(p\) is entailed exactly at the even times when the initial state is \(A\). At times spent in \(B\), both \(p\) and its negation are compatible with the axioms. The steps where entailment fails need not entail the opposite.
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Sentence & Under \(A\) & Under \(B\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(p\lor q\) & entailed & entailed \\
+\(p\) & entailed & undecided \\
+\(\neg p\) & contradicted & undecided \\
+\(q\) & undecided & entailed \\
+\end{longtable}
+
+There is a simple boundary on the phenomenon. If every update only adds axioms, every model of the later state is a model of the earlier state. Entailment persists under such updates. In this semantics genuine alternation of an entailed sentence requires a step that removes or replaces assumptions, or a change of consequence relation.
+
+\subsection{Worldspace Mathematics}\label{worldspace}
+
+The July proposal describes a mathematical world by a language, axioms and rules of inference. For a finite worked model fix the language and inference rules and vary only the axioms. Put three permitted axiom sets at the vertices of a graph, and join two vertices when one allowed edit connects them. Distance now refers to a specified edit policy.
+
+For instance, declare the only edges to be \[\{p\}\longleftrightarrow\{p,q\}\longleftrightarrow\{q\}.\] From the left endpoint, the minimum number of edits needed to lose entailment of \(p\) is two. Allowing a direct replacement of \(p\) by \(q\) reduces that number to one. Thus a fragility distance is a property of the sentence, the starting theory and the edit graph together.
+
+The set of worlds that entail a sentence also connects Worldspace Mathematics to Repair Geometry. Starting outside that set, a shortest legal path into it is a repair. On a finite graph with nonnegative edge lengths and at least one reachable target, a shortest path exists: remove cycles from a path without increasing its length, then take a minimum over the finite set of simple paths. The proof identifies the assumption that makes an infimum attainable here.
+
+\subsection{Exception Mathematics and tagged zero}\label{exception-mathematics}
+
+The July notes used \(Z_{\times}(7)\) for the record left by multiplying seven by zero and \(Z_{\div}(7)\) for a division-by-zero record. Both remember an input. The first has ordinary numerical value zero. The second records a failed ordinary division. Distinguishing the constructors prevents one exceptional event from being mistaken for the other.
+
+For a finite set \(S\) of possible inputs, consider the record \(L(x)=(0,x)\). Projection onto the first component sends every input to zero. Projection onto the second recovers \(x\). More generally, if \(L(x)=(0,t(x))\) has a left inverse, then \(t\) is injective: equal tags would give equal records, and applying the left inverse would force equal inputs. At least \(|S|\) different tags are therefore necessary.
+
+A fraction with a zero denominator raises a separate algebraic question. Bergstra and Ponse define fracpairs over a reduced commutative ring and impose a congruence with an error element. A history-sensitive record may retain which input produced an error even when a numerical quotient identifies those errors. The choice of equations determines which observations survive.
+
+\subsection{More Imaginary Than Imaginary Numbers}\label{impossible-numbers}
+
+The July discussions used an impossible unit and symbols \(I_\varphi\) indexed by conditions. One proposed notation assigned addition to disjunction and multiplication to conjunction. A finite interpretation makes its laws precise. Choose a finite set \(W\) of worlds and let \(I_\varphi\) denote the subset where \(\varphi\) holds. Define
+
+\[I_\varphi+I_\psi=I_{\varphi\lor\psi},\qquad
+ I_\varphi I_\psi=I_{\varphi\land\psi}.\]
+
+Here addition is idempotent, since a subset united with itself is unchanged. Multiplication distributes over addition by distributivity of intersection over union. The additive and multiplicative identities are the empty set and \(W\). Empty truth sets resulting from different formulas become equal in this interpretation. A syntax-based interpretation can still tell their formulas apart.
+
+The proposal also wrote a reciprocal-looking symbol for negation. Under the set interpretation this is complementation. For a nonempty \(W\), intersecting a subset with its complement gives the empty set. A field inverse would have to give \(W\) instead. The calculation tells us exactly which familiar arithmetic law the notation gives up.
+
+\subsection{Quantum, observer and counterfactual numbers}\label{other-numbers}
+
+The imaginative catalog used ``quantum numbers'' as the preferred fictional name for an earlier ``dream numbers'' idea. It also proposed shy, observer, genealogical, counterfactual, void, retrocausal and self-rewriting numbers. These names start different modeling questions. A specification needs to say what a state is, what can be observed and how repeated observations behave.
+
+A small counterfactual model from the project is the tuple \((8,10,5,7)\), indexed by the actual world, intervention \(A\), intervention \(B\), and their combination. The interaction measured by the mixed difference is \(7-10-5+8=0\). Changing the last entry to \(9\) makes the interaction equal to two. The choice of that last entry expresses a substantive assumption about how the interventions combine.
+
+For a toy observer number, take a pair of integers \((a,b)\) and let the observer choose which coordinate to read. The states \((2,3)\) and \((2,9)\) agree for the first observer and disagree for the second. A physical quantum model would require its own states, measurements and probability law. The coordinate example supplies a consistent fictional rule on its own terms.
+
+\subsection{The outlined circle and the filled disk}\label{ontic-example}
+
+For \(r>0\), let \(D\) be the closed radius-\(r\) disk in the plane and \(S\) its boundary. The center belongs to \(D\) and does not belong to \(S\), so \(D\) and \(S\) are different sets. Their boundaries in the ambient plane nevertheless agree. Indeed \(D\) is closed with the usual open disk as its interior, while \(S\) is closed with empty interior. Both boundaries are \(S\).
+
+The observation \(X\mapsto\partial X\) therefore identifies this particular pair. Area distinguishes them, since the circle has planar area zero and the disk has area \(\pi r^2\). At radius zero both definitions give the same singleton. The \emph{Ontic Mathematics} monograph pursues this question under additional notions of equivalence.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\textwidth,height=\textheight]{figure.png}
+\caption{The circle and the disk give the same boundary.}
+\end{figure}
+
+The example also tests the general claims in these notes. Changing the observation changes accessible cardinality on the set \(\{S,D\}\). Recording the construction of the two shapes distinguishes their lineages even in a case where they coincide after evaluation. A theory of equality begins by saying what its objects and comparisons are.
+
+\subsection{Sources and companion manuscripts}\label{sources}
+
+The underlying project discussions took place in July 2026 under \emph{Genealogical Algebra Concepts}, \emph{Accessible Cardinality and Privacy}, \emph{Axiom Dynamics Explained}, \emph{Inventing New Mathematics}, \emph{Math Research Concepts}, \emph{More Imaginary Mathematics} and \emph{Esoteric Mathematics}. The companion monographs are \emph{Question Algebra}, \emph{Counterfactual Algebra}, \emph{Geometric Repair Theory} and \emph{Ontic Mathematics}.
+
+\begin{itemize}
+\tightlist
+\item
+  T. J. Green, G. Karvounarakis and V. Tannen, ``Provenance Semirings,'' PODS (2007), 31--40. \href{https://doi.org/10.1145/1265530.1265535}{Publisher record}
+\item
+  J. A. Bergstra and A. Ponse, ``Fracpairs and fractions over a reduced commutative ring,'' \emph{Indagationes Mathematicae} 27 (2016), 727--748. \href{https://arxiv.org/abs/1411.4410}{Preprint}
+\item
+  C. H. Bennett, ``Logical Reversibility of Computation,'' \emph{IBM Journal of Research and Development} 17 (1973), 525--532. \href{https://doi.org/10.1147/rd.176.0525}{Publisher record}
+\end{itemize}
+
+\end{document}

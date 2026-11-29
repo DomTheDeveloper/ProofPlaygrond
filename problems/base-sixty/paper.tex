@@ -1,0 +1,149 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Multiplicative Persistence in Base Sixty},
+  pdfauthor={Dom the Developer},
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Multiplicative Persistence in Base Sixty}
+\author{Dom the Developer}
+\date{July 2026 discussions. Reading edition, November 28, 2026}
+
+\begin{document}
+\maketitle
+
+The July project on Chaldean mathematics asked which number-theoretic questions become interesting in base sixty. Its persistence experiment asks how many times one can multiply the digits before the result is a single digit. This edition reconstructs the finite calculation for lengths two through six. The arithmetic does not depend on a particular historical notation.
+
+\subsection{How base sixty writes a number}\label{place-value}
+
+A digit belongs to \(\{0,\ldots,59\}\). Write the digits as a tuple so that, for example, \((31,46)_{60}\) means \(31\cdot60+46=1906\). Positional fractions work in the other direction: \[\frac18=\frac7{60}+\frac{30}{60^2}.\] In lowest terms a fraction terminates in base sixty exactly when its denominator divides \(60^k\) for some \(k\). The forward implication follows by putting a finite expansion over its common denominator. For the converse, if \(q\) divides \(60^k\), the numerator of \(a/q\) can be scaled to the denominator \(60^k\) and written in base sixty. Since \(60=2^2\cdot3\cdot5\), this gives a simple prime-factor criterion.
+
+Seven does not divide any power of sixty. Long division of \(1/7\) produces digits 8, 34, 17 and returns to remainder one. The block repeats. These two expansions illustrate how the choice of radix changes a familiar arithmetic question.
+
+\subsection{A digit-product experiment}\label{persistence}
+
+Define \(D(n)\) as the product of the digits in the base-sixty representation of \(n\). Its multiplicative persistence is \[P(n)=0\quad(0\le n<60),\qquad P(n)=1+P(D(n))\quad(n\ge60).\] This process terminates. If \(n=60a+b\) has at least two digits, the product of the digits of \(a\) is at most \(a\) by induction on its digit length. Hence \(D(n)\le ab<60a+b=n\) for \(0\le b<60\) and \(a>0\).
+
+The two-digit number \((31,46)_{60}\) takes eight steps. Writing the intermediate values in ordinary decimal notation gives
+
+\[1906,\ 1426,\ 1058,\ 646,\ 460,\ 280,\ 160,\ 80,\ 20.\]
+
+For instance, \(1426=23\cdot60+46\), and \(23\cdot46=1058\). The last value, twenty, already fits in one base-sixty digit.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\textwidth,height=\textheight]{figure.png}
+\caption{Eight digit products take 1906 to a single base-sixty digit.}
+\end{figure}
+
+\subsection{Exact finite maxima}\label{maxima}
+
+Let \(M(k)\) be the maximum persistence of an integer with exactly \(k\) base-sixty digits. For any nonzero digit product the ordering of the digits is irrelevant to the first step. Define \(R_0=\{1\}\) and build the attainable products by \[R_{k+1}=\bigcup_{d=1}^{59}dR_k.\] Induction proves that \(R_k\) contains precisely the products of \(k\) nonzero digits. A zero digit sends the product to zero in one step. Every product in \(R_k\) can be realized with a nonzero leading digit. For \(k\ge2\), the maximum is consequently \(1+\max_{t\in R_k}P(t)\).
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Digit length \(k\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Distinct positive products
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(M(k)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+A maximizing string of digits
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2 & 1,097 & 8 & 31, 46 \\
+3 & 11,704 & 10 & 17, 17, 47 \\
+4 & 87,936 & 12 & 19, 23, 57, 58 \\
+5 & 515,316 & 13 & 7, 51, 54, 54, 58 \\
+6 & 2,502,072 & 14 & 7, 11, 26, 37, 51, 51 \\
+\end{longtable}
+
+The accompanying Python program merges 59 sorted streams at each level and removes duplicates. It computes the persistence of each attainable product. To recover a maximizing digit string, it removes one allowed divisor at a time, requiring the remaining quotient to belong to the preceding level. Substituting the recovered digits back into the recurrence checks the witness.
+
+These are exhaustive finite maxima. A proof that persistence is bounded independently of the digit length would have to control future sets \(R_k\) as \(k\) increases. Five finite equalities alone cannot supply that bound.
+
+\end{document}

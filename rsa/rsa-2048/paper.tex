@@ -1,0 +1,176 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={RSA-2048 and the Comparison Products},
+  pdfauthor={Dom the Developer},
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{RSA-2048 and the Comparison Products}
+\author{Dom the Developer}
+\date{Research edition, November 28, 2026}
+
+\begin{document}
+\maketitle
+
+The November 2026 factoring project kept several records under the shorthand ``2048.'' One concerns the published RSA-2048 challenge number. Others concern generated integers with the same bit length. This reading edition collects the mathematical conclusions of the project retrospective, the midpoint study, and the finite sawtooth and carry experiments. An observation can apply to all three kinds of input while having a different evidential meaning in each.
+
+\subsection{Three records with different inputs}\label{records}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Record
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What was available
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What the experiment established
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Published RSA-2048 challenge & Public integer & A neighborhood of one proposed midpoint was excluded under the balanced-width assumption. Either side remained possible. \\
+Structured 2,048-bit comparison products & Deliberately designed instances with specified structure & Across three experiments the archive counted 41 distinct integers whose recorded factors multiplied back exactly. \\
+Labeled examples used in geometric plots & The product and a supplied factor pair & Factor locations and paths could be checked against the labels. Those checks measured agreement with known answers. \\
+\end{longtable}
+
+The midpoint study also included 4,608 generated comparison products and eight deliberately placed controls. The bounded experiment recorded zero recoveries in the former group and eight in the latter. These eight controls belong to an individual experiment. They should not be added to the retrospective's deduplicated count of 41.
+
+\subsection{An exclusion and a direction}\label{exclusion}
+
+The published midpoint study assumed two 1,024-bit prime factors. Around the first arithmetic cut on its larger-factor axis, it excluded 285,301,112,939 consecutive integer positions. Within this model the larger factor is at least 142,650,556,465 positions away from the cut. The excluded interval accounts for approximately \(2^{-982.85}\) of the initial search range.
+
+There are two possible statements about a midpoint. One says the unknown point is outside a neighborhood of the midpoint. The other says it lies on a specified side. The first statement permits two surviving intervals. It cannot justify deleting either one in a binary search. The published RSA-2048 challenge was still unresolved by these experiments.
+
+A finite picture makes the logic visible. If an unknown integer lies between 1 and 31, and 14 through 18 are ruled out, the surviving possibilities are 1 through 13 and 19 through 31. Every ruled-out value can be eliminated with certainty, yet the remaining sets have equal size. The numerical cut and the logical branch are different pieces of information.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\textwidth,height=\textheight]{figure.png}
+\caption{An excluded middle leaves an interval on either side.}
+\end{figure}
+
+\subsection{What the sawtooth scores measured}\label{scores}
+
+Put products of distinct primes into rows indexed by their larger prime. Ordering the smaller primes within each row gives a sawtooth plot. A sequence of comparisons with publicly known row tips yields an observation word. The archived experiment grouped all 33,550,336 products in its finite triangle by these words.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Scoring rule on that triangle
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Correct
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Fraction
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Best first-turn label for the reported tip observations & 27,217,608 & 81.1247\% \\
+Best exact-row guess for each full tip word & 47,650 & 0.1420\% \\
+\end{longtable}
+
+The denominators match, but the labels being predicted differ. The larger rows also contain more products, so the first-turn labels are imbalanced. Always predicting the more common right turn already scores about 74.99\% in the first-turn experiment.
+
+For any finite labeled dataset the optimal score based solely on an observation \(w\) can be written \[\frac{1}{T}\sum_w \max_y n(w,y),\] where \(T\) counts examples and \(n(w,y)\) counts examples with observation \(w\) and true label \(y\). Each observation receives one guess. Choosing its largest class maximizes its contribution independently. Changing \(y\) from a first turn to an entire row changes this sum.
+
+\subsection{Conditioning on information}\label{conditioning}
+
+In a separate experiment the fourth-bit prediction was evaluated only on inputs whose larger factor had the true prefix 111. A repeat sample gave 1,969 correct decisions among 2,433 inputs. The continuous size model gave a corresponding benchmark when the source distribution was known. These figures describe a conditional decision at a supplied prefix.
+
+For a sequence of predictions define \(E_j\) to mean that the first \(j\) predictions all agree with the truth. Then \(E_{j+1}\subseteq E_j\). Even a good estimate for one conditional step needs the earlier prefixes and all later steps to be correct before the entire path is right. Replacing a true prefix by the algorithm's own previous guesses changes the population presented to the next step.
+
+A carry experiment asks a third question. In multiplication, a column bit can depend on the incoming carry. Supplying a true carry pattern changes the input. The project also studied the distribution of XOR coordinates under modular addition of exponent words. A predictable relation between two hidden exponent bits need not determine either individual factor bit. For example, knowing two bits differ still allows both ordered pairs \((0,1)\) and \((1,0)\).
+
+\subsection{What remains open in this work}\label{scope}
+
+The project established conditional identities, finite measurements and specific exclusions. Its archive contains no verified prime factors for the published challenge and no proof of a general classical polynomial-time factoring algorithm. Exact row lookup, a useful probabilistic ranking, and a certificate that selects the correct half of a search interval have distinct success criteria.
+
+The research collection also contains papers on fractional solutions to multiplication tableaux, the information in tip words, the fourth-bit model, and carry reflection. Each preserves the assumptions of its own experiment. The game paper \emph{Perfect 2048} uses the same number in its title for an unrelated problem about tile merges.
+
+\textbf{Sources in the project.} \emph{What the RSA factoring work established}, \emph{A midpoint test on RSA-2048}, \emph{Where the 81.12\% comes from}, \emph{How much does a tooth path reveal?}, \emph{The limit of the fourth-bit signal}, and \emph{Two Pascal rows explain the carry pattern}. The records were compared on November 28, 2026. This public reading edition follows the reported counts and the labels used in those records.
+
+\end{document}

@@ -1,0 +1,121 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Fictional Mathematics},
+  pdfauthor={Dom the Developer},
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Fictional Mathematics}
+\author{Dom the Developer}
+\date{July 2026 discussions. Reading edition, November 28, 2026}
+
+\begin{document}
+\maketitle
+
+What rules would make a fictional mathematical field playable on paper? The July 2026 project explored enlargement, expressive names for imaginary number systems and the question of whether a program's output can be proved. This reading edition returns to three examples and spells out how to test their rules. Wumbology takes its name from the \emph{SpongeBob SquarePants} episode ``Mermaid Man and Barnacle Boy IV.'' The geometric research monograph is a separate work in this collection.
+
+\subsection{Wumbology and Miniwumbo}\label{wumbology}
+
+The project used Wumbology in two ways. The dissertation treats geometric enlargement in three and four dimensions. An earlier game treats a transformation as reversible when it carries enough context. Writing \(W\) for Wumbo and \(M\) for Miniwumbo, its defining test is \[M(W(x))=x.\] One playful example turns seven into a zero carrying the tag seven. When the tag is read, Miniwumbo returns seven. If a display hides the tag then every such state looks like zero to the viewer.
+
+Here is the general rule behind the trick. Suppose \(W:S\to T\) and \(M:T\to S\) satisfy the displayed equation for every \(x\) in \(S\). If \(W(x)=W(y)\), applying \(M\) gives \(x=y\). Thus \(W\) is injective. On a set of eight possible inputs, a display with a single visible symbol needs at least eight distinguishable hidden states to recover the input. Three binary switches suffice, one for each bit of a number from zero through seven.
+
+This gives a game for two players. The first secretly chooses a digit from zero through seven and sets the switches according to a public code. The second sees only two switches and must identify the digit. With the ordinary three-bit code, every visible pair has two possible completions. Restoring the third switch restores a unique answer.
+
+\subsection{What does ``bigger'' mean?}\label{enlargement}
+
+Choose a disk of radius two. Doubling every position vector about the center gives a disk of radius four. Its diameter doubles and its area grows by a factor of four. Adding a fixed collar of width two also gives a disk of radius four. Those two enlargement rules agree on that particular disk.
+
+Try them on a disk of radius three. Doubling gives radius six, while the collar gives radius five. A single before-and-after picture did not determine an operator. In symbols, dilation \(D_s\) sends a radius \(r\) to \(sr\), while an offset \(E_t\) sends it to \(r+t\). Their composition laws differ: \[D_sD_u=D_{su},\qquad E_tE_v=E_{t+v}.\] \includegraphics[width=0.8\textwidth,height=\textheight]{figure.png}
+
+The dissertation asks which observables change under an enlargement, which are preserved, and how the answer depends on the underlying geometry. Its illustrations include projections of four-dimensional regular polytopes.
+
+\subsection{Arithmetic for an imaginary character}\label{fictional-numbers}
+
+Give a character a pair of counters, one visible in daylight and the other at night. Define addition coordinate by coordinate. A daylight observer sees \((2,7)\) and \((2,1)\) as the same number. After adding \((3,4)\), both daylight readings are still five. If the character swaps its counters before reading, the agreement disappears.
+
+The reason is precise. Projection onto the daylight counter commutes with coordinatewise addition. It does not commute with a swap in the sense required for the daylight reading to determine the next reading. An operation is compatible with what the audience can observe when it sends indistinguishable inputs to indistinguishable outputs. One counterexample suffices to disprove compatibility.
+
+In the original imaginative catalog the names included shy numbers, observer numbers and self-rewriting numbers. This two-counter game supplies a new worked example for the reading edition. Each further rule can be tested with the same question: can two states that look alike now give different observations later?
+
+\subsection{Can you prove the output of a program?}\label{program-output}
+
+The July conversation tested the idea on a small program that computes \(x^2+1\). At input three, the arithmetic trace is \(3\cdot3+1=10\). The proof needs both the program text and a number system in which the displayed operations have their claimed meanings.
+
+For a proof about every input, start with zero and add the integers from one through \(n\). Immediately before adding \(k+1\), use the invariant \(s=k(k+1)/2\). It holds initially at \(k=0\). Adding \(k+1\) gives \((k+1)(k+2)/2\), establishing the invariant for the next iteration. After \(n\) additions the loop has the claimed value.
+
+Changing the rules changes what is provable about output. In signed 32-bit arithmetic with wraparound, the integer \(4,000,000,000\) prints as \(4,000,000,000-2^{32}=-294,967,296\). Run the same calculation with unbounded integers and the positive value survives. The language semantics play the same role as the rules of the fictional field.
+
+\subsection{A small challenge}\label{challenge}
+
+Invent an enlargement operation on a finite set that is reversible and strictly increases an integer-valued size at every step. Can it exist if the operation sends the set to itself?
+
+For a nonempty finite set, choose an object of maximal size. Its image would have to be larger, a contradiction. Letting the object carry a history does not change that proof as long as the enlarged collection of possible states is still finite. An infinite model does exist: on the integers, \(W(x)=x+1\) and \(M(x)=x-1\). The distinction between a finite game and an unbounded one decides the question.
+
+\end{document}

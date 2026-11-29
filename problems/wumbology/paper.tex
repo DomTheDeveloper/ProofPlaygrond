@@ -1,0 +1,272 @@
+\documentclass[12pt,letterpaper,twoside,openright]{book}
+
+\usepackage[margin=1.08in,inner=1.18in,outer=0.98in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.32}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0.20em}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs,longtable,tabularx,array,multirow}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{caption,subcaption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\definecolor{WumboBlue}{HTML}{1D4ED8}
+\definecolor{WumboPurple}{HTML}{6D28D9}
+\definecolor{WumboOrange}{HTML}{C2410C}
+\definecolor{WumboInk}{HTML}{1F2937}
+\definecolor{WumboLight}{HTML}{EFF6FF}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing,shapes.geometric,fit,matrix}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\lstdefinestyle{wumbocode}{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  rulecolor=\color{black!25},
+  backgroundcolor=\color{black!2},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{black!55},
+  keywordstyle=\color{WumboBlue}\bfseries,
+  commentstyle=\color{ForestGreen},
+  stringstyle=\color{WumboOrange},
+  showstringspaces=false
+}
+\lstset{style=wumbocode}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\setlist[itemize]{itemsep=.25em,topsep=.4em}
+\setlist[enumerate]{itemsep=.25em,topsep=.4em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\scshape Wumbology}
+\fancyhead[RO]{\small\nouppercase{\leftmark}}
+\fancyfoot[LE,RO]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{WumboInk}}
+  {\filleft\Large\color{WumboPurple}\chaptertitlename\ \thechapter}
+  {1ex}
+  {\titlerule[1.2pt]\vspace{1.3ex}\filright}
+  [\vspace{1.2ex}\titlerule]
+\titleformat{\section}{\Large\bfseries\color{WumboBlue}}{\thesection}{.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{WumboInk}}{\thesubsection}{.7em}{}
+\usepackage{imakeidx}
+\makeindex[columns=2,title=Subject Index]
+\usepackage[backend=biber,style=alphabetic,sorting=nyt,maxbibnames=99,giveninits=true]{biblatex}
+\addbibresource{references.bib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Wumbology: A General Theory of Geometric Enlargement in Three and Four Dimensions},
+  pdfauthor={Dom the Developer},
+  pdfsubject={Proposed mathematical research program in geometric enlargement},
+  pdfkeywords={enlargement geometry, convex geometry, curvature flow, four-manifolds, symplectic geometry, persistent homology}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{problem}[theorem]{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newtcolorbox{establishedbox}[1][]{
+  enhanced,breakable,colback=blue!3,colframe=WumboBlue,
+  title={Established result},fonttitle=\bfseries,#1}
+\newtcolorbox{proposedbox}[1][]{
+  enhanced,breakable,colback=orange!4,colframe=WumboOrange,
+  title={Proposed Wumbology construction},fonttitle=\bfseries,#1}
+\newtcolorbox{statusbox}[1][]{
+  enhanced,breakable,colback=purple!3,colframe=WumboPurple,
+  title={Scholarly status},fonttitle=\bfseries,#1}
+
+\DeclareMathOperator{\Vol}{Vol}
+\DeclareMathOperator{\Area}{Area}
+\DeclareMathOperator{\reach}{reach}
+\DeclareMathOperator{\Ric}{Ric}
+\DeclareMathOperator{\Scal}{Scal}
+\DeclareMathOperator{\Hess}{Hess}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\PD}{PD}
+\DeclareMathOperator{\Crit}{Crit}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Id}{Id}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\W}{\mathfrak{W}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\SigW}{\boldsymbol{\Sigma}_{\!W}}
+\newcommand{\Defect}{\mathfrak{D}}
+\newcommand{\dH}{d_{\mathrm H}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\defeq}{\coloneqq}
+\newcommand{\figref}[1]{\Cref{#1}}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\Large\scshape Independent Research Dissertation in Mathematical Sciences\par}
+\vspace{0.8cm}
+{\Huge\bfseries\color{WumboInk} WUMBOLOGY\par}
+\vspace{0.3cm}
+{\LARGE\bfseries A General Theory of Geometric Enlargement\par}
+\vspace{0.25cm}
+{\Large in Three and Four Dimensions\par}
+\vspace{0.8cm}
+\includegraphics[width=.72\textwidth]{cover_geometry.png}
+\vfill
+{\Large Dom the Developer\par}
+\vspace{0.35cm}
+{\large Research monograph and proposed dissertation framework\par}
+\vspace{0.2cm}
+{\large July 2026\par}
+\end{center}
+\end{titlepage}
+
+\frontmatter
+
+\chapter*{Scholarly Status and Scope}
+\addcontentsline{toc}{chapter}{Scholarly Status and Scope}
+\begin{statusbox}
+\textbf{Wumbology is proposed here as a new organizing framework, not represented as an already recognized branch of mathematics.} The word is used as a memorable label for a precise research program centered on families of enlargement operators. All classical theorems are attributed to the established literature. Definitions, propositions, synthesis principles, conjectures, and open problems introduced specifically for this manuscript are marked as such. The manuscript is an independent research monograph and is not represented as a degree awarded by, or submitted to, any university.
+\end{statusbox}
+
+The purpose of mathematical invention is not to rename a collection of known results and declare victory. A legitimate new field must isolate a stable class of objects, define operations that expose previously scattered structure, prove nontrivial transfer principles, clarify which invariants are natural, and generate questions that are not merely linguistic variants of old ones. This dissertation therefore treats the proposed subject conservatively. It begins from the mature theories of parallel bodies, curvature measures, tube formulas, geometric flows, blow-up analysis, persistent homology, conformal geometry, symplectic four-manifolds, and geometric inference. It then builds a common operator language in which those theories can be compared without erasing their differences.
+
+The central object is not ``a bigger copy.'' It is a parameterized enlargement process
+\[
+  \E=\{\E_t\}_{t\in I},\qquad \E_t:X\longmapsto \E_t(X),
+\]
+together with observables, singular times, inverse questions, and compatibility structures. Uniform scaling is one example. Metric offsets, anisotropic Minkowski sums, inverse-curvature flow, conformal deformation, symplectic inflation, blow-up magnification, and topological thickening are others. A theory becomes wumbological when the process of becoming larger is itself the object of study.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This dissertation proposes \emph{Wumbology} as a rigorous umbrella theory for geometric enlargement. Its mathematical core is a family of operators acting on geometric objects in metric, smooth, measure-theoretic, topological, and symplectic categories. The theory records not only the enlarged object but also the derivative of enlargement, semigroup defect, curvature response, singularity spectrum, topological persistence, and reconstructive information carried by the entire enlargement path. The framework is developed in three and four dimensions, where geometric visualization remains possible while curvature, topology, and analysis already display their most important nonlinear phenomena.
+
+The first part establishes the operator axioms, a calculus of enlargement generators, a category of enlargement processes, and a hierarchy of observables. The second part specializes to three-dimensional parallel bodies, focal singularities, knot tubes, medial axes, topology changes, curvature-driven expansion, and numerical realization. The third part treats four-dimensional phenomena: Steiner polynomials, regular 4-polytopes, hyperspherical slicing, conformal geometry, symplectic inflation, packing, blow-up, gauge-theoretic restrictions, and Ricci-flow behavior. Later parts develop blow-up analysis, tangent cones, persistent Wumbology, inverse problems, stochastic and anisotropic enlargements, optimal-transport formulations, stability theory, and a proposed unified Wumbo signature.
+
+Several new results are proved inside the proposed formalism. These include functoriality and semigroup-defect identities, recovery of intrinsic volumes from the convex offset-volume signature, Hausdorff stability of metric enlargements, an obstruction to reconstruction from scalar volume signatures alone, curvature-controlled bounds for regular offset times, and compatibility principles linking filtration interleavings to Wumbo signatures. These results are deliberately framed as syntheses or consequences of established mathematics rather than unverified breakthroughs. The dissertation closes with a research program of concrete conjectures and computational experiments.
+
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+The motivating intuition is simple: geometry has many theories of becoming larger, but no single language that places them side by side. Convex geometers enlarge by Minkowski addition. Differential geometers move hypersurfaces along normal fields. Analysts evolve them by nonlinear partial differential equations. Topologists thicken sets and watch homology appear and disappear. Geometric measure theorists enlarge infinitesimal neighborhoods in order to expose tangent cones. Symplectic geometers inflate cohomology classes and blow up balls. Each subject has its own invariants and its own notion of singular behavior.
+
+The term \emph{Wumbology} is intentionally memorable, but the mathematics is not intended as parody. The discipline proposed here asks a sober question: what survives when ``enlargement'' is abstracted to the level of an operator family with geometry, dynamics, and observation attached? The answer is not that all enlargement processes are the same. The answer is that they possess comparable structural features: initialization, monotonicity, composition, infinitesimal generation, critical events, asymptotic regimes, and inverse data. These common features support genuine theorems and new comparative questions.
+
+A second aim is visual. Four-dimensional geometry is too often treated as symbolically inaccessible. The figures in this work are generated from explicit coordinates and numerical procedures. A 4-polytope is shown by a stated projection; a hypersphere is shown through 3-dimensional slices; the Clifford torus and Hopf fibers are shown through stereographic projection. These are representations, not literal visual access to four-dimensional space, and their limitations are discussed alongside their use.
+
+\chapter*{Contributions and Reading Map}
+\addcontentsline{toc}{chapter}{Contributions and Reading Map}
+The manuscript makes five kinds of contribution.
+\begin{enumerate}
+  \item It gives a precise definition of a wumbological system and distinguishes metric, smooth, topological, measure, stochastic, and symplectic enlargements.
+  \item It introduces common observables: the Wumbo signature, singularity spectrum, semigroup defect, information-loss profile, and reconstruction class.
+  \item It proves a collection of elementary-to-intermediate transfer theorems that connect these observables to established results such as the Steiner formula, distance-function stability, and persistence stability.
+  \item It develops a computational visualization library for 3D objects and projected 4D objects without using generative imagery.
+  \item It formulates open problems that are genuinely about relationships among enlargement theories rather than about renaming isolated classical questions.
+\end{enumerate}
+
+Readers primarily interested in convex geometry may begin with Chapters 6, 13, 24, and 27. Readers interested in geometric analysis should focus on Chapters 7, 10, 18, 19, and 26. Readers interested in topology and data analysis may begin with Chapters 8, 20, and 25. Four-dimensional geometers may proceed directly to Chapters 12--18. The final research agenda is concentrated in Chapters 28--30.
+
+\chapter*{Notation and Conventions}
+\addcontentsline{toc}{chapter}{Notation and Conventions}
+Unless stated otherwise, metric spaces are complete, manifolds are smooth, and measures are Radon. The closed Euclidean unit ball in $\R^n$ is $\B^n$, the unit sphere is $\Sph^{n-1}$, and Minkowski addition is denoted by $A\oplus B$. The closed metric offset of $A$ is
+\[
+  A_t=\{x:\dist(x,A)\le t\}.
+\]
+For convex bodies, $V_j$ denotes the $j$th intrinsic volume, with normalization chosen so that
+\[
+ \Vol_n(K+t\B^n)=\sum_{j=0}^n \kappa_{n-j}V_j(K)t^{n-j}.
+\]
+Homology is taken over a fixed field unless otherwise noted. The symbol $\dH$ denotes Hausdorff distance. Curvature sign conventions are stated locally because the parallel-surface formula changes appearance with orientation. Original terminology is capitalized sparingly; the adjective \emph{wumbological} indicates dependence on an enlargement process rather than mere size.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+
+\part{Foundations of Enlargement as Mathematics}
+\include{chapters/ch01_problem}
+\include{chapters/ch02_axioms}
+\include{chapters/ch03_category}
+\include{chapters/ch04_calculus}
+\include{chapters/ch05_observables}
+
+\part{Three-Dimensional Wumbology}
+\include{chapters/ch06_parallel3d}
+\include{chapters/ch07_curvature}
+\include{chapters/ch08_topology}
+\include{chapters/ch09_knots}
+\include{chapters/ch10_flows}
+\include{chapters/ch11_computation3d}
+
+\part{Four-Dimensional Wumbology}
+\include{chapters/ch12_r4}
+\include{chapters/ch13_steiner4d}
+\include{chapters/ch14_polytopes}
+\include{chapters/ch15_conformal}
+\include{chapters/ch16_symplectic}
+\include{chapters/ch17_fourtopology}
+\include{chapters/ch18_ricci4d}
+
+\part{Analysis, Topology, and Inverse Theory}
+\include{chapters/ch19_blowups}
+\include{chapters/ch20_persistence}
+\include{chapters/ch21_inverse}
+\include{chapters/ch22_stochastic}
+\include{chapters/ch23_variational}
+
+\part{The Proposed Unified Theory}
+\include{chapters/ch24_signature}
+\include{chapters/ch25_stability}
+\include{chapters/ch26_singularities}
+\include{chapters/ch27_theorems}
+\include{chapters/ch28_conjectures}
+\include{chapters/ch29_applications}
+\include{chapters/ch30_program}
+
+\appendix
+\include{chapters/appA_formulae}
+\include{chapters/appB_algorithms}
+\include{chapters/appC_figures}
+\include{chapters/appD_glossary}
+\include{chapters/appE_problems}
+\include{chapters/appF_proofs}
+\include{chapters/appG_bibliography_map}
+
+\backmatter
+\nocite{*}
+\printbibliography[heading=bibintoc,title={Bibliography}]
+\printindex
+
+\end{document}

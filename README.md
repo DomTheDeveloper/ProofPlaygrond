@@ -1,44 +1,131 @@
-# Mathematics
+# Mathematics work
 
-Papers, Lean proofs, and computational certificates. The [playground](playground/) lists open questions and unfinished formalizations.
+by Dom the Developer
+
+## Featured work
+
+- [Binary Multiplication with Missing Digits Is NP-Complete](problems/missing-digits/) · [PDF](problems/missing-digits/paper.pdf)
+- [Perfect 2048](problems/perfect-2048/) · [PDF](problems/perfect-2048/paper.pdf)
+- [Geometric Repair Theory](problems/repair-geometry/) · [PDF](problems/repair-geometry/paper.pdf)
+
+[Website](https://domthedeveloper.com/math/) · [Complete bibliography](https://domthedeveloper.com/math/papers/) · [New Math reading list](https://domthedeveloper.com/math/new-math/) · [Playground](https://domthedeveloper.com/math/playground/)
 
 ## Number theory
 
-| Paper | Result | Files |
-| --- | --- | --- |
-| [Fixed Points of a Proper-Divisor Sum](problems/divisor-sums/) | The weighted proper-divisor sum fixes 21. Exact certificates exclude other fixed points with least prime at most 647 and leave five exponent cases open when the least prime is 653. | [PDF · 18 pages](problems/divisor-sums/paper.pdf) · [TeX](problems/divisor-sums/paper.tex) · [Lean](problems/divisor-sums/lean/) |
-| [The Eventual Minimum for Perfect-Power Products](problems/power-products/) | Valuation vectors give the eventual minimum in OEIS A343881 for every fixed k > 1. At k = 12, the full prime row is determined, with minimum 144 at all primes from 7 onward. | [PDF · 20 pages](problems/power-products/paper.pdf) · [TeX](problems/power-products/paper.tex) · [Lean](problems/power-products/lean/) |
-| [Equal GCDs among Seven Semiprimes](problems/seven-semiprimes/) | Every seven distinct semiprimes contain three with equal pairwise gcds. A graph on prime factors classifies every six-member obstruction as two disjoint triangles. | [PDF · 19 pages](problems/seven-semiprimes/paper.pdf) · [TeX](problems/seven-semiprimes/paper.tex) · [Lean](problems/seven-semiprimes/lean/) |
+- [Fixed Points of a Proper-Divisor Sum](https://domthedeveloper.com/math/problems/divisor-sums/) · [PDF](problems/divisor-sums/paper.pdf) · [LaTeX](problems/divisor-sums/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/divisor-sums/lean)
+- [The Eventual Minimum for Perfect-Power Products](https://domthedeveloper.com/math/problems/power-products/) · [PDF](problems/power-products/paper.pdf) · [LaTeX](problems/power-products/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/power-products/lean)
+- [Equal GCDs among Seven Semiprimes](https://domthedeveloper.com/math/problems/seven-semiprimes/) · [PDF](problems/seven-semiprimes/paper.pdf) · [LaTeX](problems/seven-semiprimes/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/seven-semiprimes/lean)
+
+## Integer sequences and divisibility
+
+- [Multiplicative Persistence in Base Sixty](https://domthedeveloper.com/math/problems/base-sixty/) · [PDF](problems/base-sixty/paper.pdf) · [LaTeX](problems/base-sixty/paper.tex) · [Complete source](problems/base-sixty/source.zip) · [Verification code](https://github.com/DomTheDeveloper/math/blob/main/problems/base-sixty/verify.py)
+- [The Lower Bound for A069004 Fails](https://domthedeveloper.com/math/problems/gaussian-primes/) · [PDF](problems/gaussian-primes/paper.pdf)
+- [A Squarefree Divisibility Theorem for Cubes of Central Binomial Coefficients](https://domthedeveloper.com/math/problems/binomial-cubes/) · [PDF](problems/binomial-cubes/paper.pdf)
+- [The Powers of Two in A189286](https://domthedeveloper.com/math/problems/a189286-bits/) · [PDF](problems/a189286-bits/paper.pdf)
+- [The Exact Power of Two in A189286](https://domthedeveloper.com/math/problems/a189286-valuation/) · [PDF](problems/a189286-valuation/paper.pdf)
+- [Density Zero for the Equality Set of A245212](https://domthedeveloper.com/math/problems/a245212-density/) · [PDF](problems/a245212-density/paper.pdf)
+- [Numbers with One Odd Prime Factor](https://domthedeveloper.com/math/problems/a245212-prime-powers/) · [PDF](problems/a245212-prime-powers/paper.pdf)
+- [A Sharp Gap for Two Odd Prime Factors](https://domthedeveloper.com/math/problems/a245212-two-primes/) · [PDF](problems/a245212-two-primes/paper.pdf)
+- [First Occurrences in a Divisor Sequence](https://domthedeveloper.com/math/problems/divisor-first-occurrences/) · [PDF](problems/divisor-first-occurrences/paper.pdf)
+- [The First Eight in A251758](https://domthedeveloper.com/math/problems/a251758-eight/) · [PDF](problems/a251758-eight/paper.pdf)
+- [Exact Periods of Two Central-Binomial Stirling Transforms](https://domthedeveloper.com/math/problems/stirling-periods/) · [PDF](problems/stirling-periods/paper.pdf)
+- [Stirling Transforms, Continued Fractions and Exact Dyadic Cycles](https://domthedeveloper.com/math/problems/stirling-fractions/) · [PDF](problems/stirling-fractions/paper.pdf)
+- [Prime Divisors of Algebraic Coefficient Sequences](https://domthedeveloper.com/math/problems/algebraic-coefficients/) · [PDF](problems/algebraic-coefficients/paper.pdf)
+- [A Missing Prime in A363415](https://domthedeveloper.com/math/problems/quadratic-products/) · [PDF](problems/quadratic-products/paper.pdf)
+- [Prime Proportions at Consecutive Powers](https://domthedeveloper.com/math/problems/prime-proportions/) · [PDF](problems/prime-proportions/paper.pdf)
+- [A Counterexample to a Four-Square Conjecture](https://domthedeveloper.com/math/problems/four-squares/) · [PDF](problems/four-squares/paper.pdf)
+- [Equal Pairwise GCDs for Arbitrary Integers](https://domthedeveloper.com/math/problems/equal-gcd-bound/) · [PDF](problems/equal-gcd-bound/paper.pdf)
+- [The Sharp Density Ratio for Two Divisors](https://domthedeveloper.com/math/problems/two-divisors/) · [PDF](problems/two-divisors/paper.pdf)
+- [Two Prime-Counting Inequalities](https://domthedeveloper.com/math/problems/prime-counting-inequalities/) · [PDF](problems/prime-counting-inequalities/paper.pdf)
 
 ## Discrete geometry
 
-| Paper | Result | Files |
-| --- | --- | --- |
-| [No Three in Line on a Checkerboard](problems/checkerboard/) | For either color of an n × n checkerboard, at most 2n − 4 centers can be chosen with no three collinear when n ≥ 6. The paper builds the weighted-line certificate and enumerates the six-board. | [PDF · 18 pages](problems/checkerboard/paper.pdf) · [TeX](problems/checkerboard/paper.tex) · [Lean](problems/checkerboard/lean/) |
-| [Contacts on the Honeycomb Lattice](problems/honeycomb/) | A boundary estimate and a family of clipped lattice patches give the exact maximum of 3n − ⌈√(3n)⌉ bonds among 2n honeycomb vertices. | [PDF · 18 pages](problems/honeycomb/paper.pdf) · [TeX](problems/honeycomb/paper.tex) · [Lean](problems/honeycomb/lean/) |
+- [No Three in Line on a Checkerboard](https://domthedeveloper.com/math/problems/checkerboard/) · [PDF](problems/checkerboard/paper.pdf) · [LaTeX](problems/checkerboard/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/checkerboard/lean)
+- [Contacts on the Honeycomb Lattice](https://domthedeveloper.com/math/problems/honeycomb/) · [PDF](problems/honeycomb/paper.pdf) · [LaTeX](problems/honeycomb/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/honeycomb/lean)
+
+## Geometry and graph certificates
+
+- [Asymptotic Integral Rounding for Checkerboard Packings](https://domthedeveloper.com/math/problems/checkerboard-rounding/) · [PDF](problems/checkerboard-rounding/paper.pdf) · [LaTeX](problems/checkerboard-rounding/paper.tex)
+- [Equal-Angle Cevian Concurrencies](https://domthedeveloper.com/math/problems/cevian-concurrencies/) · [PDF](problems/cevian-concurrencies/paper.pdf)
+- [A Certificate for Equal-Angle Cevian Concurrencies](https://domthedeveloper.com/math/problems/cevian-certificate/) · [PDF](problems/cevian-certificate/paper.pdf)
+- [A Counterexample to Graffiti.pc Conjecture 138](https://domthedeveloper.com/math/problems/graffiti-138/) · [PDF](problems/graffiti-138/paper.pdf)
+
+## Approximation theory
+
+- [Pointwise-Feasible Bernstein–Bézier Obstacle Finite Elements](https://domthedeveloper.com/math/problems/bernstein-obstacles/) · [PDF](problems/bernstein-obstacles/paper.pdf)
+- [Gaussian Asymptotics and a Voronovskaja Formula](https://domthedeveloper.com/math/problems/voronovskaja/) · [PDF](problems/voronovskaja/paper.pdf)
 
 ## Combinatorics and graph theory
 
-| Paper | Result | Files |
-| --- | --- | --- |
-| [A Shortest-Path Tree of the Rationals](problems/rational-tree/) | Adding one and taking a negative reciprocal generate rational levels with a four-state recurrence. Exact breadth-first search traces their first appearances through depth 17. | [PDF · 18 pages](problems/rational-tree/paper.pdf) · [TeX](problems/rational-tree/paper.tex) · [Lean](problems/rational-tree/lean/) |
-| [Spanning-Tree Leaves and Local Independence](problems/tree-leaves/) | Independent sets in local neighborhoods give a lower bound for the maximum number of leaves in a spanning tree. Cycles and a complete bipartite example illustrate equality. | [PDF · 18 pages](problems/tree-leaves/paper.pdf) · [TeX](problems/tree-leaves/paper.tex) · [Lean](problems/tree-leaves/lean/) |
-| [A Coloring for the Bound W(3,20) ≥ 389](problems/w3-20/) | An explicit coloring of 388 integers avoids red three-term and blue twenty-term progressions. The paper reproduces the Lean certificate and counts the red blockers in each twenty-term window. | [PDF · 18 pages](problems/w3-20/paper.pdf) · [TeX](problems/w3-20/paper.tex) · [Lean](problems/w3-20/lean/) |
+- [A Shortest-Path Tree of the Rationals](https://domthedeveloper.com/math/problems/rational-tree/) · [PDF](problems/rational-tree/paper.pdf) · [LaTeX](problems/rational-tree/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/rational-tree/lean)
+- [Spanning-Tree Leaves and Local Independence](https://domthedeveloper.com/math/problems/tree-leaves/) · [PDF](problems/tree-leaves/paper.pdf) · [LaTeX](problems/tree-leaves/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/tree-leaves/lean)
+- [A Coloring for the Bound W(3,20) ≥ 389](https://domthedeveloper.com/math/problems/w3-20/) · [PDF](problems/w3-20/paper.pdf) · [LaTeX](problems/w3-20/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/w3-20/lean)
 
 ## Combinatorial games
 
-| Paper | Result | Files |
-| --- | --- | --- |
-| [Three Opening Bites in Chomp](problems/chomp/) | Three legal bites on a 10 × 42 rectangle lead to explicit residual boards. The paper solves smaller boards by exact recursion and identifies the three losing-position certificates still needed in Lean. | [PDF · 18 pages](problems/chomp/paper.pdf) · [TeX](problems/chomp/paper.tex) · [Lean](problems/chomp/lean/) |
+- [Three Opening Bites in Chomp](https://domthedeveloper.com/math/problems/chomp/) · [PDF](problems/chomp/paper.pdf) · [LaTeX](problems/chomp/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/chomp/lean)
+- [Perfect 2048](https://domthedeveloper.com/math/problems/perfect-2048/) · [PDF](problems/perfect-2048/paper.pdf) · [LaTeX](problems/perfect-2048/paper.tex) · [Complete source](problems/perfect-2048/source.zip) · [Lean](https://github.com/DomTheDeveloper/2048/tree/e9ad94a79467e576f241b97cf28da883dcf8502b/lean-kernel/Game2048)
+- [Extremal Monotone 2048](https://domthedeveloper.com/math/problems/monotone-2048/) · [PDF](problems/monotone-2048/paper.pdf)
+- [Perfect 2048 and the Undo Button](https://domthedeveloper.com/math/problems/2048-lean/) · [PDF](problems/2048-lean/paper.pdf) · [Lean](https://github.com/DomTheDeveloper/2048/tree/e9ad94a79467e576f241b97cf28da883dcf8502b/lean-kernel/Game2048)
 
 ## Computational complexity
 
-| Paper | Result | Files |
-| --- | --- | --- |
-| [Binary Multiplication with Missing Digits Is NP-Complete](problems/missing-digits/) | A solution-preserving Exact Cover reduction proves NP-completeness for binary multiplication with erased digits, even with a fully printed odd multiplier. The paper also analyzes counting and uniqueness. | [PDF · 24 pages](problems/missing-digits/paper.pdf) · [TeX](problems/missing-digits/paper.tex) · [Lean](problems/missing-digits/lean/) |
+- [Binary Multiplication with Missing Digits Is NP-Complete](https://domthedeveloper.com/math/problems/missing-digits/) · [PDF](problems/missing-digits/paper.pdf) · [LaTeX](problems/missing-digits/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/missing-digits/lean)
+- [Nested Addition with Missing Digits Is in P](https://domthedeveloper.com/math/problems/nested-addition/) · [PDF](problems/nested-addition/paper.pdf) · [LaTeX](problems/nested-addition/paper.tex)
 
-## Reading and reproducing the papers
+## Computation and mathematical models
 
-Each problem page links to worked examples by PDF page number. From its problem directory, `latexmk -pdf paper.tex` builds the paper and its vector figures. `python3 examples.py` runs the finite examples using the Python 3.10+ standard library. Lean verification instructions accompany each proof.
+- [What Fixed Residues Can Prove About the Beaver Olympiad](https://domthedeveloper.com/math/problems/beaver-residues/) · [PDF](problems/beaver-residues/paper.pdf)
+- [How Far Away Can the First Jam Be?](https://domthedeveloper.com/math/problems/beaver-jam/) · [PDF](problems/beaver-jam/paper.pdf)
+- [P versus BQP in 2026](https://domthedeveloper.com/math/problems/p-versus-bqp/) · [PDF](problems/p-versus-bqp/paper.pdf)
+- [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](https://domthedeveloper.com/math/problems/algorithmica/) · [PDF](problems/algorithmica/paper.pdf)
 
-[Website](https://domthedeveloper.com/math/) · [Proof review and prior work](problems/REVIEW.md) · [domthedeveloper.com](https://domthedeveloper.com/)
+## Collatz-like systems
+
+- [Which Census Questions Can Be Settled?](https://domthedeveloper.com/math/problems/collatz-census/) · [PDF](problems/collatz-census/paper.pdf)
+- [Residue Classes Under Every Iterate](https://domthedeveloper.com/math/problems/collatz-residues/) · [PDF](problems/collatz-residues/paper.pdf)
+- [Descent and Cycles in the Split Map](https://domthedeveloper.com/math/problems/collatz-cycle-bounds/) · [PDF](problems/collatz-cycle-bounds/paper.pdf)
+- [Density-One Orbit Mergers](https://domthedeveloper.com/math/problems/collatz-mergers/) · [PDF](problems/collatz-mergers/paper.pdf)
+- [Every 128-Bit Start in CLS-056 Converges](https://domthedeveloper.com/math/problems/collatz-descent/) · [PDF](problems/collatz-descent/paper.pdf)
+- [How Often Does Each Cycle Occur?](https://domthedeveloper.com/math/problems/collatz-basins/) · [PDF](problems/collatz-basins/paper.pdf)
+- [Which Orbits Can Still Escape?](https://domthedeveloper.com/math/problems/collatz-avoidance/) · [PDF](problems/collatz-avoidance/paper.pdf)
+
+## RSA and integer factorization
+
+- [RSA-2048 and the Comparison Products](https://domthedeveloper.com/math/rsa/rsa-2048/) · [PDF](rsa/rsa-2048/paper.pdf) · [LaTeX](rsa/rsa-2048/paper.tex) · [Complete source](rsa/rsa-2048/source.zip)
+- [Prime Products, Linear Programming, and Missing Binary Digits](https://domthedeveloper.com/math/rsa/binary-product-polytopes/) · [PDF](rsa/binary-product-polytopes/paper.pdf)
+- [Prime Products and Hidden-State Games](https://domthedeveloper.com/math/rsa/hidden-state-games/) · [PDF](rsa/hidden-state-games/paper.pdf)
+- [Where the 81.12% Comes From](https://domthedeveloper.com/math/rsa/sawtooth-votes/) · [PDF](rsa/sawtooth-votes/paper.pdf)
+- [How Much Does a Tooth Path Reveal?](https://domthedeveloper.com/math/rsa/sawtooth-information/) · [PDF](rsa/sawtooth-information/paper.pdf)
+- [Where the Two Searches Split](https://domthedeveloper.com/math/rsa/sawtooth-paths/) · [PDF](rsa/sawtooth-paths/paper.pdf)
+- [The Limit of the Fourth-Bit Signal](https://domthedeveloper.com/math/rsa/fourth-bit-model/) · [PDF](rsa/fourth-bit-model/paper.pdf)
+- [Two Pascal Rows Explain the Carry Pattern](https://domthedeveloper.com/math/rsa/pascal-carries/) · [PDF](rsa/pascal-carries/paper.pdf)
+
+## Proposed mathematical frameworks
+
+- [Geometric Repair Theory](https://domthedeveloper.com/math/problems/repair-geometry/) · [PDF](problems/repair-geometry/paper.pdf) · [LaTeX](problems/repair-geometry/paper.tex) · [Complete source](problems/repair-geometry/source.zip)
+- [Counterfactual Algebra](https://domthedeveloper.com/math/problems/counterfactual-algebra/) · [PDF](problems/counterfactual-algebra/paper.pdf) · [LaTeX](problems/counterfactual-algebra/paper.tex) · [Complete source](problems/counterfactual-algebra/source.zip)
+- [Question Algebra](https://domthedeveloper.com/math/problems/question-algebra/) · [PDF](problems/question-algebra/paper.pdf) · [LaTeX](problems/question-algebra/paper.tex) · [Complete source](problems/question-algebra/source.zip)
+- [Historical Calculus](https://domthedeveloper.com/math/problems/historical-calculus/) · [PDF](problems/historical-calculus/paper.pdf) · [LaTeX](problems/historical-calculus/paper.tex) · [Complete source](problems/historical-calculus/source.zip)
+- [Shine Bright Like a Diamond](https://domthedeveloper.com/math/problems/diamond-sparkle/) · [PDF](problems/diamond-sparkle/paper.pdf) · [LaTeX](problems/diamond-sparkle/paper.tex) · [Complete source](problems/diamond-sparkle/source.zip)
+
+## Esoteric mathematics
+
+- [Esoterica Mathematica](https://domthedeveloper.com/math/problems/esoterica-mathematica/) · [PDF](problems/esoterica-mathematica/paper.pdf) · [LaTeX](problems/esoterica-mathematica/paper.tex) · [Complete source](problems/esoterica-mathematica/source.zip)
+- [Ontic Mathematics](https://domthedeveloper.com/math/problems/ontic-mathematics/) · [PDF](problems/ontic-mathematics/paper.pdf) · [LaTeX](problems/ontic-mathematics/paper.tex) · [Complete source](problems/ontic-mathematics/source.zip)
+
+## Just for Fun
+
+- [Wumbology](https://domthedeveloper.com/math/problems/wumbology/) · [PDF](problems/wumbology/paper.pdf) · [LaTeX](problems/wumbology/paper.tex) · [Complete source](problems/wumbology/source.zip)
+- [Fictional Mathematics](https://domthedeveloper.com/math/problems/fictional-mathematics/) · [PDF](problems/fictional-mathematics/paper.pdf) · [LaTeX](problems/fictional-mathematics/paper.tex) · [Complete source](problems/fictional-mathematics/source.zip)
+
+## Earlier proof archive
+
+- [OEIS A317940: positivity of a Dirichlet convolution root](https://domthedeveloper.com/crl/math/a317940/)
+- [Written on the Wall II graph conjectures](https://domthedeveloper.com/crl/math/wowii/)
+- [Erdős problem archive](https://domthedeveloper.com/crl/math/erdos/)
+- [OEIS A387471: triangle concurrency](https://domthedeveloper.com/crl/math/a387471/)
+- [Research status and certificates](https://domthedeveloper.com/crl/math/research/)
+- [Open research campaigns](https://domthedeveloper.com/crl/math/open-campaigns/)
+
+[Proof review and prior work](problems/REVIEW.md) · [domthedeveloper.com](https://domthedeveloper.com/)

@@ -1,0 +1,170 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{booktabs,longtable,array,tabularx,multirow}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,fit,matrix,shapes.geometric}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalize,noabbrev]{cleveref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{csquotes}
+\usepackage{doi}
+\usepackage{url}
+\usepackage{bm}
+\usepackage{stmaryrd}
+
+\onehalfspacing
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.25em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+\definecolor{deepblue}{RGB}{20,54,92}
+\definecolor{deepred}{RGB}{125,35,45}
+\definecolor{softgray}{RGB}{245,246,248}
+\definecolor{codegreen}{RGB}{35,110,70}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=deepblue,
+  citecolor=deepred,
+  urlcolor=deepblue,
+  pdftitle={Counterfactual Algebra: World-Indexed Algebra, Intervention Operators, Commutation Defects, and a Mixed Discrete-Smooth Calculus},
+  pdfauthor={Dom the Developer},
+  pdfsubject={A foundational research proposal for counterfactual algebra},
+  pdfkeywords={counterfactual algebra, causal inference, intervention, Mobius inversion, discrete calculus, possible worlds}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Counterfactual Algebra}
+\fancyhead[R]{Dom the Developer}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\titleformat{\section}{\Large\bfseries\color{deepblue}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\large\bfseries\color{deepblue}}{\thesubsection}{0.75em}{}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{principle}[theorem]{Principle}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{problem}[theorem]{Research Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{warning}[theorem]{Warning}
+
+\newcommand{\CF}{\operatorname{CF}}
+\newcommand{\World}{\mathsf{W}}
+\newcommand{\Act}{\mathsf{act}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Defect}{\mathfrak{D}}
+\newcommand{\Curv}{\mathfrak{K}}
+\newcommand{\Mbius}{\mathfrak{m}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\powerset}{\mathcal{P}}
+\newcommand{\up}{\uparrow}
+\newcommand{\down}{\downarrow}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\1}{\mathbf{1}}
+
+\lstdefinestyle{cfstyle}{
+  backgroundcolor=\color{softgray},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{deepblue}\bfseries,
+  commentstyle=\color{codegreen},
+  stringstyle=\color{deepred},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2
+}
+\lstset{style=cfstyle}
+
+\title{\textbf{Counterfactual Algebra}\\[0.4em]
+\large World-Indexed Algebra, Intervention Operators, Commutation Defects, and a Mixed Discrete--Smooth Calculus}
+\author{Dom the Developer\\\small Research draft proposing a mathematical program}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ordinary algebra assigns one value to a quantity in one realized state of affairs. Counterfactual algebra, as developed in this paper, assigns a coherent family of values across an explicitly modeled space of nearby worlds and equips that family with algebraic operators representing interventions, comparisons, interactions, and transport between worlds. For a finite family of binary conditions $I$, the elementary carrier is the world-indexed algebra $\CF_I(R)=R^{2^I}$, but the proposed theory is not merely a relabeling of a direct product. Its distinguishing structure is an action of an intervention semilattice (or, more generally, an intervention category or monoid), together with actualization maps, counterfactual difference operators, commutation defects, interaction tensors, and compatibility laws for global transformations. The central question is whether a transformation commutes with a world change: $F\tau_A=\tau_A F$. This question separates operations that can be evaluated independently in every world from operations whose meaning depends on cross-world coupling, model fitting, normalization, optimization, or causal recomputation.
+
+We develop a rigorous finite theory and several extensions. The Boolean-world algebra admits an idempotent-polynomial presentation $R[z_i:i\in I]/(z_i^2-z_i)$ and an exact M\"obius normal form whose coefficients quantify pure counterfactual interactions. Intervention shifts are commuting idempotent endomorphisms; their difference operators satisfy an exact discrete Leibniz rule and Boolean Taylor theorem. Smooth parameters can be added, producing a mixed calculus in which ordinary derivatives commute with counterfactual differences under explicit regularity assumptions. We introduce commutation-defect identities, intervention curvature for path-dependent systems, fixed-point and decomposition theorems, actualization ideals, probabilistic and Fourier decompositions, counterfactual linear algebra, differential equations, geometry, topology, category theory, logic, number theory, optimization, and program semantics.
+
+The framework is positioned against structural causal models, potential outcomes, possible-world semantics, modal and Boolean-valued algebra, database provenance semirings, variational programming, incremental computation, automatic differentiation, sensitivity analysis, factorial design, algorithmic recourse, and categorical probability. Much of the substrate is classical; the contribution claimed here is a unified algebraic package and a set of new definitions and elementary theorems inside that package. The paper identifies applications in causal analysis, debugging, feature-variant verification, scientific experimentation, economics, decision theory, robust optimization, explainable machine learning, and alternate-history simulation. It does not claim to solve a famous open problem. Instead, it formulates concrete research problems concerning representation, identifiability, compression, noncommutative interventions, sheaf gluing, and formal verification that could become a substantive new area if developed further.
+\end{abstract}
+
+\noindent\textbf{Keywords:} counterfactuals; algebra; causal inference; intervention; M\"obius inversion; discrete calculus; possible worlds; variational programming; semiring provenance; category theory.
+
+\vspace{0.75em}
+\noindent\textbf{Status and novelty statement.} This is a foundational research proposal, not a claim of established disciplinary consensus. Direct products, function algebras, Boolean-cube M\"obius inversion, possible-world semantics, potential outcomes, and structural causal models are established. The proposed term \emph{counterfactual algebra}, the particular package of world-indexed quantities plus intervention actions, the systematic use of commutation defects as a central invariant, and several theorem formulations below are presented as a new synthesis. Priority would require a more exhaustive historical search and peer review.
+
+\tableofcontents
+\newpage
+
+\input{sections/01_motivation}
+\input{sections/02_literature}
+\input{sections/03_foundations}
+\input{sections/04_representation}
+\input{sections/05_commutation}
+\input{sections/06_calculus}
+\input{sections/07_linear_algebra_geometry}
+\input{sections/08_probability_fourier}
+\input{sections/09_logic_category_sheaf}
+\input{sections/10_programming}
+\input{sections/11_causality_science}
+\input{sections/12_economics_decision_ml}
+\input{sections/13_other_math}
+\input{sections/14_open_questions}
+\input{sections/15_conclusion}
+
+\appendix
+\input{sections/app_a_proofs}
+\input{sections/app_b_algorithms}
+\input{sections/app_c_examples}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

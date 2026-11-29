@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSA-2048 and the Comparison Products | Mathematics work</title>
+<meta name="description" content="The published challenge, 41 deliberately structured comparison products, and the precise difference between predicting one turn and identifying a row.">
+<meta name="author" content="Dom the Developer">
+<link rel="canonical" href="https://domthedeveloper.com/math/rsa/rsa-2048/">
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: light; --ink: #20242b; --muted: #505966; --blue: #173f72; --wine: #73374b; --rule: #c8cbd0; }
+html { background: #fff; color: var(--ink); scroll-padding-top: 1rem; }
+body { max-width: 71rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3.25rem) 2.25rem; font: 1.075rem/1.54 "STIX Two Text", Georgia, "Times New Roman", serif; }
+a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: .17em; }
+a:visited { color: #62456e; } a:hover { color: #832b42; } a:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+h1,h2,h3 { font-weight: 600; text-wrap: balance; line-height: 1.17; }
+h1 { margin: .18rem 0 .32rem; font-size: clamp(2.3rem, 4.9vw, 3.85rem); letter-spacing: -.035em; }
+h2 { font-size: clamp(1.46rem, 2.5vw, 1.82rem); color: var(--wine); margin: 1.65rem 0 .78rem; letter-spacing: -.012em; }
+h3 { font-size: 1.13rem; margin: 1rem 0 .25rem; }
+p { margin: .52rem 0 .78rem; }
+.skip { position: absolute; top: -10rem; } .skip:focus { top: .5rem; left: .5rem; background: white; padding: .4rem; z-index: 1; }
+.mast { position: relative; border-bottom: 3px double var(--wine); padding: clamp(2rem, 6vw, 4.2rem) 0 1.35rem; display: flex; justify-content: space-between; align-items: end; gap: 1.2rem; }
+.byline { font-size: clamp(1.12rem, 2.2vw, 1.34rem); font-style: italic; margin: 0; color: #3d424c; }
+.utility, .crumb, .files, footer, .toc, .kind { font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; }
+.utility, .crumb, .files, footer, .kind { font-size: .9rem; line-height: 1.55; }
+.utility, .files, .crumb, .footlinks { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: .23rem; }
+.utility { justify-content: flex-end; } .utility a, .files a, footer a { white-space: normal; }
+.featured { padding: .1rem 0 1.25rem; border-bottom: 1px solid var(--rule); }
+.featured > h2 { margin: 1.55rem 0 1.05rem; }
+.lead-paper { display: grid; grid-template-columns: minmax(0,1fr) 12rem; align-items: center; gap: clamp(1rem,4vw,4rem); }
+.lead-paper h3 { font-size: clamp(1.53rem, 3.5vw, 2.23rem); margin: 0 0 .6rem; max-width: 39rem; }
+.lead-paper p { max-width: 42rem; }
+.illustration { margin: 0; padding: .45rem 0 .45rem 1.5rem; border-left: 1px solid var(--rule); text-align: center; }
+figure .digits { display: table; margin: 0 auto; text-align: right; font: 1.39rem/1.24 "STIX Two Text", Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: .16em; }
+.digits span { display: block; } .digits .bar { padding-top: .16rem; margin-top: .12rem; border-top: 1px solid currentColor; }
+.digits b { color: var(--wine); } figcaption { font-size: .94rem; line-height: 1.28; margin-top: .6rem; color: var(--muted); }
+.also-featured { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.6rem; max-width: 61rem; margin-top: .8rem; }
+.also-featured h3 { margin: .55rem 0 .2rem; } .also-featured p { font-size: 1rem; margin: 0; }
+.catalogue { display: grid; grid-template-columns: 11.6rem minmax(0,1fr); gap: clamp(1.7rem,4.5vw,4.2rem); padding-top: 1.6rem; }
+.toc { align-self: start; padding: .15rem 1.05rem .65rem 0; border-right: 1px solid var(--rule); font-size: .94rem; line-height: 1.35; }
+.toc h2 { color: var(--ink); margin: 0 0 .75rem; font: 600 1.05rem/1.3 Georgia,serif; }
+.toc ul, .bib { padding: 0; margin: 0; list-style: none; } .toc li { margin: 0 0 .54rem; } .toc .more { margin: .95rem 0 0; padding: .65rem 0 0; border-top: 1px solid var(--rule); }
+.subject { margin: 0 0 1.6rem; } .subject > h2 { border-bottom: 1px solid var(--rule); padding-bottom: .36rem; margin: 0 0 .8rem; }
+.entry { margin: 0 0 .94rem; } .entry h3 { margin: .18rem 0 .23rem; } .entry p { margin: .14rem 0; max-width: 48rem; }
+.files { margin: .43rem 0; color: var(--muted); } .sublist { padding-left: 1.3rem; margin: .45rem 0 1rem; } .sublist li { margin: .18rem 0; }
+.supplement { margin: .85rem 0; }
+footer { border-top: 1px solid var(--rule); margin-top: 1.35rem; padding-top: .75rem; }
+.detail { max-width: 53rem; } .detail main { max-width: 48rem; } .crumb { padding: 1.7rem 0 .85rem; border-bottom: 1px solid var(--rule); } .detail h1 { font-size: clamp(1.95rem,4.1vw,2.9rem); margin: 1.3rem 0 .52rem; }
+.detail .kind { color: var(--muted); margin: .4rem 0 .8rem; } .abstract { font-size: 1.14rem; line-height: 1.56; }
+.detail main h2 { margin: 1.5rem 0 .5rem; } .detail ul { padding-left: 1.25rem; } .detail li { margin: .23rem 0; }
+.detail .paper-body h2 { margin-top: 2rem; } .detail .bib { padding: 0; } .detail .bib li { margin-bottom: 1rem; }
+.detail .files { margin: .85rem 0 1.25rem; } .detail .paper-body { margin-top: 1.6rem; }
+math { font-size: 1em; } math[display="block"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: .24rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .99em; margin: 1rem 0; } th,td { text-align: left; padding: .4rem .48rem; vertical-align: top; border-bottom: 1px solid #dce0e3; } th { border-bottom: 1px solid #8b9199; }
+.collection-list { columns: 2 17rem; column-gap: 2rem; } .collection-list li { break-inside: avoid; }
+@media(max-width: 47rem) { .catalogue { display: block; } .toc { border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 .65rem; margin-bottom: 1.5rem; } .toc ul { display: flex; flex-wrap: wrap; column-gap: .95rem; row-gap: .25rem; } .toc li { margin: 0; } .toc .more { border: 0; padding: 0; } }
+@media(max-width: 38rem) { body { padding-left: 1.1rem; padding-right: 1.1rem; } .mast { display: block; padding-top: 1.9rem; } .utility { justify-content: flex-start; margin-top: .65rem; } .lead-paper { grid-template-columns: minmax(0,1fr); gap: .7rem; } .illustration { display: flex; align-items: center; gap: 1rem; text-align: left; padding: .45rem 0 .45rem .8rem; } figure .digits { margin: 0; font-size: 1.05rem; } figcaption { margin: 0; } .also-featured { grid-template-columns: 1fr; gap: .15rem; } th,td { padding: .32rem .22rem; overflow-wrap: anywhere; } }
+@media print { body { max-width: none; color: #111; margin: 0; padding: 0; font-size: 11pt; } .mast { display: block; padding-top: 0; } .utility, .toc, .crumb, footer, .skip { display: none; } .catalogue { display: block; } h1,h2,h3 { break-after: avoid; } .entry, tr, figure { break-inside: avoid; } a, a:visited { color: inherit; } }
+
+.inline-pdf { font: .84rem/1.2 Arial, sans-serif; white-space: nowrap; margin-left: .3rem; }
+.paper-body figure { margin: 1.15rem 0; text-align: center; } .paper-body figure img { max-width: 100%; height: auto; }
+
+</style>
+</head>
+<body class="detail"><a class="skip" href="#main">Skip to content</a>
+<nav class="crumb" aria-label="Breadcrumb"><a href="../../">Mathematics work</a><span aria-hidden="true">/</span><a href="../">RSA and integer factorization</a></nav><main id="main"><h1>RSA-2048 and the Comparison Products</h1><p class="kind">Public research retrospective · November 28, 2026</p><p class="abstract">The published challenge, 41 deliberately structured comparison products, and the precise difference between predicting one turn and identifying a row.</p><p class="files"><a href="paper.pdf">PDF</a> <a href="paper.tex">LaTeX</a> <a href="source.zip">Complete source</a></p><nav aria-label="Contents of this paper"><h2>Contents</h2><ul class="collection-list"><li><a href="#records">Three records with different inputs</a></li><li><a href="#exclusion">An exclusion and a direction</a></li><li><a href="#scores">What the sawtooth scores measured</a></li><li><a href="#conditioning">Conditioning on information</a></li><li><a href="#scope">What remains open in this work</a></li></ul></nav><article class="paper-body"><p>The November 2026 factoring project kept several records under the shorthand “2048.” One concerns the published RSA-2048 challenge number. Others concern generated integers with the same bit length. This reading edition collects the mathematical conclusions of the project retrospective, the midpoint study, and the finite sawtooth and carry experiments. An observation can apply to all three kinds of input while having a different evidential meaning in each.</p>
+<h2 id="records">Three records with different inputs</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Record</th>
+<th style="text-align: left;">What was available</th>
+<th style="text-align: left;">What the experiment established</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Published RSA-2048 challenge</td>
+<td style="text-align: left;">Public integer</td>
+<td style="text-align: left;">A neighborhood of one proposed midpoint was excluded under the balanced-width assumption. Either side remained possible.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Structured 2,048-bit comparison products</td>
+<td style="text-align: left;">Deliberately designed instances with specified structure</td>
+<td style="text-align: left;">Across three experiments the archive counted 41 distinct integers whose recorded factors multiplied back exactly.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Labeled examples used in geometric plots</td>
+<td style="text-align: left;">The product and a supplied factor pair</td>
+<td style="text-align: left;">Factor locations and paths could be checked against the labels. Those checks measured agreement with known answers.</td>
+</tr>
+</tbody>
+</table>
+<p>The midpoint study also included 4,608 generated comparison products and eight deliberately placed controls. The bounded experiment recorded zero recoveries in the former group and eight in the latter. These eight controls belong to an individual experiment. They should not be added to the retrospective’s deduplicated count of 41.</p>
+<h2 id="exclusion">An exclusion and a direction</h2>
+<p>The published midpoint study assumed two 1,024-bit prime factors. Around the first arithmetic cut on its larger-factor axis, it excluded 285,301,112,939 consecutive integer positions. Within this model the larger factor is at least 142,650,556,465 positions away from the cut. The excluded interval accounts for approximately <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>982.85</mn></mrow></msup><annotation encoding="application/x-tex">2^{-982.85}</annotation></semantics></math> of the initial search range.</p>
+<p>There are two possible statements about a midpoint. One says the unknown point is outside a neighborhood of the midpoint. The other says it lies on a specified side. The first statement permits two surviving intervals. It cannot justify deleting either one in a binary search. The published RSA-2048 challenge was still unresolved by these experiments.</p>
+<p>A finite picture makes the logic visible. If an unknown integer lies between 1 and 31, and 14 through 18 are ruled out, the surviving possibilities are 1 through 13 and 19 through 31. Every ruled-out value can be eliminated with certainty, yet the remaining sets have equal size. The numerical cut and the logical branch are different pieces of information.</p>
+<figure>
+<img src="figure.png" style="width:80.0%" alt="An excluded middle leaves an interval on either side." />
+<figcaption aria-hidden="true">An excluded middle leaves an interval on either side.</figcaption>
+</figure>
+<h2 id="scores">What the sawtooth scores measured</h2>
+<p>Put products of distinct primes into rows indexed by their larger prime. Ordering the smaller primes within each row gives a sawtooth plot. A sequence of comparisons with publicly known row tips yields an observation word. The archived experiment grouped all 33,550,336 products in its finite triangle by these words.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Scoring rule on that triangle</th>
+<th style="text-align: right;">Correct</th>
+<th style="text-align: right;">Fraction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Best first-turn label for the reported tip observations</td>
+<td style="text-align: right;">27,217,608</td>
+<td style="text-align: right;">81.1247%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Best exact-row guess for each full tip word</td>
+<td style="text-align: right;">47,650</td>
+<td style="text-align: right;">0.1420%</td>
+</tr>
+</tbody>
+</table>
+<p>The denominators match, but the labels being predicted differ. The larger rows also contain more products, so the first-turn labels are imbalanced. Always predicting the more common right turn already scores about 74.99% in the first-turn experiment.</p>
+<p>For any finite labeled dataset the optimal score based solely on an observation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> can be written <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>T</mi></mfrac><munder><mo>∑</mo><mi>w</mi></munder><munder><mo>max</mo><mi>y</mi></munder><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{1}{T}\sum_w \max_y n(w,y),</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> counts examples and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">n(w,y)</annotation></semantics></math> counts examples with observation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> and true label <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>. Each observation receives one guess. Choosing its largest class maximizes its contribution independently. Changing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> from a first turn to an entire row changes this sum.</p>
+<h2 id="conditioning">Conditioning on information</h2>
+<p>In a separate experiment the fourth-bit prediction was evaluated only on inputs whose larger factor had the true prefix 111. A repeat sample gave 1,969 correct decisions among 2,433 inputs. The continuous size model gave a corresponding benchmark when the source distribution was known. These figures describe a conditional decision at a supplied prefix.</p>
+<p>For a sequence of predictions define <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>j</mi></msub><annotation encoding="application/x-tex">E_j</annotation></semantics></math> to mean that the first <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> predictions all agree with the truth. Then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>⊆</mo><msub><mi>E</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">E_{j+1}\subseteq E_j</annotation></semantics></math>. Even a good estimate for one conditional step needs the earlier prefixes and all later steps to be correct before the entire path is right. Replacing a true prefix by the algorithm’s own previous guesses changes the population presented to the next step.</p>
+<p>A carry experiment asks a third question. In multiplication, a column bit can depend on the incoming carry. Supplying a true carry pattern changes the input. The project also studied the distribution of XOR coordinates under modular addition of exponent words. A predictable relation between two hidden exponent bits need not determine either individual factor bit. For example, knowing two bits differ still allows both ordered pairs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,1)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,0)</annotation></semantics></math>.</p>
+<h2 id="scope">What remains open in this work</h2>
+<p>The project established conditional identities, finite measurements and specific exclusions. Its archive contains no verified prime factors for the published challenge and no proof of a general classical polynomial-time factoring algorithm. Exact row lookup, a useful probabilistic ranking, and a certificate that selects the correct half of a search interval have distinct success criteria.</p>
+<p>The research collection also contains papers on fractional solutions to multiplication tableaux, the information in tip words, the fourth-bit model, and carry reflection. Each preserves the assumptions of its own experiment. The game paper <em>Perfect 2048</em> uses the same number in its title for an unrelated problem about tile merges.</p>
+<p><strong>Sources in the project.</strong> <em>What the RSA factoring work established</em>, <em>A midpoint test on RSA-2048</em>, <em>Where the 81.12% comes from</em>, <em>How much does a tooth path reveal?</em>, <em>The limit of the fourth-bit signal</em>, and <em>Two Pascal rows explain the carry pattern</em>. The records were compared on November 28, 2026. This public reading edition follows the reported counts and the labels used in those records.</p>
+</article><h2>Related work</h2><ul class="sublist"><li><a href="../sawtooth-votes/">Where the 81.12% Comes From</a></li><li><a href="../sawtooth-information/">How Much Does a Tooth Path Reveal?</a></li><li><a href="../fourth-bit-model/">The Limit of the Fourth-Bit Signal</a></li></ul></main>
+<footer><div class="footlinks"><a href="../../">Mathematics work</a><a href="../../papers/">Complete bibliography</a><a href="https://github.com/DomTheDeveloper/math">GitHub repository</a><a href="https://domthedeveloper.com/">Personal site</a></div></footer>
+</body></html>

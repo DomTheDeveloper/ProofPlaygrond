@@ -9,53 +9,80 @@
   <meta name="author" content="@DomTheDeveloper">
   <link rel="canonical" href="https://domthedeveloper.com/math/problems/w3-20/">
   <style>
-    :root { color-scheme: light; --ink: #20282b; --link: #194f78; --rule: #bcc9cb; }
-    html { background: #fff; color: var(--ink); }
-    body { margin: 2.7rem auto; max-width: 47rem; padding: 0 1.35rem; font: 1.075rem/1.56 "STIX Two Text", Georgia, serif; }
-    main, nav, section { min-width: 0; }
-    h1, h2, h3 { line-height: 1.21; }
-    h1 { font-size: clamp(1.95rem, 5vw, 2.6rem); margin: .25rem 0 .5rem; }
-    h2 { font-size: 1.45rem; margin: 1.65rem 0 .45rem; scroll-margin-top: 1rem; }
-    h3 { font-size: 1.12rem; margin: 0 0 .15rem; }
-    p { margin: .65rem 0; }
-    header { border-bottom: 1px solid var(--rule); padding-bottom: .25rem; }
-    ul { padding-left: 1.3rem; }
-    li { margin: .28rem 0; }
-    a { color: var(--link); text-underline-offset: .13em; }
-    a:visited { color: #664c75; }
-    a:focus-visible { outline: 2px solid #145e67; outline-offset: 3px; }
-    nav, .files, footer { font-size: .94em; }
-    .subjects { display: flex; flex-wrap: wrap; column-gap: 1.1rem; row-gap: .2rem; padding: .55rem 0 .15rem; }
-    .category { border-top: 1px solid var(--rule); margin: 1.45rem 0 0; }
-    .category h2 { margin: .7rem 0 1rem; }
-    .papers { list-style: none; padding: 0; margin: 0; }
-    .papers li { margin: 0 0 1.12rem; }
-    .papers p { margin: .16rem 0; }
-    .files { color: #49595d; }
-    footer { border-top: 1px solid var(--rule); margin-top: 1.75rem; padding-top: .65rem; }
-    @media (max-width: 36rem) { body { margin: 1.25rem auto; padding: 0 1rem; } h2 { font-size: 1.28rem; } }
-    @media print { body { margin: 0; max-width: none; } .subjects, footer { display: none; } .papers li { break-inside: avoid; } }
-  </style>
+* { box-sizing: border-box; }
+:root { color-scheme: light; --ink: #20242b; --muted: #505966; --blue: #173f72; --wine: #73374b; --rule: #c8cbd0; }
+html { background: #fff; color: var(--ink); scroll-padding-top: 1rem; }
+body { max-width: 71rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3.25rem) 2.25rem; font: 1.075rem/1.54 "STIX Two Text", Georgia, "Times New Roman", serif; }
+a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: .17em; }
+a:visited { color: #62456e; } a:hover { color: #832b42; } a:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+h1,h2,h3 { font-weight: 600; text-wrap: balance; line-height: 1.17; }
+h1 { margin: .18rem 0 .32rem; font-size: clamp(2.3rem, 4.9vw, 3.85rem); letter-spacing: -.035em; }
+h2 { font-size: clamp(1.46rem, 2.5vw, 1.82rem); color: var(--wine); margin: 1.65rem 0 .78rem; letter-spacing: -.012em; }
+h3 { font-size: 1.13rem; margin: 1rem 0 .25rem; }
+p { margin: .52rem 0 .78rem; }
+.skip { position: absolute; top: -10rem; } .skip:focus { top: .5rem; left: .5rem; background: white; padding: .4rem; z-index: 1; }
+.mast { position: relative; border-bottom: 3px double var(--wine); padding: clamp(2rem, 6vw, 4.2rem) 0 1.35rem; display: flex; justify-content: space-between; align-items: end; gap: 1.2rem; }
+.byline { font-size: clamp(1.12rem, 2.2vw, 1.34rem); font-style: italic; margin: 0; color: #3d424c; }
+.utility, .crumb, .files, footer, .toc, .kind { font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; }
+.utility, .crumb, .files, footer, .kind { font-size: .9rem; line-height: 1.55; }
+.utility, .files, .crumb, .footlinks { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: .23rem; }
+.utility { justify-content: flex-end; } .utility a, .files a, footer a { white-space: normal; }
+.featured { padding: .1rem 0 1.25rem; border-bottom: 1px solid var(--rule); }
+.featured > h2 { margin: 1.55rem 0 1.05rem; }
+.lead-paper { display: grid; grid-template-columns: minmax(0,1fr) 12rem; align-items: center; gap: clamp(1rem,4vw,4rem); }
+.lead-paper h3 { font-size: clamp(1.53rem, 3.5vw, 2.23rem); margin: 0 0 .6rem; max-width: 39rem; }
+.lead-paper p { max-width: 42rem; }
+.illustration { margin: 0; padding: .45rem 0 .45rem 1.5rem; border-left: 1px solid var(--rule); text-align: center; }
+figure .digits { display: table; margin: 0 auto; text-align: right; font: 1.39rem/1.24 "STIX Two Text", Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: .16em; }
+.digits span { display: block; } .digits .bar { padding-top: .16rem; margin-top: .12rem; border-top: 1px solid currentColor; }
+.digits b { color: var(--wine); } figcaption { font-size: .94rem; line-height: 1.28; margin-top: .6rem; color: var(--muted); }
+.also-featured { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.6rem; max-width: 61rem; margin-top: .8rem; }
+.also-featured h3 { margin: .55rem 0 .2rem; } .also-featured p { font-size: 1rem; margin: 0; }
+.catalogue { display: grid; grid-template-columns: 11.6rem minmax(0,1fr); gap: clamp(1.7rem,4.5vw,4.2rem); padding-top: 1.6rem; }
+.toc { align-self: start; padding: .15rem 1.05rem .65rem 0; border-right: 1px solid var(--rule); font-size: .94rem; line-height: 1.35; }
+.toc h2 { color: var(--ink); margin: 0 0 .75rem; font: 600 1.05rem/1.3 Georgia,serif; }
+.toc ul, .bib { padding: 0; margin: 0; list-style: none; } .toc li { margin: 0 0 .54rem; } .toc .more { margin: .95rem 0 0; padding: .65rem 0 0; border-top: 1px solid var(--rule); }
+.subject { margin: 0 0 1.6rem; } .subject > h2 { border-bottom: 1px solid var(--rule); padding-bottom: .36rem; margin: 0 0 .8rem; }
+.entry { margin: 0 0 .94rem; } .entry h3 { margin: .18rem 0 .23rem; } .entry p { margin: .14rem 0; max-width: 48rem; }
+.files { margin: .43rem 0; color: var(--muted); } .sublist { padding-left: 1.3rem; margin: .45rem 0 1rem; } .sublist li { margin: .18rem 0; }
+.supplement { margin: .85rem 0; }
+footer { border-top: 1px solid var(--rule); margin-top: 1.35rem; padding-top: .75rem; }
+.detail { max-width: 53rem; } .detail main { max-width: 48rem; } .crumb { padding: 1.7rem 0 .85rem; border-bottom: 1px solid var(--rule); } .detail h1 { font-size: clamp(1.95rem,4.1vw,2.9rem); margin: 1.3rem 0 .52rem; }
+.detail .kind { color: var(--muted); margin: .4rem 0 .8rem; } .abstract { font-size: 1.14rem; line-height: 1.56; }
+.detail main h2 { margin: 1.5rem 0 .5rem; } .detail ul { padding-left: 1.25rem; } .detail li { margin: .23rem 0; }
+.detail .paper-body h2 { margin-top: 2rem; } .detail .bib { padding: 0; } .detail .bib li { margin-bottom: 1rem; }
+.detail .files { margin: .85rem 0 1.25rem; } .detail .paper-body { margin-top: 1.6rem; }
+math { font-size: 1em; } math[display="block"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: .24rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .99em; margin: 1rem 0; } th,td { text-align: left; padding: .4rem .48rem; vertical-align: top; border-bottom: 1px solid #dce0e3; } th { border-bottom: 1px solid #8b9199; }
+.collection-list { columns: 2 17rem; column-gap: 2rem; } .collection-list li { break-inside: avoid; }
+@media(max-width: 47rem) { .catalogue { display: block; } .toc { border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 .65rem; margin-bottom: 1.5rem; } .toc ul { display: flex; flex-wrap: wrap; column-gap: .95rem; row-gap: .25rem; } .toc li { margin: 0; } .toc .more { border: 0; padding: 0; } }
+@media(max-width: 38rem) { body { padding-left: 1.1rem; padding-right: 1.1rem; } .mast { display: block; padding-top: 1.9rem; } .utility { justify-content: flex-start; margin-top: .65rem; } .lead-paper { grid-template-columns: minmax(0,1fr); gap: .7rem; } .illustration { display: flex; align-items: center; gap: 1rem; text-align: left; padding: .45rem 0 .45rem .8rem; } figure .digits { margin: 0; font-size: 1.05rem; } figcaption { margin: 0; } .also-featured { grid-template-columns: 1fr; gap: .15rem; } th,td { padding: .32rem .22rem; overflow-wrap: anywhere; } }
+@media print { body { max-width: none; color: #111; margin: 0; padding: 0; font-size: 11pt; } .mast { display: block; padding-top: 0; } .utility, .toc, .crumb, footer, .skip { display: none; } .catalogue { display: block; } h1,h2,h3 { break-after: avoid; } .entry, tr, figure { break-inside: avoid; } a, a:visited { color: inherit; } }
+
+.inline-pdf { font: .84rem/1.2 Arial, sans-serif; white-space: nowrap; margin-left: .3rem; }
+.paper-body figure { margin: 1.15rem 0; text-align: center; } .paper-body figure img { max-width: 100%; height: auto; }
+
+</style>
 </head>
-<body>
-  <nav aria-label="Collection"><a href="../../">Mathematics</a> · <a href="../../#combinatorics">Combinatorics and graph theory</a> · <a href="../../playground/">Playground</a></nav>
-  <main>
+<body class="detail"><a class="skip" href="#main">Skip to content</a>
+  <nav class="crumb" aria-label="Collection"><a href="../../">Mathematics work</a> · <a href="../../#combinatorics">Combinatorics and graph theory</a> · <a href="../../playground/">Playground</a></nav>
+  <main id="main">
     <header><h1>A Coloring for the Bound W(3,20) ≥ 389</h1></header>
     <p class="files"><a href="https://github.com/DomTheDeveloper/formal-conjectures/commit/42a4f6b4519ee9558728dab397785acf907f998f">Original Lean certificate, <time datetime="2026-07-23">July 23, 2026</time></a></p>
     <p>Color the integers from 1 to 388 red or blue. The explicit coloring in this paper contains neither a red three-term arithmetic progression nor a blue twenty-term one. This gives the van der Waerden lower bound <var>W</var>(3,20) ≥ 389. The certificate checks the possible starting points and common differences.</p>
     <p>Ahmed, Kullmann and Snevily supplied the coloring bound. Kouril established the matching upper bound. The local certificate verifies the lower bound.</p>
     <h2>Paper and source files</h2>
     <ul>
-      <li><a href="paper.pdf">Illustrated paper (PDF, 18 pages)</a></li>
+      <li><a href="paper.pdf">Illustrated paper (PDF)</a></li>
       <li><a href="paper.tex">LaTeX source with editable figures</a></li>
       <li><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/w3-20/examples.py">Worked examples in Python</a></li>
       <li><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/w3-20/lean">Lean source on GitHub</a></li>
     </ul>
     <h2>Inside the paper</h2>
     <ul>
-      <li><a href="paper.pdf#page=3">From existence to a lower bound</a> <span class="files">· p. 3</span></li>
-      <li><a href="paper.pdf#page=5">The geometry of the midpoint test</a> <span class="files">· p. 5</span></li>
-      <li><a href="paper.pdf#page=17">Trying to extend the coloring by one site</a> <span class="files">· p. 17</span></li>
+      <li><a href="paper.pdf#page=3">From existence to a lower bound</a></li>
+      <li><a href="paper.pdf#page=5">The geometry of the midpoint test</a></li>
+      <li><a href="paper.pdf#page=17">Trying to extend the coloring by one site</a></li>
     </ul>
   </main>
   <footer><a href="https://domthedeveloper.com/">domthedeveloper.com</a> · <a href="https://github.com/DomTheDeveloper/math">GitHub repository</a></footer>

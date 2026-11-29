@@ -1,0 +1,1847 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing,fit,backgrounds,3d,intersections}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{mathrsfs}
+\usepackage{url}
+\usepackage{bbm}
+
+\onehalfspacing
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.25em}
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\lhead{Geometric Repair Theory}
+\rhead{Dom the Developer}
+\cfoot{\thepage}
+\hypersetup{pdftitle={Geometric Repair Theory},pdfauthor={Dom the Developer}}
+
+\definecolor{repairblue}{RGB}{28,77,121}
+\definecolor{repairred}{RGB}{150,45,45}
+\definecolor{repairgreen}{RGB}{45,110,65}
+\definecolor{repairgray}{RGB}{80,80,80}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{problem}[theorem]{Open Problem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\reach}{reach}
+\DeclareMathOperator{\Hol}{Hol}
+\DeclareMathOperator{\Fix}{Fix}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\cost}{cost}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\Pp}{\mathcal{P}}
+\newcommand{\Qq}{\mathcal{Q}}
+\newcommand{\RR}{\mathfrak{R}}
+\newcommand{\Path}{\operatorname{Path}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbbm{1}}
+
+\title{\vspace{-1.3cm}\textbf{Geometric Repair Theory}\\[0.15em]
+\large Expanded Three-Dimensional Edition\\[0.3em]
+\large Rooted Directed Spaces of Correction, Repair Calculus, Persistent Topology,\\
+Interaction Curvature, Theorem Repair, and Applications Across Mathematics}
+\author{Dom the Developer\\\small Research-program preprint}
+\date{July 17, 2026 -- expanded edition}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Many mathematical disciplines ask whether an object satisfies a property, and many computational disciplines ask for a minimum modification that makes the property true.  This paper proposes \emph{geometric repair theory}: a unified study of the entire structured space of transformations from defective objects to valid objects.  Its primitive object is not merely the scalar distance from an object $x$ to a valid set $\V$, but a rooted, directed, cost-filtered path space containing repair endpoints, edit sequences, temporary defects, incompatibilities, and higher-order interactions.  We develop a formal framework encompassing continuous metric projection, graph and relation modification, reconfiguration, program and database repair, belief revision, theorem repair, coding, matrix nearness, and distance to algebraic varieties.
+
+The paper introduces directed repair systems, relative repair complexes, repair barriers, repair persistence, multi-property interaction spectra, repair commutators and holonomy, dynamic repair sheaves, and theorem-repair frontiers.  It develops a smooth calculus of nearest repairs, including gradients, Hessians, condition numbers, and specification derivatives, and a discrete calculus based on cubical complexes, finite differences, submodularity, and discrete Morse theory.  Several proved results are given inside the proposed framework: existence and product decomposition of optimal repairs; Lipschitz stability of repair distance; a smooth projection-gradient theorem; a closed-form differential for affine specification repair; a finite-dimensional joint-repair bound; an exact M\"obius decomposition of higher-order property interactions; a cubical path-equivalence theorem for independent edits; a barrier--sublevel connectivity theorem; an interleaving stability theorem for repair filtrations; a local repair alternative theorem; a greedy approximation theorem for submodular repair gain; a zero-holonomy theorem for commuting idempotent repair operators; and an antichain theorem for minimal theorem repairs.
+
+The central novelty claim is deliberately narrow.  Minimum change, nearest feasible points, and reconfiguration spaces are established subjects.  The proposed contribution is their synthesis into a relative geometry rooted at a defective object and directed toward one or more validity subspaces, with path-level topology, transient damage, interaction invariants, and semantic theorem repair treated as first-class mathematical structure.  We identify applications, limitations, and a collection of open problems, including a proposed Repair--Schaefer program for Boolean constraints and a geometry-to-complexity program connecting topological repair obstructions to algorithmic branching.  The framework does not presently solve a famous external open problem; it creates precise new problems and provides tools that may reorganize existing ones.  This expanded edition adds a full three-dimensional and polyhedral theory, exact hexadecagonal-prism models with sixteen lateral repair faces, curvature-resolved projection formulas, surface Euler--Lagrange equations, Jacobi sensitivity, additional homological and sheaf obstructions, and substantially expanded applications and proofs.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Mathematics classically begins with a sharply posed predicate: an object either belongs to a class or it does not.  A graph is planar or nonplanar; a matrix is singular or nonsingular; a theory is consistent or inconsistent; a program satisfies a specification or violates it.  Yet mathematical and computational practice rarely ends with this binary verdict.  The next question is usually constructive:
+\begin{quote}
+What is the smallest, safest, most stable, or most intelligible change that makes the object satisfy the desired property?
+\end{quote}
+The elementary quantitative answer is the distance-to-property function
+\begin{equation}
+ d(x,\Pp)=\inf_{y\in\Pp}c(x,y),
+ \label{eq:basicdistance}
+\end{equation}
+where $c$ is a metric, divergence, edit cost, or path cost.  Variants of \eqref{eq:basicdistance} are ubiquitous.  Metric projection and distance functions are foundational in convex and variational analysis \citep{Federer1959,RockafellarWets1998,PoliquinRockafellarThibault2000}.  Error bounds and metric regularity compare a residual with actual distance to feasibility \citep{LewisLukeMalick2009,DrusvyatskiyLewis2018,Kruger2015}.  Property testing formalizes being $\eps$-far from a property \citep{GoldreichGoldwasserRon1998,GoldreichRon2002}.  Graph modification asks for a bounded number of vertex or edge edits \citep{CrespelleEtAl2023}.  Numerical analysis relates condition numbers to distance from ill-posedness \citep{Demmel1987,Higham2002}.  Databases, belief sets, ontologies, programs, proofs, and formal theorem statements each have their own repair literatures \citep{AGM1985,ArenasBertossiChomicki1999,Bertossi2011,WeimerEtAl2009,Monperrus2018,FirstEtAl2023,GamboaEtAl2023}.
+
+The scalar minimum in \eqref{eq:basicdistance}, however, suppresses almost everything about the \emph{organization} of repair.  It does not distinguish one robust family of repairs from thousands of disconnected patches; it does not reveal whether two shortest edit sequences differ only by swapping independent operations; it does not record whether a repair must temporarily make the object worse; it does not measure how repairing one property damages another; and it does not explain why a tiny perturbation can abruptly change the preferred repair.  These are geometric, topological, variational, and algorithmic questions about an entire landscape.
+
+This paper proposes the name \emph{geometric repair theory} for a research program centered on that landscape.  The basic object is a rooted relative structure
+\begin{equation}
+ (K,\V,x_0),
+ \label{eq:relativeobject}
+\end{equation}
+where $K$ is a continuous, discrete, cubical, categorical, or hybrid state space of editable objects; $\V\subseteq K$ is the valid subspace; and $x_0\notin\V$ is a distinguished defective source.  Directed paths from $x_0$ to $\V$ are repairs.  Costs, residual defects, risks, and semantic losses become functions on paths or states.  Independence relations among edits produce higher-dimensional cells.  Varying the cost or defect threshold produces filtrations.  Multiple validity properties produce an interaction algebra.  Changing the specification produces a calculus of moving target sets.
+
+The relation to prior work must be stated precisely.  Reconfiguration theory already studies reachability between configurations under local moves, and recent ``solution discovery via reconfiguration'' explicitly starts from an infeasible state and seeks a feasible one \citep{VandenHeuvel2013,FellowsEtAl2023,GroblerEtAl2024}.  State complexes already use cubes to encode commuting local transformations and exploit nonpositive curvature \citep{AbramsGhrist2004,Ghrist2007,ArdilaOwenSullivant2012}.  Directed topology already studies spaces of executions in concurrent systems \citep{FajstrupGoubaultRaussen2016,Raussen2010,Ziemianski2016}.  Persistent homology already studies topology across scales \citep{EdelsbrunnerLetscherZomorodian2002,ZomorodianCarlsson2005,CarlssonZomorodian2009}.  The proposed novelty is therefore not any one ingredient.  It is the systematic treatment of \emph{relative, rooted, directed, multiobjective repair-to-validity geometry}, especially when endpoints, paths, temporary damage, semantic changes, and algorithmic complexity are considered together.
+
+\subsection{Contributions and status of the results}
+
+The paper has four kinds of content.
+
+First, it gives a synthesis of established work whose common mathematical nucleus is minimum change.  Second, it introduces a vocabulary and formal architecture for repair spaces.  Third, it proves elementary-to-intermediate theorems within that architecture.  These proofs are mathematically valid given the stated definitions, but their exact novelty relative to every specialized literature has not been certified by peer review.  Fourth, it proposes ambitious conjectures and research programs.
+
+No claim is made that the framework currently resolves a famous external open problem.  A unifying language can be scientifically useful before it proves such a theorem, but it should not be confused with a solution.  The strongest immediate outputs are new invariants, transfer principles, computational experiments, and classification problems.
+
+\section{The Existing Mathematical Territory}
+\label{sec:territory}
+
+\subsection{Metric projection, reach, and medial structure}
+
+For a nonempty set $\V$ in a metric space $(X,d)$, define
+\[
+ d_{\V}(x)=\inf_{v\in\V}d(x,v),\qquad
+ \Pi_{\V}(x)=\argmin_{v\in\V}d(x,v).
+\]
+When $\V$ is closed and convex in a Hilbert space, $\Pi_{\V}$ is single-valued and nonexpansive.  For nonconvex sets, uniqueness survives locally under positive-reach or prox-regularity hypotheses \citep{Federer1959,PoliquinRockafellarThibault2000}.  The locus where nearest points cease to be unique is related to the medial axis and cut locus \citep{Blum1967,ChazalLieutier2005}.  Thus ``multiple equally cheap repairs'' already has a classical continuous analogue.
+
+The geometric-repair viewpoint changes the emphasis.  It asks not only where the endpoint projection branches, but whether path classes branch, whether safe and cheap paths disagree, whether endpoint families persist across scales, and whether the valid set itself is changing.
+
+\subsection{Variational analysis and feasibility}
+
+Variational analysis studies extended-real functions, generalized derivatives, set-valued maps, metric regularity, subregularity, and stability of solution sets \citep{RockafellarWets1998}.  Alternating-projection theory connects transversality of constraint sets with local linear convergence \citep{BauschkeBorwein1996,LewisLukeMalick2009}.  Error-bound inequalities of the form
+\[
+ d(x,\V)\leq \kappa\,r(x)
+\]
+compare true repair cost with an observable residual $r(x)$ \citep{DrusvyatskiyLewis2018,Kruger2015}.  These theories supply much of the continuous local analysis required by repair geometry.
+
+\subsection{Property testing and modification problems}
+
+Property testing distinguishes exact validity from being far from validity using few queries \citep{GoldreichGoldwasserRon1998,GoldreichRon2002}.  Graph modification asks whether a graph can be moved into a target class using at most $k$ edits, and has a rich parameterized complexity theory \citep{CrespelleEtAl2023}.  Relation-modification and database-repair problems extend the same idea to logical structures and relational instances \citep{ArenasBertossiChomicki1999,Bertossi2011}.
+
+These fields are usually organized around decision, optimization, or query complexity.  A geometric theory instead asks for the topology of all repairs, equivalence of paths, interactions among target properties, and changes in repair structure as budgets vary.
+
+\subsection{Reconfiguration and state complexes}
+
+Reconfiguration problems study a graph whose vertices are feasible configurations and whose edges are elementary valid moves \citep{VandenHeuvel2013}.  Solution discovery broadens this to infeasible starting configurations \citep{FellowsEtAl2023,GroblerEtAl2024}.  State complexes replace graphs by cubical complexes: a $k$-cube records $k$ mutually independent moves that can occur in any order \citep{AbramsGhrist2004,Ghrist2007}.  Some such complexes are CAT(0), yielding unique geodesics and efficient scheduling \citep{BridsonHaefliger1999,ArdilaOwenSullivant2012}.
+
+Geometric repair theory adopts this machinery but changes the distinguished data.  The valid set is a target subspace, the defective state is a root, path costs may include temporary violations, and multiple properties create a family of interacting targets.
+
+\subsection{Directed topology and path spaces}
+
+In concurrency, directed paths model executions whose time orientation cannot be reversed.  Homotopy classes of directed paths correspond to essentially different schedules, while higher-dimensional cells encode commuting actions \citep{FajstrupGoubaultRaussen2016,Raussen2010,RaussenZiemianski2014,Ziemianski2016}.  Repair paths are directed for the same reason: deleting a database tuple, migrating a schema, or weakening a theorem statement need not be reversible at equal cost.
+
+The repair-specific addition is relative targeting and defect semantics.  We care about directed path spaces
+\[
+ \Path^{\to}(x_0,\V)
+\]
+rather than arbitrary execution spaces, and we filter them by cost, residual defect, and risk.
+
+\subsection{Persistent topology and energy landscapes}
+
+Persistent homology tracks topological features of nested spaces \citep{EdelsbrunnerLetscherZomorodian2002,ZomorodianCarlsson2005}.  Multidimensional persistence handles several filtration parameters but lacks the complete barcode classification available in one parameter \citep{CarlssonZomorodian2009,Lesnick2015}.  Sublevel persistence has also been used to study energy landscapes, minima, saddles, and transition barriers \citep{MirthEtAl2021}.
+
+Repair filtrations have an unusually direct semantics: one parameter can be budget, another residual defect, a third transient damage, and a fourth specification drift.  Their persistent features describe robustness of repair strategies rather than robustness of observed data features.
+
+\subsection{Logic, databases, software, and proof repair}
+
+AGM belief revision axiomatizes rational minimal change in belief sets \citep{AGM1985}; later theories study iterated revision and semantic preference representations \citep{KatsunoMendelzon1992,DarwichePearl1997,FalakhRudolphSauerwald2021}.  Database repairs are minimally changed consistent instances, and consistent query answers are those holding across all accepted repairs \citep{ArenasBertossiChomicki1999,Chomicki2007,Bertossi2011}.  Automated program repair searches a patch space using tests, constraints, templates, genetic search, symbolic execution, or machine learning \citep{WeimerEtAl2009,LeGouesEtAl2012,QiEtAl2014,Monperrus2018,LeGouesEtAl2019}.  Formal proof repair uses failed attempts and verifier feedback to correct proofs \citep{FirstEtAl2023}; theorem-statement repair can add missing hypotheses discovered from counterexamples \citep{GamboaEtAl2023}.
+
+These literatures make theorem-repair geometry plausible, but they do not yet supply a common semantic metric on theorem statements or a topology of assumption--conclusion tradeoffs.
+
+\section{Axioms of a Repair System}
+\label{sec:axioms}
+
+\begin{definition}[Directed repair system]
+A \emph{directed repair system} is a tuple
+\[
+ \RR=(\Omega,E,c,\delta,\V),
+\]
+where $\Omega$ is a state set, $E\subseteq\Omega\times\Omega$ is a directed edit relation, $c:E\to[0,\infty)$ is an edit cost, $\delta:\Omega\to[0,\infty]^m$ is a defect vector, and $\V\subseteq\Omega$ is the valid set, usually $\V=\delta^{-1}(0)$.
+\end{definition}
+
+A finite repair path is a sequence
+\[
+ \gamma=(x_0\to x_1\to\cdots\to x_k),
+\]
+with $(x_{i-1},x_i)\in E$.  Its additive cost and maximum defect barrier are
+\begin{align}
+ C(\gamma)&=\sum_{i=1}^{k}c(x_{i-1},x_i),\\
+ B_j(\gamma)&=\max_{0\leq i\leq k}\delta_j(x_i).
+\end{align}
+The directed path distance is
+\[
+ d^+(x,y)=\inf_{\gamma:x\leadsto y}C(\gamma),
+\]
+with $d^+(x,y)=\infty$ when $y$ is unreachable.  The repair distance and endpoint correspondence are
+\begin{align}
+ r(x)&=d^+(x,\V)=\inf_{v\in\V}d^+(x,v),\\
+ \Pi_{\V}^+(x)&=\{v\in\V:d^+(x,v)=r(x)\}.
+\end{align}
+
+\begin{theorem}[Directed path-distance theorem]
+For any directed repair system with nonnegative additive edge costs, $d^+$ is an extended directed pseudometric:
+\[
+ d^+(x,x)=0,
+ \qquad
+ d^+(x,z)\leq d^+(x,y)+d^+(y,z).
+\]
+It need not be symmetric and distinct states may have zero distance.  If every edit has a reverse edit of equal positive cost and the edit graph is connected, then $d^+$ is a metric.
+\end{theorem}
+
+\begin{proof}
+The empty path gives $d^+(x,x)=0$.  Concatenating an $x$--$y$ path of cost within $\eps$ of $d^+(x,y)$ and a $y$--$z$ path of cost within $\eps$ of $d^+(y,z)$ gives an $x$--$z$ path of cost at most their sum plus $2\eps$; let $\eps\downarrow0$.  Symmetry and separation follow under the stated reversible positive-cost assumptions.
+\end{proof}
+
+\begin{definition}[Repair landscape]
+The \emph{repair landscape rooted at $x$} is the path collection
+\[
+ \mathscr R(x,\V)=\{\gamma:x\leadsto v,\ v\in\V\},
+\]
+endowed with selected path observables such as total cost, length, maximum defect, semantic loss, reversibility, or resource consumption, together with an equivalence relation identifying strategically interchangeable paths.
+\end{definition}
+
+\subsection{Existence of optimal repairs}
+
+Existence is automatic in finite edit systems but subtle in continuous spaces and infinite combinatorial systems.
+
+\begin{theorem}[Existence of a nearest repair]
+Let $(X,d)$ be a proper metric space, meaning that closed bounded sets are compact, and let $\V\subseteq X$ be nonempty and closed.  Then every $x\in X$ has at least one nearest repair:
+\[
+ \Pi_{\V}(x)\neq\varnothing.
+\]
+In particular, the conclusion holds in finite-dimensional Euclidean space for every nonempty closed valid set.
+\end{theorem}
+
+\begin{proof}
+Choose $v_n\in\V$ with $d(x,v_n)\downarrow d(x,\V)$.  The sequence lies eventually in a closed bounded ball, hence has a convergent subsequence $v_{n_k}\to v$.  Closedness gives $v\in\V$, and continuity of $d(x,\cdot)$ gives $d(x,v)=d(x,\V)$.
+\end{proof}
+
+\begin{remark}
+The hypotheses matter.  The distance from a singular matrix to the open set of invertible matrices is zero, but no invertible minimizer attains that distance.  Repair models must specify whether the target is closed and whether the permitted edit cost has compact sublevel sets.
+\end{remark}
+
+\subsection{Independent products}
+
+\begin{theorem}[Product decomposition of independent repairs]
+Let $\RR_i=(\Omega_i,E_i,c_i,\delta_i,\V_i)$ for $i=1,2$.  Form the asynchronous product system in which an elementary edit changes exactly one coordinate and costs $c_i$ in that coordinate.  Let $\V=\V_1\times\V_2$.  Then
+\begin{align}
+ d^+((x_1,x_2),\V)&=d_1^+(x_1,\V_1)+d_2^+(x_2,\V_2),\\
+ \Pi_{\V}^+(x_1,x_2)&=\Pi_{\V_1}^+(x_1)\times\Pi_{\V_2}^+(x_2),
+\end{align}
+whenever the minima are attained.
+\end{theorem}
+
+\begin{proof}
+Any product repair projects to coordinate repairs, so its cost is at least the sum of the coordinate minima.  Conversely, concatenate optimal coordinate repairs in either order to attain that sum.  Equality of endpoint sets follows from equality in both coordinate lower bounds.
+\end{proof}
+
+This theorem provides a baseline definition of zero interaction: if two defects truly separate, costs add and endpoint sets factor.  Every departure from this structure is a candidate interaction phenomenon.
+
+
+\subsection{Morphisms, quotients, and the granularity of repair}
+
+A repair system is not determined solely by its state set. The same collection of mathematical objects can carry radically different repair geometries depending on which elementary edits are permitted. A graph may be repaired by edge deletion, edge insertion, vertex deletion, edge contraction, or a mixture of operations. A theorem statement may be repaired by adding hypotheses, changing a domain, weakening a conclusion, or modifying a definition. The choice of edit alphabet determines not only the numerical distance but also the topology of the path space. Consequently, a rigorous theory needs maps that compare repair systems without silently identifying incompatible notions of change.
+
+\begin{definition}[Repair morphism]
+Let $\RR=(\Omega,E,c,\delta,\V)$ and $\RR'=(\Omega',E',c',\delta',\V')$. A map $F:\Omega\to\Omega'$ is an \emph{$(L,A)$-repair morphism} if:
+\begin{enumerate}
+\item $F(\V)\subseteq\V'$;
+\item every edit path $\gamma:x\leadsto y$ maps to an edit path $F\gamma:F(x)\leadsto F(y)$;
+\item $C'(F\gamma)\leq L C(\gamma)+A$ for all finite paths $\gamma$;
+\item there is a monotone map $\varphi:[0,\infty]^m\to[0,\infty]^{m'}$ with $\delta'(F(x))\leq\varphi(\delta(x))$.
+\end{enumerate}
+When $L=1$ and $A=0$, the morphism is nonexpansive.
+\end{definition}
+
+The additive constant is useful when translating between edit granularities. Replacing one abstract edit by a bounded macro of primitive edits creates a quasi-isometric, rather than exactly isometric, comparison. This is the correct setting for asking whether a repair invariant is robust under refactoring of the edit language.
+
+\begin{proposition}[Functorial upper bound]
+If $F$ is an $(L,A)$-repair morphism and $F(\V)\subseteq\V'$, then
+\[
+d_{\V'}^+(F(x))\leq Ld_{\V}^+(x)+A.
+\]
+If there is a reverse $(L',A')$-repair morphism $G$ and the composites stay a uniformly bounded distance from the corresponding identities, then the two scalar repair distances are equivalent up to affine distortion.
+\end{proposition}
+
+\begin{proof}
+For every $\varepsilon>0$, choose a path $\gamma:x\leadsto v\in\V$ with $C(\gamma)\leq d_{\V}^+(x)+\varepsilon$. The image path ends at $F(v)\in\V'$ and has cost at most $LC(\gamma)+A$. Taking the infimum and then $\varepsilon\downarrow0$ proves the bound. Applying the same argument to $G$ gives the reverse comparison; the bounded-composite hypothesis absorbs the cost of returning from $GF(x)$ to $x$ and from $FG(x')$ to $x'$.
+\end{proof}
+
+\subsection{Dynamic programming and the Bellman repair equation}
+
+The scalar repair distance obeys a Bellman principle whenever edits are locally composable. Although elementary, this principle is foundational: it identifies the repair potential as a fixed point of a monotone operator, allows dynamic programming on finite systems, and separates the geometry of the state graph from the semantics of validity.
+
+\begin{theorem}[Bellman repair equation]
+Assume a finite directed repair system with strictly positive edge costs. Let $r(x)=d^+(x,\V)$, with $r(x)=0$ for $x\in\V$ and $r(x)=\infty$ when $\V$ is unreachable. Then for every $x\notin\V$,
+\begin{equation}
+r(x)=\min_{(x,y)\in E}\bigl(c(x,y)+r(y)\bigr).
+\label{eq:bellmanrepair}
+\end{equation}
+Moreover, $r$ is the unique function satisfying the boundary condition and Bellman equation.
+\end{theorem}
+
+\begin{proof}
+Every repair path from $x$ has a first edge $(x,y)$ followed by a repair path from $y$, giving
+$r(x)\geq\min_y(c(x,y)+r(y))$. Conversely, choose an outgoing neighbor attaining the minimum and append a shortest path from that neighbor. Finiteness and positive costs ensure that a shortest simple path exists whenever the target is reachable. Uniqueness follows by induction over increasing shortest-path distance from the target set, or equivalently from correctness of reverse multi-source Dijkstra search.
+\end{proof}
+
+The Bellman equation supports a discrete analogue of the eikonal equation. On a regular lattice with small step size $h$ and isotropic cost $h$, a formal continuum limit gives $\|\nabla r\|=1$ away from the valid set and the cut locus. Thus shortest-path repair and distance-function calculus are discrete and continuous faces of the same Hamilton--Jacobi principle.
+
+\subsection{Perturbing the target specification}
+
+A repair theory should distinguish perturbing the defective object from perturbing the definition of correctness. The following estimate is basic but indispensable when specifications are revised.
+
+\begin{theorem}[Hausdorff stability of distance to validity]
+Let $A,B$ be nonempty closed subsets of a metric space with finite Hausdorff distance $d_H(A,B)$. Then for every $x$,
+\[
+|d(x,A)-d(x,B)|\leq d_H(A,B).
+\]
+Consequently, a specification change of Hausdorff size at most $\eta$ changes every scalar repair cost by at most $\eta$.
+\end{theorem}
+
+\begin{proof}
+For any $a\in A$, choose $b\in B$ with $d(a,b)\leq d_H(A,B)+\varepsilon$. Then
+$d(x,B)\leq d(x,b)\leq d(x,a)+d_H(A,B)+\varepsilon$. Infimize over $a$ and let $\varepsilon\downarrow0$. Interchanging $A$ and $B$ gives the reverse inequality.
+\end{proof}
+
+This estimate controls only cost. Endpoint identity can still bifurcate violently. A target can move by an arbitrarily small Hausdorff amount while the selected nearest face, theorem variant, or program patch changes combinatorially. This distinction motivates repair singularity theory.
+
+
+\section{Metric Stability and Smooth Repair Calculus}
+\label{sec:calculus}
+
+\subsection{The distance potential}
+
+In an undirected metric setting, the distance-to-validity function is automatically stable.
+
+\begin{theorem}[Lipschitz stability of repair distance]
+For every nonempty subset $\V$ of a metric space $(X,d)$,
+\[
+ |d(x,\V)-d(y,\V)|\leq d(x,y).
+\]
+Thus an input perturbation of size $\eps$ changes the scalar optimal repair cost by at most $\eps$.
+\end{theorem}
+
+\begin{proof}
+For every $v\in\V$, the triangle inequality gives $d(x,v)\leq d(x,y)+d(y,v)$.  Taking the infimum over $v$ yields $d(x,\V)\leq d(x,y)+d(y,\V)$.  Exchange $x$ and $y$.
+\end{proof}
+
+The endpoint map can nevertheless be discontinuous even when the distance is Lipschitz.  This difference separates \emph{cost stability} from \emph{repair-choice stability}.
+
+\subsection{Nearest-point calculus near smooth valid sets}
+
+Let $M\subset\R^n$ be a closed $C^2$ embedded submanifold.  Positive reach guarantees a tubular neighborhood in which every point has a unique nearest point \citep{Federer1959}.
+
+\begin{theorem}[Gradient and Hessian of squared repair distance]
+Let $M\subset\R^n$ be a $C^2$ embedded submanifold and let $U$ be a tubular neighborhood on which the nearest-point projection $\pi_M:U\to M$ is single-valued and $C^1$.  Define
+\[
+ F(x)=\frac12 d(x,M)^2.
+\]
+Then
+\begin{equation}
+ \nabla F(x)=x-\pi_M(x).
+ \label{eq:gradientdistance}
+\end{equation}
+At any $p\in M$, the Hessian is the orthogonal projection onto the normal space:
+\begin{equation}
+ \nabla^2F(p)=P_{N_pM}.
+ \label{eq:hessiandistance}
+\end{equation}
+Consequently, tangent perturbations have zero second-order repair cost at $p$, while normal perturbations have unit quadratic cost.
+\end{theorem}
+
+\begin{proof}
+Write $x=\pi_M(x)+n(x)$ with $n(x)\perp T_{\pi_M(x)}M$.  Differentiating $F(x)=\tfrac12\langle n(x),n(x)\rangle$ gives
+\[
+ DF(x)[h]=\langle n(x),h-D\pi_M(x)[h]\rangle.
+\]
+The vector $D\pi_M(x)[h]$ is tangent to $M$ at $\pi_M(x)$, hence orthogonal to $n(x)$, yielding \eqref{eq:gradientdistance}.  At $p\in M$, differentiating gives $\nabla^2F(p)=I-D\pi_M(p)$.  The derivative of the nearest-point projection at $p$ is $P_{T_pM}$, so $I-P_{T_pM}=P_{N_pM}$.
+\end{proof}
+
+Equation \eqref{eq:hessiandistance} is the simplest continuous repair curvature statement.  Away from $M$, the Hessian depends on the second fundamental form and diverges near focal points, so large curvature predicts endpoint sensitivity and loss of unique projection.
+
+\subsection{Affine specification repair and its derivative}
+
+A useful exact model is repair to a moving affine constraint.  Let
+\[
+ \V_t=\{y\in\R^n:A(t)y=b(t)\},
+\]
+where $A(t)\in\R^{m\times n}$ has full row rank.
+
+\begin{theorem}[Closed-form affine repair]
+For a fixed source $x\in\R^n$, the unique minimum-Euclidean-cost repair into $\V_t$ is
+\begin{equation}
+ R_t(x)=x-A(t)^\top\bigl(A(t)A(t)^\top\bigr)^{-1}\bigl(A(t)x-b(t)\bigr).
+ \label{eq:affinerepair}
+\end{equation}
+If $A$ and $b$ are differentiable, so is $R_t(x)$.  Writing
+\[
+ G=A A^\top,\qquad r=Ax-b,
+\]
+the specification derivative is
+\begin{align}
+ \dot R_t(x)=&-\dot A^\top G^{-1}r
+ +A^\top G^{-1}(\dot A A^\top+A\dot A^\top)G^{-1}r\\
+ &-A^\top G^{-1}(\dot A x-\dot b).
+ \label{eq:affinederivative}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+The KKT equations for minimizing $\frac12\|y-x\|^2$ subject to $Ay=b$ are
+\[
+ y-x+A^\top\lambda=0,\qquad Ay=b.
+\]
+Substitution gives $AA^\top\lambda=Ax-b$, which is invertible by full row rank, proving \eqref{eq:affinerepair}.  Differentiate the formula and use
+\[
+ \frac{d}{dt}G^{-1}=-G^{-1}\dot G G^{-1},
+ \qquad
+ \dot G=\dot A A^\top+A\dot A^\top.
+\]
+\end{proof}
+
+This theorem supplies a genuine repair calculus.  The norm $\|\dot R_t(x)\|$ measures how much an already selected repair must change when the specification moves.  Near rank loss of $A(t)$, $G^{-1}$ can blow up, creating a \emph{specification singularity}.
+
+\subsection{Repair condition numbers}
+
+Where a single-valued repair operator $R$ is differentiable, define
+\[
+ \kappa_R(x)=\|DR(x)\|.
+\]
+This measures endpoint sensitivity.  For a moving specification $\V_t$, define
+\[
+ \kappa_{\mathrm{spec}}(x,t)=\left\|\frac{d}{dt}R_t(x)\right\|.
+\]
+These quantities parallel classical condition numbers and the distance-to-ill-posedness principle \citep{Demmel1987}.  Their repair interpretation separates instability of the original problem from instability of the chosen correction.
+
+
+\section{Three-Dimensional and Polyhedral Repair Geometry}
+\label{sec:3dgeometry}
+
+Three-dimensional geometry is more than a source of illustrations. It supplies a laboratory in which repair endpoints, normal directions, active faces, curvature, geodesics, and singular strata can all be seen explicitly. In this section a defective point is drawn in red, a repaired face or region is shaded red, and a red curve records a repair trajectory. The visual convention is mathematical: red denotes the support of the actual correction.
+
+\subsection{Convex bodies and firmly stable projection}
+
+Let $K\subset\R^3$ be a nonempty closed convex body. The nearest-point repair
+\[
+\pi_K(x)=\argmin_{y\in K}\|x-y\|
+\]
+is single-valued. Convexity is therefore a sufficient global condition for eliminating endpoint branching, even though the active boundary face can change.
+
+\begin{theorem}[Firm nonexpansiveness of convex repair]
+For every nonempty closed convex $K\subset\R^n$ and every $x,y\in\R^n$,
+\begin{equation}
+\|\pi_K(x)-\pi_K(y)\|^2
+\leq
+\langle \pi_K(x)-\pi_K(y),x-y\rangle.
+\label{eq:firmprojection}
+\end{equation}
+In particular, $\pi_K$ is $1$-Lipschitz.
+\end{theorem}
+
+\begin{proof}
+The variational characterization of the metric projection gives
+\[
+\langle x-\pi_K(x),z-\pi_K(x)\rangle\leq0
+\qquad(z\in K).
+\]
+Use $z=\pi_K(y)$ and then interchange $x,y$. Adding the two inequalities yields
+\[
+\langle x-y,\pi_K(x)-\pi_K(y)\rangle
+\geq \|\pi_K(x)-\pi_K(y)\|^2.
+\]
+Cauchy--Schwarz then implies nonexpansiveness.
+\end{proof}
+
+The theorem gives a strong form of repair-choice stability: convex validity cannot amplify perturbations in the defective input. This is substantially stronger than the $1$-Lipschitz property of scalar distance. It also explains why convexification is algorithmically attractive. When a nonconvex property is replaced by a convex relaxation, one often sacrifices semantic exactness but gains a globally stable projection map.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.77\textwidth]{polyhedral_projection_red.png}
+\caption{Projection to a red repaired face of a regular hexadecagonal prism. The red segment is the normal repair from a defective point $x$ to its nearest valid point $\pi_P(x)$.}
+\label{fig:polyprojection}
+\end{figure}
+
+\subsection{Face stratification and polyhedral singularities}
+
+A polyhedron has a unique nearest point, yet its repair rule is only piecewise smooth. Each face determines a region of defective points that project to the relative interior of that face. Boundaries between these regions are active-set singularities: the endpoint remains continuous, but the derivative of the repair operator changes.
+
+For a closed convex polyhedron $P\subset\R^n$ and a face $F$, let $N_P(F)$ denote the normal cone, constant on the relative interior of $F$.
+
+\begin{theorem}[Polyhedral projection stratification]
+For every face $F$ of a closed convex polyhedron $P$,
+\begin{equation}
+\{x:\pi_P(x)\in\operatorname{relint}F\}
+=
+\operatorname{relint}F+N_P(F).
+\label{eq:normalstrata}
+\end{equation}
+On the relative interior of each full-dimensional cell of this normal decomposition, $\pi_P$ is affine. Nondifferentiability can occur only on boundaries between such cells.
+\end{theorem}
+
+\begin{proof}
+A point $p\in P$ is the projection of $x$ if and only if $x-p\in N_P(p)$, by the first-order optimality condition for minimizing $\tfrac12\|x-y\|^2$ over $P$. If $p\in\operatorname{relint}F$, then $N_P(p)=N_P(F)$, proving both inclusions in \eqref{eq:normalstrata}. On a region with fixed active face, projection is orthogonal projection onto the affine hull of that face; no additional inequality activates in the relative interior, so the formula is affine. Derivative changes can therefore occur only where the active face changes.
+\end{proof}
+
+The strata in \eqref{eq:normalstrata} are repair regimes. A point lying in a vertex normal cone repairs to a vertex; a point in an edge cone repairs to an edge; a point in a facet cone repairs to a facet. When a moving defect crosses a stratum boundary, the support of the optimal correction changes dimension.
+
+\subsection{The exact hexadecagonal repair body}
+
+Let $P_{16}(R,H)$ be the regular right prism whose base has circumradius $R$, whose height is $H$, and whose side count is sixteen. Its vertices are
+\[
+v_k^{\pm}=
+\left(
+R\cos\frac{2\pi k}{16},
+R\sin\frac{2\pi k}{16},
+\pm\frac H2
+\right),
+\qquad k=0,\ldots,15.
+\]
+It has $32$ vertices, $48$ edges, $18$ faces, and exactly sixteen rectangular lateral faces. We use those lateral faces as a discrete catalogue of local repair supports.
+
+The base area, volume, lateral area, and total area are
+\begin{align}
+A_{16}(R)&=8R^2\sin\frac{\pi}{8},\\
+V_{16}(R,H)&=8HR^2\sin\frac{\pi}{8},\\
+L_{16}(R,H)&=32RH\sin\frac{\pi}{16},\\
+S_{16}(R,H)&=16R^2\sin\frac{\pi}{8}+32RH\sin\frac{\pi}{16}.
+\end{align}
+These formulas permit a literal calculus of geometric repair. If a damaged prism must be adjusted to target volume $V_0$, one may minimize
+\begin{equation}
+E(R,H)=\frac{\alpha}{2}(R-R_0)^2+
+\frac{\beta}{2}(H-H_0)^2
+\quad\text{subject to}\quad
+8HR^2\sin\frac\pi8=V_0.
+\label{eq:prismrepairenergy}
+\end{equation}
+
+\begin{proposition}[First-order prism repair equations]
+Every interior minimizer of \eqref{eq:prismrepairenergy} satisfies
+\begin{align}
+\alpha(R-R_0)+16\lambda HR\sin\frac\pi8&=0,\\
+\beta(H-H_0)+8\lambda R^2\sin\frac\pi8&=0,\\
+8HR^2\sin\frac\pi8&=V_0.
+\end{align}
+If the bordered Hessian is nonsingular, the repaired dimensions depend smoothly on $(R_0,H_0,V_0)$.
+\end{proposition}
+
+\begin{proof}
+Apply the Lagrange multiplier theorem to $E+\lambda(V_{16}-V_0)$. The displayed equations are the derivatives with respect to $R$, $H$, and $\lambda$. Smooth dependence follows from the implicit function theorem at every solution where the Jacobian of this system is invertible.
+\end{proof}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.78\textwidth]{hexadecagonal_repair_prism.png}
+\caption{A sixteen-sided three-dimensional repair body. Red lateral facets are modified components, and the red route on the upper rim is a shortest repair schedule in the boundary graph.}
+\label{fig:hexprism}
+\end{figure}
+
+\subsection{Combinatorics of the sixteen-sided boundary graph}
+
+The one-skeleton of the prism is the Cartesian product
+\[
+G_{16}=C_{16}\square K_2.
+\]
+Represent a vertex by $(i,\varepsilon)$ with $i\in\mathbb Z/16\mathbb Z$ and $\varepsilon\in\{0,1\}$. Horizontal edits increment or decrement $i$; a vertical edit flips $\varepsilon$. With unit costs, let
+\[
+d_{16}(i,j)=\min\{|i-j|,16-|i-j|\}.
+\]
+
+\begin{theorem}[Distance and shortest repair counts on $G_{16}$]
+For vertices $(i,\varepsilon)$ and $(j,\eta)$,
+\[
+d_{G_{16}}((i,\varepsilon),(j,\eta))
+=
+d_{16}(i,j)+|\varepsilon-\eta|.
+\]
+Let $k=d_{16}(i,j)$. If $k<8$, the number of shortest paths is
+\[
+\binom{k+|\varepsilon-\eta|}{|\varepsilon-\eta|}.
+\]
+If $k=8$, there are two horizontal directions, so the count is twice this number. In particular, opposite vertices on opposite rims are joined by exactly
+\[
+2\binom{9}{1}=18
+\]
+shortest repair schedules.
+\end{theorem}
+
+\begin{proof}
+Graph distance in a Cartesian product is the sum of factor distances. A shortest path consists of $k$ horizontal steps in a shortest direction and, when the rim labels differ, one vertical step. For $k<8$ the shortest horizontal direction is unique and the vertical step can be interleaved in any of $k+1$ positions. At $k=8$, clockwise and counterclockwise routes are both shortest, doubling the count.
+\end{proof}
+
+The theorem demonstrates why endpoint distance is insufficient. The opposite target is distance nine, but there are eighteen shortest edit schedules. If commuting horizontal and vertical edits fill squares in a cubical repair complex, many schedules collapse to fewer strategy classes. If a transient constraint forbids one face, the topology changes even when the endpoint and nominal distance remain unchanged.
+
+\begin{theorem}[Spectrum of the sixteen-sided prism repair graph]
+The adjacency eigenvalues of $G_{16}=C_{16}\square K_2$ are
+\begin{equation}
+\lambda_{k,\pm}=2\cos\frac{2\pi k}{16}\pm1,
+\qquad k=0,\ldots,15.
+\label{eq:prismspectrum}
+\end{equation}
+Consequently, diffusion, random-walk smoothing, and heat-kernel repair decompose into sixteen angular Fourier modes and two vertical parity modes.
+\end{theorem}
+
+\begin{proof}
+The adjacency matrix of a Cartesian product is
+$A_{C_{16}}\otimes I+I\otimes A_{K_2}$. Eigenvalues therefore add. The cycle eigenvalues are $2\cos(2\pi k/16)$, while $K_2$ has eigenvalues $+1$ and $-1$, giving \eqref{eq:prismspectrum}.
+\end{proof}
+
+This spectral description matters when repair is distributed rather than sequential. Suppose each face estimates a local defect and repeatedly averages with neighboring faces. The slowest nonconstant Fourier modes determine how quickly local repair information becomes globally coherent. Marking a subset of faces red corresponds to a sparse forcing term whose spectral decomposition predicts whether influence remains localized or spreads around the entire object.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\textwidth]{exploded_16_face_repairs.png}
+\caption{Exploded view of the sixteen lateral repair coordinates. Faces $0,4,8,12$ are repaired in red, making the support of a sparse multi-face correction explicit.}
+\label{fig:explodedfaces}
+\end{figure}
+
+\subsection{Nested repair shells and three-dimensional persistence}
+
+For a valid body $V\subset\R^3$, the metric offsets
+\[
+V_r=\{x:d(x,V)\leq r\}
+\]
+form a filtration. In a convex setting every offset is convex, hence contractible. For nonconvex validity regions, offsets can merge components, fill tunnels, and eliminate cavities. The scale at which these events occur measures repair robustness. A narrow tunnel between valid components represents a fragile family of near-valid states; a cavity persisting across a wide radius interval represents a robust obstruction.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.78\textwidth]{nested_repair_shells_16.png}
+\caption{Nested hexadecagonal budget shells. The red curve starts at a defective root and enters the red valid core. Each translucent shell is a larger admissible repair budget.}
+\label{fig:nestedshells}
+\end{figure}
+
+For polyhedral or voxel models, offsets can be computed exactly or approximated by distance transforms. Persistent homology converts a visually complicated three-dimensional correction landscape into birth and death scales for components, tunnels, and voids. A persistent component is a family of repairs isolated over many budgets; a persistent tunnel records a stable cyclic ambiguity among routes; a persistent void records a region no low-cost repair enters.
+
+\subsection{Repair curves on surfaces and the Euler--Lagrange equation}
+
+Let $(M,g)$ be a smooth Riemannian surface in $\R^3$, let $V:M\to\R_{\geq0}$ be a defect potential, and let $x_0,x_1$ be fixed endpoints. A repair route may balance path length against cumulative defect exposure:
+\begin{equation}
+\mathcal J(\gamma)=\int_0^1
+\left(
+\frac12\|\dot\gamma(t)\|_g^2+\lambda V(\gamma(t))
+\right)dt.
+\label{eq:surfaceaction}
+\end{equation}
+
+\begin{theorem}[Surface repair Euler--Lagrange equation]
+Every smooth critical point of \eqref{eq:surfaceaction} with fixed endpoints satisfies
+\begin{equation}
+\nabla_t\dot\gamma=\lambda\,\operatorname{grad}_M V(\gamma),
+\label{eq:repairEL}
+\end{equation}
+where $\nabla_t$ is covariant differentiation along $\gamma$. When $V$ is constant, critical repair routes are geodesics.
+\end{theorem}
+
+\begin{proof}
+Let $\gamma_s$ be a fixed-endpoint variation with variation field $W$. The first variation of kinetic energy is
+\[
+\left.\frac{d}{ds}\right|_{s=0}
+\frac12\int_0^1\|\dot\gamma_s\|^2dt
+=
+-\int_0^1\langle\nabla_t\dot\gamma,W\rangle dt.
+\]
+The potential term contributes
+$\lambda\int_0^1\langle\operatorname{grad}_M V,W\rangle dt$.
+Vanishing for all $W$ gives \eqref{eq:repairEL}.
+\end{proof}
+
+The equation makes the model flexible enough to represent repairs that avoid high-risk regions, repairs attracted toward diagnostically useful states, and repairs constrained to remain on a physical surface.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\textwidth]{repair_surface_geodesic_red.png}
+\caption{A repair path on a curved three-dimensional state surface. The red trajectory trades geometric length against defect potential and terminates in a red valid basin.}
+\label{fig:surfacepath}
+\end{figure}
+
+\subsection{Second variation and curvature-driven sensitivity}
+
+Let $\gamma$ be a geodesic repair route. A normal variation field $W$ with fixed endpoints has second variation
+\begin{equation}
+\delta^2E(W,W)=\int_0^1
+\left(
+\|\nabla_tW\|^2-
+\langle R(W,\dot\gamma)\dot\gamma,W\rangle
+\right)dt,
+\label{eq:indexform}
+\end{equation}
+where $R$ is the Riemann curvature tensor. Positive sectional curvature decreases the index form and encourages nearby routes to reconverge; negative curvature increases separation. In repair language, curvature controls how quickly two nearly identical correction schedules diverge.
+
+\begin{theorem}[Jacobi repair sensitivity]
+Let $\gamma_s$ be a smooth one-parameter family of geodesic repairs with variation field $J=\partial_s\gamma_s|_{s=0}$. Then
+\[
+\nabla_t^2J+R(J,\dot\gamma)\dot\gamma=0.
+\]
+Conversely, every Jacobi field satisfying prescribed endpoint variation data is the infinitesimal displacement of a local family of geodesics.
+\end{theorem}
+
+\begin{proof}
+Differentiate the geodesic equation $\nabla_t\dot\gamma_s=0$ with respect to $s$ and commute covariant derivatives. The curvature identity gives the Jacobi equation. The converse follows from smooth dependence of solutions of the geodesic ODE on initial data.
+\end{proof}
+
+Large Jacobi growth indicates an unstable repair corridor; a vanishing Jacobi field at both endpoints indicates a conjugate point and the onset of nonuniqueness.
+
+\subsection{Squared-distance Hessians near curved validity surfaces}
+
+Let $M\subset\R^3$ be an oriented $C^2$ surface, let $n$ be its unit normal, and define the shape operator by $S=-Dn$. In a tubular neighborhood write $x=p+t n(p)$ with $p=\pi_M(x)$. If $I-tS_p$ is invertible,
+\[
+D\pi_M(x)=(I-tS_p)^{-1}P_{T_pM}.
+\]
+Combining this with $\nabla^2(\tfrac12d^2)=I-D\pi_M$ gives a curvature-resolved repair Hessian.
+
+\begin{proposition}[Principal repair curvatures]
+Let $e_1,e_2$ be principal directions of $S_p$ with principal curvatures $\kappa_1,\kappa_2$. Then for $F(x)=\tfrac12d(x,M)^2$,
+\begin{align}
+\nabla^2F(x)[n,n]&=1,\\
+\nabla^2F(x)[e_i,e_i]&=-\frac{t\kappa_i}{1-t\kappa_i},
+\qquad i=1,2,
+\end{align}
+under the convention $S=-Dn$. Singular behavior occurs as $t\kappa_i\to1$.
+\end{proposition}
+
+\begin{proof}
+The derivative formula for $\pi_M$ acts by $(1-t\kappa_i)^{-1}$ on $e_i$ and by zero on $n$. Since $\nabla^2F=I-D\pi_M$, the stated eigenvalues follow.
+\end{proof}
+
+The denominators locate focal singularities. They show quantitatively how geometric curvature limits the radius within which nearest repair is smooth. This is one of the clearest places where three-dimensional differential geometry contributes information not contained in scalar distance alone.
+
+
+\section{Multiple Properties and Interaction Geometry}
+\label{sec:interaction}
+
+Suppose correctness is the intersection of properties $\Pp_1,\ldots,\Pp_m$.  For a source $x$, define the joint repair set function
+\begin{equation}
+ r_x(S)=d\left(x,\bigcap_{i\in S}\Pp_i\right),
+ \qquad r_x(\varnothing)=0,
+ \label{eq:setfunction}
+\end{equation}
+with value $\infty$ if the intersection is empty.
+
+\subsection{Joint repair bounds}
+
+The na\"ive inequality
+\[
+ d(x,\Pp)+d(x,\Qq)\geq d(x,\Pp\cap\Qq)
+\]
+is false in general.  Two nearly parallel lines through the origin give a counterexample.  The right concept is a regularity constant.
+
+\begin{theorem}[Finite-dimensional joint-repair constant]
+Let $P,Q$ be linear subspaces of a finite-dimensional normed space $X$, and let $S=P\cap Q$.  Then there exists a finite constant $\kappa(P,Q)$ such that
+\begin{equation}
+ d(x,S)\leq \kappa(P,Q)\bigl(d(x,P)+d(x,Q)\bigr)
+ \label{eq:jointbound}
+\end{equation}
+for every $x\in X$.  The optimal constant is
+\begin{equation}
+ \kappa(P,Q)=
+ \left[
+ \inf_{\substack{u\in X/S\\\|u\|=1}}
+ \bigl(d(u,P/S)+d(u,Q/S)\bigr)
+ \right]^{-1}.
+ \label{eq:kappadef}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Pass to the quotient $X/S$, where the images of $P$ and $Q$ intersect only at zero.  On the compact unit sphere define
+\[
+ f(u)=d(u,P/S)+d(u,Q/S).
+\]
+If $f(u)=0$, then $u$ lies in both quotient subspaces, hence $u=0$, contradicting $\|u\|=1$.  Thus $f$ has a positive minimum $\alpha$.  Homogeneity gives $\alpha\|u\|\leq d(u,P/S)+d(u,Q/S)$.  Quotient distance is $d(x,S)$, yielding \eqref{eq:jointbound} with $\kappa=1/\alpha$.  Optimality follows by the definition of the infimum.
+\end{proof}
+
+The constant diverges as the two property sets become tangent or nearly parallel, matching transversality and metric regularity theory \citep{LewisLukeMalick2009}.  We call it a \emph{pairwise repair incompatibility modulus}.
+
+\subsection{M\"obius interaction spectrum}
+
+Pairwise interaction is
+\[
+ I_x(i,j)=r_x(\{i,j\})-r_x(\{i\})-r_x(\{j\}).
+\]
+Negative values indicate shared repair, positive values indicate reconciliation overhead, and zero is additive at the chosen source.  Higher-order interaction is obtained by M\"obius inversion.
+
+\begin{definition}[Repair interaction coefficient]
+For nonempty $S\subseteq[m]$, define
+\begin{equation}
+ \widehat I_x(S)=\sum_{T\subseteq S}(-1)^{|S|-|T|}r_x(T).
+ \label{eq:mobius}
+\end{equation}
+The collection $\{\widehat I_x(S)\}$ is the \emph{repair interaction spectrum}.
+\end{definition}
+
+\begin{theorem}[Exact reconstruction from interactions]
+For every $S\subseteq[m]$,
+\begin{equation}
+ r_x(S)=\sum_{T\subseteq S}\widehat I_x(T),
+ \label{eq:mobiusinverse}
+\end{equation}
+where $\widehat I_x(\varnothing)=r_x(\varnothing)=0$.
+\end{theorem}
+
+\begin{proof}
+Substitute \eqref{eq:mobius} into the right-hand side and exchange sums.  The coefficient of $r_x(U)$ is
+\[
+ \sum_{U\subseteq T\subseteq S}(-1)^{|T|-|U|}=(1-1)^{|S|-|U|},
+\]
+which is one when $U=S$ and zero otherwise.
+\end{proof}
+
+The theorem is algebraically classical, but its repair interpretation is consequential.  A nonzero three-way coefficient detects a joint incompatibility invisible from every one- and two-property distance.  This may be useful for specifications, axioms, fairness constraints, safety requirements, and multi-view data integration.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0, every node/.style={font=\small}]
+\node[circle,draw,fill=blue!8] (a) at (0,0) {$\Pp_1$};
+\node[circle,draw,fill=green!8] (b) at (4,0) {$\Pp_2$};
+\node[circle,draw,fill=red!8] (c) at (2,3) {$\Pp_3$};
+\draw[thick] (a)--node[below] {$\widehat I(12)$}(b);
+\draw[thick] (a)--node[left] {$\widehat I(13)$}(c);
+\draw[thick] (b)--node[right] {$\widehat I(23)$}(c);
+\node[draw,rounded corners,fill=yellow!12] at (2,1.05) {$\widehat I(123)$};
+\end{tikzpicture}
+\caption{Pairwise interaction lives on edges; irreducible three-way repair interaction lives in the filled triangle.}
+\label{fig:interaction}
+\end{figure}
+
+
+\subsection{Higher finite differences and coordinated repair}
+
+The M\"obius interaction coefficients are discrete mixed derivatives. For an edit set function $F$, define
+\[
+\Delta_eF(S)=F(S\cup\{e\})-F(S).
+\]
+Then
+\[
+\Delta_{e_1}\cdots\Delta_{e_k}F(\varnothing)
+\]
+is the $k$-way interaction coefficient after identifying edits with singleton coordinates. A nonzero third difference certifies a repair effect that cannot be reconstructed from single edits and pairwise synergies. This matters when coordinated changes are mandatory: a database schema, application code, and deployment manifest may be pairwise compatible while all three together require an extra migration.
+
+One may define an interaction norm
+\[
+\|I_x\|_{p,w}=
+\left(
+\sum_{\varnothing\neq S\subseteq[m]}
+w_{|S|}|\widehat I_x(S)|^p
+\right)^{1/p},
+\]
+with weights that penalize high-order coupling. Small high-order norm identifies approximately decomposable repair problems. Large high-order mass predicts that local or pairwise planning will miss essential coordination.
+
+
+\section{Discrete Repair Complexes and Path Equivalence}
+\label{sec:cubical}
+
+A graph of edit sequences overcounts strategic distinctions.  If two edits are independent, performing $e$ then $f$ should be continuously interchangeable with performing $f$ then $e$.  State complexes encode this by filling a square; $k$ mutually commuting edits fill a $k$-cube \citep{AbramsGhrist2004,Ghrist2007}.
+
+\begin{definition}[Repair cube complex]
+A \emph{repair cube complex} $K$ has states as vertices, elementary edits as oriented edges, and a $k$-cube whenever $k$ edits are jointly applicable, pairwise independent, and produce the same endpoint in every order.  The valid states span a distinguished subcomplex $\V\subseteq K$.
+\end{definition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=2.4cm,every node/.style={font=\small}]
+\node[draw,circle] (00) {$00$};
+\node[draw,circle,right=of 00] (10) {$10$};
+\node[draw,circle,above=of 00] (01) {$01$};
+\node[draw,circle,right=of 01,fill=green!12] (11) {$11$};
+\draw[->,thick] (00)--node[below] {$e_1$}(10);
+\draw[->,thick] (00)--node[left] {$e_2$}(01);
+\draw[->,thick] (10)--node[right] {$e_2$}(11);
+\draw[->,thick] (01)--node[above] {$e_1$}(11);
+\fill[blue!7,opacity=.7] ($(00)+(0.18,0.18)$) rectangle ($(11)+(-0.18,-0.18)$);
+\node at (5.9,1.2) {The filled square identifies};
+\node at (5.9,.7) {$e_1e_2\simeq e_2e_1$.};
+\end{tikzpicture}
+\caption{A two-edit repair cube.  Different schedules need not be different strategies.}
+\label{fig:cube}
+\end{figure}
+
+\begin{theorem}[Independent-edit path equivalence]
+Suppose a repair requires applying a set $E=\{e_1,\dots,e_k\}$ of pairwise commuting, always-applicable, idempotent edits, each exactly once, and every subset of edits defines a state.  Then the repair complex is a $k$-cube.  Every shortest repair path from the unedited state to the fully edited state is homotopic relative endpoints to every other shortest repair path through monotone paths in the cube.
+\end{theorem}
+
+\begin{proof}
+States are indexed by subsets $S\subseteq E$, edges add one edit, and commuting subsets generate faces, which is precisely the face structure of $[0,1]^k$.  A shortest monotone path corresponds to a permutation of the $k$ edits.  Any two permutations are connected by adjacent transpositions.  Swapping adjacent independent edits crosses a square face, giving a path homotopy.  Composing these square homotopies proves the claim.
+\end{proof}
+
+This theorem isolates a basic distinction:
+\begin{itemize}
+\item \emph{sequence multiplicity}: many edit orders;
+\item \emph{strategy multiplicity}: many directed homotopy classes.
+\end{itemize}
+The second is a more meaningful invariant.
+
+\begin{definition}[Strategy count]
+When finite, define
+\[
+ N_{\mathrm{strat}}(x,\V)
+ =\left|\pi_0\Path^{\to}(x,\V)\right|.
+\]
+Higher homotopy or homology groups of the directed path space describe higher-order ambiguity among repairs \citep{Raussen2010,RaussenZiemianski2014,Ziemianski2016}.
+\end{definition}
+
+
+\subsection{Trace monoids and canonical repair schedules}
+
+When an independence relation $I\subseteq E\times E$ declares which elementary edits commute, repair words are naturally quotiented by adjacent swaps $ef\sim fe$ for $(e,f)\in I$. The resulting partially commutative monoid is a trace monoid. A trace records causal dependence while discarding irrelevant scheduling order. This provides a rigorous algebraic layer beneath cubical geometry: each filled square realizes one commutation relation, and higher cubes realize simultaneous families of pairwise independent edits.
+
+For finite acyclic dependence graphs, every trace can be represented by a dependency poset. Linear extensions of that poset are concrete schedules. Therefore, counting edit sequences and counting strategies are fundamentally different problems. One strategy may admit exponentially many schedules while having a compact partial-order representation.
+
+\begin{proposition}[Schedule count from a dependency poset]
+Let a repair strategy contain $m$ distinct edits with dependency poset $P$. The admissible sequential schedules are exactly the linear extensions of $P$. In particular, if the edits are all independent there are $m!$ schedules but one trace class; if they form a chain there is one schedule and one trace class.
+\end{proposition}
+
+\begin{proof}
+A legal schedule must place every prerequisite before the edit that depends on it, so it is a linear extension. Conversely, every linear extension respects every dependency and hence defines a legal schedule.
+\end{proof}
+
+\subsection{A homological obstruction to path equivalence}
+
+Cubical fillings can prove that two repair paths are equivalent, but one also needs certificates that paths cannot be deformed into one another. Homology gives a computable obstruction.
+
+\begin{theorem}[Relative path-separation certificate]
+Let $K$ be a path-connected cell complex and let $\gamma_0,\gamma_1$ be paths from $x$ to the same endpoint $v$. If the loop
+\[
+\gamma_0\cdot\overline{\gamma_1}
+\]
+represents a nonzero class in $H_1(K;\mathbb Z)$, then $\gamma_0$ and $\gamma_1$ are not homotopic relative to endpoints. The same conclusion holds in a directed complex whenever a directed homotopy would induce an ordinary endpoint-fixed homotopy after forgetting direction.
+\end{theorem}
+
+\begin{proof}
+If the paths were homotopic relative to endpoints, gluing the homotopy to the reverse of one path would give a singular $2$-chain whose boundary is the displayed loop. Its homology class would vanish, contradicting the hypothesis.
+\end{proof}
+
+The theorem is intentionally one-sided. A zero homology class need not imply homotopy, and ordinary homotopy need not respect directed admissibility. Nevertheless, nonzero first homology is a cheap certificate of genuine strategic plurality. Higher homology can detect coherent families of alternatives that cannot be reduced to pairwise route differences.
+
+\subsection{Repair complexes as median and CAT(0) structures}
+
+When the repair complex is CAT(0) cubical, every two points are joined by a unique intrinsic geodesic, although many edge paths may realize different schedules. Hyperplanes correspond to irreducible edit decisions. A geodesic crosses each separating hyperplane exactly once. This converts repair planning into a problem of ordering necessary hyperplane crossings subject to precedence constraints.
+
+The distinction between metric uniqueness and schedule multiplicity is important. A CAT(0) geodesic may pass through cube interiors, representing parallel execution of independent edits. Edge schedules are then discretizations of one continuous optimal motion. In software deployment, this corresponds to executing independent migrations concurrently; in theorem repair, it corresponds to changing logically independent assumptions in either order.
+
+
+\section{Repair Barriers, Traps, and Morse Theory}
+\label{sec:barriers}
+
+A repair may be cheap in total edit cost yet unsafe because an intermediate state is severely defective.  Let $f:X\to\R$ be a continuous defect or risk function and let $\V\subseteq X$ be the target.
+
+\begin{definition}[Minimum repair barrier]
+For a source $x$, define
+\begin{equation}
+ b_f(x,\V)=\inf_{\gamma:x\leadsto\V}\ \max_{t\in[0,1]}f(\gamma(t)).
+ \label{eq:barrier}
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Barrier--sublevel connectivity theorem]
+Let $X$ be a topological space, $f:X\to\R$ continuous, and $\V\subseteq X$.  Let $X_a=\{y:f(y)\leq a\}$.  Then
+\begin{equation}
+ b_f(x,\V)=\inf\{a:\text{$x$ and some point of $\V$ lie in the same path component of $X_a$}\}.
+ \label{eq:barriercomponent}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+If a path $\gamma$ has maximum $f$-value at most $a$, its image lies in $X_a$, so $x$ and its endpoint in $\V$ share a path component.  Conversely, if $x$ and $v\in\V$ lie in the same path component of $X_a$, there is a path between them entirely in $X_a$, whose maximum is at most $a$.  Taking infima in both directions gives equality.
+\end{proof}
+
+The theorem turns repair barriers into topological merge levels.  The levels at which a source component first touches a valid component form a repair analogue of mountain-pass critical values.
+
+\subsection{Repair traps and discrete Morse theory}
+
+Let $r(x)$ be a scalar repair potential.  A defective state is a \emph{one-step trap} if no outgoing edit decreases $r$.  It may still be globally repairable by first increasing $r$.  Discrete Morse theory provides a language for critical cells and gradient paths \citep{Forman1998,Forman2002,NandaTamakiTanaka2019}.
+
+A repair-oriented discrete Morse program would seek a matching whose critical cells have operational meanings:
+\begin{itemize}
+\item critical zero-cells: valid basins and defective local minima;
+\item critical one-cells: passes between repair basins;
+\item higher critical cells: coordinated choices or interaction obstructions.
+\end{itemize}
+A central classification problem is to characterize properties and edit systems for which every nonvalid state admits a strictly improving edit.  Such landscapes are \emph{trap-free}; greedy repair is complete.
+
+
+\subsection{Barrier cuts and unavoidable red zones}
+
+The barrier theorem can be dualized as a cut statement. For a threshold $a$, let $K_{\leq a}$ be the subgraph or subcomplex induced by states whose defect is at most $a$. If $x$ and $\V$ are disconnected in $K_{\leq a}$, then every successful repair must cross the complement, a high-defect red zone.
+
+\begin{proposition}[Barrier cut certificate]
+In a finite repair graph with scalar defect $f$, the inequality $b^*(x,\V)>a$ holds if and only if every $x$--$\V$ path contains a vertex $y$ with $f(y)>a$. Equivalently, the high-defect set $\{f>a\}$ is an $x$--$\V$ vertex cut.
+\end{proposition}
+
+\begin{proof}
+If a path avoids $\{f>a\}$, its barrier is at most $a$. Conversely, if every path meets $\{f>a\}$, every path has barrier greater than $a$.
+\end{proof}
+
+This duality is operationally useful. A safety auditor can certify impossibility of low-risk repair by producing a cut rather than enumerating every repair path. Weighted versions replace a hard threshold by capacities and lead to min-cut relaxations of barrier avoidance.
+
+
+\section{Persistent Repair Topology}
+\label{sec:persistence}
+
+The scalar distance $r(x)$ records the first budget at which any valid state becomes reachable.  It does not record the topology of all near repairs.  For a root $x_0$, define a cost ball
+\[
+ B_a^+(x_0)=\{y:d^+(x_0,y)\leq a\}.
+\]
+For a scalar defect $f$, define the bifiltration
+\begin{equation}
+ K_{a,b}(x_0)=\{y:d^+(x_0,y)\leq a,\ f(y)\leq b\}.
+ \label{eq:bifiltration}
+\end{equation}
+Increasing $a$ allows more effort; increasing $b$ tolerates more residual defect.  Relative groups
+\[
+ H_k\bigl(K_{a,b},K_{a,b}\cap\V\bigr)
+\]
+measure topology that has not yet collapsed into validity.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.0,every node/.style={font=\small}]
+\draw[->] (0,0)--(7,0) node[right] {repair budget $a$};
+\draw[->] (0,0)--(0,4.5) node[above] {defect tolerance $b$};
+\draw[rounded corners,fill=blue!6,draw=blue!50] (1,.6) rectangle (3.2,2.0);
+\draw[rounded corners,fill=green!6,draw=green!50] (1,.6) rectangle (5.3,3.2);
+\draw[rounded corners,fill=red!4,draw=red!45] (1,.6) rectangle (6.4,4.0);
+\node at (2.1,1.3) {$K_{a_1,b_1}$};
+\node at (4.2,2.5) {$K_{a_2,b_2}$};
+\node at (5.7,3.6) {$K_{a_3,b_3}$};
+\end{tikzpicture}
+\caption{A cost--defect bifiltration.  Multiparameter persistence records features stable under simultaneous changes of repair effort and tolerated defect.}
+\label{fig:bifiltration}
+\end{figure}
+
+\begin{theorem}[Stability of scalar repair filtrations]
+Let $f,g:X\to\R$ satisfy $\|f-g\|_\infty\leq\eps$.  Then their sublevel filtrations are $\eps$-interleaved:
+\[
+ X_a^f\subseteq X_{a+\eps}^g,
+ \qquad
+ X_a^g\subseteq X_{a+\eps}^f.
+\]
+Consequently, whenever the resulting persistence modules are q-tame, their persistence diagrams have bottleneck distance at most $\eps$.
+\end{theorem}
+
+\begin{proof}
+If $f(x)\leq a$, then $g(x)\leq f(x)+\eps\leq a+\eps$, proving the first inclusion; the second is symmetric.  The bottleneck conclusion is the standard algebraic stability theorem for persistent homology \citep{CohenSteinerEdelsbrunnerHarer2007,Lesnick2015}.
+\end{proof}
+
+The result says that a uniformly small modeling error in the defect function cannot arbitrarily change the persistent organization of repair.  In multiparameter settings one uses interleaving distances, rank invariants, fibered barcodes, or other incomplete summaries \citep{CarlssonZomorodian2009}.
+
+
+\subsection{Persistent endpoint multiplicity}
+
+Besides filtering all reachable states, one may filter valid endpoints:
+\[
+E_a(x)=\{v\in\V:d^+(x,v)\leq a\}.
+\]
+The zeroth persistent homology of $E_a(x)$ records when distinct endpoint families first become simultaneously available and when they become connected through valid transformations. This matters when all endpoints are formally correct but semantically diverse. A long interval of endpoint disconnection signals that choosing one repair commits the system to a branch that cannot be cheaply transformed into another valid branch.
+
+\begin{theorem}[Independent-product Kunneth decomposition]
+Suppose two independent repair systems have field-valued homology and budget filtrations $K^1_a,K^2_b$. For the product filtration at bidegree $(a,b)$,
+\[
+H_k(K^1_a\times K^2_b)
+\cong
+\bigoplus_{i+j=k}H_i(K^1_a)\otimes H_j(K^2_b).
+\]
+Thus independent repair topology decomposes tensorially, while failure of this decomposition is evidence of geometric interaction or of a nonproduct budget rule.
+\end{theorem}
+
+\begin{proof}
+Apply the field-coefficient Kunneth theorem at each filtration index. Naturality makes the isomorphisms compatible with inclusion maps.
+\end{proof}
+
+The theorem provides a null model. If two subsystems are declared independent but empirical repair homology does not factor, then either the edit semantics couple them, the validity target is not a product, or the cost filtration introduces interaction.
+
+
+\section{A Discrete Repair Calculus: Hessians and Submodularity}
+\label{sec:discretecalculus}
+
+Let $E$ be a set of compatible candidate edits and $x_S$ the state obtained by applying edit subset $S$.  Let $r(x)$ be a defect potential and define repair gain
+\[
+ G(S)=r(x_\varnothing)-r(x_S).
+\]
+The first discrete derivative of edit $e$ at $S$ is
+\[
+ \Delta_eG(S)=G(S\cup\{e\})-G(S).
+\]
+The second derivative is
+\begin{equation}
+ \Delta_f\Delta_eG(S)
+ =G(S\cup\{e,f\})-G(S\cup\{e\})-G(S\cup\{f\})+G(S).
+ \label{eq:discretehessian}
+\end{equation}
+Positive values indicate synergy, negative values diminishing returns or interference, and zero local additivity.  Higher finite differences detect irreducible $k$-way repair interactions.
+
+\subsection{Submodular repair gain}
+
+A set function $G$ is submodular if
+\[
+ \Delta_eG(A)\geq\Delta_eG(B)
+ \quad\text{whenever }A\subseteq B,
+\]
+so additional edits have diminishing marginal returns \citep{Fujishige2005}.  Submodularity is not universal, but when present it explains why greedy repair works.
+
+\begin{theorem}[Greedy repair guarantee]
+Assume $G:2^E\to\R_{\geq0}$ is normalized, monotone, and submodular.  Let $S_k$ be the set obtained by greedily adding the edit with largest marginal gain for $k$ rounds, and let $S^*$ be an optimal set of at most $k$ edits.  Then
+\begin{equation}
+ G(S_k)\geq\left(1-\left(1-\frac1k\right)^k\right)G(S^*)
+ \geq(1-e^{-1})G(S^*).
+ \label{eq:greedy}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+At round $i$, submodularity implies that the total remaining gain $G(S^*)-G(S_i)$ is at most the sum of at most $k$ marginal gains evaluated at $S_i$.  The greedy marginal is therefore at least $(G(S^*)-G(S_i))/k$.  Hence
+\[
+ G(S^*)-G(S_{i+1})\leq\left(1-\frac1k\right)(G(S^*)-G(S_i)).
+\]
+Iterating from $G(S_0)=0$ gives \eqref{eq:greedy}.  This is the classical Nemhauser--Wolsey--Fisher argument \citep{NemhauserWolseyFisher1978} interpreted as a repair theorem.
+\end{proof}
+
+The research question is structural: which properties and edit models induce submodular repair gain?  Positive higher-order synergies violate submodularity and signal that coordinated edits are necessary.
+
+\section{Local Repair Alternatives and Obstruction Certificates}
+\label{sec:alternative}
+
+Suppose the defect vector is $\delta(x)\in\R^m$ and each locally available edit $e_j$ has first-order effect
+\[
+ v_j=\delta(e_jx)-\delta(x)\in\R^m.
+\]
+A nonnegative combination of edit effects models a fractional local repair direction.
+
+\begin{theorem}[Local repair alternative]
+Let $v_1,\ldots,v_N\in\R^m$ and let $C=\operatorname{cone}\{v_1,\ldots,v_N\}$.  Exactly one of the following holds:
+\begin{enumerate}[label=(\roman*)]
+\item there exists $v\in C$ with $v<0$ coordinatewise;
+\item there exists a nonzero weight vector $w\geq0$ such that $w\cdot v_j\geq0$ for every $j$.
+\end{enumerate}
+In case (ii), the weighted defect potential $L_w(x)=w\cdot\delta(x)$ cannot decrease under any available first-order edit.
+\end{theorem}
+
+\begin{proof}
+The finitely generated cone $C$ is closed and convex.  If it does not intersect the open convex cone $-\operatorname{int}\R_+^m$, strong separation gives a nonzero $w$ and scalar $\alpha$ such that $w\cdot c\geq\alpha>w\cdot z$ for all $c\in C$ and $z\in-\operatorname{int}\R_+^m$.  Because $0\in C$ and both sets are cones, scaling forces $\alpha=0$, $w\cdot c\geq0$, and $w\geq0$.  Conversely, if such $w$ exists, then $w\cdot v<0$ for every $v<0$, so $C$ cannot contain a strictly negative vector.
+\end{proof}
+
+The vector $w$ is a compact certificate of local impossibility.  This theorem links repair analysis to Farkas-type duality, multiobjective optimization, and certificates generated by linear programming.
+
+\section{Noncommutative Repair, Commutators, and Holonomy}
+\label{sec:holonomy}
+
+Let $R_i:\Omega\to\Omega$ be deterministic operators intended to enforce property $\Pp_i$.  Order matters when
+\[
+ R_iR_j(x)\neq R_jR_i(x).
+\]
+Define the pointwise repair commutator magnitude
+\[
+ \mathcal C_{ij}(x)=d(R_iR_jx,R_jR_ix).
+\]
+For a cycle $i_1,\ldots,i_k,i_1$, define repair holonomy
+\begin{equation}
+ \Hol_{i_1\cdots i_k}(x)
+ =d\bigl(x,R_{i_1}R_{i_k}\cdots R_{i_2}x\bigr),
+ \qquad x\in\Fix(R_{i_1}).
+ \label{eq:holonomy}
+\end{equation}
+Holonomy measures drift after a closed cycle of specification enforcement.
+
+\begin{theorem}[Zero holonomy for commuting idempotent repairs]
+Let $R_1,\ldots,R_m$ be pairwise commuting idempotent maps.  For every finite word $w$ in the indices, the composite $R_w$ depends only on the set of indices occurring in $w$.  In particular, every commutator vanishes, repeated enforcement creates no additional change, and every cyclic repair process has zero holonomy once all operators in the cycle have been applied.
+\end{theorem}
+
+\begin{proof}
+Commutativity allows arbitrary reordering, and idempotence deletes repeated occurrences.  Thus every word reduces to the product of its distinct operators in any canonical order.  All order comparisons agree, and after the first application of every operator, another cycle has no effect.
+\end{proof}
+
+Nonzero holonomy is therefore a certificate of noncommutativity, non-idempotence, context dependence, or moving specifications.  Alternating projections, iterated belief revision, repeated data synchronization, and security--performance tuning are natural sources \citep{BauschkeBorwein1996,DarwichePearl1997}.
+
+
+\subsection{Approximate commutation and bounded order sensitivity}
+
+Exact zero holonomy is rare. A quantitative theory should bound order dependence when repair operators almost commute.
+
+\begin{theorem}[Order-swap bound]
+Let $R_1,\ldots,R_m$ be nonexpansive maps on a metric space. Assume
+\[
+d(R_iR_jx,R_jR_ix)\leq\varepsilon
+\]
+for every $x$ and every $i,j$. If two words contain the same operators once each but in different orders, then their outputs differ by at most
+\[
+\operatorname{inv}(\sigma)\varepsilon,
+\]
+where $\operatorname{inv}(\sigma)$ is the minimum number of adjacent swaps needed to transform one order into the other. In particular, the worst-case difference is at most $\binom m2\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Transform one word into the other by adjacent transpositions. At one swap, the surrounding prefix and suffix are compositions of nonexpansive maps, so they cannot increase the discrepancy created by replacing $R_iR_j$ with $R_jR_i$. Each swap contributes at most $\varepsilon$. Summing proves the result.
+\end{proof}
+
+This theorem converts local pairwise commutator measurements into a global deployment guarantee. If security, consistency, performance, and formatting repairs almost commute, then final state is nearly independent of enforcement order. When the bound is large, order itself becomes part of the specification.
+
+
+\section{Local-to-Global Repair and Sheaf Obstructions}
+\label{sec:sheaf}
+
+Many systems are assembled from overlapping local regions.  Each region admits local repairs, but local choices may fail to glue globally.  Sheaf theory is designed for such local-to-global problems.  It has been used for contextuality, sensor integration, distributed optimization, and constraint satisfaction \citep{AbramskyBrandenburger2011,HansenGhrist2019,OConghaile2022,Curry2014}.
+
+A \emph{repair presheaf} assigns to each region $U$ a set $\mathcal F(U)$ of admissible local repair histories and to each inclusion $V\subseteq U$ a restriction map.  Unlike a state sheaf, a history sheaf remembers edit order, intermediate constraints, resource use, and rollback behavior.
+
+\begin{proposition}[Tree gluing for exact repair histories]
+Let $\{U_i\}$ be a finite cover whose nerve is a tree, and let $\mathcal F$ be a sheaf of repair histories.  If local histories $s_i\in\mathcal F(U_i)$ agree on every nonempty pairwise overlap, then there exists a unique global history $s\in\mathcal F(\cup_iU_i)$ restricting to all $s_i$.
+\end{proposition}
+
+\begin{proof}
+This is the sheaf gluing axiom.  The tree condition ensures that pairwise compatibility is sufficient to enumerate overlap checks without higher cyclic consistency conditions; existence and uniqueness then follow from the sheaf property.
+\end{proof}
+
+For covers with cycles, pairwise agreement of coarse summaries may fail to produce a global history.  Cohomological obstruction classes can detect such failures, analogously to contextuality and CSP obstruction theory \citep{AbramskyBrandenburger2011,OConghaile2022}.
+
+
+\subsection{An abelian cocycle obstruction for repair histories}
+
+Suppose local repair histories take values in an abelian edit group $G$. On an open cover $\{U_i\}$, let $h_i$ be a local history. On overlaps, define discrepancies
+\[
+g_{ij}=h_j-h_i\in G.
+\]
+Consistency on triple overlaps requires $g_{ij}+g_{jk}+g_{ki}=0$, so the discrepancies form a Cech $1$-cocycle.
+
+\begin{theorem}[History-gluing obstruction]
+A family of local repair histories $h_i$ can be adjusted by local gauge changes $a_i\in G$ so that the adjusted histories agree on all overlaps if and only if the discrepancy cocycle $[g_{ij}]$ vanishes in $\check H^1(\mathcal U;G)$.
+\end{theorem}
+
+\begin{proof}
+After replacing $h_i$ by $h_i+a_i$, the overlap discrepancy becomes $g_{ij}+a_j-a_i$. Agreement is equivalent to $g_{ij}=a_i-a_j$, which says exactly that the cocycle is a coboundary.
+\end{proof}
+
+A nonzero class is not merely a vague incompatibility; it certifies that no choice of local adjustments can produce one coherent global repair history. In distributed software, $G$ can represent migration versions. In theorem development, it can represent imported assumption changes. In sensor networks, it can represent calibration corrections.
+
+
+\section{The Geometry of Theorem Repair}
+\label{sec:theoremrepair}
+
+Theorem repair is potentially the most distinctive application.  Represent a statement by
+\[
+ T=(A,C),
+\]
+where $A$ is a set of assumptions and $C$ a conclusion.  Validity is $A\models C$.  A repair may strengthen $A$, weaken $C$, modify a definition, or change only the proof artifact.
+
+\subsection{Statement space and orders}
+
+Let $\mathcal A$ be a finite partially ordered family of assumption packages, ordered by logical strength, and $\mathcal C$ a finite family of conclusions, ordered so that $C_1\preceq C_2$ means $C_2\models C_1$; thus moving upward in either coordinate makes the theorem easier to satisfy.  The product poset
+\[
+ \mathcal T=\mathcal A\times\mathcal C
+\]
+is a finite theorem-variant space.  Its valid subset is upward closed under the natural monotonicity assumptions.
+
+\begin{definition}[Minimal theorem-repair frontier]
+For a false statement $T_0$, let $U(T_0)$ be the set of allowed variants reachable by admissible assumption strengthening and conclusion weakening.  The minimal valid repairs are
+\[
+ \mathfrak F(T_0)=\min\bigl(U(T_0)\cap\V_{\mathrm{thm}}\bigr),
+\]
+where minimum is with respect to the modification order.
+\end{definition}
+
+\begin{theorem}[Antichain theorem for minimal theorem repairs]
+In any finite theorem-variant poset, the minimal valid repair frontier $\mathfrak F(T_0)$ is an antichain.  Every valid reachable variant dominates at least one member of the frontier.
+\end{theorem}
+
+\begin{proof}
+If two distinct minimal elements were comparable, the larger would not be minimal.  For any valid reachable variant $v$, the finite set of valid elements below $v$ contains a minimal element, which lies in the frontier and is dominated by $v$.
+\end{proof}
+
+The frontier is usually multiobjective.  One repair adds a strong hypothesis but preserves the conclusion; another weakens the conclusion without changing assumptions.  Neither dominates the other.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.05,every node/.style={font=\small}]
+\draw[->] (0,0)--(7,0) node[right] {stronger assumptions};
+\draw[->] (0,0)--(0,5) node[above] {weaker conclusion};
+\fill[green!10] (2.4,1.4) -- (6.8,1.4) -- (6.8,4.7) -- (1.2,4.7) -- cycle;
+\draw[thick,green!60!black] (1.2,4.7) .. controls (1.8,3.3) and (2.0,2.4) .. (2.4,1.4);
+\node[fill=red!15,draw,circle] (t0) at (.9,.8) {$T_0$};
+\node[fill=blue!15,draw,circle] at (1.55,3.65) {$T_1$};
+\node[fill=blue!15,draw,circle] at (1.95,2.55) {$T_2$};
+\node[fill=blue!15,draw,circle] at (2.45,1.45) {$T_3$};
+\node at (5.1,3.9) {valid theorem region};
+\node at (4.2,.55) {incomparable minimal repairs form a frontier};
+\end{tikzpicture}
+\caption{A schematic theorem-repair space.  Strengthening assumptions moves right; weakening the conclusion moves up.}
+\label{fig:theoremfrontier}
+\end{figure}
+
+\subsection{Semantic rather than syntactic distance}
+
+A central difficulty is representation invariance.  Syntactically different but logically equivalent assumptions should have zero semantic distance.  For finite model universe $\mathcal M$, one can define
+\[
+ d_{\mathrm{sem}}(\varphi,\psi)
+ =\mu\bigl(\operatorname{Mod}(\varphi)\triangle\operatorname{Mod}(\psi)\bigr),
+\]
+where $\mu$ is a probability or counting measure.  This is a pseudometric on formulas and a metric on equivalence classes modulo equality of model sets.  Alternative distances may use proof length, description length, counterexample distributions, or changes to a formal dependency graph.
+
+Automated theorem-statement repair already proposes missing hypotheses from counterexamples \citep{GamboaEtAl2023}; proof repair already uses verifier errors \citep{FirstEtAl2023}.  Geometric repair theory adds a global question: what is the topology and Pareto geometry of all nearby valid statements?
+
+
+\subsection{Model-set geometry and semantic quotients}
+
+Syntactic edit distance is useful for implementation but unreliable as mathematics. Logically equivalent formulas can be far apart as strings, while a one-token quantifier change can radically alter meaning. A semantic theorem-repair geometry should pass from formulas to model classes.
+
+For a finite structure universe $\mathcal U$, let $\operatorname{Mod}(\varphi)\subseteq\mathcal U$. One bounded semantic distance is
+\[
+d_{\mathrm{sem}}(\varphi,\psi)=
+\frac{|\operatorname{Mod}(\varphi)\triangle\operatorname{Mod}(\psi)|}{|\mathcal U|}.
+\]
+For probabilistic model distributions, replace cardinality by measure. This quotients logical equivalence automatically and makes strengthening and weakening visible as measure loss or gain.
+
+A theorem $A\Rightarrow C$ is valid precisely when
+$\operatorname{Mod}(A)\subseteq\operatorname{Mod}(C)$. The semantic defect set is
+\[
+D(A,C)=\operatorname{Mod}(A)\setminus\operatorname{Mod}(C).
+\]
+Repairs can shrink $\operatorname{Mod}(A)$, enlarge $\operatorname{Mod}(C)$, or do both.
+
+\begin{proposition}[Semantic defect decomposition]
+Let $A'\Rightarrow C'$ be a repaired theorem. If $A'$ strengthens $A$ and $C'$ weakens $C$, then every original countermodel is removed by at least one of two mechanisms:
+\[
+D(A,C)\subseteq
+\bigl(\operatorname{Mod}(A)\setminus\operatorname{Mod}(A')\bigr)
+\cup
+\bigl(\operatorname{Mod}(C')\setminus\operatorname{Mod}(C)\bigr).
+\]
+Conversely, the repaired implication is valid exactly when this union covers $D(A,C)$.
+\end{proposition}
+
+\begin{proof}
+A countermodel $u\in D(A,C)$ ceases to violate the repaired theorem exactly when either $u\notin\operatorname{Mod}(A')$ or $u\in\operatorname{Mod}(C')$. These are the two displayed sets. Covering all original countermodels is necessary and sufficient because strengthening cannot create a new antecedent model and weakening cannot remove a previous conclusion model.
+\end{proof}
+
+This reduces finite theorem repair to a weighted covering problem. Candidate hypotheses exclude subsets of countermodels; candidate conclusion weakenings include subsets of them. Minimal theorem repairs become minimal covers under semantic cost. The formulation exposes both algorithmic hardness and opportunities for approximation.
+
+\subsection{Pareto geometry of generality and proof cost}
+
+A repaired statement can be close semantically but difficult to prove, or farther semantically but supported by a short reusable proof. The correct output is often a Pareto set in at least three coordinates:
+\[
+(\text{assumption change},\text{conclusion change},\text{proof cost}).
+\]
+The frontier may contain incomparable repairs with different scientific meanings. Adding compactness, restricting dimension, imposing regularity, and weakening equality to inequality are not interchangeable corrections even when a token metric assigns equal cost.
+
+Proof assistants make this geometry experimentally accessible. The validity oracle is exact relative to the trusted kernel; proof term size and elaboration time give measurable proof costs; counterexample generators estimate semantic defect; and the edit grammar defines local moves. A theorem-repair atlas could map neighborhoods around false conjectures and identify stable theorem families rather than outputting a single patched statement.
+
+
+\section{Applications Across Mathematics}
+\label{sec:mathapps}
+
+\subsection{Graph theory and combinatorics}
+
+For graphs, the state space can be all labeled graphs on $n$ vertices, with edge insertions and deletions as unit moves.  Target sets include planar, chordal, bipartite, interval, cluster, threshold, or degree-constrained graphs.  Classical graph modification supplies distances and complexity results \citep{CrespelleEtAl2023}.  Repair geometry adds:
+\begin{itemize}
+\item topology of all optimal planarizations;
+\item connectivity of near-optimal deletion sets;
+\item whether local obstruction removal leads to a global trap;
+\item interactions among planarity, connectivity, degree, and symmetry;
+\item persistence as the edit budget increases.
+\end{itemize}
+For hereditary properties, one can compare forbidden-subgraph certificates with topological features of repair complexes.  A possible bridge theorem would connect bounded obstruction size with bounded-dimensional local repair complexes.
+
+\subsection{Matrix and tensor mathematics}
+
+Matrix nearness asks for the closest matrix with specified rank, spectrum, stability, symmetry, or definiteness.  The Eckart--Young--Mirsky theorem solves unstructured low-rank approximation for unitarily invariant norms \citep{EckartYoung1936,Mirsky1960}.  Condition numbers often equal or are controlled by reciprocal distance to ill-posedness \citep{Demmel1987}.  Pseudospectra describe all eigenvalues attainable under bounded perturbations \citep{TrefethenEmbree2005}.
+
+Repair geometry organizes not only the nearest structured matrix but all critical repairs, path barriers under structured perturbations, and singular loci where minimizers bifurcate.  For tensors, best low-rank approximations may fail to exist \citep{DeSilvaLim2008}; this is a nonattainment repair singularity.  Algebraic methods study critical points of distance to rank varieties and more general algebraic sets \citep{DraismaEtAl2016,DraismaOttavianiTocino2018}.
+
+\subsection{Algebraic geometry}
+
+Let $V\subset\C^n$ be an algebraic variety and $u$ a data point.  Critical points of squared Euclidean distance from $u$ to $V$ satisfy Lagrange multiplier equations.  The number of complex critical points for generic $u$ is the Euclidean distance degree \citep{DraismaEtAl2016}.  From a repair perspective, this counts algebraic candidate repairs before selecting real minima.  The discriminant where critical repairs collide or change type is a natural repair singularity variety.
+
+A broader program would replace Euclidean distance by weighted, sparse, or structured edit costs and study the resulting critical-point counts, monodromy, and stratification.  Repair holonomy then has an algebraic interpretation: analytically continuing a chosen critical repair around a discriminant loop can permute the solutions.
+
+\subsection{Coding theory}
+
+A received word is defective relative to a code $C$.  Nearest-neighbor decoding finds
+\[
+ \argmin_{c\in C}d_H(x,c).
+\]
+For linear codes, coset leaders are canonical minimum repairs; ties form decoding singularities.  Nearest-codeword problems are computationally hard in general \citep{BerlekampMcElieceVanTilborg1978}, while list decoding studies the entire set of repairs within a radius \citep{Guruswami2004}.  Repair topology could study how decoding lists connect under codeword transformations, how tie regions stratify Hamming space, and how soft-information metrics alter singular sets.
+
+\subsection{Optimization and inverse problems}
+
+Feasibility is repair into an intersection of constraint sets.  Proximal algorithms, alternating projections, penalty methods, and error bounds are therefore repair algorithms \citep{RockafellarWets1998,BauschkeBorwein1996,LewisLukeMalick2009}.  The new questions concern path barriers, multi-constraint interactions, and topology of near solutions.  In inverse problems, regularization chooses a controlled repair of unstable data; condition-number and discrepancy principles become repair-stability statements.
+
+The Kurdyka--\L{}ojasiewicz framework explains convergence of many descent methods on tame landscapes \citep{Kurdyka1998,AttouchBolteSvaiter2013}.  One research direction is to identify repair potentials satisfying a KL inequality, thereby ruling out pathological wandering and quantifying convergence to valid strata.
+
+\subsection{Differential equations, control, and viability}
+
+A trajectory that violates a safety set can be repaired by changing initial conditions, controls, dynamics, or constraints.  The path cost may combine control energy and specification violation.  Viability kernels describe states from which safe evolution is possible; barrier certificates prove invariance.  Repair geometry adds the shape of minimal interventions and the barrier topology of recovery trajectories.  Gradient-flow theory in metric spaces provides a continuous framework for defect descent \citep{AmbrosioGigliSavare2008}.
+
+\subsection{Probability, statistics, and robust modeling}
+
+A probabilistic model may violate moment constraints, calibration, fairness criteria, or independence assumptions.  Projection onto a model family under Kullback--Leibler divergence yields information projections, while optimal transport supplies geometric distances between distributions \citep{Villani2009}.  Repair interactions can quantify tradeoffs among calibration, accuracy, fairness, and privacy.  Persistent repair topology can distinguish a robust family of nearby acceptable models from a fragile isolated optimum.
+
+\subsection{Topology itself}
+
+The framework can be applied reflexively: a cell complex may be ``repaired'' to satisfy manifold, pseudomanifold, shellability, collapsibility, or homology constraints.  Discrete Morse matchings become repair strategies that simplify topology while preserving homotopy type \citep{Forman1998,Forman2002}.  A topology-repair problem asks for the smallest cell edits that create a desired topological invariant and then studies the space of all such edits.
+
+
+\subsection{Number theory and Diophantine repair}
+
+A Diophantine statement often fails because of a sparse exceptional set, a missing congruence restriction, or an incorrect quantifier range. Repair geometry can organize nearby valid variants. For a conjecture $P(n)$, candidate repairs include restricting $n$ to residue classes, excluding a finite set, replacing equality by divisibility, or adding a density qualifier. Semantic distance can be measured by natural density, logarithmic density, or weighted counting measure rather than by textual edits.
+
+This perspective does not automatically prove a hard conjecture. It can answer a different and valuable question: what is the closest true theorem in a specified language of modifications? For computationally falsified conjectures, the repair frontier may reveal whether failure is sporadic, periodic, or structural. In additive number theory, one could compare repairs that enlarge the number of summands, restrict to sufficiently large integers, or permit almost-primes. The resulting geometry formalizes the common research practice of moving through a hierarchy of weakened statements.
+
+\subsection{Category theory and functorial repair}
+
+Many structures are defined only up to isomorphism, equivalence, or homotopy. A repair theory that depends on a chosen presentation will then be misleading. Category theory supplies the language for invariant repair. Objects are states, morphisms are transformations, a subcategory identifies valid objects, and a cost-enriched category records modification expense. Reflective subcategories give canonical repairs: the reflector sends each object to a universal valid approximation.
+
+Not every repair problem is reflective. Failure of a universal arrow is itself geometric information: there may be several incomparable minimal repairs or no functorial choice. One research program is to classify validity subcategories that admit left or right adjoint repair operators and to compare categorical universality with metric optimality. Agreement would produce especially robust repairs; disagreement would expose a tradeoff between local cost and global compositionality.
+
+\subsection{Measure theory and probabilistic repair}
+
+For probability distributions, validity can mean satisfying moment constraints, calibration conditions, fairness constraints, support restrictions, or conditional independences. Distances may be total variation, Wasserstein, Hellinger, or Kullback--Leibler divergence. Each choice creates a different repair geometry. Information projection onto an exponential family, optimal transport to a constrained support, and distributionally robust optimization are special cases of probabilistic repair.
+
+The path-level theory adds transient semantics. A continuous interpolation between two distributions may pass through models that violate support or fairness requirements even if the endpoints are valid. Barrier geometry asks whether a safe deformation exists. Holonomy asks whether alternately enforcing calibration, parity, and moment constraints returns to the same distribution. Persistent topology can detect disconnected families of feasible models that a single divergence minimum conceals.
+
+\subsection{Partial differential equations and inverse problems}
+
+In PDEs, a defective object may be a field that violates a boundary condition, conservation law, constitutive relation, or differential equation. Orthogonal projection in a Hilbert space repairs linear constraints, while nonlinear PDE validity sets form infinite-dimensional manifolds or singular varieties. The repair derivative is then a sensitivity operator, and its adjoint is closely related to PDE-constrained optimization.
+
+The new question is not only how to find one feasible field, but how feasible corrections are connected. Multiple solution branches, bifurcations, and unstable manifolds become repair singularities. A low residual need not imply small distance to the solution set when an error bound fails. Repair geometry therefore gives a common interpretation to residual estimates, a posteriori error analysis, continuation methods, and branch switching.
+
+\subsection{Dynamical systems and invariant-set repair}
+
+A trajectory may violate safety, invariance, or reachability requirements. Repair can modify the initial condition, control input, vector field, or target set. Minimum-energy control gives one scalar optimum, while repair geometry records all controls, their homotopy classes around obstacles, their maximum safety violation, and their sensitivity to uncertainty.
+
+Invariant manifolds create geometric barriers. Crossing a separatrix can require a finite control impulse even when the final target is nearby in Euclidean distance. Repair holonomy appears when controllers are alternated: repeated projection onto safety, performance, and actuator constraints can cycle. Curvature-aware analysis may predict when neighboring control repairs converge or diverge.
+
+\subsection{Mathematical economics and mechanism repair}
+
+A mechanism can fail incentive compatibility, individual rationality, budget balance, fairness, or efficiency. Classical impossibility theorems show that some collections of properties have empty intersection. Repair geometry can quantify the nearest attainable combinations and identify which axiom relaxations interact. Higher-order interaction coefficients are especially natural: every pair of desiderata may be jointly attainable while the complete collection is not.
+
+The repair frontier describes tradeoffs among axioms. Rather than select one scalarization, one can study the topology and curvature of the feasible frontier, identify singular points where the active compromise changes, and compute holonomy under sequential policy revisions. This does not evade impossibility; it maps the structure of principled retreat from an impossible specification.
+
+
+\section{Applications in Computer Science and Engineering}
+\label{sec:csapps}
+
+\subsection{Automated program repair}
+
+Program repair already searches a patch space and evaluates candidate patches against tests or specifications \citep{WeimerEtAl2009,LeGouesEtAl2012,Monperrus2018,LeGouesEtAl2019}.  A geometric treatment would distinguish:
+\begin{itemize}
+\item syntactic edit distance from semantic behavior distance;
+\item endpoint multiplicity from strategy multiplicity;
+\item cheap patches from low-barrier deployment paths;
+\item isolated test-passing patches from robust repair components;
+\item interactions among correctness, performance, security, and maintainability.
+\end{itemize}
+Overfitting appears as a mismatch between the test-valid set and the true-specification-valid set.  The distance between these sets, and the topology of their overlap, could quantify oracle weakness.
+
+\subsection{Database and schema repair}
+
+Database repairs are minimally changed instances satisfying integrity constraints \citep{ArenasBertossiChomicki1999,Bertossi2011}.  Conflict hypergraphs compactly represent incompatible tuples, and consistent query answers hold across all accepted repairs \citep{Chomicki2007}.  Geometric repair theory could add homology of repair families, persistence under weighted tuple costs, and holonomy in repeated synchronization among replicas or schemas.
+
+\subsection{Formal verification and theorem proving}
+
+Proof assistants provide exact validity oracles but proof development is brittle under library and statement changes.  Whole-proof repair with verifier feedback has become practical \citep{FirstEtAl2023}, and learning-guided reasoning continues to expand \citep{BlaauwbroekEtAl2024}.  A repair geometry of proof states could predict when local tactic repair is enough and when a proof requires global decomposition.  A geometry of theorem statements could systematize counterexample-guided hypothesis discovery.
+
+\subsection{Artificial intelligence}
+
+AI systems often produce objects that almost satisfy a formal or behavioral specification.  Repair geometry can support:
+\begin{itemize}
+\item constrained decoding and post-generation correction;
+\item safety filters with minimal semantic distortion;
+\item repair-aware planning under transient risk;
+\item diagnosis of conflicting policy constraints;
+\item robustness analysis of model edits and fine-tuning;
+\item human-readable maps of alternative corrections.
+\end{itemize}
+The main danger is metric gaming: a formally cheap repair can be semantically catastrophic.  Semantic cost design is therefore not a secondary engineering issue but part of the mathematics.
+
+\subsection{Robotics and autonomous systems}
+
+State complexes originated in reconfigurable robotics \citep{AbramsGhrist2004,Ghrist2007}.  In recovery rather than ordinary motion planning, the root is a damaged or invalid configuration and the valid subspace consists of operational states.  Barriers encode collision, instability, or loss of service.  CAT(0) structure can yield unique geodesics and efficient scheduling; nontrivial path topology signals essentially different recovery strategies.
+
+
+\subsection{Distributed systems and replicated state}
+
+Replicated systems continuously repair divergence. A replica state is defective relative to a consistency specification, and synchronization messages are directed edits. Different merge orders may produce different states, making commutators and holonomy operational quantities. Conflict-free replicated data types are close to zero-holonomy systems because merge operations are designed to be associative, commutative, and idempotent.
+
+For general databases, repairs may not commute. A repair complex distinguishes semantic conflicts from harmless scheduling differences. Persistent endpoint components measure how long alternative reconciliations remain disconnected as additional edits are allowed. Barrier costs can represent downtime, temporary invariant violation, or exposure of inconsistent reads.
+
+\subsection{Cybersecurity and attack-surface repair}
+
+Security remediation is inherently multi-property. A patch must remove a vulnerability while preserving functionality, compatibility, performance, and auditability. The shortest textual patch may pass through an unsafe deployment state or create a new vulnerability. Repair barriers model maximum exposure during rollout, and higher-order interactions detect coordinated patch requirements across application code, infrastructure, identities, and secrets.
+
+The geometry can also be reversed. An attacker searches for a minimum-cost path from a secure state to an insecure set, while a defender searches for a minimum-cost path back. These directed distances need not agree. Their asymmetry quantifies how easy a system is to compromise relative to how difficult it is to restore.
+
+\subsection{Machine-learning pipelines and model repair}
+
+A learned model can violate accuracy, calibration, robustness, privacy, interpretability, or fairness constraints. Fine-tuning, pruning, data editing, weight projection, and post-processing define different edit systems. A scalar repair score hides whether the model lies in a broad stable basin of acceptable solutions or at an isolated point that overfits the evaluation oracle.
+
+Repair persistence can compare model families across tolerance levels. Holonomy measures drift under repeated enforcement of several constraints. A dynamic repair sheaf can model local fixes to data preprocessing, training, and deployment and test whether they glue into one coherent end-to-end correction. The key warning remains: the validity set is only as good as the chosen oracle.
+
+\subsection{Legal, provenance, and ownership-chain repair}
+
+Documents, data assets, and financial instruments carry provenance constraints. A defect may be a missing signature, broken chain of title, incompatible license, or unverifiable transformation. Repairs are not merely endpoint substitutions; order and ancestry matter. Directed paths record sequences of attestations and transfers, while a sheaf model tests whether local records agree on overlaps.
+
+Some defects admit several legally valid repairs with different economic consequences. Endpoint sets are therefore semantically important. A repair singularity occurs when a small evidentiary change switches the preferred chain. Legal validity is jurisdictional and cannot be reduced to a universal metric, but the formal structure is useful for organizing alternatives and audit trails.
+
+
+\section{Can Geometric Repair Theory Answer Open Questions?}
+\label{sec:openimpact}
+
+The honest present answer is: not yet in the sense of resolving a famous pre-existing conjecture.  The framework is a research language with several proved internal results, not a shortcut around the technical content of established open problems.  It can nevertheless matter in three ways.
+
+\subsection{Reformulation}
+
+An open problem may become a statement about the geometry of a valid set, the connectivity of a repair complex, or the absence of repair traps.  Reformulation is valuable when it exposes an invariant or algorithm that was previously hidden.  Examples include graph-editing kernels, CSP solution topology, low-rank tensor nonattainment, and theorem hypothesis discovery.
+
+\subsection{Transfer}
+
+A theorem in one repair domain may transfer to another after identifying common axioms.  For example, CAT(0) uniqueness, submodular greedy guarantees, persistence stability, or sheaf obstruction methods may apply to objects far from their original setting.
+
+\subsection{New classifications}
+
+The framework creates natural dichotomy and classification questions.  These are genuine open questions even if newly formulated.  The most promising are listed below.
+
+\begin{problem}[Repair--Schaefer classification]
+For a Boolean constraint language $\Gamma$, classify the topology and computational complexity of the Hamming repair offsets
+\[
+ R_r(\Phi)=\{x:d_H(x,\operatorname{Sat}(\Phi))\leq r\}
+\]
+for all $\Gamma$-formulas $\Phi$.  Determine whether the tractable classes in Schaefer's theorem correspond to restricted repair topology, extending the topological Schaefer program \citep{Schaefer1978,SchniderWeber2023}.
+\end{problem}
+
+\begin{problem}[Repair-convex graph properties]
+Classify graph properties whose valid subcomplex is gated, convex, or CAT(0)-convex in a natural graph-edit complex.  For such properties, is nearest repair unique and polynomial-time computable?
+\end{problem}
+
+\begin{problem}[Topology-to-branching principle]
+Find conditions under which nontrivial homology of a bounded-budget repair space forces every complete exact repair algorithm to branch into multiple strategy families.
+\end{problem}
+
+\begin{problem}[Submodular repair classification]
+Classify properties and edit models for which repair gain is submodular, approximately submodular, or has bounded curvature in the sense of submodular optimization \citep{ConfortiCornuejols1984}.
+\end{problem}
+
+\begin{problem}[Repair singularity stratification]
+For semialgebraic valid sets and structured costs, construct a Whitney stratification of sources according to endpoint multiplicity, path multiplicity, barrier jumps, and condition-number blowup.
+\end{problem}
+
+\begin{problem}[Theorem-repair metric]
+Construct a useful, computable, representation-invariant metric on formal theorem statements that balances semantic model change, proof dependency change, and human-perceived mathematical generality.
+\end{problem}
+
+\begin{problem}[Holonomy and convergence]
+Characterize families of noncommuting repair operators for which cyclic application converges, cycles, or drifts.  Relate holonomy bounds to transversality and averaged-operator theory.
+\end{problem}
+
+\begin{problem}[Dynamic repair sheaves]
+Develop cohomological obstruction theory for local repair histories with edit order, resource, and transient-safety constraints, not merely for locally consistent endpoint states.
+\end{problem}
+
+\begin{problem}[Repair persistence completeness]
+Determine which restricted classes of repair bifiltrations admit complete discrete invariants, despite the wild representation theory of general multiparameter persistence \citep{CarlssonZomorodian2009}.
+\end{problem}
+
+\begin{problem}[Distance versus computational hardness]
+Identify geometric invariants that predict the parameterized or approximation complexity of finding a repair, beyond the scalar distance $k$.
+\end{problem}
+
+\subsection{Relationship to established open problems}
+
+The program may contribute to existing open questions in graph modification, reconfiguration, CSP complexity, matrix nearness, tensor approximation, and automated repair, because these fields already contain unresolved classifications \citep{CrespelleEtAl2023,VandenHeuvel2013,DeSilvaLim2008}.  But a repair-geometric restatement does not by itself settle them.  Progress would require a theorem connecting a new invariant to the specific combinatorial or analytic obstruction in the target problem.
+
+
+\subsection{What the framework can realistically contribute}
+
+The framework is most likely to contribute by creating intermediate invariants and transfer principles. Many open problems ask for an exact yes/no classification and are too hard to attack directly. Repair geometry can stratify the surrounding near-solution space. Rather than only asking whether a graph class has a property, one may classify the topology of graphs within $k$ edits of that class. Rather than only asking whether a conjecture is true, one may identify the Pareto frontier of nearby statements provable in a restricted language.
+
+A successful application to an established open problem would require one of three mechanisms. First, a geometric invariant might be monotone and force a contradiction. Second, a hard search space might decompose into repair basins of bounded width, yielding an algorithm. Third, a local-to-global obstruction might prove that no global object exists despite all local tests passing. None follows from vocabulary alone; each requires a problem-specific theorem.
+
+The Repair--Schaefer program is a plausible first classification target because Boolean constraint languages already have algebraic dichotomies and solution-space theory. The repair filtration adds defective assignments and asks how they attach to valid components. A dichotomy or trichotomy theorem here would be a genuine external result.
+
+Another plausible target is parameterized graph modification. Current algorithms depend on edit budget and structural parameters. Repair topology suggests new parameters: endpoint-component count, strategy width, barrier height, or obstruction-complex dimension. Proving fixed-parameter tractability under one of these quantities would directly connect geometry to computation.
+
+Theorem repair may answer questions of mathematical practice rather than famous conjectures. Given a false formal statement, what are all minimally stronger hypotheses or minimally weaker conclusions in a specified grammar? How stable are those repairs under changes in the ambient library? Can a proof assistant certify that the frontier is complete? These are concrete and likely approachable.
+
+\subsection{What it does not presently solve}
+
+Geometric repair theory does not resolve the Riemann hypothesis, $P$ versus $NP$, or other famous problems merely by reformulating them. A repair landscape can be as hard to compute as the original solution set and sometimes harder because it contains every near-solution and every path between them.
+
+The framework also cannot choose a morally or scientifically correct metric automatically. If theorem generality, code readability, legal risk, and physical cost are forced into one scalar without justification, the resulting geometry may be precise but meaningless. Multiobjective frontiers and sensitivity analyses reduce this danger but do not remove domain judgment.
+
+The honest research claim is conditional: if repair invariants can be computed or bounded and if they interact with domain structure, they may expose new lemmas, algorithms, and classifications. The paper proposes those invariants and proves foundational relations among them; it does not claim a universal solver for mathematical truth.
+
+
+\section{A Computational Research Program}
+\label{sec:computation}
+
+The theory is unusually amenable to experiment.
+
+\subsection{Finite repair complexes}
+
+For a finite object class:
+\begin{enumerate}
+\item enumerate or implicitly represent states;
+\item generate permitted edits and costs;
+\item label valid states;
+\item fill cubes for commuting edits;
+\item compute shortest paths, endpoint multiplicity, and barriers;
+\item construct cost and defect filtrations;
+\item compute persistent homology;
+\item estimate interaction coefficients and holonomy.
+\end{enumerate}
+State explosion requires symbolic representations, SAT/SMT, binary decision diagrams, integer programming, or parameterized algorithms.
+
+\subsection{Boolean pilot study}
+
+For formulas up to a moderate number of variables, one can exhaustively compute $R_r(\Phi)$, its Betti numbers, the number of nearest satisfying assignments for each root, and the topology of monotone repair path spaces.  The empirical question is whether Horn, dual-Horn, bijunctive, affine, and other Schaefer classes exhibit distinctive repair signatures \citep{Schaefer1978}.
+
+\subsection{Program-repair pilot study}
+
+Given a benchmark with test suites and semantic equivalence checks:
+\begin{enumerate}
+\item vertices are compilable program variants;
+\item edges are AST-level edits;
+\item test failures define defect coordinates;
+\item runtime regressions and deployment incompatibilities define barriers;
+\item valid states pass the complete oracle;
+\item cubes identify independent edits.
+\end{enumerate}
+Compare scalar edit distance with strategy count, persistent components, and repair interaction.  The hypothesis is that robust human-acceptable patches lie in large, stable valid components rather than isolated test-passing points.
+
+\subsection{Formal theorem pilot study}
+
+For a finite library of theorem templates, generate variants by adding/removing hypotheses, changing domains, and weakening conclusions.  Use a proof assistant as the validity oracle.  Compute the Pareto frontier and train a model to predict frontier direction from counterexamples.  The formal checker prevents false positive ``repairs,'' while semantic quotienting remains the main challenge.
+
+\subsection{Verification}
+
+The elementary theorems in this paper are suitable for formalization in Lean, Isabelle, or Coq.  Formalizing the framework would clarify edge cases involving infinite costs, set-valued projection, quotient metrics, and directed path equivalence.  It would also create a machine-checkable foundation for theorem-repair experiments.
+
+
+\subsection{Exact finite algorithms}
+
+For a finite weighted repair graph, scalar distance is obtained by reverse multi-source Dijkstra search from the valid set. Endpoint multiplicity is obtained by retaining all predecessor edges satisfying the Bellman equality. The resulting shortest-path directed acyclic graph is the first compressed representation of the optimal landscape.
+
+\begin{lstlisting}[language=Python,caption={Core finite repair analysis},label={lst:repairanalysis}]
+def repair_analysis(graph, valid):
+    # Reverse multi-source Dijkstra computes distance to validity.
+    r = dijkstra_from_targets(graph, valid)
+    optimal = {}
+    for x in graph.vertices:
+        optimal[x] = [
+            y for y in graph.out_neighbors(x)
+            if graph.cost(x, y) + r[y] == r[x]
+        ]
+    return r, optimal
+\end{lstlisting}
+
+The optimal-edge graph can still contain exponentially many paths. Trace reduction quotients commuting diamonds; decision diagrams and partial-order representations compress schedule families; persistent homology is computed on budget subcomplexes; and cut algorithms certify minimum barriers. These procedures should be reported separately because each answers a different question.
+
+For the hexadecagonal prism, all quantities can be verified exactly. The graph has only $32$ vertices, but already exhibits eighteen shortest schedules between opposite rims, nontrivial commutation squares, and multiple sparse red repair supports. It is therefore a useful unit test before scaling.
+
+\subsection{Numerical differential geometry}
+
+For smooth validity manifolds represented implicitly by $g(x)=0$, projection can be computed by constrained Newton or sequential quadratic programming. Automatic differentiation yields the repair Jacobian and specification derivative. Curvature is estimated from the second fundamental form or local point-cloud fitting. Near singularities, one should track condition numbers and active-set changes rather than trust a single projection.
+
+Surface repair paths solve the boundary-value problem \eqref{eq:repairEL}. Shooting, collocation, or finite-element methods approximate the trajectory. A continuation parameter $\lambda$ traces the tradeoff between length and accumulated defect. Bifurcations in the solution family are evidence of path singularities and should be validated with certified methods where possible.
+
+\subsection{Reproducibility requirements}
+
+A computational paper should publish the state representation, edit grammar, cost model, validity oracle, path-equivalence rule, and random seeds. Reporting only a repaired endpoint is insufficient. At minimum, experiments should include scalar distance, endpoint count, strategy count or bounds, barrier profile, and sensitivity under modest changes of cost weights. Without this information, geometric conclusions may be artifacts of one encoding.
+
+
+\section{Limitations and Failure Modes}
+\label{sec:limitations}
+
+\subsection{Metric dependence}
+
+A repair is only as meaningful as its cost model.  Line count, edit count, Euclidean norm, Hamming distance, KL divergence, and semantic behavior distance can rank repairs differently.  There is no universal metric.
+
+\subsection{Validity-oracle dependence}
+
+Tests, constraints, and theorem provers may represent only an approximation to intended correctness.  A repair can overfit the oracle.  Geometric richness does not cure an incorrect target set.
+
+\subsection{State explosion}
+
+The full repair landscape is often exponentially or infinitely large.  Topological invariants can be harder to compute than a single optimum.  The theory needs compressed representations and parameterized methods.
+
+\subsection{Nonuniqueness and choice}
+
+Set-valued repair maps are unavoidable.  Selecting one repair can introduce arbitrary discontinuities.  A robust theory should preserve endpoint sets or probability measures over repairs rather than force deterministic selection too early.
+
+\subsection{Novelty overlap}
+
+Many proposed constructions have close ancestors in variational analysis, reconfiguration, concurrency, persistence, belief revision, diagnosis, and repair.  The field's novelty depends on proving cross-domain theorems that cannot be dismissed as renaming.  A publishable paper should include a more exhaustive specialist-by-specialist literature audit than any single synthetic preprint can guarantee.
+
+\subsection{Open-problem overclaiming}
+
+A new vocabulary does not solve an open problem.  The appropriate standard is a new proof, algorithm, classification, or experimentally falsifiable conjecture.  This paper deliberately distinguishes proved internal results from speculative impact.
+
+
+\subsection{Representation invariance}
+
+Two encodings of the same semantic object can have very different edit graphs. A formula can be rewritten, a program refactored, and a graph relabeled without changing meaning. Any claimed invariant must specify whether it is presentation-dependent, invariant under isomorphism, or stable only up to quasi-isometry. Repair morphisms provide one response, but constructing meaningful semantic quotients remains a major problem.
+
+\subsection{Continuous-discrete mismatch}
+
+Continuous relaxations often make projection stable and computable, while exact repairs are discrete. Rounding a continuous repair can destroy validity or increase cost sharply. A mature theory needs integrality-gap theorems comparing continuous repair bodies with discrete endpoint sets, together with conditions under which a smooth geodesic can be discretized without crossing a high barrier.
+
+\subsection{Causal interpretation}
+
+An edit correlated with defect reduction need not causally repair the defect. This is especially dangerous in machine learning and observational science. Repair paths should be interpreted as interventions only when edit semantics support that reading. Otherwise, the geometry describes association in a model space, not real-world causal control.
+
+
+\section{A Proposed Research Agenda}
+\label{sec:agenda}
+
+A serious development path can be organized into four layers.
+
+\subsection{Layer I: foundations}
+
+Develop categories of repair systems and morphisms preserving validity, cost, or path structure.  Determine natural notions of equivalence.  Clarify when directed distances, divergences, and path costs can be unified.  Build a theory of endpoint and path singularities.
+
+\subsection{Layer II: geometry and topology}
+
+Study convexity, reach, curvature, CAT(0) structure, discrete Morse theory, persistent topology, and sheaf obstructions.  Prove product, gluing, stability, and decomposition theorems.  Determine which invariants survive changes of edit granularity.
+
+\subsection{Layer III: algorithms and complexity}
+
+Connect geometry to tractability.  Characterize trap-free landscapes, bounded strategy width, submodular gain, and low-dimensional obstruction complexes.  Develop fixed-parameter algorithms parameterized by repair distance plus geometric width.
+
+\subsection{Layer IV: domain theories}
+
+Build specialized versions for graphs, matrices, tensors, codes, databases, programs, proofs, dynamical systems, and AI specifications.  A successful field should not erase domain structure; it should provide common theorems while allowing domain-specific costs and semantics.
+
+
+\subsection{Layer V: rigorous benchmarks}
+
+Beyond foundations and applications, the field needs shared benchmark families. Each benchmark should include a complete edit grammar, known optimal distances, endpoint multiplicities, barrier certificates, and at least some formally verified instances. The sixteen-sided prism family can serve as a geometric benchmark; Boolean formulas, small graph-modification instances, and theorem templates can provide combinatorial and logical benchmarks.
+
+\subsection{Layer VI: machine-checked foundations}
+
+The central definitions should be formalized in a proof assistant. Directed extended pseudometrics, path costs, endpoint correspondences, finite cubical complexes, M\"obius interactions, and Pareto frontiers are within reach. Machine checking would prevent subtle errors concerning unattained infima, infinite distances, set-valued maps, and quotient equivalence. It would also make the theorem-repair application reflexive: the mathematics of repair would itself be maintained by formal repair tools.
+
+
+\section{Conclusion}
+
+Minimum modification is already everywhere.  The opportunity is to stop treating it as a scalar afterthought and instead study the entire space of correction.  A defective object is a root, validity is a target subspace, edits define directed motion, independent changes generate higher-dimensional cells, costs and defects create filtrations, and conflicting properties generate interaction and holonomy.
+
+The proposed field is therefore summarized by the passage
+\[
+ \boxed{
+ \text{distance to correctness}
+ \quad\longrightarrow\quad
+ \text{geometry of every way to reach correctness}.}
+\]
+Its strongest immediate mathematics lies in relative repair complexes, smooth projection calculus, barriers and persistence, higher-order property interaction, and theorem-repair frontiers.  Its strongest scientific test will be whether these structures yield transfer theorems and algorithms that existing domain-specific formulations do not make visible.
+
+
+The three-dimensional models make the thesis visually and analytically explicit. A repair is supported on faces, edges, normal cones, or curved surface regions; its route can bend under a potential; and its stability is governed by curvature and focal structure. The regular sixteen-sided prism provides a finite exact test case with thirty-two vertices, sixteen lateral repair coordinates, eighteen shortest schedules between opposite rims, and a closed spectral decomposition. It is simple enough to verify completely but rich enough to separate distance, schedule count, strategy class, support, and barrier.
+
+The next decisive step is not to add more terminology. It is to prove a theorem whose repair-geometric formulation yields a result not naturally visible in the original domain. The Repair--Schaefer classification, a fixed-parameter theorem using strategy width, a complete semantic theorem-repair frontier, or a verified holonomy bound for distributed reconciliation would each meet that standard. Until then, geometric repair theory should be presented as a rigorous and unusually broad research program rather than as a finished replacement for its parent disciplines.
+
+\appendix
+
+\section{Worked Microexamples}
+\label{app:examples}
+
+\subsection{Two-bit repair with and without independence}
+
+Let $\Omega=\{00,01,10,11\}$ and $\V=\{11\}$.  With unit bit-flip edits, $d(00,\V)=2$ and there are two shortest sequences.  If the flips commute and are jointly admissible, the repair complex is a square and there is one strategy class.  If state $10$ is forbidden, only one shortest sequence remains.  If both paths exist but the square is not filled because the edits have context-dependent side effects, there are two strategy classes despite a unique endpoint.
+
+\subsection{A repair barrier}
+
+Consider a path graph of states $x-a-b-v$ with $v$ valid and defect values
+\[
+ f(x)=2,\quad f(a)=5,\quad f(b)=3,\quad f(v)=0.
+\]
+Every repair has barrier five.  Add an alternate path $x-c-d-v$ with values $2,3,3,0$ and higher edge cost.  The cheapest and safest repairs differ.  Scalar endpoint distance cannot express that tradeoff.
+
+\subsection{Three-way interaction without pairwise interaction}
+
+Define an abstract joint cost function on three properties by
+\[
+ r(\{i\})=1,
+ \qquad
+ r(\{i,j\})=2,
+ \qquad
+ r(\{1,2,3\})=4.
+\]
+All pairwise interaction coefficients are zero, but
+\[
+ \widehat I(123)=4-2-2-2+1+1+1=1.
+\]
+The extra unit of cost is purely three-way.
+
+\subsection{Theorem-repair frontier}
+
+Suppose a false conjecture $A\Rightarrow C$ can be repaired either by adding hypothesis $H$ or by weakening $C$ to $C'$.  If neither repaired theorem implies the other in the modification order, the frontier contains both
+\[
+ (A\land H,C),\qquad (A,C').
+\]
+A system that outputs only one ``closest'' theorem hides a meaningful tradeoff.
+
+\section{Glossary of Proposed Terms}
+
+\begin{longtable}{p{0.27\textwidth}p{0.66\textwidth}}
+\toprule
+Term & Meaning\\
+\midrule
+Repair distance & Minimum cost from a source to the valid set.\\
+Repair endpoint set & All valid objects attaining minimum repair cost.\\
+Repair landscape & All repair paths with cost, defect, barrier, and equivalence data.\\
+Strategy class & A directed homotopy or trace-equivalence class of repair paths.\\
+Repair barrier & Minimum unavoidable maximum defect along a successful repair.\\
+Repair trap & A nonvalid state with no locally improving edit.\\
+Repair singularity & A source or parameter where endpoint, path, barrier, or complexity structure changes discontinuously.\\
+Repair persistence & Persistent topology of budget-, defect-, or risk-filtered repair spaces.\\
+Repair interaction spectrum & M\"obius coefficients of the joint distance-to-intersection set function.\\
+Repair Hessian & A continuous Hessian of repair cost or a discrete second difference measuring edit interaction.\\
+Repair commutator & Difference between enforcing two properties in opposite orders.\\
+Repair holonomy & Net drift after a closed cycle of repair operators.\\
+Dynamic repair sheaf & A sheaf whose local sections are repair histories rather than corrected endpoint states.\\
+Theorem-repair frontier & Minimal incomparable valid variants of a false theorem statement.\\
+\bottomrule
+\end{longtable}
+
+\section{Theorem Dependency Summary}
+
+The logical dependencies among the paper's proved statements are modest.  The directed pseudometric theorem uses only path concatenation.  Existence uses properness and closedness.  Product decomposition uses additive asynchronous costs.  Smooth calculus uses tubular projection.  The joint-repair theorem uses compactness in a finite-dimensional quotient.  Interaction reconstruction is finite M\"obius inversion.  Cubical path equivalence uses adjacent transpositions.  Barrier characterization uses sublevel path connectivity.  Persistence stability uses uniform inclusions and the standard stability theorem.  The local alternative uses convex separation.  The greedy theorem uses submodularity.  Zero holonomy uses commutativity and idempotence.  The theorem-frontier result uses finite poset minimality.  This modularity is intentional: later domain theories can adopt only the assumptions they satisfy.
+
+\bibliographystyle{plainnat}
+\bibliography{Geometric_Repair_Theory_refs}
+
+\end{document}

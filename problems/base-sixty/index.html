@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplicative Persistence in Base Sixty | Mathematics work</title>
+<meta name="description" content="The Chaldean mathematics project revisited through a reproducible finite calculation. The maximum persistence for two through six digits is 8, 10, 12, 13 and 14.">
+<meta name="author" content="Dom the Developer">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/base-sixty/">
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: light; --ink: #20242b; --muted: #505966; --blue: #173f72; --wine: #73374b; --rule: #c8cbd0; }
+html { background: #fff; color: var(--ink); scroll-padding-top: 1rem; }
+body { max-width: 71rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3.25rem) 2.25rem; font: 1.075rem/1.54 "STIX Two Text", Georgia, "Times New Roman", serif; }
+a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: .17em; }
+a:visited { color: #62456e; } a:hover { color: #832b42; } a:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+h1,h2,h3 { font-weight: 600; text-wrap: balance; line-height: 1.17; }
+h1 { margin: .18rem 0 .32rem; font-size: clamp(2.3rem, 4.9vw, 3.85rem); letter-spacing: -.035em; }
+h2 { font-size: clamp(1.46rem, 2.5vw, 1.82rem); color: var(--wine); margin: 1.65rem 0 .78rem; letter-spacing: -.012em; }
+h3 { font-size: 1.13rem; margin: 1rem 0 .25rem; }
+p { margin: .52rem 0 .78rem; }
+.skip { position: absolute; top: -10rem; } .skip:focus { top: .5rem; left: .5rem; background: white; padding: .4rem; z-index: 1; }
+.mast { position: relative; border-bottom: 3px double var(--wine); padding: clamp(2rem, 6vw, 4.2rem) 0 1.35rem; display: flex; justify-content: space-between; align-items: end; gap: 1.2rem; }
+.byline { font-size: clamp(1.12rem, 2.2vw, 1.34rem); font-style: italic; margin: 0; color: #3d424c; }
+.utility, .crumb, .files, footer, .toc, .kind { font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; }
+.utility, .crumb, .files, footer, .kind { font-size: .9rem; line-height: 1.55; }
+.utility, .files, .crumb, .footlinks { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: .23rem; }
+.utility { justify-content: flex-end; } .utility a, .files a, footer a { white-space: normal; }
+.featured { padding: .1rem 0 1.25rem; border-bottom: 1px solid var(--rule); }
+.featured > h2 { margin: 1.55rem 0 1.05rem; }
+.lead-paper { display: grid; grid-template-columns: minmax(0,1fr) 12rem; align-items: center; gap: clamp(1rem,4vw,4rem); }
+.lead-paper h3 { font-size: clamp(1.53rem, 3.5vw, 2.23rem); margin: 0 0 .6rem; max-width: 39rem; }
+.lead-paper p { max-width: 42rem; }
+.illustration { margin: 0; padding: .45rem 0 .45rem 1.5rem; border-left: 1px solid var(--rule); text-align: center; }
+figure .digits { display: table; margin: 0 auto; text-align: right; font: 1.39rem/1.24 "STIX Two Text", Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: .16em; }
+.digits span { display: block; } .digits .bar { padding-top: .16rem; margin-top: .12rem; border-top: 1px solid currentColor; }
+.digits b { color: var(--wine); } figcaption { font-size: .94rem; line-height: 1.28; margin-top: .6rem; color: var(--muted); }
+.also-featured { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.6rem; max-width: 61rem; margin-top: .8rem; }
+.also-featured h3 { margin: .55rem 0 .2rem; } .also-featured p { font-size: 1rem; margin: 0; }
+.catalogue { display: grid; grid-template-columns: 11.6rem minmax(0,1fr); gap: clamp(1.7rem,4.5vw,4.2rem); padding-top: 1.6rem; }
+.toc { align-self: start; padding: .15rem 1.05rem .65rem 0; border-right: 1px solid var(--rule); font-size: .94rem; line-height: 1.35; }
+.toc h2 { color: var(--ink); margin: 0 0 .75rem; font: 600 1.05rem/1.3 Georgia,serif; }
+.toc ul, .bib { padding: 0; margin: 0; list-style: none; } .toc li { margin: 0 0 .54rem; } .toc .more { margin: .95rem 0 0; padding: .65rem 0 0; border-top: 1px solid var(--rule); }
+.subject { margin: 0 0 1.6rem; } .subject > h2 { border-bottom: 1px solid var(--rule); padding-bottom: .36rem; margin: 0 0 .8rem; }
+.entry { margin: 0 0 .94rem; } .entry h3 { margin: .18rem 0 .23rem; } .entry p { margin: .14rem 0; max-width: 48rem; }
+.files { margin: .43rem 0; color: var(--muted); } .sublist { padding-left: 1.3rem; margin: .45rem 0 1rem; } .sublist li { margin: .18rem 0; }
+.supplement { margin: .85rem 0; }
+footer { border-top: 1px solid var(--rule); margin-top: 1.35rem; padding-top: .75rem; }
+.detail { max-width: 53rem; } .detail main { max-width: 48rem; } .crumb { padding: 1.7rem 0 .85rem; border-bottom: 1px solid var(--rule); } .detail h1 { font-size: clamp(1.95rem,4.1vw,2.9rem); margin: 1.3rem 0 .52rem; }
+.detail .kind { color: var(--muted); margin: .4rem 0 .8rem; } .abstract { font-size: 1.14rem; line-height: 1.56; }
+.detail main h2 { margin: 1.5rem 0 .5rem; } .detail ul { padding-left: 1.25rem; } .detail li { margin: .23rem 0; }
+.detail .paper-body h2 { margin-top: 2rem; } .detail .bib { padding: 0; } .detail .bib li { margin-bottom: 1rem; }
+.detail .files { margin: .85rem 0 1.25rem; } .detail .paper-body { margin-top: 1.6rem; }
+math { font-size: 1em; } math[display="block"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: .24rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .99em; margin: 1rem 0; } th,td { text-align: left; padding: .4rem .48rem; vertical-align: top; border-bottom: 1px solid #dce0e3; } th { border-bottom: 1px solid #8b9199; }
+.collection-list { columns: 2 17rem; column-gap: 2rem; } .collection-list li { break-inside: avoid; }
+@media(max-width: 47rem) { .catalogue { display: block; } .toc { border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 .65rem; margin-bottom: 1.5rem; } .toc ul { display: flex; flex-wrap: wrap; column-gap: .95rem; row-gap: .25rem; } .toc li { margin: 0; } .toc .more { border: 0; padding: 0; } }
+@media(max-width: 38rem) { body { padding-left: 1.1rem; padding-right: 1.1rem; } .mast { display: block; padding-top: 1.9rem; } .utility { justify-content: flex-start; margin-top: .65rem; } .lead-paper { grid-template-columns: minmax(0,1fr); gap: .7rem; } .illustration { display: flex; align-items: center; gap: 1rem; text-align: left; padding: .45rem 0 .45rem .8rem; } figure .digits { margin: 0; font-size: 1.05rem; } figcaption { margin: 0; } .also-featured { grid-template-columns: 1fr; gap: .15rem; } th,td { padding: .32rem .22rem; overflow-wrap: anywhere; } }
+@media print { body { max-width: none; color: #111; margin: 0; padding: 0; font-size: 11pt; } .mast { display: block; padding-top: 0; } .utility, .toc, .crumb, footer, .skip { display: none; } .catalogue { display: block; } h1,h2,h3 { break-after: avoid; } .entry, tr, figure { break-inside: avoid; } a, a:visited { color: inherit; } }
+
+.inline-pdf { font: .84rem/1.2 Arial, sans-serif; white-space: nowrap; margin-left: .3rem; }
+.paper-body figure { margin: 1.15rem 0; text-align: center; } .paper-body figure img { max-width: 100%; height: auto; }
+
+</style>
+</head>
+<body class="detail"><a class="skip" href="#main">Skip to content</a>
+<nav class="crumb" aria-label="Breadcrumb"><a href="../../">Mathematics work</a><span aria-hidden="true">/</span><a href="../../collections/integer-sequences/">Integer sequences and divisibility</a></nav><main id="main"><h1>Multiplicative Persistence in Base Sixty</h1><p class="kind">Computational research note · November 28, 2026</p><p class="abstract">The Chaldean mathematics project revisited through a reproducible finite calculation. The maximum persistence for two through six digits is 8, 10, 12, 13 and 14.</p><p class="files"><a href="paper.pdf">PDF</a> <a href="paper.tex">LaTeX</a> <a href="source.zip">Complete source</a> <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/base-sixty/verify.py">Verification code</a></p><nav aria-label="Contents of this paper"><h2>Contents</h2><ul class="collection-list"><li><a href="#place-value">How base sixty writes a number</a></li><li><a href="#persistence">A digit-product experiment</a></li><li><a href="#maxima">Exact finite maxima</a></li></ul></nav><article class="paper-body"><p>The July project on Chaldean mathematics asked which number-theoretic questions become interesting in base sixty. Its persistence experiment asks how many times one can multiply the digits before the result is a single digit. This edition reconstructs the finite calculation for lengths two through six. The arithmetic does not depend on a particular historical notation.</p>
+<h2 id="place-value">How base sixty writes a number</h2>
+<p>A digit belongs to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>59</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{0,\ldots,59\}</annotation></semantics></math>. Write the digits as a tuple so that, for example, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>31</mn><mo>,</mo><mn>46</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>60</mn></msub><annotation encoding="application/x-tex">(31,46)_{60}</annotation></semantics></math> means <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>31</mn><mo>⋅</mo><mn>60</mn><mo>+</mo><mn>46</mn><mo>=</mo><mn>1906</mn></mrow><annotation encoding="application/x-tex">31\cdot60+46=1906</annotation></semantics></math>. Positional fractions work in the other direction: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>8</mn></mfrac><mo>=</mo><mfrac><mn>7</mn><mn>60</mn></mfrac><mo>+</mo><mfrac><mn>30</mn><msup><mn>60</mn><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac18=\frac7{60}+\frac{30}{60^2}.</annotation></semantics></math> In lowest terms a fraction terminates in base sixty exactly when its denominator divides <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>60</mn><mi>k</mi></msup><annotation encoding="application/x-tex">60^k</annotation></semantics></math> for some <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>. The forward implication follows by putting a finite expansion over its common denominator. For the converse, if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> divides <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>60</mn><mi>k</mi></msup><annotation encoding="application/x-tex">60^k</annotation></semantics></math>, the numerator of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>/</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">a/q</annotation></semantics></math> can be scaled to the denominator <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>60</mn><mi>k</mi></msup><annotation encoding="application/x-tex">60^k</annotation></semantics></math> and written in base sixty. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mo>=</mo><msup><mn>2</mn><mn>2</mn></msup><mo>⋅</mo><mn>3</mn><mo>⋅</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">60=2^2\cdot3\cdot5</annotation></semantics></math>, this gives a simple prime-factor criterion.</p>
+<p>Seven does not divide any power of sixty. Long division of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">1/7</annotation></semantics></math> produces digits 8, 34, 17 and returns to remainder one. The block repeats. These two expansions illustrate how the choice of radix changes a familiar arithmetic question.</p>
+<h2 id="persistence">A digit-product experiment</h2>
+<p>Define <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D(n)</annotation></semantics></math> as the product of the digits in the base-sixty representation of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>. Its multiplicative persistence is <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>≤</mo><mi>n</mi><mo>&lt;</mo><mn>60</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>≥</mo><mn>60</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P(n)=0\quad(0\le n&lt;60),\qquad P(n)=1+P(D(n))\quad(n\ge60).</annotation></semantics></math> This process terminates. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>60</mn><mi>a</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">n=60a+b</annotation></semantics></math> has at least two digits, the product of the digits of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> is at most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> by induction on its digit length. Hence <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>a</mi><mi>b</mi><mo>&lt;</mo><mn>60</mn><mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">D(n)\le ab&lt;60a+b=n</annotation></semantics></math> for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>b</mi><mo>&lt;</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">0\le b&lt;60</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a&gt;0</annotation></semantics></math>.</p>
+<p>The two-digit number <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>31</mn><mo>,</mo><mn>46</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>60</mn></msub><annotation encoding="application/x-tex">(31,46)_{60}</annotation></semantics></math> takes eight steps. Writing the intermediate values in ordinary decimal notation gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1906</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>1426</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>1058</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>646</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>460</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>280</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>160</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>80</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>20</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">1906,\ 1426,\ 1058,\ 646,\ 460,\ 280,\ 160,\ 80,\ 20.</annotation></semantics></math></p>
+<p>For instance, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1426</mn><mo>=</mo><mn>23</mn><mo>⋅</mo><mn>60</mn><mo>+</mo><mn>46</mn></mrow><annotation encoding="application/x-tex">1426=23\cdot60+46</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>23</mn><mo>⋅</mo><mn>46</mn><mo>=</mo><mn>1058</mn></mrow><annotation encoding="application/x-tex">23\cdot46=1058</annotation></semantics></math>. The last value, twenty, already fits in one base-sixty digit.</p>
+<figure>
+<img src="figure.png" style="width:80.0%" alt="Eight digit products take 1906 to a single base-sixty digit." />
+<figcaption aria-hidden="true">Eight digit products take 1906 to a single base-sixty digit.</figcaption>
+</figure>
+<h2 id="maxima">Exact finite maxima</h2>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M(k)</annotation></semantics></math> be the maximum persistence of an integer with exactly <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> base-sixty digits. For any nonzero digit product the ordering of the digits is irrelevant to the first step. Define <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">R_0=\{1\}</annotation></semantics></math> and build the attainable products by <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><munderover><mo>⋃</mo><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow><mn>59</mn></munderover><mi>d</mi><msub><mi>R</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">R_{k+1}=\bigcup_{d=1}^{59}dR_k.</annotation></semantics></math> Induction proves that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>k</mi></msub><annotation encoding="application/x-tex">R_k</annotation></semantics></math> contains precisely the products of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> nonzero digits. A zero digit sends the product to zero in one step. Every product in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>k</mi></msub><annotation encoding="application/x-tex">R_k</annotation></semantics></math> can be realized with a nonzero leading digit. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k\ge2</annotation></semantics></math>, the maximum is consequently <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msub><mo>max</mo><mrow><mi>t</mi><mo>∈</mo><msub><mi>R</mi><mi>k</mi></msub></mrow></msub><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1+\max_{t\in R_k}P(t)</annotation></semantics></math>.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Digit length <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></th>
+<th style="text-align: right;">Distinct positive products</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M(k)</annotation></semantics></math></th>
+<th style="text-align: left;">A maximizing string of digits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1,097</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">31, 46</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">11,704</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">17, 17, 47</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">87,936</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: left;">19, 23, 57, 58</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">515,316</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: left;">7, 51, 54, 54, 58</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2,502,072</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: left;">7, 11, 26, 37, 51, 51</td>
+</tr>
+</tbody>
+</table>
+<p>The accompanying Python program merges 59 sorted streams at each level and removes duplicates. It computes the persistence of each attainable product. To recover a maximizing digit string, it removes one allowed divisor at a time, requiring the remaining quotient to belong to the preceding level. Substituting the recovered digits back into the recurrence checks the witness.</p>
+<p>These are exhaustive finite maxima. A proof that persistence is bounded independently of the digit length would have to control future sets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>k</mi></msub><annotation encoding="application/x-tex">R_k</annotation></semantics></math> as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> increases. Five finite equalities alone cannot supply that bound.</p>
+</article><h2>Related work</h2><ul class="sublist"><li><a href="../a189286-bits/">The Powers of Two in A189286</a></li><li><a href="../stirling-periods/">Exact Periods of Two Central-Binomial Stirling Transforms</a></li></ul></main>
+<footer><div class="footlinks"><a href="../../">Mathematics work</a><a href="../../papers/">Complete bibliography</a><a href="https://github.com/DomTheDeveloper/math">GitHub repository</a><a href="https://domthedeveloper.com/">Personal site</a></div></footer>
+</body></html>

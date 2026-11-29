@@ -1,0 +1,1704 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.08}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,longtable,array,tabularx,multirow}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric,decorations.pathreplacing,matrix}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=authoryear,maxcitenames=2,maxbibnames=99,doi=true,url=false,isbn=false]{biblatex}
+\addbibresource{question_algebra.bib}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{mathrsfs}
+\usepackage{stmaryrd}
+\usepackage{bbm}
+\usepackage{etoolbox}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=green!35!black,
+  urlcolor=blue!55!black,
+  pdftitle={Question Algebra: A Typed Calculus and Geometry of Inquiry},
+  pdfauthor={Dom the Developer}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Question Algebra}
+\fancyhead[R]{Dom the Developer}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{problem}[theorem]{Open Problem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Quest}{\mathsf{Q}}
+\newcommand{\Ans}{\mathsf{Ans}}
+\newcommand{\Ctx}{\mathsf{Ctx}}
+\newcommand{\cost}{\mathsf{c}}
+\newcommand{\Val}{\mathsf{V}}
+\newcommand{\Red}{\preceq}
+\newcommand{\Equiv}{\simeq}
+\newcommand{\Qref}{\sqsubseteq}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\dom}{\mathrm{dom}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\VI}{d_{\mathrm{VI}}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\ind}{\mathbbm{1}}
+\newcommand{\tensor}{\otimes}
+\newcommand{\coprodq}{\oplus}
+\newcommand{\seq}{\mathbin{;}}
+
+\title{\textbf{Question Algebra: A Typed Calculus and Geometry of Inquiry}\\
+\large Foundations, Differential and Discrete Calculus, Factorization, and Applications to Mathematics, Science, and Computation}
+\author{Dom the Developer}
+\date{Research monograph draft --- July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Mathematics normally formalizes answers, propositions, models, and computations while leaving questions in the metalanguage. This monograph develops a proposed \emph{question algebra}: a typed mathematical framework in which questions themselves are objects, reductions between questions are morphisms, and inquiry protocols are composable processes. The theory unifies four established but usually separated traditions: the logic and semantics of interrogatives, the lattice-theoretic calculus of inquiry, Blackwell comparison of statistical experiments, and computational reducibility of multivalued problems. It further connects these foundations to decision-tree complexity, adaptive submodularity, database query algebra, dynamic epistemic logic, polynomial functors, game semantics, belief revision, causal explanation, and automated theorem proving.
+
+A question is modeled at different levels as a deterministic map, a relation or multivalued function, a Markov kernel, or an answer-dependent interaction protocol. We define parallel, alternative, and dependent sequential composition; information refinement; computational reduction; cost-enriched composition; quotienting by answer relabeling; and a multi-axis notion of difficulty. For finite deterministic questions, equivalence classes form the partition lattice. For smooth stochastic questions, the Fisher information induces a Riemannian metric, allowing gradients, Hessians, geodesics, and curvature. For finite families of tests, discrete derivatives, mixed derivatives, Laplacians, and holonomy quantify the marginal value and order sensitivity of inquiry.
+
+The paper proves a collection of structural results, including an atomic refinement theorem, a non-unique factorization theorem, a zero-commutator criterion for passive deterministic questions, a finite fundamental theorem of question calculus, a curvature criterion for modular inquiry value, an existence theorem for minimal answer-changing perturbations, and a no-complete-scalar theorem showing that question difficulty is intrinsically multidimensional. Some results are classical facts translated into the proposed language; others are new consequences of the unified formalism. We also formulate research conjectures concerning canonical factorization, question curvature, theorem-repair spaces, and optimal inquiry compilers.
+
+The framework does not by itself solve famous open mathematical problems. Its plausible contribution is meta-mathematical: it can formalize which subquestions, assumptions, experiments, lemmas, counterexamples, or computations most efficiently reduce uncertainty about an open problem. The final sections develop applications to experimental design, diagnosis, debugging, database systems, active learning, program repair, AI agents, proof search, reverse mathematics, quantum measurement, and scientific discovery.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+A mathematical theory usually begins after a question has already been chosen. Algebra asks for solutions of equations, topology asks which properties survive continuous deformation, probability asks how uncertainty propagates, and logic asks which conclusions follow from which assumptions. Yet the act of selecting, refining, composing, or replacing the question is normally treated informally. The object language contains numbers, functions, spaces, proofs, and programs; the question remains an instruction written in prose.
+
+This asymmetry is historically contingent rather than mathematically necessary. Formal traditions already treat interrogatives as semantic objects, experiments as information channels, oracle problems as multivalued functions, database queries as algebraic expressions, and interactive computations as games or polynomial functors. The central thesis of this paper is that these are not merely analogies. They can be organized into a common typed theory whose primitive objects are \emph{inquiries}: requests for information, evidence, witnesses, decisions, or transformations.
+
+The phrase \emph{question algebra} has prior use. In particular, Cox-inspired work by Knuth represents questions as down-sets in a lattice of assertions and develops an inquiry calculus based on relevance and entropy \parencite{knuth2004question,knuth2005,knuth2009}. The present proposal therefore does not claim that algebraic operations on questions are unprecedented. Its claim is narrower: no single standard framework presently combines semantic answerhood, statistical informativeness, computational reducibility, adaptive interaction, cost, perturbation, and differential geometry in one typed system.
+
+\subsection{Motivating examples}
+
+The same surface sentence can denote mathematically different kinds of questions.
+
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Deterministic classification}: ``What is the residue of $n$ modulo $5$?'' is a map $q:\mathbb{Z}\to\{0,1,2,3,4\}$.
+\item \emph{Search}: ``Produce a nontrivial factor of $n$'' is a multivalued problem because several factors may be correct.
+\item \emph{Experiment}: ``What does this diagnostic assay report?'' is a stochastic channel from latent biological state to observed outcome.
+\item \emph{Interactive protocol}: ``Ask the first test; if positive, sequence gene panel $A$; otherwise, order imaging study $B$'' is an answer-dependent tree.
+\item \emph{Mathematical inquiry}: ``Which axiom is needed for theorem $T$?'' asks for a reduction, independence result, or proof-theoretic classification rather than a single truth value.
+\end{enumerate}
+
+Treating these as the same untyped object loses essential structure. A deterministic question can be postprocessed by an ordinary function; a statistical experiment is postprocessed by a Markov kernel; a search problem requires a realizer; and an interactive protocol composes by substitution of continuations. Thus the first design principle is \emph{typed plurality}: question algebra is not one set with one binary operation but a hierarchy of compatible categories.
+
+\subsection{Contributions}
+
+The main contributions are as follows.
+
+\begin{enumerate}
+\item A typed ontology distinguishing deterministic, relational, stochastic, and interactive questions.
+\item Algebraic operations for parallel conjunction, alternatives, dependent sequential composition, iteration, restriction, quotient, and feedback.
+\item Two central preorders: information refinement and computational reduction. Their symmetric closures yield different equivalence notions.
+\item A finite static theory based on partition lattices, including atomic refinement length and non-unique factorization.
+\item A smooth calculus based on Fisher information and Markov morphisms.
+\item A discrete calculus based on marginal value, mixed differences, curvature, and graph Laplacians.
+\item A theory of question perturbations and minimal answer-changing refinements.
+\item Applications to other branches of mathematics and to practical inquiry systems.
+\item A careful account of what the framework can and cannot presently contribute to open problems.
+\end{enumerate}
+
+\subsection{Established mathematics versus proposed mathematics}
+
+Throughout the paper, three statuses are distinguished.
+
+\begin{description}
+\item[Translation.] A known theorem is restated in the language of questions. Examples include the partition representation of deterministic questions, entropy chain rules, and Blackwell monotonicity.
+\item[Synthesis.] Known structures are connected in a way that is not normally presented as a single theory. The typed ladder from partitions to kernels to multivalued problems to protocols is the principal example.
+\item[Proposal.] New definitions, conjectures, and research directions are introduced. ``Question curvature,'' ``question holonomy,'' and cost-sensitive question derivatives belong here, although each has close relatives in existing fields.
+\end{description}
+
+This distinction matters because renaming an existing object is not the invention of a new field. Novelty must come from theorems, useful translations, new invariants, or applications unavailable in the component theories separately.
+
+\section{Historical and Mathematical Lineage}
+
+\subsection{The logic of questions}
+
+The modern formal study of questions begins with work such as \textcite{hamblin1958}, who emphasized that answers are propositions and that a question is associated with a range of possible direct answers. \Textcite{harrah1961} analyzed question-answer processes as information-matching structures. The systematic monograph of \textcite{belnapsteel1976} developed a logic of questions, answers, presuppositions, and answerhood. Inferential erotetic logic later emphasized inference \emph{to}, \emph{from}, and \emph{between} questions \parencite{wisniewski1995,wisniewski2013,millson2018}. Hintikka's interrogative model of inquiry framed scientific reasoning as a strategic sequence of questions to nature or to an information source \parencite{hintikkabachman1991,hintikka1999}.
+
+These traditions already undermine the idea that questions are merely informal punctuation. They supply proof rules, semantics, and rational constraints. Their primary focus, however, is logical correctness and semantic interpretation rather than a general algebra containing computational cost, stochastic experiments, and differential structure.
+
+\subsection{Partition semantics and inquisitive semantics}
+
+Under partition semantics, a question distinguishes possible worlds. If $\Omega$ is the world space and $q:\Omega\to A$ is a deterministic answer map, then $q$ induces the equivalence relation
+\[
+\omega\sim_q\omega' \quad\Longleftrightarrow\quad q(\omega)=q(\omega').
+\]
+The cells of the resulting partition are complete answers. Work by \textcite{groenendijkstokhof1984,groenendijkstokhof1997} made this perspective central to formal semantics.
+
+Inquisitive semantics generalizes the classical conception of meaning so that a sentence may carry both informative content and an issue to be resolved. Its state-based semantics is downward closed and naturally order theoretic \parencite{ciardelliroelofsen2011,ciardelligroenendijkroelofsen2015,ciardellietal2019}. The field has developed modal, intuitionistic, and first-order variants. A recent result shows that inquisitive first-order logic is neither compact nor recursively axiomatizable \parencite{ciardellikontinen2026}; this illustrates that adding genuine question-forming structure can substantially alter metatheory rather than merely decorate ordinary logic.
+
+\subsection{Cox--Knuth inquiry calculus}
+
+Cox's program derived probability calculus from consistency requirements on plausibility valuations \parencite{cox1946}. Knuth extended order-theoretic methods to a lattice of questions, where questions are down-sets of assertions, ideal questions are join-irreducible, and relevance quantifies the degree to which one question answers another \parencite{knuth2004question,knuth2005,knuth2009}. Entropy emerges as a valuation on the question lattice. Related work has explored topological interpretations of questions \parencite{nawaz2010}.
+
+This is the closest direct ancestor of the present program. The main difference is scope. A free distributive lattice of logical questions is one layer of the proposed theory, not the universal model. Statistical, computational, and interactive questions require additional types and composition laws.
+
+\subsection{Information theory and comparison of experiments}
+
+Shannon entropy measures uncertainty in a random variable \parencite{shannon1948,coverthomas2006}. Relative entropy and sufficiency connect information loss to statistical transformations \parencite{kullbackleibler1951}. In a Bayesian setting, Lindley proposed expected information gain as a measure of the value of an experiment \parencite{lindley1956}.
+
+Blackwell's comparison of experiments is especially important. An experiment $E_1$ is at least as informative as $E_2$ when $E_2$ can be obtained by stochastic postprocessing, equivalently when every decision problem can achieve at least as high an expected payoff using $E_1$ \parencite{blackwell1953,blackwellgirshick1954,torgersen1991,ginebra2007}. This is precisely an order on noisy questions. It shows that ``every answer to one determines an answer to another'' has a mature stochastic generalization.
+
+\subsection{Information geometry}
+
+Fisher information supplies a local quadratic measure of distinguishability \parencite{fisher1922,rao1945}. Information geometry turns a smooth statistical model into a manifold with the Fisher--Rao metric, affine connections, divergences, and curvature \parencite{amari2000,ay2017}. Invariance and monotonicity under sufficient statistics strongly characterize these structures \parencite{ayjostle2015}. Consequently, a smooth family of experiments already has a differential geometry. The present paper interprets this as a differential geometry of stochastic questions.
+
+\subsection{Computational reducibility}
+
+A search problem is naturally a partial multivalued function $f:\subseteq X\rightrightarrows Y$. Medvedev reducibility compares mass problems by uniform solution transformations \parencite{medvedev1955}. Weihrauch reducibility compares mathematical problems according to whether one oracle use of a problem, together with computable pre- and postprocessing, suffices to solve another \parencite{weihrauch2000,brattkagherardi2011,brattka2017}. Weihrauch degrees possess products, coproducts, parallelization, compositional products, and implications \parencite{higuchipauly2013,brattkapauly2018}. Recent work makes an explicit connection between Weihrauch problems and containers or polynomial functors \parencite{pradicprice2025}.
+
+Thus a substantial computational question algebra already exists. Its objects are not linguistic interrogatives but computational tasks. One aim of the present synthesis is to show how semantic and statistical questions can be mapped into, or distinguished from, this problem-theoretic layer.
+
+\subsection{Decision trees, active learning, and adaptive submodularity}
+
+Decision-tree complexity measures how many oracle queries are required to compute a function. Sensitivity, block sensitivity, polynomial degree, certificate complexity, and randomized or quantum query complexity form a dense network of relations \parencite{buhrmandewolf2002,nisanszegedy1994,huang2019}. Exact learning models explicitly allow membership and equivalence queries \parencite{angluin1988}; active learning chooses labels strategically rather than passively \parencite{dasgupta2005,settles2009}.
+
+Adaptive submodularity provides conditions under which greedy sequential experimentation is near-optimal \parencite{golovinkrause2011}. Noisy active learning and nonuniform test costs fit naturally into this view \parencite{golovinkrauseray2010}. Group testing and error-tolerant binary search are older examples of optimizing question sequences \parencite{dorfman1943,duhwang2000,rivest1980}.
+
+\subsection{Categorical interaction and games}
+
+A polynomial functor on sets can be written
+\[
+P(y)=\sum_{i\in I} y^{E_i},
+\]
+where $i$ is a position or request and $E_i$ is the type of responses. Containers use essentially this shape-response representation in type theory \parencite{abbottaltenkirchghani2003}; polynomial functors and monads supply a broad compositional theory \parencite{gambinokock2013,niuspivak2023}. Substitution of polynomials captures protocols in which later requests depend on earlier responses.
+
+Game semantics models computation through alternating questions and answers between a system and an environment. Fully abstract models of PCF use precisely such interaction structures \parencite{hylandong2000,abramskyjagadeesanmalacaria2000}. Open games extend compositional methods to strategic interaction \parencite{ghanihedges2018}. These theories provide the most natural home for answer-dependent composition.
+
+\subsection{Dynamic epistemic logic and belief change}
+
+Dynamic epistemic logic studies actions that transform knowledge states, including public announcements and richer event models \parencite{plaza1989,baltagmosss1998,vanditmarsch2007}. Distributed knowledge introduces further distinctions between local answers and globally available information \parencite{halpernmoses1990,fagin1995}. AGM belief revision formalizes minimal rational change of belief sets under new evidence \parencite{agmm1985,grove1988}. These subjects are adjacent to question derivatives: instead of minimally changing beliefs to accommodate an answer, one may minimally change a question or context so that the answer changes.
+
+\subsection{Database queries and provenance}
+
+Relational algebra made formal queries executable algebraic expressions \parencite{codd1970}. Containment and minimization of conjunctive queries reduce to homomorphism questions \parencite{chandramerlin1977}. Provenance semirings track how outputs depend on input facts \parencite{greenkartannen2007}; extensions to first-order logic support reverse provenance and explanations of missing answers or violated constraints \parencite{gradeltannen2017,gradeltannen2024}. Database theory therefore offers a concrete, mature application in which question equivalence, decomposition, optimization, and causal dependence are already operational.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=12mm and 13mm, every node/.style={font=\small}, box/.style={draw,rounded corners,align=center,minimum width=30mm,minimum height=9mm,fill=blue!4}, arr/.style={-{Latex[length=2mm]},thick}]
+\node[box] (logic) {Erotetic and\\inquisitive logic};
+\node[box,right=of logic] (info) {Information theory\\and experiments};
+\node[box,right=of info] (comp) {Computability and\\query complexity};
+\node[box,below=of logic] (db) {Database query\\algebra};
+\node[box,below=of info,fill=green!8] (qa) {Typed Question Algebra};
+\node[box,below=of comp] (cat) {Polynomial functors\\and game semantics};
+\node[box,below=of qa] (apps) {Science, theorem proving,\\debugging, AI, diagnosis};
+\draw[arr] (logic) -- (qa);
+\draw[arr] (info) -- (qa);
+\draw[arr] (comp) -- (qa);
+\draw[arr] (db) -- (qa);
+\draw[arr] (cat) -- (qa);
+\draw[arr] (qa) -- (apps);
+\end{tikzpicture}
+\caption{Question algebra as a synthesis rather than a replacement of established fields.}
+\label{fig:lineage}
+\end{figure}
+
+\section{A Typed Ontology of Questions}
+
+\subsection{Contexts, instances, and answer types}
+
+A question is never merely a set of words. It is posed relative to a domain of possible situations, an answer language, a validity relation, and often an information-access model. We therefore begin with a context.
+
+\begin{definition}[Question context]
+A \emph{question context} is a tuple
+\[
+\Gamma=(X,\Sigma_X,\mathcal{R},\mathcal{C}),
+\]
+where $X$ is a space of latent situations or instances, $\Sigma_X$ is optional measurable or topological structure, $\mathcal{R}$ specifies allowed resources or observations, and $\mathcal{C}$ specifies cost objects. When only the set $X$ matters we write simply $\Gamma=X$.
+\end{definition}
+
+The context is not cosmetic. ``Is $n$ prime?'' is computationally trivial if the prime factorization is included in the input representation, different if $n$ is given in binary, and physically different again if $n$ is encoded by a noisy measurement. A question algebra that ignores representation will conflate semantic information with computational access.
+
+\subsection{Four basic question types}
+
+\begin{definition}[Deterministic question]
+A deterministic question on $X$ with answer type $A$ is a map
+\[
+q:X\to A.
+\]
+Two maps that differ only by a bijective relabeling of their images represent the same extensional question.
+\end{definition}
+
+\begin{definition}[Relational or search question]
+A relational question is a relation $R\subseteq X\times A$ with nonempty fibers on its domain. Equivalently, it is a partial multivalued function
+\[
+Q:\subseteq X\rightrightarrows A,
+\qquad Q(x)=\{a\in A:(x,a)\in R\}.
+\]
+An answer is valid when $a\in Q(x)$.
+\end{definition}
+
+\begin{definition}[Stochastic question]
+Let $(X,\Sigma_X)$ and $(A,\Sigma_A)$ be measurable spaces. A stochastic question is a Markov kernel
+\[
+K:X\rightsquigarrow A,
+\]
+so that $K(x,\cdot)$ is a probability measure on $A$ for each $x$, and $K(\cdot,B)$ is measurable for each measurable $B\subseteq A$.
+\end{definition}
+
+\begin{definition}[Interactive question protocol]
+An interactive question protocol is a rooted, possibly infinite, answer-labeled tree. Each internal node $v$ carries a question $Q_v$ whose valid answers index the outgoing edges. Equivalently, a one-step interface is a polynomial
+\[
+P(y)=\sum_{q\in \mathsf{Ask}} y^{\mathsf{Reply}(q)},
+\]
+and a protocol is generated by iterated dependent substitution of such interfaces.
+\end{definition}
+
+These types form a ladder of forgetful transformations:
+\[
+\text{deterministic map}
+\longmapsto
+\text{relation}
+\longmapsto
+\text{support of a kernel},
+\]
+while a protocol may be flattened to the relation between initial state and possible transcripts. Flattening loses temporal and strategic information. Conversely, a relation generally has many inequivalent implementations as a protocol.
+
+\subsection{Questions as arrows}
+
+The object-oriented intuition ``a question is something with an input and output type'' suggests categorical notation
+\[
+Q:X\rightsquigarrow A.
+\]
+The arrow symbol is deliberately generic. Its interpretation depends on the layer: function, relation, Markov kernel, realizer problem, or strategy. A typed theory avoids illegal compositions. For example, a deterministic postprocessor $f:A\to B$ composes with $q:X\to A$ by ordinary composition; a noisy postprocessor composes with a kernel by integration; and a continuation family $R_a$ composes dependently with a protocol.
+
+\begin{definition}[Question category]
+A \emph{question category} is a category or bicategory whose objects are contexts or answer types and whose morphisms are questions of a fixed class. A \emph{typed question algebra} is a family of such categories connected by structure-preserving functors.
+\end{definition}
+
+The framework is intentionally plural. Requiring every question to live in one category would either exclude important cases or erase distinctions that matter for cost and adaptivity.
+
+\subsection{Three notions of sameness}
+
+There is no unique notion of question equivalence.
+
+\begin{definition}[Extensional equivalence]
+Two deterministic questions $q:X\to A$ and $r:X\to B$ are extensionally equivalent, written $q\equiv_{\mathrm{ext}}r$, when there is a bijection $\beta:\im(q)\to\im(r)$ such that $r=\beta\circ q$.
+\end{definition}
+
+\begin{definition}[Informational equivalence]
+Two experiments are informationally equivalent when each is obtainable from the other by allowed postprocessing. For deterministic questions this is mutual factorization; for stochastic questions it is Blackwell equivalence.
+\end{definition}
+
+\begin{definition}[Computational equivalence]
+Two search questions are computationally equivalent relative to a reducibility $\leq_\mathsf{r}$ when
+\[
+Q\leq_\mathsf{r}R \quad\text{and}\quad R\leq_\mathsf{r}Q.
+\]
+For example, $\mathsf{r}$ may be many-one, Turing, Medvedev, or Weihrauch reducibility.
+\end{definition}
+
+Questions may be informationally equivalent but computationally inequivalent because their answer encodings differ in accessibility. Conversely, computationally equivalent problems may reveal different semantic distinctions if a reduction discards or synthesizes information.
+
+\section{Algebraic Operations}
+
+\subsection{Parallel product}
+
+Given questions $Q:X\rightsquigarrow A$ and $R:X\rightsquigarrow B$ about the same latent state, their parallel product asks both:
+\[
+Q\tensor R:X\rightsquigarrow A\times B.
+\]
+For deterministic questions,
+\[
+(Q\tensor R)(x)=(Q(x),R(x)).
+\]
+For independent stochastic observations conditional on $x$, the kernel is
+\[
+(K\tensor L)(x,da\,db)=K(x,da)L(x,db).
+\]
+When conditional independence is absent, a coupling must be specified; marginal kernels alone do not determine the joint question.
+
+Parallel product is the natural interpretation of conjunction when the goal is to receive both answers. It is not identical to logical conjunction of propositions. The distinction between \emph{asking both} and \emph{asserting both} is foundational.
+
+\subsection{Alternative sum}
+
+The coproduct
+\[
+Q\coprodq R:X+Y\rightsquigarrow A+B
+\]
+represents a tagged choice of which question is being asked. In an operational setting, a controller may choose a branch based on cost or prior evidence. This differs from a disjunction whose respondent chooses which answer to provide.
+
+\subsection{Dependent sequential composition}
+
+The central noncommutative operation is continuation-based composition.
+
+\begin{definition}[Dependent sequential composition]
+Let $Q:X\rightsquigarrow A$ and let $\{R_a:X_a\rightsquigarrow B_a\}_{a\in A}$ be a family of follow-up questions. The protocol
+\[
+Q\seq R
+\]
+first asks $Q$ and, after observing answer $a$, asks $R_a$. Its transcript type is the dependent sum
+\[
+\sum_{a\in A} B_a.
+\]
+\end{definition}
+
+If every $R_a$ equals a fixed $R$, the composition reduces to ordinary sequencing. If later questions may depend on both the answer and an updated state, the construction is a Kleisli-style or game-semantic composition. Polynomial substitution gives a categorical model \parencite{gambinokock2013,niuspivak2023}.
+
+\subsection{Iteration and closure}
+
+For a protocol $Q$ with a stopping condition, write $Q^*$ for finite iteration and $Q^\omega$ for potentially infinite interaction. These symbols are suggestive rather than universally defined: their precise semantics depends on whether the category supports free monads, traced structure, or fixed points. In finite decision trees, $Q^*$ is ordinary tree unfolding. In stochastic control, it becomes a policy governed by dynamic programming \parencite{bellman1957,wald1947}.
+
+\subsection{Restriction, conditioning, and localization}
+
+For $S\subseteq X$, the restriction $Q|_S$ is the same question under the assumption $x\in S$. For a stochastic question and observed event $E$, conditioning changes the posterior context. For a logical question, adding assumptions may eliminate or merge possible answers. These operations make ``sensitivity to assumptions'' mathematically explicit.
+
+\subsection{Quotients and answer abstraction}
+
+A postprocessing map $f:A\to B$ induces a coarser question
+\[
+f_*Q=f\circ Q.
+\]
+The map forgets distinctions between answers in the same fiber of $f$. In data analysis this may be binning; in theorem proving it may replace a witness by a truth value; in diagnosis it may replace a disease subtype by ``treat'' versus ``do not treat.'' Quotienting is one of the primary mechanisms of information loss.
+
+\subsection{Cost enrichment}
+
+Let $(\mathcal{C},\oplus,0,\leq)$ be an ordered commutative monoid of costs. A cost-enriched question is a pair $(Q,c_Q)$ or, more generally, a question whose arrows are weighted. Sequential costs combine by $\oplus$; parallel costs may combine by sum, maximum, a scheduling functional, or a vector of resources.
+
+A useful default is a vector cost
+\[
+\mathbf{c}(Q)=
+(c_{\mathrm{money}},c_{\mathrm{time}},c_{\mathrm{risk}},c_{\mathrm{compute}},c_{\mathrm{communication}}).
+\]
+Optimization then becomes Pareto rather than scalar. This anticipates the no-complete-scalar theorem in \cref{sec:complexity}.
+
+\subsection{Feedback and state-changing questions}
+
+Some questions alter the state they interrogate. A medical biopsy changes the body slightly; a database query may lock resources; a social survey can influence beliefs; a quantum measurement generally disturbs the state. Such a question is better represented as
+\[
+Q:X\rightsquigarrow A\times X',
+\]
+where the output includes both an answer and a successor state. Sequential order can then matter even when the same answer types are involved. This state-transformer form is essential for nonzero question commutators.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=11mm and 18mm, every node/.style={font=\small}, box/.style={draw,rounded corners,minimum width=28mm,minimum height=9mm,align=center}, arr/.style={-{Latex[length=2mm]},thick}]
+\node[box] (x) {$x\in X$};
+\node[box,right=of x,fill=blue!7] (q) {$Q$};
+\node[box,right=of q] (a) {$a\in A$};
+\node[box,below=of q,fill=green!8] (ra) {$R_a$};
+\node[box,right=of ra] (b) {$b\in B_a$};
+\draw[arr] (x) -- (q);
+\draw[arr] (q) -- node[above]{answer} (a);
+\draw[arr] (a) |- node[pos=.25,right]{selects continuation} (ra);
+\draw[arr] (ra) -- (b);
+\draw[dashed,arr] (x) |- (ra);
+\end{tikzpicture}
+\caption{Dependent composition: the answer to $Q$ selects the next question.}
+\label{fig:dependent}
+\end{figure}
+
+\section{Information Refinement and Computational Reduction}
+
+\subsection{Deterministic refinement}
+
+\begin{definition}[Information preorder]
+For deterministic questions $q:X\to A$ and $r:X\to B$, write
+\[
+r\Qref q
+\]
+when there exists $f:A\to B$ such that $r=f\circ q$. Thus $q$ is at least as informative as $r$.
+\end{definition}
+
+The direction is chosen so that ``finer'' lies to the right. Some literature uses the opposite convention. The condition means that once $q$ has been answered, $r$ can be answered without revisiting $x$.
+
+\begin{proposition}[Factorization--partition equivalence]
+For finite deterministic questions $q$ and $r$, the following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $r\Qref q$;
+\item every fiber of $q$ is contained in a fiber of $r$;
+\item the partition induced by $q$ refines the partition induced by $r$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If $r=f\circ q$ and $q(x)=q(x')$, then $r(x)=f(q(x))=f(q(x'))=r(x')$, so each $q$-fiber lies in an $r$-fiber. Conversely, if $q$-fibers refine $r$-fibers, define $f(a)=r(x)$ for any $x$ with $q(x)=a$. The containment condition makes $f$ well-defined, and $r=f\circ q$.
+\end{proof}
+
+\subsection{Stochastic refinement}
+
+For kernels $K:X\rightsquigarrow A$ and $L:X\rightsquigarrow B$, say $L\Qref_{\mathrm{B}}K$ when there exists a Markov kernel $G:A\rightsquigarrow B$ such that
+\[
+L=G\circ K.
+\]
+This is the garbling order. Blackwell's theorem identifies it with universal dominance across decision problems \parencite{blackwell1953,torgersen1991}. The deterministic factorization order is recovered when kernels are point masses.
+
+\subsection{Computational reduction}
+
+For represented spaces, a Weihrauch reduction $Q\leq_{\mathrm W}R$ consists, informally, of a computable preprocessing procedure that turns an instance of $Q$ into an instance of $R$, one oracle call to a solver for $R$, and computable postprocessing that converts any valid oracle answer into a valid answer to $Q$ \parencite{brattkagherardi2011,brattkapauly2018}. This differs from information refinement because preprocessing can change the instance and computation can synthesize new outputs.
+
+\subsection{A two-order doctrine}
+
+Question algebra should retain both orders:
+\[
+\text{semantic/informational refinement}
+\qquad\text{and}\qquad
+\text{operational/computational reducibility}.
+\]
+Collapsing them causes mistakes. A question may have a tiny answer space but be computationally hard, or a large answer space but be cheap to observe. The first bit of a cryptographic secret and the full contents of a public file illustrate opposite combinations of answer-space size and access difficulty.
+
+\subsection{Galois connections between questions and answer theories}
+
+A question $Q$ determines a family of answer predicates, while a family of predicates determines the distinctions a sufficient question must preserve. This suggests Galois connections. Let $\mathsf{Pred}(X)$ be a lattice of predicates and $\Pi(X)$ the lattice of partitions. Define
+\[
+\alpha(\pi)=\{P\in\mathsf{Pred}(X):P\text{ is constant on each cell of }\pi\},
+\]
+and for a predicate family $\mathcal{F}$ define $\gamma(\mathcal{F})$ as the coarsest partition on which every $P\in\mathcal{F}$ is constant. Then
+\[
+\mathcal{F}\subseteq\alpha(\pi)
+\quad\Longleftrightarrow\quad
+\gamma(\mathcal{F})\preceq\pi.
+\]
+This formalizes the passage from a set of downstream questions to the minimal sufficient upstream question.
+
+\section{Finite Deterministic Question Algebra}
+
+Let $X$ be a finite nonempty set. Denote by $\Pi(X)$ the set of partitions of $X$, ordered by refinement. Every deterministic question $q:X\to A$ determines a partition $\pi_q$, and every partition is represented by its quotient map $X\to X/{\sim}$. Therefore deterministic questions modulo answer relabeling are exactly partitions.
+
+\subsection{Lattice operations}
+
+The common refinement of $q$ and $r$ is represented by the parallel product $(q,r)$. Its cells are nonempty intersections of a $q$-cell and an $r$-cell. The common coarsening is the equivalence relation generated by the union of the two equivalence relations. Under the convention that finer partitions are larger,
+\[
+\pi_{q\tensor r}=\pi_q\vee\pi_r.
+\]
+The partition lattice is generally non-distributive for $|X|\geq 4$ \parencite{birkhoff1967}. This fact already warns against importing all Boolean-algebra intuitions into question algebra.
+
+\begin{example}[Parity and first bit]
+Let $X=\{00,01,10,11\}$. The parity question has cells $\{00,11\}$ and $\{01,10\}$; the first-bit question has cells $\{00,01\}$ and $\{10,11\}$. Neither refines the other. Their product identifies every element and is therefore the discrete partition.
+\end{example}
+
+\subsection{Atomic refinements}
+
+\begin{definition}[Atomic split]
+An \emph{atomic split} of a partition $\pi$ replaces exactly one cell $C\in\pi$ by two nonempty cells $C_0,C_1$ with $C=C_0\sqcup C_1$, leaving every other cell unchanged.
+\end{definition}
+
+Atomic splits are cover relations in the partition lattice. They are the discrete analogue of infinitesimal refinements: no strictly intermediate partition exists between the original and refined question.
+
+\begin{theorem}[Atomic refinement length]
+\label{thm:atomiclength}
+Let $q$ be a deterministic question whose partition has $k$ nonempty answer cells. Starting from the trivial one-cell question, every construction of $q$ using atomic splits has exactly $k-1$ steps. In particular, every finite deterministic question admits an atomic decomposition.
+\end{theorem}
+
+\begin{proof}
+An atomic split increases the number of cells by exactly one. The trivial question has one cell and $q$ has $k$ cells, so every such path has length at least and exactly $k-1$. Existence follows by repeatedly selecting a current cell containing more than one target cell and splitting it into a union of some target cells and its complement within that current cell.
+\end{proof}
+
+\begin{remark}
+The theorem counts refinements, not binary yes/no queries in an arbitrary decision tree. An atomic split may be implemented by a binary question conditioned on the current cell. The worst-case depth of a balanced implementation can be $\lceil\log_2 k\rceil$, whereas the total number of internal nodes in a full binary tree with $k$ leaves is $k-1$.
+\end{remark}
+
+\begin{corollary}[Transcript lower bound]
+Any deterministic protocol that identifies one of $k$ equiprobable answer cells using binary answers has expected depth at least $\log_2 k$ and worst-case depth at least $\lceil\log_2 k\rceil$.
+\end{corollary}
+
+\begin{proof}
+A binary transcript of depth $d$ has at most $2^d$ leaves. The expected bound is the standard source-coding lower bound from entropy \parencite{shannon1948,coverthomas2006}.
+\end{proof}
+
+\subsection{Prime questions and non-unique factorization}
+
+The phrase ``prime question'' is ambiguous until the product is specified. Join-irreducibility in a lattice, indecomposability under parallel product, and indecomposability under sequential substitution are different notions.
+
+\begin{definition}[Sequentially atomic finite question]
+A conditional binary question is sequentially atomic if, in its current context, it performs one atomic split and then terminates.
+\end{definition}
+
+\begin{theorem}[Non-unique atomic factorization]
+\label{thm:nonunique}
+If a finite deterministic question has at least three answer cells, then in general its factorization into conditional atomic splits is not unique. For $k\geq 4$, non-isomorphic factorization trees can have different depth profiles even though they implement the same extensional question.
+\end{theorem}
+
+\begin{proof}
+Let the target cells be $C_1,C_2,C_3$. One factorization first separates $C_1$ from $C_2\cup C_3$ and then separates $C_2$ from $C_3$; another first separates $C_3$ from $C_1\cup C_2$. These are distinct labeled refinement paths. For four cells, a balanced tree can split $C_1\cup C_2$ from $C_3\cup C_4$ and then split each side, while a comb first isolates $C_1$, then $C_2$, then $C_3$. The trees have different maximum depths.
+\end{proof}
+
+Thus the naive ``fundamental theorem of arithmetic for questions'' fails without additional constraints. A useful replacement may be a normal-form theorem relative to a cost model, symmetry group, or permitted primitive question basis.
+
+\begin{problem}[Canonical question factorization]
+For which categories of finite protocols and which congruences does every question admit a canonical factorization into indecomposables? When is the factorization unique up to permutation, associativity, and insertion of reversible questions?
+\end{problem}
+
+\subsection{M\"obius inversion and question incidence algebras}
+
+Every finite poset has an incidence algebra. Applied to a finite question lattice, the zeta function records refinement and the M\"obius function permits inversion. Suppose $F(\pi)$ is an aggregate quantity over all coarsenings:
+\[
+F(\pi)=\sum_{\sigma\preceq\pi} f(\sigma).
+\]
+Then
+\[
+f(\pi)=\sum_{\sigma\preceq\pi}\mu(\sigma,\pi)F(\sigma).
+\]
+This creates an algebraic mechanism for separating ``pure'' contributions of a refinement from contributions inherited from coarser questions. Potential applications include interaction information, feature attribution, and provenance. The construction is classical incidence algebra; its interpretation as decomposition of inquiry value is part of the present synthesis.
+
+\subsection{Symmetries}
+
+Let a group $G$ act on $X$. It acts on questions by
+\[
+(g\cdot q)(x)=q(g^{-1}x).
+\]
+A question is $G$-invariant when its partition is preserved by the action. Quotienting by $G$ identifies questions that differ only by symmetries of the context. In mathematical search, symmetry reduction can drastically shrink the question space. For example, when asking whether a graph has a property, isomorphic graphs should normally be treated as the same latent state.
+
+\subsection{Question bases}
+
+A family $\mathcal{B}=\{b_i:X\to A_i\}$ is a \emph{question basis} for a class $\mathcal{F}$ if every $q\in\mathcal{F}$ factors through a finite product of basis questions. For Boolean variables, coordinate projections form a basis for all deterministic functions but may be highly inefficient. A Fourier or parity basis may be better for algebraic properties. The choice of basis parallels coordinates in geometry and instruction sets in computation.
+
+\section{The Complexity of Questions}
+\label{sec:complexity}
+
+\subsection{Why answer-space size is insufficient}
+
+The cardinality $|\im(q)|$ measures the number of extensional answer classes, but not the effort required to obtain an answer. A one-bit question may encode the halting problem; a gigabyte answer may be read directly from memory. Similarly, entropy measures expected information under a distribution, not verification cost, risk, or robustness.
+
+We therefore define a complexity profile
+\[
+\mathbf{C}(Q)=
+\bigl(
+C_{\mathrm{ans}},
+C_{\mathrm{query}},
+C_{\mathrm{compute}},
+C_{\mathrm{verify}},
+C_{\mathrm{communicate}},
+C_{\mathrm{risk}},
+C_{\mathrm{robust}}
+\bigr).
+\]
+The coordinates depend on an access model. For a theorem question, computation may mean proof search and verification may mean checking a proof certificate. For an experiment, query cost may be money and risk while computation is negligible.
+
+\subsection{No faithful scalar difficulty invariant}
+
+\begin{definition}[Complete scalar invariant]
+Let $(\mathcal{Q},\preceq)$ be a question preorder. A scalar $D:\mathcal{Q}\to\mathbb{R}$ is \emph{complete} if
+\[
+Q\preceq R \quad\Longleftrightarrow\quad D(Q)\leq D(R).
+\]
+\end{definition}
+
+\begin{theorem}[No-complete-scalar theorem]
+\label{thm:noscalar}
+If the quotient poset of questions under $\preceq$ contains two incomparable elements, then no complete scalar invariant exists.
+\end{theorem}
+
+\begin{proof}
+Let $Q$ and $R$ be incomparable. Since the real numbers are totally ordered, either $D(Q)\leq D(R)$ or $D(R)\leq D(Q)$. Completeness would imply $Q\preceq R$ or $R\preceq Q$, contradicting incomparability.
+\end{proof}
+
+The parity and first-bit questions in the earlier example are incomparable under deterministic refinement, so no single real number can completely represent information order even in a four-state universe. This does not prohibit useful scalar summaries; it prohibits a lossless one.
+
+\subsection{Order dimension and minimal vector complexity}
+
+Dushnik--Miller order dimension is the least number of total orders whose intersection recovers a poset \parencite{dushnikmiller1941}. It provides a principled answer to ``how many scalar coordinates are required to represent question comparability?'' For a finite question poset $P$, any order embedding into $(\mathbb{R}^d,\leq_{\mathrm{prod}})$ gives a $d$-coordinate complexity representation. The minimal such $d$ is closely tied to the dimension of $P$.
+
+\begin{proposition}
+A finite question poset admits an injective monotone representation in $\mathbb{R}^{|P|}$ under coordinatewise order.
+\end{proposition}
+
+\begin{proof}
+For each $p\in P$, define the coordinate function $\phi_p(x)=\ind[p\preceq x]$. Then $x\preceq y$ implies $\phi_p(x)\leq\phi_p(y)$ for every $p$. If $x\npreceq y$, the coordinate $p=x$ separates them.
+\end{proof}
+
+This universal embedding is inefficient but proves that vector-valued difficulty is not merely philosophical: it is mathematically necessary and always possible in finite settings.
+
+\subsection{Decision-tree complexity}
+
+For an unknown input $x\in X$ accessed through primitive tests $b_i$, a decision tree adaptively selects tests until it can determine $q(x)$. Define:
+\begin{align*}
+D_{\mathcal{B}}(q)&=\text{minimum worst-case deterministic depth},\\
+R_{\mathcal{B},\varepsilon}(q)&=\text{minimum randomized depth at error }\varepsilon,\\
+Q_{\mathcal{B},\varepsilon}(q)&=\text{minimum quantum query count at error }\varepsilon.
+\end{align*}
+These measures may differ polynomially or exponentially, and their relations are studied in query complexity \parencite{buhrmandewolf2002}. Question algebra supplies an outer language in which the primitive basis, target question, cost model, and allowed protocol class are explicit.
+
+\subsection{Verification complexity}
+
+A question may be difficult to answer but easy to verify. Search questions make this distinction natural. Let $Q(x)$ be the set of valid witnesses. Define the verification relation $V(x,a)$. The complexity of producing $a$ and checking $V(x,a)$ are separate coordinates. This is fundamental in NP-style problems, interactive proofs, proof-carrying code, and mathematical certificates.
+
+\section{Entropy and the Value of Questions}
+
+\subsection{Entropy of a deterministic question}
+
+Let $X\sim\mu$ and $q:X\to A$. The answer random variable is $A_q=q(X)$. Define
+\[
+H_\mu(q)=H(A_q)=-\sum_{a\in\im(q)}\Pp(A_q=a)\log \Pp(A_q=a).
+\]
+This is the expected number of nats or bits revealed by the question under an ideal code, depending on the logarithm base \parencite{shannon1948,coverthomas2006}.
+
+If $r\Qref q$, then $r=f\circ q$, and therefore
+\[
+H_\mu(r)\leq H_\mu(q).
+\]
+The difference $H(q)-H(r)=H(q\mid r)$ measures distinctions made by $q$ that are erased by $r$.
+
+\subsection{Mutual information between questions}
+
+For two questions $q$ and $r$ about the same latent state,
+\[
+I_\mu(q;r)=H(q)+H(r)-H(q\tensor r).
+\]
+This quantifies overlap in what the questions reveal. Conditional mutual information measures the incremental relevance of one question after another.
+
+The variation of information
+\[
+\VI(q,r)=H(q\mid r)+H(r\mid q)
+\]
+is a metric on finite partitions modulo null cells \parencite{meila2007}. It is therefore a natural distance between deterministic questions under a fixed distribution.
+
+\subsection{Decision-theoretic value}
+
+Information is useful only relative to a downstream decision problem. Let $\Theta$ be a latent state, $d\in D$ an action, and $u(d,\theta)$ a utility. The value of experiment $K$ is
+\[
+\Val_u(K)=
+\E_{a\sim K(\Theta)}\left[
+\max_{d\in D}\E[u(d,\Theta)\mid a]
+\right]
+-
+\max_{d\in D}\E[u(d,\Theta)].
+\]
+Blackwell dominance $L\Qref_{\mathrm B}K$ implies $\Val_u(L)\leq\Val_u(K)$ for every decision problem $u$ \parencite{blackwell1953,blackwellgirshick1954}. This theorem makes ``more informative'' independent of any one utility function.
+
+\subsection{Cost-sensitive value}
+
+A rational question policy maximizes net value,
+\[
+\Val_u(Q)-c(Q),
+\]
+or a risk-sensitive functional. In multiobjective settings, there may be no unique best question. The Pareto frontier of experiments is often more informative than a scalar ranking.
+
+\subsection{Redundancy, synergy, and higher-order interactions}
+
+For three or more questions, pairwise mutual information does not fully describe dependence. Some questions are individually uninformative but jointly decisive, as in parity constructions. Interaction information and partial information decompositions attempt to separate redundancy, uniqueness, and synergy. In question algebra, synergy is operational: a family $\{Q_i\}$ is synergistic for target $T$ when no proper subfamily determines $T$ but the full product does.
+
+\begin{definition}[Minimal determining family]
+A family $S\subseteq\mathcal{B}$ minimally determines $T$ if $T\Qref\bigotimes_{Q\in S}Q$ and no proper subset of $S$ has this property.
+\end{definition}
+
+Computing all minimal determining families is analogous to finding minimal keys in databases, minimal sufficient feature sets, or minimal premise sets in logic.
+
+\section{A Differential Calculus of Stochastic Questions}
+
+\subsection{Smooth question families}
+
+Let $\Theta\subseteq\mathbb{R}^d$ be a smooth parameter manifold. A smooth stochastic question is a family of answer distributions
+\[
+Q_\theta(a)=p(a\mid\theta),
+\qquad \theta\in\Theta.
+\]
+The parameter may describe the world, the experimental design, or the wording and threshold of the question. Smoothness permits local sensitivity analysis.
+
+\begin{definition}[Score and question Jacobian]
+For a dominated family with density $p(a\mid\theta)$, define the score
+\[
+s_i(a;\theta)=\partial_i\log p(a\mid\theta).
+\]
+For an answer statistic $\varphi:A\to\mathbb{R}^m$, define the question Jacobian
+\[
+J_Q^\varphi(\theta)=\frac{\partial}{\partial\theta}\E_\theta[\varphi(A)].
+\]
+Under regularity conditions,
+\[
+\partial_i\E_\theta[\varphi(A)]
+=\E_\theta[\varphi(A)s_i(A;\theta)].
+\]
+\end{definition}
+
+The Jacobian measures how an expected answer representation changes under perturbations of the latent parameter. It depends on the chosen statistic $\varphi$; the Fisher metric below is intrinsic to the experiment under standard invariance assumptions.
+
+\subsection{Fisher question metric}
+
+\begin{definition}[Fisher metric of a question]
+The Fisher information matrix of $Q$ is
+\[
+g^Q_{ij}(\theta)=\E_\theta[s_i(A;\theta)s_j(A;\theta)].
+\]
+For a tangent vector $v\in T_\theta\Theta$, the squared local distinguishability is
+\[
+\|v\|_{Q,\theta}^2=v^\top g^Q(\theta)v.
+\]
+\end{definition}
+
+For nearby parameters,
+\[
+\KL(p_{\theta}\|p_{\theta+d\theta})
+=\frac12 d\theta^\top g^Q(\theta)d\theta+o(\|d\theta\|^2).
+\]
+Thus the metric quantifies the second-order rate at which the answer distribution changes. It is a calculus of question sensitivity grounded in classical information geometry \parencite{fisher1922,rao1945,amari2000,ay2017}.
+
+\begin{theorem}[Additivity under conditionally independent parallel questions]
+\label{thm:fisheradd}
+Suppose $Q$ and $R$ are conditionally independent given $\theta$. Then
+\[
+g^{Q\tensor R}(\theta)=g^Q(\theta)+g^R(\theta).
+\]
+\end{theorem}
+
+\begin{proof}
+The joint score is $s^{Q\tensor R}=s^Q+s^R$. Conditional independence and the zero mean of each regular score imply that the cross terms have expectation zero. Therefore
+\[
+\E[(s^Q+s^R)(s^Q+s^R)^\top]=g^Q+g^R.
+\]
+\end{proof}
+
+The theorem gives a precise sense in which independent questions accumulate local information linearly.
+
+\subsection{Data processing and contraction}
+
+Let $G:A\rightsquigarrow B$ be a parameter-independent garbling kernel and $R=G\circ Q$. Information geometry satisfies monotonicity under sufficient-statistic maps and, more generally, contraction under Markov morphisms \parencite{amari2000,ayjostle2015}.
+
+\begin{theorem}[Question data-processing inequality]
+\label{thm:fishercontract}
+Under standard regularity assumptions,
+\[
+g^R_\theta\preceq g^Q_\theta
+\]
+in the positive-semidefinite order. Equivalently, every tangent perturbation is no more distinguishable after garbling:
+\[
+\|v\|_{R,\theta}\leq \|v\|_{Q,\theta}.
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The score of the garbled observation is the conditional expectation of the original score given the garbled answer. Conditional Jensen inequality gives
+\[
+\E[\E[s\mid B]\E[s\mid B]^\top]\preceq \E[ss^\top].
+\]
+\end{proof}
+
+This theorem is the local differential counterpart of Blackwell monotonicity and Shannon data processing.
+
+\subsection{Geodesics and repair paths}
+
+The Fisher metric defines the length of a smooth path $\gamma:[0,1]\to\Theta$:
+\[
+L_Q(\gamma)=\int_0^1
+\sqrt{\dot\gamma(t)^\top g^Q(\gamma(t))\dot\gamma(t)}\,dt.
+\]
+The induced geodesic distance measures the minimum cumulative local change in answer distributions required to move between parameter values.
+
+This creates two distinct geometries:
+\begin{enumerate}
+\item \emph{world geometry}: vary the latent state $\theta$ while holding the question fixed;
+\item \emph{question-design geometry}: vary a design parameter $\eta$ controlling the experiment itself.
+\end{enumerate}
+
+For design geometry, write $p(a\mid\theta,\eta)$ and equip the design space with an average metric
+\[
+\bar g_{ij}(\eta)=\E_{\theta\sim\pi}\E_{a\mid\theta,\eta}
+\left[
+\partial_{\eta_i}\log p(a\mid\theta,\eta)
+\partial_{\eta_j}\log p(a\mid\theta,\eta)
+\right].
+\]
+A geodesic in design space is a minimally disruptive deformation of one experiment into another under the chosen prior.
+
+\begin{theorem}[Geodesic step lower bound]
+Suppose a sequence of designs $\eta_0,\ldots,\eta_n$ lies on a metric space with consecutive Fisher--Rao distances at most $\varepsilon$. Then
+\[
+n\geq \frac{d_{\mathrm{FR}}(\eta_0,\eta_n)}{\varepsilon}.
+\]
+\end{theorem}
+
+\begin{proof}
+By the triangle inequality,
+\[
+d_{\mathrm{FR}}(\eta_0,\eta_n)
+\leq \sum_{k=0}^{n-1}d_{\mathrm{FR}}(\eta_k,\eta_{k+1})
+\leq n\varepsilon.
+\]
+\end{proof}
+
+This elementary result becomes operational when each permissible question revision is bounded in information-geometric magnitude.
+
+\subsection{Gradients of experimental value}
+
+Let $U(\eta)$ be expected information gain, expected decision utility, or another differentiable design objective. The Euclidean gradient depends on coordinates, while the natural gradient is
+\[
+\widetilde\nabla U(\eta)=\bar g(\eta)^{-1}\nabla U(\eta).
+\]
+It gives the steepest ascent direction per unit informational deformation. Natural-gradient methods are therefore interpretable as question-design optimization on a statistical manifold.
+
+\subsection{Hessians and curvature}
+
+The covariant Hessian
+\[
+\operatorname{Hess}_g U(X,Y)=X(YU)-(\nabla_XY)U
+\]
+measures second-order change in question value. Positive or negative eigenvalues identify locally stable or unstable design directions. Curvature of the statistical manifold measures the failure of local Euclidean approximations and can create path-dependent effects in finite changes.
+
+The phrase \emph{question curvature} will also be used in a discrete, value-based sense later. The continuous and discrete notions share an intuition---interactions among refinements---but are not automatically equivalent.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0, every node/.style={font=\small}]
+\draw[thick,fill=blue!4] (-3,-1.2) .. controls (-1,1.6) and (1,-1.4) .. (3,1.0) .. controls (1.4,2.4) and (-1.6,2.0) .. cycle;
+\coordinate (q1) at (-1.8,0.15);
+\coordinate (q2) at (1.75,0.75);
+\fill (q1) circle (2pt) node[below left] {$Q_{\eta_0}$};
+\fill (q2) circle (2pt) node[above right] {$Q_{\eta_1}$};
+\draw[very thick,red!70!black,-{Latex[length=2mm]}] (q1) .. controls (-.4,1.65) and (.6,.05) .. (q2);
+\draw[dashed] (q1) -- (q2);
+\node at (0,-1.05) {manifold of stochastic questions};
+\node[red!70!black] at (0.1,1.25) {geodesic repair/design path};
+\end{tikzpicture}
+\caption{A smooth family of questions can be treated as a statistical manifold.}
+\label{fig:manifold}
+\end{figure}
+
+\section{A Discrete Calculus of Questions}
+
+Continuous calculus is inappropriate when questions are finite tests, lemmas, sensors, or assumptions. We therefore develop a discrete calculus on subsets and refinement graphs.
+
+\subsection{Marginal question derivative}
+
+Let $E$ be a finite set of available primitive questions. Let
+\[
+F:2^E\to\mathbb{R}
+\]
+be the value of asking a set of questions, such as entropy reduction, expected utility, or proof-state progress.
+
+\begin{definition}[Discrete derivative]
+For $e\notin S$, define
+\[
+\partial_e F(S)=F(S\cup\{e\})-F(S).
+\]
+The mixed derivative is
+\[
+\partial_f\partial_eF(S)
+=F(S\cup\{e,f\})-F(S\cup\{e\})-F(S\cup\{f\})+F(S).
+\]
+\end{definition}
+
+The first derivative is marginal value. The mixed derivative measures complementarity or redundancy. Positive values indicate synergy under this sign convention; negative values indicate diminishing returns.
+
+\begin{definition}[Discrete question curvature]
+Define
+\[
+\kappa_F(S;e,f)=
+\partial_eF(S)-\partial_eF(S\cup\{f\})
+=-\partial_f\partial_eF(S).
+\]
+For a submodular value function, $\kappa_F(S;e,f)\geq 0$.
+\end{definition}
+
+\subsection{Zero curvature and modularity}
+
+\begin{theorem}[Zero-curvature criterion]
+\label{thm:zerocurvature}
+For a set function $F:2^E\to\mathbb{R}$, the following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $\partial_f\partial_eF(S)=0$ for every $S$ and distinct $e,f\notin S$;
+\item every marginal $\partial_eF(S)$ is independent of $S$;
+\item $F$ is modular, i.e., there exist constants $c$ and $w_e$ such that
+\[
+F(S)=c+\sum_{e\in S}w_e.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) implies that adding any other element does not change the marginal of $e$, and repeated additions yield (b). From (b), telescope along any ordering of $S$ to obtain (c). Conversely, a modular function has constant marginals and zero mixed differences.
+\end{proof}
+
+Thus nonzero curvature is exactly the obstruction to treating question values as independent additive contributions.
+
+\subsection{Fundamental theorem of finite question calculus}
+
+Let $S_0\subset S_1\subset\cdots\subset S_n$ be a path adding one primitive question at each step, with $S_{k+1}=S_k\cup\{e_k\}$.
+
+\begin{theorem}[Finite fundamental theorem]
+\label{thm:fundamental}
+For every set function $F$,
+\[
+F(S_n)-F(S_0)=\sum_{k=0}^{n-1}\partial_{e_k}F(S_k).
+\]
+\end{theorem}
+
+\begin{proof}
+The sum telescopes:
+\[
+\sum_{k=0}^{n-1}(F(S_{k+1})-F(S_k))=F(S_n)-F(S_0).
+\]
+\end{proof}
+
+The total change is path independent because it derives from a potential $F$, while the sequence of local increments is path dependent when curvature is nonzero.
+
+\subsection{Question commutators}
+
+Define the marginal commutator
+\[
+[\partial_e,\partial_f]F(S)
+=\partial_e\partial_fF(S)-\partial_f\partial_eF(S).
+\]
+For ordinary set functions, mixed differences commute, so this commutator is zero. Order sensitivity appears instead in the \emph{marginal sequence}: the gain from $e$ before $f$ differs from the gain after $f$ by the curvature.
+
+For state-changing protocols, define an operational commutator
+\[
+[Q,R]=Q\seq R-R\seq Q
+\]
+inside an additive completion or by a chosen distance
+\[
+\|[Q,R]\|:=d(Q\seq R,R\seq Q).
+\]
+The next theorem states when order cannot matter.
+
+\begin{theorem}[Zero operational commutator for passive deterministic questions]
+\label{thm:zerooperational}
+Let $q:X\to A$ and $r:X\to B$ be passive deterministic questions that do not change $X$, and suppose both answers are always collected. Then $q\seq r$ and $r\seq q$ are extensionally equivalent to $q\tensor r$. Hence their informational commutator is zero.
+\end{theorem}
+
+\begin{proof}
+Both protocols return the same ordered pair of answers up to swapping coordinates: $(q(x),r(x))$ versus $(r(x),q(x))$. The swap is a bijective relabeling.
+\end{proof}
+
+\begin{corollary}
+Nontrivial order effects require at least one of the following: stopping rules, cost discounting, noise dependence, answer-dependent availability, state change, memory limits, or asymmetric objectives.
+\end{corollary}
+
+This criterion prevents vague claims that all inquiry is inherently noncommutative. Passive complete observation is commutative; noncommutativity must come from specified operational structure.
+
+\subsection{Question holonomy}
+
+Consider a graph whose vertices are contexts or belief states and whose directed edges are question actions. A closed loop may return to the same extensional context while accumulating cost, changing confidence, or altering available future actions. The discrepancy is \emph{question holonomy}. In an exact potential system, the line integral around every loop vanishes. Nonzero loop value indicates path dependence, hysteresis, strategic signaling, or irreversible state change.
+
+\begin{proposition}[Exactness criterion on a finite graph]
+Let $G=(V,E)$ be connected and let $\omega:E\to\mathbb{R}$ be an antisymmetric edge valuation. There exists a potential $F:V\to\mathbb{R}$ with $\omega(u,v)=F(v)-F(u)$ if and only if the sum of $\omega$ around every cycle is zero.
+\end{proposition}
+
+\begin{proof}
+Necessity follows by telescoping around a cycle. For sufficiency, fix a root $v_0$ and define $F(v)$ as the path integral from $v_0$ to $v$. Zero cycle sums make this independent of path.
+\end{proof}
+
+\subsection{Question Laplacian}
+
+Let $G$ be a weighted graph of questions, where neighboring vertices differ by one permitted edit or refinement. For $f:V(G)\to\mathbb{R}$ define
+\[
+(\Delta_G f)(q)=\sum_{r\sim q}w_{qr}(f(q)-f(r)).
+\]
+Harmonic functions satisfy $\Delta_G f=0$ and represent locally balanced question values. Diffusion on the graph models random exploration of nearby questions. Spectral gaps quantify mixing and can reveal bottlenecks: regions of the question landscape connected by few low-cost transformations.
+
+\subsection{Minimal answer-changing perturbations}
+
+Let $(\mathcal{Q},d)$ be a metric or weighted graph of questions and let $A_x(Q)$ denote the answer obtained in context $x$.
+
+\begin{definition}[Question derivative as a set-valued boundary]
+The cost-sensitive answer-changing derivative at $(Q,x)$ is
+\[
+\partial_d Q(x)=
+\argmin_{R\in\mathcal{Q}}
+\{d(Q,R):A_x(R)\neq A_x(Q)\}.
+\]
+It is generally set-valued.
+\end{definition}
+
+\begin{theorem}[Finite existence]
+\label{thm:derivativeexistence}
+If $\mathcal{Q}$ is finite, $d(Q,R)>0$ for $Q\neq R$, and at least one question changes the answer at $x$, then $\partial_dQ(x)$ is nonempty.
+\end{theorem}
+
+\begin{proof}
+The feasible set is finite and nonempty, so the positive cost function attains a minimum.
+\end{proof}
+
+Uniqueness generally fails. Different minimal refinements can flip an answer at equal cost. Thus a derivative should be a set, distribution, tangent cone, or equivalence class rather than a single question.
+
+\subsection{Assumption derivatives}
+
+For a theory $T$ and proposition $\varphi$, define the answer state
+\[
+A(T,\varphi)\in\{\mathsf{provable},\mathsf{refutable},\mathsf{independent/undetermined}\}.
+\]
+For an axiom $\alpha$, the finite difference
+\[
+\partial_\alpha A(T,\varphi)=A(T\cup\{\alpha\},\varphi)-A(T,\varphi)
+\]
+is symbolic rather than numeric. A numeric embedding can assign utility or evidence scores, but the categorical transition itself is often more informative. Reverse mathematics can be interpreted as seeking minimal axiom packages that change a theorem question from undetermined to provable \parencite{simpson2009,kohlenbach2008}.
+
+\section{Adaptive Protocols and Sequential Inquiry}
+
+\subsection{Transcripts and policies}
+
+An adaptive protocol chooses its next question from the history
+\[
+h_t=(q_1,a_1,\ldots,q_t,a_t).
+\]
+A deterministic policy is a map $\pi:h_t\mapsto q_{t+1}$; a randomized policy returns a distribution over next questions. A stopping rule $\tau$ determines when the transcript is sufficient for a target decision.
+
+The protocol has at least four costs:
+\[
+C(\pi)=
+\bigl(
+\E[\tau],
+\sup\tau,
+\E[\text{resource cost}],
+\Pp(\text{incorrect terminal answer})
+\bigr).
+\]
+Optimizing only expected length can hide catastrophic branches, while optimizing only worst-case length may be excessively conservative.
+
+\subsection{Entropy chain rule for transcripts}
+
+Let $A_t$ be the answer at time $t$, with questions selected predictably from prior history. For a fixed finite horizon $n$,
+\[
+H(A_1,\ldots,A_n)
+=\sum_{t=1}^n H(A_t\mid A_{<t}).
+\]
+If the selected question $Q_t$ is itself random but determined by history and internal policy randomness, include it in the transcript:
+\[
+H(Q_{1:n},A_{1:n})
+=\sum_{t=1}^n H(Q_t,A_t\mid Q_{<t},A_{<t}).
+\]
+The identity is classical, but its interpretation is important: the value of a follow-up question is conditional value, not its unconditional entropy.
+
+\begin{theorem}[Adaptive information budget]
+Suppose a protocol identifies a latent variable $Z$ with zero error from transcript $T$. Then
+\[
+H(Z)\leq H(T)=\sum_t H(A_t\mid H_{t-1}),
+\]
+where $H_{t-1}$ is the prior transcript, with equality in the first inequality when $T$ contains no information beyond $Z$.
+\end{theorem}
+
+\begin{proof}
+Since $Z$ is a deterministic function of $T$, $H(Z\mid T)=0$, hence $H(Z)\leq H(T)$. Apply the entropy chain rule.
+\end{proof}
+
+\subsection{Dynamic programming}
+
+Let $b$ denote a belief state over latent hypotheses. If question $q$ has cost $c(q)$ and answer distribution $p(a\mid b,q)$, a finite-horizon value satisfies the Bellman recursion
+\[
+V_t(b)=\max_{q\in\mathcal{A}(b)}
+\left(
+u(b,q)-c(q)+
+\sum_a p(a\mid b,q)V_{t-1}(b^{q,a})
+\right),
+\]
+where $b^{q,a}$ is the posterior and $u$ is immediate value. Exact solution is often exponentially difficult because the belief state is continuous and the policy tree grows combinatorially \parencite{bellman1957,wald1947}.
+
+\subsection{Adaptive submodularity}
+
+Adaptive submodularity is a diminishing-returns property for partially observed realizations. Under adaptive monotonicity and adaptive submodularity, greedy policies obtain approximation guarantees relative to optimal adaptive policies \parencite{golovinkrause2011}. In the present language, it is a nonnegative curvature condition that controls how much the marginal value of a question can increase after observing other answers.
+
+\begin{theorem}[Greedy inquiry guarantee; established]
+For an adaptive monotone, adaptive submodular objective under a cardinality budget, the adaptive greedy policy achieves a $(1-1/e)$-type approximation under the standard hypotheses of \textcite{golovinkrause2011}.
+\end{theorem}
+
+This result is one of the strongest existing bridges from a local derivative---largest current marginal value---to a global protocol guarantee.
+
+\subsection{Noisy answers and adversarial respondents}
+
+Noise changes both algebra and strategy. Repeating a question may reduce uncertainty, but correlated noise can make repetition useless. Adversarial models include bounded lies, strategic withholding, and manipulation. Error-tolerant binary search and Ulam-style games show that redundancy must be designed into the protocol \parencite{rivest1980}. A robust question policy should specify:
+\begin{itemize}
+\item a noise or adversary class;
+\item a decoding rule;
+\item a confidence guarantee;
+\item the cost of repeated or cross-checking questions.
+\end{itemize}
+
+\subsection{Interactive normalization}
+
+Two protocols can induce the same terminal input-output relation while using different internal questions. A normalization problem asks for the least-cost protocol in an equivalence class. For finite protocols this resembles decision-tree minimization, automata minimization, query planning, and circuit optimization. In general it may be computationally intractable.
+
+\begin{problem}[Inquiry compiler]
+Given a high-level question protocol, compile it into an extensionally or decision-theoretically equivalent protocol minimizing a vector of query, computation, risk, and communication costs.
+\end{problem}
+
+A successful inquiry compiler would be to experimental procedures what query optimizers are to database expressions.
+
+\section{Application to Other Branches of Mathematics}
+
+\subsection{Algebra}
+
+An algebraic invariant is itself a question: it maps an object to an answer preserved under a chosen equivalence. For example,
+\[
+Q_{\mathrm{rank}}:M_{m\times n}(K)\to\{0,\ldots,\min(m,n)\}
+\]
+asks for matrix rank. If invariant $I_2$ factors through $I_1$, then $I_1$ is at least as discriminating. Classification theory can therefore be phrased as the search for a question $Q$ whose fibers are exactly the isomorphism classes.
+
+A complete invariant is a maximally resolving question subject to invariance. In many wild classification problems, no tractable complete invariant exists. Question algebra separates three demands:
+\begin{enumerate}
+\item semantic completeness: fibers equal equivalence classes;
+\item computational feasibility: the invariant is computable;
+\item representational economy: answers have manageable size.
+\end{enumerate}
+These demands often conflict.
+
+\subsection{Galois theory}
+
+Given a field extension $L/K$, subgroups and intermediate fields are linked by a Galois connection. Questions about solvability, fixed elements, and symmetry can be ordered by which distinctions they preserve. The Galois correspondence itself may be interpreted as a duality between questions about transformations and questions about invariants. This does not replace Galois theory; it identifies a recurring architecture of inquiry: one family asks ``which symmetries remain?'' and the dual asks ``which quantities are fixed?''
+
+\subsection{Topology}
+
+A deterministic question $q:X\to A$ induces a partition topology whose cells are clopen. A family of questions induces the initial topology making all answer maps continuous. Thus available questions determine observational topology:
+\[
+\tau_{\mathcal{Q}}=\text{smallest topology making every }q\in\mathcal{Q}\text{ continuous}.
+\]
+Two points are observationally indistinguishable when every available question gives the same answer. This is analogous to logical equivalence and bisimulation.
+
+Local questions can be organized as a presheaf: to each open region $U$ assign the questions answerable from information restricted to $U$. Sheaf conditions then express when compatible local answers glue to a global answer. This suggests a ``sheaf of inquiries'' for distributed sensing, local proof certificates, and data integration.
+
+\subsection{Geometry}
+
+A measurement system defines coordinates by asking several real-valued questions $q_i:X\to\mathbb{R}$. The map
+\[
+Q=(q_1,\ldots,q_m):X\to\mathbb{R}^m
+\]
+embeds the object space when the questions separate points and has full-rank differential. Differential geometry can therefore be read as the design of locally sufficient smooth questions. Singularities occur where the Jacobian loses rank: distinct infinitesimal directions become observationally indistinguishable.
+
+\begin{definition}[Question singularity]
+For a smooth deterministic measurement map $Q:M\to A$, a point $x$ is question-singular when $dQ_x$ fails to have the generic rank. At such a point, some local changes in the object cannot be detected to first order.
+\end{definition}
+
+This definition is standard singularity theory in inquiry language, but it clarifies the meaning of ``a tiny defect requires a large correction'': the inverse problem becomes ill-conditioned near rank loss.
+
+\subsection{Analysis and inverse problems}
+
+An inverse problem asks which latent object produced observed data. The forward operator $F:X\to Y$ is a question whose answer is the observation. Ill-posedness means that the answer does not stably determine the latent state. Regularization changes the effective question by adding priors, penalties, or restricted model classes.
+
+The condition number of a question is the local amplification of answer perturbations under inversion. For differentiable bijective maps it is controlled by $\|dF_x^{-1}\|$; for noninjective maps, no exact inverse exists. Question algebra frames regularization as selecting a coarser target question that is stably answerable rather than demanding full reconstruction.
+
+\subsection{Probability and statistics}
+
+A statistic $T(X)$ is a deterministic question asked of data. Sufficiency states that $T$ retains all information in the sample about a parameter, formalized by factorization or Markov equivalence. Minimal sufficient statistics are minimal questions in the refinement order among sufficient ones. Blackwell comparison generalizes this to randomized experiments, while Fisher geometry describes local sensitivity \parencite{blackwell1953,amari2000,ayjostle2015}.
+
+Optimal experimental design selects question parameters to maximize criteria such as determinant, trace, minimum eigenvalue, expected information gain, or expected utility \parencite{kiefer1959,chalonerverdinelli1995,ryan2016}. Question algebra contributes a common language for comparing these objectives and composing experiments adaptively.
+
+\subsection{Combinatorics}
+
+Many combinatorial searches are question-design problems. Group testing asks which pooled membership questions identify defective items with few tests \parencite{dorfman1943,duhwang2000}. Separating families, identifying codes, teaching sets, and decision trees all seek small question bases that distinguish members of a finite class.
+
+The atomic refinement theorem gives a universal construction but not an optimal depth or cost. Combinatorics studies which constraints on allowed splits prevent balanced decompositions and how much redundancy is needed under noise.
+
+\subsection{Number theory}
+
+Questions in number theory include decision problems (is $n$ prime?), search problems (find a factor), counting problems, and witness questions (produce a representation). Their relationships are not captured by truth values alone. ``Does a factor exist?'' may be easy while ``find a factor'' is harder under a chosen model; conversely, a witness can make verification easy.
+
+For an open conjecture $C(n)$, one may define a hierarchy:
+\begin{align*}
+Q_0&:\text{Is }C(n)\text{ true for this }n?\\
+Q_1&:\text{Find the least counterexample, if one exists.}\\
+Q_2&:\text{Find a proof or refutation for all }n.\\
+Q_3&:\text{Classify the assumptions and intermediate lemmas needed.}
+\end{align*}
+These are distinct questions with distinct computational and proof-theoretic degrees.
+
+\subsection{Logic, proof theory, and reverse mathematics}
+
+A theorem statement is usually treated as a proposition, but research practice treats it as a family of questions:
+\begin{itemize}
+\item Is it true in the intended model?
+\item Is it provable from theory $T$?
+\item What is the weakest subsystem that proves it?
+\item What is the shortest proof in proof system $P$?
+\item Which lemma most reduces the remaining proof search?
+\item What countermodel falsifies the strongest plausible generalization?
+\end{itemize}
+
+Proof complexity compares proof systems and proof lengths \parencite{cookreckhow1979}. Reverse mathematics classifies the axiomatic strength of theorems \parencite{simpson2009}. Proof mining extracts quantitative information from proofs \parencite{kohlenbach2008}. These can be placed in a common question-reduction diagram without claiming they are identical.
+
+\subsection{Category theory}
+
+Question algebra is naturally categorical because typing and composition are central. Deterministic questions live in $\mathbf{Set}$; stochastic questions in a Markov category; relations in $\mathbf{Rel}$; protocols in categories of polynomial functors or games; computational questions in degree structures. Functors between these categories formalize forgetting, determinization, support, or realization.
+
+The central categorical research problem is not to force all layers into one category but to specify a diagram of categories and adjunctions that preserves the operational meanings of product, sequential composition, and reduction.
+
+\subsection{Quantum theory}
+
+A quantum measurement is a question represented by a POVM. Unlike passive deterministic questions, quantum questions may disturb the state and can be incompatible: no single joint measurement reproduces both exactly. The Holevo bound limits classically accessible information \parencite{holevo1973,nielsenchuang2010}, and quantum detection theory studies optimal discrimination \parencite{helstrom1976}. Measurement incompatibility is an intrinsically nonclassical form of question noncommutativity \parencite{heinosaari2016}.
+
+A quantum question algebra would replace Markov kernels by completely positive maps or instruments and define composition using quantum channels. Here the order of questions can change both answers and future states, making the operational commutator physically substantive.
+
+\section{Applications to Science, Engineering, and AI}
+
+\subsection{Experimental science}
+
+Scientific inquiry is a policy over experiments. A theory specifies hypotheses, an experiment is a stochastic question, and the posterior determines which experiment should follow. Expected information gain is one objective; decision utility, safety, reproducibility, and model discrimination are others \parencite{lindley1956,chalonerverdinelli1995,mackay1992}.
+
+Question algebra encourages explicit separation of:
+\begin{enumerate}
+\item the latent state being distinguished;
+\item the answer distribution of each instrument;
+\item the cost and risk of asking;
+\item the stopping criterion;
+\item the downstream decision.
+\end{enumerate}
+This prevents ``most informative'' from being used without specifying informative about what and for which action.
+
+\subsection{Medical diagnosis}
+
+A diagnostic test is a stochastic question about latent disease state. Sequential diagnosis is a decision tree with asymmetric costs: false negatives, false positives, invasive procedures, delay, and money are not commensurate. Blackwell dominance can eliminate uniformly inferior tests, while dynamic programming or adaptive submodularity can guide sequences.
+
+The question derivative identifies minimally different tests or thresholds that change a treatment recommendation. A robustness radius
+\[
+\rho(Q,x)=\inf\{d(Q,R):A_x(R)\neq A_x(Q)\}
+\]
+measures how stable the decision is to question design. A small radius warns that minor threshold or assay changes flip the outcome.
+
+\subsection{Databases and search systems}
+
+Database optimizers already rewrite equivalent queries, choose join orders, and estimate costs. Question algebra generalizes this idea beyond relational algebra. Provenance records which input facts support an answer, and reverse provenance asks what changes would produce a missing answer \parencite{greenkartannen2007,gradeltannen2024}. The discrete derivative of a query answer with respect to a fact resembles provenance sensitivity.
+
+For search engines and retrieval-augmented systems, a user request can be decomposed into subqueries, executed against heterogeneous sources, and merged. Typed composition can prevent category errors, such as treating a probabilistic ranking as a verified fact or a partial search result as an exhaustive answer.
+
+\subsection{Debugging and program repair}
+
+Debugging is adaptive inquiry over program states. Tests ask whether behaviors satisfy specifications; traces and coverage ask which components executed; instrumentation asks for intermediate values. Spectrum-based fault localization ranks code elements using passing and failing tests \parencite{deSouza2016}. Automated program repair searches for a patch satisfying tests, but overfitting shows that ``passes the current question set'' is not equivalent to ``is correct'' \parencite{gao2022repair,yang2025repair}.
+
+Question algebra suggests three improvements:
+\begin{enumerate}
+\item treat test suites as question bases and measure which semantic distinctions they fail to make;
+\item choose new tests by maximal expected reduction of the patch hypothesis space;
+\item compute minimal answer-changing program perturbations together with minimal question refinements that distinguish plausible patches.
+\end{enumerate}
+
+The joint repair problem is therefore
+\[
+\min_{p',\mathcal{T}'}
+\left(
+d_P(p,p')+\lambda d_Q(\mathcal{T},\mathcal{T}')
+\right)
+\]
+subject to the repaired program satisfying the refined specification and the refined tests separating it from known overfitting alternatives.
+
+\subsection{Active learning and concept acquisition}
+
+Membership queries ask whether an instance belongs to a concept; equivalence queries propose a hypothesis and request a counterexample when wrong \parencite{angluin1988}. Active learning chooses labels strategically \parencite{settles2009}. In question algebra, the hypothesis space is the latent context, each label request is a partition, and the protocol seeks a low-cost refinement to a singleton or decision-equivalent cell.
+
+A distinction between \emph{memorization} and \emph{understanding} can be formalized operationally: a learner understands a concept relative to a question basis when it can answer a broad family of derived questions through a compact representation rather than a table of all instances. This does not solve the philosophical problem of understanding, but it yields testable criteria of compression, transfer, counterfactual response, and proof production.
+
+\subsection{AI agents and language models}
+
+An AI agent repeatedly chooses questions: web searches, tool calls, database lookups, clarification requests, experiments, code executions, and proof attempts. Current systems often optimize these locally. A question-algebra layer could represent:
+\begin{itemize}
+\item the target uncertainty;
+\item available tools as typed questions;
+\item costs and permissions;
+\item provenance and confidence of answers;
+\item stopping and verification conditions;
+\item dependencies between questions.
+\end{itemize}
+
+The framework is especially relevant to hallucination control. Before producing a claim, the agent asks whether its current information state determines that claim. If not, it selects a question whose answer refines the state sufficiently. This is a formal version of evidence-seeking rather than free-form generation.
+
+\subsection{Cybersecurity and privacy}
+
+Security questions reveal information to an adversary. A sequence of individually safe queries may jointly disclose a secret. Mutual information, differential privacy, and query auditing therefore concern the algebra of combined questions. The product of queries can be more revealing than each component; adaptive choice can exploit previous answers.
+
+Conversely, penetration testing and incident response are diagnostic protocols. The optimal next log query depends on current hypotheses. Cost includes operational disruption and disclosure risk. A typed question policy can distinguish read-only observations from state-changing probes.
+
+\subsection{Economics and decision theory}
+
+The value of information is inherently question-relative. An experiment is valuable when it changes an optimal action. Blackwell order gives universal comparison, while Savage-style decision theory supplies preference foundations \parencite{savage1954,blackwellgirshick1954}. In mechanism design, asking agents questions changes incentives; answers are strategic rather than passive observations. Open games and compositional game theory provide relevant structure \parencite{ghanihedges2018}.
+
+\subsection{Education}
+
+A diagnostic assessment is a sequence of questions about a learner's latent knowledge state. Adaptive testing aims to estimate ability efficiently, but educational value also includes feedback and learning caused by the test itself. State-changing question models are therefore more appropriate than passive measurement. Question curvature can indicate concept interactions: mastering one prerequisite may greatly increase the value of asking about another.
+
+\section{Question Algebra for Mathematical Research}
+
+\subsection{Theorem questions as multivalued problems}
+
+For a formal theory $T$ and sentence $\varphi$, define
+\[
+\mathsf{Prove}_T(\varphi)
+=\{\pi:\pi\text{ is a valid }T\text{-proof of }\varphi\}.
+\]
+This is a search question. Its Boolean shadow asks only whether the set is nonempty. The search version is strictly richer because it provides a verifiable certificate and may reveal reusable lemmas.
+
+Likewise,
+\[
+\mathsf{Countermodel}_T(\varphi)
+=\{M:M\models T\land\neg\varphi\}
+\]
+is a refutation question. An inquiry protocol may alternate between proof search and model search, using partial outputs from one to constrain the other.
+
+\subsection{Lemma selection as experimental design}
+
+Let $S$ be a proof state with a distribution over plausible proof completions or obstruction classes. A candidate lemma $L$ is a question: attempt to prove or refute it and observe the result. Define its expected value as reduction in entropy over proof strategies, reduction in estimated search cost, or increase in probability of closing the main goal.
+
+A greedy theorem prover asks the lemma with greatest estimated marginal value. Curvature measures interactions between lemmas: two lemmas may be redundant, or neither may help alone while together they unlock a proof. This is the proof-search analogue of adaptive experimental design.
+
+\subsection{Assumption sensitivity and theorem repair}
+
+Suppose $T\nvdash\varphi$. A repair question asks for a minimum-cost modification of assumptions, definitions, or conclusion that makes the theorem true:
+\[
+\argmin_{(T',\varphi')}
+\left(
+d_T(T,T')+\lambda d_\varphi(\varphi,\varphi')
+\right)
+\quad\text{s.t.}\quad T'\vdash\varphi'.
+\]
+Question algebra adds a second layer: which diagnostic subquestions reveal the cheapest repair? This connects theorem repair to belief revision, counterfactual explanation, program repair, and provenance \parencite{agmm1985,wachter2017,gradeltannen2024}.
+
+\subsection{Reverse mathematics as question reduction}
+
+Reverse mathematics asks which axioms are needed to prove a theorem over a base theory. It can be represented by a map from theorem questions to degrees of axiomatic strength. Theorems equivalent over the base theory occupy the same degree. This resembles Weihrauch degrees but the equivalence notion and resource interpretation differ. A unified diagram may clarify when proof-theoretic strength, constructive content, and uniform computational strength agree or diverge \parencite{simpson2009,brattka2017}.
+
+\subsection{Can this framework solve open problems?}
+
+At present, question algebra does not imply a proof of the Riemann hypothesis, $P$ versus $NP$, Goldbach's conjecture, or any comparably famous open problem. A new vocabulary is not a solution. The framework can contribute in four more realistic ways.
+
+\begin{enumerate}
+\item \textbf{Decomposition.} It can formalize a dependency graph of subquestions and detect redundancy or missing distinctions.
+\item \textbf{Experiment selection.} It can choose computations, examples, or lemmas expected to separate competing proof strategies.
+\item \textbf{Assumption analysis.} It can identify which strengthened, weakened, or localized claims are nearest to provability.
+\item \textbf{Certificate design.} It can distinguish discovery cost from verification cost and favor machine-checkable outputs.
+\end{enumerate}
+
+These are potentially valuable, but they remain tools for organizing research rather than guarantees of breakthroughs.
+
+\subsection{Interesting meta-mathematical questions it may answer}
+
+The framework is better positioned to answer questions about mathematics itself:
+\begin{itemize}
+\item What is the minimal family of invariants needed to classify a finite object class?
+\item Which lemmas are informationally sufficient for a theorem?
+\item How many adaptive oracle calls are required to identify a counterexample class?
+\item Which proof obligations are redundant under a specification?
+\item How robust is a theorem to perturbations of assumptions?
+\item When do two problem formulations have equal uniform computational content?
+\item Which experimental computations maximize expected progress per unit cost?
+\end{itemize}
+
+Some of these are already studied under other names. Question algebra's contribution would be a common formal language and transfer theorems between domains.
+
+\section{Worked Mathematical Examples}
+
+\subsection{Twenty questions}
+
+Let $X=\{1,\ldots,N\}$ with uniform prior. A binary question corresponds to a bipartition $S,X\setminus S$. The information-maximizing question makes the two parts as equal as possible. A balanced protocol identifies $x$ in $\lceil\log_2N\rceil$ worst-case questions. Under a nonuniform prior, Huffman-like splits minimize expected depth. Under bounded lies, the state must include a consistency budget and questions require redundancy \parencite{rivest1980}.
+
+\subsection{Matrix invertibility}
+
+For $X=M_n(K)$, the question
+\[
+q(A)=\ind[\det(A)\neq 0]
+\]
+has two answers. A finer question asks for rank; rank determines invertibility, so
+\[
+q\Qref \operatorname{rank}.
+\]
+An even finer question asks for the row-reduced echelon form. The information order is
+\[
+\text{invertibility}\Qref\text{rank}\Qref\text{RREF},
+\]
+but computational costs depend on representation and algorithms. The derivative of invertibility with respect to matrix entries is singular at $\det A=0$: the determinant hypersurface is the answer boundary.
+
+For a smooth real matrix path $A(t)$,
+\[
+\frac{d}{dt}\det A(t)=\det A(t)\operatorname{tr}(A(t)^{-1}A'(t))
+\]
+when $A(t)$ is invertible. Near singularity, inverse sensitivity diverges. Thus ordinary matrix calculus becomes a calculus of how an answer changes under object perturbation.
+
+\subsection{Graph planarity}
+
+Let $X$ be graphs on a fixed labeled vertex set. The Boolean question $P(G)$ asks whether $G$ is planar. A repair derivative asks for minimum edge edits that flip the answer. Kuratowski witnesses provide certificates of nonplanarity; planar embeddings provide certificates of planarity. The two answers have different witness structures.
+
+A diagnostic protocol may ask for minors, connectivity, or localized embeddings. The question basis can be optimized for graph families. This example links question algebra to property testing, parameterized complexity, and repair geometry.
+
+\subsection{Database query containment}
+
+Given conjunctive queries $q_1,q_2$, containment asks whether
+\[
+q_1(D)\subseteq q_2(D)
+\]
+for every database $D$. Chandra--Merlin theory relates containment to homomorphisms \parencite{chandramerlin1977}. Query equivalence is mutual containment. A query optimizer uses algebraic rewrites to find a lower-cost equivalent representative. This is a concrete realization of question normalization.
+
+\subsection{A theorem-search toy model}
+
+Suppose a conjecture has four remaining obstruction classes $H=\{h_1,h_2,h_3,h_4\}$ with probabilities $(0.4,0.3,0.2,0.1)$. Three candidate computations have outcome partitions:
+\begin{align*}
+Q_1&:\{h_1,h_2\}\mid\{h_3,h_4\},\\
+Q_2&:\{h_1\}\mid\{h_2,h_3,h_4\},\\
+Q_3&:\{h_1,h_3\}\mid\{h_2,h_4\}.
+\end{align*}
+Their entropies rank expected separation, but cost may reverse the choice. If $Q_1$ costs $100$ GPU-hours and $Q_2$ costs one symbolic simplification, the best value-per-cost question may be $Q_2$. After observing an answer, the posterior changes the marginal value of the remaining questions. This is a minimal model of computational research planning.
+
+\section{Limits, Failure Modes, and Non-Goals}
+
+\subsection{A question is not determined by its sentence}
+
+Natural-language form underdetermines the mathematical object. ``What is the best model?'' lacks a hypothesis space, loss function, data distribution, and cost model. Formalization requires choices that may be disputed. Question algebra cannot eliminate semantic judgment; it makes the choices explicit.
+
+\subsection{No universal notion of answer}
+
+Some questions request truth values, others witnesses, distributions, policies, explanations, or actions. Treating all answers as strings is technically possible but mathematically destructive. Types matter.
+
+\subsection{Information is not usefulness}
+
+Maximum entropy reduction may be irrelevant to the downstream decision. An experiment can reveal many nuisance variables while leaving the action unchanged. Decision-theoretic value must supplement raw information.
+
+\subsection{Computational hardness remains}
+
+Finding optimal question decompositions, minimal protocols, or closest answer-changing perturbations may be NP-hard, undecidable, or worse. The theory organizes these problems; it does not automatically make them tractable.
+
+\subsection{Metric dependence}
+
+A question derivative depends on the chosen distance or cost. Editing one word, changing one logical atom, or altering one experimental threshold are different geometries. There is no context-free ``smallest change.''
+
+\subsection{Strategic and social dimensions}
+
+Human respondents may interpret, resist, deceive, or be harmed by questions. A purely informational model may ignore power and incentives. Strategic game models and ethical constraints are necessary in social applications.
+
+\section{Research Agenda and Open Problems}
+
+\begin{problem}[Typed unification]
+Construct a precise 2-category or equipment whose objects include contexts and whose horizontal arrows include deterministic, relational, stochastic, and interactive questions, with functors recovering Blackwell and Weihrauch orders.
+\end{problem}
+
+\begin{problem}[Canonical protocol forms]
+Identify nontrivial classes of adaptive protocols with canonical minimal forms under behavioral equivalence and cost-preserving rewrites.
+\end{problem}
+
+\begin{conjecture}[Curvature-controlled greedy bound]
+For a finite inquiry problem whose discrete question curvature is uniformly bounded by $\kappa$ in an appropriate normalized sense, there exists a greedy approximation ratio that interpolates continuously between exact optimality at $\kappa=0$ and the adaptive-submodular bound at maximal admissible curvature.
+\end{conjecture}
+
+\begin{problem}[Question manifold quotient]
+Describe the differential and singular geometry of stochastic experiments modulo Blackwell equivalence. Determine when the quotient admits a useful metric, stratification, or orbifold structure.
+\end{problem}
+
+\begin{problem}[Computability of derivatives]
+Given a computable metric space of questions and a decidable answer predicate, classify the Weihrauch degree of computing a nearest answer-changing question.
+\end{problem}
+
+\begin{problem}[Prime interactive questions]
+Define and classify indecomposable finite containers under dependent composition. Determine whether restricted subclasses satisfy a Krull--Schmidt-type uniqueness theorem.
+\end{problem}
+
+\begin{problem}[Question homology]
+Develop topological invariants of question graphs or protocol complexes. Determine whether holes correspond to incompatible local answers, missing experiments, or irreducible cycles of dependence.
+\end{problem}
+
+\begin{problem}[Theorem inquiry benchmark]
+Create a benchmark in which an automated mathematician must select among lemmas, computations, counterexample searches, and assumption changes under a fixed budget. Compare entropy, value-of-information, and learned policies.
+\end{problem}
+
+\begin{problem}[Quantum question calculus]
+Extend the derivative, curvature, and factorization theory to quantum instruments, where questions disturb state and joint measurability may fail.
+\end{problem}
+
+\begin{problem}[Ethical inquiry constraints]
+Formalize questions that are informative but impermissible due to privacy, risk, discrimination, or consent. Study constrained Blackwell orders and safe adaptive policies.
+\end{problem}
+
+\section{Proposed Axioms for a General Question Algebra}
+
+The following axioms are a research proposal rather than a completed universal theory.
+
+\begin{enumerate}[label=\textbf{QA\arabic*.}]
+\item \textbf{Typing.} Every question has a context type and an answer type.
+\item \textbf{Identity.} Every context has an identity question revealing exactly the available state representation.
+\item \textbf{Composition.} Compatible questions compose sequentially; answer-dependent composition is primitive.
+\item \textbf{Parallelism.} Compatible questions admit a product that asks both, subject to an explicit coupling in stochastic settings.
+\item \textbf{Reduction.} Every layer has a preorder expressing simulation or informativeness.
+\item \textbf{Congruence.} Equivalence is preserved by legal composition.
+\item \textbf{Cost enrichment.} Composition respects an ordered cost monoid or vector cost.
+\item \textbf{Data processing.} Postprocessing cannot increase intrinsic information.
+\item \textbf{Local calculus.} Smooth families admit tangent sensitivity; finite families admit discrete marginal derivatives.
+\item \textbf{Provenance.} Answers may carry evidence describing their dependence on assumptions, data, or prior questions.
+\item \textbf{Verification.} Answer production and answer verification are distinct operations.
+\item \textbf{State change.} Questions may update their context; passive questions are a special case.
+\end{enumerate}
+
+A model of these axioms need not interpret all structure identically. The goal is interoperability between layers, not a single monolithic foundation.
+
+\section{Conclusion}
+
+The mathematics of questions is not empty territory. Logic of questions, inquisitive semantics, inquiry calculus, information theory, Blackwell experiments, Weihrauch reducibility, query complexity, active learning, database algebra, dynamic epistemic logic, polynomial functors, and game semantics each formalize substantial portions of inquiry. Any credible new field must begin by acknowledging these foundations.
+
+The proposed contribution of question algebra is their typed synthesis. Questions can be deterministic partitions, multivalued search problems, stochastic channels, or state-changing protocols. They can be combined in parallel, selected as alternatives, composed dependently, compared by information or computational reduction, assigned vector costs, differentiated in smooth families, and analyzed by discrete curvature on finite landscapes.
+
+Several structural lessons follow. Finite questions decompose into atomic refinements, but factorization is generally nonunique. Passive deterministic questions commute when all answers are retained, so genuine order effects require additional structure. Difficulty cannot be captured completely by one scalar because question orders contain incomparable elements. Smooth stochastic questions inherit Fisher geometry, while finite inquiry values admit gradients, Hessians, Laplacians, and holonomy-like path dependence. Minimal answer-changing perturbations exist in finite spaces but are normally set-valued.
+
+The framework is most likely to matter not by instantly settling famous conjectures but by improving the engineering of inquiry: choosing experiments, tests, lemmas, computations, and clarifications that most efficiently resolve a target. In mathematics, it could provide a formal layer above proof search and reverse mathematics; in science, a common language for experimental design; in software, a calculus of tests and repairs; and in AI, a typed architecture for evidence-seeking agents.
+
+The decisive next step is not further terminology. It is implementation and theorem proving: construct concrete categories of questions, prove transfer results, build inquiry compilers, and test whether the proposed derivatives and curvature measures improve real experimental or mathematical search.
+
+\appendix
+
+\section{Notation Summary}
+
+\begin{longtable}{p{0.22\textwidth}p{0.70\textwidth}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$X$ & latent context or instance space \\
+$A$ & answer type \\
+$q:X\to A$ & deterministic question \\
+$Q:X\rightrightarrows A$ & relational or multivalued question \\
+$K:X\rightsquigarrow A$ & stochastic question / Markov kernel \\
+$Q\tensor R$ & parallel product, ask both \\
+$Q\coprodq R$ & tagged alternative \\
+$Q\seq R$ & dependent sequential composition \\
+$r\Qref q$ & $q$ refines or determines $r$ \\
+$Q\leq_{\mathrm W}R$ & Weihrauch reduction \\
+$H_\mu(q)$ & entropy of the answer to $q$ under $\mu$ \\
+$g^Q$ & Fisher metric induced by stochastic question $Q$ \\
+$\partial_eF(S)$ & marginal value of adding primitive question $e$ \\
+$\kappa_F(S;e,f)$ & discrete question curvature \\
+$\partial_dQ(x)$ & nearest answer-changing questions at context $x$ \\
+\bottomrule
+\end{longtable}
+
+\section{Proof Details and Additional Propositions}
+
+\subsection{Entropy monotonicity under refinement}
+
+\begin{proposition}
+If $r=f\circ q$ for deterministic finite questions under distribution $\mu$, then
+\[
+H_\mu(r)\leq H_\mu(q),
+\]
+with equality if and only if $f$ is injective on the support of $q(X)$ up to null cells.
+\end{proposition}
+
+\begin{proof}
+Since $r$ is a function of $q$, $H(r\mid q)=0$. The chain rule gives
+\[
+H(q)=H(r)+H(q\mid r).
+\]
+Conditional entropy is nonnegative, and it vanishes exactly when $q$ is almost surely a function of $r$, which is equivalent to injectivity of $f$ on supported answer cells.
+\end{proof}
+
+\subsection{Minimal sufficient deterministic question}
+
+Let $\mathcal{T}=\{t_i:X\to B_i\}_{i\in I}$ be a finite family of target questions. Define
+\[
+Q_{\mathcal{T}}(x)=(t_i(x))_{i\in I}.
+\]
+
+\begin{proposition}
+$Q_{\mathcal{T}}$ is the coarsest deterministic question that determines every $t_i$. That is, each $t_i\Qref Q_{\mathcal{T}}$, and if every $t_i\Qref q$, then $Q_{\mathcal{T}}\Qref q$.
+\end{proposition}
+
+\begin{proof}
+Coordinate projection recovers each $t_i$ from $Q_{\mathcal{T}}$. If $t_i=f_i\circ q$ for every $i$, then $Q_{\mathcal{T}}=(f_i)_i\circ q$.
+\end{proof}
+
+This universal property formalizes the minimal upstream question sufficient for a family of downstream tasks.
+
+\subsection{Robustness radius and boundary}
+
+Let $\mathcal{Q}$ be a metric space and $a_x:\mathcal{Q}\to A$ an answer map. Define the answer region
+\[
+\mathcal{R}_a(x)=\{Q:a_x(Q)=a\}.
+\]
+Then
+\[
+\rho(Q,x)=d(Q,\mathcal{Q}\setminus\mathcal{R}_{a_x(Q)}(x)).
+\]
+The boundary of the answer region is the locus where robustness vanishes. In continuous classification this recovers adversarial distance to a decision boundary; in theorem repair it is distance to a formulation with different provability status.
+
+\subsection{A direct-sum inequality for independent targets}
+
+Suppose latent states $X_1,X_2$ are independent, target questions $T_i$ concern only $X_i$, and primitive questions cannot jointly access both components more cheaply than the sum of separate access costs. Then any protocol solving both targets has cost at least the sum of the individual optimum costs. The qualification is essential: shared questions or correlated states can create economies of scope. This mirrors direct-sum questions in communication and query complexity.
+
+\section{Algorithmic Templates}
+
+\begin{algorithm}[H]
+\caption{Greedy cost-sensitive inquiry}
+\begin{algorithmic}[1]
+\Require Prior belief $b$, candidate questions $E$, budget $B$, value functional $F$
+\State $S\gets\varnothing$, history $h\gets\varnothing$
+\While{budget remains and stopping criterion is false}
+  \ForAll{$q\in E\setminus S$}
+    \State Estimate $\Delta(q\mid h)=\E[F(h\cup(q,A_q))-F(h)]$
+    \State Compute score $s(q)=\Delta(q\mid h)/c(q)$
+  \EndFor
+  \State Choose $q^*\in\argmax_q s(q)$
+  \State Ask $q^*$, observe $a$, update $h\gets h\cup(q^*,a)$ and posterior $b$
+  \State $S\gets S\cup\{q^*\}$
+\EndWhile
+\State \Return terminal decision, answer, and provenance transcript
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Finite question derivative}
+\begin{algorithmic}[1]
+\Require Question $Q$, context $x$, finite candidate neighborhood $N(Q)$, cost $d$
+\State $a\gets A_x(Q)$
+\State $C\gets\{R\in N(Q):A_x(R)\neq a\}$
+\If{$C=\varnothing$}
+  \State \Return ``no answer-changing candidate in neighborhood''
+\Else
+  \State $m\gets\min_{R\in C}d(Q,R)$
+  \State \Return $\{R\in C:d(Q,R)=m\}$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\section{Source Map}
+
+The bibliography deliberately spans more than fifty sources because question algebra sits at an intersection. The major clusters are:
+\begin{itemize}
+\item logic and semantics of questions: \textcite{hamblin1958,belnapsteel1976,wisniewski2013,ciardellietal2019};
+\item inquiry calculus: \textcite{cox1946,knuth2004question,knuth2005,knuth2009};
+\item information and experiments: \textcite{shannon1948,blackwell1953,lindley1956,torgersen1991};
+\item information geometry: \textcite{fisher1922,rao1945,amari2000,ay2017};
+\item computational problems: \textcite{medvedev1955,weihrauch2000,brattkapauly2018,pradicprice2025};
+\item adaptive and query complexity: \textcite{angluin1988,buhrmandewolf2002,golovinkrause2011};
+\item categorical interaction: \textcite{abbottaltenkirchghani2003,gambinokock2013,niuspivak2023};
+\item databases and provenance: \textcite{codd1970,chandramerlin1977,greenkartannen2007,gradeltannen2024};
+\item belief change and causality: \textcite{agmm1985,grove1988,pearl2009,halpernpearl2005};
+\item theorem proving and proof strength: \textcite{cookreckhow1979,simpson2009,kohlenbach2008};
+\item quantum questions: \textcite{helstrom1976,holevo1973,heinosaari2016}.
+\end{itemize}
+
+\nocite{*}
+\printbibliography[title={References}]
+
+\end{document}

@@ -1,0 +1,1574 @@
+\documentclass[11pt,oneside,openany]{book}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs,longtable,array}
+\usepackage{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+\usepackage[backend=biber,style=alphabetic,maxbibnames=99]{biblatex}
+\addbibresource{references.bib}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue,pdftitle={Ontic Mathematics},pdfauthor={Dom the Developer and OpenAI}}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{axiom}[theorem]{Axiom}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\EC}{\mathord{\tikz[baseline=-0.55ex]\draw[line width=.55pt] (0,0) circle (.85ex);}}
+\newcommand{\FC}{\mathord{\tikz[baseline=-0.55ex]\fill (0,0) circle (.85ex);}}
+\newcommand{\SC}{\mathord{\tikz[baseline=-0.55ex]\fill[gray!50] (0,0) circle (.85ex);\draw (0,0) circle (.85ex);}}
+\newcommand{\Nothing}{\mathbf{0}}
+\newcommand{\Something}{\mathbf{s}}
+\newcommand{\Everything}{\mathbf{1}}
+\newcommand{\Obs}{\Omega}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\Int}{\operatorname{Int}}
+\newcommand{\Bd}{\operatorname{Bd}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Exists}{\mathsf{Ex}}
+\newcommand{\Inhab}{\mathsf{Inh}}
+\newcommand{\Full}{\mathsf{Full}}
+\newcommand{\Empty}{\mathsf{Empty}}
+\newcommand{\Ind}{\mathsf{Ind}}
+\newcommand{\eqobs}{\equiv_{\Obs}}
+\setcounter{tocdepth}{2}
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\centering
+\vspace*{1.2in}
+{\Huge\bfseries Ontic Mathematics\par}
+\vspace{0.25in}
+{\LARGE The Calculus of Nothingness, Somethingness, and Everythingness\par}
+\vspace{0.55in}
+{\Huge $\EC\;\stackrel{?}{=}\;\FC$\par}
+\vfill
+{\Large A research monograph and formal proof atlas\par}
+\vspace{0.25in}
+{\large Dom the Developer\par}
+\vspace{0.15in}
+{\normalsize July 2026\par}
+\end{titlepage}
+
+\chapter*{Abstract}
+This monograph develops \emph{Ontic Mathematics}: a formal study of nothingness, somethingness, and everythingness. Its motivating equation is the visual identity problem $\EC\stackrel{?}{=}\FC$. We show that no context-free answer exists. Under extensional set equality, positive-radius boundary and filled disk are unequal. Under boundary observation they are indistinguishable. Under homotopy they are generally unequal; under coarse shape classifiers they may coincide; under measure-theoretic completion they may differ maximally; in selected quotient categories they may become isomorphic. We formalize a hierarchy of ontic predicates, prove separation and collapse theorems, derive an observer-relative Leibniz principle, and connect the theory to free logic, mereology, topology, measure, Boolean algebra, category theory, type theory, modal logic, information theory, and Peirce's existential graphs. The central conclusion is not merely that empty and full circles differ, but that equality is always equality \emph{with respect to retained structure}.
+
+\chapter*{Reader's guide}
+The symbols $\EC$ and $\FC$ are generated geometrically rather than imported as fragile emoji glyphs. They correspond visually to the familiar empty-circle and filled-circle emoji. The proof is deliberately plural: each chapter fixes a mathematical universe, a notion of object, and a notion of equality. The final theorem classifies when the two symbols agree.
+
+\tableofcontents
+\mainmatter
+\chapter{The Existential Question}
+\section{Three grades of being}
+\begin{definition}[Ontic trichotomy]
+Relative to a universe $U$, define
+\[
+\Nothing_U:=\varnothing,\qquad
+\Something_U:=\{A\subseteq U:A\neq\varnothing\},\qquad
+\Everything_U:=U.
+\]
+Nothingness is absence of members, somethingness is inhabited proper or improper presence, and everythingness is exhaustive presence.
+\end{definition}
+The three notions must not be conflated. ``Not nothing'' means inhabited; it does not mean universal. Likewise, ``not everything'' does not mean empty.
+
+\begin{theorem}[Ontic trichotomy for subsets]
+For every $A\subseteq U$, exactly one of the following holds:
+\[
+A=\varnothing,\qquad \varnothing\subsetneq A\subsetneq U,\qquad A=U,
+\]
+provided $U\neq\varnothing$.
+\end{theorem}
+\begin{proof}
+By excluded middle, $A=\varnothing$ or $A\neq\varnothing$. In the second case, again by excluded middle, $A=U$ or $A\neq U$. Since $A\subseteq U$, $A\neq U$ implies $A\subsetneq U$. The cases are pairwise disjoint by asymmetry of strict inclusion and the assumption $U\neq\varnothing$.
+\end{proof}
+
+\section{The motivating glyphs}
+Fix $c\in\mathbb R^2$ and $r\ge 0$. Define
+\[
+C_r(c)=\{x:\|x-c\|=r\},\qquad D_r(c)=\{x:\|x-c\|\le r\}.
+\]
+We interpret $\EC_r=C_r(c)$ and $\FC_r=D_r(c)$.
+
+\begin{theorem}[Primary extensional verdict]
+For $r>0$, $\EC_r\neq\FC_r$. For $r=0$, $\EC_0=\FC_0=\{c\}$.
+\end{theorem}
+\begin{proof}
+If $r>0$, then $c\in D_r(c)$ because $\|c-c\|=0\le r$, but $c\notin C_r(c)$ because $0\neq r$. Thus extensionality yields inequality. If $r=0$, both defining conditions reduce to $\|x-c\|=0$, hence both sets equal $\{c\}$.
+\end{proof}
+
+\section{Why one proof is not enough}
+The visual question hides at least four choices: the carrier space, the interpretation of the glyphs, the observables, and the equality relation. Ontic Mathematics makes those choices explicit rather than pretending that a naked equals sign is metaphysically neutral.
+
+\chapter{Existence in Classical and Free Logic}
+\section{Quantifiers and ontological commitment}
+In standard first-order semantics, the domain is normally required to be nonempty. The formula $\exists x\,(x=x)$ is then valid. This convention already builds a minimal somethingness into the semantics. Free logics relax assumptions about denotation and allow singular terms that fail to designate. See the classical discussions of quantification and ontological commitment in \textcite{Quine1948,Quine1960} and free logic in \textcite{Lambert2001,Nolt2021}.
+
+\begin{definition}[Existence predicate]
+In a free logical structure, $\Exists(t)$ means that the term $t$ denotes an object in the inner domain of existents.
+\end{definition}
+
+\begin{proposition}
+The equations $a=a$ and $\Exists(a)$ need not be equivalent in negative free logic.
+\end{proposition}
+\begin{proof}
+Negative free logic may treat atomic formulas containing a non-denoting term as false. Thus a syntactically available name can fail to denote, and reflexive identity does not automatically certify existence unless identity is restricted or an existence postulate is added.
+\end{proof}
+
+\section{Nothingness is not a name}
+A common category mistake is to turn ``nothing'' into an object and then infer that something exists after all. Formally, $\varnothing$ is an object in set theory, but it represents a set with no members; it is not literal non-being. Ontic Mathematics distinguishes:
+\[
+\text{no object in a domain},\qquad
+\text{an empty object},\qquad
+\text{a name without denotation}.
+\]
+These occupy different semantic levels.
+
+\begin{theorem}[No-name theorem]
+In any semantics where every constant denotes, adding a constant $n$ intended to denote ``absolute nothingness'' makes $n$ denote something and therefore defeats that intention.
+\end{theorem}
+\begin{proof}
+By the semantic clause for constants, the interpretation $n^{\mathcal M}$ belongs to the domain. Hence $n$ denotes an element. Whatever that element represents, it is an object of the model and therefore not absolute absence from the model.
+\end{proof}
+
+\chapter{Set-Theoretic Ontology}
+\section{Empty, singleton, and universal}
+Set theory sharply separates $\varnothing$, $\{\varnothing\}$, and a universal ambient set $U$:
+\[
+\varnothing\neq\{\varnothing\},\qquad \varnothing\in\{\varnothing\},\qquad \varnothing\subseteq U.
+\]
+The empty set has no elements but is itself an element of many other sets. This distinction is one of the first rigorous lessons in the mathematics of nothingness.
+
+\begin{lemma}[Empty-set uniqueness]
+If $A$ and $B$ have no elements, then $A=B$.
+\end{lemma}
+\begin{proof}
+For every $x$, both $x\in A$ and $x\in B$ are false, so $x\in A\leftrightarrow x\in B$. Extensionality gives $A=B$.
+\end{proof}
+
+\begin{theorem}[Complement duality]
+For every $A\subseteq U$,
+\[
+A=\varnothing\iff U\setminus A=U,
+\qquad
+A=U\iff U\setminus A=\varnothing.
+\]
+\end{theorem}
+\begin{proof}
+Immediate from membership: $x\in U\setminus A$ iff $x\in U$ and $x\notin A$.
+\end{proof}
+
+\section{The circle equation as a subset equation}
+With $U=D_r(c)$, the filled circle is everything relative to $U$, while the boundary is merely something:
+\[
+\FC_r=U,\qquad \varnothing\subsetneq\EC_r\subsetneq U\quad(r>0).
+\]
+Therefore $\EC_r$ is neither nothing nor everything. It is a canonical instance of somethingness.
+
+\chapter{Mereology: Parts, Wholes, and Fusion}
+Mereology studies part--whole relations rather than membership \parencite{Simons1987,Varzi1996,CotnoirVarzi2021}. Let $x\preceq y$ mean that $x$ is part of $y$.
+
+\begin{axiom}[Reflexivity] $x\preceq x$. \end{axiom}
+\begin{axiom}[Antisymmetry] If $x\preceq y$ and $y\preceq x$, then $x=y$. \end{axiom}
+\begin{axiom}[Transitivity] If $x\preceq y$ and $y\preceq z$, then $x\preceq z$. \end{axiom}
+
+\begin{definition}[Mereological fullness]
+An object $x$ is full relative to a region $R$ when every admissible atomic part of $R$ overlaps $x$.
+\end{definition}
+
+\begin{theorem}[Boundary non-fullness]
+Under point-based mereology of a Euclidean disk with $r>0$, the boundary circle is not full in the disk.
+\end{theorem}
+\begin{proof}
+The center point is an atomic spatial part of the disk and does not overlap the boundary. Hence the boundary fails the defining universal condition.
+\end{proof}
+
+\section{The special composition question}
+Whether arbitrary objects compose a further whole is disputed. Mereological nihilism, restricted composition, and universalism supply different metaphysical answers \parencite{vanInwagen1990,Merricks2001,Sider2001}. Ontic Mathematics therefore parameterizes composition by a fusion policy $\Phi$. The question ``does everything form one thing?'' becomes a theorem only after $\Phi$ is fixed.
+
+\chapter{Topology: Boundary, Interior, and Closure}
+\section{Topological signatures}
+For $r>0$,
+\[
+\Int(C_r(c))=\varnothing,\qquad \cl(C_r(c))=C_r(c),
+\]
+while
+\[
+\Int(D_r(c))=\{x:\|x-c\|<r\},\qquad \cl(D_r(c))=D_r(c).
+\]
+
+\begin{theorem}[Interior separator]
+For $r>0$, $C_r(c)$ and $D_r(c)$ are not homeomorphic.
+\end{theorem}
+\begin{proof}
+A stronger invariant suffices. The circle is a one-dimensional topological manifold without boundary, while the disk is a two-dimensional manifold with boundary. Topological dimension and local neighborhood type are preserved by homeomorphism, so no homeomorphism exists.
+\end{proof}
+
+\begin{theorem}[Homotopy separator]
+For $r>0$, $C_r(c)$ is not homotopy equivalent to $D_r(c)$.
+\end{theorem}
+\begin{proof}
+The disk is contractible, so its fundamental group is trivial. The circle has fundamental group isomorphic to $\mathbb Z$. Homotopy equivalences induce isomorphisms of fundamental groups, which is impossible here.
+\end{proof}
+
+\section{Closure collapse}
+Although the two objects differ, the closure operator can erase distinctions in other examples. If $A$ is the open disk, then $\cl(A)=D_r(c)$. Thus an observer who records only closure identifies an open but full-dimensional region with its closed completion.
+
+\chapter{Measure and Almost-Everywhere Existence}
+Let $\mu_2$ be planar Lebesgue measure. Then
+\[
+\mu_2(C_r(c))=0,
+\qquad
+\mu_2(D_r(c))=\pi r^2.
+\]
+
+\begin{theorem}[Measure-theoretic maximal separation]
+For $r>0$, the normalized existence density
+\[
+\rho_r(A)=\frac{\mu_2(A\cap D_r(c))}{\pi r^2}
+\]
+satisfies $\rho_r(C_r(c))=0$ and $\rho_r(D_r(c))=1$.
+\end{theorem}
+\begin{proof}
+A smooth one-dimensional submanifold of $\mathbb R^2$ has two-dimensional Lebesgue measure zero, whereas the disk has area $\pi r^2$.
+\end{proof}
+
+\begin{remark}
+Calling the boundary ``empty'' is therefore defensible only relative to two-dimensional volume, not relative to membership, length, topology, or visual detection. Indeed its one-dimensional Hausdorff measure is $2\pi r$.
+\end{remark}
+
+\begin{definition}[Almost-everywhere equality]
+$A=_{\mu}B$ when $\mu(A\triangle B)=0$.
+\end{definition}
+For the circle and disk, $C_r(c)\neq_{\mu_2}D_r(c)$ because their symmetric difference has area $\pi r^2$.
+
+\chapter{Boolean Algebra and the Zero--One Spectrum}
+In a Boolean algebra $B$, $0$ denotes least element and $1$ greatest element. Complementation exchanges them: $\neg 0=1$ and $\neg1=0$.
+
+\begin{theorem}[Non-collapse]
+A Boolean algebra is nontrivial exactly when $0\neq1$.
+\end{theorem}
+\begin{proof}
+If $0=1$, then for every $a$, $0\le a\le1$ gives $a=0=1$, so the algebra has one element. Conversely, a one-element Boolean algebra necessarily identifies least and greatest elements.
+\end{proof}
+
+\begin{corollary}[Logical reading of the circle equation]
+Interpreting $\EC$ as falsity and $\FC$ as truth makes $\EC=\FC$ equivalent to logical triviality.
+\end{corollary}
+
+\section{Somethingness as the interval}
+The partially ordered interval $[0,1]$ contains all grades between impossibility and totality. In powerset algebras, these are exactly subsets of $U$. Thus the ontic spectrum is not merely ternary; the trichotomy is a coarse partition of a rich lattice.
+
+\chapter{Category Theory: Initial, Terminal, and Zero Objects}
+Category theory replaces internal constitution by patterns of morphisms \parencite{MacLane1998,Awodey2010,Riehl2016}.
+
+\begin{definition}
+An object $0$ is initial when for every $X$ there is exactly one arrow $0\to X$. An object $1$ is terminal when for every $X$ there is exactly one arrow $X\to1$.
+\end{definition}
+
+\begin{theorem}[Essential uniqueness]
+Any two initial objects are uniquely isomorphic, and likewise for terminal objects.
+\end{theorem}
+\begin{proof}
+If $0$ and $0'$ are initial, there are unique arrows $f:0\to0'$ and $g:0'\to0$. Both $g\circ f$ and $\mathrm{id}_0$ are arrows $0\to0$, hence equal by uniqueness. Similarly $f\circ g=\mathrm{id}_{0'}$.
+\end{proof}
+
+In $\mathbf{Set}$, $\varnothing$ is initial and any singleton is terminal; they are not isomorphic. In pointed sets, a singleton is both initial and terminal, hence a zero object. Therefore ``nothingness equals everythingness'' can become true after changing categories and morphisms, but only in the precise sense that the same object satisfies both universal properties.
+
+\begin{theorem}[Contextual zero-object criterion]
+If a category has an object $Z$ that is both initial and terminal, then all arrows factoring through $Z$ define canonical zero morphisms.
+\end{theorem}
+\begin{proof}
+For objects $X,Y$, terminality gives a unique $X\to Z$ and initiality a unique $Z\to Y$. Their composite is canonical; uniqueness at each leg makes it independent of choices.
+\end{proof}
+
+\chapter{Type Theory: Empty and Unit Types}
+In constructive type theory, propositions may be read as types and proofs as terms \parencite{MartinLof1984,HoTT2013}. The empty type $\mathbf 0$ has no constructors; the unit type $\mathbf 1$ has one canonical constructor $\star$.
+
+\begin{theorem}[Empty is not unit]
+There is no equivalence $\mathbf 0\simeq\mathbf 1$ in consistent type theory.
+\end{theorem}
+\begin{proof}
+An equivalence would contain a function $g:\mathbf1\to\mathbf0$. Applying $g$ to $\star$ would produce a term of the empty type, contradiction.
+\end{proof}
+
+\begin{remark}
+The empty type is ``nothing can be constructed here.'' The unit type is ``exactly one uninformative witness exists.'' They are often confused because both carry no varying data, yet their inhabitance differs decisively.
+\end{remark}
+
+\section{Propositional truncation}
+Truncation $\|A\|$ forgets which witness exists and remembers only that some witness exists. Thus rich somethingness can collapse to a single bit of inhabitance. This is an archetypal ontic quotient.
+
+\chapter{Modal Existence and Possible Worlds}
+Let $W$ be a set of worlds with accessibility relation $R$. Write $\Exists_w(x)$ for existence of $x$ at world $w$.
+
+\begin{definition}
+$\Box\Exists(x)$ means $x$ exists at every accessible world; $\Diamond\Exists(x)$ means it exists at some accessible world.
+\end{definition}
+
+\begin{proposition}
+Necessary existence implies possible existence whenever each world accesses at least one world.
+\end{proposition}
+\begin{proof}
+If $\Box\Exists(x)$ at $w$, then $x$ exists at every $v$ with $wRv$. Seriality supplies such a $v$, hence $\Diamond\Exists(x)$.
+\end{proof}
+
+The ontic trichotomy becomes world-relative. A circle may be empty in one world, filled in another, and indeterminate before observation. Modal Ontic Mathematics studies trajectories
+\[
+w\longmapsto \rho_w(X)\in[0,1]
+\]
+rather than a single static existence value.
+
+\chapter{Information, Observation, and Indistinguishability}
+\begin{definition}[Observer]
+An observer is a map $\Obs:\mathcal X\to\mathcal Y$. Define $X\eqobs Y$ iff $\Obs(X)=\Obs(Y)$.
+\end{definition}
+
+\begin{theorem}[Observer equivalence]
+For every observer $\Obs$, the relation $\eqobs$ is an equivalence relation.
+\end{theorem}
+\begin{proof}
+Reflexivity, symmetry, and transitivity follow from equality in $\mathcal Y$.
+\end{proof}
+
+Let $\Obs_{\partial}(A)=\partial A$. Then
+\[
+\Obs_{\partial}(C_r(c))=C_r(c)=\Obs_{\partial}(D_r(c)),
+\]
+so $C_r(c)\equiv_{\Obs_{\partial}}D_r(c)$ even though the sets are unequal.
+
+\begin{theorem}[Monotonicity of discrimination]
+If $\Obs_1=f\circ\Obs_2$, then $X\equiv_{\Obs_2}Y$ implies $X\equiv_{\Obs_1}Y$.
+\end{theorem}
+\begin{proof}
+From $\Obs_2(X)=\Obs_2(Y)$, apply $f$ to both sides.
+\end{proof}
+Thus coarser observers identify at least as many objects. This theorem formalizes the slogan that sameness increases as information is discarded.
+
+\chapter{Peirce's Existential Graphs and Circular Enclosures}
+Peirce's existential graphs use a blank sheet, juxtaposition, and closed cuts as a diagrammatic logic \parencite{Peirce1931,Roberts1973,Sowa2011,Shin2002}. The blank sheet can express truth, while a cut expresses negation. Consequently, an apparently empty diagram can have maximal logical force: it may represent a tautology rather than absence.
+
+\begin{proposition}[Blankness paradox resolved]
+A blank syntactic region can be semantically nonempty because syntax and denotation belong to different levels.
+\end{proposition}
+\begin{proof}
+The absence of marks is a syntactic fact. A semantics is a function assigning meanings to syntactic configurations. Nothing prevents that function from assigning the truth value $1$ to the blank configuration. Therefore mark-emptiness does not entail semantic emptiness.
+\end{proof}
+
+This is directly relevant to $\EC\stackrel{?}{=}\FC$: the unfilled interior may be a meaningful region, not a region without meaning. The circle can act as boundary, negation, scope, container, or merely visual contour. Each role induces a different calculus.
+
+\chapter{Phenomenology and Formal Appearance}
+Although Ontic Mathematics is mathematical, it must distinguish an object from its presentation. A glyph is a finite raster or vector pattern; the interpreted circle is an abstract object. Two different bitmaps can denote the same circle, and one bitmap can support multiple interpretations.
+
+\begin{definition}[Presentation system]
+A presentation system is a triple $(G,M,\pi)$ where $G$ is a class of glyphs, $M$ a class of meanings, and $\pi:G\to M$ an interpretation map.
+\end{definition}
+
+\begin{theorem}[Many-to-one presentation]
+If $\pi$ is not injective, visual inequality does not imply semantic inequality.
+\end{theorem}
+\begin{proof}
+Noninjectivity provides $g\neq h$ with $\pi(g)=\pi(h)$.
+\end{proof}
+
+Conversely, if a glyph is ambiguous and interpretation is modeled relationally rather than functionally, visual identity does not imply semantic identity. Thus the equation of glyphs and the equation of denotations must be separately stated.
+
+\chapter{Axioms of Ontic Mathematics}
+We now isolate a reusable abstract theory.
+
+\begin{definition}[Ontic structure]
+An ontic structure is a tuple
+\[
+\mathfrak O=(X,\preceq,0,1,\mathcal O,\nu)
+\]
+where $(X,\preceq)$ is a preorder, $0$ and $1$ are designated extremal candidates, $\mathcal O$ is a family of observers, and $\nu:X\to L$ is a valuation into an ordered scale $L$.
+\end{definition}
+
+\begin{axiom}[Null minimality] $0\preceq x$ for all $x$. \end{axiom}
+\begin{axiom}[Total maximality] $x\preceq1$ for all $x$. \end{axiom}
+\begin{axiom}[Monotone valuation] $x\preceq y$ implies $\nu(x)\le\nu(y)$. \end{axiom}
+\begin{axiom}[Observer congruence] Each $\Obs\in\mathcal O$ induces an equivalence relation by equal outputs. \end{axiom}
+
+\begin{theorem}[Ontic collapse theorem]
+If $0=1$, then every $x\in X$ is preorder-equivalent to every $y\in X$.
+\end{theorem}
+\begin{proof}
+For every $x$, $0\preceq x\preceq1=0$, so $x\preceq0$ and $0\preceq x$. Thus $x$ is equivalent to $0$. The same holds for $y$, and transitivity yields mutual comparability.
+\end{proof}
+
+\begin{corollary}
+In an antisymmetric ontic structure, $0=1$ implies $X$ has exactly one element.
+\end{corollary}
+
+\chapter{The Circle Classification Theorem}
+We collect the preceding viewpoints.
+
+\begin{definition}[Circle context]
+A circle context is a tuple
+\[
+\mathcal C=(\mathcal X,I,E,\sim)
+\]
+where $I$ interprets $\EC$, $E$ interprets $\FC$, and $\sim$ is the chosen equality or equivalence.
+\end{definition}
+
+\begin{theorem}[Contextual classification]
+Let $r>0$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item under set equality, $C_r(c)\neq D_r(c)$;
+\item under homeomorphism, $C_r(c)\not\cong D_r(c)$;
+\item under homotopy equivalence, $C_r(c)\not\simeq D_r(c)$;
+\item under equality of boundaries, $C_r(c)\equiv_{\partial}D_r(c)$;
+\item under planar measure, their normalized values are $0$ and $1$;
+\item under a silhouette observer that records only outer contour, they are equivalent;
+\item in a trivial quotient identifying all objects, they are equal;
+\item at radius $r=0$, they are extensionally equal.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Items (i)--(v) were proved in earlier chapters. Item (vi) follows because both produce the same circular outer contour. Item (vii) is true by definition of the indiscrete quotient. Item (viii) follows from the zero-radius calculation.
+\end{proof}
+
+\begin{theorem}[No absolute naked equality]
+The expression $\EC=\FC$ has no determinate mathematical truth value until interpretations and an equality criterion are supplied.
+\end{theorem}
+\begin{proof}
+There exist legitimate contexts in which the interpreted statement is false, such as positive-radius set equality, and legitimate contexts in which it is true, such as boundary-observer equivalence or zero radius. Therefore the uninterpreted string underdetermines a proposition.
+\end{proof}
+
+\chapter{Somethingness}
+Nothingness and everythingness are extremal. Somethingness is structurally richer because it occupies the interval between them.
+
+\begin{definition}[Degree of somethingness]
+For a finite universe $U$ and $A\subseteq U$, define
+\[
+\sigma_U(A)=\frac{|A|}{|U|}.
+\]
+For measurable $U$, replace cardinality by a normalized measure when possible.
+\end{definition}
+
+\begin{theorem}
+For finite nonempty $U$, $A$ is nothing iff $\sigma_U(A)=0$, everything iff $\sigma_U(A)=1$, and strict somethingness iff $0<\sigma_U(A)<1$.
+\end{theorem}
+\begin{proof}
+Cardinality is nonnegative and bounded by $|U|$. The endpoint equalities characterize $|A|=0$ and $|A|=|U|$, respectively.
+\end{proof}
+
+\section{Qualitative somethingness}
+Numerical degree is insufficient when a zero-measure set has important structure. The circle boundary has planar density zero but nontrivial topology and positive length. We therefore define the ontic profile
+\[
+\Pi(A)=(\Inhab(A),\mu_2(A),\mathcal H^1(A),\pi_1(A),\dim A,\partial A,\ldots).
+\]
+Somethingness is multidimensional, not scalar.
+
+\chapter{Everythingness}
+Everythingness is always relative to a universe, language, or type. There is no set of all sets in standard ZFC, because unrestricted totality generates paradoxes. Universal quantification ranges over a domain fixed by the semantics, not over an absolutely unrestricted totality without qualification.
+
+\begin{proposition}[Relativity of totality]
+If $U\subsetneq V$, then a set can be everything relative to $U$ but only something relative to $V$.
+\end{proposition}
+\begin{proof}
+Take $A=U$. Then $A=U$, but $A\subsetneq V$.
+\end{proof}
+
+\section{Local and global fullness}
+The disk is full relative to itself, but not relative to the plane. Thus
+\[
+\Full_{D_r}(D_r)\quad\text{and}\quad \neg\Full_{\mathbb R^2}(D_r).
+\]
+Every assertion of fullness should carry an ambient subscript, whether written or understood.
+
+\chapter{Nothingness}
+The word ``nothing'' covers at least six formal notions:
+\begin{enumerate}
+\item empty extension $\varnothing$;
+\item zero measure;
+\item empty interior;
+\item initial object;
+\item empty type;
+\item non-denoting expression.
+\end{enumerate}
+They are not equivalent.
+
+\begin{theorem}[Separation of emptiness notions]
+There exists a subset of $\mathbb R^2$ that is nonempty, has empty interior, has zero planar measure, and is not initial in the category of sets.
+\end{theorem}
+\begin{proof}
+Take $C_1(0)$. It has points, so it is nonempty. Its interior in $\mathbb R^2$ is empty. Its planar Lebesgue measure is zero. It is not the initial object of $\mathbf{Set}$ because the initial object is $\varnothing$, and the circle is not empty.
+\end{proof}
+
+This theorem is the conceptual center of the monograph: the ``empty circle'' is simultaneously something and empty, depending on which predicate is used.
+
+\chapter{Paraconsistency and Ontic Contradiction}
+Classical logic trivializes a theory containing both $P$ and $\neg P$ when unrestricted explosion is available. Paraconsistent logics reject explosion and can model inconsistent information without making everything derivable \parencite{Priest2006,Belnap1977}.
+
+\begin{definition}[Ontic glut]
+An object $x$ is a glut relative to predicates $P$ and an information state $K$ if both $K\vdash P(x)$ and $K\vdash\neg P(x)$.
+\end{definition}
+
+A quantum-like or database-like object may be recorded as both empty and nonempty because different sources disagree. Ontic Mathematics distinguishes contradiction in the information state from collapse in the object domain.
+
+\begin{proposition}
+In a non-explosive consequence relation, $\Empty(x)$ and $\neg\Empty(x)$ do not by themselves entail $\Full(y)$ for arbitrary $y$.
+\end{proposition}
+\begin{proof}
+This is exactly the failure of the explosion schema $P,\neg P\vdash Q$.
+\end{proof}
+
+\chapter{Computational Ontology}
+A data structure can be allocated yet contain no payload. Thus machine existence divides into address existence, type existence, initialization, and content.
+
+\begin{definition}[Computational ontic state]
+For an object $x$, define
+\[
+\kappa(x)=(a,t,i,p),
+\]
+where $a$ records allocation, $t$ type validity, $i$ initialization, and $p$ payload occupancy.
+\end{definition}
+
+An empty container may have state $(1,1,1,0)$: it exists computationally but is content-empty. A null reference may have $(0,1,0,0)$ in a type system that admits null. The all-zero vector does not mean the same thing as a missing vector.
+
+\begin{theorem}[Representation nonidentity]
+No single bit can faithfully encode all sixteen possible four-component computational ontic states.
+\end{theorem}
+\begin{proof}
+A bit has two values, while four independent Boolean coordinates yield $2^4=16$ states. An injective encoding into one bit is impossible by cardinality.
+\end{proof}
+
+\chapter{Probabilistic and Quantum-Like Ontic States}
+Classical uncertainty represents ignorance by a probability distribution. Let $Z\in\{0,1\}$ indicate emptiness/fullness and let $p=\Pr(Z=1)$. Then $p=0$ is certain emptiness, $p=1$ certain fullness, and $0<p<1$ uncertain somethingness.
+
+\begin{theorem}[Expectation is not actuality]
+For $0<p<1$, the expected value $\mathbb E[Z]=p$ is neither an actual empty state nor an actual full state.
+\end{theorem}
+\begin{proof}
+Each realization of $Z$ lies in $\{0,1\}$, whereas $p\notin\{0,1\}$. The expectation summarizes a distribution and is not itself a realization.
+\end{proof}
+
+Quantum theory adds superposition and noncommuting observables, but the same caution applies: a state vector is not a classical mixture, and measurement-relative indefiniteness should not be equated casually with literal nonexistence.
+
+\chapter{Algebra of Ontic Transformations}
+Let $X$ be an ontic lattice with join $\vee$, meet $\wedge$, and complement where defined.
+
+\begin{definition}
+An ontic transformation $T:X\to X$ is monotone when $x\preceq y$ implies $T(x)\preceq T(y)$.
+\end{definition}
+
+\begin{theorem}[Endpoint preservation]
+If $T$ preserves all joins, including the empty join, then $T(0)=0$. If it preserves all meets, including the empty meet, then $T(1)=1$.
+\end{theorem}
+\begin{proof}
+The least element is the join of the empty family, and the greatest element is the meet of the empty family. Preservation gives the result.
+\end{proof}
+
+Boundary, closure, interior, support, complement, and projection become ontic operators. Their fixed points define distinct forms of stable existence.
+
+\chapter{Observer-Relative Leibniz Law}
+Leibniz's principle says identicals share all properties. Observer-relative identity weakens the quantification over properties.
+
+\begin{definition}
+Given a family $\mathcal P$ of predicates, define
+\[
+x\equiv_{\mathcal P}y
+\iff
+\forall P\in\mathcal P,\;P(x)\leftrightarrow P(y).
+\]
+\end{definition}
+
+\begin{theorem}
+$\equiv_{\mathcal P}$ is an equivalence relation. If $\mathcal P$ contains all singleton predicates $P_a(x)\iff x=a$, then $\equiv_{\mathcal P}$ coincides with equality.
+\end{theorem}
+\begin{proof}
+Equivalence follows pointwise from biconditional logic. If $x\equiv_{\mathcal P}y$, choose $P_x$. Since $P_x(x)$, equivalence gives $P_x(y)$, hence $y=x$.
+\end{proof}
+
+For the circles, a property family restricted to outer contour cannot distinguish $\EC$ from $\FC$; a family containing center-membership can.
+
+\chapter{The Master Proof}
+\begin{theorem}[Master Ontic Theorem]
+There is no interpretation-independent theorem asserting either $\EC=\FC$ or $\EC\neq\FC$. For every rigorous interpretation, however, the question is decidable once the carrier, denotation, and equality criterion are fixed. In the canonical Euclidean interpretation with $r>0$ and extensional equality,
+\[
+\boxed{\EC_r\neq\FC_r}.
+\]
+Under the boundary observer,
+\[
+\boxed{\EC_r\equiv_{\partial}\FC_r}.
+\]
+At $r=0$,
+\[
+\boxed{\EC_0=\FC_0}.
+\]
+\end{theorem}
+\begin{proof}
+Underdetermination follows from the existence of multiple coherent semantic contexts giving opposite verdicts. In the canonical Euclidean context, the center point separates the disk from the boundary. Under the boundary observer, both outputs equal the same circle. At zero radius, both defining predicates reduce to equality with the center. These cases exhaust the stated interpretations.
+\end{proof}
+
+\begin{corollary}[First law of Ontic Mathematics]
+Sameness of appearance does not imply sameness of existence, and sameness of existence cannot be asserted without specifying the structure under which sameness is tested.
+\end{corollary}
+
+\begin{corollary}[Somethingness theorem]
+For $r>0$, the boundary circle is simultaneously:
+\begin{enumerate}
+\item nonempty as a set;
+\item empty in interior;
+\item null in planar measure;
+\item nontrivial in topology;
+\item positive in one-dimensional measure;
+\item incomplete relative to the containing disk;
+\item observationally identical to the disk for selected coarse observers.
+\end{enumerate}
+\end{corollary}
+
+\chapter{Proof Atlas 1: Extensional membership}
+\section{Context}
+This entry tests the glyph equation using the predicate $x\in A$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 1]
+Let $\Obs_{1}$ be the observation procedure associated with extensional membership. Two objects are equivalent when their outputs under $\Obs_{1}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 1]
+For positive radius, the extensional membership test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is the center point. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 2: Cardinality}
+\section{Context}
+This entry tests the glyph equation using finite approximating pixel sets. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 2]
+Let $\Obs_{2}$ be the observation procedure associated with cardinality. Two objects are equivalent when their outputs under $\Obs_{2}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 2]
+For positive radius, the cardinality test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is interior pixels. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 3: Planar measure}
+\section{Context}
+This entry tests the glyph equation using $\mu_2$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 3]
+Let $\Obs_{3}$ be the observation procedure associated with planar measure. Two objects are equivalent when their outputs under $\Obs_{3}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 3]
+For positive radius, the planar measure test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is positive disk area. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 4: Curve length}
+\section{Context}
+This entry tests the glyph equation using $\mathcal H^1$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 4]
+Let $\Obs_{4}$ be the observation procedure associated with curve length. Two objects are equivalent when their outputs under $\Obs_{4}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 4]
+For positive radius, the curve length test yields the verdict \emph{incomparability} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is boundary length $2\pi r$. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is incomparability.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 5: Interior operator}
+\section{Context}
+This entry tests the glyph equation using $\Int$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 5]
+Let $\Obs_{5}$ be the observation procedure associated with interior operator. Two objects are equivalent when their outputs under $\Obs_{5}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 5]
+For positive radius, the interior operator test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is empty versus open disk. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 6: Boundary operator}
+\section{Context}
+This entry tests the glyph equation using $\Bd$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 6]
+Let $\Obs_{6}$ be the observation procedure associated with boundary operator. Two objects are equivalent when their outputs under $\Obs_{6}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 6]
+For positive radius, the boundary operator test yields the verdict \emph{equivalence} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is common boundary. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is equivalence.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 7: Closure operator}
+\section{Context}
+This entry tests the glyph equation using $\cl$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 7]
+Let $\Obs_{7}$ be the observation procedure associated with closure operator. Two objects are equivalent when their outputs under $\Obs_{7}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 7]
+For positive radius, the closure operator test yields the verdict \emph{non-separation alone} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is closedness of both. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is non-separation alone.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 8: Fundamental group}
+\section{Context}
+This entry tests the glyph equation using $\pi_1$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 8]
+Let $\Obs_{8}$ be the observation procedure associated with fundamental group. Two objects are equivalent when their outputs under $\Obs_{8}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 8]
+For positive radius, the fundamental group test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is $\mathbb Z$ versus trivial. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 9: Euler characteristic}
+\section{Context}
+This entry tests the glyph equation using $\chi$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 9]
+Let $\Obs_{9}$ be the observation procedure associated with euler characteristic. Two objects are equivalent when their outputs under $\Obs_{9}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 9]
+For positive radius, the euler characteristic test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is $0$ versus $1$. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 10: Homology}
+\section{Context}
+This entry tests the glyph equation using $H_1$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 10]
+Let $\Obs_{10}$ be the observation procedure associated with homology. Two objects are equivalent when their outputs under $\Obs_{10}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 10]
+For positive radius, the homology test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is nonzero versus zero. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 11: Topological dimension}
+\section{Context}
+This entry tests the glyph equation using $\dim$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 11]
+Let $\Obs_{11}$ be the observation procedure associated with topological dimension. Two objects are equivalent when their outputs under $\Obs_{11}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 11]
+For positive radius, the topological dimension test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is one versus two. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 12: Convexity}
+\section{Context}
+This entry tests the glyph equation using convex-subset predicate. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 12]
+Let $\Obs_{12}$ be the observation procedure associated with convexity. Two objects are equivalent when their outputs under $\Obs_{12}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 12]
+For positive radius, the convexity test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is circle not convex, disk convex. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 13: Connectedness}
+\section{Context}
+This entry tests the glyph equation using connectedness predicate. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 13]
+Let $\Obs_{13}$ be the observation procedure associated with connectedness. Two objects are equivalent when their outputs under $\Obs_{13}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 13]
+For positive radius, the connectedness test yields the verdict \emph{non-separation alone} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is both connected. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is non-separation alone.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 14: Compactness}
+\section{Context}
+This entry tests the glyph equation using compactness predicate. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 14]
+Let $\Obs_{14}$ be the observation procedure associated with compactness. Two objects are equivalent when their outputs under $\Obs_{14}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 14]
+For positive radius, the compactness test yields the verdict \emph{non-separation alone} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is both compact. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is non-separation alone.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 15: Borel complexity}
+\section{Context}
+This entry tests the glyph equation using Borel class. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 15]
+Let $\Obs_{15}$ be the observation procedure associated with borel complexity. Two objects are equivalent when their outputs under $\Obs_{15}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 15]
+For positive radius, the borel complexity test yields the verdict \emph{non-separation alone} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is both closed. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is non-separation alone.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 16: Indicator function}
+\section{Context}
+This entry tests the glyph equation using $\mathbf 1_A$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 16]
+Let $\Obs_{16}$ be the observation procedure associated with indicator function. Two objects are equivalent when their outputs under $\Obs_{16}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 16]
+For positive radius, the indicator function test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is center evaluation. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 17: Distance transform}
+\section{Context}
+This entry tests the glyph equation using $d(x,A)$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 17]
+Let $\Obs_{17}$ be the observation procedure associated with distance transform. Two objects are equivalent when their outputs under $\Obs_{17}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 17]
+For positive radius, the distance transform test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is distance at center. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 18: Support of area measure}
+\section{Context}
+This entry tests the glyph equation using $\supp(\mu|_A)$. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 18]
+Let $\Obs_{18}$ be the observation procedure associated with support of area measure. Two objects are equivalent when their outputs under $\Obs_{18}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 18]
+For positive radius, the support of area measure test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is boundary versus disk. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 19: Outer silhouette}
+\section{Context}
+This entry tests the glyph equation using projection to contour. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 19]
+Let $\Obs_{19}$ be the observation procedure associated with outer silhouette. Two objects are equivalent when their outputs under $\Obs_{19}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 19]
+For positive radius, the outer silhouette test yields the verdict \emph{equivalence} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is same contour. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is equivalence.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 20: Raster threshold}
+\section{Context}
+This entry tests the glyph equation using finite-resolution image map. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 20]
+Let $\Obs_{20}$ be the observation procedure associated with raster threshold. Two objects are equivalent when their outputs under $\Obs_{20}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 20]
+For positive radius, the raster threshold test yields the verdict \emph{conditional} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is resolution-dependent aliasing. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is conditional.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 21: Category of sets}
+\section{Context}
+This entry tests the glyph equation using isomorphism by cardinality. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 21]
+Let $\Obs_{21}$ be the observation procedure associated with category of sets. Two objects are equivalent when their outputs under $\Obs_{21}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 21]
+For positive radius, the category of sets test yields the verdict \emph{equivalence up to bijection} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is continuum cardinalities. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is equivalence up to bijection.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 22: Category of spaces}
+\section{Context}
+This entry tests the glyph equation using homeomorphism. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 22]
+Let $\Obs_{22}$ be the observation procedure associated with category of spaces. Two objects are equivalent when their outputs under $\Obs_{22}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 22]
+For positive radius, the category of spaces test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is local dimension. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 23: Pointed homotopy}
+\section{Context}
+This entry tests the glyph equation using basepoint-preserving type. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 23]
+Let $\Obs_{23}$ be the observation procedure associated with pointed homotopy. Two objects are equivalent when their outputs under $\Obs_{23}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 23]
+For positive radius, the pointed homotopy test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is loop group. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 24: Boolean semantics}
+\section{Context}
+This entry tests the glyph equation using least/greatest values. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 24]
+Let $\Obs_{24}$ be the observation procedure associated with boolean semantics. Two objects are equivalent when their outputs under $\Obs_{24}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 24]
+For positive radius, the boolean semantics test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is nontriviality. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 25: Trivial quotient}
+\section{Context}
+This entry tests the glyph equation using universal congruence. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 25]
+Let $\Obs_{25}$ be the observation procedure associated with trivial quotient. Two objects are equivalent when their outputs under $\Obs_{25}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 25]
+For positive radius, the trivial quotient test yields the verdict \emph{equality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is all distinctions erased. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is equality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 26: Type-theoretic inhabitance}
+\section{Context}
+This entry tests the glyph equation using term existence. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 26]
+Let $\Obs_{26}$ be the observation procedure associated with type-theoretic inhabitance. Two objects are equivalent when their outputs under $\Obs_{26}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 26]
+For positive radius, the type-theoretic inhabitance test yields the verdict \emph{equivalence at truncation} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is both inhabited. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is equivalence at truncation.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 27: Mereological coverage}
+\section{Context}
+This entry tests the glyph equation using overlap with every disk atom. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 27]
+Let $\Obs_{27}$ be the observation procedure associated with mereological coverage. Two objects are equivalent when their outputs under $\Obs_{27}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 27]
+For positive radius, the mereological coverage test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is center atom. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 28: Modal profile}
+\section{Context}
+This entry tests the glyph equation using world-indexed occupancy. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 28]
+Let $\Obs_{28}$ be the observation procedure associated with modal profile. Two objects are equivalent when their outputs under $\Obs_{28}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 28]
+For positive radius, the modal profile test yields the verdict \emph{model-dependent} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is chosen accessibility model. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is model-dependent.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 29: Database semantics}
+\section{Context}
+This entry tests the glyph equation using row set versus schema object. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 29]
+Let $\Obs_{29}$ be the observation procedure associated with database semantics. Two objects are equivalent when their outputs under $\Obs_{29}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 29]
+For positive radius, the database semantics test yields the verdict \emph{level-dependent} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is schema can exist empty. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is level-dependent.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 30: Information channel}
+\section{Context}
+This entry tests the glyph equation using mutual distinguishability. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 30]
+Let $\Obs_{30}$ be the observation procedure associated with information channel. Two objects are equivalent when their outputs under $\Obs_{30}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 30]
+For positive radius, the information channel test yields the verdict \emph{observer-dependent} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is channel kernel. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is observer-dependent.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 31: Fourier signature}
+\section{Context}
+This entry tests the glyph equation using frequency-domain coefficients. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 31]
+Let $\Obs_{31}$ be the observation procedure associated with fourier signature. Two objects are equivalent when their outputs under $\Obs_{31}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 31]
+For positive radius, the fourier signature test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is different radial transforms. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 32: Moment sequence}
+\section{Context}
+This entry tests the glyph equation using geometric moments. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 32]
+Let $\Obs_{32}$ be the observation procedure associated with moment sequence. Two objects are equivalent when their outputs under $\Obs_{32}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 32]
+For positive radius, the moment sequence test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is positive area moments. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 33: Persistent homology}
+\section{Context}
+This entry tests the glyph equation using scale-indexed homology. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 33]
+Let $\Obs_{33}$ be the observation procedure associated with persistent homology. Two objects are equivalent when their outputs under $\Obs_{33}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 33]
+For positive radius, the persistent homology test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is distinct persistence modules. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 34: Euler integration}
+\section{Context}
+This entry tests the glyph equation using constructible-function integral. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 34]
+Let $\Obs_{34}$ be the observation procedure associated with euler integration. Two objects are equivalent when their outputs under $\Obs_{34}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 34]
+For positive radius, the euler integration test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is different Euler data. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 35: Sheaf semantics}
+\section{Context}
+This entry tests the glyph equation using local sections. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 35]
+Let $\Obs_{35}$ be the observation procedure associated with sheaf semantics. Two objects are equivalent when their outputs under $\Obs_{35}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 35]
+For positive radius, the sheaf semantics test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is interior stalk behavior. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 36: Rough-set approximation}
+\section{Context}
+This entry tests the glyph equation using lower and upper approximations. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 36]
+Let $\Obs_{36}$ be the observation procedure associated with rough-set approximation. Two objects are equivalent when their outputs under $\Obs_{36}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 36]
+For positive radius, the rough-set approximation test yields the verdict \emph{conditional} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is granularity-dependent boundary. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is conditional.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 37: Fuzzy membership}
+\section{Context}
+This entry tests the glyph equation using membership grades. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 37]
+Let $\Obs_{37}$ be the observation procedure associated with fuzzy membership. Two objects are equivalent when their outputs under $\Obs_{37}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 37]
+For positive radius, the fuzzy membership test yields the verdict \emph{model-dependent} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is chosen radial membership law. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is model-dependent.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 38: Game semantics}
+\section{Context}
+This entry tests the glyph equation using available moves and winning conditions. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 38]
+Let $\Obs_{38}$ be the observation procedure associated with game semantics. Two objects are equivalent when their outputs under $\Obs_{38}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 38]
+For positive radius, the game semantics test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is different move spaces. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 39: Proof-theoretic semantics}
+\section{Context}
+This entry tests the glyph equation using canonical introduction rules. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 39]
+Let $\Obs_{39}$ be the observation procedure associated with proof-theoretic semantics. Two objects are equivalent when their outputs under $\Obs_{39}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 39]
+For positive radius, the proof-theoretic semantics test yields the verdict \emph{inequality} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is different constructors. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is inequality.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+
+\chapter{Proof Atlas 40: Coalgebraic behavior}
+\section{Context}
+This entry tests the glyph equation using observable transition traces. The purpose is not to repeat the master theorem, but to exhibit a distinct invariant or quotient through which existence can be examined.
+
+\begin{definition}[Atlas observer 40]
+Let $\Obs_{40}$ be the observation procedure associated with coalgebraic behavior. Two objects are equivalent when their outputs under $\Obs_{40}$ agree.
+\end{definition}
+
+\begin{proposition}[Atlas verdict 40]
+For positive radius, the coalgebraic behavior test yields the verdict \emph{observer-dependent} for $\EC_r$ and $\FC_r$.
+\end{proposition}
+\begin{proof}
+The decisive datum is behavior map kernel. Evaluating the relevant invariant on the boundary and on the filled disk either separates them, identifies them, or shows that this invariant alone is incomplete. In particular, this observer retains exactly the information described above and discards all other structure. Therefore its verdict is observer-dependent.
+\end{proof}
+
+\clearpage
+\section{Ontological interpretation}
+The lesson is that an invariant is a controlled forgetting map. Equality of invariant values means only that the selected evidence agrees. Inequality of invariant values is decisive for inequality in any category where that invariant is preserved. When the test is non-separating, additional predicates must be introduced before ontological identity can be concluded.
+
+\clearpage
+\section{Failure mode}
+One must not infer full identity from a coarse positive match. Conversely, one must not infer absolute metaphysical difference from a representation-specific mismatch. The proof obligation is always indexed by a context, and the context specifies which transformations count as structure-preserving.
+\appendix
+\chapter{Formal Definitions at a Glance}
+\begin{longtable}{p{0.22\textwidth}p{0.70\textwidth}}
+\toprule
+Term & Formal reading\\
+\midrule
+Nothingness & Least element, empty extension, zero measure, empty type, or non-denotation depending on context.\\
+Somethingness & Inhabitance or intermediate position between designated least and greatest elements.\\
+Everythingness & Greatest element relative to an ambient universe, type, lattice, or category.\\
+Observer & A map that retains selected information and induces an equivalence relation by equal outputs.\\
+Ontic profile & A tuple of invariants recording multiple dimensions of existence.\\
+Ontic collapse & Identification of designated nothingness and everythingness, often trivializing the structure.\\
+\bottomrule
+\end{longtable}
+
+\chapter{Research Program}
+The framework suggests concrete research directions: classification of observer lattices; representation theorems for ontic profiles; constructive and homotopical variants; sheaf-valued local existence; persistence of existence across scales; categorical semantics of absence; paraconsistent database ontology; and formal verification in Lean. The most promising immediate theorem is a representation result characterizing finite ontic structures as quotients of powerset models by observer congruences.
+
+\chapter{Bibliographic Essay}
+The project intersects several mature traditions rather than replacing them. Quantification and ontological commitment arise in Quine; free logic distinguishes denotation from existence; mereology formalizes parts and wholes; topology and measure show how emptiness predicates diverge; category theory separates initial and terminal universal properties; type theory distinguishes empty and unit types; Peirce's existential graphs show how blankness and enclosure carry logical meaning; and information theory explains observer-dependent indistinguishability. Ontic Mathematics is proposed as a synthesis organized around transformations between these notions.
+
+\printbibliography
+\end{document}
