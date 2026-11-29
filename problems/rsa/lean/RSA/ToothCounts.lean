@@ -168,14 +168,16 @@ theorem intersect_covers (as bs : List (Nat × Nat)) (xs : List Nat)
         obtain ⟨h₄,h₅,h₆⟩ := hb
         exact ⟨Nat.max_le.mpr ⟨h₁,h₄⟩,Nat.le_min.mpr ⟨h₂,h₅⟩,ih cs xs h₃ h₆⟩
 
-theorem fold_covers (len : Nat) (Ks : List Nat) (seed : List (Nat × Nat))
-    (xs : List Nat) (initial : coversBuckets seed xs)
-    (boundsK : ∀ K ∈ Ks, coversBuckets (boundsAt len K) xs) :
-    coversBuckets (Ks.foldl (fun acc K => List.zipWith intersect acc (boundsAt len K)) seed) xs := by
+theorem fold_covers (approximants : Nat → List (Nat × Nat)) (Ks : List Nat)
+    (seed : List (Nat × Nat)) (xs : List Nat) (initial : coversBuckets seed xs)
+    (boundsK : ∀ K ∈ Ks, coversBuckets (approximants K) xs) :
+    coversBuckets (Ks.foldl (fun acc K => List.zipWith intersect acc (approximants K)) seed) xs := by
   induction Ks generalizing seed with
   | nil => exact initial
   | cons K Ks ih =>
-    exact ih _ (intersect_covers _ _ _ initial (boundsK K (by simp)))
+    have h₀ : coversBuckets (approximants K) xs := boundsK K (by simp)
+    have h₁ := intersect_covers seed (approximants K) xs initial h₀
+    exact ih (List.zipWith intersect seed (approximants K)) h₁
       (fun k hk => boundsK k (by simp [hk]))
 
 theorem sum_covers (bs : List (Nat × Nat)) (xs : List Nat) (h : coversBuckets bs xs) :
@@ -209,15 +211,19 @@ def localDecomposition : Prop := ∀ start len, ∃ xs : List Nat,
     ∀ K ∈ List.range 5, coversBuckets (boundsAt len K) xs
 
 /-- The complete intersection, summation and clipping step of the count proof. -/
+set_option maxHeartbeats 800000 in
 theorem model_of_local_decomposition (certificate : localDecomposition) : modelEncloses := by
   intro start len
   obtain ⟨xs,hs,init,hK⟩ := certificate start len
-  have all := fold_covers len (List.range 5) _ xs init hK
-  have endpoints := sum_covers _ xs all
-  have cap := count_le_length start len
-  unfold bounds
-  rw [hs] at cap ⊢
-  exact ⟨endpoints.1,Nat.le_min.mpr ⟨cap,endpoints.2⟩⟩
+  let seed : List (Nat × Nat) := List.replicate (splitBases.length+1) (0,len)
+  let merged := (List.range 5).foldl
+      (fun acc K => List.zipWith intersect acc (boundsAt len K)) seed
+  have hall : coversBuckets merged xs := fold_covers (boundsAt len) (List.range 5) seed xs init hK
+  have endpoints := sum_covers merged xs hall
+  change (merged.map Prod.fst).sum ≤ semanticCount start len ∧
+    semanticCount start len ≤ min len (merged.map Prod.snd).sum
+  exact ⟨Nat.le_trans endpoints.1 (Nat.le_of_eq hs.symm),
+    Nat.le_min.mpr ⟨count_le_length start len,Nat.le_trans (Nat.le_of_eq hs) endpoints.2⟩⟩
 
 /-- Numerical share bound conditional on the actual two interval enclosures.
 Cross multiplication avoids rounding any probability. -/
