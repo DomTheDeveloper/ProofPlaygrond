@@ -4,11 +4,13 @@ by Dom the Developer
 
 ## Featured work
 
-- [Binary Multiplication with Missing Digits Is NP-Complete](problems/missing-digits/) · [PDF](problems/missing-digits/paper.pdf)
+- [Binary Multiplication with Missing Digits Is NP-Complete](rsa/binary-multiplication/) · [PDF](rsa/binary-multiplication/paper.pdf)
 - [Perfect 2048](problems/perfect-2048/) · [PDF](problems/perfect-2048/paper.pdf)
 - [Geometric Repair Theory](problems/repair-geometry/) · [PDF](problems/repair-geometry/paper.pdf)
 
 [Website](https://domthedeveloper.com/math/) · [Complete bibliography](https://domthedeveloper.com/math/papers/) · [New Math reading list](https://domthedeveloper.com/math/new-math/) · [Playground](https://domthedeveloper.com/math/playground/)
+
+[RSA and cryptography collection](rsa/) · [One-time-pad thesis](rsa/one-time-pad-thesis/)
 
 ## Number theory
 
@@ -70,7 +72,7 @@ by Dom the Developer
 
 ## Computational complexity
 
-- [Binary Multiplication with Missing Digits Is NP-Complete](https://domthedeveloper.com/math/problems/missing-digits/) · [PDF](problems/missing-digits/paper.pdf) · [LaTeX](problems/missing-digits/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/missing-digits/lean)
+- [Binary Multiplication with Missing Digits Is NP-Complete](https://domthedeveloper.com/math/rsa/binary-multiplication/) · [PDF](rsa/binary-multiplication/paper.pdf) · [LaTeX](rsa/binary-multiplication/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/rsa/binary-multiplication/lean)
 - [Nested Addition with Missing Digits Is in P](https://domthedeveloper.com/math/problems/nested-addition/) · [PDF](problems/nested-addition/paper.pdf) · [LaTeX](problems/nested-addition/paper.tex)
 
 ## Computation and mathematical models
@@ -78,7 +80,7 @@ by Dom the Developer
 - [What Fixed Residues Can Prove About the Beaver Olympiad](https://domthedeveloper.com/math/problems/beaver-residues/) · [PDF](problems/beaver-residues/paper.pdf)
 - [How Far Away Can the First Jam Be?](https://domthedeveloper.com/math/problems/beaver-jam/) · [PDF](problems/beaver-jam/paper.pdf)
 - [P versus BQP in 2026](https://domthedeveloper.com/math/problems/p-versus-bqp/) · [PDF](problems/p-versus-bqp/paper.pdf)
-- [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](https://domthedeveloper.com/math/problems/algorithmica/) · [PDF](problems/algorithmica/paper.pdf)
+- [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](https://domthedeveloper.com/math/rsa/one-time-pad-thesis/) · [PDF](rsa/one-time-pad-thesis/paper.pdf)
 
 ## Collatz-like systems
 

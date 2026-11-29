@@ -1,4 +1,12 @@
-# RSA research series
+# RSA, factorization and cryptography
+
+- [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
+- [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)
+- [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](one-time-pad-thesis/) · [PDF](one-time-pad-thesis/paper.pdf)
+- [Original binary multiplication paper](binary-multiplication/)
+- [Public RSA challenge audit](challenge-audit/)
+
+## Seven-volume research series
 
 Seven illustrated papers on integer multiplication, the information visible in a semiprime, and the complexity of predicting its factors. The November 28, 2026 edition includes editable TeX, figures and supporting evidence. [Seven-volume reading index](series.html) · [RSA collection and earlier notes](https://domthedeveloper.com/math/rsa/).
 

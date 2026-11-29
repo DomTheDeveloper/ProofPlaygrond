@@ -1,0 +1,84 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{balance}
+\usepackage{amsmath,booktabs,url}
+\usepackage[hidelinks]{hyperref}
+\title{What Does It Cost to Break a Cryptosystem?\\From Security Bits to Hardware Budgets}
+\author{\IEEEauthorblockN{Dom the Developer}\IEEEauthorblockA{Mathematics work, independent research manuscript}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A security-strength label, a quantum query count, and a cloud invoice measure different things. We develop a cost ledger that identifies the public observations, success event, computational model, number of targets, and evidence for a hardware rate. A worked general number field sieve estimate translates 84 accelerator-years into a 13-day capacity requirement. Comparisons with elliptic-curve discrete logarithms, symmetric keys, hash functions, lattice-based key establishment and one-time pads show where the same conversion fails. We distinguish measured runs from projections, and computational inversion from secrets that observations cannot identify.
+\end{abstract}
+\begin{IEEEkeywords}cryptographic strength, resource estimation, quantum computation, perfect secrecy, factoring\end{IEEEkeywords}
+
+\section{A budget starts with a success event}
+Recovering the factors of a published integer, finding the key behind an elliptic-curve point, recovering a symmetric key, and exhibiting two messages with the same hash are different computational tasks. A signature forgery can succeed without returning a private key. A decryption result can be valuable without providing a reusable capability. Any estimate needs to specify the target, the available public data, and what a verifier will accept.
+
+Let a trial have success probability \(s\) and cost \(c\). Under independent repetition \(r\) trials succeed with probability \(1-(1-s)^r\). A recorded success does not establish median time for another target. Shared group parameters or a goal of breaking any one of several targets can change the economics.
+
+\section{Units, throughput, and parallelism}
+Suppose \(W\) equivalent device-hours have been estimated on a named reference machine, \(u\) is useful utilization, \(D\) is the fleet size and \(r\) its hourly device price. In an ideal homogeneous phase,
+\[
+ T_{\rm wall}=\frac{W}{D u},\qquad C_{\rm rent}=rDT_{\rm wall}=\frac{rW}{u}.
+\]
+Apply utilization once. For sequential phases use separate rates and add elapsed times. Account for storage, interconnect and serial work. Comparing CPU and GPU years requires a benchmark for the same computation.
+
+A bit-strength label gives a logarithmic proxy for work in an attack model. It cannot be priced until an operation has been defined. Let an ideal search space have \(2^k\) keys, one identifiable target, and independent verification of a guess. Searching distinct keys uniformly without replacement costs \((2^k+1)/2\) trials on average. At an explicitly hypothetical \(10^{12}\) verified complete guesses per second, mean 128-bit exhaustive search would take about \(5.39\times10^{18}\) years of that device. This is unit arithmetic. A real rate must include the verification data and the cost of rejecting false keys.
+
+\begin{table*}[ht]\centering\caption{What observation and resource justify a cost estimate?}
+\begin{tabular}{llll}\toprule Primitive & Public observation & Specified goal & Quantity to cost\\\midrule
+RSA & Generic public modulus & Nontrivial factor & GNFS stages on calibrated hardware\\
+Prime-order elliptic curve & Base and public point & Matching scalar & Group operations or fault-tolerant circuit\\
+AES & Sufficient verification pairs & Identify one key & Complete verified guesses or reversible queries\\
+Hash & Specified digest & One preimage & Hash evaluations under a target model\\
+ML-KEM & Public key and encapsulation & Distinguish the shared secret & Parameter-specific advantage and resource estimate\\
+One-time pad & One fixed-length ciphertext & Identify the plaintext & Posterior distribution and available side information\\\bottomrule\end{tabular}\end{table*}
+\section{A calibrated RSA example}
+For a generic integer the conventional GNFS heuristic is
+\[
+ L_N[1/3,c]=\exp\!\big((c+o(1))(\ln N)^{1/3}(\ln\ln N)^{2/3}\big).
+\]
+Here \(c=(64/9)^{1/3}\). Implementations select polynomials, collect relations, filter a matrix, solve a large sparse linear system, and extract a square root. These stages have different memory and communication profiles \cite{records}. Lu reports approximately 4,900 GPU-days for RSA-260 and uses \$3.50 per GPU-hour in his cost comparison \cite{lu}. Multiplying those rounded inputs gives \$411,600, consistent with the reported roughly \$400,000 market-price valuation. Hardware that an organization already owns can have a different marginal cash cost.
+
+Using the ratio of the leading \(L\) terms from the RSA-260 and RSA-280 moduli gives about \(6.2\) (the lower-order terms are unknown). Multiplying roughly 13.5 GPU-years by this ratio gives the rounded scenario of 84 GPU-years. We use 365 days per year. At full utilization this is 735,840 GPU-hours. A 13-day deadline provides 312 hours per device, giving 2,359 equivalent continuously available devices after rounding up, with roughly \$2.58 million in compute. These are a capacity requirement and a valuation under ideal scaling. No full RSA-280 factorization was measured here.
+
+\begin{table}[ht]\centering\caption{Sensitivity of the 84 GPU-year scenario at \$3.50/hour}
+\begin{tabular}{rrr}\toprule Useful utilization & Devices for 13 days & Compute, USD\\\midrule
+100\% & 2,359 & 2.58 million\\
+75\% & 3,145 & 3.43 million\\
+50\% & 4,717 & 5.15 million\\\bottomrule
+\end{tabular}\end{table}
+The last column charges the required device-hours before rounding the fleet to an integer. A 13-day commitment needs additional evidence that enough work can run simultaneously and that the linear algebra fits the cluster. A separate CPU illustration multiplies Lu's RSA-260 estimate of 7,010 core-years by 6.2, giving about 43,000 core-years. This second figure compounds two extrapolations. It supplies no universal GPU-to-CPU conversion factor.
+
+\section{Cross-family comparisons}
+\textbf{RSA and elliptic curves.} NIST's classical comparison assigns about 112 bits to RSA-2048 and about 128 bits to RSA-3072 and elliptic-curve groups in the 256--383-bit range \cite{nist}. For a prime-order curve with order near \(2^{256}\), generic collision methods require on the order of \(2^{128}\) group operations for a discrete logarithm. A group operation has a different cost from one AES trial. An improvement in integer factoring alone supplies no general reduction for elliptic-curve discrete logarithms. Shor's quantum algorithms address both mathematical problems via period or group structure \cite{shor}; the shared quantum vulnerability is a separate fact.
+
+\textbf{AES and hashing.} Generic classical key search on AES-128 has a space of \(2^{128}\). Grover search has order \(2^{64}\) sequential coherent oracle calls in the unique-target idealization \cite{grover}. The oracle must implement reversible encryption and testing. A dollar estimate needs a circuit, clock, error correction, qubit count, and parallel schedule. For an ideal 256-bit hash, a preimage of a specified digest costs order \(2^{256}\) classical evaluations. An arbitrary collision costs order \(2^{128}\) evaluations by the birthday effect. After \(t\) random evaluations the approximate collision probability is \(1-\exp(-t(t-1)/2^{257})\).
+
+\textbf{Post-quantum key establishment.} ML-KEM, standardized in FIPS 203, has parameter-specific security arguments involving module lattices \cite{mlkem}. Shor's RSA resource estimate cannot be reused for ML-KEM. A useful estimate identifies the parameter set, the attack model and cost metric, and the intended confidentiality event. NIST security categories are comparative design targets. Pricing a complete lattice computation additionally requires its reduction method, memory, and implementation efficiency. We leave the dollar cell empty when there is no matching benchmark.
+
+
+
+\balance
+\section{If P equals NP}
+For a polynomially bounded witness \(w\) and public polynomial-time verification predicate \(V(x,w)\), the existence of an accepting witness with a specified prefix is an NP decision problem. Under \(P=NP\), deciding these prefix questions recovers an accepting witness in polynomial time. For factoring the witness can be restricted to a proper divisor. For an elliptic-curve public point it can be a scalar satisfying the public group equation. For a key consistent with public verification pairs, several witnesses might agree with the observations. Recovering one consistent key and identifying the historical key are separate goals.
+
+This hypothetical result specifies no practical exponent, leading constant, or machine. A claim of polynomial time provides no device-hour budget. It also cannot identify information absent from the observations. For a uniformly random secret pad \(K\), independent of a fixed-length message \(M\), let \(C=M\oplus K\). For every admissible \(m,c\), exactly one pad yields \(c\), so
+\[
+ \Pr[C=c\mid M=m]=2^{-|m|}.
+\]
+Bayes’ rule gives \(\Pr[M=m\mid C=c]=\Pr[M=m]\).
+An observer with unlimited computation retains the prior odds \cite{shannon}. Reusing a pad or exposing its storage changes the observation model. The provisioning budget is tangible: 1,000 stations sending 64 protected bytes hourly consume 560,640,000 fresh secret pad bytes per 365-day year, before authentication and redundancy. The companion thesis studies custody and leakage in this setting.
+
+\section{Conclusion}
+A defensible budget joins a precise success condition to a measured or explicitly assumed unit rate. The RSA example supports sensitivity calculations for a particular fleet. Curve-group operations, coherent quantum queries and perfect secrecy each require a different accounting. Where a benchmark or even an identifiable target is missing, a numeric price would conceal the central fact.
+\begin{thebibliography}{9}
+\bibitem{records} F. Boudot et al., Comparing the difficulty of factorization and discrete logarithm: a 240-digit experiment, \emph{CRYPTO}, 2020. \url{https://arxiv.org/abs/2006.06197}.
+\bibitem{lu} E. Lu, Factoring RSA-260, Cognition, Sept. 2026. \url{https://cognition.com/blog/factoring-rsa-260}.
+\bibitem{nist} E. Barker, Recommendation for Key Management, Part 1, Rev. 5, NIST SP 800-57, Table 2, 2020. \url{https://doi.org/10.6028/NIST.SP.800-57pt1r5}.
+\bibitem{shor} P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, \emph{SIAM J. Comput.}, 1997. \url{https://doi.org/10.1137/S0097539795293172}.
+\bibitem{grover} L. K. Grover, A fast quantum mechanical algorithm for database search, \emph{STOC}, 1996. \url{https://arxiv.org/abs/quant-ph/9605043}.
+\bibitem{mlkem} NIST, Module-Lattice-Based Key-Encapsulation Mechanism Standard, FIPS 203, 2024. \url{https://doi.org/10.6028/NIST.FIPS.203}.
+\bibitem{shannon} C. E. Shannon, Communication theory of secrecy systems, \emph{Bell Syst. Tech. J.}, 1949. \href{https://doi.org/10.1002/j.1538-7305.1949.tb00928.x}{doi:10.1002/j.1538-7305.1949.tb00928.x}.
+\end{thebibliography}
+\end{document}

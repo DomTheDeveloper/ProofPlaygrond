@@ -1,0 +1,43 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\begin{document}
+\vspace*{0.8in}
+{\large Independent research thesis\par}
+\vspace{0.35in}
+{\Huge\raggedright Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys\par}
+\vspace{0.22in}
+{\Large Five-Custodian Release, Detached Recovery Shares, and the Limits of Public Verification\par}
+\vspace{0.3in}
+{\large Dom the Developer\par}
+\vspace{0.12in}
+Original manuscript, November 26, 2026\\Thesis edition, November 29, 2026
+\vspace{0.37in}
+\section*{Abstract}
+What can protect an archived message if public, efficiently checkable credentials become easy to reconstruct? This thesis begins with the one-time pad and follows its assumptions into an enrolled-device record protocol, private authentication, recovery custody and bounded-copy quantum public keys. A uniform, independent pad hides a fixed-length message even if a classical observer has unlimited computing power. Reusing a pad, releasing a recovery share to the wrong observer, or allowing offline verification changes the observer's information. Each demands its own security experiment. The manuscript derives conditional privacy and integrity bounds, examines what a third party can verify, and records the algebraic and executable evidence supporting the design. The organizing hypothesis \(P=NP\) highlights which claims depend on a difficult public search and which depend on information or physical resources remaining unavailable.
+\newpage
+\section*{Reading the thesis}
+\textbf{Why the pad matters.} Fix an \(n\)-bit ciphertext \(c\). For each candidate message \(m\) there is one compatible key \(k=c\oplus m\). With a fresh independent uniform key, all such keys have probability \(2^{-n}\). Bayes' rule therefore leaves the observer's posterior equal to the message prior. Knowledge of message length or of a nonuniform prior remains part of the experiment. The receiver's copy of the key is the resource that makes correct decryption possible.
+\par\medskip
+\textbf{What the password changes.} A password can govern release of an independently provisioned secret. A password-derived string, by itself, has only the entropy of the password and its secret inputs. A public test of a candidate supplies different evidence from a private receiver's decision. Part I states which disclosures and receiver submissions its integrity bound permits. Part III asks who has to participate in release and what later compromise can reveal after selective erasure.
+\par\medskip
+\textbf{What a quantum claim requires.} The thesis treats the number of genuine copies, the observer's measurements, and the available decryption interface as resources. Bounds for a fixed number of issued quantum states have that copy budget as a hypothesis. A public classical verification transcript has a different information model. The chapter comparisons make these hypotheses explicit.
+\par\medskip
+\textbf{Guide to the original pagination.} The following manuscript retains its printed page numbers.
+\begin{center}\begin{tabular}{rl}
+1 & Overview and security claims\\
+6 & I. Password-gated records and authenticator leakage\\
+21 & II. Encryption and signatures with bounded-copy keys\\
+37 & III. Password-gated release and selective erasure\\
+74 & IV. Post-quantum cryptography and password services\\
+84 & V. Mathematical and executable evidence\\
+98 & VI. Annotated algorithms and formal proofs\\
+101 & Conclusions and open problems\\
+102 & References
+\end{tabular}\end{center}
+\noindent This independent edition adds the abstract and reader's guide to the original manuscript. The publication page also provides the original PDF with its internal links and navigation.
+\end{document}
