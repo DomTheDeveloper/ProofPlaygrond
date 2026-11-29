@@ -1570,6 +1570,27 @@ def certified_653_factors():
 
 
 @cache
+def certified_653_exp8_factors():
+    """Independent complete factorization of T_8(653)."""
+    certificates = (
+        (37452393791, (2, 5, 7, 683, 783359), 7),
+        (74904787583, (2, 37452393791), 5),
+        (1498095751661, (2, 2, 5, 74904787583), 2),
+    )
+    proved = set()
+    for q, factors, witness in certificates:
+        assert prod(factors) == q - 1
+        assert all(r in proved or (r <= 10**12 and is_prime(r)) for r in set(factors))
+        assert pow(witness, q - 1, q) == 1
+        assert all(gcd(pow(witness, (q - 1) // r, q) - 1, q) == 1 for r in set(factors))
+        proved.add(q)
+    answer = (542831, 366383, certificates[-1][0])
+    assert prod(answer) == sum((j + 1) * 653**j for j in range(9))
+    assert all(is_prime(q) for q in answer[:2])
+    return answer
+
+
+@cache
 def certified_619_exceptional_shape():
     """Independently exclude (37,1,1,1,1) by exact rationals."""
     p = 619
@@ -1624,6 +1645,7 @@ def known_prime_divisors(t):
     factors.extend(q for q in certified_601_factors() if t % q == 0)
     factors.extend(q for q in certified_617_factors() if t % q == 0)
     factors.extend(q for q in certified_653_factors() if t % q == 0)
+    factors.extend(q for q in certified_653_exp8_factors() if t % q == 0)
     factors.extend(q for q in certified_263_primes() if t % q == 0)
     large_269 = certified_269_prime()
     if t % large_269 == 0:
