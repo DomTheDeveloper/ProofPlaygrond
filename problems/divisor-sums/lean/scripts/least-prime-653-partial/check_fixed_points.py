@@ -1591,6 +1591,25 @@ def certified_653_exp8_factors():
 
 
 @cache
+def certified_653_exp33_factors():
+    """Independent gcd-form Lucas certificates for two T_33(653) divisors."""
+    certificates = (
+        (87500087923, (2, 3, 13, 1121795999), 2),
+        (650386329596897, (2, 2, 2, 2, 2, 211, 827, 4231, 27529), 3),
+    )
+    for q, factors, witness in certificates:
+        assert prod(factors) == q - 1
+        assert all(is_prime(r) for r in set(factors))
+        assert pow(witness, q - 1, q) == 1
+        assert all(gcd(pow(witness, (q - 1) // r, q) - 1, q) == 1
+                   for r in set(factors))
+    answer = tuple(q for q, _, _ in certificates)
+    moment = sum((j + 1) * 653**j for j in range(34))
+    assert moment % prod(answer) == 0
+    return answer
+
+
+@cache
 def certified_619_exceptional_shape():
     """Independently exclude (37,1,1,1,1) by exact rationals."""
     p = 619
@@ -1646,6 +1665,7 @@ def known_prime_divisors(t):
     factors.extend(q for q in certified_617_factors() if t % q == 0)
     factors.extend(q for q in certified_653_factors() if t % q == 0)
     factors.extend(q for q in certified_653_exp8_factors() if t % q == 0)
+    factors.extend(q for q in certified_653_exp33_factors() if t % q == 0)
     factors.extend(q for q in certified_263_primes() if t % q == 0)
     large_269 = certified_269_prime()
     if t % large_269 == 0:

@@ -1668,6 +1668,107 @@ def certified_653_exp28_exceptional_shape():
 
 
 @cache
+def certified_653_exp33_factors():
+    """Two Lucas-certified prime divisors of T_33(653)."""
+    certificates = (
+        (87500087923, (2, 3, 13, 1121795999), 2),
+        (650386329596897, (2, 2, 2, 2, 2, 211, 827, 4231, 27529), 3),
+    )
+    for q, factors, witness in certificates:
+        assert prod(factors) == q - 1
+        assert all(prime(r) for r in set(factors))
+        assert pow(witness, q - 1, q) == 1
+        assert all(pow(witness, (q - 1) // r, q) != 1
+                   for r in set(factors))
+    answer = tuple(q for q, _, _ in certificates)
+    assert term(33, 653)[0] % prod(answer) == 0
+    return answer
+
+
+@cache
+def certified_653_exp33_exceptional_shape():
+    """Exclude the sole expensive exponent-33 shape (33,1,1,1,1)."""
+    p = 653
+    forced = certified_653_exp33_factors()
+    target = 34 * 2**4 + 1
+    u0, v0 = term(33, p)
+    assert forced[0] < forced[1]
+    assert gcd(prod(forced), target * v0) == 1
+    moduli = ((3, 3), (8, 2), (5, 5), (7, 7), (9, 3), (11, 11),
+              (13, 13), (16, 2), (25, 5), (27, 3), (17, 17),
+              (19, 19), (23, 23), (29, 29), (31, 31), (37, 37),
+              (41, 41), (43, 43), (47, 47))
+    hits = []
+    nodes = 0
+
+    def visit(previous, position, placements, u, v, chosen):
+        nonlocal nodes
+        nodes += 1
+        remaining = 4 - position
+        for modulus, largest in moduli:
+            if (largest <= previous and
+                    not any((u*z - target*v) % modulus == 0
+                            for z in allowed(modulus, (1,) * remaining))):
+                return
+        if remaining == 0:
+            if u == target * v:
+                hits.append(chosen)
+            return
+        if position in placements:
+            q = placements[position]
+            if q <= previous:
+                return
+            visit(q, position + 1, placements,
+                  u * (2*q + 1), v * q, chosen + (q,))
+            return
+        unknown_positions = [i for i in range(position, 4)
+                             if i not in placements]
+        # With one unknown prime left, multiply in every remaining forced
+        # factor and solve the resulting linear equation exactly.
+        if len(unknown_positions) == 1:
+            a, b = u, v
+            for i in range(position + 1, 4):
+                if i in placements:
+                    q = placements[i]
+                    a *= 2*q + 1
+                    b *= q
+            denominator = target*b - 2*a
+            if denominator > 0:
+                x, remainder = divmod(a, denominator)
+                next_forced = min((q for i, q in placements.items()
+                                   if i > position), default=None)
+                if (remainder == 0 and x > previous and
+                        (next_forced is None or x < next_forced) and prime(x)):
+                    visit(x, position + 1, placements,
+                          u * (2*x + 1), v * x, chosen + (x,))
+            return
+        denominator = target*v - 2**remaining*u
+        if denominator <= 0:
+            return
+        cap = remaining * target*v // denominator
+        next_forced = min((q for i, q in placements.items()
+                           if i > position), default=None)
+        if next_forced is not None:
+            cap = min(cap, next_forced - 1)
+        for x in range(previous + 1, cap + 1):
+            if prime(x):
+                visit(x, position + 1, placements,
+                      u * (2*x + 1), v * x, chosen + (x,))
+
+    per_placement = []
+    from itertools import combinations
+    for positions in combinations(range(4), 2):
+        before = nodes
+        placements = {positions[0]: forced[0], positions[1]: forced[1]}
+        visit(p, 0, placements, u0, v0, ())
+        per_placement.append(nodes - before)
+    assert tuple(per_placement) == (2, 2, 2, 1550, 1550, 1263)
+    assert nodes == 4369
+    assert hits == []
+    return nodes
+
+
+@cache
 def certified_619_exceptional_shape():
     """Exclude (37,1,1,1,1) by an exact two-prime search."""
     p = 619
@@ -1775,6 +1876,7 @@ def small_factors(x):
     ans.extend(q for q in certified_617_factors() if x % q == 0)
     ans.extend(q for q in certified_653_factors() if x % q == 0)
     ans.extend(q for q in certified_653_exp8_factors() if x % q == 0)
+    ans.extend(q for q in certified_653_exp33_factors() if x % q == 0)
     large = certified_large_prime()
     if x % large == 0:
         ans.append(large)
@@ -1988,6 +2090,9 @@ def examine(smallest, a_min=1, a_max=None, tail_min=0, tail_max=None):
                 continue
             if smallest == 653 and es == (28, 1, 1, 1, 1):
                 nodes += certified_653_exp28_exceptional_shape()
+                continue
+            if smallest == 653 and es == (33, 1, 1, 1, 1):
+                nodes += certified_653_exp33_exceptional_shape()
                 continue
             u, v = term(a, smallest)
             # If r divides T_a(p) more often than it divides D+1, r must
