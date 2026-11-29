@@ -4,7 +4,7 @@ RSA-280 is the 280-decimal-digit, 928-bit public factoring challenge. No factor 
 
 | Rank | Result on this integer | Evidence |
 | --- | --- | --- |
-| 1 | No choice of row signs or row-by-row switching among the 97 tested full-length words can reach 51% agreement with the true word. The ceiling is 8,761,573,376 of 17,179,869,184 binary answers. | [Row bounds](../../lean/pascal-prediction/PascalPrediction/Coding.lean) · [Instance arithmetic](../../lean/pascal-prediction/PascalPrediction/Challenge.lean) |
+| 1 | The 97 wrong diagonal words cannot satisfy the decoder’s sufficient correlation condition on the 18-bit field. Their optimal possible agreement is at most 50.462532%, below the required strict 50.48828125% threshold. On the 17-bit field they also fall short of the 51% benchmark. | [Row bounds](../../lean/pascal-prediction/PascalPrediction/Coding.lean) · [Instance arithmetic](../../lean/pascal-prediction/PascalPrediction/Challenge.lean) |
 | 2 | All 1,099,511,627,776 consecutive Fermat midpoints starting just above the square root fail. Two independent implementations give an empty set. The first 1,048,576 also have a separate compact Lean certificate. | [Trillion-midpoint witness](../../witness/pascal-prediction/trillion-midpoints.json) · [48 offsets and exact scan](../../witness/pascal-prediction/rsa280.json) · [Modular cover](../../witness/pascal-prediction/modular-sieve.json) · [Lean certificate](../../lean/pascal-prediction/PascalPrediction/Midpoints.lean) |
 | 3 | The two-word decoder recovered exactly the two diagonal guesses used to produce its noisy replies. It received 2,480 bits, including one flip in every one of 155 rows. Its interpolation system had rank 155. Both decoded divisors have gcd 1 with RSA-280. | [Generator and independent decoder](../../code/pascal-prediction/fieldcode.py) · [Packed answers and both words](../../witness/pascal-prediction/rsa280.json) |
 | 4 | RSA-280 is 5 modulo 8. Any odd factors have difference 4 modulo 8. The Pascal first bit takes both possible values on balanced products with this public residue. | [Arithmetic](../../lean/pascal-prediction/PascalPrediction/Arithmetic.lean) · [Explicit examples 77 and 221](../../lean/pascal-prediction/PascalPrediction/Paper.lean) |
@@ -52,6 +52,12 @@ Both primes have the same residue modulo four, so their midpoint is odd. Let $A$
 18840890250637729685551573706582886180488396214722331099764035044708787876 .
 \]
 It has 244 bits and applies to the smaller certificate. The longer interval above gives the stronger 254-bit bound. [Start, endpoint and bound](../../witness/pascal-prediction/rsa280.json)
+
+## The whole decoding threshold for the 97-word family
+
+At fixed field size the sufficient correlation condition is $(2a-1)^2Q>d$ for agreement $a>1/2$. Combining it with the menu bound gives a general obstruction: **if $m^2d\le Q$, no row-wise mixture of $m$ wrong words can reach any agreement for which this theorem guarantees recovery.** Indeed $2a-1\le md/Q$, so $(2a-1)^2Q\le m^2d^2/Q\le d$.
+
+The 17-bit field has degree 27. Its sufficient threshold is about 50.717624%, so missing the selected 51% benchmark alone does not settle every lower accuracy in that setting. Repack the same 463-bit words into 18-bit coefficients. Now $Q=262{,}144$, $d=25$, and $97^2\cdot25=235{,}225\le262{,}144$. The maximum agreement is **50.46253204345703125%**. The decoding theorem requires **strictly more than 50.48828125%**. At most 34,677,587,968 answers can be right; 34,695,282,689 are needed, leaving at least **17,694,721**. These are symbolic counts across a 68,719,476,736-entry grid. A decoder can still recover planted words from a structured table below its general sufficient threshold. [General theorem and arithmetic](../../lean/pascal-prediction/PascalPrediction/Threshold.lean) · [Exact Python calculation](../../code/pascal-prediction/thresholds.py) · [Numbers](../../witness/pascal-prediction/thresholds.json)
 
 ## What the sparse run measures
 

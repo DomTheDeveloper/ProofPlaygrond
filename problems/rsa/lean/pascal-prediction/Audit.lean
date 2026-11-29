@@ -38,3 +38,5 @@ import PascalPrediction
 #print axioms PascalPrediction.Wide.cuts_of_midpoint
 
 #print axioms PascalPrediction.Coding.signed_menu
+
+#print axioms PascalPrediction.Threshold.ninety_seven_cannot_meet_promise

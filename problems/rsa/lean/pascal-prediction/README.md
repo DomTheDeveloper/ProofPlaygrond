@@ -12,6 +12,7 @@ This standalone Lean 4.35.0 project uses mathlib v4.35.0. Its [subject catalogue
 | [Finite](PascalPrediction/Finite.lean) | Degree-nine binary field modulus certificate and minimum menu size at the 51% threshold |
 | [Words](PascalPrediction/Words.lean) | Constructs the 97 full words from the public integer and rejects each as the true arithmetic word of any odd factorization |
 | [Connections](PascalPrediction/Connections.lean) | Relates the polynomial root and degree theorems to their statements from the paper |
+| [Threshold](PascalPrediction/Threshold.lean) | General finite-menu obstruction and the 18-bit field parameters that exclude the entire guaranteed list-decoding regime |
 | [Wide](PascalPrediction/Wide.lean) | Exact trillion-midpoint cover predicate, numerical gap certificate, and the implication from modular coverage to the factor-gap bound |
 | [Paper](PascalPrediction/Paper.lean) | Precise predictor, model of deterministic bit computation, analytic limit, entropy parameters, finite query and census statements |
 
@@ -23,3 +24,5 @@ lake env lean Audit.lean
 ~~~
 
 The exact results of individual submissions are recorded in the [verification notes](../../artifacts/pascal-prediction/verification.md). The [original one-bit Lean files](../projects/pascal-one-bit/) and [earlier count decoder](../projects/pascal-bounds/CountDecoder.lean) remain the canonical versions of those proofs.
+
+The optional [HTTP audit](../../code/pascal-prediction/lean_audit.py) checks immutable Git blobs, groups their files in dependency order, and requires named axiom output plus a source-specific sentinel from the verifier. An empty success response fails this audit.
