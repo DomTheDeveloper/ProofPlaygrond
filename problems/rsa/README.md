@@ -55,4 +55,6 @@ The full verifier regenerates the complete 8,191-row sawtooth census and verifie
 
 Pages, experiments, analytic proofs, and original Lean console records are documented separately so a numerical confirmation is never counted as a proof of a universal statement.
 
+[Historical studies on sawtooth paths, factor bands and carries](artifacts/sawtooth/README.md)
+
 [Factoring and restoration research archive](artifacts/README.md) · [Lean statements](lean/FACTORING-STUDY.md) · [Python](code/README.md) · [Worked witnesses](witness/README.md)

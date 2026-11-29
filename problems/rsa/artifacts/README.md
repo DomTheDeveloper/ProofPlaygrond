@@ -11,3 +11,5 @@
 | Sixth-root tradeoff | [Small-factor paper](../small-factor-sixth-root/paper.pdf) | [Grid cost](../lean/projects/grid-cost/) | [Original computational notebook](../code/sixth-root/study.ipynb) | [Calculations in notebook](../code/sixth-root/study.ipynb) |
 
 The one-square-root theorem assumes the factor form in its statement. Finding a useful multiplier or a fourth-root-accurate gap list on every semiprime in deterministic polynomial bit time remains open. [Formal statements and proof status](../lean/FACTORING-STUDY.md).
+
+[Companion sawtooth studies](sawtooth/README.md)

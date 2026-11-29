@@ -15,3 +15,14 @@
 [Questions.lean](RSA/Questions.lean) defines eight predicates and assumes none of them. The runtime specification couples a candidate divisor and its charged operations in a single evaluation. A full factoring proof would need to connect those charges to a concrete bit-machine execution. Count-word access describes correctness alone. Uniform carry errors names a model class and fixed budget. Fiber constancy describes information sufficient for exact recovery. Every empirical prefix comparison needs a common population and score.
 
 The project establishes neither an unconditional worst-case polynomial-bit-time classical factorization algorithm nor a factorization of the published RSA-2048 integer.
+
+## Sawtooth directions and carry studies
+
+| Lean source | What it checks or specifies |
+| --- | --- |
+| [BranchQuestions](projects/branch-archive/BranchQuestions.lean) | Checked theorems for labelled transcript length and reconstruction, the impossibility of divisibility when the positive depth is smaller than q, row differences, and a single-threshold obstruction. PersistentBranchGain and EfficientExactDirection are open specifications, and CalibratedByGroup defines a finite evaluation criterion. |
+| [MidpointWitness](projects/midpoint-witness/MidpointWitness.lean) | Integer witnesses for opposite midpoint directions. |
+| [ToothLimit](projects/tip-collisions/ToothLimit.lean) | Shared observations, opposite branches, and the finite identity for the gain from revealing a group. |
+| [BinaryMidpoint](projects/carry-reflection/BinaryMidpoint.lean), [PascalCarryBridge](projects/carry-reflection/PascalCarryBridge.lean), [SymmetricShift](projects/carry-reflection/SymmetricShift.lean) | Checked midpoint identities, Pascal reflection, and the symmetric fiber bijection. The [axiom audit](projects/carry-reflection/Audit.lean) lists the declarations checked in the original build. |
+
+[Ten study reports, methods, score tables and full example transcripts](../artifacts/sawtooth/README.md)
