@@ -7,3 +7,5 @@ For each fixed k > 1, a Lean proof gives the eventual minimum in OEIS A343881. F
 [Original counterexample, July 23, 2026](https://github.com/DomTheDeveloper/formal-conjectures/commit/7db1d1a3347619a7c3f5d0662c43d77ed47e130e). General theorem added November 28, 2026.
 
 If the gcd of the prime exponents of k is d and k = gᵈ, the eventual minimum is gᵈ⁺¹. The proof also characterizes exactly when Kagey’s original prediction is correct.
+
+Peter Kagey proposed the radical formula in OEIS A343881. The trureturing project also gave the counterexample at 12 and proposed the corrected formula from numerical data. [OEIS](https://oeis.org/A343881) · [Earlier computation and conjecture](https://www.trureturing.org/research/kagey343881-powerproducts/)

@@ -1,13 +1,17 @@
-import Mathlib.Algebra.GCDMonoid.Finset
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Log
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-! The least perfect-power product at a prime exponent (OEIS A343881).
 The first two definitions have the same statements as the archived conjecture. -/
+
+@[expose] public section
 
 namespace OeisA343881
 

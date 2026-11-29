@@ -1,4 +1,8 @@
-import PowerProducts.General
+module
+
+public import PowerProducts.General
+
+@[expose] public section
 
 namespace OeisA343881
 
@@ -15,7 +19,7 @@ private theorem radical_valuation {k q : ℕ} (hq : q ∈ k.primeFactors) :
   · simpa using (Nat.prime_of_mem_primeFactors hq).factorization_self
   · intro r hr hrq
     change r.factorization q = 0
-    simp [(Nat.prime_of_mem_primeFactors hr).factorization, Finsupp.single_apply, hrq]
+    simp [(Nat.prime_of_mem_primeFactors hr).factorization, hrq]
   · exact fun h => (h hq).elim
 
 /-- At every prime covered by the general bound, the old formula succeeds precisely
