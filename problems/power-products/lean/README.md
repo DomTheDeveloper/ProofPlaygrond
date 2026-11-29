@@ -18,6 +18,8 @@ lake env leanchecker --verbose PowerProducts.General PowerProducts.Radical Power
 
 [Audit declarations](Audit.lean) · [Paper](../paper.pdf)
 
+[Passing build, axiom reports and kernel replay](https://github.com/DomTheDeveloper/math-playground/actions/runs/46218938332)
+
 ## Original counterexample
 
 The [July 23 source](FormalConjectures/OEIS/343881.lean) refutes the predicted value 72. This historical module uses the original Formal Conjectures toolchain.

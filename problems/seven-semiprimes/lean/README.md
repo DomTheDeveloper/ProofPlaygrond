@@ -15,4 +15,6 @@ The axiom audit for the threshold, its witnesses and the classification reports 
 
 `PrimeProductProofs.six_obstruction_iff` proves that a six-element set of semiprimes has no equal-gcd triple exactly when it is the union of two prime triangles with coprime cross terms. The proof includes prime squares in the input.
 
+[Passing build, axiom reports and kernel replay](https://github.com/DomTheDeveloper/math-playground/actions/runs/46218938332)
+
 [Proof](Semiprimes.lean) · [Axiom checks](Audit.lean)
