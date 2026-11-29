@@ -1,5 +1,7 @@
 # RSA, factorization and cryptography
 
+[Certified sawtooth decisions for balanced semiprimes](papers/sawtooth-regulator/paper.pdf) · [TeX](papers/sawtooth-regulator/paper.tex) · [Markdown](papers/sawtooth-regulator/paper.md) · [Lean](lean/projects/sawtooth-regulator/) · [Evidence](artifacts/sawtooth-regulator/) · [Python](code/sawtooth-regulator/)
+
 [Certified midpoint exclusions and signed measurements](papers/signed-midpoints/paper.pdf)
 
 - [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)

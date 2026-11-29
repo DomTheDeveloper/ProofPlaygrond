@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[Sawtooth midpoints, regulator evaluations and structured 2048-bit recovery](sawtooth-regulator/)
+
 [Factor-error study and the four archived experiments](factor-error/README.md)
 
 [Certified midpoint exclusions and signed measurements](signed-midpoints/README.md)

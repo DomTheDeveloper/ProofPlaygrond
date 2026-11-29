@@ -1,5 +1,7 @@
 # Lean proofs and conjectures
 
+[Certified sawtooth search, real-quadratic regulators, and unconditional midpoint bands](projects/sawtooth-regulator/)
+
 [Factor-error formulas, proofs and the case 21 certificate checks](projects/factor-error/README.md)
 
 [Certified midpoint exclusions and signed measurements](projects/signed-midpoints/README.md)

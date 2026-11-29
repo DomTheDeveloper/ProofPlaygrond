@@ -1,5 +1,7 @@
 # Claims and open questions
 
+[Sawtooth search questions, with quantified Lean definitions for uniform midpoint cost, scheduled moments, uniform L-value precision and prescribed-field incidence](projects/sawtooth-regulator/)
+
 | Paper | Proved or measured | What remains |
 | --- | --- | --- |
 | Missing digits | The Exact Cover printer and canonical restoration are equivalent. The formal development includes equality of solution counts and polynomial printing and verification bounds in its explicit cost model. | The separately encoded Matsui NP-completeness propositions require an end-to-end complexity-library proof. The masked-prime existence variant on paper permits several prime lifts of one cover. |
