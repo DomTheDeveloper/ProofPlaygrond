@@ -1,7 +1,7 @@
 # Math
 
-Finished Lean formalizations and their accompanying papers, organized by subject.
+Finished Lean formalizations and their accompanying papers, organized by subject. Each problem has a short directory name and contains `paper.pdf`, `paper.tex`, and a `lean/` directory.
 
 ## Computational complexity
 
-1. [Binary Multiplication with Missing Digits Is NP-Complete](problems/binary-multiplication-with-missing-digits/) · [Lean](problems/binary-multiplication-with-missing-digits/lean/) · [PDF](problems/binary-multiplication-with-missing-digits/binary-multiplication-with-missing-digits.pdf) · [LaTeX](problems/binary-multiplication-with-missing-digits/binary-multiplication-with-missing-digits.tex)
+1. [Binary Multiplication with Missing Digits Is NP-Complete](problems/missing-digits/) · [Lean](problems/missing-digits/lean/) · [PDF](problems/missing-digits/paper.pdf) · [LaTeX](problems/missing-digits/paper.tex)
