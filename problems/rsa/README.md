@@ -63,3 +63,5 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 ## Experiments
 
 [RSA experiment records and data](experiments/)
+
+[Reciprocal exponents in semiprime factoring](papers/factoring-exponents/paper.pdf) · [Formal results](lean/projects/factoring-exponents/README.md) · [Data](artifacts/factoring-exponents/README.md)

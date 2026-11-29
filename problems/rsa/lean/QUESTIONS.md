@@ -26,3 +26,5 @@ The project establishes neither an unconditional worst-case polynomial-bit-time 
 | [BinaryMidpoint](projects/carry-reflection/BinaryMidpoint.lean), [PascalCarryBridge](projects/carry-reflection/PascalCarryBridge.lean), [SymmetricShift](projects/carry-reflection/SymmetricShift.lean) | Checked midpoint identities, Pascal reflection, and the symmetric fiber bijection. The [axiom audit](projects/carry-reflection/Audit.lean) lists the declarations checked in the original build. |
 
 [Ten study reports, methods, score tables and full example transcripts](../artifacts/sawtooth/README.md)
+
+[Open factoring models and paper-level proof obligations](projects/factoring-exponents/README.md)

@@ -36,3 +36,5 @@ For a historical replay, prepare the matching environment under **environments/*
 Open research propositions appear as definitions of type Prop. The catalogue identifies any historical proof that uses native evaluation for a finite check. The count of source declarations includes earlier versions and private lemmas.
 
 [Factoring and restoration study, with theorem locations and open search specifications](FACTORING-STUDY.md)
+
+[Factoring exponent proofs, exact public rank and certification](projects/factoring-exponents/README.md)
