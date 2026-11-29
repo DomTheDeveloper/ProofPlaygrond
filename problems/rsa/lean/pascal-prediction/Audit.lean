@@ -1,0 +1,16 @@
+import PascalPrediction
+
+#print axioms PascalPrediction.Challenge.excludes_every_candidate
+#print axioms PascalPrediction.Challenge.product_certificate
+#print axioms PascalPrediction.Challenge.ninetySeven_below_threshold
+#print axioms PascalPrediction.Arithmetic.root_difference
+#print axioms PascalPrediction.Arithmetic.gap_mod_eight
+#print axioms PascalPrediction.Coding.stitched_budget
+#print axioms PascalPrediction.Coding.list_cap
+#print axioms PascalPrediction.Coding.recover_two_roots
+#print axioms PascalPrediction.Midpoints.no_square
+#print axioms PascalPrediction.Paper.modulo_eight_ambiguous
+#check PascalPrediction.Paper.ConditionalReduction
+#check PascalPrediction.Paper.ProductOnlyPredictor
+#check PascalPrediction.Paper.LeadingBitLimit
+#check PascalPrediction.Paper.GoodAccessSeed
