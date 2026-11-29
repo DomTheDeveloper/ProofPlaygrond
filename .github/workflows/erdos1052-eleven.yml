@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: lefttosolve2/open-math-agents
-          ref: 60ddc8457c8ec6cbfe893648bcc0e76666ed1017
+          ref: 4f5f99f24354db66fae2eb8a0ea94563de54f2cf
           path: checker
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: DomTheDeveloper/open-math-agents
-          ref: 07ee46dfeab7f72c96d9d5926710d50fd98a4c57
+          ref: 13aeca6b6ebedc2d8d82aebbf13d332d419ab71b
           path: submitted
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(jq -r '.meta.upstreamCommit' checker/data/catalog.json)" = "$(git -C fc rev-parse HEAD)"
-          test "$(git hash-object "submitted/$SUBMISSION")" = 7385712a46bcc3999b221a6908167ddd49199be8
+          test "$(git hash-object "submitted/$SUBMISSION")" = b050c7b64a4e77a91cbe3bf5750fd102dfd3a18c
           curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none --no-modify-path
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
