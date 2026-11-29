@@ -1,16 +1,16 @@
 # RSA research series
 
-Seven illustrated papers on integer multiplication, the information visible in a semiprime, and the complexity of predicting its factors. The November 28, 2026 edition contains 146 pages. Each volume has editable TeX, figures and supporting evidence. [Seven-volume reading index](series.html) · [RSA collection and earlier notes](https://domthedeveloper.com/math/rsa/).
+Seven illustrated papers on integer multiplication, the information visible in a semiprime, and the complexity of predicting its factors. The November 28, 2026 edition includes editable TeX, figures and supporting evidence. [Seven-volume reading index](series.html) · [RSA collection and earlier notes](https://domthedeveloper.com/math/rsa/).
 
-| Volume | Paper | Pages | Sources |
-| --- | --- | ---: | --- |
-| I | [Binary multiplication with missing digits is NP-complete](missing-digits/paper.pdf) | 26 | [TeX](missing-digits/paper.tex) · [Evidence](missing-digits/data/) · [Lean](lean/RSA/Restoration.lean) |
-| II | [What the middle bits of a semiprime reveal](middle-bits/paper.pdf) | 18 | [TeX](middle-bits/paper.tex) · [Evidence](middle-bits/data/) · [Lean](lean/RSA/MiddleBits.lean) |
-| III | [A magnitude baseline for factor-prefix prediction](prefix-baselines/paper.pdf) | 18 | [TeX](prefix-baselines/paper.tex) · [Evidence](prefix-baselines/data/) · [Lean](lean/RSA/PrefixScores.lean) |
-| IV | [The information in a semiprime sawtooth](sawtooth/paper.pdf) | 18 | [TeX](sawtooth/paper.tex) · [Evidence](sawtooth/data/) · [Lean](lean/RSA/Sawtooth.lean) |
-| V | [Linear descriptions of prime multiplication](product-hulls/paper.pdf) | 18 | [TeX](product-hulls/paper.tex) · [Evidence](product-hulls/data/) · [Lean](lean/RSA/ProductHulls.lean) |
-| VI | [Pascal counts and the cost of predicting them](pascal/paper.pdf) | 28 | [TeX](pascal/paper.tex) · [Evidence](pascal/data/) · [Lean](lean/RSA/Pascal.lean) |
-| VII | [Multiplication carries and factor information](carries/paper.pdf) | 20 | [TeX](carries/paper.tex) · [Evidence](carries/data/) · [Lean](lean/RSA/Carries.lean) |
+| Volume | Paper | Sources |
+| --- | --- | --- |
+| I | [Binary multiplication with missing digits is NP-complete](missing-digits/paper.pdf) | [TeX](missing-digits/paper.tex) · [Evidence](missing-digits/data/) · [Lean](lean/RSA/Restoration.lean) |
+| II | [What the middle bits of a semiprime reveal](middle-bits/paper.pdf) | [TeX](middle-bits/paper.tex) · [Evidence](middle-bits/data/) · [Lean](lean/RSA/MiddleBits.lean) |
+| III | [A magnitude baseline for factor-prefix prediction](prefix-baselines/paper.pdf) | [TeX](prefix-baselines/paper.tex) · [Evidence](prefix-baselines/data/) · [Lean](lean/RSA/PrefixScores.lean) |
+| IV | [The information in a semiprime sawtooth](sawtooth/paper.pdf) | [TeX](sawtooth/paper.tex) · [Evidence](sawtooth/data/) · [Lean](lean/RSA/Sawtooth.lean) |
+| V | [Linear descriptions of prime multiplication](product-hulls/paper.pdf) | [TeX](product-hulls/paper.tex) · [Evidence](product-hulls/data/) · [Lean](lean/RSA/ProductHulls.lean) |
+| VI | [Pascal counts and the cost of predicting them](pascal/paper.pdf) | [TeX](pascal/paper.tex) · [Evidence](pascal/data/) · [Lean](lean/RSA/Pascal.lean) |
+| VII | [Multiplication carries and factor information](carries/paper.pdf) | [TeX](carries/paper.tex) · [Evidence](carries/data/) · [Lean](lean/RSA/Carries.lean) |
 
 ## What the results establish
 

@@ -92,7 +92,7 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
-[Seven-volume research series](rsa/README.md) · [Lean proofs and conjectures](rsa/lean/) · [Research history](rsa/RESEARCH-INDEX.md). The series contains 146 pages.
+[Seven-volume research series](rsa/README.md) · [Lean proofs and conjectures](rsa/lean/) · [Research history](rsa/RESEARCH-INDEX.md).
 
 - [RSA-2048 and the Comparison Products](https://domthedeveloper.com/math/rsa/rsa-2048/) · [PDF](rsa/rsa-2048/paper.pdf) · [LaTeX](rsa/rsa-2048/paper.tex) · [Complete source](rsa/rsa-2048/source.zip)
 - [Prime Products, Linear Programming, and Missing Binary Digits](https://domthedeveloper.com/math/rsa/binary-product-polytopes/) · [PDF](rsa/binary-product-polytopes/paper.pdf)
@@ -102,6 +102,16 @@ by Dom the Developer
 - [Where the Two Searches Split](https://domthedeveloper.com/math/rsa/sawtooth-paths/) · [PDF](rsa/sawtooth-paths/paper.pdf)
 - [The Limit of the Fourth-Bit Signal](https://domthedeveloper.com/math/rsa/fourth-bit-model/) · [PDF](rsa/fourth-bit-model/paper.pdf)
 - [Two Pascal Rows Explain the Carry Pattern](https://domthedeveloper.com/math/rsa/pascal-carries/) · [PDF](rsa/pascal-carries/paper.pdf)
+
+### Seven-volume RSA research series
+
+- [Volume I. Binary multiplication with missing digits is NP-complete](https://domthedeveloper.com/math/rsa/missing-digits/) · [PDF](rsa/missing-digits/paper.pdf) · [LaTeX](rsa/missing-digits/paper.tex)
+- [Volume II. What the middle bits of a semiprime reveal](https://domthedeveloper.com/math/rsa/middle-bits/) · [PDF](rsa/middle-bits/paper.pdf) · [LaTeX](rsa/middle-bits/paper.tex)
+- [Volume III. A magnitude baseline for factor-prefix prediction](https://domthedeveloper.com/math/rsa/prefix-baselines/) · [PDF](rsa/prefix-baselines/paper.pdf) · [LaTeX](rsa/prefix-baselines/paper.tex)
+- [Volume IV. The information in a semiprime sawtooth](https://domthedeveloper.com/math/rsa/sawtooth/) · [PDF](rsa/sawtooth/paper.pdf) · [LaTeX](rsa/sawtooth/paper.tex)
+- [Volume V. Linear descriptions of prime multiplication](https://domthedeveloper.com/math/rsa/product-hulls/) · [PDF](rsa/product-hulls/paper.pdf) · [LaTeX](rsa/product-hulls/paper.tex)
+- [Volume VI. Pascal counts and the cost of predicting them](https://domthedeveloper.com/math/rsa/pascal/) · [PDF](rsa/pascal/paper.pdf) · [LaTeX](rsa/pascal/paper.tex)
+- [Volume VII. Multiplication carries and factor information](https://domthedeveloper.com/math/rsa/carries/) · [PDF](rsa/carries/paper.pdf) · [LaTeX](rsa/carries/paper.tex)
 
 ## Proposed mathematical frameworks
 
