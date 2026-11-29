@@ -77,3 +77,28 @@ jobs:
           name: tooth-midpoint-page-proofs
           path: ${{ runner.temp }}/check-page-*.png
           retention-days: 2
+
+  certificates:
+    if: contains(github.event.head_commit.message, 'Check primality')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: rsa-tooth-midpoint-formulas
+      - name: Verify the disclosed control primes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pari-gp pari-seadata pari-elldata
+          python3 problems/rsa/code/tooth-midpoint/check_primality.py --generate
+          python3 problems/rsa/code/tooth-midpoint/check_primality.py
+      - name: Attach the verified finite certificates
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- problems/rsa/artifacts/tooth-midpoint/prime-certificates.json
+          git commit -m 'Publish the six independently verified control-prime certificates'
+          git pull --rebase origin rsa-tooth-midpoint-formulas
+          git push origin HEAD:rsa-tooth-midpoint-formulas
