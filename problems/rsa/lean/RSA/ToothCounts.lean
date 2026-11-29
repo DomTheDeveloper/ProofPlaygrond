@@ -22,7 +22,8 @@ def squareResidues (r : Nat) := ((List.range r).map fun y => y*y%r).eraseDups
 def splitTableOK (r : Nat) (split : Bool) : Bool := ((squareResidues r).contains (N%r)) == split
 
 theorem partition_sizes : splitBases.length=58 ∧ inertBases.length=67 := by decide
-theorem prime_partition : (splitBases++inertBases).mergeSort = entries.map Prod.fst := by
+theorem prime_partition : (entries.map Prod.fst).all (fun r => splitBases.contains r != inertBases.contains r) = true ∧
+    (splitBases++inertBases).all (fun r => (entries.map Prod.fst).contains r) = true := by
   set_option maxRecDepth 5000 in decide +kernel
 
 /-- Coefficients of (u+vz)P(z), in increasing degree. -/

@@ -19,7 +19,21 @@ def lowerPrime (primes : List Nat) (t : Nat) := (primes.filter (fun q => decide 
 def integerIndex (i : Nat) :=
   let row := (1+Nat.sqrt (8*(i-1)+1))/2
   (row+1,i-row*(row-1)/2)
-theorem unrank_examples : integerIndex 14=(6,4) ∧ integerIndex 20=(7,5) := by decide
+theorem sqrt_witness {n r : Nat} (lo : r*r≤n) (hi : n<(r+1)*(r+1)) : n.sqrt=r := by
+  have ha := Nat.sqrt_le n
+  have hb := Nat.lt_succ_sqrt n
+  by_cases h : r+1 ≤ n.sqrt
+  · have e := Nat.mul_le_mul h h
+    omega
+  · by_cases h' : n.sqrt+1 ≤ r
+    · have e := Nat.mul_le_mul h' h'
+      omega
+    · omega
+
+theorem unrank_examples : integerIndex 14=(6,4) ∧ integerIndex 20=(7,5) := by
+  have h₁ : Nat.sqrt 105 = 10 := sqrt_witness (by decide) (by decide)
+  have h₂ : Nat.sqrt 153 = 12 := sqrt_witness (by decide) (by decide)
+  simp [integerIndex, h₁, h₂]
 
 def closedRows (N P : Nat) (columns : List Nat) :=
   columns.filter fun q => decide (2≤q ∧ q<P ∧ N=P*q)
@@ -60,13 +74,14 @@ def firstStep (N : Nat) : Bool :=
 def firstCutoffClaim (p q : Nat) : Prop :=
     firstStep (p*q) = true ↔ firstTwoUpdates ((p*q).sqrt) ((q-p)/2)
 theorem sharp_91 : firstCutoffClaim 7 13 ∧ (13-7)^2=4*(91:Nat).sqrt := by
-  unfold firstCutoffClaim firstTwoUpdates
-  decide
+  have h₁ : Nat.sqrt 91 = 9 := sqrt_witness (by decide) (by decide)
+  have h₂ : Nat.sqrt 9 = 3 := sqrt_witness (by decide) (by decide)
+  simp [firstCutoffClaim, firstStep, firstTwoUpdates, h₁, h₂] <;> decide
 
 /-- Squared rational forms of the terminal rounding and componentwise relative-error bounds. -/
 def roundsTo (N L y p : Nat) : Prop :=
   (2*p-1)^2*L^2 < 4*y^2*N ∧ 4*y^2*N < (2*p+1)^2*L^2
-def relativeErrorBound (N q y c t : Nat) : Prop :=
+def relativeErrorBound (N q _y c t : Nat) : Prop :=
   (c*t)^4*N < 64*q^4
 def rationalStrip (f g k j b c t : Int) : Prop :=
   j^2*f < k*g ∧ (b*j+c)^2*f-b^2*k*g=c*t

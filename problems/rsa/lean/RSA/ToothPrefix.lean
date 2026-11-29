@@ -120,7 +120,8 @@ theorem exact_midpoint {p q T s d R : Nat} (hp : PrimeLaws p) (hq : PrimeLaws q)
   have hps := (floor_square_cut hs p).mpr (Nat.mul_le_mul_left p (Nat.le_of_lt ord))
   have hc := threshold_lower hp.gt_one (Nat.le_trans hps hT) hd hr
   unfold actualPrefix
-  rw [count_divisor_interval hp hq ord (Nat.le_max_left _ _) hs]
+  have hA : 2 ≤ prefixStart T R := Nat.le_max_left _ _
+  rw [count_divisor_interval hp hq ord hA hs]
   simp only [hc,hps,and_true]
 
 end RSA.ToothPrefix
