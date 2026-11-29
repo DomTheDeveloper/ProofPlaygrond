@@ -7,3 +7,7 @@ import RSA.Pascal
 import RSA.Carries
 import RSA.Questions
 import RSA.FiniteEvidence
+import RSA.ToothGeometry
+import RSA.ToothMidpoint
+import RSA.ToothIdentities
+import RSA.ToothCertificate
