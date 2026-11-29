@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: DomTheDeveloper/open-math-agents
-          ref: e79fc883762bb91e54480a1d3912052ecd263d2e
+          ref: 0ea0633e9be3e1f699403dbda99386c5274f369e
           path: submitted
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -57,7 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(jq -r '.meta.upstreamCommit' checker/data/catalog.json)" = "$(git -C fc rev-parse HEAD)"
-          test "$(git hash-object "submitted/$SUBMISSION")" = da9e836d961f6ca7b4fba588cfe455513df22b06
+          test "$(git hash-object "submitted/$SUBMISSION")" = 77d1d0b96095483271b97ba7dd272653a2272ea0
           curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none --no-modify-path
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
@@ -76,6 +76,7 @@ jobs:
           lake build OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R2_H2_R1
 
       - name: Compile the file and audit the axiom report
+        id: checker
         working-directory: checker
         run: |
           set -euo pipefail
@@ -85,6 +86,21 @@ jobs:
           jq -r '.verdict, .reason, .log' "$GITHUB_WORKSPACE/verdict.json"
           test "$rc" = 0
           jq -e '.verdict == "accepted"' "$GITHUB_WORKSPACE/verdict.json"
+
+      - name: Print initial Lean diagnostics on rejection
+        if: ${{ failure() && steps.checker.outcome == 'failure' }}
+        working-directory: fc
+        run: |
+          test -f ../verdict.json || exit 0
+          test "$(jq -r '.verdict' ../verdict.json)" = rejected || exit 0
+          timeout 1800 lake env lean -DmaxErrors=4 "../submitted/$SUBMISSION" > ../source-errors.log 2>&1 || true
+          python3 - <<'PY'
+          from pathlib import Path
+          lines = Path("../source-errors.log").read_text().splitlines()
+          for i, line in enumerate(lines):
+              if "error:" in line:
+                  print("\n".join(lines[i:i+12]))
+          PY
 
       - name: Preserve the exact checker result
         if: ${{ always() }}
