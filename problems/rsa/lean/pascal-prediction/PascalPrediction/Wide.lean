@@ -23,14 +23,15 @@ theorem finite_parameters :
 out by at least one modulus. The independent witnesses are computational evidence
 for this finite proposition. All subsequent implications are unconditional logic. -/
 def ResidueCover : Prop :=
-  ∀ i : Fin width, ∃ m ∈ baseModuli ++ remainingModuli, 0<m ∧
-    ∀ h : Fin m, (start+(i:ℕ))^2 % m ≠ (N+(h:ℕ)^2)%m
+  ∀ i : Fin width, ∃ m : ℕ,
+    (m ∈ (baseModuli ++ remainingModuli)) ∧ (1 ≤ m) ∧
+    (∀ h : Fin m, (start+(i:ℕ))^2 % m ≠ (N+(h:ℕ)^2)%m)
 
 theorem no_square_of_cover (cover : ResidueCover) {i h : ℕ} (hi : i<width) :
     (start+i)^2 ≠ N+h^2 := by
   intro equality
   obtain ⟨m,_,hm,exclude⟩ := cover ⟨i,hi⟩
-  let u : Fin m := ⟨h%m,Nat.mod_lt h hm⟩
+  let u : Fin m := ⟨h%m,Nat.mod_lt h (by omega)⟩
   have congruence : N+(u:ℕ)^2 ≡ N+h^2 [MOD m] :=
     (Nat.ModEq.refl N).add ((Nat.mod_modEq h m).pow 2)
   apply exclude u

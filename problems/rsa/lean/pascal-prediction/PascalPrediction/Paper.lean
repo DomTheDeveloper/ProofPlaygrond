@@ -69,13 +69,14 @@ the answer vector; squared length of their sum is bounded by
 L+L(L-1)d/Q, and Cauchy–Schwarz bounds it below by L²ρ².
 The interpolation, extraction-complexity and Gram steps are manuscript arguments. -/
 def SoftListBound : Prop :=
-  ∀ k t modulus num den, 0 < k → fieldModulus t modulus → 0 < den →
+  ∀ (k t modulus num den : ℕ), 0 < k → fieldModulus t modulus → 0 < den →
     den < 2*num → num ≤ den →
-    ∀ offset answer, let rho := 2*(num:ℝ)/den-1
-                     let Q := 2^t
-                     let d := degree k t
-                     (d:ℝ) < rho^2*Q →
-                       ((qualifying k t modulus num den offset answer).card:ℝ) ≤ listBound Q d rho
+    ∀ (offset : ℕ → Bool) (answer : ℕ → ℕ → Bool),
+      let rho : ℝ := 2*(num:ℝ)/(den:ℝ)-1
+      let Q : ℕ := 2^t
+      let d : ℕ := degree k t
+      (d:ℝ) < rho^2*(Q:ℝ) →
+        ((qualifying k t modulus num den offset answer).card:ℝ) ≤ listBound Q d rho
 
 /-- A deterministic one-tape binary machine with a blank, writing and moving at
 each nonterminal step. States and transition tables are finite and independent of input. -/
@@ -126,9 +127,9 @@ def eligible (w : ℕ) : Finset (ℕ × ℕ) :=
   ((Finset.range (2^w)).product (Finset.range (2^w))).filter (fun z ↦
     2^(w-1) ≤ z.1 ∧ z.1 < z.2 ∧ z.1.Prime ∧ z.2.Prime ∧ 2^(2*w-1) ≤ z.1*z.2)
 
-def prefix (w t n : ℕ) := n / 2^(2*w-t)
+def productPrefix (w t n : ℕ) := n / 2^(2*w-t)
 def binCount (w t m a r : ℕ) := ((eligible w).filter
-  (fun z ↦ prefix w t (z.1*z.2)=a ∧ z.1%m=r)).card
+  (fun z ↦ productPrefix w t (z.1*z.2)=a ∧ z.1%m=r)).card
 def prefixOpt (w t : ℕ) : ℝ :=
   ((∑ a ∈ Finset.range (2^t), max (binCount w t 4 a 1) (binCount w t 4 a 3) : ℕ):ℝ) /
     (eligible w).card
@@ -151,7 +152,7 @@ def LeadingBitLimit : Prop := ∀ α : ℝ, 0 < α → α < 13/30 →
   Tendsto (fun w ↦ prefixOpt w (prefixLength α w)) atTop (nhds (1/2:ℝ))
 
 def jointTV (w t m : ℕ) : ℝ :=
-  let S := (eligible w).card
+  let S : ℝ := (eligible w).card
   let A := Finset.range (2^t)
   let R := Finset.range m
   (∑ a ∈ A, ∑ r ∈ R, |(binCount w t m a r : ℝ)/S -
@@ -200,8 +201,8 @@ def meanError (w : ℕ) (h : ℕ → Bool) (tree : Tree) : ℝ :=
     (eligible w).card
 
 /-- A finite distribution over deterministic trees models independent private coins.
-The error constraint applies to the mixture, allowing different errors at different seeds. -/
-/-- For exact trees, choose m distinct words on each sufficiently large
+The error constraint applies to the mixture, allowing different errors at different seeds.
+For exact trees, choose m distinct words on each sufficiently large
 subcube before sampling a seed. The indicator of its affine label subspace is
 a sum of dual characters. Every nontrivial character has mean at most 2^(k-m).
 A union bound over 3^n subcubes bounds the probability of any large monochromatic

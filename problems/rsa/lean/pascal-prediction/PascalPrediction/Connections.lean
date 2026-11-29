@@ -54,7 +54,8 @@ theorem two_squares_squarefree (n : ℕ) (hn : Squarefree n) :
     have unit : IsUnit a := hn a ⟨b, by simpa [pow_two] using hab⟩
     have one : a=1 := Nat.isUnit_iff.mp unit
     have eq : n=b := by simpa [one] using hab
-    simpa [eq] using hb
+    rw [eq]
+    exact hb
 
 theorem naturalBitEquivalences_proof : NaturalBitEquivalences := by
   intro q p hq hp _h2 ord _balance hn
