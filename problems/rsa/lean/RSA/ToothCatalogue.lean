@@ -19,6 +19,39 @@ def columnCount (pi : Nat → Nat) (N q rank : Nat) := pi (N/q)-rank
 def orderedCount (pi primeAt : Nat → Nat) (smallRanks : List Nat) (N : Nat) :=
   (smallRanks.map fun j => columnCount pi N (primeAt (j-1)) j).sum
 
+/-- Numeric heights through x admit exactly the partner ranks j+1 through pi(x/q). -/
+def partnerRanks (j last : Nat) : List Nat :=
+  ((List.range last).filter (fun i => decide (j≤i))).map (·+1)
+
+theorem partner_count (j last : Nat) : (partnerRanks j last).length=last-j := by
+  unfold partnerRanks
+  simp only [List.length_map]
+  induction last with
+  | zero => simp
+  | succ last ih =>
+    by_cases h : j≤last <;>
+      simp [List.range_succ,List.filter_append,h,ih] <;> omega
+
+theorem sorted_rank_count (pi primeAt : Nat → Nat) (rows : List Nat) (x : Nat) :
+    orderedCount pi primeAt rows x =
+      (rows.flatMap (fun j => partnerRanks j (pi (x/primeAt (j-1))))).length := by
+  induction rows with
+  | nil => rfl
+  | cons j js ih =>
+    simp [orderedCount, columnCount, List.flatMap_cons, partner_count] at ih ⊢
+    omega
+
+theorem sum_products (P : Nat) (xs : List Nat) :
+    (xs.map (fun x => P*x)).sum=P*xs.sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => simp [Nat.mul_add,ih]
+
+theorem row_sum_formula (primeAt : Nat → Nat) (r : Nat) :
+    sumRow primeAt r = primeAt (r-1)*((List.range (r-1)).map primeAt).sum := by
+  rw [←sum_products]
+  simp [sumRow, vertexRow, term, List.map_map, Function.comp_def]
+
 /-- Find each exact preimage in a finite triangle. -/
 def vertexIndices (primeAt : Nat → Nat) (rows : List Nat) (N : Nat) :=
   rows.flatMap fun r =>

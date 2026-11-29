@@ -164,7 +164,8 @@ def notebookProbabilityChecks : Bool :=
 
 /-- Measured decimal AUCs are scaled by 1000. No population assertion. -/
 def reportedAUC : List (String × Nat) :=
-  [("pooled",513),("128-bit",515),("256-bit",508),("decoy",504),("withdrawn normalization",576)]
+  [("pooled",513),("128-bit",515),("256-bit",508),("decoy",504),("withdrawn normalization",576),
+   ("near factor 32-bit",588),("near factor 128-bit",544),("near factor 256-bit",519)]
 def probeBench : List (Nat × Nat × Nat) :=
   [(40,3783,12004),(50,43067,25594),(60,5400000,117000),(70,58000000,420000),
    (80,26000000000,777000),(90,745000000,3800000)]

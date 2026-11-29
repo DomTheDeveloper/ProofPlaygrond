@@ -108,3 +108,7 @@ import RSA
 #print axioms RSA.ToothCases.three_first_centers
 #print axioms RSA.ToothCases.paired_relation
 #print axioms RSA.ToothCases.earlier_products
+#print axioms RSA.ToothCatalogue.partner_count
+#print axioms RSA.ToothCatalogue.sorted_rank_count
+#print axioms RSA.ToothCatalogue.sum_products
+#print axioms RSA.ToothCatalogue.row_sum_formula
