@@ -1769,6 +1769,93 @@ def certified_653_exp33_exceptional_shape():
 
 
 @cache
+def certified_653_exp81_factor():
+    """Lucas-certified prime divisor of T_81(653)."""
+    q = 160366994507
+    factors = (2, 17, 23, 107, 199, 9631)
+    witness = 2
+    assert prod(factors) == q - 1
+    assert all(prime(r) for r in set(factors))
+    assert pow(witness, q - 1, q) == 1
+    assert all(pow(witness, (q - 1) // r, q) != 1
+               for r in set(factors))
+    assert term(81, 653)[0] % q == 0
+    return q
+
+
+@cache
+def certified_653_exp81_exceptional_shape():
+    """Exclude the sole expensive exponent-81 shape (81,1,1,1)."""
+    p = 653
+    forced = certified_653_exp81_factor()
+    target = 82 * 2**3 + 1
+    u0, v0 = term(81, p)
+    assert gcd(forced, target * v0) == 1
+    moduli = ((3, 3), (8, 2), (5, 5), (7, 7), (9, 3), (11, 11),
+              (13, 13), (16, 2), (25, 5), (27, 3), (17, 17),
+              (19, 19), (23, 23), (29, 29), (31, 31), (37, 37),
+              (41, 41), (43, 43), (47, 47))
+    hits = []
+    nodes = 0
+
+    def visit(previous, position, forced_position, u, v, chosen):
+        nonlocal nodes
+        nodes += 1
+        remaining = 3 - position
+        for modulus, largest in moduli:
+            if (largest <= previous and
+                    not any((u*z - target*v) % modulus == 0
+                            for z in allowed(modulus, (1,) * remaining))):
+                return
+        if remaining == 0:
+            if u == target * v:
+                hits.append(chosen)
+            return
+        if position == forced_position:
+            if forced <= previous:
+                return
+            visit(forced, position + 1, forced_position,
+                  u * (2*forced + 1), v * forced, chosen + (forced,))
+            return
+        unknown_positions = [i for i in range(position, 3)
+                             if i != forced_position]
+        if len(unknown_positions) == 1:
+            a, b = u, v
+            if forced_position > position:
+                a *= 2*forced + 1
+                b *= forced
+            denominator = target*b - 2*a
+            if denominator > 0:
+                x, remainder = divmod(a, denominator)
+                next_forced = forced if forced_position > position else None
+                if (remainder == 0 and x > previous and
+                        (next_forced is None or x < next_forced) and prime(x)):
+                    visit(x, position + 1, forced_position,
+                          u * (2*x + 1), v * x, chosen + (x,))
+            return
+        denominator = target*v - 2**remaining*u
+        if denominator <= 0:
+            return
+        cap = remaining * target*v // denominator
+        if forced_position > position:
+            cap = min(cap, forced - 1)
+        for x in range(previous + 1, cap + 1):
+            if prime(x):
+                visit(x, position + 1, forced_position,
+                      u * (2*x + 1), v * x, chosen + (x,))
+
+    per_position = []
+    for forced_position in range(3):
+        before = nodes
+        visit(p, 0, forced_position, u0, v0, ())
+        per_position.append(nodes - before)
+    assert tuple(per_position) == (2, 36503, 27517)
+    assert nodes == 64022
+    assert hits == []
+    return nodes
+
+
+@cache
 def certified_619_exceptional_shape():
     """Exclude (37,1,1,1,1) by an exact two-prime search."""
     p = 619
@@ -1877,6 +1964,9 @@ def small_factors(x):
     ans.extend(q for q in certified_653_factors() if x % q == 0)
     ans.extend(q for q in certified_653_exp8_factors() if x % q == 0)
     ans.extend(q for q in certified_653_exp33_factors() if x % q == 0)
+    q81 = certified_653_exp81_factor()
+    if x % q81 == 0:
+        ans.append(q81)
     large = certified_large_prime()
     if x % large == 0:
         ans.append(large)
@@ -2093,6 +2183,9 @@ def examine(smallest, a_min=1, a_max=None, tail_min=0, tail_max=None):
                 continue
             if smallest == 653 and es == (33, 1, 1, 1, 1):
                 nodes += certified_653_exp33_exceptional_shape()
+                continue
+            if smallest == 653 and es == (81, 1, 1, 1):
+                nodes += certified_653_exp81_exceptional_shape()
                 continue
             u, v = term(a, smallest)
             # If r divides T_a(p) more often than it divides D+1, r must
