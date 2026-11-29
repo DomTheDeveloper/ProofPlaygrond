@@ -30,3 +30,7 @@ import RSA
 
 #print axioms RSA.ToothCounts.periodic_lower
 #print axioms RSA.ToothCounts.count_as_filter
+
+#print axioms RSA.ToothIdentities.probe_budget
+#print axioms RSA.ToothPrefix.ordered_unique
+#print axioms RSA.ToothModels.quotient_cutoff

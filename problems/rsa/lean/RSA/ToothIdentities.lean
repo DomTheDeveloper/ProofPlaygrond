@@ -101,4 +101,31 @@ theorem first_center_iff {N s m d : Nat} (lo : s*s<N) (hi : N<(s+1)*(s+1))
 theorem gap_roots (x y m : Int) (sum : 2*m=x^2+y^2) :
     2*(m-x*y)=(x-y)^2 := by grind
 
+/-- All Fermat probe budgets, in the (half-gap, smaller-factor) plane. -/
+theorem probe_budget {N p d s H : Nat} (hp : 0<p) (hd : 0<d)
+    (lo : s*s<N) (hi : N<(s+1)*(s+1)) (prod : N=p*(p+2*d)) :
+    p+d-s≤H ↔ d<H ∨ (d-H)^2<2*H*p := by
+  have ps : p≤s := by
+    by_cases bad : s+1≤p
+    · have hu := Nat.mul_le_mul bad bad
+      have hv := Nat.mul_le_mul_left p (show p≤p+2*d by omega)
+      omega
+    · omega
+  by_cases small : d<H
+  · omega
+  · let v := d-H
+    have hv : H+v=d := by dsimp [v]; omega
+    have e : (p+v)*(p+v)+2*H*p = N+v^2 := by rw [prod,← hv]; grind
+    have cut : p+v≤s ↔ (p+v)*(p+v)<N := by
+      constructor
+      · intro h
+        exact Nat.lt_of_le_of_lt (Nat.mul_le_mul h h) lo
+      · intro h
+        by_cases b : s+1≤p+v
+        · have hb := Nat.mul_le_mul b b
+          omega
+        · omega
+    change p+d-s≤H ↔ d<H ∨ v^2<2*H*p
+    omega
+
 end RSA.ToothIdentities

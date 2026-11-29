@@ -82,6 +82,22 @@ theorem first_quotient_one {s u d : Nat} (hd : 1≤d) (h : u+d*d=2*s+1)
   have hu : 0<u := by omega
   apply Nat.div_eq_of_lt_le <;> omega
 
+/-- Arithmetic core of the first-square necessity proof. The forward quotient
+and either possible reverse square force the sharp bound on the half-gap. -/
+theorem quotient_cutoff {s u b t d : Int} (dpos : 0<d) (bpos : 0<b)
+    (upper : 2*s<(b+1)*u) (remEq : u=2*s+1-d^2)
+    (squareEq : t^2=1+b*(2*s-b*u)) (size : t^2≤2*s)
+    (options : t=d ∨ t=2*d) : d^2≤s := by
+  rcases options with h|h
+  · subst t
+    have e : (b-1)*((b+1)*u-2*s)=0 := by grind
+    have either := Int.mul_eq_zero.mp e
+    rcases either with z|z
+    · have hb : b=1 := by omega
+      subst b; grind
+    · omega
+  · subst t; grind
+
 def firstStep (N : Nat) : Bool :=
   let s := N.sqrt
   let u := N-s*s

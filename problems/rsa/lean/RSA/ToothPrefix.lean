@@ -25,6 +25,23 @@ theorem factor_options {p q a b : Nat} (hp : PrimeLaws p) (hq : PrimeLaws q)
     · exact Or.inl h
     · subst k; simp at hq'; omega
 
+/-- A squarefree semiprime has exactly one ordered proper factor pair. -/
+theorem ordered_unique {p q u v : Nat} (hp : PrimeLaws p) (hq : PrimeLaws q)
+    (ord : p<q) (proper : 1<u) (order' : u<v) (eq : p*q=u*v) : u=p ∧ v=q := by
+  have pp : 0<p := by have h := hp.gt_one; omega
+  have qq : 0<q := by omega
+  rcases factor_options hp hq eq with h|h|h|h
+  · omega
+  · subst u
+    exact ⟨rfl,(Nat.eq_of_mul_eq_mul_left pp eq).symm⟩
+  · subst u
+    have h' : q*p=q*v := by rw [Nat.mul_comm q p]; exact eq
+    have hh := Nat.eq_of_mul_eq_mul_left qq h'
+    omega
+  · have h' : (p*q)*1=(p*q)*v := by simpa [h] using eq
+    have hh := Nat.eq_of_mul_eq_mul_left (Nat.mul_pos pp qq) h'
+    omega
+
 theorem only_small_divisor {p q a : Nat} (hp : PrimeLaws p) (hq : PrimeLaws q)
     (ordered : p<q) (ha : 1<a) (small : a*a ≤ p*q) :
     a ∣ p*q ↔ a=p := by
