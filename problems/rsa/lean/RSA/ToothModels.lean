@@ -157,6 +157,16 @@ def secondBoundCount (weights : List Nat) :=
     J*(288*B*(den/L)+2*den)+pairs
   ceilDiv ((weights.map one).sum) den
 
+/-- Clearing the denominator in a uniform finite sampling law. The counts M, H
+and C are, respectively, an upper bound on first primes, a lower bound on
+high primes, and a uniform upper bound on admissible second integers. -/
+theorem sampling_bound (success total M H C numerator denominator : Nat)
+    (hits : success≤M*C) (cohort : H*(H-1)≤total)
+    (budget : denominator*(M*C)<numerator*(H*(H-1))) :
+    denominator*success<numerator*total :=
+  Nat.lt_of_le_of_lt (Nat.mul_le_mul_left _ hits)
+    (Nat.lt_of_lt_of_le budget (Nat.mul_le_mul_left _ cohort))
+
 def notebookProbabilityChecks : Bool :=
   firstNumerator weights21 * 10^147 < 5*sampleDenominator &&
   maxPrimeCount * secondBoundCount [1] * 10^148 < 8*sampleDenominator &&

@@ -128,4 +128,21 @@ theorem probe_budget {N p d s H : Nat} (_hp : 0<p) (_hd : 0<d)
     change p+d-s≤H ↔ d<H ∨ v^2<2*H*p
     omega
 
+/-- Iterate the square-form sign change for any finite number of ordinary moves. -/
+theorem alternating_form (value : Nat → Int) (t : Int) (start : value 0 = -t)
+    (turn : ∀ i, value (i+1) = -value i) (i : Nat) :
+    value i=(-1 : Int)^(i+1)*t := by
+  induction i with
+  | zero => simp [start, Int.pow_succ]
+  | succ i ih =>
+    rw [turn,ih]
+    rw [Int.pow_succ (-1) (i+1)]
+    grind
+
+/-- The percentage error is 100 times the signed ratio error after clearing
+the positive denominator q*y² of the productive terminal state. -/
+theorem percent_error (p q L y c t sign : Int)
+    (terminal : p*L^2-q*y^2=sign*c*t) :
+    100*(p*L^2-q*y^2)=100*sign*c*t := by rw [terminal]; grind
+
 end RSA.ToothIdentities

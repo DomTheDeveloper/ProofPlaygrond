@@ -116,3 +116,6 @@ import RSA
 #print axioms RSA.ToothPrefix.prefix_everywhere
 #print axioms RSA.ToothPrefix.prime_laws_iff
 #print axioms RSA.ToothPrefix.semiprime_prefix
+#print axioms RSA.ToothIdentities.alternating_form
+#print axioms RSA.ToothIdentities.percent_error
+#print axioms RSA.ToothModels.sampling_bound
