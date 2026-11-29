@@ -36,7 +36,11 @@ private theorem coordinate_constant {r k : ℕ} {F : Finset (Finset α)}
   by_cases hinj : Function.Injective e
   · exact (free ⟨e, hinj, hem, K, hK⟩).elim
   obtain ⟨a, b, hab, hne⟩ : ∃ a b, e a = e b ∧ a ≠ b := by
-    simpa only [Function.Injective, not_forall, _root_.not_imp, exists_prop] using hinj
+    by_contra absent
+    apply hinj
+    intro a b eq
+    by_contra different
+    exact absent ⟨a,b,eq,different⟩
   have hcore : e a = K := by simpa [← hab] using hK a b hne
   have all_eq (i : Fin r) : e a = e i := by
     by_cases hai : a = i
@@ -195,7 +199,8 @@ private theorem value_le_pow {B : ℕ} (lab : α ↪ ℕ) (bound : ∀ x, lab x 
     primeValue lab E ≤ B ^ E.card := by
   calc
     _ ≤ ∏ _p ∈ E.map lab, B := by
-      apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
+      first | apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
+            | apply Finset.prod_le_prod
       intro p hp
       obtain ⟨x, _, rfl⟩ := Finset.mem_map.mp hp
       exact bound x

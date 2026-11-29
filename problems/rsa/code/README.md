@@ -16,6 +16,8 @@ python code/interval-residues/checks/release.py
 
 The upper-word checks and the nested enumerations use the standard library. The prime-products enumeration uses SymPy. The older carry and interval studies and the two optional upper-word fixture generators use python-flint 0.9.0. Fixture links point into [witness](../witness/). Each generator is separate from the decoder and uses known factors only when producing or scoring test data.
 
+[Factoring exponents and benchmark reproduction](factoring-exponents/README.md)
+
 ## Prime-product rows and midpoint counts
 
 Run `python3 code/tooth-midpoint/replay_evidence.py` from `problems/rsa` with assertions enabled. The [evidence register](../artifacts/tooth-midpoint/) lists each input, output and historical data source. The [code directory](tooth-midpoint/) includes the original square-form notebooks and classroom quadratic sieve.

@@ -1,0 +1,1369 @@
+diff --git a/FactoringAux/EngineCostDeep.lean b/FactoringAux/EngineCostDeep.lean
+index 503cc50..ac963e5 100644
+--- a/FactoringAux/EngineCostDeep.lean
++++ b/FactoringAux/EngineCostDeep.lean
+@@ -363,7 +363,7 @@ theorem deep_bdd {V m : ℕ} {A : ℕ → ℕ → ℕ} (K0 : ℕ) (hK : 2 ≤ K0
+           hvm := hvm, hγ := hγ, hΘ := hΘ, hγΘ := hγΘ, hlγ := hlγ, hBT := hBT, hl := hl, hγb := hγb, hΘb := hΘb }
+       have hTB' : TBdd V BT σ A vγ vΘ TE (P.G * P.G) := hTB.congr (hσ.mono hBT)
+       have hK0 : 0 < P.K := by have := H.hK; omega
+-      have hg : 0 < P.G := by show 0 < 3 * Kb K0 d ^ 8; have := H.hK; positivity
++      have hg : 0 < P.G := by show 0 < 3 * Kb K0 d ^ 6; have := H.hK; positivity
+       have hmV : m ≤ V := R.dec.mV
+       have GH0 := R.grid (cc := 0) (Nat.zero_le _) (LevelEx.gp P) rfl
+       obtain ⟨hGG, -, -, h64, -, hl2, hGV⟩ := GH0.facts hg
+diff --git a/FactoringAux/EngineCostRate.lean b/FactoringAux/EngineCostRate.lean
+index c7818f7..ff33419 100644
+--- a/FactoringAux/EngineCostRate.lean
++++ b/FactoringAux/EngineCostRate.lean
+@@ -132,8 +132,8 @@ theorem eTop_le (K0 ℓ n mb : ℕ) (hK : 2 ≤ K0) :
+   set s := sOf n
+   have hK2 : 2 ≤ K := Kb_ge K0 hK ℓ
+   have hKg : K ≤ g := by
+-    show K ≤ 3 * K ^ 8
+-    have : K ≤ K ^ 8 := Nat.le_self_pow (by norm_num) K
++    show K ≤ 3 * K ^ 6
++    have : K ≤ K ^ 6 := Nat.le_self_pow (by norm_num) K
+     omega
+   have a1 := A2fw_le s
+   have a2 := Afw_le s
+@@ -183,9 +183,9 @@ theorem Kb_le_succ (K0 : ℕ) (hK : 1 ≤ K0) (d : ℕ) : Kb K0 d ≤ Kb K0 (d +
+   have h1 : 1 ≤ Kb K0 d := by
+     induction d with
+     | zero => exact hK
+-    | succ d ih => show 1 ≤ (3 * Kb K0 d ^ 8) * (3 * Kb K0 d ^ 8); have := Nat.one_le_pow 8 _ ih; nlinarith
+-  show Kb K0 d ≤ (3 * Kb K0 d ^ 8) * (3 * Kb K0 d ^ 8)
+-  have : Kb K0 d ≤ Kb K0 d ^ 8 := Nat.le_self_pow (by norm_num) _
++    | succ d ih => show 1 ≤ (3 * Kb K0 d ^ 6) * (3 * Kb K0 d ^ 6); have := Nat.one_le_pow 6 _ ih; nlinarith
++  show Kb K0 d ≤ (3 * Kb K0 d ^ 6) * (3 * Kb K0 d ^ 6)
++  have : Kb K0 d ≤ Kb K0 d ^ 6 := Nat.le_self_pow (by norm_num) _
+   have := Nat.one_le_pow 8 _ h1
+   nlinarith
+ 
+@@ -195,12 +195,12 @@ theorem Kb_mono (K0 : ℕ) (hK : 1 ≤ K0) {d d' : ℕ} (h : d ≤ d') : Kb K0 d
+   | step _ ih => exact le_trans ih (Kb_le_succ K0 hK _)
+ 
+ theorem Gs_mono (K0 : ℕ) (hK : 1 ≤ K0) {d d' : ℕ} (h : d ≤ d') : Gs K0 d ≤ Gs K0 d' := by
+-  unfold Gs; exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Kb_mono K0 hK h) 8)
++  unfold Gs; exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Kb_mono K0 hK h) 6)
+ 
+-theorem K_le_G (K : ℕ) : K ≤ 3 * K ^ 8 := by
++theorem K_le_G (K : ℕ) : K ≤ 3 * K ^ 6 := by
+   rcases Nat.eq_zero_or_pos K with h | h
+   · simp [h]
+-  · have : K ≤ K ^ 8 := Nat.le_self_pow (by norm_num) K
++  · have : K ≤ K ^ 6 := Nat.le_self_pow (by norm_num) K
+     omega
+ 
+ /-- **One level's decay**: `24 N' ≤ 23 N + 48 G⁴` when `K ≥ 48`. -/
+diff --git a/FactoringAux/EngineCostReq.lean b/FactoringAux/EngineCostReq.lean
+index 8f8d706..f9f01b8 100644
+--- a/FactoringAux/EngineCostReq.lean
++++ b/FactoringAux/EngineCostReq.lean
+@@ -146,7 +146,7 @@ def DeepE (Z mb K0 : ℕ) : ℕ → ℕ → Prop
+ theorem deepReq_of {V m mb K0 Z : ℕ} (hm : 1 < m) (hmb : m ≤ mb) (hK : 2 ≤ K0) (hV : 2 ^ Z ≤ V) :
+     ∀ d L, DeepE Z mb K0 d L → DeepReq V m K0 d L
+   | 0, L, h => bruteReq_of hm hmb (by show 1 ≤ K0; omega) h hV
+-  | d + 1, L, h => ⟨levelReq_of hm hmb (by show 1 ≤ 3 * Kb K0 d ^ 8; have := Nat.pow_pos (n := 8) (show 0 < Kb K0 d by have := Kb_ge K0 hK d; omega); omega) h.1 hV,
++  | d + 1, L, h => ⟨levelReq_of hm hmb (by show 1 ≤ 3 * Kb K0 d ^ 6; have := Nat.pow_pos (n := 6) (show 0 < Kb K0 d by have := Kb_ge K0 hK d; omega); omega) h.1 hV,
+       deepReq_of hm hmb hK hV d _ h.2⟩
+ 
+ /-! ### The top -/
+@@ -170,7 +170,7 @@ theorem topReq_of {V m mb K0 ℓ n Z : ℕ} (hK : 2 ≤ K0) (hm : 1 < m) (hmb :
+   set B := mb + 16 * n + K + g + mulNodes s + 64
+   have hB1 : 1 ≤ B := by omega
+   have hK2 : 2 ≤ K := Kb_ge K0 hK ℓ
+-  have hg : 1 ≤ g := by show 1 ≤ 3 * K ^ 8; have := Nat.pow_pos (n := 8) (show 0 < K by omega); omega
++  have hg : 1 ≤ g := by show 1 ≤ 3 * K ^ 6; have := Nat.pow_pos (n := 6) (show 0 < K by omega); omega
+   have h2 : ∀ a, a ≤ eTop K0 ℓ n mb → 2 ^ a ≤ V := fun a ha =>
+     le_trans (Nat.pow_le_pow_right (by norm_num) (le_trans ha hZ)) hV
+   have hPV : B ^ (g + 4) * 2 ^ (7 * pL s) ≤ V := by
+@@ -228,7 +228,7 @@ theorem mainReq_of {V K0 ℓ n Z : ℕ} (hK : 2 ≤ K0)
+   hM := by
+     refine le_trans ?_ (le_trans (Nat.pow_le_pow_right (by norm_num) hZ) hV)
+     have hg : 1 ≤ Gs K0 ℓ := by
+-      show 1 ≤ 3 * Kb K0 ℓ ^ 8; have := Nat.pow_pos (n := 8) (show 0 < Kb K0 ℓ by have := Kb_ge K0 hK ℓ; omega); omega
++      show 1 ≤ 3 * Kb K0 ℓ ^ 6; have := Nat.pow_pos (n := 6) (show 0 < Kb K0 ℓ by have := Kb_ge K0 hK ℓ; omega); omega
+     refine le_trans (le_two_pow_log (2 * Mof K0 ℓ n + 1 + 16 * n + Kb K0 ℓ + Gs K0 ℓ + mulNodes (sOf n) + 64)).le
+       (Nat.pow_le_pow_right (by norm_num) ?_) |>.trans' (by omega)
+     unfold eTop ePolyT
+diff --git a/FactoringAux/EngineCostTop.lean b/FactoringAux/EngineCostTop.lean
+index 1a4d5e6..c73e500 100644
+--- a/FactoringAux/EngineCostTop.lean
++++ b/FactoringAux/EngineCostTop.lean
+@@ -286,7 +286,7 @@ theorem topE_bdd {V m K0 ℓ n k : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ →
+   have hm := R.hm
+   have hK2 : 2 ≤ K := Kb_ge K0 hK ℓ
+   have hK0 : 0 < K := by omega
+-  have hg : 0 < g := by show 0 < 3 * K ^ 8; positivity
++  have hg : 0 < g := by show 0 < 3 * K ^ 6; positivity
+   have hV := R.mul
+   have hL1 : L + 1 ≤ V := le_trans Nat.lt_two_pow_self (two_pow_le_of (Nat.le_mul_of_pos_right _ hK0) R.hLK)
+   have hLK1 : 2 ^ L ≤ V := two_pow_le_of (Nat.le_mul_of_pos_right _ hK0) R.hLK
+diff --git a/FactoringAux/EngineGroup.lean b/FactoringAux/EngineGroup.lean
+index c60e209..9355501 100644
+--- a/FactoringAux/EngineGroup.lean
++++ b/FactoringAux/EngineGroup.lean
+@@ -6,7 +6,7 @@ Groupings by codes, the first good grouping, and the chain of levels (mathematic
+   (Lemma 1); `okG_value`: a good grouping keeps the value.
+ * One level: `Umax`, `Lnext`, **`nextT`** (the smaller of the row and column networks, grouped by its first good
+   code, written out), **`value_nextT`**, **`sum_nextT`** (`∑_c value = mult · value`).
+-* The chain: `Kb` (group counts from the bottom, `Kb (d+1) = (3 Kb(d)^8)²`), **`deepVal`** (the nested sums),
++* The chain: `Kb` (group counts from the bottom, `Kb (d+1) = (3 Kb(d)^6)²`), **`deepVal`** (the nested sums),
+   **`deepVal_eq`**: `deepVal d L T = deepMult d L · T.value`.
+ 
+ Not an audit surface.
+@@ -76,7 +76,7 @@ theorem firstGood_spec (ok : ℕ → Prop) [DecidablePred ok] {S n : ℕ} (hn :
+ 
+ /-- **Lemma 1 by codes**: a good code exists. -/
+ theorem good_exists (N : Net R g) (P0 U0 : ℕ) (hfit : N.Fits P0) (htot : N.total ≤ U0) (hK : 2 ≤ K)
+-    (hg : g = 3 * K ^ 8) : ∃ x < K ^ g, okG N K ((K * U0 + g * P0) / K ^ 3) (by omega) x := by
++    (hg : g = 3 * K ^ 6) : ∃ x < K ^ g, okG N K ((K * U0 + g * P0) / K ^ 3) (by omega) x := by
+   obtain ⟨χ, h1, h2, -⟩ := Net.lemma1 N P0 hfit hK hg
+   refine ⟨finFunctionFinEquiv χ, (finFunctionFinEquiv χ).2, ?_, ?_⟩
+   · intro γ; rw [chiOf_code]; exact h1 γ
+@@ -127,7 +127,7 @@ theorem total_le_Umax {G lam : ℕ} (T : GridClique (ZMod m) G lam) (ι : Choice
+   rw [Nat.le_div_iff_mul_le (by norm_num)]
+   linarith
+ 
+-theorem value_nextT {G lam : ℕ} (K : ℕ) (hK2 : 2 ≤ K) (hG : G = 3 * K ^ 8) (T : Clique (ZMod m) (G * G) lam)
++theorem value_nextT {G lam : ℕ} (K : ℕ) (hK2 : 2 ≤ K) (hG : G = 3 * K ^ 6) (T : Clique (ZMod m) (G * G) lam)
+     (c : Fin ((tB lam + 1) ^ (G * G * (G * G)))) :
+     (nextT K (by omega) T c).value = Zι (toGrid T) (restrictC ((phiEquiv G (tB lam)).symm c)) := by
+   set ι := restrictC ((phiEquiv G (tB lam)).symm c)
+@@ -145,7 +145,7 @@ theorem value_nextT {G lam : ℕ} (K : ℕ) (hK2 : 2 ≤ K) (hG : G = 3 * K ^ 8)
+     rw [okG_value _ _ this.2, value_colNet]
+ 
+ /-- **One level**: summing the next cliques over all choice codes. -/
+-theorem sum_nextT {G lam : ℕ} (K : ℕ) (hK2 : 2 ≤ K) (hG : G = 3 * K ^ 8) (T : Clique (ZMod m) (G * G) lam) :
++theorem sum_nextT {G lam : ℕ} (K : ℕ) (hK2 : 2 ≤ K) (hG : G = 3 * K ^ 6) (T : Clique (ZMod m) (G * G) lam) :
+     ∑ c, (nextT K (by omega) T c).value = (mult G lam : ZMod m) * T.value := by
+   simp only [value_nextT K hK2 hG T]
+   rw [Fintype.sum_equiv (phiEquiv G (tB lam)).symm _ (fun φ => Zι (toGrid T) (restrictC φ)) (fun _ => rfl),
+@@ -154,20 +154,20 @@ theorem sum_nextT {G lam : ℕ} (K : ℕ) (hK2 : 2 ≤ K) (hG : G = 3 * K ^ 8) (
+ 
+ /-! ### The chain -/
+ 
+-/-- Group counts from the bottom: `Kb 0 = K0`, `Kb (d+1) = G_d²` with `G_d = 3 Kb(d)^8`. -/
++/-- Group counts from the bottom: `Kb 0 = K0`, `Kb (d+1) = G_d²` with `G_d = 3 Kb(d)^6`. -/
+ def Kb (K0 : ℕ) : ℕ → ℕ
+   | 0 => K0
+-  | d + 1 => (3 * Kb K0 d ^ 8) * (3 * Kb K0 d ^ 8)
++  | d + 1 => (3 * Kb K0 d ^ 6) * (3 * Kb K0 d ^ 6)
+ 
+ /-- The grid side of the step from depth `d + 1` to depth `d`. -/
+-def Gs (K0 d : ℕ) : ℕ := 3 * Kb K0 d ^ 8
++def Gs (K0 d : ℕ) : ℕ := 3 * Kb K0 d ^ 6
+ 
+ theorem Kb_ge (K0 : ℕ) (hK : 2 ≤ K0) : ∀ d, 2 ≤ Kb K0 d
+   | 0 => hK
+   | d + 1 => by
+       have := Kb_ge K0 hK d
+-      show 2 ≤ (3 * Kb K0 d ^ 8) * (3 * Kb K0 d ^ 8)
+-      have : 1 ≤ Kb K0 d ^ 8 := Nat.one_le_pow _ _ (by omega)
++      show 2 ≤ (3 * Kb K0 d ^ 6) * (3 * Kb K0 d ^ 6)
++      have : 1 ≤ Kb K0 d ^ 6 := Nat.one_le_pow _ _ (by omega)
+       nlinarith
+ 
+ /-- The nested sums of the chain, from a clique at depth `d`. -/
+diff --git a/FactoringAux/EngineLevelEx.lean b/FactoringAux/EngineLevelEx.lean
+index 0068525..4b7ab92 100644
+--- a/FactoringAux/EngineLevelEx.lean
++++ b/FactoringAux/EngineLevelEx.lean
+@@ -31,7 +31,7 @@ structure LP where
+   /-- The table's arguments. -/
+   vγ : ℕ
+   vΘ : ℕ
+-  /-- Groups and grid side (`G = 3K^8`). -/
++  /-- Groups and grid side (`G = 3K^6`). -/
+   K : ℕ
+   G : ℕ
+   /-- The table. -/
+@@ -71,7 +71,7 @@ structure LevelHyp (m BT : ℕ) (σ₀ : ℕ → ℕ) (A : ℕ → ℕ → ℕ)
+     (Tab : Clique (ZMod m) (P.G * P.G) lam) : Prop where
+   hm : 1 < m
+   hK : 2 ≤ P.K
+-  hG : P.G = 3 * P.K ^ 8
++  hG : P.G = 3 * P.K ^ 6
+   rep : TRep m BT σ₀ A P.vγ P.vΘ P.TE Tab
+   vm : σ₀ P.vm = m
+   vl : σ₀ P.vl = lam
+diff --git a/FactoringAux/EngineTop.lean b/FactoringAux/EngineTop.lean
+index 2b3fc77..8e270ed 100644
+--- a/FactoringAux/EngineTop.lean
++++ b/FactoringAux/EngineTop.lean
+@@ -184,7 +184,7 @@ theorem top_rep (K0 ℓ : ℕ) (hK : 2 ≤ K0) {m n k : ℕ} (hm : 1 < m) (h10 :
+   set x := numCells (A 1) k (n - k)
+   have hK2 : 2 ≤ K := Kb_ge K0 hK ℓ
+   have hK0 : 0 < K := by omega
+-  have hg : 0 < g := by show 0 < 3 * K ^ 8; positivity
++  have hg : 0 < g := by show 0 < 3 * K ^ 6; positivity
+   have hnL : n ≤ pL s * pL s := sOf_spec n
+   rw [topE, eval_lett, eval_sE, hn]
+   set σ1 := Function.update σ 11 s
+diff --git a/FactoringAux/Grouping.lean b/FactoringAux/Grouping.lean
+index 1dad4ee..9c20b14 100644
+--- a/FactoringAux/Grouping.lean
++++ b/FactoringAux/Grouping.lean
+@@ -6,7 +6,7 @@ For a symmetric `c : Fin g → Fin g → ℕ` with zero diagonal and row sums at
+ `Y_{γ,γ'} = ∑_{χ a = γ, χ b = γ'} c a b` and `U = ∑_{a,b} c a b`.  A grouping is good (`Good`) if
+ * (G1) every group has at most `2g/K` nodes, and
+ * (G2) `Y_{γ,γ'} ≤ (U + gP/K)/K²` for `γ ≠ γ'`,
+-both written without division.  `exists_good`: for `K ≥ 2` and `g = 3K^8` a good grouping exists.
++both written without division. For `K ≥ 2`, the sixth-power grid already suffices.
+ 
+ Tools: `sum_prod_fix` (`∑_χ ∏_{x ∈ S} [χ x = f x] = K^(g − |S|)`), the second moments `sum_dev_sq_le` (for `Y`)
+ and `sum_size_dev_sq` (for group sizes), and counting Chebyshev (`card_mul_le_sum_sq`).
+@@ -15,7 +15,7 @@ Not an audit surface.
+ -/
+ module
+ 
+-public import FactoringAux.Bits
++public import FactoringAux.Net
+ public import Mathlib.Algebra.BigOperators.Ring.Finset
+ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+ public import Mathlib.Data.Fintype.BigOperators
+@@ -338,14 +338,51 @@ theorem totU_le (c : Fin g → Fin g → ℕ) (P : ℕ) (hrow : ∀ a, ∑ b, c
+ theorem totU_nonneg (c : Fin g → Fin g → ℕ) : 0 ≤ totU c :=
+   Finset.sum_nonneg fun _ _ => by positivity
+ 
+-/-- Lemma 1, existence: for `K ≥ 2` and `g = 3K^8`, some grouping is good. -/
+-theorem exists_good (hK : 2 ≤ K) (c : Fin g → Fin g → ℕ) (hdiag : ∀ a, c a a = 0)
+-    (hsym : ∀ a b, c a b = c b a) (P : ℕ) (hrow : ∀ a, ∑ b, c a b ≤ P) (hg : g = 3 * K ^ 8) :
+-    ∃ χ : Fin g → Fin K, Good c P χ := by
+-  have h256 : 256 ≤ K ^ 8 := by
+-    calc 256 = 2 ^ 8 := by norm_num
+-      _ ≤ K ^ 8 := Nat.pow_le_pow_left hK 8
+-  have hg4 : 4 ≤ g := by rw [hg]; linarith
++theorem card_pairs (g : ℕ) : 2 * (pairs g).card = g * (g - 1) := by
++  have h1 := Finset.card_filter_add_card_filter_not (s := (univ : Finset (Fin g × Fin g))) (fun q => q.1 < q.2)
++  have h2 := Finset.card_filter_add_card_filter_not
++    (s := (univ : Finset (Fin g × Fin g)).filter (fun q => ¬ q.1 < q.2)) (fun q => q.2 < q.1)
++  have hswap : ((univ.filter (fun q : Fin g × Fin g => ¬ q.1 < q.2)).filter (fun q => q.2 < q.1)).card =
++      (pairs g).card := by
++    refine Finset.card_bij (fun q _ => q.swap) (fun q hq => ?_) (fun q _ q' _ h => ?_) (fun q hq => ?_)
++    · simp only [Finset.mem_filter, mem_univ, true_and] at hq; simpa [pairs] using hq.2
++    · simpa using congrArg Prod.swap h
++    · refine ⟨q.swap, ?_, by simp⟩
++      have := mem_pairs.mp hq
++      simp [this, this.le]
++  have hdiag : ((univ.filter (fun q : Fin g × Fin g => ¬ q.1 < q.2)).filter (fun q => ¬ q.2 < q.1)).card = g := by
++    rw [show (univ.filter (fun q : Fin g × Fin g => ¬ q.1 < q.2)).filter (fun q => ¬ q.2 < q.1) =
++        univ.image (fun a => (a, a)) by
++      ext q; simp only [Finset.mem_filter, mem_univ, true_and, Finset.mem_image]
++      constructor
++      · intro h; exact ⟨q.1, Prod.ext rfl (le_antisymm (not_lt.mp h.2) (not_lt.mp h.1))⟩
++      · rintro ⟨a, rfl⟩; simp]
++    rw [Finset.card_image_of_injective _ (fun a b h => (Prod.ext_iff.mp h).1), card_univ, Fintype.card_fin]
++  rw [card_univ, Fintype.card_prod, Fintype.card_fin] at h1
++  rw [hswap, hdiag] at h2
++  have hp : (univ.filter (fun q : Fin g × Fin g => q.1 < q.2)) = pairs g := rfl
++  rw [hp] at h1
++  rw [Nat.mul_sub_one]
++  omega
++
++/-- The two orientations carry the same load in a symmetric network. -/
++theorem grpY_swap (c : Fin g → Fin g → ℕ) (hsym : ∀ i j, c i j = c j i)
++    (χ : Fin g → Fin K) (a b : Fin K) : grpY c χ a b = grpY c χ b a := by
++  unfold grpY
++  simp only [Fintype.sum_prod_type]
++  rw [Finset.sum_comm]
++  apply Finset.sum_congr rfl
++  intro i _
++  apply Finset.sum_congr rfl
++  intro j _
++  simp only [ind2, hsym j i, and_comm]
++
++/-- A sufficient grid size, using one event per unordered pair of distinct colors. -/
++theorem exists_good_of_pair_bound (hK : 2 ≤ K) (c : Fin g → Fin g → ℕ) (hdiag : ∀ a, c a a = 0)
++    (hsym : ∀ a b, c a b = c b a) (P : ℕ) (hrow : ∀ a, ∑ b, c a b ≤ P)
++    (hg : K^2 + (pairs K).card * (4 * K^4) < g) : ∃ χ : Fin g → Fin K, Good c P χ := by
++  have hk4 : 4 ≤ K^2 := Nat.pow_le_pow_left hK 2
++  have hg4 : 4 ≤ g := by omega
+   have hgpos : (0 : ℤ) < g := by exact_mod_cast (by omega : 0 < g)
+   have hKpos : (0 : ℤ) < K := by exact_mod_cast (by omega : 0 < K)
+   set B1 : Fin K → Finset (Fin g → Fin K) :=
+@@ -400,49 +437,70 @@ theorem exists_good (hK : 2 ≤ K) (c : Fin g → Fin g → ℕ) (hdiag : ∀ a,
+   -- every grouping is bad, if none is good
+   by_contra hno
+   push Not at hno
+-  have hcover : (univ : Finset (Fin g → Fin K)) ⊆ (univ.biUnion B1) ∪ (univ.biUnion B2) := by
++  have hcover : (univ : Finset (Fin g → Fin K)) ⊆ (univ.biUnion B1) ∪ ((pairs K).biUnion B2) := by
+     intro χ _
+     have hχ := hno χ
+     unfold Good at hχ
+     simp only [not_and_or, not_forall, not_le, exists_prop] at hχ
+-    rcases hχ with ⟨γ, hγ⟩ | ⟨γ, γ', _, hγ⟩
++    rcases hχ with ⟨γ, hγ⟩ | ⟨γ, γ', hne, hγ⟩
+     · exact Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨γ, mem_univ _, by simp [hB1def, hγ]⟩)
+-    · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨(γ, γ'), mem_univ _, by simp [hB2def, hγ]⟩)
+-  have hcard : (K : ℤ) ^ g ≤ ∑ γ, ((B1 γ).card : ℤ) + ∑ q, ((B2 q).card : ℤ) := by
++    · apply Finset.mem_union_right
++      rcases lt_or_gt_of_ne hne with hlt | hgt
++      · exact Finset.mem_biUnion.mpr ⟨(γ, γ'), mem_pairs.mpr hlt, by simpa [hB2def] using hγ⟩
++      · rw [grpY_swap c hsym χ γ γ'] at hγ
++        exact Finset.mem_biUnion.mpr ⟨(γ', γ), mem_pairs.mpr hgt, by simpa [hB2def] using hγ⟩
++  have hcard : (K : ℤ) ^ g ≤ ∑ γ, ((B1 γ).card : ℤ) + ∑ q ∈ pairs K, ((B2 q).card : ℤ) := by
+     have := Finset.card_le_card hcover
+     have h2 := (Finset.card_union_le _ _).trans (add_le_add (Finset.card_biUnion_le (s := univ) (t := B1))
+-      (Finset.card_biUnion_le (s := univ) (t := B2)))
++      (Finset.card_biUnion_le (s := pairs K) (t := B2)))
+     rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin] at this
+     have := this.trans h2
+     exact_mod_cast this
+-  have hsum : (g : ℤ) * (K : ℤ) ^ g ≤ (K : ℤ) * (K : ℤ) ^ (g + 1) + (K : ℤ) ^ 2 * (4 * (K : ℤ) ^ (g + 4)) := by
+-    calc (g : ℤ) * (K : ℤ) ^ g ≤ (g : ℤ) * (∑ γ, ((B1 γ).card : ℤ) + ∑ q, ((B2 q).card : ℤ)) :=
++  have hsum : (g : ℤ) * (K : ℤ) ^ g ≤ (K : ℤ) * (K : ℤ) ^ (g + 1) + ((pairs K).card : ℤ) * (4 * (K : ℤ) ^ (g + 4)) := by
++    calc (g : ℤ) * (K : ℤ) ^ g ≤ (g : ℤ) * (∑ γ, ((B1 γ).card : ℤ) + ∑ q ∈ pairs K, ((B2 q).card : ℤ)) :=
+           mul_le_mul_of_nonneg_left hcard hgpos.le
+-      _ = ∑ γ, ((B1 γ).card : ℤ) * g + ∑ q, ((B2 q).card : ℤ) * g := by
++      _ = ∑ γ, ((B1 γ).card : ℤ) * g + ∑ q ∈ pairs K, ((B2 q).card : ℤ) * g := by
+           rw [mul_add, Finset.mul_sum, Finset.mul_sum]
+           congr 1 <;> exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+-      _ ≤ ∑ _γ : Fin K, (K : ℤ) ^ (g + 1) + ∑ _q : Fin K × Fin K, 4 * (K : ℤ) ^ (g + 4) :=
++      _ ≤ ∑ _γ : Fin K, (K : ℤ) ^ (g + 1) + ∑ _q ∈ pairs K, 4 * (K : ℤ) ^ (g + 4) :=
+           add_le_add (Finset.sum_le_sum fun γ _ => hB1 γ) (Finset.sum_le_sum fun q _ => hB2 q)
+       _ = _ := by
+-          rw [Finset.sum_const, Finset.sum_const, card_univ, card_univ, Fintype.card_prod, Fintype.card_fin,
++          rw [Finset.sum_const, Finset.sum_const, card_univ, Fintype.card_fin,
+             nsmul_eq_mul, nsmul_eq_mul]
+-          push_cast; ring
+   have hA : (0 : ℤ) < (K : ℤ) ^ g := by positivity
+-  have e1 : (K : ℤ) * (K : ℤ) ^ (g + 1) = (K : ℤ) ^ 2 * (K : ℤ) ^ g := by ring
+-  have e2 : (K : ℤ) ^ 2 * (4 * (K : ℤ) ^ (g + 4)) = 4 * (K : ℤ) ^ 6 * (K : ℤ) ^ g := by ring
+-  rw [e1, e2] at hsum
+-  have hgK : (g : ℤ) = 3 * (K : ℤ) ^ 8 := by exact_mod_cast hg
+-  rw [hgK] at hsum
+-  have hK2 : (2 : ℤ) ≤ K := by exact_mod_cast hK
+-  have hK6 : (K : ℤ) ^ 2 ≤ (K : ℤ) ^ 6 := pow_le_pow_right₀ (by linarith) (by norm_num)
+-  have h4 : (4 : ℤ) ≤ (K : ℤ) ^ 2 := by nlinarith
+-  have hK8 : 4 * (K : ℤ) ^ 6 ≤ (K : ℤ) ^ 8 := by
+-    calc 4 * (K : ℤ) ^ 6 ≤ (K : ℤ) ^ 2 * (K : ℤ) ^ 6 := mul_le_mul_of_nonneg_right h4 (by positivity)
+-      _ = (K : ℤ) ^ 8 := by ring
+-  have hsum' : 3 * (K : ℤ) ^ 8 * (K : ℤ) ^ g ≤ ((K : ℤ) ^ 2 + 4 * (K : ℤ) ^ 6) * (K : ℤ) ^ g := by
+-    linarith
+-  have := le_of_mul_le_mul_right hsum' hA
+-  have h6 : (0 : ℤ) < (K : ℤ) ^ 6 := by positivity
+-  linarith
++  have bound : (g : ℤ) * (K : ℤ)^g ≤
++      ((K : ℤ)^2 + ((pairs K).card : ℤ) * (4 * (K : ℤ)^4)) * (K : ℤ)^g := by
++    calc _ ≤ _ := hsum
++         _ = _ := by ring
++  have upper := le_of_mul_le_mul_right bound hA
++  have lower : (K : ℤ)^2 + ((pairs K).card : ℤ) * (4 * (K : ℤ)^4) < g := by exact_mod_cast hg
++  exact (not_lt_of_ge upper) lower
++
++/-- The sixth-power grid is sufficient for every allowed network. -/
++theorem exists_good_six (hK : 2 ≤ K) (c : Fin g → Fin g → ℕ) (hdiag : ∀ a, c a a = 0)
++    (hsym : ∀ a b, c a b = c b a) (P : ℕ) (hrow : ∀ a, ∑ b, c a b ≤ P)
++    (hg : g = 3 * K ^ 6) : ∃ χ : Fin g → Fin K, Good c P χ := by
++  apply exists_good_of_pair_bound hK c hdiag hsym P hrow
++  have hpair : 2 * (pairs K).card ≤ K ^ 2 := by
++    rw [card_pairs, pow_two]
++    exact Nat.mul_le_mul_left _ (Nat.sub_le _ _)
++  have weighted := Nat.mul_le_mul_right (2 * K ^ 4) hpair
++  have hp : K^2 < K^6 := Nat.pow_lt_pow_right (by omega) (by decide)
++  rw [hg]
++  nlinarith only [weighted, hp]
++
++/-- The original eighth-power specialization. -/
++theorem exists_good (hK : 2 ≤ K) (c : Fin g → Fin g → ℕ) (hdiag : ∀ a, c a a = 0)
++    (hsym : ∀ a b, c a b = c b a) (P : ℕ) (hrow : ∀ a, ∑ b, c a b ≤ P)
++    (hg : g = 3 * K ^ 8) : ∃ χ : Fin g → Fin K, Good c P χ := by
++  apply exists_good_of_pair_bound hK c hdiag hsym P hrow
++  have hpair : 2 * (pairs K).card ≤ K ^ 2 := by
++    rw [card_pairs, pow_two]
++    exact Nat.mul_le_mul_left _ (Nat.sub_le _ _)
++  have weighted := Nat.mul_le_mul_right (2 * K ^ 4) hpair
++  have hp : K^2 < K^6 := Nat.pow_lt_pow_right (by omega) (by decide)
++  have he : K^6 ≤ K^8 := Nat.pow_le_pow_right (by omega) (by decide)
++  rw [hg]
++  nlinarith only [weighted, hp, he]
+ 
+ end Factoring.Aux
+diff --git a/FactoringAux/Lemma1.lean b/FactoringAux/Lemma1.lean
+index 0554d98..8335b5f 100644
+--- a/FactoringAux/Lemma1.lean
++++ b/FactoringAux/Lemma1.lean
+@@ -1,6 +1,6 @@
+ /-
+ Lemma 1 of the paper, assembled: cost parameters of a network (`Net.cc`, `Net.Fits`, `Net.total`), the bits shared
+-by two groups of the coarsened network (`coarsen_c_eq`), and the statement `lemma1`: a network on `3K^8` nodes that
++by two groups of the coarsened network (`coarsen_c_eq`), and the statement `lemma1`: a network on `3K^6` nodes that
+ fits `P` has a good grouping into `K` groups (at most `2g/K` nodes per group, and every pair of groups sharing at most
+ `(U + gP/K)/K²` bits), and the written-out clique of (26) has the network's value.
+ 
+@@ -85,16 +85,16 @@ theorem coarsen_c_eq (N : Net R g) (χ : Fin g → Fin K) {γ γ' : Fin K} (hne
+     · simp [h2, hne, Ne.symm hne]
+     · simp [h1, h2]
+ 
+-/-- **Lemma 1** (without the running time): a network on `g = 3K^8` nodes that fits `P` has a grouping into `K`
++/-- **Lemma 1** (without the running time): a network on `g = 3K^6` nodes that fits `P` has a grouping into `K`
+ groups with (G1) at most `2g/K` nodes per group and (G2) at most `(U + gP/K)/K²` bits shared by any two groups; and
+ for every `L` at least the bits shared by any two groups, the written-out `(K, L)`-clique of (26) has the network's
+ value. -/
+-theorem lemma1 (N : Net R g) (P : ℕ) (hfit : N.Fits P) (hK : 2 ≤ K) (hg : g = 3 * K ^ 8) :
++theorem lemma1 (N : Net R g) (P : ℕ) (hfit : N.Fits P) (hK : 2 ≤ K) (hg : g = 3 * K ^ 6) :
+     ∃ χ : Fin g → Fin K,
+       (∀ γ, K * (univ.filter (χ · = γ)).card ≤ 2 * g) ∧
+       (∀ γ γ', γ ≠ γ' → K ^ 3 * (N.coarsen χ).c γ γ' ≤ K * N.total + g * P) ∧
+       ∀ L, (∀ γ γ', γ < γ' → (N.coarsen χ).c γ γ' ≤ L) → ((N.coarsen χ).toClique L).value = N.value := by
+-  obtain ⟨χ, h1, h2⟩ := exists_good hK N.cc N.cc_self N.cc_symm P hfit hg
++  obtain ⟨χ, h1, h2⟩ := exists_good_six hK N.cc N.cc_self N.cc_symm P hfit hg
+   refine ⟨χ, fun γ => ?_, fun γ γ' hne => ?_, fun L hL => value_group N χ L hL⟩
+   · have := h1 γ
+     have hs : grpSize χ γ = ((univ.filter (χ · = γ)).card : ℤ) := by
+diff --git a/FactoringAux/Level.lean b/FactoringAux/Level.lean
+index ad47175..52cc437 100644
+--- a/FactoringAux/Level.lean
++++ b/FactoringAux/Level.lean
+@@ -271,32 +271,6 @@ theorem value_colNet (T : GridClique R g lam) (ι : Choice g lam) : (colNet T ι
+ 
+ /-! ### Shared bits: (35) and (36) -/
+ 
+-theorem card_pairs (g : ℕ) : 2 * (pairs g).card = g * (g - 1) := by
+-  have h1 := Finset.card_filter_add_card_filter_not (s := (univ : Finset (Fin g × Fin g))) (fun q => q.1 < q.2)
+-  have h2 := Finset.card_filter_add_card_filter_not
+-    (s := (univ : Finset (Fin g × Fin g)).filter (fun q => ¬ q.1 < q.2)) (fun q => q.2 < q.1)
+-  have hswap : ((univ.filter (fun q : Fin g × Fin g => ¬ q.1 < q.2)).filter (fun q => q.2 < q.1)).card =
+-      (pairs g).card := by
+-    refine Finset.card_bij (fun q _ => q.swap) (fun q hq => ?_) (fun q _ q' _ h => ?_) (fun q hq => ?_)
+-    · simp only [Finset.mem_filter, mem_univ, true_and] at hq; simpa [pairs] using hq.2
+-    · simpa using congrArg Prod.swap h
+-    · refine ⟨q.swap, ?_, by simp⟩
+-      have := mem_pairs.mp hq
+-      simp [this, this.le]
+-  have hdiag : ((univ.filter (fun q : Fin g × Fin g => ¬ q.1 < q.2)).filter (fun q => ¬ q.2 < q.1)).card = g := by
+-    rw [show (univ.filter (fun q : Fin g × Fin g => ¬ q.1 < q.2)).filter (fun q => ¬ q.2 < q.1) =
+-        univ.image (fun a => (a, a)) by
+-      ext q; simp only [Finset.mem_filter, mem_univ, true_and, Finset.mem_image]
+-      constructor
+-      · intro h; exact ⟨q.1, Prod.ext rfl (le_antisymm (not_lt.mp h.2) (not_lt.mp h.1))⟩
+-      · rintro ⟨a, rfl⟩; simp]
+-    rw [Finset.card_image_of_injective _ (fun a b h => (Prod.ext_iff.mp h).1), card_univ, Fintype.card_fin]
+-  rw [card_univ, Fintype.card_prod, Fintype.card_fin] at h1
+-  rw [hswap, hdiag] at h2
+-  have hp : (univ.filter (fun q : Fin g × Fin g => q.1 < q.2)) = pairs g := rfl
+-  rw [hp] at h1
+-  rw [Nat.mul_sub_one]
+-  omega
+ 
+ theorem sum_pairsList {M : Type*} [AddCommMonoid M] (f : Fin g × Fin g → M) :
+     ((pairsList g).map f).sum = ∑ q ∈ pairs g, f q := by
+diff --git a/FactoringAux/UniCostDm.lean b/FactoringAux/UniCostDm.lean
+index 9c6fdd3..d470747 100644
+--- a/FactoringAux/UniCostDm.lean
++++ b/FactoringAux/UniCostDm.lean
+@@ -19,13 +19,13 @@ open Factoring.Aux.Copied Factoring.Aux.Copied.PLib Ex Uni Finset SB
+ 
+ namespace UCost
+ 
+-/-- `mult (3 K^8) λ` modulo `m` (`K` in `43`, `λ` in `40`, `m` in `10`). -/
++/-- `mult (3 K^6) λ` modulo `m` (`K` in `43`, `λ` in `40`, `m` in `10`). -/
+ theorem multVm_bdd {V K lam m : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (hK : σ 43 = K) (hl : σ 40 = lam)
+     (hm10 : σ 10 = m) (hm : 1 < m) (hmm : m * m ≤ V)
+-    (hG4 : (3 * K ^ 8) * (3 * K ^ 8) * ((3 * K ^ 8) * (3 * K ^ 8)) ≤ V)
+-    (hT : (3 * K ^ 8) * (3 * K ^ 8) * ((3 * K ^ 8) * (3 * K ^ 8)) * (lam + 1) ≤ V) (hl2 : lam + 2 ≤ V)
++    (hG4 : (3 * K ^ 6) * (3 * K ^ 6) * ((3 * K ^ 6) * (3 * K ^ 6)) ≤ V)
++    (hT : (3 * K ^ 6) * (3 * K ^ 6) * ((3 * K ^ 6) * (3 * K ^ 6)) * (lam + 1) ≤ V) (hl2 : lam + 2 ≤ V)
+     (h64 : 64 ≤ V) : Bdd V σ A (multVm 43 40 10) := by
+-  set G := 3 * K ^ 8
++  set G := 3 * K ^ 6
+   have hG4' : G ^ 4 ≤ V := by rw [show G ^ 4 = G * G * (G * G) by ring]; exact hG4
+   have hGG4 : G ≤ G ^ 4 := by
+     rcases Nat.eq_zero_or_pos G with h | h
+@@ -45,7 +45,7 @@ theorem multVm_bdd {V K lam m : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ
+   unfold multVm
+   refine B_lett (gE_bdd (by norm_num) hK hGV (by omega)) ?_
+   rw [eval_gE (by norm_num), hK]
+-  set σ1 := Function.update σ 910 (3 * K ^ 8)
++  set σ1 := Function.update σ 910 (3 * K ^ 6)
+   have e910 : σ1 910 = G := by simp [σ1, G]
+   have hG2 : G * G ≤ V := by
+     rcases Nat.eq_zero_or_pos G with h | h
+diff --git a/FactoringAux/UniCostExp.lean b/FactoringAux/UniCostExp.lean
+index 9e4a8ff..2728db8 100644
+--- a/FactoringAux/UniCostExp.lean
++++ b/FactoringAux/UniCostExp.lean
+@@ -82,49 +82,49 @@ theorem kbE_bdd {V vd : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (hd :
+   have h48 : 48 ≤ V := le_trans (Kb_le (Nat.zero_le _)) hK
+   refine ⟨hd, h48, fun j hj => ?_⟩
+   have hF : (fun j s => eval (Function.update (Function.update σ 900 j) 901 s) A
+-      (.mul (.lit 9) (powE 902 (.var 901) 16))) = fun _ s => 9 * s ^ 16 := by
++      (.mul (.lit 9) (powE 902 (.var 901) 12))) = fun _ s => 9 * s ^ 12 := by
+     funext j s
+     simp only [Ex.eval]
+-    rw [eval_powE 902 _ 16 (fun i => by simp [Ex.eval])]
++    rw [eval_powE 902 _ 12 (fun i => by simp [Ex.eval])]
+     simp [Ex.eval]
+   change Bdd V (Function.update (Function.update σ 900 j) 901 (iterF (fun j s => eval (Function.update
+-    (Function.update σ 900 j) 901 s) A (.mul (.lit 9) (powE 902 (.var 901) 16))) K0u j)) A _
++    (Function.update σ 900 j) 901 s) A (.mul (.lit 9) (powE 902 (.var 901) 12))) K0u j)) A _
+   rw [hF, iterF_Kb]
+   replace hj : j < σ vd := hj
+   set σ' := Function.update (Function.update σ 900 j) 901 (Kb K0u j)
+   have e1 : σ' 901 = Kb K0u j := by simp [σ']
+-  have hS : 9 * Kb K0u j ^ 16 ≤ V := by rw [← Kb_succ]; exact le_trans (Kb_le (by omega)) hK
+-  have hP : ∀ i ≤ 16, Kb K0u j ^ i ≤ V := fun i hi =>
++  have hS : 9 * Kb K0u j ^ 12 ≤ V := by rw [← Kb_succ]; exact le_trans (Kb_le (by omega)) hK
++  have hP : ∀ i ≤ 12, Kb K0u j ^ i ≤ V := fun i hi =>
+     le_trans (Nat.pow_le_pow_right (by have := Kb_pos j; omega) hi) (by omega)
+-  have ep : eval σ' A (powE 902 (.var 901) 16) = Kb K0u j ^ 16 := by
+-    rw [eval_powE 902 _ 16 (fun i => by simp [Ex.eval])]; simp [Ex.eval, e1]
++  have ep : eval σ' A (powE 902 (.var 901) 12) = Kb K0u j ^ 12 := by
++    rw [eval_powE 902 _ 12 (fun i => by simp [Ex.eval])]; simp [Ex.eval, e1]
+   refine B_mul (B_lit (by omega)) ?_ (by rw [ep]; simp only [Ex.eval]; exact hS)
+-  exact bdd_nprod_const (x := 902) (n := .lit 16) (b := .var 901) (c := Kb K0u j) (B_lit (by omega))
++  exact bdd_nprod_const (x := 902) (n := .lit 12) (b := .var 901) (c := Kb K0u j) (B_lit (by omega))
+     (fun i => show _ ≤ V by simp only [Function.update_of_ne (show (901 : ℕ) ≠ 902 by norm_num), e1]; simpa using hP 1 (by omega))
+     (fun i => by simp only [Ex.eval, Function.update_of_ne (show (901 : ℕ) ≠ 902 by norm_num), e1])
+     (fun i hi => hP i (by simpa [Ex.eval] using hi))
+ 
+-/-- `3 K^8` (`K` in `vK`). -/
+-theorem gE_bdd {V vK K : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (hv : vK ≠ 906) (hK : σ vK = K) (hG : 3 * K ^ 8 ≤ V)
++/-- `3 K^6` (`K` in `vK`). -/
++theorem gE_bdd {V vK K : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (hv : vK ≠ 906) (hK : σ vK = K) (hG : 3 * K ^ 6 ≤ V)
+     (h8 : 8 ≤ V) : Bdd V σ A (gE vK) := by
+-  have hP : ∀ i ≤ 8, K ^ i ≤ V := fun i hi => by
++  have hP : ∀ i ≤ 6, K ^ i ≤ V := fun i hi => by
+     rcases Nat.eq_zero_or_pos K with h0 | h0
+     · subst h0; rcases Nat.eq_zero_or_pos i with h | h
+       · subst h; simp; omega
+       · rw [zero_pow (by omega)]; omega
+     · exact le_trans (Nat.pow_le_pow_right h0 hi) (by omega)
+-  refine B_mul (B_lit (by omega)) (bdd_nprod_const (x := 906) (n := .lit 8) (b := .var vK) (c := K) (B_lit h8)
++  refine B_mul (B_lit (by omega)) (bdd_nprod_const (x := 906) (n := .lit 6) (b := .var vK) (c := K) (B_lit (by omega))
+     (fun i => show _ ≤ V by rw [Function.update_of_ne hv, hK]; simpa using hP 1 (by omega))
+     (fun i => by simp only [Ex.eval, Function.update_of_ne hv, hK])
+     (fun i hi => hP i (by simpa [Ex.eval] using hi))) ?_
+-  show 3 * eval σ A (powE 906 (.var vK) 8) ≤ V
+-  rw [eval_powE 906 _ 8 (fun i => by simp [Ex.eval, Function.update_of_ne hv])]
++  show 3 * eval σ A (powE 906 (.var vK) 6) ≤ V
++  rw [eval_powE 906 _ 6 (fun i => by simp [Ex.eval, Function.update_of_ne hv])]
+   simp only [Ex.eval, hK]; exact hG
+ 
+-/-- `(3 K^8)^4`. -/
++/-- `(3 K^6)^4`. -/
+ theorem g4E_bdd {V vK K : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (hv : vK ≠ 906) (hv' : vK ≠ 907) (hK : σ vK = K)
+-    (hG : (3 * K ^ 8) * (3 * K ^ 8) * ((3 * K ^ 8) * (3 * K ^ 8)) ≤ V) (h8 : 8 ≤ V) : Bdd V σ A (g4E vK) := by
+-  set G := 3 * K ^ 8
++    (hG : (3 * K ^ 6) * (3 * K ^ 6) * ((3 * K ^ 6) * (3 * K ^ 6)) ≤ V) (h8 : 8 ≤ V) : Bdd V σ A (g4E vK) := by
++  set G := 3 * K ^ 6
+   have hG4 : G ^ 4 ≤ V := by rw [show G ^ 4 = G * G * (G * G) by ring]; exact hG
+   have hP : ∀ i ≤ 4, G ^ i ≤ V := fun i hi => by
+     rcases Nat.eq_zero_or_pos G with h0 | h0
+@@ -139,10 +139,10 @@ theorem g4E_bdd {V vK K : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (hv
+ 
+ /-- The number of choice codes `Nc` of a level. -/
+ theorem NcE_bdd {V K lam : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (hK : σ 43 = K) (hl : σ 40 = lam)
+-    (hG : (3 * K ^ 8) * (3 * K ^ 8) * ((3 * K ^ 8) * (3 * K ^ 8)) ≤ V)
+-    (hC : (tB lam + 1) ^ ((3 * K ^ 8) * (3 * K ^ 8) * ((3 * K ^ 8) * (3 * K ^ 8))) ≤ V) (hl2 : lam + 2 ≤ V)
++    (hG : (3 * K ^ 6) * (3 * K ^ 6) * ((3 * K ^ 6) * (3 * K ^ 6)) ≤ V)
++    (hC : (tB lam + 1) ^ ((3 * K ^ 6) * (3 * K ^ 6) * ((3 * K ^ 6) * (3 * K ^ 6))) ≤ V) (hl2 : lam + 2 ≤ V)
+     (h8 : 8 ≤ V) : Bdd V σ A (NcE 43 40) := by
+-  set G := 3 * K ^ 8
++  set G := 3 * K ^ 6
+   have eg : eval σ A (g4E 43) = G * G * (G * G) := by rw [eval_g4E (by norm_num) (by norm_num), hK]; ring
+   have hl' : ∀ i, Function.update σ 908 i 40 = lam := fun i => by rw [Function.update_of_ne (by norm_num), hl]
+   have ht : tB lam + 1 ≤ V := by unfold tB; have := Nat.div_le_self (lam + 2) 3; omega
+diff --git a/FactoringAux/UniCostLvl.lean b/FactoringAux/UniCostLvl.lean
+index 5472204..1bdb06b 100644
+--- a/FactoringAux/UniCostLvl.lean
++++ b/FactoringAux/UniCostLvl.lean
+@@ -40,7 +40,7 @@ theorem lvlBody_cost {V m d L par : ℕ} (st : St) (T : Clique (ZMod m) (Kb K0u
+   have RW : LevelReq W m (Kb K0u d) (Gs K0u d) L := LevelReq.mono hR hVW
+   set j := st.sc 306
+   set K := Kb K0u d
+-  set G := 3 * K ^ 8
++  set G := 3 * K ^ 6
+   set N := Nc K0u d L
+   set R := st.sc 305
+   set c := R % N
+@@ -50,7 +50,7 @@ theorem lvlBody_cost {V m d L par : ℕ} (st : St) (T : Clique (ZMod m) (Kb K0u
+   have hK2 : 2 ≤ K := Kb_ge K0u (by norm_num) d
+   have h64 : 64 ≤ V := hR.dec.h64
+   have hmV : m ≤ V := hR.dec.mV
+-  have hG1 : 1 ≤ G := by show 1 ≤ 3 * K ^ 8; have := Nat.pow_pos (n := 8) (show 0 < K by omega); omega
++  have hG1 : 1 ≤ G := by show 1 ≤ 3 * K ^ 6; have := Nat.pow_pos (n := 6) (show 0 < K by omega); omega
+   have hG4 : G * G * (G * G) ≤ V := hR.hg4
+   have hGG : G * G ≤ V := le_trans (Nat.le_mul_of_pos_right _ (Nat.mul_pos (by omega) (by omega))) hG4
+   have hKV : K ≤ V := le_trans (Nat.le_mul_of_pos_right _ (show 0 < Gs K0u d from hG1)) hR.hKG
+diff --git a/FactoringAux/UniCostPath.lean b/FactoringAux/UniCostPath.lean
+index 9b4edb2..b9f211b 100644
+--- a/FactoringAux/UniCostPath.lean
++++ b/FactoringAux/UniCostPath.lean
+@@ -21,7 +21,7 @@ namespace UCost
+ theorem lvlV_mono {K K' : ℕ} (h : K ≤ K') : lvlV K ≤ lvlV K' := by
+   unfold lvlV
+   exact le_trans (Nat.pow_le_pow_left (by omega) _)
+-    (Nat.pow_le_pow_right (by omega) (by have := Nat.pow_le_pow_left h 8; omega))
++    (Nat.pow_le_pow_right (by omega) (by have := Nat.pow_le_pow_left h 6; omega))
+ 
+ /-- The invariant of the level loop (costs). -/
+ def CI (V m ℓ : ℕ) (j : ℕ) (s : St) : Prop :=
+diff --git a/FactoringAux/UniCostSetup.lean b/FactoringAux/UniCostSetup.lean
+index 4128cb4..ae648cf 100644
+--- a/FactoringAux/UniCostSetup.lean
++++ b/FactoringAux/UniCostSetup.lean
+@@ -74,11 +74,11 @@ theorem ellE_bdd {V n : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (h0 :
+ 
+ /-! ### The multiplier of one level -/
+ 
+-/-- `mult (3 K^8) λ` (`K` in `43`, `λ` in `40`). -/
++/-- `mult (3 K^6) λ` (`K` in `43`, `λ` in `40`). -/
+ theorem multV_bdd {V K lam : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (hK : σ 43 = K) (hl : σ 40 = lam)
+-    (hG4 : (3 * K ^ 8) * (3 * K ^ 8) * ((3 * K ^ 8) * (3 * K ^ 8)) ≤ V) (hl2 : lam + 2 ≤ V) (h64 : 64 ≤ V)
+-    (hM : mult (3 * K ^ 8) lam ≤ V) : Bdd V σ A (multV 43 40) := by
+-  set G := 3 * K ^ 8
++    (hG4 : (3 * K ^ 6) * (3 * K ^ 6) * ((3 * K ^ 6) * (3 * K ^ 6)) ≤ V) (hl2 : lam + 2 ≤ V) (h64 : 64 ≤ V)
++    (hM : mult (3 * K ^ 6) lam ≤ V) : Bdd V σ A (multV 43 40) := by
++  set G := 3 * K ^ 6
+   have hG4' : G ^ 4 ≤ V := by rw [show G ^ 4 = G * G * (G * G) by ring]; exact hG4
+   have hGG4 : G ≤ G ^ 4 := by
+     rcases Nat.eq_zero_or_pos G with h | h
+@@ -97,7 +97,7 @@ theorem multV_bdd {V K lam : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} (
+   unfold multV
+   refine B_lett (gE_bdd (by norm_num) hK hGV (by omega)) ?_
+   rw [eval_gE (by norm_num), hK]
+-  set σ1 := Function.update σ 910 (3 * K ^ 8)
++  set σ1 := Function.update σ 910 (3 * K ^ 6)
+   have e910 : σ1 910 = G := by simp [σ1, G]
+   have hG2 : G * G ≤ V := by
+     rcases Nat.eq_zero_or_pos G with h | h
+@@ -173,10 +173,10 @@ theorem sweepBody_cost {V d lam : ℕ} (st : St) (h307 : st.sc 307 = d + 1 + st.
+   have hVW : V ≤ W := le_Wv
+   have RW := LevelReq.mono hR hVW
+   set K := Kb K0u d
+-  set G := 3 * K ^ 8
++  set G := 3 * K ^ 6
+   have hK2 : 2 ≤ K := Kb_ge K0u (by norm_num) d
+   have h64 : 64 ≤ V := hR.dec.h64
+-  have hG1 : 1 ≤ G := by show 1 ≤ 3 * K ^ 8; have := Nat.pow_pos (n := 8) (show 0 < K by omega); omega
++  have hG1 : 1 ≤ G := by show 1 ≤ 3 * K ^ 6; have := Nat.pow_pos (n := 6) (show 0 < K by omega); omega
+   have hG4 : G * G * (G * G) ≤ V := hR.hg4
+   have hKV : K ≤ V := le_trans (Nat.le_mul_of_pos_right _ (show 0 < Gs K0u d from hG1)) hR.hKG
+   have hN1 : 1 ≤ Nc K0u d lam := Nc_pos _ _ _
+diff --git a/FactoringAux/UniCostTop.lean b/FactoringAux/UniCostTop.lean
+index 0cb0bb1..cec4be2 100644
+--- a/FactoringAux/UniCostTop.lean
++++ b/FactoringAux/UniCostTop.lean
+@@ -39,7 +39,7 @@ theorem top_search_bdd (R : TopReq V m K0u ℓ n) (hA : ∀ a j, A a j ≤ 1) (h
+   have hm := R.hm
+   have hK2 : 2 ≤ K := Kb_ge K0u (by norm_num) ℓ
+   have hK0 : 0 < K := by omega
+-  have hg : 0 < g := by show 0 < 3 * K ^ 8; positivity
++  have hg : 0 < g := by show 0 < 3 * K ^ 6; positivity
+   have hV := R.mul
+   have hL1 : L + 1 ≤ V := le_trans Nat.lt_two_pow_self (two_pow_le_of (Nat.le_mul_of_pos_right _ hK0) R.hLK)
+   have htot : 10 * (pA s * pA s) * fw s ≤ V := by
+@@ -117,23 +117,23 @@ theorem countM_cost {V m n k ℓ : ℕ} (st : St) (hm : 1 < m) (h10 : st.sc 10 =
+   have hPB := PB_le_YB V
+   have hY3 : YB V ≤ YB V ^ 3 := Nat.le_self_pow (by norm_num) _
+   set K := Kb K0u ℓ
+-  set L := Ltop K (3 * K ^ 8) (sOf n)
++  set L := Ltop K (3 * K ^ 6) (sOf n)
+   have hK : 2 ≤ K := Kb_ge K0u (by norm_num) ℓ
+   have hK0 : 0 < K := by omega
+-  have hg : 0 < 3 * K ^ 8 := Nat.mul_pos (by norm_num) (Nat.pow_pos hK0)
++  have hg : 0 < 3 * K ^ 6 := Nat.mul_pos (by norm_num) (Nat.pow_pos hK0)
+   have hKV : K ≤ V := le_trans (Nat.le_mul_of_pos_right _ (show 0 < Gs K0u ℓ from hg)) R.hKG
+   have hLK : 2 ^ (L * K) ≤ V := R.hLK
+   have hLKV : L * K ≤ V := le_trans Nat.lt_two_pow_self.le hLK
+   set N := numCells (st.ar 0) 1 n
+   set x := numCells (st.ar 1) k (n - k)
+-  set CN := clusterNet (sOf n) (ZMod m) N k x (3 * K ^ 8) hg
+-  set xf := firstGood (okG CN K L (by omega)) (K ^ (3 * K ^ 8)) (K ^ (3 * K ^ 8))
+-  set Tt := (CN.coarsen (chiOf K (3 * K ^ 8) xf (by omega))).toClique L
++  set CN := clusterNet (sOf n) (ZMod m) N k x (3 * K ^ 6) hg
++  set xf := firstGood (okG CN K L (by omega)) (K ^ (3 * K ^ 6)) (K ^ (3 * K ^ 6))
++  set Tt := (CN.coarsen (chiOf K (3 * K ^ 6) xf (by omega))).toClique L
+   set CNn := clusterNet (sOf n) (ZMod m) (numCells (normA st.ar 0) 1 n) k (numCells (normA st.ar 1) k (n - k))
+-    (3 * K ^ 8) hg
+-  set xfn := firstGood (okG CNn K L (by omega)) (K ^ (3 * K ^ 8)) (K ^ (3 * K ^ 8))
+-  have hS := group_search_rdn (S := gsTop K (3 * K ^ 8)) (top_rd _) 13 14
+-  have hTb := group_tab_rdn (S := gsTop K (3 * K ^ 8)) (top_rd (3 * K ^ 8))
++    (3 * K ^ 6) hg
++  set xfn := firstGood (okG CNn K L (by omega)) (K ^ (3 * K ^ 6)) (K ^ (3 * K ^ 6))
++  have hS := group_search_rdn (S := gsTop K (3 * K ^ 6)) (top_rd _) 13 14
++  have hTb := group_tab_rdn (S := gsTop K (3 * K ^ 6)) (top_rd (3 * K ^ 6))
+   -- c1: 15 := xf
+   obtain ⟨v1, a1, k1⟩ := vw_cset UP_ok.vtsE (show 15 < 1000 by norm_num) st
+   set c1 := (Cmd.run (cset UP.tsE 15) st).1
+diff --git a/FactoringAux/UniDmSpec.lean b/FactoringAux/UniDmSpec.lean
+index c71955a..53c2857 100644
+--- a/FactoringAux/UniDmSpec.lean
++++ b/FactoringAux/UniDmSpec.lean
+@@ -28,7 +28,7 @@ theorem eval_multVm {vK vl vm d L m : ℕ} (hm : 0 < m) (h1 : vK ≠ 906) (h3 :
+     (hK : σ vK = Kb K0u d) (hl : σ vl = L) (hσm : σ vm = m) :
+     eval σ A (multVm vK vl vm) = mult (Gs K0u d) L % m := by
+   rw [multVm, eval_lett, eval_gE h1, hK]
+-  set G := 3 * Kb K0u d ^ 8
++  set G := 3 * Kb K0u d ^ 6
+   set σ1 := Function.update σ 910 G
+   rw [eval_lett]
+   have e2 : eval σ1 A (.div (.mul (.var 910) (.sub (.var 910) (.lit 1))) (.lit 2)) = G * (G - 1) / 2 := by
+diff --git a/FactoringAux/UniEngine.lean b/FactoringAux/UniEngine.lean
+index f5e8318..afc58a2 100644
+--- a/FactoringAux/UniEngine.lean
++++ b/FactoringAux/UniEngine.lean
+@@ -49,7 +49,7 @@ namespace Uni
+ /-- The table read by a level or by the brute force. -/
+ def rdT : Ex := rdTE 42 40 41 60 61 59
+ 
+-/-- `mult (3 K^8) λ` modulo `m` (`K` in `vK`, `λ` in `vl`, `m` in `vm`), every product reduced. -/
++/-- `mult (3 K^6) λ` modulo `m` (`K` in `vK`, `λ` in `vl`, `m` in `vm`), every product reduced. -/
+ def multVm (vK vl vm : ℕ) : Ex :=
+   .lett 910 (gE vK) (.lett 911 (.div (.mul (.var 910) (.sub (.var 910) (.lit 1))) (.lit 2))
+     (.lett 912 (.mul (.var 911) (.var 911))
+@@ -58,7 +58,7 @@ def multVm (vK vl vm : ℕ) : Ex :=
+         (.prod 913 (.mul (tBE vl) (.var 912)) (.var vm) (.mod (.lit 2) (.var vm)))) (.var vm))))
+ 
+ /-- The level data for group count `K`. -/
+-def lvP (K : ℕ) : LP := ⟨100, 10, 40, 60, 61, K, 3 * K ^ 8, rdT⟩
++def lvP (K : ℕ) : LP := ⟨100, 10, 40, 60, 61, K, 3 * K ^ 6, rdT⟩
+ 
+ /-- The brute force. -/
+ def bruteU : Ex := bruteE 100 10 40 60 61 K0u rdT
+diff --git a/FactoringAux/UniExp.lean b/FactoringAux/UniExp.lean
+index 4d6b1a3..4b09383 100644
+--- a/FactoringAux/UniExp.lean
++++ b/FactoringAux/UniExp.lean
+@@ -91,7 +91,8 @@ theorem good_facts {ℓ n : ℕ} (h : UGood ℓ n) :
+   have hS := S_le_n n
+   generalize Kb K0u ℓ = P at h2 h3 hP hl ⊢
+   have h9 : (9 : ℕ) ^ 40 ≤ P ^ 60 := le_trans (by norm_num) (Nat.pow_le_pow_left hP 60)
+-  have hn : n ≤ P ^ 700 := calc n ≤ (9 * P ^ 16) ^ 40 := h3.le
++  have hn : n ≤ P ^ 700 := calc n ≤ (9 * P ^ 12) ^ 40 := h3.le
++      _ ≤ (9 * P ^ 16) ^ 40 := Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) (by decide))) 40
+       _ = 9 ^ 40 * P ^ 640 := by ring
+       _ ≤ P ^ 60 * P ^ 640 := Nat.mul_le_mul_right _ h9
+       _ = P ^ 700 := by ring
+@@ -111,7 +112,7 @@ theorem good_bounds {ℓ n : ℕ} (h : UGood ℓ n) :
+   have hcW : cWn K0u ℓ = 721 + 306 * Gs K0u ℓ + 2 * ℓ * Gm4 K0u ℓ := rfl
+   have hcm : cmbn K0u ℓ = 17 + 4 * ℓ * Gm4 K0u ℓ * cWn K0u ℓ := rfl
+   have hG4 : Gm4 K0u ℓ = Gs K0u ℓ * Gs K0u ℓ * (Gs K0u ℓ * Gs K0u ℓ) := rfl
+-  have hg : Gs K0u ℓ = 3 * Kb K0u ℓ ^ 8 := rfl
++  have hg : Gs K0u ℓ = 3 * Kb K0u ℓ ^ 6 := rfl
+   generalize (2 ^ sOf n) ^ 4 = S4 at hmb hW hmN hS
+   generalize mbn K0u ℓ n = mb at hmb ⊢
+   generalize Wn K0u ℓ n = W at hW ⊢
+@@ -125,7 +126,7 @@ theorem good_bounds {ℓ n : ℕ} (h : UGood ℓ n) :
+   have hP2 : 2304 ≤ P ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul hP hP
+   have hg9 : g ≤ P ^ 9 := by
+     rw [hg]
+-    calc 3 * P ^ 8 ≤ P * P ^ 8 := Nat.mul_le_mul_right _ (by omega)
++    calc 3 * P ^ 6 ≤ P * P ^ 8 := Nat.mul_le_mul (by omega) (hpw _ _ (by decide))
+       _ = P ^ 9 := by ring
+   have h36 : G4 ≤ P ^ 36 := by
+     rw [hG4]
+@@ -205,7 +206,7 @@ theorem eTop_split (ℓ n mb : ℕ) : eTop K0u ℓ n mb ≤ 2160 * (2 ^ sOf n) ^
+     (1662 * (Gs K0u ℓ * (2 ^ sOf n) ^ 3) + ePolyT (Kb K0u ℓ) (Gs K0u ℓ) (sOf n) n mb) := by
+   have h := eTop_le K0u ℓ n mb (by norm_num)
+   have hK1 : 0 < Kb K0u ℓ := by have := Kb48_ge48 ℓ; omega
+-  have hg0 : 0 < Gs K0u ℓ := by show 0 < 3 * Kb K0u ℓ ^ 8; positivity
++  have hg0 : 0 < Gs K0u ℓ := by show 0 < 3 * Kb K0u ℓ ^ 6; positivity
+   have h3 : 78 * (2 ^ sOf n) ^ 3 ≤ 78 * (Gs K0u ℓ * (2 ^ sOf n) ^ 3) :=
+     Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ hg0)
+   set R := 1584 * (Gs K0u ℓ * (2 ^ sOf n) ^ 3) + 78 * (2 ^ sOf n) ^ 3 +
+@@ -237,14 +238,14 @@ theorem small_f2 : USmall (fun ℓ n => 1662 * (Gs K0u ℓ * (2 ^ sOf n) ^ 3)) :
+   intro k hk
+   obtain ⟨M, hM⟩ : ∃ M, M = 64 * 3324 ^ 4 * 81 * k ^ 4 := ⟨_, rfl⟩
+   refine ⟨1 + M, fun ℓ n hX h => ?_⟩
+-  have hc := ev_poly (1 + M) 32 (by norm_num) hX h
++  have hc := ev_poly (1 + M) 24 (by norm_num) hX h
+   have hS := S_le_n n
+   have hab := absorb_cube (3324 * k * Gs K0u ℓ) (2 ^ sOf n)
+-  have hP1 : 1 ≤ Kb K0u ℓ ^ 32 := Nat.one_le_pow _ _ (by have := Kb48_ge48 ℓ; omega)
+-  have e1 : 3324 * k * Gs K0u ℓ * (4 * (3324 * k * Gs K0u ℓ)) ^ 3 = M * Kb K0u ℓ ^ 32 := by
+-    rw [hM]; show 3324 * k * (3 * Kb K0u ℓ ^ 8) * (4 * (3324 * k * (3 * Kb K0u ℓ ^ 8))) ^ 3 = _; ring
++  have hP1 : 1 ≤ Kb K0u ℓ ^ 24 := Nat.one_le_pow _ _ (by have := Kb48_ge48 ℓ; omega)
++  have e1 : 3324 * k * Gs K0u ℓ * (4 * (3324 * k * Gs K0u ℓ)) ^ 3 = M * Kb K0u ℓ ^ 24 := by
++    rw [hM]; show 3324 * k * (3 * Kb K0u ℓ ^ 6) * (4 * (3324 * k * (3 * Kb K0u ℓ ^ 6))) ^ 3 = _; ring
+   have e2 : 2 * (k * (1662 * (Gs K0u ℓ * (2 ^ sOf n) ^ 3))) = 3324 * k * Gs K0u ℓ * (2 ^ sOf n) ^ 3 := by ring
+-  have e3 : (1 + M) * Kb K0u ℓ ^ 32 = Kb K0u ℓ ^ 32 + M * Kb K0u ℓ ^ 32 := by ring
++  have e3 : (1 + M) * Kb K0u ℓ ^ 24 = Kb K0u ℓ ^ 24 + M * Kb K0u ℓ ^ 24 := by ring
+   show k * (1662 * (Gs K0u ℓ * (2 ^ sOf n) ^ 3)) ≤ n
+   omega
+ 
+@@ -254,7 +255,8 @@ theorem small_f3 : USmall (fun ℓ n => ePolyT (Kb K0u ℓ) (Gs K0u ℓ) (sOf n)
+   obtain ⟨-, -, -, hA, -⟩ := good_logs h
+   unfold ePolyT
+   have hg : Gs K0u ℓ + 4 ≤ Kb K0u ℓ ^ 9 := by
+-    show 3 * Kb K0u ℓ ^ 8 + 4 ≤ _
++    show 3 * Kb K0u ℓ ^ 6 + 4 ≤ _
++    have hsmall : Kb K0u ℓ ^ 6 ≤ Kb K0u ℓ ^ 8 := Nat.pow_le_pow_right (by omega) (by decide)
+     have h1 : 1 ≤ Kb K0u ℓ ^ 8 := Nat.one_le_pow _ _ (by omega)
+     have h2 : 48 * Kb K0u ℓ ^ 8 ≤ Kb K0u ℓ * Kb K0u ℓ ^ 8 := Nat.mul_le_mul_right _ hP
+     have e : Kb K0u ℓ * Kb K0u ℓ ^ 8 = Kb K0u ℓ ^ 9 := by ring
+@@ -274,12 +276,12 @@ theorem ev_W : ∃ X, ∀ ℓ n, X ≤ ℓ → UGood ℓ n → Wn K0u ℓ n ≤
+   have hab := absorb_cube (306 * Gs K0u ℓ) (2 ^ sOf n)
+   have hW : Wn K0u ℓ n = 720 * (2 ^ sOf n) ^ 4 + 306 * (Gs K0u ℓ * (2 ^ sOf n) ^ 3) + 2 * ℓ * Gm4 K0u ℓ := rfl
+   have e1 : 306 * (Gs K0u ℓ * (2 ^ sOf n) ^ 3) = 306 * Gs K0u ℓ * (2 ^ sOf n) ^ 3 := by ring
+-  have e2 : 306 * Gs K0u ℓ * (4 * (306 * Gs K0u ℓ)) ^ 3 = 45451759371264 * Kb K0u ℓ ^ 32 := by
+-    show 306 * (3 * Kb K0u ℓ ^ 8) * (4 * (306 * (3 * Kb K0u ℓ ^ 8))) ^ 3 = _; ring
++  have e2 : 306 * Gs K0u ℓ * (4 * (306 * Gs K0u ℓ)) ^ 3 = 45451759371264 * Kb K0u ℓ ^ 24 := by
++    show 306 * (3 * Kb K0u ℓ ^ 6) * (4 * (306 * (3 * Kb K0u ℓ ^ 6))) ^ 3 = _; ring
+   have e3 : 2 * ℓ * Gm4 K0u ℓ = 2 * (ℓ * Gm4 K0u ℓ) := by ring
+-  have p1 : Kb K0u ℓ ^ 32 ≤ Kb K0u ℓ ^ 37 := Nat.pow_le_pow_right (by omega) (by norm_num)
++  have p1 : Kb K0u ℓ ^ 24 ≤ Kb K0u ℓ ^ 37 := Nat.pow_le_pow_right (by omega) (by norm_num)
+   have p0 : 1 ≤ Kb K0u ℓ ^ 37 := Nat.one_le_pow _ _ (by omega)
+-  have p2 : 45451759371264 * Kb K0u ℓ ^ 32 ≤ 45451759371264 * Kb K0u ℓ ^ 37 := Nat.mul_le_mul_left _ p1
++  have p2 : 45451759371264 * Kb K0u ℓ ^ 24 ≤ 45451759371264 * Kb K0u ℓ ^ 37 := Nat.mul_le_mul_left _ p1
+   omega
+ 
+ theorem pow_dec {b j : ℕ} (h : b * 23 ^ j ≤ 24 ^ j) : ∀ ℓ, j ≤ ℓ → b * 23 ^ ℓ ≤ 24 ^ ℓ := by
+@@ -421,7 +423,7 @@ theorem small_zC : USmall zC := by
+ /-- The polynomial items: the paths, the modulus, `n + ℓ + 64`, `Kb^40`, the level's value bound `lvlV`. -/
+ def zP (ℓ n : ℕ) : ℕ := ℓ * Gm4 K0u ℓ * (Nat.log 2 (Wn K0u ℓ n + 1) + 1) + (Nat.log 2 (mbn K0u ℓ n) + 1) +
+   (Nat.log 2 (n + ℓ + 64) + 1) + 40 * (Nat.log 2 (Kb K0u ℓ) + 1) +
+-  (3 * Kb K0u ℓ ^ 8 + 50) * (Nat.log 2 (Kb K0u ℓ + 2) + 1)
++  (3 * Kb K0u ℓ ^ 6 + 50) * (Nat.log 2 (Kb K0u ℓ + 2) + 1)
+ 
+ theorem small_zP : USmall zP := by
+   refine small_poly 36000 38 (by norm_num) fun ℓ n h => ?_
+@@ -437,16 +439,17 @@ theorem small_zP : USmall zP := by
+   have t1 : ℓ * Gm4 K0u ℓ * (Nat.log 2 (Wn K0u ℓ n + 1) + 1) ≤ 801 * P ^ 38 :=
+     calc _ ≤ P ^ 37 * (801 * P) := Nat.mul_le_mul h37 a2
+       _ = 801 * P ^ 38 := by ring
+-  have t5 : (3 * P ^ 8 + 50) * (Nat.log 2 (P + 2) + 1) ≤ 801 * P ^ 38 := by
++  have t5 : (3 * P ^ 6 + 50) * (Nat.log 2 (P + 2) + 1) ≤ 801 * P ^ 38 := by
+     have h1 : 48 ≤ P ^ 8 := le_trans hP (by simpa using hpw 1 8 (by norm_num))
+     have h2 : 48 * P ^ 8 ≤ P * P ^ 8 := Nat.mul_le_mul_right _ hP
+-    have h3 : 3 * P ^ 8 + 50 ≤ P ^ 9 := by
++    have h3 : 3 * P ^ 6 + 50 ≤ P ^ 9 := by
++      have hsmall := hpw 6 8 (by decide)
+       have e : P * P ^ 8 = P ^ 9 := by ring
+       omega
+     calc _ ≤ P ^ 9 * (801 * P) := Nat.mul_le_mul h3 a7
+       _ = 801 * P ^ 10 := by ring
+       _ ≤ 801 * P ^ 38 := Nat.mul_le_mul_left _ (hpw _ _ (by norm_num))
+-  generalize (3 * P ^ 8 + 50) * (Nat.log 2 (P + 2) + 1) = T5 at t5 ⊢
++  generalize (3 * P ^ 6 + 50) * (Nat.log 2 (P + 2) + 1) = T5 at t5 ⊢
+   omega
+ 
+ /-- The top's exponents. -/
+diff --git a/FactoringAux/UniExpChain.lean b/FactoringAux/UniExpChain.lean
+index d768cd9..91043e1 100644
+--- a/FactoringAux/UniExpChain.lean
++++ b/FactoringAux/UniExpChain.lean
+@@ -27,7 +27,7 @@ theorem Kb48_ge (d : ℕ) : 48 * 2 ^ d ≤ Kb K0u d := by
+   | zero => show 48 * 1 ≤ 48; norm_num
+   | succ d ih =>
+       rw [Kb_succ]
+-      have h : Kb K0u d ≤ Kb K0u d ^ 16 := Nat.le_self_pow (by norm_num) _
++      have h : Kb K0u d ≤ Kb K0u d ^ 12 := Nat.le_self_pow (by norm_num) _
+       rw [pow_succ]
+       omega
+ 
+diff --git a/FactoringAux/UniInst.lean b/FactoringAux/UniInst.lean
+index 8f44389..fce6af7 100644
+--- a/FactoringAux/UniInst.lean
++++ b/FactoringAux/UniInst.lean
+@@ -37,9 +37,9 @@ def UP : UParts where
+   ttE := TopV.tab
+ 
+ /-- Level literal variables. -/
+-def lokU (K : ℕ) : ℕ → ℕ → Prop := lvlOk 20 K (3 * K ^ 8)
++def lokU (K : ℕ) : ℕ → ℕ → Prop := lvlOk 20 K (3 * K ^ 6)
+ /-- Top literal variables. -/
+-def tokU (K : ℕ) : ℕ → ℕ → Prop := topOk K (3 * K ^ 8)
++def tokU (K : ℕ) : ℕ → ℕ → Prop := topOk K (3 * K ^ 6)
+ 
+ theorem bge_rdT : Ex.BGe 32 rdT := by simp [Ex.BGe, rdT, rdTE, pow2]
+ 
+@@ -93,9 +93,9 @@ theorem UP_ok : UOK UP lokU tokU where
+     have := LevelV.nextTE_LS (P := lvP K) (p := 20) (TE' := rdT) (rdT_LS K) (by simp [lvP]) (by simp [lvP])
+       (by simp [lvP])
+     exact LS.eval_cost this h
+-  l0E K σ A h := LS.eval_cost (TopV.L0E_LS (K := K) (g := 3 * K ^ 8)) h
+-  tsE K σ A h := LS.eval_cost (TopV.searchE_LS (K := K) (g := 3 * K ^ 8)) h
+-  ttE K σ A h := LS.eval_cost (TopV.tab_LS (K := K) (g := 3 * K ^ 8)) h
++  l0E K σ A h := LS.eval_cost (TopV.L0E_LS (K := K) (g := 3 * K ^ 6)) h
++  tsE K σ A h := LS.eval_cost (TopV.searchE_LS (K := K) (g := 3 * K ^ 6)) h
++  ttE K σ A h := LS.eval_cost (TopV.tab_LS (K := K) (g := 3 * K ^ 6)) h
+   vlnE := LevelV.LnE_vb lvQ (by simp [lvQ]) (by simp [lvQ])
+   vsrE tr := LevelV.searchE_vb lvQ (VB_mono (by norm_num) _ vb_rdT990) (by simp [lvQ]) (by simp [lvQ])
+     (by simp [lvQ]) (by simp [lvQ]) (by simp [lvQ]) (by simp [lvQ]) tr (by norm_num) (by norm_num)
+diff --git a/FactoringAux/UniLevelSpec.lean b/FactoringAux/UniLevelSpec.lean
+index bbd07d2..a1c8311 100644
+--- a/FactoringAux/UniLevelSpec.lean
++++ b/FactoringAux/UniLevelSpec.lean
+@@ -34,13 +34,13 @@ structure UOK (U : UParts) (lok tok : ℕ → ℕ → ℕ → Prop) : Prop where
+   nxE : ∀ K σ A, (∀ v k, lok K v k → σ v = k) →
+     eval σ A U.nxE = eval σ A (LevelEx.nextTE (lvP K)) ∧ cost σ A U.nxE = cost σ A (LevelEx.nextTE (lvP K))
+   l0E : ∀ K σ A, (∀ v k, tok K v k → σ v = k) →
+-    eval σ A U.l0E = eval σ A (L0E K (3 * K ^ 8)) ∧ cost σ A U.l0E = cost σ A (L0E K (3 * K ^ 8))
++    eval σ A U.l0E = eval σ A (L0E K (3 * K ^ 6)) ∧ cost σ A U.l0E = cost σ A (L0E K (3 * K ^ 6))
+   tsE : ∀ K σ A, (∀ v k, tok K v k → σ v = k) →
+-    eval σ A U.tsE = eval σ A (GroupEx.searchE (gsTop K (3 * K ^ 8)) 13 14) ∧
+-      cost σ A U.tsE = cost σ A (GroupEx.searchE (gsTop K (3 * K ^ 8)) 13 14)
++    eval σ A U.tsE = eval σ A (GroupEx.searchE (gsTop K (3 * K ^ 6)) 13 14) ∧
++      cost σ A U.tsE = cost σ A (GroupEx.searchE (gsTop K (3 * K ^ 6)) 13 14)
+   ttE : ∀ K σ A, (∀ v k, tok K v k → σ v = k) →
+-    eval σ A U.ttE = eval σ A (GroupEx.tab (gsTop K (3 * K ^ 8))) ∧
+-      cost σ A U.ttE = cost σ A (GroupEx.tab (gsTop K (3 * K ^ 8)))
++    eval σ A U.ttE = eval σ A (GroupEx.tab (gsTop K (3 * K ^ 6))) ∧
++      cost σ A U.ttE = cost σ A (GroupEx.tab (gsTop K (3 * K ^ 6)))
+   vlnE : VB 1000 U.lnE
+   vsrE : ∀ tr, VB 1000 (U.srE tr)
+   vnxE : VB 990 U.nxE
+@@ -133,7 +133,7 @@ theorem lvlBody_spec (U : UParts) {lok tok : ℕ → ℕ → ℕ → Prop} (H :
+       ∀ y < 990, ¬ WL y → (Cmd.run (lvlBody U) st).1.sc y = st.sc y := by
+   set j := st.sc 306
+   set K := Kb K0u d
+-  set G := 3 * K ^ 8
++  set G := 3 * K ^ 6
+   set N := Nc K0u d L
+   set c := R % N
+   set L' := Lnext K G L
+diff --git a/FactoringAux/UniLevelV.lean b/FactoringAux/UniLevelV.lean
+index 297308c..54e6a6b 100644
+--- a/FactoringAux/UniLevelV.lean
++++ b/FactoringAux/UniLevelV.lean
+@@ -56,7 +56,7 @@ theorem blockOk_holds {p : ℕ} {vals : List ℕ} {σ : ℕ → ℕ} (h : ∀ i
+   obtain ⟨hi, h2⟩ := h2
+   rw [e, h _ hi, h2]
+ 
+-/-- The values of a level's literal variables (`G = 3 K^8` in the engine). -/
++/-- The values of a level's literal variables (`G = 3 K^6` in the engine). -/
+ def lvlVals (K G : ℕ) : List ℕ :=
+   [K, G, G * G, G * (G * G), 2 * G + 1, K ^ G, 12 * G ^ 3, 11 * G ^ 4, 24 * G ^ 4, G * G ^ 3, K ^ 3, G * G * (G * G)]
+ 
+diff --git a/FactoringAux/UniMain.lean b/FactoringAux/UniMain.lean
+index ff03dc0..c32d786 100644
+--- a/FactoringAux/UniMain.lean
++++ b/FactoringAux/UniMain.lean
+@@ -18,25 +18,25 @@ theorem MainReq.mono {V W K0 ℓ n : ℕ} (h : MainReq V K0 ℓ n) (hVW : V ≤
+   top m h1 h2 := UCost.TopReq.mono (h.top m h1 h2) hVW
+   hM := le_trans h.hM hVW
+ 
+-theorem Kb_succ_pow (K0 ℓ : ℕ) : Kb K0 (ℓ + 1) ^ 40 = 9 ^ 40 * (Kb K0 ℓ ^ 40) ^ 16 := by
++theorem Kb_succ_pow (K0 ℓ : ℕ) : Kb K0 (ℓ + 1) ^ 40 = 9 ^ 40 * (Kb K0 ℓ ^ 40) ^ 12 := by
+   rw [Kb_succ]; ring
+ 
+-/-- **The requirements are met** by `V = 2^(16 Z + 127)`. -/
++/-- **The requirements are met** by `V = 2^(12 Z + 127)`. -/
+ theorem uniReq_exp : ∃ Z : ℕ → ℕ, (∀ n, UniReq (2 ^ Z n) n) ∧ ∀ k : ℕ, 1 ≤ k → ∃ C : ℕ, ∀ n, Z n ≤ n / k + C := by
+   obtain ⟨Z, hT, hD, hNP, hM, hS, hK, hL, hZ⟩ := uni_exp
+-  refine ⟨fun n => 16 * Z n + 127, fun n => ?_, fun k hk => ?_⟩
+-  · have hmono : 2 ^ Z n ≤ 2 ^ (16 * Z n + 127) := Nat.pow_le_pow_right (by norm_num) (by omega)
++  refine ⟨fun n => 12 * Z n + 127, fun n => ?_, fun k hk => ?_⟩
++  · have hmono : 2 ^ Z n ≤ 2 ^ (12 * Z n + 127) := Nat.pow_le_pow_right (by norm_num) (by omega)
+     have hmain : MainReq (2 ^ Z n) K0u (ellOf n) n :=
+       mainReq_of (by norm_num) (hT n) (hD n) le_rfl
+     refine ⟨hmain.mono hmono, le_trans (hNP n) hmono, le_trans (hL n) hmono, le_trans (hS n) hmono, ?_⟩
+     rw [Kb_succ_pow]
+-    calc 9 ^ 40 * (Kb K0u (ellOf n) ^ 40) ^ 16 ≤ 2 ^ 127 * (2 ^ Z n) ^ 16 :=
+-          Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_left (hK n) 16)
+-      _ = 2 ^ (16 * Z n + 127) := by rw [← pow_mul, ← pow_add]; ring_nf
+-  · obtain ⟨C, hC⟩ := hZ (16 * k) (by omega)
+-    refine ⟨16 * C + 127, fun n => ?_⟩
+-    show 16 * Z n + 127 ≤ n / k + (16 * C + 127)
+-    have := mul_div_mul_le 16 k n
++    calc 9 ^ 40 * (Kb K0u (ellOf n) ^ 40) ^ 12 ≤ 2 ^ 127 * (2 ^ Z n) ^ 12 :=
++          Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_left (hK n) 12)
++      _ = 2 ^ (12 * Z n + 127) := by rw [← pow_mul, ← pow_add]; ring_nf
++  · obtain ⟨C, hC⟩ := hZ (12 * k) (by omega)
++    refine ⟨12 * C + 127, fun n => ?_⟩
++    show 12 * Z n + 127 ≤ n / k + (12 * C + 127)
++    have := mul_div_mul_le 12 k n
+     have := hC n
+     omega
+ 
+diff --git a/FactoringAux/UniParams.lean b/FactoringAux/UniParams.lean
+index 68d134c..c35f55d 100644
+--- a/FactoringAux/UniParams.lean
++++ b/FactoringAux/UniParams.lean
+@@ -5,7 +5,7 @@ The bottom group count is the constant `K0 = 48`; the number of levels `ℓ = el
+ step by step) with `Kb 48 ℓ ^ 40 ≤ n`; the group count at height `d` is `Kb 48 d`.  Internal binders of these
+ expressions are `900 …`.
+ 
+-* `powE` (`e^k`), `kbE` (`Kb 48 d`), `ellOf`, `ellE`, `gE` (`3 K^8`), `g4E`, `NcE` (`Nc`), `rcN`, `multV` (`mult`);
++* `powE` (`e^k`), `kbE` (`Kb 48 d`), `ellOf`, `ellE`, `gE` (`3 K^6`), `g4E`, `NcE` (`Nc`), `rcN`, `multV` (`mult`);
+   their `eval_*` lemmas; `card_rects`, `nonRects_eq`.
+ 
+ Not an audit surface.
+@@ -39,12 +39,12 @@ theorem eval_powE (x : ℕ) (e : Ex) (k : ℕ) (hx : ∀ i, eval (Function.updat
+   exact foldProd_zero_pow _ _ hx k
+ 
+ /-- `Kb 48 (var vd)`. -/
+-def kbE (vd : ℕ) : Ex := .iter 900 901 (.var vd) (.lit K0u) (.mul (.lit 9) (powE 902 (.var 901) 16))
++def kbE (vd : ℕ) : Ex := .iter 900 901 (.var vd) (.lit K0u) (.mul (.lit 9) (powE 902 (.var 901) 12))
+ 
+-theorem Kb_succ (K0 d : ℕ) : Kb K0 (d + 1) = 9 * Kb K0 d ^ 16 := by
+-  show (3 * Kb K0 d ^ 8) * (3 * Kb K0 d ^ 8) = _; ring
++theorem Kb_succ (K0 d : ℕ) : Kb K0 (d + 1) = 9 * Kb K0 d ^ 12 := by
++  show (3 * Kb K0 d ^ 6) * (3 * Kb K0 d ^ 6) = _; ring
+ 
+-theorem iterF_Kb (K0 : ℕ) : ∀ d, iterF (fun _ s => 9 * s ^ 16) K0 d = Kb K0 d
++theorem iterF_Kb (K0 : ℕ) : ∀ d, iterF (fun _ s => 9 * s ^ 12) K0 d = Kb K0 d
+   | 0 => rfl
+   | d + 1 => by rw [iterF, iterF_Kb K0 d, Kb_succ]
+ 
+@@ -55,7 +55,7 @@ theorem eval_kbE (vd : ℕ) : eval σ A (kbE vd) = Kb K0u (σ vd) := by
+   congr 1
+   funext j s
+   simp only [Ex.eval]
+-  rw [eval_powE 902 _ 16 (fun i => by simp [Ex.eval])]
++  rw [eval_powE 902 _ 12 (fun i => by simp [Ex.eval])]
+   simp [Ex.eval]
+ 
+ /-- One step of the search for `ℓ`. -/
+@@ -83,22 +83,22 @@ theorem eval_ellE : eval σ A ellE = ellOf (σ 0) := by
+   rw [eval_kbE]
+   simp [Ex.eval, ellStep]
+ 
+-/-- `3 K^8` (`K` in `vK`). -/
+-def gE (vK : ℕ) : Ex := .mul (.lit 3) (powE 906 (.var vK) 8)
++/-- `3 K^6` (`K` in `vK`). -/
++def gE (vK : ℕ) : Ex := .mul (.lit 3) (powE 906 (.var vK) 6)
+ 
+-theorem eval_gE {vK : ℕ} (h : vK ≠ 906) : eval σ A (gE vK) = 3 * σ vK ^ 8 := by
++theorem eval_gE {vK : ℕ} (h : vK ≠ 906) : eval σ A (gE vK) = 3 * σ vK ^ 6 := by
+   simp only [gE, Ex.eval]
+-  rw [eval_powE 906 _ 8 (fun i => by simp [Ex.eval, Function.update_of_ne h])]
++  rw [eval_powE 906 _ 6 (fun i => by simp [Ex.eval, Function.update_of_ne h])]
+   rfl
+ 
+-/-- `(3 K^8)^4`. -/
++/-- `(3 K^6)^4`. -/
+ def g4E (vK : ℕ) : Ex := powE 907 (gE vK) 4
+ 
+-theorem eval_g4E {vK : ℕ} (h : vK ≠ 906) (h' : vK ≠ 907) : eval σ A (g4E vK) = (3 * σ vK ^ 8) ^ 4 := by
++theorem eval_g4E {vK : ℕ} (h : vK ≠ 906) (h' : vK ≠ 907) : eval σ A (g4E vK) = (3 * σ vK ^ 6) ^ 4 := by
+   rw [g4E, eval_powE 907 _ 4 (fun i => by rw [eval_gE h, eval_gE h, Function.update_of_ne h'])]
+   rw [eval_gE h]
+ 
+-theorem Gs_eq (K0 d : ℕ) : Gs K0 d = 3 * Kb K0 d ^ 8 := rfl
++theorem Gs_eq (K0 d : ℕ) : Gs K0 d = 3 * Kb K0 d ^ 6 := rfl
+ 
+ /-- `Nc 48 d λ` (`Kb 48 d` in `vK`, `λ` in `vl`). -/
+ def NcE (vK vl : ℕ) : Ex := .prod 908 (g4E vK) (.lit 0) (.add (tBE vl) (.lit 1))
+@@ -122,7 +122,7 @@ theorem nonRects_eq (G : ℕ) : nonRects G = G ^ 4 - (rects G).card := by
+   rw [filter_not, card_sdiff, filter_mem_eq_inter, univ_inter]
+   simp [Fintype.card_prod]; ring_nf
+ 
+-/-- `mult (3 K^8) λ` (`K` in `vK`, `λ` in `vl`). -/
++/-- `mult (3 K^6) λ` (`K` in `vK`, `λ` in `vl`). -/
+ def multV (vK vl : ℕ) : Ex :=
+   .lett 910 (gE vK) (.lett 911 (.div (.mul (.var 910) (.sub (.var 910) (.lit 1))) (.lit 2))
+     (.lett 912 (.mul (.var 911) (.var 911))
+@@ -132,7 +132,7 @@ def multV (vK vl : ℕ) : Ex :=
+ theorem eval_multV {vK vl d L : ℕ} (h1 : vK ≠ 906) (h3 : vl < 910) (hK : σ vK = Kb K0u d) (hl : σ vl = L) :
+     eval σ A (multV vK vl) = mult (Gs K0u d) L := by
+   rw [multV, eval_lett, eval_gE h1, hK]
+-  set G := 3 * Kb K0u d ^ 8
++  set G := 3 * Kb K0u d ^ 6
+   set σ1 := Function.update σ 910 G
+   rw [eval_lett]
+   have e2 : eval σ1 A (.div (.mul (.var 910) (.sub (.var 910) (.lit 1))) (.lit 2)) = G * (G - 1) / 2 := by
+diff --git a/FactoringAux/UniSet.lean b/FactoringAux/UniSet.lean
+index f84b258..0bc859f 100644
+--- a/FactoringAux/UniSet.lean
++++ b/FactoringAux/UniSet.lean
+@@ -5,10 +5,10 @@ Setting the literal variables.
+   `Ex.comp _ _ 1000`). **`setBlock_spec`**: if every expression's value is fixed by the scalar `q` (outside the block),
+   the block holds the values, every other scalar below `1000` and every array is kept, and the cost is at most
+   `length · (C + 2) + 1` for a per-expression cost bound `C`.
+-* `GEx q` (`3 K^8` for `K` in `q`), `lvlExs q`, **`lvlSet p q := setBlock p (lvlExs q)`**; **`lvlSet_spec`**: with `K` in
+-  scalar `q`, the block `p … p+11` holds `lvlVals K (3 K^8)` (so every literal variable of `lvlOk p K (3 K^8)` holds its
++* `GEx q` (`3 K^6` for `K` in `q`), `lvlExs q`, **`lvlSet p q := setBlock p (lvlExs q)`**; **`lvlSet_spec`**: with `K` in
++  scalar `q`, the block `p … p+11` holds `lvlVals K (3 K^6)` (so every literal variable of `lvlOk p K (3 K^6)` holds its
+   literal), the other scalars below `1000` and the arrays are kept, and the cost is at most
+-  `12 · ((64 (V+1)^3)^5 + 2) + 1` for `V = lvlV K = (K+2)^(3K^8+50)`.
++  `12 · ((64 (V+1)^3)^5 + 2) + 1` for `V = lvlV K = (K+2)^(3K^6+50)`.
+ 
+ Values are bounded with `Bdd` and the cost with `cost_le_of_Bdd` (`EngineBound.lean`).
+ 
+@@ -105,10 +105,10 @@ end Bdd
+ 
+ /-! ### The level's values from `K` -/
+ 
+-/-- `3 K^8` for `K` in scalar `q` (product variable `999`). -/
+-def GEx (q : ℕ) : Ex := .mul (.lit 3) (nprod 999 (.lit 8) (.var q))
++/-- `3 K^6` for `K` in scalar `q` (product variable `999`). -/
++def GEx (q : ℕ) : Ex := .mul (.lit 3) (nprod 999 (.lit 6) (.var q))
+ 
+-/-- The expressions of `lvlVals K (3 K^8)` from `K` in scalar `q`. -/
++/-- The expressions of `lvlVals K (3 K^6)` from `K` in scalar `q`. -/
+ def lvlExs (q : ℕ) : List Ex :=
+   [.var q, GEx q, .mul (GEx q) (GEx q), .mul (GEx q) (.mul (GEx q) (GEx q)), .add (.mul (.lit 2) (GEx q)) (.lit 1),
+     nprod 999 (GEx q) (.var q), .mul (.lit 12) (nprod 999 (.lit 3) (GEx q)), .mul (.lit 11) (nprod 999 (.lit 4) (GEx q)),
+@@ -119,7 +119,7 @@ def lvlExs (q : ℕ) : List Ex :=
+ def lvlSet (p q : ℕ) : Cmd := setBlock p (lvlExs q)
+ 
+ /-- The value bound of `lvlSet`. -/
+-def lvlV (K : ℕ) : ℕ := (K + 2) ^ (3 * K ^ 8 + 50)
++def lvlV (K : ℕ) : ℕ := (K + 2) ^ (3 * K ^ 6 + 50)
+ 
+ section Vals
+ 
+@@ -128,21 +128,21 @@ variable {q K : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ}
+ theorem upd_q (hq : q ≠ 999) (hσ : σ q = K) (j : ℕ) : Function.update σ 999 j q = K := by
+   rw [Function.update_of_ne hq, hσ]
+ 
+-theorem eval_GEx (hq : q ≠ 999) (hσ : σ q = K) : eval σ A (GEx q) = 3 * K ^ 8 := by
++theorem eval_GEx (hq : q ≠ 999) (hσ : σ q = K) : eval σ A (GEx q) = 3 * K ^ 6 := by
+   simp only [GEx, eval]
+   rw [eval_nprod_const (c := K) (fun j => by simp only [eval]; exact upd_q hq hσ j)]
+   rfl
+ 
+ /-- The facts on `V` used by the value bounds. -/
+ structure VFacts (K V : ℕ) : Prop where
+-  pK : ∀ j ≤ 3 * K ^ 8 + 50, K ^ j ≤ V
+-  pG : 24 * (3 * K ^ 8 + 1) ^ 4 ≤ V
++  pK : ∀ j ≤ 3 * K ^ 6 + 50, K ^ j ≤ V
++  pG : 24 * (3 * K ^ 6 + 1) ^ 4 ≤ V
+ 
+ theorem VFacts.one {K V : ℕ} (h : VFacts K V) : 1 ≤ V := by have := h.pK 0 (by omega); simpa using this
+ 
+-theorem VFacts.cG {K V : ℕ} (h : VFacts K V) {c k : ℕ} (hc : c ≤ 24) (hk : k ≤ 4) : c * (3 * K ^ 8) ^ k ≤ V := by
++theorem VFacts.cG {K V : ℕ} (h : VFacts K V) {c k : ℕ} (hc : c ≤ 24) (hk : k ≤ 4) : c * (3 * K ^ 6) ^ k ≤ V := by
+   refine le_trans ?_ h.pG
+-  have h1 : (3 * K ^ 8) ^ k ≤ (3 * K ^ 8 + 1) ^ 4 :=
++  have h1 : (3 * K ^ 6) ^ k ≤ (3 * K ^ 6 + 1) ^ 4 :=
+     (Nat.pow_le_pow_left (by omega) k).trans (Nat.pow_le_pow_right (by omega) hk)
+   exact Nat.mul_le_mul hc h1
+ 
+@@ -151,42 +151,42 @@ theorem lvlV_facts (K : ℕ) : VFacts K (lvlV K) where
+   pG := by
+     unfold lvlV
+     have h2 : 2 ≤ K + 2 := by omega
+-    have hG : 3 * K ^ 8 + 1 ≤ (K + 2) ^ 10 := by
+-      have a : K ^ 8 ≤ (K + 2) ^ 8 := Nat.pow_le_pow_left (by omega) 8
++    have hG : 3 * K ^ 6 + 1 ≤ (K + 2) ^ 10 := by
++      have a : K ^ 6 ≤ (K + 2) ^ 8 := (Nat.pow_le_pow_left (by omega : K ≤ K+2) 6).trans (Nat.pow_le_pow_right (by omega) (by decide))
+       have b : 4 ≤ (K + 2) ^ 2 := by nlinarith
+       have c : 1 ≤ (K + 2) ^ 8 := Nat.one_le_pow _ _ (by omega)
+       have : (K + 2) ^ 10 = (K + 2) ^ 2 * (K + 2) ^ 8 := by ring
+       nlinarith
+     have h24 : 24 ≤ (K + 2) ^ 5 := le_trans (by norm_num) (Nat.pow_le_pow_left h2 5)
+-    calc 24 * (3 * K ^ 8 + 1) ^ 4 ≤ (K + 2) ^ 5 * ((K + 2) ^ 10) ^ 4 :=
++    calc 24 * (3 * K ^ 6 + 1) ^ 4 ≤ (K + 2) ^ 5 * ((K + 2) ^ 10) ^ 4 :=
+           Nat.mul_le_mul h24 (Nat.pow_le_pow_left hG 4)
+       _ = (K + 2) ^ 45 := by ring
+-      _ ≤ (K + 2) ^ (3 * K ^ 8 + 50) := Nat.pow_le_pow_right (by omega) (by omega)
++      _ ≤ (K + 2) ^ (3 * K ^ 6 + 50) := Nat.pow_le_pow_right (by omega) (by omega)
+ 
+ variable {V : ℕ}
+ 
+ theorem bdd_GEx (hV : VFacts K V) (hq : q ≠ 999) (hσ : σ q = K) : Bdd V σ A (GEx q) := by
+   have l : ∀ c ≤ 24, c ≤ V := fun c hc => by simpa using hV.cG (c := c) (k := 0) hc (by omega)
+   have hK1 : K ≤ V := by simpa using hV.pK 1 (by omega)
+-  have hn : Bdd V σ A (nprod 999 (.lit 8) (.var q)) :=
+-    bdd_nprod_const (c := K) (l 8 (by omega)) (fun j => by show _ ≤ V; rw [upd_q hq hσ j]; exact hK1)
++  have hn : Bdd V σ A (nprod 999 (.lit 6) (.var q)) :=
++    bdd_nprod_const (c := K) (l 6 (by omega)) (fun j => by show _ ≤ V; rw [upd_q hq hσ j]; exact hK1)
+       (fun j => by simp only [eval]; exact upd_q hq hσ j) (fun j hj => hV.pK j (by simp only [eval] at hj; omega))
+   refine ⟨l 3 (by omega), hn, ?_⟩
+-  show 3 * eval σ A (nprod 999 (.lit 8) (.var q)) ≤ V
++  show 3 * eval σ A (nprod 999 (.lit 6) (.var q)) ≤ V
+   rw [eval_nprod_const (c := K) (fun j => by simp only [eval]; exact upd_q hq hσ j)]
+   simp only [eval]
+   simpa using hV.cG (c := 1) (k := 1) (by omega) (by omega)
+ 
+-/-- Products of constants `G = 3 K^8`. -/
++/-- Products of constants `G = 3 K^6`. -/
+ theorem bdd_nprodG (hV : VFacts K V) (hq : q ≠ 999) (hσ : σ q = K) (k : ℕ) (hk : k ≤ 4) :
+     Bdd V σ A (nprod 999 (.lit k) (GEx q)) :=
+-  bdd_nprod_const (c := 3 * K ^ 8) (show k ≤ V by simpa using hV.cG (c := k) (k := 0) (by omega) (by omega))
++  bdd_nprod_const (c := 3 * K ^ 6) (show k ≤ V by simpa using hV.cG (c := k) (k := 0) (by omega) (by omega))
+     (fun j => bdd_GEx hV hq (upd_q hq hσ j)) (fun j => eval_GEx hq (upd_q hq hσ j))
+     (fun j hj => by simpa using hV.cG (c := 1) (k := j) (by omega) (by simp only [eval] at hj; omega))
+ 
+ theorem eval_nprodG (hq : q ≠ 999) (hσ : σ q = K) (k : ℕ) :
+-    eval σ A (nprod 999 (.lit k) (GEx q)) = (3 * K ^ 8) ^ k := by
+-  rw [eval_nprod_const (c := 3 * K ^ 8) (fun j => eval_GEx hq (upd_q hq hσ j))]; rfl
++    eval σ A (nprod 999 (.lit k) (GEx q)) = (3 * K ^ 6) ^ k := by
++  rw [eval_nprod_const (c := 3 * K ^ 6) (fun j => eval_GEx hq (upd_q hq hσ j))]; rfl
+ 
+ theorem eval_nprodVq (hq : q ≠ 999) (hσ : σ q = K) (n : Ex) :
+     eval σ A (nprod 999 n (.var q)) = K ^ eval σ A n :=
+@@ -196,8 +196,8 @@ end Vals
+ 
+ /-- The value and the value bound of each of `lvlExs`. -/
+ theorem lvlExs_spec {q K V : ℕ} (hV : VFacts K V) (hq : q ≠ 999) :
+-    ∀ i (hi : i < (lvlExs q).length) (hi' : i < (lvlVals K (3 * K ^ 8)).length) (σ : ℕ → ℕ) (A : ℕ → ℕ → ℕ),
+-      σ q = K → eval σ A (lvlExs q)[i] = (lvlVals K (3 * K ^ 8))[i] ∧ Bdd V σ A (lvlExs q)[i] := by
++    ∀ i (hi : i < (lvlExs q).length) (hi' : i < (lvlVals K (3 * K ^ 6)).length) (σ : ℕ → ℕ) (A : ℕ → ℕ → ℕ),
++      σ q = K → eval σ A (lvlExs q)[i] = (lvlVals K (3 * K ^ 6))[i] ∧ Bdd V σ A (lvlExs q)[i] := by
+   intro i hi _ σ A hσ
+   have eG := eval_GEx (A := A) hq hσ
+   have bG := bdd_GEx (A := A) hV hq hσ
+@@ -213,7 +213,7 @@ theorem lvlExs_spec {q K V : ℕ} (hV : VFacts K V) (hq : q ≠ 999) :
+   have g3 := hV.cG (c := 3) (k := 1) (by omega) (by omega)
+   simp only [one_mul, pow_one] at c2 c3 c4 g3
+   have one := hV.one
+-  set G := 3 * K ^ 8 with hG
++  set G := 3 * K ^ 6 with hG
+   have sq : G * G = G ^ 2 := by ring
+   have cu : G * (G * G) = G ^ 3 := by ring
+   have qu : G * G * (G * G) = G ^ 4 := by ring
+@@ -269,17 +269,17 @@ theorem cost_le5 {V : ℕ} {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} {e : Ex}
+   (cost_le_of_Bdd A e σ hb).trans (Nat.pow_le_pow_right (by have := Nat.one_le_pow 3 (V + 1) (by omega); omega) hd)
+ 
+ /-- **`lvlSet`**: with `K` in scalar `q` (outside the block, below `999`), the block `p … p+11` holds
+-`lvlVals K (3 K^8)`, every other scalar below `1000` and every array is kept, and the cost is at most
++`lvlVals K (3 K^6)`, every other scalar below `1000` and every array is kept, and the cost is at most
+ `12 · ((64 (lvlV K + 1)^3)^5 + 2) + 1`. -/
+ theorem lvlSet_spec {p q K : ℕ} (st : St) (hK : st.sc q = K) (hp : p + 12 ≤ 1000) (hq : q < p ∨ p + 12 ≤ q)
+     (hq9 : q < 999) :
+-    (∀ i (hi : i < 12), (Cmd.run (lvlSet p q) st).1.sc (p + i) = (lvlVals K (3 * K ^ 8))[i]) ∧
+-      (∀ v k, lvlOk p K (3 * K ^ 8) v k → (Cmd.run (lvlSet p q) st).1.sc v = k) ∧
++    (∀ i (hi : i < 12), (Cmd.run (lvlSet p q) st).1.sc (p + i) = (lvlVals K (3 * K ^ 6))[i]) ∧
++      (∀ v k, lvlOk p K (3 * K ^ 6) v k → (Cmd.run (lvlSet p q) st).1.sc v = k) ∧
+       (∀ y < 1000, (y < p ∨ p + 12 ≤ y) → (Cmd.run (lvlSet p q) st).1.sc y = st.sc y) ∧
+       (Cmd.run (lvlSet p q) st).1.ar = st.ar ∧
+       (Cmd.run (lvlSet p q) st).2 ≤ 12 * ((64 * (lvlV K + 1) ^ 3) ^ 5 + 2) + 1 := by
+   have hV := lvlV_facts K
+-  have h := setBlock_spec q K ((64 * (lvlV K + 1) ^ 3) ^ 5) (lvlExs q) (lvlVals K (3 * K ^ 8)) p st rfl hp hq (by omega) hK
++  have h := setBlock_spec q K ((64 * (lvlV K + 1) ^ 3) ^ 5) (lvlExs q) (lvlVals K (3 * K ^ 6)) p st rfl hp hq (by omega) hK
+     (fun i hi hi' => ⟨lvlExs_vb q hq9 _ (List.getElem_mem hi), fun σ A hσ => by
+       obtain ⟨e1, b1⟩ := lvlExs_spec hV (by omega) i hi hi' σ A hσ
+       exact ⟨e1, cost_le5 b1 (lvlExs_dp q _ (List.getElem_mem hi))⟩⟩)
+diff --git a/FactoringAux/UniTopSpec.lean b/FactoringAux/UniTopSpec.lean
+index b1feac8..53c15ef 100644
+--- a/FactoringAux/UniTopSpec.lean
++++ b/FactoringAux/UniTopSpec.lean
+@@ -22,39 +22,39 @@ section Top
+ variable {σ : ℕ → ℕ} {A : ℕ → ℕ → ℕ} {m n k K : ℕ}
+ 
+ theorem top_search (hK : 2 ≤ K) (hm : 1 < m) (h10 : σ 10 = m) (h11 : σ 11 = sOf n) (h0 : σ 0 = n) (h2 : σ 2 = k)
+-    (hkn : k ≤ n) (h12 : σ 12 = Ltop K (3 * K ^ 8) (sOf n)) :
+-    eval σ A (GroupEx.searchE (gsTop K (3 * K ^ 8)) 13 14) =
+-      firstGood (okG (clusterNet (sOf n) (ZMod m) (numCells (A 0) 1 n) k (numCells (A 1) k (n - k)) (3 * K ^ 8)
+-        (by positivity)) K (Ltop K (3 * K ^ 8) (sOf n)) (by omega)) (K ^ (3 * K ^ 8)) (K ^ (3 * K ^ 8)) := by
+-  have hg : 0 < 3 * K ^ 8 := by positivity
++    (hkn : k ≤ n) (h12 : σ 12 = Ltop K (3 * K ^ 6) (sOf n)) :
++    eval σ A (GroupEx.searchE (gsTop K (3 * K ^ 6)) 13 14) =
++      firstGood (okG (clusterNet (sOf n) (ZMod m) (numCells (A 0) 1 n) k (numCells (A 1) k (n - k)) (3 * K ^ 6)
++        (by positivity)) K (Ltop K (3 * K ^ 6) (sOf n)) (by omega)) (K ^ (3 * K ^ 6)) (K ^ (3 * K ^ 6)) := by
++  have hg : 0 < 3 * K ^ 6 := by positivity
+   have H2 := clusterHyp (A := A) (σ₀ := σ) hm hg h10 h11 h0 h2 hkn (sOf_spec n)
+   have hr2 := coarsen_rep H2 (show 10 < 13 by norm_num)
+-  exact GroupEx.eval_searchE (S := gsTop K (3 * K ^ 8)) (L := Ltop K (3 * K ^ 8) (sOf n)) (show 0 < K by omega) hg hm hr2
++  exact GroupEx.eval_searchE (S := gsTop K (3 * K ^ 6)) (L := Ltop K (3 * K ^ 6) (sOf n)) (show 0 < K by omega) hg hm hr2
+     (show 10 < 13 by norm_num) (show 12 < 13 by norm_num) (show 13 ≤ 13 by norm_num) (show 13 ≤ 14 by norm_num)
+     (show 13 ≤ 15 by norm_num) (show (13 : ℕ) ≠ 14 by norm_num) (show (13 : ℕ) ≠ 15 by norm_num)
+     (show (14 : ℕ) ≠ 15 by norm_num) (show 13 < 26 by norm_num) (show 14 < 26 by norm_num)
+     (show 15 < 26 by norm_num) h12 (Ag.refl _ _)
+ 
+ theorem top_tab_rep (hK : 2 ≤ K) (hm : 1 < m) (h10 : σ 10 = m) (h11 : σ 11 = sOf n) (h0 : σ 0 = n) (h2 : σ 2 = k)
+-    (hkn : k ≤ n) (h12 : σ 12 = Ltop K (3 * K ^ 8) (sOf n)) {xf : ℕ} (h15 : σ 15 = xf) :
+-    TRep m 16 σ A 82 83 (GroupEx.tab (gsTop K (3 * K ^ 8)))
+-      (((clusterNet (sOf n) (ZMod m) (numCells (A 0) 1 n) k (numCells (A 1) k (n - k)) (3 * K ^ 8)
+-        (by positivity)).coarsen (chiOf K (3 * K ^ 8) xf (by omega))).toClique (Ltop K (3 * K ^ 8) (sOf n))) := by
+-  have hg : 0 < 3 * K ^ 8 := by positivity
++    (hkn : k ≤ n) (h12 : σ 12 = Ltop K (3 * K ^ 6) (sOf n)) {xf : ℕ} (h15 : σ 15 = xf) :
++    TRep m 16 σ A 82 83 (GroupEx.tab (gsTop K (3 * K ^ 6)))
++      (((clusterNet (sOf n) (ZMod m) (numCells (A 0) 1 n) k (numCells (A 1) k (n - k)) (3 * K ^ 6)
++        (by positivity)).coarsen (chiOf K (3 * K ^ 6) xf (by omega))).toClique (Ltop K (3 * K ^ 6) (sOf n))) := by
++  have hg : 0 < 3 * K ^ 6 := by positivity
+   have H3 := clusterHyp (A := A) (σ₀ := σ) hm hg h10 h11 h0 h2 hkn (sOf_spec n)
+   have hr3 := (coarsen_rep H3 (show 10 < 13 by norm_num)).mono (show 13 ≤ 16 by norm_num)
+-  exact GroupEx.group_rep (S := gsTop K (3 * K ^ 8)) (x := xf) (L := Ltop K (3 * K ^ 8) (sOf n)) (show 0 < K by omega) hg hm
++  exact GroupEx.group_rep (S := gsTop K (3 * K ^ 6)) (x := xf) (L := Ltop K (3 * K ^ 6) (sOf n)) (show 0 < K by omega) hg hm
+     hr3 (show 10 < 16 by norm_num) (show 15 < 16 by norm_num) (show 12 < 16 by norm_num)
+     (show 16 ≤ 26 by norm_num) h15 h12
+ 
+ theorem top_value (hK : 2 ≤ K) (m : ℕ) (N : ℕ) (hN1 : 1 ≤ N) (hNn : N < 2 ^ n) (x : ℕ) :
+-    (((clusterNet (sOf n) (ZMod m) N k x (3 * K ^ 8) (by positivity)).coarsen
+-      (chiOf K (3 * K ^ 8) (firstGood (okG (clusterNet (sOf n) (ZMod m) N k x (3 * K ^ 8) (by positivity)) K
+-        (Ltop K (3 * K ^ 8) (sOf n)) (by omega)) (K ^ (3 * K ^ 8)) (K ^ (3 * K ^ 8))) (by omega))).toClique
+-          (Ltop K (3 * K ^ 8) (sOf n))).value =
++    (((clusterNet (sOf n) (ZMod m) N k x (3 * K ^ 6) (by positivity)).coarsen
++      (chiOf K (3 * K ^ 6) (firstGood (okG (clusterNet (sOf n) (ZMod m) N k x (3 * K ^ 6) (by positivity)) K
++        (Ltop K (3 * K ^ 6) (sOf n)) (by omega)) (K ^ (3 * K ^ 6)) (K ^ (3 * K ^ 6))) (by omega))).toClique
++          (Ltop K (3 * K ^ 6) (sOf n))).value =
+       ((N.divisors.filter (fun d => d / 2 ^ k = x)).card : ZMod m) := by
+   set s := sOf n
+-  set g := 3 * K ^ 8
++  set g := 3 * K ^ 6
+   have hg : 0 < g := by positivity
+   set CN := clusterNet s (ZMod m) N k x g hg
+   obtain ⟨x0, hx0, hok⟩ := good_exists CN (clP s g) (10 * (pA s * pA s) * fw s) (clusterNet_fits s _ N k x g hg)
+@@ -90,14 +90,14 @@ theorem countM_spec {m n k ℓ : ℕ} (st : St) (hm : 1 < m) (h10 : st.sc 10 = m
+       (∀ a, a ≠ 3 → (Cmd.run (countM UP) st).1.ar a = st.ar a) := by
+   have : NeZero m := ⟨by omega⟩
+   set K := Kb K0u ℓ
+-  set L := Ltop K (3 * K ^ 8) (sOf n)
++  set L := Ltop K (3 * K ^ 6) (sOf n)
+   have hK : 2 ≤ K := Kb_ge K0u (by norm_num) ℓ
+   set N := numCells (st.ar 0) 1 n
+   set x := numCells (st.ar 1) k (n - k)
+-  have hg : 0 < 3 * K ^ 8 := by positivity
+-  set CN := clusterNet (sOf n) (ZMod m) N k x (3 * K ^ 8) hg
+-  set xf := firstGood (okG CN K L (by omega)) (K ^ (3 * K ^ 8)) (K ^ (3 * K ^ 8))
+-  set Tt := (CN.coarsen (chiOf K (3 * K ^ 8) xf (by omega))).toClique L
++  have hg : 0 < 3 * K ^ 6 := by positivity
++  set CN := clusterNet (sOf n) (ZMod m) N k x (3 * K ^ 6) hg
++  set xf := firstGood (okG CN K L (by omega)) (K ^ (3 * K ^ 6)) (K ^ (3 * K ^ 6))
++  set Tt := (CN.coarsen (chiOf K (3 * K ^ 6) xf (by omega))).toClique L
+   rw [countM]
+   repeat rw [Cmd.run_seq]
+   -- c1: 15 := xf
+diff --git a/FactoringAux/UniTopV.lean b/FactoringAux/UniTopV.lean
+index f42d417..5baa190 100644
+--- a/FactoringAux/UniTopV.lean
++++ b/FactoringAux/UniTopV.lean
+@@ -15,7 +15,7 @@ and are shared.
+   `TopV.clχE_LS`, `TopV.coarsen_LS`.
+ * **`TopV.L0E_vb`**, **`TopV.searchE_vb`**, **`TopV.tab_vb`**: every variable below `1000`.
+ * `topExs q`, **`topSet q := setBlock 5 (topExs q)`**; **`topSet_spec`**: with `K` in scalar `q` (`q < 5` or `10 ≤ q`,
+-  `q < 999`), the scalars `5 … 9` hold `topVals K (3 K^8)`, every other scalar below `1000` and every array is kept,
++  `q < 999`), the scalars `5 … 9` hold `topVals K (3 K^6)`, every other scalar below `1000` and every array is kept,
+   and the cost is at most `5 · ((64 (lvlV K + 1)^3)^5 + 2) + 1`.
+ 
+ Not an audit surface.
+@@ -31,7 +31,7 @@ namespace Factoring.Aux
+ 
+ open Ex MulEx Factoring.Aux.Copied Factoring.Aux.Copied.PLib
+ 
+-/-- The values of the top's literal variables `5 … 9` (`g = 3 K^8` in the engine). -/
++/-- The values of the top's literal variables `5 … 9` (`g = 3 K^6` in the engine). -/
+ def topVals (K g : ℕ) : List ℕ := [K, g, K ^ 3, 2 * g + 1, K ^ g]
+ 
+ /-- The top's literal variables `5 … 9`. -/
+@@ -165,7 +165,7 @@ end TopV
+ 
+ /-! ### Setting the top's literal variables -/
+ 
+-/-- The expressions of `topVals K (3 K^8)` from `K` in scalar `q` (entries `0, 1, 10, 4, 5` of `lvlExs q`). -/
++/-- The expressions of `topVals K (3 K^6)` from `K` in scalar `q` (entries `0, 1, 10, 4, 5` of `lvlExs q`). -/
+ def topExs (q : ℕ) : List Ex :=
+   [.var q, GEx q, nprod 999 (.lit 3) (.var q), .add (.mul (.lit 2) (GEx q)) (.lit 1), nprod 999 (GEx q) (.var q)]
+ 
+@@ -173,8 +173,8 @@ def topExs (q : ℕ) : List Ex :=
+ def topSet (q : ℕ) : Cmd := setBlock 5 (topExs q)
+ 
+ theorem topExs_spec {q K V : ℕ} (hV : VFacts K V) (hq : q ≠ 999) :
+-    ∀ i (hi : i < (topExs q).length) (hi' : i < (topVals K (3 * K ^ 8)).length) (σ : ℕ → ℕ) (A : ℕ → ℕ → ℕ),
+-      σ q = K → eval σ A (topExs q)[i] = (topVals K (3 * K ^ 8))[i] ∧ Bdd V σ A (topExs q)[i] := by
++    ∀ i (hi : i < (topExs q).length) (hi' : i < (topVals K (3 * K ^ 6)).length) (σ : ℕ → ℕ) (A : ℕ → ℕ → ℕ),
++      σ q = K → eval σ A (topExs q)[i] = (topVals K (3 * K ^ 6))[i] ∧ Bdd V σ A (topExs q)[i] := by
+   intro i hi _ σ A hσ
+   rcases i with _ | _ | _ | _ | _ | i
+   · exact lvlExs_spec hV hq 0 (by simp [lvlExs]) (by simp [lvlVals]) σ A hσ
+@@ -185,11 +185,11 @@ theorem topExs_spec {q K V : ℕ} (hV : VFacts K V) (hq : q ≠ 999) :
+   · exact absurd hi (by simp [topExs])
+ 
+ /-- **`topSet`**: with `K` in scalar `q` (`q < 5` or `10 ≤ q`, `q < 999`), the scalars `5 … 9` hold
+-`topVals K (3 K^8)`, every other scalar below `1000` and every array is kept, and the cost is at most
++`topVals K (3 K^6)`, every other scalar below `1000` and every array is kept, and the cost is at most
+ `5 · ((64 (lvlV K + 1)^3)^5 + 2) + 1`. -/
+ theorem topSet_spec {q K : ℕ} (st : St) (hK : st.sc q = K) (hq : q < 5 ∨ 10 ≤ q) (hq9 : q < 999) :
+-    (∀ i (hi : i < 5), (Cmd.run (topSet q) st).1.sc (5 + i) = (topVals K (3 * K ^ 8))[i]) ∧
+-      (∀ v k, topOk K (3 * K ^ 8) v k → (Cmd.run (topSet q) st).1.sc v = k) ∧
++    (∀ i (hi : i < 5), (Cmd.run (topSet q) st).1.sc (5 + i) = (topVals K (3 * K ^ 6))[i]) ∧
++      (∀ v k, topOk K (3 * K ^ 6) v k → (Cmd.run (topSet q) st).1.sc v = k) ∧
+       (∀ y < 1000, (y < 5 ∨ 10 ≤ y) → (Cmd.run (topSet q) st).1.sc y = st.sc y) ∧
+       (Cmd.run (topSet q) st).1.ar = st.ar ∧
+       (Cmd.run (topSet q) st).2 ≤ 5 * ((64 * (lvlV K + 1) ^ 3) ^ 5 + 2) + 1 := by
+@@ -199,7 +199,7 @@ theorem topSet_spec {q K : ℕ} (st : St) (hK : st.sc q = K) (hq : q < 5 ∨ 10
+     have hl : ∀ e ∈ topExs q, e ∈ lvlExs q := by
+       intro e he; simp only [topExs, lvlExs, List.mem_cons, List.not_mem_nil, or_false] at he ⊢; tauto
+     exact ⟨lvlExs_vb q hq9 e (hl e he), lvlExs_dp q e (hl e he)⟩
+-  have h := setBlock_spec q K ((64 * (lvlV K + 1) ^ 3) ^ 5) (topExs q) (topVals K (3 * K ^ 8)) 5 st rfl
++  have h := setBlock_spec q K ((64 * (lvlV K + 1) ^ 3) ^ 5) (topExs q) (topVals K (3 * K ^ 6)) 5 st rfl
+     (by simp [topExs]) (by simpa [topExs] using hq) (by omega) hK
+     (fun i hi hi' => ⟨(hvb _ (List.getElem_mem hi)).1, fun σ A hσ => by
+       obtain ⟨e1, b1⟩ := topExs_spec hV (by omega) i hi hi' σ A hσ

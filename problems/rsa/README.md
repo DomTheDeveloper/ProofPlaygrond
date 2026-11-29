@@ -1,8 +1,11 @@
 # RSA, factorization and cryptography
 
+[Certified midpoint exclusions and signed measurements](papers/signed-midpoints/paper.pdf)
+
 - [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
 - [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)
 - [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](one-time-pad-thesis/) · [PDF](one-time-pad-thesis/paper.pdf)
+- [Equal Pairwise GCDs and LCMs in Families of Almost Primes](papers/gcd-sunflowers/paper.pdf) · [Markdown](papers/gcd-sunflowers/paper.md) · [Lean](lean/projects/gcd-sunflowers/) · [Witnesses and verification](artifacts/gcd-sunflowers/)
 - [Original binary multiplication paper](binary-multiplication/)
 
 ## Seven-volume research series
@@ -61,5 +64,7 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 ## Experiments
 
 [RSA experiment records and data](experiments/)
+
+[Reciprocal exponents in semiprime factoring](papers/factoring-exponents/paper.pdf) · [Formal results](lean/projects/factoring-exponents/README.md) · [Data](artifacts/factoring-exponents/README.md)
 
 [Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)

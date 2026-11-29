@@ -1,7 +1,10 @@
 # Semiprime research from the factoring and restoration study
 
+[Certified midpoint exclusions and signed measurements](signed-midpoints/README.md)
+
 | Topic | Paper or research record | Lean | Python | Witnesses |
 | --- | --- | --- | --- | --- |
+| Equal pairwise GCDs and LCMs | [IEEE paper](../papers/gcd-sunflowers/paper.pdf) | [Proofs](../lean/projects/gcd-sunflowers/) | [Verifier](../code/gcd-sunflowers/verify.py) | [Witnesses and proofs by result](gcd-sunflowers/) |
 | Prime products and binary multiplication | [Paper](../binary-product-polytopes/paper.pdf) · [TeX](prime-products/paper.tex) | [Restoration](../lean/projects/restoration/) · [GCD sunflowers](../lean/projects/gcd-sunflowers/) | [Enumeration](../code/prime-products/) | [Counts](../witness/prime-products/) |
 | Nested missing-digit restoration | [Paper](nested-restoration/paper.pdf) · [TeX](nested-restoration/paper.tex) | [DoubleDigits](../lean/projects/nested-restoration/) | [Addition and counting](../code/nested-restoration/) | [Enumerations](../witness/nested-restoration/) |
 | Binary multiplication carries | [Paper](carry-factor/paper.pdf) | [CarryFactor](../lean/projects/carry-factor/) | [Models and tests](../code/carry-factor/) | [Labeled panels](../witness/carry-factor/) |
@@ -13,5 +16,7 @@
 The one-square-root theorem assumes the factor form in its statement. Finding a useful multiplier or a fourth-root-accurate gap list on every semiprime in deterministic polynomial bit time remains open. [Formal statements and proof status](../lean/FACTORING-STUDY.md).
 
 [Companion sawtooth studies](sawtooth/README.md)
+
+[Factoring exponents, weighted divisor counts and the verified benchmark suite](factoring-exponents/README.md)
 
 [Prime-product rows, square forms and exact midpoint counts](tooth-midpoint/README.md) · [Paper](../papers/tooth-midpoint/paper.pdf) · [Lean](../lean/TOOTH-FORMULAS.md) · [Python](../code/tooth-midpoint/).
