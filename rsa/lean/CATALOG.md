@@ -2,13 +2,13 @@
 
 Counts include private lemmas and repeated historical versions. A matched source has the same Lake hash as the input of an earlier build whose compiled object hash was also checked.
 
-[Every declaration location](declarations.tsv) · [Project and source archive hashes](projects.json) · [Exact historical build fingerprints](receipts/matched-builds.json) · [Conjectures and open formalizations](QUESTIONS.md)
+[Five freshly recompiled historical projects](receipts/fresh-historical-builds.json) · [Every declaration location](declarations.tsv) · [Project and source archive hashes](projects.json) · [Exact historical build fingerprints](receipts/matched-builds.json) · [Conjectures and open formalizations](QUESTIONS.md)
 
 | Project | Volumes | Lean files | Theorems and lemmas | Lake matches | Original verification |
 | --- | --- | ---: | ---: | ---: | --- |
 | [restoration](projects/restoration/) | 1 | 14 | 115 | 13 | — |
 | [nested-restoration](projects/nested-restoration/) | 1 | 25 | 169 | 23 | — |
-| [product-hulls](projects/product-hulls/) | 5 | 3 | 26 | 3 | [Record](receipts/product-hulls.txt) |
+| [product-hulls](projects/product-hulls/) | 5 | 4 | 30 | 4 | [Record](receipts/product-hulls.txt) |
 | [tip-collisions](projects/tip-collisions/) | 4 | 1 | 27 | 0 | [Record](receipts/tip-collisions.txt) |
 | [midpoint-witness](projects/midpoint-witness/) | 4 | 1 | 24 | 0 | [Record](receipts/midpoint-witness.txt) |
 | [pascal-bounds](projects/pascal-bounds/) | 6 | 10 | 109 | 0 | — |
@@ -30,7 +30,7 @@ Counts include private lemmas and repeated historical versions. A matched source
 | [step-bounds](projects/step-bounds/) | 4 | 4 | 87 | 0 | [Record](receipts/step-bounds.txt) |
 | [prediction-checks](projects/prediction-checks/) | 6 | 1 | 3 | 0 | [Record](receipts/prediction-checks.txt) |
 | [bit-windows](projects/bit-windows/) | 6 | 4 | 65 | 0 | — |
-| [rates](projects/rates/) | 4 | 1 | 2 | 0 | [Record](receipts/rates.txt) |
+| [rates](projects/rates/) | 4 | 4 | 38 | 0 | [Record](receipts/rates.txt) |
 | [rank-and-work](projects/rank-and-work/) | 4 | 2 | 22 | 0 | — |
 | [carry-factor](projects/carry-factor/) | 6,7 | 3 | 49 | 3 | [Record](receipts/carry-factor.txt) |
 | [semiprime-foundations](projects/semiprime-foundations/) | 4,6,7 | 19 | 124 | 19 | [Record](receipts/semiprime-foundations.txt) |

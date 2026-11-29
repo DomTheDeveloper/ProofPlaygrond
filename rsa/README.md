@@ -41,6 +41,8 @@ lake env lean Audit.lean
 
 The figure script regenerates 14 plots. Six original figures are preserved in the edition. [Independent 68-bit baseline replay](prefix-baselines/data/replayed-68-bit.txt). The larger learning cohort uses its archived predictions and scores.
 
+The self-contained Lean build checks 27 named theorems. A separate replay typechecked 40 original files across five historical projects. The [historical catalogue](lean/CATALOG.md) includes all 270 archived Lean sources from 48 collections.
+
 The full verifier regenerates the complete 8,191-row sawtooth census and verifies the primality chains of the constructed full-width collision pairs. The [numerical receipt](verification.json) records the actual counts. The [formalization guide](lean/README.md) gives the pinned environments for the older versions. The [notebook](middle-bits/data/product-windows.ipynb) retains the controlled prime generators and benchmark definitions. Its full rerun also needs pandas, SymPy, threadpoolctl, and GMP or gmpy2 for fast prime generation.
 
 Pages, experiments, analytic proofs, and original Lean console records are documented separately so a numerical confirmation is never counted as a proof of a universal statement.
