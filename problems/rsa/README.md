@@ -4,7 +4,6 @@
 - [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)
 - [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](one-time-pad-thesis/) · [PDF](one-time-pad-thesis/paper.pdf)
 - [Original binary multiplication paper](binary-multiplication/)
-- [Public RSA challenge audit](challenge-audit/)
 
 ## Seven-volume research series
 
@@ -58,3 +57,7 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 [Historical studies on sawtooth paths, factor bands and carries](artifacts/sawtooth/README.md)
 
 [Factoring and restoration research archive](artifacts/README.md) · [Lean statements](lean/FACTORING-STUDY.md) · [Python](code/README.md) · [Worked witnesses](witness/README.md)
+
+## Experiments
+
+[RSA experiment records and data](experiments/)
