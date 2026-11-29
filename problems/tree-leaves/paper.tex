@@ -1,0 +1,42 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor}
+\usepackage[margin=1.05in,top=0.9in,bottom=0.85in]{geometry}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\definecolor{ink}{HTML}{192B36}
+\definecolor{accent}{HTML}{176467}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\pagestyle{empty}
+\raggedbottom
+\hypersetup{pdftitle={Spanning-Tree Leaves and Local Independence},pdfsubject={Written on the Wall II, Conjecture 2}}
+\begin{document}
+\color{ink}
+{\sffamily\small\color{accent}Math Playground\hfill Written on the Wall II, Conjecture 2\par}
+\vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
+{\LARGE\sffamily\bfseries Spanning-Tree Leaves and Local Independence\par}
+\vspace{8pt}\textbf{Abstract.} For a finite connected simple graph, how does the largest leaf count of a spanning tree depend on independence inside vertex neighborhoods? If the average local independence number is $\bar\lambda$, the maximum leaf count is at least $2(\bar\lambda-1)$. Cycles of length at least four attain equality.
+
+\section*{Two graph parameters}
+Let $G$ be a finite connected simple graph on at least two vertices. For each vertex $v$, let $N(v)$ be its open neighborhood and let $\lambda(v)$ be the largest size of an independent set in the subgraph induced by $N(v)$. Write $L_s(G)$ for the greatest number of leaves among the spanning trees of $G$. The inequality is
+\[
+   L_s(G)\;\ge\;2\bigl(\bar\lambda-1\bigr),
+   \qquad \bar\lambda=\frac1{|V(G)|}\sum_{v\in V(G)}\lambda(v).
+\]
+
+\section*{How the proof links the two parameters}
+Select a maximum independent subset of each open neighborhood. Counting incidences between vertices and their selected neighbors yields an adjacent pair $x,y$ for which $|N(x)\cup N(y)|\ge 2\bar\lambda$. The tree argument gives the complementary bound $|N(x)\cup N(y)|\le L_s(G)+2$ for an adjacent pair. Combining the two establishes the inequality.
+
+For a cycle of length at least four, the two neighbors of each vertex are nonadjacent, so $\lambda(v)=2$ everywhere. Every spanning tree of the cycle is a path with two leaves. Both sides are therefore equal to $2$. The linked complete Lean development contains the incidence and tree lemmas used above.
+
+\section*{Sources}
+{\small
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \href{https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/files/wowiiaii.pdf}{DeLaVina, Written on the Wall II, Conjecture 2}
+\item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/bb22eb0e9cf492f21676ea4e3f5d0d3edebf08ff/ProofAudit/2_complete.lean}{Complete Lean proof from the two adjacent-pair bounds}
+\end{itemize}
+}
+\end{document}

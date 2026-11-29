@@ -1,0 +1,42 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor}
+\usepackage[margin=1.05in,top=0.9in,bottom=0.85in]{geometry}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\definecolor{ink}{HTML}{192B36}
+\definecolor{accent}{HTML}{176467}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\pagestyle{empty}
+\raggedbottom
+\hypersetup{pdftitle={Contacts on the Honeycomb Lattice},pdfsubject={OEIS A263135}}
+\begin{document}
+\color{ink}
+{\sffamily\small\color{accent}Math Playground\hfill OEIS A263135\par}
+\vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
+{\LARGE\sffamily\bfseries Contacts on the Honeycomb Lattice\par}
+\vspace{8pt}\textbf{Abstract.} Choose $2n$ vertices of the honeycomb lattice. How many edges can have both endpoints among the chosen vertices? For $n\ge1$, the maximum is $3n-\lceil\sqrt{3n}\rceil$. A boundary estimate gives the upper bound, and a family of finite patches attains it.
+
+\section*{Counting boundary edges}
+Let $S$ be a set of $2n$ vertices. Write $C(S)$ for the number of edges with both endpoints in $S$ and $b(S)$ for the number with exactly one endpoint there. Each honeycomb vertex has degree three. Counting incident edge ends gives
+\[
+     6n = 2C(S) + b(S).
+\]
+Thus maximizing contacts is equivalent to minimizing the edge boundary. In particular the extremal formula amounts to a minimum boundary of $2\lceil\sqrt{3n}\rceil$.
+
+\section*{The bound and its witnesses}
+The formal result splits into a universal bound on $C(S)$ and an explicit construction. For $n>1$, balanced clipping parameters give a finite patch with the required number of vertices and the stated contact count. For $n=1$ the two endpoints of a single edge form a witness. The integer $r=\lceil\sqrt{3n}\rceil$ can be identified exactly by $(r-1)^2<3n\le r^2$.
+
+A six-vertex example is one hexagonal face. Its six internal edges and six boundary edges satisfy the identity, and the formula gives $9-\lceil\sqrt9\rceil=6$. The result here covers the even-index subsequence of OEIS A263135.
+
+\section*{Sources}
+{\small
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \href{https://oeis.org/A263135}{OEIS A263135, maximum penny-to-penny connections}
+\item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/6ad03f2a0fa5de81c0ed08fd0fc38a42f12513b7/Scratch/A263135Final.lean}{Lean theorem, contact bound, and attaining construction}
+\end{itemize}
+}
+\end{document}

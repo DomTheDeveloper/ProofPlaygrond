@@ -1,0 +1,47 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor}
+\usepackage[margin=1.05in,top=0.9in,bottom=0.85in]{geometry}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\definecolor{ink}{HTML}{192B36}
+\definecolor{accent}{HTML}{176467}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\pagestyle{empty}
+\raggedbottom
+\hypersetup{pdftitle={A Counterexample for Perfect-Power Products},pdfsubject={OEIS A343881}}
+\begin{document}
+\color{ink}
+{\sffamily\small\color{accent}Math Playground\hfill OEIS A343881\par}
+\vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
+{\LARGE\sffamily\bfseries A Counterexample for Perfect-Power Products\par}
+\vspace{8pt}\textbf{Abstract.} For a prime $p$ and a fixed integer $k>1$, when can $k^x m^y$ be a perfect $p$th power with $0<x,y<p$? The proposed eventual formula for the least admissible $m$ fails at $k=12$. Divisibility at 2 and 3 rules out the predicted value 72 for every prime $p$.
+
+\section*{The proposed value}
+For $n\ge2$ and $k\ge1$, let $T(n,k)$ be the least $m>k$ such that $k^x m^y=c^n$ for positive integers $c,x,y$ with $x,y<n$. The conjecture proposes that for each fixed $k>1$ and all sufficiently large primes $p$,
+\[
+  T(p,k)=k\,\operatorname{rad}(k),
+  \qquad \operatorname{rad}(k)=\prod_{q\mid k,\ q\text{ prime}} q.
+\]
+At $k=12$ this predicts $m=12\cdot2\cdot3=72$.
+
+\section*{Two congruences}
+Fix a prime $p$ and suppose that $12^x72^y=c^p$. Since $12=2^2\cdot3$ and $72=2^3\cdot3^2$, comparison of the exponents of $2$ and $3$ forces
+\[
+    2x+3y\equiv 0\pmod p,\qquad x+2y\equiv 0\pmod p.
+\]
+Twice the second expression minus the first equals $y$. It follows that $p\mid y$, contradicting $0<y<p$. Therefore $72$ is inadmissible for every prime exponent. The same $k$ defeats every proposed threshold.
+
+There are admissible candidates in this example. For instance $m=12^{p+1}$, $x=p-1$, and $y=1$ give $12^x m^y=12^{2p}$. Determining the least admissible value is unnecessary for the counterexample.
+
+\section*{Sources}
+{\small
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \href{https://oeis.org/A343881}{Peter Kagey, OEIS A343881}
+\item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/7db1d1a3347619a7c3f5d0662c43d77ed47e130e/FormalConjectures/OEIS/343881.lean}{Lean proof of the counterexample for every prime exponent}
+\end{itemize}
+}
+\end{document}

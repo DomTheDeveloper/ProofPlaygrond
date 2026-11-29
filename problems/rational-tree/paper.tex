@@ -1,0 +1,47 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor}
+\usepackage[margin=1.05in,top=0.9in,bottom=0.85in]{geometry}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\definecolor{ink}{HTML}{192B36}
+\definecolor{accent}{HTML}{176467}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\pagestyle{empty}
+\raggedbottom
+\hypersetup{pdftitle={A Shortest-Path Tree of the Rationals},pdfsubject={OEIS A226247}}
+\begin{document}
+\color{ink}
+{\sffamily\small\color{accent}Math Playground\hfill OEIS A226247\par}
+\vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
+{\LARGE\sffamily\bfseries A Shortest-Path Tree of the Rationals\par}
+\vspace{8pt}\textbf{Abstract.} Start at zero and repeatedly add one or take the negative reciprocal of a nonzero value. A canonical tree describes the first generation in which a reachable rational occurs. For the level sizes $a_n$, the resulting recurrence is $a_n=a_{n-1}+a_{n-3}$ for $n\ge4$.
+
+\section*{Generations and duplicate paths}
+Put $f(x)=x+1$ and $g(x)=-1/x$ for $x\ne0$. Generation $n$ contains the distinct values whose shortest path from zero uses $n$ operations. The first four generations are
+\[
+  \{0\},\quad \{1\},\quad \{2,-1\},\quad \{3,-\tfrac12\}.
+\]
+For example, applying $g$ to $-1$ returns to $1$, a value already reached at depth one. Counting all operation strings would count that value again.
+
+\section*{Four types of vertex}
+Partition nonzero vertices into $A=(1,\infty)$, $B=(0,1]$, $C=(-1,0)$, and $D=(-\infty,-1]$. In the canonical tree the root has a child of type $B$. The child types of $A,B,C,D$ are respectively $(A,C)$, $(A,D)$, $(B)$, and the empty list.
+
+Thus, writing $A_n,B_n,C_n,D_n$ for the four counts at level $n\ge1$, the next counts are
+\[
+  (A_{n+1},B_{n+1},C_{n+1},D_{n+1})
+  =(A_n+B_n,\ C_n,\ A_n,\ B_n).
+\]
+Summing the counts yields $1,1,2,2,3,5,7$ from level zero and the recurrence stated above. The formalization proves that a canonical path attains its depth and every other path to that vertex has at least that length. This shortest-path property connects the count to first appearances.
+
+\section*{Sources}
+{\small
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \href{https://oeis.org/A226247}{OEIS A226247, rational generations}
+\item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/f14200cfbd7a5b23839ce72e69eb99d2df603b20/FormalConjectures/OEIS/226247.lean}{Lean development of canonical depth and the rank recurrence}
+\end{itemize}
+}
+\end{document}

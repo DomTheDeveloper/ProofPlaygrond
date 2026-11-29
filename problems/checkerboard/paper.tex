@@ -1,0 +1,44 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor}
+\usepackage[margin=1.05in,top=0.9in,bottom=0.85in]{geometry}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\definecolor{ink}{HTML}{192B36}
+\definecolor{accent}{HTML}{176467}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\pagestyle{empty}
+\raggedbottom
+\hypersetup{pdftitle={No Three in Line on a Checkerboard},pdfsubject={Discrete geometry}}
+\begin{document}
+\color{ink}
+{\sffamily\small\color{accent}Math Playground\hfill Discrete geometry\par}
+\vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
+{\LARGE\sffamily\bfseries No Three in Line on a Checkerboard\par}
+\vspace{8pt}\textbf{Abstract.} How many squares of one color can be selected on an $n$ by $n$ board if no three selected centers are collinear? For either color and every $n \ge 6$, the Lean development proves an upper bound of $2n-4$. Weighted counts along rows, columns, and diagonals give the bound for larger boards, with a separate argument at $n=6$.
+
+\section*{From lines to an upper bound}
+Write $S$ for the selected centers. Each row contains at most two members of $S$, giving the elementary bound $|S|\le 2n$. To improve it, use the rows, columns, and the two families of diagonals with slopes $1$ and $-1$. Every line in these families also contains at most two members of $S$.
+
+Assign a nonnegative weight $w_\ell$ to each line $\ell$. Suppose that the lines through every square of the chosen color have total weight at least $q>0$. Summing the coverage over the selected squares in two orders gives
+\[
+  q|S|\;\le\;\sum_{s\in S}\sum_{\ell\ni s}w_\ell
+  =\sum_\ell w_\ell\,|S\cap\ell|
+  \;\le\;2\sum_\ell w_\ell .
+\]
+Thus $2\sum_\ell w_\ell < q(2n-3)$ suffices, since $|S|$ is integral. A certificate consists of weights and the two inequalities on coverage and cost.
+
+\section*{Scope of the theorem}
+The formal argument treats even and odd boards and the two parity classes, then joins the bounds for $n\ge 7$ with explicit arguments for the $6$ by $6$ board. On an $8$ by $8$ board the conclusion is $|S|\le 12$, compared with $16$ from rows alone. Attaining the bound would require a construction of that size.
+
+\section*{Sources}
+{\small
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \href{https://github.com/DomTheDeveloper/math-playground/blob/4548866f9cfec0588fd0e98605da85bba8701d1c/problems/checkerboard/lean/Checkerboard/AllNTheorem.lean}{Lean theorem for every board size from six onward}
+\item \href{https://github.com/DomTheDeveloper/math-playground/blob/4548866f9cfec0588fd0e98605da85bba8701d1c/problems/checkerboard/lean/Checkerboard/Model.lean}{Incidence-counting lemma and certificate definitions}
+\end{itemize}
+}
+\end{document}

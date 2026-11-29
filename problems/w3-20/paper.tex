@@ -1,0 +1,50 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor}
+\usepackage[margin=1.05in,top=0.9in,bottom=0.85in]{geometry}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\definecolor{ink}{HTML}{192B36}
+\definecolor{accent}{HTML}{176467}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\pagestyle{empty}
+\raggedbottom
+\hypersetup{pdftitle={A Coloring for the Bound W(3,20) >= 389},pdfsubject={Ramsey theory}}
+\begin{document}
+\color{ink}
+{\sffamily\small\color{accent}Math Playground\hfill Ramsey theory\par}
+\vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
+{\LARGE\sffamily\bfseries A Coloring for the Bound $W(3,20)\ge389$\par}
+\vspace{8pt}\textbf{Abstract.} A red-blue coloring of the integers from 1 to 388 avoids a red three-term arithmetic progression and a blue twenty-term progression. The explicit coloring gives the lower bound $W(3,20)\ge389$. The certificate can be checked by scanning each possible starting point and common difference.
+
+\section*{The coloring}
+Let $W(3,20)$ denote the smallest $N$ for which every red-blue coloring of $1,\dots,N$ contains a red progression of length three or a blue one of length twenty. Color the following positions red and all other positions through $388$ blue.
+\[
+\begin{array}{rrrrrrrrrrrr}
+20&32&37&45&47&52&66&76&81&83&98&99\\
+103&104&106&116&135&145&150&152&158&162&173&190\\
+199&216&227&231&237&239&244&254&273&283&285&286\\
+290&291&306&308&313&323&337&342&344&352&357&369
+\end{array}
+\]
+
+\section*{An exhaustive check}
+Every length-$k$ progression has the form $a,a+d,\ldots,a+(k-1)d$, where $d\ge1$ and $1\le a\le388-(k-1)d$. This gives exactly
+\[
+   \sum_{d=1}^{\lfloor 387/(k-1)\rfloor} (388-(k-1)d)
+\]
+candidates. For $k=3$, all $37{,}442$ candidates contain at least one blue position. For $k=20$, all $3{,}770$ contain at least one red position. The coloring therefore avoids both forbidden progressions, and the least forcing length is at least $389$.
+
+In the pinned Lean source the colors are stored in a Boolean array. The kernel evaluates the finite progression tests, and a separate lemma converts the two Boolean results into the inequality for $W(3,20)$.
+
+\section*{Sources}
+{\small
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/c81b931c9bc70203dc1a687a1381957d6c3e167e/FormalConjectures/GreensOpenProblems/Green14FastKernel20.lean}{Explicit coloring and kernel-checked lower-bound theorem}
+\item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/c81b931c9bc70203dc1a687a1381957d6c3e167e/FormalConjectures/GreensOpenProblems/Green14ArrayCertificateBridge.lean}{Array checker and its connection to arithmetic progressions}
+\end{itemize}
+}
+\end{document}

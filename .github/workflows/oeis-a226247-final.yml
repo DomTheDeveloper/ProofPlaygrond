@@ -7,12 +7,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'problems/oeis-a226247/audit/oeis-a226247-final.trigger'
+      - 'problems/rational-tree/lean/audit/oeis-a226247-final.trigger'
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize]
     paths:
-      - 'problems/oeis-a226247/audit/oeis-a226247-final.trigger'
+      - 'problems/rational-tree/lean/audit/oeis-a226247-final.trigger'
   workflow_dispatch:
 
 permissions:
@@ -48,8 +48,8 @@ jobs:
           set -euo pipefail
           cd proof
           test "$(git rev-parse HEAD)" = "f14200cfbd7a5b23839ce72e69eb99d2df603b20"
-          mkdir -p ../checker/problems/oeis-a226247/audit/results
-          git rev-parse HEAD > ../checker/problems/oeis-a226247/audit/results/oeis-a226247-resolved-sha.txt
+          mkdir -p ../checker/problems/rational-tree/lean/audit/results
+          git rev-parse HEAD > ../checker/problems/rational-tree/lean/audit/results/oeis-a226247-resolved-sha.txt
 
       - name: Install repository-pinned Lean
         shell: bash
@@ -82,9 +82,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          : > ../checker/problems/oeis-a226247/audit/results/oeis-a226247-final.log
+          : > ../checker/problems/rational-tree/lean/audit/results/oeis-a226247-final.log
           "$HOME/.elan/bin/lake" build 'FormalConjectures.OEIS.«226247»' \
-            2>&1 | tee ../checker/problems/oeis-a226247/audit/results/oeis-a226247-final.log
+            2>&1 | tee ../checker/problems/rational-tree/lean/audit/results/oeis-a226247-final.log
           cat > "$RUNNER_TEMP/A226247AxiomAudit.lean" <<'EOF'
           import FormalConjectures.OEIS.«226247»
           #print axioms OeisA226247.blue_iff_negative
@@ -92,9 +92,9 @@ jobs:
           #print axioms OeisA226247.rank_recurrence
           EOF
           "$HOME/.elan/bin/lake" env lean "$RUNNER_TEMP/A226247AxiomAudit.lean" \
-            2>&1 | tee -a ../checker/problems/oeis-a226247/audit/results/oeis-a226247-final.log
+            2>&1 | tee -a ../checker/problems/rational-tree/lean/audit/results/oeis-a226247-final.log
           if grep -E 'sorryAx|Lean\.(trustCompiler|ofReduce|ofReduceBool)' \
-              ../checker/problems/oeis-a226247/audit/results/oeis-a226247-final.log; then
+              ../checker/problems/rational-tree/lean/audit/results/oeis-a226247-final.log; then
             echo 'Forbidden axiom or compiler-trust dependency detected.' >&2
             exit 1
           fi
@@ -104,10 +104,10 @@ jobs:
         working-directory: checker
         shell: bash
         run: |
-          printf 'outcome=%s\n' '${{ steps.compile.outcome }}' > problems/oeis-a226247/audit/results/oeis-a226247-outcome.txt
+          printf 'outcome=%s\n' '${{ steps.compile.outcome }}' > problems/rational-tree/lean/audit/results/oeis-a226247-outcome.txt
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add problems/oeis-a226247/audit/results/oeis-a226247-*
+          git add problems/rational-tree/lean/audit/results/oeis-a226247-*
           git commit -m 'Record final OEIS A226247 audit transcript [skip ci]' || true
           git push origin HEAD:main
 

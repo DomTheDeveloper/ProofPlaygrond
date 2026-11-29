@@ -1,0 +1,50 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor}
+\usepackage[margin=1.05in,top=0.9in,bottom=0.85in]{geometry}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\definecolor{ink}{HTML}{192B36}
+\definecolor{accent}{HTML}{176467}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\pagestyle{empty}
+\raggedbottom
+\hypersetup{pdftitle={Three Opening Bites in Chomp},pdfsubject={Combinatorial games}}
+\begin{document}
+\color{ink}
+{\sffamily\small\color{accent}Math Playground\hfill Combinatorial games\par}
+\vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
+{\LARGE\sffamily\bfseries Three Opening Bites in Chomp\par}
+\vspace{8pt}\textbf{Abstract.} On a 10 by 42 Chomp board, Jaideep Sai Padhi identified three winning opening bites. The local Lean reduction proves that the three bites are legal and distinct. Certifying a loss for the next player at each resulting position would complete this route to a kernel proof.
+
+\section*{The three positions}
+Number rows and columns from one and put the poisoned square in the top-left corner. A bite at $(i,j)$ removes that square and the squares weakly below and to its right. Omitting the poisoned bite gives a finite normal-play game. Ekhad and Zeilberger credit Padhi with finding the following three winning openings.
+
+\begin{center}
+\begin{tabular}{ll}
+  \toprule
+  Bite & Row lengths after the bite \\
+  \midrule
+  $(5,36)$ & four rows of $42$, then six of $35$ \\
+  $(7,30)$ & six rows of $42$, then four of $29$ \\
+  $(8,26)$ & seven rows of $42$, then three of $25$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\section*{What a certificate must show}
+A position is losing if every legal move leads to a winning position. A position is winning if it has some legal move to a losing position. These rules terminate because every bite strictly reduces the number of squares. A shared game tree can therefore record all children at a losing node and one witnessing child at a winning node.
+
+The Lean reduction constructs the three residual positions explicitly and proves that they occur among the legal options of the rectangle. Its final implication takes their three losing-position certificates as hypotheses. The accompanying proof plan describes how a checker could discharge those hypotheses using a finite directed acyclic graph.
+
+\section*{Sources}
+{\small
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \href{https://sites.math.rutgers.edu/~zeilberg/mamarim/mamarimhtml/chompc.html}{Ekhad and Zeilberger, computational challenges and the credited solution}
+\item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/5e3e3cefa5abf2f2727bd12454617e03d3a5a14a/FormalConjectures/Paper/ChompThreeOpenings.lean}{Formal reduction and the three residual positions}
+\end{itemize}
+}
+\end{document}
