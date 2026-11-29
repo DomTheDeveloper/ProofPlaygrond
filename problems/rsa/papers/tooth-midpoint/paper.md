@@ -96,7 +96,7 @@ $$
 C_N(T)=\sum_{u=A}^{B}\left(\left\lfloor\frac Nu\right\rfloor-\left\lfloor\frac{N-1}{u}\right\rfloor\right).
 $$
 
-The summand counts a multiple in the singleton interval $(N-1,N]$. Consequently $C_N(T)=[p+q\le2T]$. Repeated midpoint queries recover the half-sum in at most $k$ queries on an interval with $2^k$ levels. Producing one exact answer is the unpriced operation in that query bound. At the first RSA-2048 midpoint, direct evaluation has $1.3376119655\times10^{307}$ terms. The Python script evaluates this identity at 4,907 thresholds on 45 small labeled semiprimes.
+For an integer $T\ge0$ with $T^2<N$, set $C_N(T)=0$. This extends the formula to every nonnegative threshold with the same half-sum indicator. The summand counts a multiple in the singleton interval $(N-1,N]$. Consequently $C_N(T)=[p+q\le2T]$. Repeated midpoint queries recover the half-sum in at most $k$ queries on an interval with $2^k$ levels. Producing one exact answer is the unpriced operation in that query bound. At the first RSA-2048 midpoint, direct evaluation has $1.3376119655\times10^{307}$ terms. The Python script evaluates this identity at 4,907 thresholds on 45 small labeled semiprimes.
 
 ## Prime-power tests and their finite-interval error
 

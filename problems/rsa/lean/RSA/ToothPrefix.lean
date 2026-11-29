@@ -141,4 +141,40 @@ theorem exact_midpoint {p q T s d R : Nat} (hp : PrimeLaws p) (hq : PrimeLaws q)
   rw [count_divisor_interval hp hq ord hA hs]
   simp only [hc,hps,and_true]
 
+/-- Total definition on all nonnegative thresholds. Both square roots come from N,T. -/
+def countAt (N T : Nat) : Nat :=
+  if T*T<N then 0 else actualPrefix N T N.sqrt (T*T-N).sqrt
+
+theorem certified_floor (n : Nat) : floorRoot n n.sqrt := by
+  refine ⟨Nat.sqrt_le n,?_⟩
+  have h := Nat.lt_succ_sqrt n
+  change n<(n.sqrt+1)*(n.sqrt+1) at h
+  simpa only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] using h
+
+theorem prefix_everywhere {p q : Nat} (hp : PrimeLaws p) (hq : PrimeLaws q)
+    (ord : p<q) (T : Nat) : countAt (p*q) T = if p+q≤2*T then 1 else 0 := by
+  have hs := certified_floor (p*q)
+  by_cases below : T*T < p*q
+  · have impossible : ¬ p+q≤2*T := by
+      intro h
+      let v := q-p
+      have e : p+v=q := by dsimp [v]; omega
+      have sq : 4*(p*q)+v*v=(p+q)*(p+q) := by rw [←e]; grind
+      have bound := Nat.mul_le_mul h h
+      have e' : (2*T)*(2*T)=4*(T*T) := by grind
+      rw [e'] at bound
+      omega
+    simp [countAt,below,impossible]
+  · have enough : (p*q).sqrt≤T := by
+      by_cases bad : T+1≤(p*q).sqrt
+      · have e := Nat.mul_le_mul bad bad
+        have e' : T*T<(T+1)*(T+1) := by grind
+        have e'' := hs.1
+        omega
+      · omega
+    have depth : T*T-p*q+p*q=T*T := Nat.sub_add_cancel (by omega)
+    unfold countAt
+    rw [if_neg below]
+    exact exact_midpoint hp hq ord hs enough depth (certified_floor _)
+
 end RSA.ToothPrefix
