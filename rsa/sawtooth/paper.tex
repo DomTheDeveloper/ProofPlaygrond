@@ -1,0 +1,79 @@
+\input{../series.tex}
+\newcommand{\runningtitle}{The information in a semiprime sawtooth}
+\newcommand{\volno}{IV}
+\begin{document}
+\voltitle{The information in a semiprime sawtooth}{Exact row limits and matched full-width witnesses}{A one-to-one ordering of distinct-prime products gives a unique row and column. Complete comparisons against consecutive-prime tips recover very little exact row information. We give the counting argument, check the largest finite census, and exhibit two certified pairs of 2,048-bit products with opposite fourth-bit answers under common observations.}
+\subsection*{How to read the evidence}
+The first chapters use one vote per product. The two original studies reproduced at the end supply the finite counting proof, the explicit prime-density constants and the separate source-conditioned direction model.
+\pictureof{blind-cohorts}{Blind trials on 115 synthetic products. The 16 designed full-width products and the 24 independent full-width products received the same search budgets in the recorded study. The smaller, independent products spanned 10 through 112 bits.}
+The question of interest in this volume is which part of an observed success comes from the ordering, the input distribution, or additional information. The figure compares runs of actual search policies. The theorem below instead gives an upper bound for every rule restricted to tip comparisons. It is possible to test either claim independently.
+\pg{Rows, columns, tips and the proposed inverse}
+
+\pictureof{rows}{Terms increase inside each row. A reset occurs when the larger prime advances and the smaller prime returns to two.}
+
+Let \(a_i\) be the \(i\)th prime. Row \(j\) lists \(a_{j+1}a_i\) for \(1\le i\le j\), with one-based index \(j(j-1)/2+i\). Its height at the tip is \(T_j=a_ja_{j+1}\). Knowing a row and a column evaluates the product. Unique factorization implies that each product has one such representation. Neither statement gives the time needed to select the row from its height.
+\pg{A collision visible by hand}
+
+\begin{center}\small\begin{tabular}{@{}rrrr@{}}\toprule
+Product & Larger prime & Smaller prime & Pivot at 59\\\midrule
+2,279 & 53 & 43 & left\\
+2,257 & 61 & 37 & right\\
+\bottomrule\end{tabular}\end{center}
+
+Both products lie strictly between \(43\cdot47=2021\) and \(47\cdot53=2491\). Because there is no other consecutive-prime tip between these two, all tip comparisons agree. The true larger prime lies on opposite sides of 59 in the two cases. A rule receiving only those comparisons must give the same output for both. The comparison argument has no force against a rule that uses additional bits of the two different products.
+
+The distinction between height and index is particularly visible here. The same height band overlaps several rows; it does not specify a single tooth to invert. Fractional interpolation within a segment cannot certify the integer vertex without selecting its row.
+\subsection*{An index calculation for the same collision}
+The ranks of 53 and 43 among the primes are 16 and 14. Their product occupies row 15 at index \(15\cdot14/2+14=119\). The ranks of 61 and 37 are 18 and 12; their product occupies row 17 at index \(17\cdot16/2+12=148\). The second index lies 29 places later even though its height is 22 smaller. An inverse sorted by height and an inverse of the row-major enumeration therefore answer different questions.
+\pg{The best rule within each observation class}
+
+Let \(n_{gy}\) count labeled products with observed transcript \(g\) and true row \(y\). A deterministic choice \(d(g)\) obtains \(\sum_g n_{g,d(g)}\) hits. Maximizing each cell separately gives \(C=\sum_g\max_y n_{gy}\). A randomized choice is a convex combination of these counts in every cell. It cannot exceed the same maximum.
+
+\pictureof{row-decay}{The lower curve is the exact majority count divided by the number of products. The upper curve uses a proved row-capacity bound for each gap.}
+\pg{Eight complete finite populations}
+
+\begin{center}\small\begin{tabular}{@{}rrrr@{}}\toprule
+Rows & Products & Distinct tip words & Best exact row\\\midrule
+15 & 120 & 29 & 41\\
+63 & 2,016 & 125 & 221\\
+255 & 32,640 & 509 & 1,071\\
+511 & 130,816 & 1,021 & 2,351\\
+1,023 & 523,776 & 2,045 & 5,074\\
+2,047 & 2,096,128 & 4,093 & 10,662\\
+4,095 & 8,386,560 & 8,189 & 22,705\\
+8,191 & 33,550,336 & 16,381 & 47,650\\
+\bottomrule\end{tabular}\end{center}
+
+In the last row a first-direction guess can be correct on \(27{,}217{,}608\) cases. The corresponding exact-row figure is \(47{,}650\), or about \(0.1420\%\). An early direction groups many rows under each label, and later rows contain more products. Those two features explain why a high first-turn percentage can coexist with a small exact-row probability.
+\pg{The explicit large-width bound}
+
+For \(M\) rows, each exact tip yields one hit. Inside a gap \((T_j,T_{j+1})\), after choosing a candidate row prime \(p\), eligible smaller primes lie in an interval of length below \(a_{j+2}-a_j\). Summing the capacities telescopes the two-step differences, yielding \[ C(M)\le 2M-4+\tfrac12(a_M+a_{M+1}).\] The proof in the original plate handles the endpoint constants.
+
+With \(B=2^{1024}\), the numerator is less than \(1.01B\) by explicit prime counts. The distinct, full-width prime-pair population exceeds \(B^2/(32(\log B)^2)\). Since \(32(1.01)710^2<2^{24}\), one exact row guess under these observations has probability less than \(2^{-1000}\). The strict product-width and uniform-pair hypotheses belong to this conclusion.
+\pg{Two constructed collisions at full width}
+
+\pictureof{matched-pairs}{Each line connects the larger primes of one forward-generated pair. Both lines cross the 15/16 boundary despite common recorded features.}
+
+The original JSON calls the larger prime \(q\). Comparing \(\max(p,q)\) to the cutoff keeps the conclusion independent of naming. The products within each pair have equal integer square roots and consecutive-tip brackets. They share the larger-prime prefix \(111\) while disagreeing at its fourth bit. In the separated pair the two product strings differ only at position 1020; in the band pair the position is 1014.
+\pg{Verifying what the witnesses share}
+
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule
+Pair & Certified primes & ECPP steps & Intervening odd composites\\\midrule
+Separated & 7 & 284 & 1,333\\
+Band & 7 & 300 & 511\\
+\bottomrule\end{tabular}\end{center}
+
+The certificate checker multiplies the supplied factors, verifies lengths and common observations, checks all seven primality chains and verifies the odd composites between successive tip primes. Thus the gap endpoints are truly consecutive. The case files and verifier accompany the paper in the data directory.
+
+The original papers follow as archival plates. Their printed page numbers refer to their original studies. One develops row counting and the large-width proof. The other analyzes the fourth-bit model and the constructed exceptions. Neither requires claiming a factorization of the public RSA-2048 challenge.
+
+\href{https://oeis.org/A339116}{OEIS A339116, ordered distinct prime products.}\par\href{https://doi.org/10.1215/ijm/1255631807}{Rosser and Schoenfeld, explicit prime-count estimates.}
+\pg{Reproducing the largest exact census}
+
+In a fixed row, products increase with the smaller prime. A pointer through the sorted tip heights therefore advances monotonically while scanning the row. Record equality and open gaps as distinct observation cells. At the end of each row update the maximum number of products any single row has contributed to each cell. Summing those maxima after the last row computes \(\sum_g\max_y n_{gy}\).
+
+The independent enumerator is \texttt{data/count\_rows.cpp}. For the 8,191-row triangle it visits 33,550,336 labeled products and finds 16,381 occupied cells. The maximum contributions sum to 47,650. Building the prime list and the tip heights uses exact integers; there is no floating-point comparison at an endpoint. The script checks all eight saved rows. The ECPP verification in the same directory independently handles the two full-width constructed counterexamples.
+
+Uniform choice of a row followed by uniform choice of a column would weight early products differently. It would change the majority decision and its denominator, so it is a different experiment. The count above weights every product equally.
+\archivesection{information}{-}\archivesection{branches}{-}
+\end{document}

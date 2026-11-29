@@ -1,0 +1,164 @@
+\input{../series.tex}
+\newcommand{\runningtitle}{A magnitude baseline for factor-prefix prediction}
+\newcommand{\volno}{III}
+\begin{document}
+\voltitle{A magnitude baseline for factor-prefix prediction}{Compatible guesses for either factor}{A product hyperbola gives a simple public baseline for predicting a ten-bit factor prefix. On 120,000 synthetic 68-bit products it scores 1,757 either-factor hits, against 1,227 for a random compatible point. On 116,223 full-width test products it scores 1,737 against 1,178. A separately scored network with unrestricted product input gives 895 exact larger-prime prefixes against 902 for a head-only rule.}
+\subsection*{How to read the evidence}
+The first comparison permits a hit on either factor. The network comparison names the larger factor in advance. The tables retain both denominators and the score definition.
+\pg{The published 68-bit comparison}
+
+O'Donoghue et al.~report one exact factorization among 15,523 strictly 68-bit test products. Their model matched 19 leading bits of the smaller prime and the lattice post-processing step completed the factorization. At ten bits their model matched at least one of the two factor prefixes on 189 products, against 151.8 expected for their product-size baseline. At the 18-bit threshold the baseline already predicted 0.62 qualifying instances.
+
+If independent baseline draws have individual hit probabilities \(r_i\) with sum \(\mu\), the probability of at least one is \(1-\prod_i(1-r_i)\). Since \(1-r_i\leq e^{-r_i}\) and the union bound gives an upper bound of \(\mu\), at \(\mu=0.62\) the probability lies between about 46\% and 62\%. This uses the authors' rounded expected number for the \textbf{prefix event}. It does not model their network or assign a probability to this particular recovery. Their test score counts a match for either factor. The new 68-bit comparison uses that same either-factor score. The theorem below asks for the larger factor in advance. \href{https://arxiv.org/html/2611.10202v1\#S4.SS5}{O'Donoghue et al., §4.5 and Table 2} · \href{https://arxiv.org/abs/2309.05295}{Freivalds et al., earlier 56-bit experiments}
+
+
+An exact recovery, a partial prefix match, and a match sufficiently informative for a conditional completion procedure count different events. A single success on one task is compatible with substantial uncertainty about mathematical advantage on another.
+\pg{Conditional density along a hyperbola}
+
+Fix \(s=pq/2^{66}\), and let \(u=p/2^{33}\) be the larger normalized factor. A ten-bit prefix \(i\) of the larger factor restricts \(u\) to the interval \([i/512,(i+1)/512)\). A ten-bit prefix \(j\) of the smaller factor gives a second interval through \(q/2^{33}=s/u\). Clip both intervals to \([\sqrt{s},2]\). To count a match on either named factor, take the union of the two intervals. If they overlap, the two predicted prefixes are compatible with a single point on the product hyperbola.
+
+
+\pictureof{conditional-density}{For normalized size \(s\), the conditional density of \(u\) is proportional to \(1/u\) on \([\sqrt{s},2]\).}
+\pg{Choosing compatible bin pairs}
+
+In the continuous size model the conditional density for \(u\) is proportional to \(1/u\), so the probability mass of a compatible union with endpoints \(a,b\) is proportional to \(\ln(b/a)\). Choose the compatible pair that maximizes this mass. Each larger-prefix interval meets at most two smaller-prefix interiors because \(|d(s/u)/du|\le1\). This describes a deterministic size rule with no fitted parameters. It predicts exactly ten-bit prefixes. For the 68-bit experiment the code additionally checks that a single integer candidate realizes both prefixes on every test instance.
+
+On 120,000 independently generated strictly 68-bit products, the deterministic rule matched either prefix on 1,757 cases (1.4642\%). Uniformly sampling a point on each product curve, as in the paper's comparator, matched 1,227 (1.0225\%). The paper reports 1.218\% for its learned model on a separate test set. The learned model and this size rule were scored on different sets of products. The two size rules in this notebook were compared on the same products. The same size rule is evaluated below on fresh 2,048-bit prime pairs.
+
+
+\pictureof{compatible-bins}{The colored bands are schematic compatible factor intervals; their intersection meets the observed product hyperbola. A match on either factor scores their union.}
+\pg{A finite check of the union rule}
+
+The condition for compatibility is that the interval of larger coordinates for one prefix intersects the inverse image of the other prefix under \(u\mapsto s/u\). A nonempty overlap makes the union an interval. Its conditional mass is proportional to the logarithm of the quotient of its upper and lower endpoints. This permits exact enumeration of feasible choices in the continuous model at any fixed product size.
+
+At eight representative sizes, an independent implementation enumerated all endpoints at both families of bin edges. It evaluated a point in every nonempty cell and compared all maximizing bin pairs. This check detected no discrepancy. Ties at endpoints have zero continuous mass but can matter in a discrete cohort.
+
+Two midpoint quadratures produced \(1.491100\%\) and \(1.491382\%\) at 8,192 and 32,768 cells. These percentages estimate a population integral. The experimental hits below use integer prime products.
+\pg{Trial populations and exact hit counts}
+
+\pictureof{paired-rates}{The first two rows score either factor; the last names the larger prime. Colors identify the pair of rules compared on that row.}
+
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule
+Width and task & Products & First rule & Comparison\\\midrule
+68-bit, either & 120,000 & 1,757 & 1,227\\
+2,048-bit, either & 116,223 & 1,737 & 1,178\\
+2,048-bit, larger & 116,223 & 895 & 902\\
+\bottomrule\end{tabular}\end{center}
+\pg{Paired gains and block dependence}
+
+The two either-factor gains are \(530/120000\) and \(559/116223\). In a paired table, cases where both score a hit cancel. The variance depends on the number of discordant pairs, not just on the separate hit totals. In the full-width cohort a single prime may occur in several test products. Resampling entire prime blocks preserves this dependence.
+
+The 68-bit paired gain is 0.4417 percentage points with reported normal 95\% interval 0.3537 to 0.5296. At 2,048 bits the corresponding block-bootstrap interval is 0.3741 to 0.5922 percentage points. Comparing 1,757/120,000 to the separate reported 189/15,523 uses two cohorts and gives no paired significance test.
+\pg{One named prime changes the target}
+
+The unrestricted-input network's accuracy difference was \(-0.0060\) percentage points against size alone, with paired 95\% block-bootstrap interval \([-0.0156,+0.0034]\) percentage points. On 3,718 test products with disjoint factor pairs it scored 33 against 32. The model offered all bits and all 32 signs chose a zero adjustment on validation, reproducing the baseline exactly. Its fixed nonzero adjustment scored 879. The intervals refer to these fitted models and test blocks.
+
+Among the 14,693 test products congruent to 5 modulo 24, the larger prime was 1 modulo 3 on 7,263, or 49.43\%. The 95\% block-bootstrap interval is 47.99\% to 50.93\%. The congruence holds exactly across the cohort, and its assignment to the larger prime was close to evenly split.
+
+The 902 exact matches are prefix guesses. Their observed rate (0.7761\%) can exceed a bound on the \textbf{population} success probability. Factor reuse also makes outcomes within a block dependent. The restricted-observation upper bound concerns uniform prime pairs and specified input digits. The full-input experiment evaluates one small family of models on synthetic data. RSA-2048's two prime factors remain unknown. \href{https://mathworld.wolfram.com/RSANumber.html}{RSA status table}
+
+
+Suppose one rule predicts both labels correctly on the same record. Its either-factor hit indicator is still one. The identity \(1_{A\cup B}=1_A+1_B-1_{A\cap B}\) prevents double counting and appears in the Lean chapter.
+\pg{What the network sees}
+
+The theorem with partial observations and the experiment with the full input answer different questions. Unique factorization makes the label a deterministic function of the complete product. The empirical question is whether these trained predictors can improve on public magnitude information for new primes.
+
+Four independent seeded cohorts use 16,384 distinct 1,024-bit probable primes, accepted from uniform odd pseudorandom candidates. We used GMP's probable-prime test with repetition parameter 40. Training, validation, first test, and replication use 96, 32, 128, and 256 disjoint blocks of 32 primes, respectively. Within each block every unordered pair giving a full 2,048-bit product contributes an example. Distinct products can share a factor within a block. Intervals therefore resample entire blocks. A second score uses consecutive disjoint factor pairs within each block.
+
+The size-only model integrates the continuous joint law of size and the larger prime over the observed top 12 product bits. It predicts the most probable ten-bit prefix. A network with 24 tanh units adjusts the relative probabilities of four groups of prefixes with approximately equal prior mass. Three variants observe the middle 512 bits, the full product, or the full product plus 32 fixed quadratic-residue signs. Five epochs of training are available. Validation chooses the epoch and adjustment strength by group log loss, with zero adjustment allowed. Tests measure both group log loss and an exact prefix match in one guess. The fixed comparison uses the full adjustment from epoch one. Model design and parameter selection were frozen for the replication.
+
+The executable cells contain the full generator and learning algorithm. The Python dependencies are NumPy, pandas and threadpoolctl plus either GMP with gmpy2, system GMP and a C compiler, or SymPy. By default the notebook regenerates the cohorts. An optional cache of seed-generated prime lists is accepted only after all four hashes match.
+
+
+The train, validation, first test and replication prime sets were chosen separately. Sampling all eligible pairs inside each held-out block does not introduce a train/test prime overlap, but it does create within-block correlation.
+\pg{Whole-prefix and next-bit tests}
+
+The feed-forward network has 48 and 24 hidden units. It trains on 4,096 labeled products at each of widths 11 and 12, across nine prefix decisions. Its inputs include the size bounds, public interval prime counts, and 13 bits from each end of the product padded to \(2w\) bits. At width 13 those product windows cover the entire input. At larger widths they omit the middle. Each policy respects a branch forced by an empty half where applicable. Each complete ten-bit path starts with the common leading 1, and each subsequent decision receives only that policy's own previous choices. In the separate next-bit test we supply the correct seven bits.
+
+The width-13 test exhausts all 107,416 distinct pairs. At each higher width the seeded test independently samples 131,072 unordered pairs, with replacement across examples and with distinct factors within every pair. These samples measure this one fitted model. The prime-count percentages in the previous table are population values. The prime catalogue is enumerated only for widths up to 26.
+
+
+Teacher-forced next-bit evaluation supplies the correct preceding prefix before each prediction. When a model follows its own predictions, an incorrect early direction excludes the target from every longer extension. A high accuracy for one supplied parent can coexist with low exact-prefix accuracy.
+\pg{Width and side information}
+
+Let \(N=pq\), with \(p>q\) both in \([X,2X)\) and \(X=2^{w-1}\). Giving \(d\) correct leading bits of \(p\) places it in an interval \([L,U)\) of integer length \(H=2^{w-d}\). The public size constraints place \(p\) between \(\sqrt N\) and \(\min(2X,N/X)\). The whole prefix interval fits exactly when \[
+UX\le N\le L^2.
+\] Equality at a relevant dyadic endpoint has no effect on these distinct odd primes.
+
+Split the prefix interval in two and choose the side containing more primes. Ties go left on a full cell, in agreement with the continuous size rule. The primary comparison requires at least one prime on each side. We also count the full cells where one side is empty. At fixed \(p\), all valid smaller factors lie between \(\lceil UX/p\rceil\) and \(\min(p-1,\lfloor L^2/p\rfloor)\). Two prime ranks give the exact number of such partners. This counts trillions of labeled pairs while performing a handful of operations for each possible larger prime.
+
+Holding \(d=7\) fixed expands the interval as \(w\) grows. Holding \(H=64\) fixed instead supplies a different number of true bits at each width. Both experiments use all eligible pairs, and both include the two permitted product lengths.
+
+
+For a fixed factor width, naming a longer prefix shrinks the search interval. Across widths, fixing the remaining interval to 64 integers quietly changes the amount of true factor information supplied. These experiments answer different questions even if one draws the same scatterplot.
+\pg{A fixed 64-integer neighborhood}
+
+At 26-bit primes, keeping a 64-integer interval took \textbf{20 correct leading bits} and yielded 63.19\% next-bit accuracy among two-sided full cells. At 1,024-bit primes it takes \textbf{1,018 correct leading bits}. Here we count neighbors of each independently generated, already-known larger prime in its own aligned 64-integer block. The product is used only to verify that the block fits the feasible range. The neighborhood test returns counts.
+
+There is also an unconditional asymptotic explanation. For any fixed cell length \(H\) and each fixed nonzero even displacement \(|k|<H\), the upper-bound sieve gives \(O_k(X/(\log X)^2)\) prime pairs at that displacement. Summing over the finitely many displacements and dividing by the \(\asymp X/\log X\) primes in \([X,2X)\) gives \(O_H(1/\log X)\) for the chance a uniformly sampled prime shares a cell with a second prime. Naming the larger of two primes increases any such exceptional probability by at most a factor of two. Strict product length has limiting probability \(2-2\log2>0\) and preserves convergence to zero. Thus fixed-size cells containing the sampled factor eventually contain it alone with probability tending to one. This uses the supplied prefix to locate the cell. \href{https://dms.umontreal.ca/~koukoulo/documents/publications/primes.pdf}{Koukoulopoulos, \emph{The Distribution of Prime Numbers}, Corollary 21.3}
+
+
+The key parameter is the number of correct leading bits already supplied. At 1,024-bit width, leaving six unknown requires 1,018 correct high bits. The conditional difficulty of selecting between neighboring primes is a downstream task.
+\pg{Observable full prefixes}
+
+The primary size rule uses only the first 12 bits of the product. For each possible product bin it chooses the target prefix of greatest mass under the continuous model. The second rule follows its own greedy decisions about the more probable half. The inputs and decisions are fixed by integration before seeing the test cohorts. Neither uses a supplied factor bit beyond the common leading 1. The integration evaluates the cumulative mass at larger coordinate \(u\) and product boundary \(s\) by integrating \(2[\min(z,s/z)-1]_+\) over \(1\le z\le u\). Differences of neighboring cumulative masses give each product-bin and factor-prefix probability.
+
+The first experiment draws 64 independent blocks of 32 probable primes. It forms all unordered pairs \textbf{within} each block and retains the 19,406 strict 2,048-bit products. Its 95\% percentile intervals resample whole blocks to preserve the dependence from shared primes. A second seed range generates 8,192 fresh probable primes. Pairing them consecutively yields 4,096 disjoint products before strict-length filtering and 2,489 afterwards. Wilson intervals describe uncertainty for this second cohort. The underlying generator samples uniform odd 1,024-bit integers and rejects composites. The executed run used GMP with its repetitions parameter set to 40, and SymPy independently checked a subset. These are simulated populations with known labels.
+
+The extra row at eight bits scores the lower-half choice \textbf{after} seven true bits were supplied and the full-cell filter was applied. All other rows score an entire prefix from the product input.
+
+
+The best complete ten-bit prefix chosen from 12 product bits scored \textbf{131/19,406} (0.675\%) in the shared-factor blocks and \textbf{24/2,489} (0.964\%) in the disjoint cohort. The continuous model predicts 0.744\%. The disjoint sample's Wilson interval is 0.649\% to 1.431\%. A finite sample can score above a bound on the underlying population probability. Giving the true seven-bit factor prefix instead yielded \textbf{1,210 correct next bits out of 2,402} in the disjoint cohort. Direct sampling is much less precise for this probability than the analytic interval above.
+
+
+Any attempted comparison should record target prime, prefix width, accepted product widths, the number of guesses per product, and whether true parent bits were available. Each of these changes the attainable score.
+\pg{A finite ceiling for leading digits}
+
+Write \(X=2^{1023}\) and use lower-case coordinates for numbers divided by \(X\). Throughout \(709<\log X\le\log(2X)<710\). Fiori, Kadiri and Swidinsky prove that for \(t\ge e^{700}\), \[
+|\pi(t)-\operatorname{Li}(t)|\le \epsilon\,t/\log t,\qquad \epsilon=1.6119\times10^{-12}.
+\] Their definition (1), Corollary 8 and Table 4 give the units, the uniform range and the numerical value. This is an unconditional, finite input to the proof. \href{https://arxiv.org/pdf/2206.12557}{Fiori, Kadiri and Swidinsky, arXiv 2206.12557, pp.~1, 6 and 18}
+
+For any full dyadic cell \([a,a+h]\) of normalized width \(h=2^{1-d}\), put \(v=a+h\). The left-prime count minus the right-prime count equals \(2\pi(X(a+h/2))-\pi(Xa)-\pi(Xv)\). The endpoints here are even. Replacing \(\pi\) by \(\operatorname{Li}\) gives a positive difference. The slope of \(1/\log(Xz)\) has absolute value at least \(1/(v\,710^2)\) throughout this cell. Integrating the density difference across the two half intervals gives at least \(Xh^2/(4v\,710^2)\). The sum of the four endpoint errors is at most \(4\epsilon Xv/709\). Thus \[
+\frac{h^2}{4v\,710^2}>\frac{4\epsilon v}{709}
+\quad\Longrightarrow\quad \#\text{ left primes}>\#\text{ right primes}.
+\] Each half also has at least one prime, since its logarithmic-integral mass is at least \(Xh/(2\cdot710)\) and its endpoint errors sum to at most \(4\epsilon X/709\). The rational test below proves a left majority for \textbf{every} 1,024-bit prefix interval through \(d=12\), and for \textbf{3,288 of 4,096} intervals at \(d=13\). The remaining signs are undetermined by this particular inequality. If the feasible interval is clipped, the whole-cell count need not govern the decision.
+
+Take two independent uniforms on \([1,2]\), let \(u\) be the larger, and let \(s\) be their product. The joint density of \((s,u)\) is \(2/u\) on \(\sqrt{s}\le u\le\min(2,s)\). A full prefix cell \([a,a+h)\) is possible precisely on \(a+h\le s\le a^2\). Strict product length additionally requires \(s\ge2\). Put \(g_c=[a^2-\max(a+h,2)]_+\) with \(a=ch\) and \(c=2^{d-1},\ldots,2^d-1\). For the two-length experiment replace \(2\) by \(1\). On full cells the probability of going left is \[
+P_0=\frac{\sum_c g_c\log(1+h/(2a))}{\sum_c g_c\log(1+h/a)}.
+\] The total (unconditional) mass of these cells is twice the denominator. For \(d=7\), \(P_0\) is 50.119164\% across both lengths and 50.109022\% at strict length. These are also the limits for growing prime width. At fixed \(d\), the prime number theorem with error \(O(X\exp(-c\sqrt{\log X}))\) makes the discrepancy at the four endpoints smaller than the lower-half drift, which has order \(Xh^2/(\log X)^2\). The same sign argument works uniformly whenever \(d=o(\sqrt w)\). \href{https://www.math.leidenuniv.nl/~evertsejh/ant18-1.pdf}{Prime number theorem with error term, Leiden lecture notes}
+
+
+Let \(\mu\) be the uniform distribution on 1,024-bit primes, scaled to \([1,2]\). Let \(\nu\) have density proportional to \(1/\log(Xu)\) on that same interval. Define \(D\) as the supremum of the difference in absolute value of their cumulative distribution functions. The error for an unnormalized count from \(X\) to \(uX\) is at most \(4\epsilon X/709\), while the full reference mass is at least \(X/710\). Comparing normalized cumulative distributions gives \(D\le 2\rho/(1-\rho)\) with \(\rho=4\epsilon\,710/709\). This is less than \(1.30\times10^{-11}\). Each interval probability, with any endpoint convention, differs by at most \(2D\).
+
+Let \(E\) mean that the true prefix interval fits and the product has the required length. Let \(A\) additionally require that the larger factor lies in the lower half. For each event separately, fix the larger coordinate and the possible smaller coordinates form at most one interval. Fix the smaller coordinate and there are at most \(K=2^{d-1}\) intervals for the larger coordinate, since each possible prefix cell contributes at most one. Replacing the two one-dimensional measures in turn and summing the two orderings bounds the error for either event by \(\eta=4(K+1)D\). Full cells exclude equal primes because equality would force a prime to be an even cell endpoint.
+
+For the remaining comparison, weight the independent uniform pair by \(W\propto 1/[\log(Xu)\log(Xv)]\). The maximum to minimum weight ratio is at most \(R=(1024/1023)^2\). At fixed product the sum \(\log u+\log v\) is fixed. The range of \((\log u)(\log v)\) is at most \((\log 2)^2/4\), since the absolute difference of the two logarithms is at most \(\log2\). Consequently the ratio of weights at fixed product is at most \(1+1/(4\cdot1023^2)\).
+
+Given the full cell and product, the uniform model has left probability \(f_c=\log(1+1/(2c))/\log(1+1/c)\). Subtracting \(1/2\) gives \(\log(1+1/[4c(c+1)])/[2\log(1+1/c)]\), between \(0\) and \(1/(8c)\) by the elementary logarithm bounds. Reweighting a random variable of range \(b\) changes its mean by at most \(b(R-1)/4\), since \(|\mathrm{Cov}(W,Y)|\le\operatorname{range}(W)\operatorname{range}(Y)/4\). Apply this first to the bit within a fixed product and cell, then to \(f_c\) across cells and products. The total change under \(\nu\) is at most \[
+\tau=\frac{1}{16\cdot1023^2}+\frac{R-1}{4\cdot8K}.
+\] If \(m\) is the uniform mass of \(E\), then \(\nu^2(E)\ge m/R\). Passing to the prime conditional ratio costs at most \(2\eta/(m/R-\eta)\) more. All conditioning here is under uniform distinct prime pairs, restricted to the stated product length.
+
+For the coverage calculation let \(B\) mean strict length and distinct factors. Its continuous mass is \(\gamma=2(1-\log2)\). Its prime-to-logarithmic error is at most \(8D\), by one interval in each coordinate for each ordering. In the log model the fraction excluded within \(B\) is between \((1-m/\gamma)/R\) and \(R(1-m/\gamma)\). Passing to the true prime coverage costs at most \((\eta+8D)/(\gamma/R-8D)\). Giving the predictor perfect answers on the excluded fraction yields the all-input upper bound.
+
+
+The head-only distribution provides the reference for the empirical test. An empirical fraction above a population ceiling need not invalidate the ceiling: finite samples fluctuate and the products here are clustered.
+\pg{The magnitude rule in executable form}
+
+The original compatible-bin procedure enumerates the two possible endpoints of a smaller-prefix interval beneath every larger-prefix bin. The maximum endpoint ratio selects the union having greatest continuous probability.
+
+\lstinputlisting{data/compatible_bins.py}
+\pg{A separate exhaustive reference calculation}
+
+Enumerating the arrangement of both sets of prefix endpoints provides a separate small check on the optimized implementation. All eight sizes are tested without fitting a parameter.
+
+\lstinputlisting{data/verify_bins.py}
+\pg{Replication and prior work}
+
+The same deterministic choice of compatible ten-bit prefix bins uses the dimensionless product \(s=pq/2^{2046}\), represented by its floating-point magnitude. The scoring code evaluates it on both original test cohorts, using both true factor prefixes only to score the guesses. This is a separate, exploratory evaluation added after the original larger-factor-only comparison. It shows how a coarse prefix statistic can persist as bit length increases. The chosen pair matched on 1,737 of 116,223 products (1.4945\%). Uniformly sampling the hyperbola matched on 1,178 (1.0136\%). The paired 95\% block-bootstrap interval for the gain is 0.374 to 0.592 percentage points.
+
+
+The notebook, aggregate block records, cohort hashes and exact hit totals accompany this edition. The machine-checked statements formalize score arithmetic. The measured performance belongs to these populations and rules; the cross-cohort comparison does not establish that a learner in another experimental design will be outperformed.
+
+\href{https://arxiv.org/abs/2611.10202}{O'Donoghue and coauthors, the 68-bit neural factoring study.}
+
+\end{document}

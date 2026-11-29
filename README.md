@@ -92,6 +92,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+[Seven-volume research series](rsa/README.md) · [Lean proofs and conjectures](rsa/lean/) · [Research history](rsa/RESEARCH-INDEX.md). The series contains 146 pages.
+
 - [RSA-2048 and the Comparison Products](https://domthedeveloper.com/math/rsa/rsa-2048/) · [PDF](rsa/rsa-2048/paper.pdf) · [LaTeX](rsa/rsa-2048/paper.tex) · [Complete source](rsa/rsa-2048/source.zip)
 - [Prime Products, Linear Programming, and Missing Binary Digits](https://domthedeveloper.com/math/rsa/binary-product-polytopes/) · [PDF](rsa/binary-product-polytopes/paper.pdf)
 - [Prime Products and Hidden-State Games](https://domthedeveloper.com/math/rsa/hidden-state-games/) · [PDF](rsa/hidden-state-games/paper.pdf)

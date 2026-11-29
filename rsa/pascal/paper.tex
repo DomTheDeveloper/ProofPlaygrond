@@ -1,0 +1,44 @@
+\input{../series.tex}
+\newcommand{\runningtitle}{Pascal counts and the cost of predicting them}
+\newcommand{\volno}{VI}
+\begin{document}
+\voltitle{Pascal counts and the cost of predicting them}{Residues, product erasures and adaptive one-bit questions}{For a product of odd primes \(q<p<2q\), a half-row count in Pascal’s triangle satisfies \(2C=2p-q+1\). The count or its bits are powerful side information. We assemble the exact arithmetic identity, quantitative prediction limits under fixed erasures, and the separate complexity of adaptive and coded one-bit questions.}
+\subsection*{How to read the evidence}
+The first chapters give a direct calculation and a reproducible small census. The three original studies then appear in full, retaining their proofs, figures, tables and experimental assumptions.
+\pg{The support of a Pascal row}
+
+\pictureof{half-row}{Dots show \(j/N\) with \(2j<N\) and \(\binom Nj\not\equiv0\pmod N\). The left endpoint is included.}
+
+Lucas’s theorem gives \(q+1\) nonzero entries modulo \(p\) and \(2(p-q+1)\) modulo \(q\). Their supports intersect only at \(0\) and \(N\), since simultaneous membership requires divisibility of the index by both primes. The union therefore has size \(2p-q+1\). For odd \(N\), reflection about the midpoint pairs its two halves.
+\pg{What a low count bit determines}
+
+Substituting \(p=N/q\) into the half-count formula gives \[ q^2+(2C-1)q=2N. \] If \(C\bmod 2^k\) is supplied, this equation determines the odd root modulo \(2^{k+1}\). For odd solutions \(x,y\), their difference factors as \((x-y)(x+y+2C-1)\) modulo \(2^{k+1}\). The second factor is odd and invertible. Equality of the residues follows.
+
+For \(667=23\cdot29\), \(C=18\). The two lowest count bits already determine \(q=7\bmod8\). Computing those count bits from the fully visible product is a distinct computational question. Giving them to a decoder changes its input.
+\pg{A direct census at eight small products}
+
+\begin{center}\small\begin{tabular}{@{}rrrr@{}}\toprule
+Smaller $q$ & Larger $p$ & Product & Count from binomials\\\midrule
+3 & 5 & 15 & 4\\
+5 & 7 & 35 & 5\\
+7 & 11 & 77 & 8\\
+11 & 13 & 143 & 8\\
+13 & 19 & 247 & 13\\
+17 & 23 & 391 & 15\\
+19 & 31 & 589 & 22\\
+23 & 29 & 667 & 18\\
+\bottomrule\end{tabular}\end{center}
+
+These counts evaluate the binomial coefficients directly, without the closed form. For each product, our verifier also enumerates all odd roots modulo \(2^{k+1}\) for \(1\le k\le6\). There is exactly one root, and it agrees with the smaller prime. The unbounded balanced-prime identity is proved in \texttt{PascalInformation.balanced\_count}.
+\pg{Fixed and adaptive observations}
+
+\pictureof{mask-census}{Finite comparisons under different fixed erasure masks. Products that give the same observed bits may have different true count words.}
+
+Fixing the visible positions in advance groups products into observation cells. An adaptive query tree can choose its next position from earlier replies and therefore induces a different partition. A coded one-bit rule poses an entire family of perturbed questions. Its decoding advantage is with respect to that family and cannot be substituted for the probability of predicting one natural low count bit.
+\pg{Reading the three original studies}
+
+The first six pages that follow derive the count and examine the precision needed when its bits are supplied. The next eight pages analyze collisions after product bits are erased, including the dependence on the mask. The last eight pages study the one-bit variants and exact finite decision trees. Ribbon labels and page numbers on those plates are those of each original study.
+
+The Lean archive retains the support symmetry, the balanced-prime formula, modular uniqueness, finite examples, erasure lemmas and tree certificates. The existence of a public polynomial-time method yielding sufficient correct count information remains open. Each original study identifies the population, observation and cost model to which its conclusions apply.
+\archivesection{count}{-}\archivesection{erasures}{-}\archivesection{one-bit}{-}
+\end{document}

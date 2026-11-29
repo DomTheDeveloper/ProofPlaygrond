@@ -1,0 +1,17 @@
+# Claims and open questions
+
+| Paper | Proved or measured | What remains |
+| --- | --- | --- |
+| Missing digits | The Exact Cover printer and canonical restoration are equivalent. The formal development includes equality of solution counts and polynomial printing and verification bounds in its explicit cost model. | The separately encoded Matsui NP-completeness propositions require an end-to-end complexity-library proof. The masked-prime existence variant on paper permits several prime lifts of one cover. |
+| Middle bits | The paper proves the finite bound under its uniform, distinct, full-width prime law. Lean checks its cleared-denominator integer inequality. | Formalize the bilinear Fourier estimate, dyadic partition, external prime counts, and normalization in a single distributional theorem. |
+| Prefix prediction | Compatible magnitude guesses improve on random compatible guesses for the either-factor score in the saved cohorts. The unrestricted-input network scored seven fewer designated-prime hits than its baseline. | Determine whether a specified efficient predictor improves the same named target on independently withheld prime populations at growing widths. |
+| Sawtooth | Row-major indexing is unique. Complete tip comparisons group together distinct required answers. Witnesses and the counting ceiling quantify that ambiguity. | Find or rule out other efficiently computable public observations that distinguish enough rows. The tip-only proof cannot answer that broader question. |
+| Product hulls | Two face/projection constructions give lower bounds for exact real extended formulations. The finite coordinate identities are machine-checked. | Formalize the asymptotic embedding with Bourgain, Linnik and the correlation-polytope theorem. Strengthening the exponent or fixing natural cofactor width in the public-prime variant would be new mathematical results. |
+| Pascal | The balanced prime-pair formula and its quadratic equation are in the original Lean sources. Fixed erasures, adaptive queries, and coded questions have separate theorems. | Compute sufficiently many true count bits from an arbitrary full product at polynomial bit cost. A supplied word changes the input model. |
+| Carries | A publicly computable causal predictor with fixed dimension and a fixed error budget gives a conditional reconstruction. The paper proves an obstruction for its fixed-memory local model; finite exponent laws concern joint digit relations. | Establish such a uniform promise for a suitably expressive causal model, or a stronger unrestricted impossibility. Joint exponent relations still leave the individual bit assignments ambiguous. |
+
+## Formal specifications
+
+[Questions.lean](RSA/Questions.lean) defines eight predicates and assumes none of them. The runtime specification couples a candidate divisor and its charged operations in a single evaluation. A full factoring proof would need to connect those charges to a concrete bit-machine execution. Count-word access describes correctness alone. Uniform carry errors names a model class and fixed budget. Fiber constancy describes information sufficient for exact recovery. Every empirical prefix comparison needs a common population and score.
+
+The project establishes neither an unconditional worst-case polynomial-bit-time classical factorization algorithm nor a factorization of the published RSA-2048 integer.
