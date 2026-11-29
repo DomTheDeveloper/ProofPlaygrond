@@ -10,6 +10,7 @@ This standalone Lean 4.35.0 project uses mathlib v4.35.0. Its [subject catalogue
 | [Interpolation](PascalPrediction/Interpolation.lean) | Vanishing with multiplicity, many-row specialization and the finite-field seed root count |
 | [Midpoints](PascalPrediction/Midpoints.lean) | Periodic bit-mask doubling, necessity of each modular test, the empty intersection and the million-midpoint exclusion |
 | [Finite](PascalPrediction/Finite.lean) | Degree-nine binary field modulus certificate and minimum menu size at the 51% threshold |
+| [Words](PascalPrediction/Words.lean) | Constructs the 97 full words from the public integer and rejects each as the true arithmetic word of any odd factorization |
 | [Connections](PascalPrediction/Connections.lean) | Relates the polynomial root and degree theorems to their statements from the paper |
 | [Paper](PascalPrediction/Paper.lean) | Precise predictor, model of deterministic bit computation, analytic limit, entropy parameters, finite query and census statements |
 

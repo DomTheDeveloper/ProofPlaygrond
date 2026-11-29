@@ -54,8 +54,20 @@ def binaryModulus (m : ℕ) : Polynomial (ZMod 2) :=
 
 def fieldModulus (t m : ℕ) : Prop := 0 < t ∧ Nat.log2 m=t ∧ Irreducible (binaryModulus m)
 
-/-- Worst-case cardinality for all adversarial answer tables. Efficient extraction
-is a separate algorithmic obligation. -/
+/-- Worst-case cardinality for every answer table. For correlation ρ, Parseval
+gives total squared Walsh mass Q³ over Q rows. Give point (x,v) multiplicity
+λ|Wₓ(v)|. The number of vanishing constraints is at most
+(λ²Q³+λQ^(5/2))/2. Weight i+dj<D gives at least D²/(2d) monomials.
+With D=ceil(λρQ²) and the strict slack these homogeneous constraints have a
+nonzero solution. A qualifying polynomial receives at least D hits counted
+with multiplicity, so its substitution vanishes. For extraction, take roots
+of the constant-in-X specialization, substitute Y=u+XZ, remove common powers
+of X, and iterate. At a root of multiplicity s the next specialization has
+degree at most s, bounding the total number of live branches by the starting
+Y degree. Check every output's signed grid correlation. Align codewords to
+the answer vector; squared length of their sum is bounded by
+L+L(L-1)d/Q, and Cauchy–Schwarz bounds it below by L²ρ².
+The interpolation, extraction-complexity and Gram steps are manuscript arguments. -/
 def SoftListBound : Prop :=
   ∀ k t modulus num den, 0 < k → fieldModulus t modulus → 0 < den →
     den < 2*num → num ≤ den →
@@ -125,6 +137,16 @@ theorem optimal_bin (ones threes : ℕ) (answer : Bool) :
     (if answer then ones else threes) ≤ max ones threes := by cases answer <;> simp
 
 def prefixLength (α : ℝ) (w : ℕ) := ⌊α*(2*w)⌋₊
+/-- Let X=2^w. A prefix bin is [A,A+Δ), where H=Δ/X has size X^(1-2α).
+For (A+Δ)/X < q < sqrt A, the p interval has length Δ/q between H and 2H.
+The floors of A/q are distinct there. Discretize interval lengths in steps
+H/(log X)² and apply the almost-all short-interval prime estimate at each
+length. Distinct starts bound the number of exceptional q; endpoint losses
+cost O((H+1)²). Summation over primes q in either reduced class mod 4 gives
+the same primeCountMain, uniformly for A/X² bounded away from one. Products
+in the omitted top strip have limiting mass O(η²); let η tend to zero.
+The inequality 1-2α > 2/15 gives α < 13/30. This proof uses the external
+analytic prime-distribution estimates cited in the register. -/
 def LeadingBitLimit : Prop := ∀ α : ℝ, 0 < α → α < 13/30 →
   Tendsto (fun w ↦ prefixOpt w (prefixLength α w)) atTop (nhds (1/2:ℝ))
 
@@ -136,6 +158,10 @@ def jointTV (w t m : ℕ) : ℝ :=
     ((∑ j ∈ R, (binCount w t m a j:ℝ))/S) *
     ((∑ z ∈ A, (binCount w t m z r:ℝ))/S)|)/2
 
+/-- Repeating the bulk count for each reduced residue gives the main term
+with φ(m) in the denominator. For fixed B, Siegel–Walfisz is uniform over
+m ≤ (log X)^B; the exceptional-start errors absorb powers of log X. Sum the
+per-class errors before sending the mass of the omitted top strip to zero. -/
 def ResidueIndependence : Prop := ∀ α : ℝ, 0 < α → α < 13/30 → ∀ B : ℕ,
   ∀ moduli : ℕ → ℕ, (∀ᶠ w in atTop, 1 ≤ moduli w ∧
       (moduli w:ℝ) ≤ (Real.log (2^(w:ℕ):ℝ))^B) →
@@ -175,6 +201,19 @@ def meanError (w : ℕ) (h : ℕ → Bool) (tree : Tree) : ℝ :=
 
 /-- A finite distribution over deterministic trees models independent private coins.
 The error constraint applies to the mixture, allowing different errors at different seeds. -/
+/-- For exact trees, choose m distinct words on each sufficiently large
+subcube before sampling a seed. The indicator of its affine label subspace is
+a sum of dual characters. Every nontrivial character has mean at most 2^(k-m).
+A union bound over 3^n subcubes bounds the probability of any large monochromatic
+leaf; every surviving exact leaf gives a list of at most 4,095 words.
+For approximate trees the 640th moment of the sum of good labels on a leaf
+has an even-tuple contribution ≤ 639!! M^320. The remaining tuples contribute
+at most M^640·2^(-3599). Markov bounds the chance of |sum|≥M/2 for M≥2^19.
+Outside that failure event, the probability of discarding a good large leaf
+is ≤4η. Condition on outside bits and coins: prefix-free distinct-query
+transcripts bound the remaining conditional entropy. Sum the five block
+inequalities to get blockReadBound. These are the manuscript probabilistic
+and entropy arguments; the historical finite inequalities have Lean proofs. -/
 def GoodAccessSeed (h : ℕ → Bool) : Prop :=
   (∀ u < 2^497, ∀ tree, meanError 1024 (fun c ↦ dressedBit 497 c u h) tree = 0 →
     (18819:ℝ)/10 < meanReads 1024 tree) ∧
@@ -219,6 +258,12 @@ theorem modulo_eight_ambiguous :
     17 < 2*13 ∧ 11 < 2*7 := by decide +kernel
 
 def listReadsBound (L : ℕ) : ℝ := 19419/10-5*Real.logb 2 L
+/-- At fixed outside bits truncate each exact tree after j in-block probes,
+giving a degree-j real polynomial on the block cube. Distinct good words have
+orthogonal sign characters under uniform u. The mean squared projection onto
+the evaluation subspace is at most its dimension Σ_{i≤j} binom(g,i). This gives
+stopBound after summing outside settings. Sum the complementary probabilities
+to obtain the mean cost. -/
 def projectionMeanBound : Prop :=
   ∀ (trees : ℕ → Tree), (∀ u < 2^497, meanError 1024 (fun c ↦ bitDot 497 u c) (trees u)=0) →
     (76797:ℝ)/100 <
@@ -247,6 +292,10 @@ def wordForProduct (w n k : ℕ) :=
 def treeCost16 (mask : ℕ) :=
   idealTreeCost (treeProducts 8) (fun n ↦ mask.testBit (wordForProduct 8 n 4))
 
+/-- For a nonconstant label on a finite population U, splitting once on a bit
+costs |U| and leaves two smaller optimization problems. Minimize over splitting
+positions. A monochromatic set has zero remaining cost. The empirical optimum
+for the entire four-bit output is 987 reads over the 148 products. -/
 def TreeCensusClaim : Prop :=
   (treeProducts 8).card=148 ∧ treeCost16 0xAAAA=805 ∧ treeCost16 0x117D=815 ∧
     treeCost16 (65535-0x117D)=815 ∧ (∀ mask < 65536, treeCost16 mask ≤ 815)

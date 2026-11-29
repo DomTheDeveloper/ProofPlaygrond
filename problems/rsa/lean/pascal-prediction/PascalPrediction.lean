@@ -6,3 +6,4 @@ import PascalPrediction.Paper
 import PascalPrediction.Interpolation
 import PascalPrediction.Connections
 import PascalPrediction.Finite
+import PascalPrediction.Words

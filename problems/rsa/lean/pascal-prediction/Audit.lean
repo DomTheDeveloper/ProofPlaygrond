@@ -27,3 +27,6 @@ import PascalPrediction
 
 #print axioms PascalPrediction.Finite.no_small_binary_divisor
 #print axioms PascalPrediction.Finite.minimum_wrong_menu
+
+#print axioms PascalPrediction.Words.wrong_word
+#print axioms PascalPrediction.Paper.naturalBitEquivalences_proof

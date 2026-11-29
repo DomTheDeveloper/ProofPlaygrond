@@ -17,7 +17,7 @@ Let $s=\lfloor\sqrt N\rfloor$, which is odd for this challenge. For $r=s-2j$ wit
 \[
 w_r \equiv Nr^{-1}-(r-1)/2 \pmod {2^{463}} .
 \]
-Here the inverse is modular. Multiplying the congruence by $2r$ verifies that $r$ is the odd root modulo $2^{464}$. The 97 roots are distinct and below $2^{464}$. Computing the product of the 97 candidates modulo $N$ and taking one gcd gives 1. The public integer thus certifies that every candidate full word differs from the true full word. Different long words can have the same 231-bit suffix.
+Here the inverse is modular. Multiplying the congruence by $2r$ verifies that $r$ is the odd root modulo $2^{464}$. The 97 roots are distinct and below $2^{464}$. The [word certificate](../../lean/pascal-prediction/PascalPrediction/Words.lean) constructs all 97 residues directly by nine modular Newton steps. Computing the product of the 97 candidates modulo $N$ and taking one gcd gives 1. The public integer thus certifies that every candidate full word differs from the true full word. Different long words can have the same 231-bit suffix.
 
 Over $Q=2^{17}$ with the word written in 17-bit coefficient blocks, each polynomial has degree at most $d=27$. A polynomial distinct from the truth agrees at at most $d$ field inputs. The union of coincidence rows for $m$ wrong candidates therefore has size at most $md$. At any other row, a nonzero binary linear form vanishes on exactly half the masks, irrespective of the row sign. The total number of correct answers is at most $Q(Q+md)/2$. This proof allows the row selection and sign to depend on the row arbitrarily. Replacing $E$ individual answer bits can add at most $E$ correct answers.
 
