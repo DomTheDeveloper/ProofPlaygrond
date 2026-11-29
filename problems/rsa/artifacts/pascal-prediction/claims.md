@@ -2,6 +2,8 @@
 
 The eight-page [one-bit paper](../../pascal/sources/one-bit.pdf) and its [TeX source](../../pascal/sources/one-bit.tex) are the canonical manuscript. The other two inputs are [the Pascal count and lattice note](../../pascal/sources/count.pdf) and [the erasure note](../../pascal/sources/erasures.pdf). This register retains their different hypotheses. The [new Lean project](../../lean/pascal-prediction/) pins Lean and mathlib 4.35.0. A definition returning Prop records a statement. The manuscript derivations for the interpolation, prefix and entropy steps are also retained in Lean documentation at their corresponding declarations. Only a Lean proof term discharges an obligation.
 
+The [compiler receipts](lean-audit.json) cover all 11 new modules and 71 theorem or lemma declarations. Statements entered as definitions of type `Prop` retain the proof status listed below.
+
 | Paper section | Lean source and mathematical coverage | Proof or evidence |
 | --- | --- | --- |
 | 1. Half-row count and small factor | [HalfRow](../../lean/projects/pascal-bounds/HalfRow.lean), including balanced_count, smallerRoot and oddRootError; [CountDecoder](../../lean/projects/pascal-bounds/CountDecoder.lean), including liftRoot_spec and lift_recovers_prefix | Archived Lean proofs of the count, odd-root error equivalence and lifting. The finite lattice parameters are in [BalancedCertificate](../../lean/projects/pascal-bounds/BalancedCertificate.lean). The lattice reduction uses an additional small-root theorem. |

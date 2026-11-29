@@ -78,6 +78,8 @@ The previous 2,048-bit controls used known factors to generate labels. Four fact
 
 The manuscripts and selected historical data are available in this folder through the `manuscripts` and `historical-data` directory links. These links refer to the canonical repository copies. The [claim register](claims.md) identifies Lean declarations and verification status for every section of the one-bit paper, the associated earlier reductions, and this RSA-280 experiment. The [earlier sawtooth research](../sawtooth/README.md) contains the separate diagonal, carry, midpoint, prefix and residue studies. The [factoring study](../../lean/FACTORING-STUDY.md) covers the additional bounded searches. The prior [RSA-280 small-divisor experiment](../../experiments/rsa-280/) used a different test. The reported small-prime cutoff there is 8,590,065,663. The [sixth-root paper](../../small-factor-sixth-root/paper.pdf) derives a fast factorial-block bound when the smaller prime is at most the cube root of the product. Whether RSA-280 meets that size hypothesis is unknown.
 
+Lean 4.35.0 checked all 11 new modules, including 71 theorem or lemma declarations. The [compiler receipts](lean-audit.json) include the exact source hashes and printed theorem dependencies. The [verification notes](verification.md) describe the scope of the finite calculations and the kernel proofs. The complete original 55-member ZIP is identified in the claim register. Its original Python sources and data have not all been imported into this repository.
+
 From the RSA directory, run the following commands with Python 3.10 or later.
 
 ~~~sh

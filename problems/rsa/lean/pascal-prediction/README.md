@@ -26,3 +26,5 @@ lake env lean Audit.lean
 The exact results of individual submissions are recorded in the [verification notes](../../artifacts/pascal-prediction/verification.md). The [original one-bit Lean files](../projects/pascal-one-bit/) and [earlier count decoder](../projects/pascal-bounds/CountDecoder.lean) remain the canonical versions of those proofs.
 
 The optional [HTTP audit](../../code/pascal-prediction/lean_audit.py) checks immutable Git blobs, groups their files in dependency order, and requires named axiom output plus a source-specific sentinel from the verifier. An empty success response fails this audit.
+
+The [immutable compiler receipts](../../artifacts/pascal-prediction/lean-audit.json) cover all 11 modules and 71 theorem or lemma declarations. Three dependency-ordered source groups passed with zero errors or failed declarations.
