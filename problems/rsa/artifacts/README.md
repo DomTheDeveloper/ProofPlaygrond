@@ -1,0 +1,13 @@
+# Semiprime research from the factoring and restoration study
+
+| Topic | Paper or research record | Lean | Python | Witnesses |
+| --- | --- | --- | --- | --- |
+| Prime products and binary multiplication | [Paper](../binary-product-polytopes/paper.pdf) · [TeX](prime-products/paper.tex) | [Restoration](../lean/projects/restoration/) · [GCD sunflowers](../lean/projects/gcd-sunflowers/) | [Enumeration](../code/prime-products/) | [Counts](../witness/prime-products/) |
+| Nested missing-digit restoration | [Paper](nested-restoration/paper.pdf) · [TeX](nested-restoration/paper.tex) | [DoubleDigits](../lean/projects/nested-restoration/) | [Addition and counting](../code/nested-restoration/) | [Enumerations](../witness/nested-restoration/) |
+| Binary multiplication carries | [Paper](carry-factor/paper.pdf) | [CarryFactor](../lean/projects/carry-factor/) | [Models and tests](../code/carry-factor/) | [Labeled panels](../witness/carry-factor/) |
+| Learning the carry recurrence | [Paper](carry-recurrence/paper.pdf) · [TeX](carry-recurrence/paper.tex) | [Arithmetic, learning and local limits](../lean/projects/carry-recurrence/) | [Search and verification](../code/carry-recurrence/) | [Certificates](../witness/carry-recurrence/) |
+| Divisor intervals and residues | [Results](../witness/interval-residues/) | [Budget](../lean/projects/interval-residues/) | [Decoder and trials](../code/interval-residues/) | [Inputs and lattice records](../witness/interval-residues/checks/) |
+| Upper product and multiplier search | [Paper](upper-words/paper.pdf) · [TeX](upper-words/paper.tex) | [Decoder, carry bounds and conjectures](../lean/projects/upper-words/) | [Decoder and tests](../code/upper-words/) | [Worked certificates](../witness/upper-words/README.md) |
+| Sixth-root tradeoff | [Small-factor paper](../small-factor-sixth-root/paper.pdf) | [Grid cost](../lean/projects/grid-cost/) | [Original computational notebook](../code/sixth-root/study.ipynb) | [Calculations in notebook](../code/sixth-root/study.ipynb) |
+
+The one-square-root theorem assumes the factor form in its statement. Finding a useful multiplier or a fourth-root-accurate gap list on every semiprime in deterministic polynomial bit time remains open. [Formal statements and proof status](../lean/FACTORING-STUDY.md).

@@ -1,0 +1,17 @@
+# Reproducing the calculations
+
+From the RSA directory run the following commands with Python 3. Disabling Python assertions skips mathematical checks.
+
+~~~sh
+python code/upper-words/upper_word.py
+python code/upper-words/verify.py
+python code/upper-words/multipliers.py
+python code/nested-restoration/addition.py
+python code/nested-restoration/counting.py
+python code/prime-products/check_constructions.py
+python code/carry-recurrence/verify.py
+python code/interval-residues/checks/release.py
+(cd code/carry-factor && python checks.py)
+~~~
+
+The upper-word checks and the nested enumerations use the standard library. The prime-products enumeration uses SymPy. The older carry and interval studies and the two optional upper-word fixture generators use python-flint 0.9.0. Fixture links point into [witness](../witness/). Each generator is separate from the decoder and uses known factors only when producing or scoring test data.
