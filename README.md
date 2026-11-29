@@ -97,6 +97,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [Sawtooth Binary Search comparator subseries](https://domthedeveloper.com/math/problems/rsa/sawtooth-search/) · [Formula catalogue](problems/rsa/sawtooth-search/FORMULAS.md) · [Current Python](problems/rsa/sawtooth-search/code/sawtooth_search.py) · [Research catalogue](problems/rsa/sawtooth-search/paper.pdf)
+
 - [Certified sawtooth decisions for balanced semiprimes](problems/rsa/papers/sawtooth-regulator/paper.pdf) · [Proofs and certificates](problems/rsa/lean/projects/sawtooth-regulator/)
 
 [Seven-volume research series](problems/rsa/README.md) · [Lean proofs and conjectures](problems/rsa/lean/) · [Research history](problems/rsa/RESEARCH-INDEX.md) · [Sawtooth studies and evidence](problems/rsa/artifacts/sawtooth/).

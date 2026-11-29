@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sawtooth Binary Search comparator subseries</title>
+<meta name="description" content="Formulas, exact comparators, certificates, code and empirical studies for the higher/lower step in Sawtooth Binary Search.">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/sawtooth-search/">
+<style>
+body{max-width:52rem;margin:0 auto;padding:2rem 1.15rem 4rem;color:#20242b;font:1.08rem/1.58 Georgia,serif}a{color:#173f72;text-underline-offset:.16em}h1,h2{line-height:1.18}h1{font-size:clamp(2rem,6vw,3.2rem);margin:.3rem 0}h2{margin-top:2rem;color:#73374b;border-bottom:1px solid #ccd0d5;padding-bottom:.3rem}.byline,.links,footer{font-family:Arial,sans-serif}.byline{color:#555}.links{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin:1.1rem 0 1.8rem}pre{overflow:auto;background:#f4f5f6;padding:1rem}math[display="block"]{display:block;overflow:auto;margin:1rem 0}footer{border-top:1px solid #ccd0d5;margin-top:2rem;padding-top:1rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<nav><a href="../">RSA collection</a> · <a href="../../../">Mathematics work</a></nav>
+<main>
+<h1>Sawtooth Binary Search</h1>
+<p class="byline">The higher/lower comparator subseries · Dom the Developer</p>
+<p>The outer search bisects possible prime-product rows. Its difficult operation is deciding whether the hidden larger factor lies above or below a proposed row.</p>
+<math display="block"><mrow><mi>hilo</mi><mo>(</mo><mi>N</mi><mo>,</mo><mi>R</mi><mo>)</mo><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd><mtext>HIGHER</mtext></mtd><mtd><mi>p</mi><mo>&gt;</mo><mi>R</mi></mtd></mtr><mtr><mtd><mtext>FOUND</mtext></mtd><mtd><mi>p</mi><mo>=</mo><mi>R</mi></mtd></mtr><mtr><mtd><mtext>LOWER</mtext></mtd><mtd><mi>p</mi><mo>&lt;</mo><mi>R</mi></mtd></mtr></mtable></mrow></mrow></math>
+<div class="links"><a href="paper.pdf">Research catalogue (PDF)</a><a href="FORMULAS.md">All formulas</a><a href="code/sawtooth_search.py">Current code</a><a href="code/hilo_catalog.py">Historical code catalogue</a><a href="README.md">Project notes</a></div>
+<h2>The core exact identity</h2>
+<p>For <em>N = pq</em> with distinct primes <em>p &gt; q</em>, and a cut <em>R &gt; √N</em> that does not divide <em>N</em>, let <em>C = ⌊(N−1)/R⌋</em>. Then <em>p &gt; R</em> exactly when <em>q ≤ C</em>. A gcd with the product of candidates through <em>C</em> certifies the answer.</p>
+<h2>What is included</h2>
+<p>The formula catalogue covers direct factorization, saved computation, interval products, floor jumps, prime-grid geometry, cumulative inverse jumps, weighted lattice counts, theta coefficients, Fermat and modular sum searches, rational multipliers, LLL and Hiary windows, residue lattices, Pascal selectors, arithmetic functions, carry advice, analytic measurements, geometric predictions and learned predictors.</p>
+<h2>Current boundary</h2>
+<p>The code accepts 2,048-bit integers and shares exact exclusions across binary-search cuts. A finite budget may stop before a branch can be certified. No result here establishes polynomial-time classical factorization for arbitrary semiprimes.</p>
+<pre><code>python code/verify.py
+python code/sawtooth_search.py 143 --unlimited --trace</code></pre>
+</main>
+<footer><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/sawtooth-search">Source on GitHub</a></footer>
+</body>
+</html>
