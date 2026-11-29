@@ -1,0 +1,35 @@
+name: Audit the consolidated Lean projects
+on:
+  push:
+    branches: [audit/collection-be5489acb]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: be5489acb104c651eb6ae3bb8b270786730553ab
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        shell: bash
+        run: |
+          set -eu
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get the dependency cache
+        working-directory: problems/power-products/lean
+        run: |
+          lake exe cache get Mathlib.Algebra.GCDMonoid.Finset Mathlib.Data.Nat.Factorization.Basic Mathlib.Data.Nat.Log Mathlib.Algebra.Field.ZMod Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring Mathlib.Tactic.Positivity Mathlib.NumberTheory.AlmostPrime Mathlib.Data.Finset.Card
+      - name: Check both proof projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmp <(jq -c .packages problems/power-products/lean/lake-manifest.json) <(jq -c .packages problems/seven-semiprimes/lean/lake-manifest.json)
+          mkdir -p problems/seven-semiprimes/lean/.lake
+          ln -s "$GITHUB_WORKSPACE/problems/power-products/lean/.lake/packages" problems/seven-semiprimes/lean/.lake/packages
+          (cd problems/seven-semiprimes/lean && lake --wfail build && lake env lean Audit.lean && lake env leanchecker --verbose Semiprimes) | tee "$RUNNER_TEMP/semiprimes.log"
+          (cd problems/power-products/lean && lake --wfail build && lake env lean Audit.lean && lake env leanchecker --verbose PowerProducts.General PowerProducts.Radical PowerProducts.Twelve PowerProducts) | tee "$RUNNER_TEMP/power-products.log"
+          if grep -E 'sorryAx|Lean\.(trustCompiler|ofReduce)' "$RUNNER_TEMP/"{power-products,semiprimes}.log; then exit 1; fi
