@@ -1,3 +1,5 @@
+module
+
 import PowerProducts
 
 #print axioms OeisA343881.eventual_minimum

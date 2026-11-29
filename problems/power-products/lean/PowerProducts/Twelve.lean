@@ -1,21 +1,24 @@
-import PowerProducts.General
-import Mathlib.Tactic.Positivity
+module
+
+public import PowerProducts.General
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 namespace OeisA343881
 
+private theorem twelve_factorization :
+    (12 : ℕ).factorization = Finsupp.single 2 2 + Finsupp.single 3 1 := by
+  change ((2 : ℕ) ^ 2 * 3).factorization = _
+  rw [Nat.factorization_mul (by decide) (by decide), Nat.prime_two.factorization_pow,
+    Nat.prime_three.factorization]
+
 private theorem twelve_three : (12 : ℕ).factorization 3 = 1 := by
-  rw [← Nat.primeFactorsList_count_eq]
-  norm_num [Nat.primeFactorsList]
+  norm_num [twelve_factorization, Finsupp.single_apply]
 
 private theorem twelve_valuations (q : ℕ) : (12 : ℕ).factorization q ≤ 2 := by
-  rw [← Nat.primeFactorsList_count_eq, show (12 : ℕ).primeFactorsList = [2,2,3] from by norm_num [Nat.primeFactorsList]]
-  by_cases h₂ : q = 2
-  · subst q
-    decide
-  by_cases h₃ : q = 3
-  · subst q
-    decide
-  simp [Ne.symm h₂, Ne.symm h₃]
+  rw [twelve_factorization, Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply]
+  split_ifs <;> omega
 
 private theorem twelve_upper {p : ℕ} (hp : 2 < p) : IsCandidate p 12 144 := by
   exact next_power_candidate (g := 12) (d := 1) (by decide) (by decide) (by omega)
@@ -60,10 +63,11 @@ private theorem cappedVal_eq {q n : ℕ} (hq : q.Prime) (hn : 0 < n) (i : ℕ) :
   induction i with
   | zero => simp [cappedVal]
   | succ i ih =>
-    rw [cappedVal, hq.pow_dvd_iff_le_factorization hn.ne']
+    rw [cappedVal]
     split_ifs with h
-    · exact (min_eq_left h).symm
-    · rw [ih]
+    · exact (min_eq_left ((hq.pow_dvd_iff_le_factorization hn.ne').1 h)).symm
+    · have hlt := mt (hq.pow_dvd_iff_le_factorization hn.ne').2 h
+      rw [ih]
       omega
 
 private def boundedVal (q n : ℕ) : ℕ := cappedVal q n 7
