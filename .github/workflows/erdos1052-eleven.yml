@@ -1,0 +1,95 @@
+name: Audit repeated-11 reduction
+on:
+  push:
+    branches: [audit-erdos1052-eleven-four-cases]
+    paths: ['.github/workflows/erdos1052-eleven.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    env:
+      LEAN_NUM_THREADS: '2'
+      SUBMISSION: reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R2.H2.R1.H1.R1.lean
+    steps:
+      - name: Check out the upstream checker and merged ancestors
+        uses: actions/checkout@v4
+        with:
+          repository: lefttosolve2/open-math-agents
+          ref: ce90ac39b5b0f1102e81e07879970fe5c365b51a
+          path: checker
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/catalog.json
+            /reductions/Erdos1052.erdos_1052.R1.lean
+            /reductions/Erdos1052.erdos_1052.R1.H2.R1.lean
+            /reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.lean
+            /reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.lean
+            /reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.lean
+            /reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R2.lean
+            /reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R2.H2.R1.lean
+
+      - name: Check out the submitted file
+        uses: actions/checkout@v4
+        with:
+          repository: DomTheDeveloper/open-math-agents
+          ref: e79fc883762bb91e54480a1d3912052ecd263d2e
+          path: submitted
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R2.H2.R1.H1.R1.lean
+
+      - name: Check out the pinned Formal Conjectures project
+        uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/formal-conjectures
+          ref: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          path: fc
+          persist-credentials: false
+
+      - name: Verify the selection and install Lean
+        run: |
+          set -euo pipefail
+          test "$(jq -r '.meta.upstreamCommit' checker/data/catalog.json)" = "$(git -C fc rev-parse HEAD)"
+          test "$(git hash-object "submitted/$SUBMISSION")" = da9e836d961f6ca7b4fba588cfe455513df22b06
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Warm Mathlib and the merged parent modules
+        working-directory: fc
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib || lake exe cache get Mathlib
+          mkdir -p OMAReductions
+          for r in ../checker/reductions/*.lean; do
+            name=$(basename "$r" .lean)
+            cp "$r" "OMAReductions/R_${name//./_}.lean"
+          done
+          printf '\n[[lean_lib]]\nname = "OMAReductions"\nglobs = ["OMAReductions.+"]\n' >> lakefile.toml
+          lake build OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R2_H2_R1
+
+      - name: Compile the file and audit the axiom report
+        working-directory: checker
+        run: |
+          set -euo pipefail
+          cp "../submitted/$SUBMISSION" "$SUBMISSION"
+          rc=0
+          OMA_FC="$GITHUB_WORKSPACE/fc" bash tools/check.sh "$SUBMISSION" "$GITHUB_WORKSPACE/verdict.json" || rc=$?
+          jq -r '.verdict, .reason, .log' "$GITHUB_WORKSPACE/verdict.json"
+          test "$rc" = 0
+          jq -e '.verdict == "accepted"' "$GITHUB_WORKSPACE/verdict.json"
+
+      - name: Preserve the exact checker result
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos1052-eleven-verdict
+          path: verdict.json
+          if-no-files-found: ignore
