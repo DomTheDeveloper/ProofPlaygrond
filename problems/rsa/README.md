@@ -61,3 +61,5 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 ## Experiments
 
 [RSA experiment records and data](experiments/)
+
+[Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)

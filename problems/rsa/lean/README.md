@@ -9,9 +9,10 @@ With Elan installed, run these commands from this directory.
 ~~~sh
 lake build
 lake env lean Audit.lean
+lake env lean ToothAudit.lean
 ~~~
 
-The default library pins Lean 4.35.0 and uses only its standard library. It imports nine modules. The clean build completed 12 jobs. Audit.lean printed the axiom dependencies of all 27 named theorems. [Build transcript](receipts/core-build.txt) · [Axiom report](receipts/core-axioms.txt)
+The default library pins Lean 4.35.0 and uses only its standard library. The original nine-module edition completed 12 build jobs. Its Audit.lean printed the axiom dependencies of the original 27 named theorems. [Build transcript](receipts/core-build.txt) · [Axiom report](receipts/core-axioms.txt)
 
 | Module | Examples of its coverage |
 | --- | --- |
@@ -34,3 +35,5 @@ For a historical replay, prepare the matching environment under **environments/*
 Open research propositions appear as definitions of type Prop. The catalogue identifies any historical proof that uses native evaluation for a finite check. The count of source declarations includes earlier versions and private lemmas.
 
 [Factoring and restoration study, with theorem locations and open search specifications](FACTORING-STUDY.md)
+
+[Tooth geometry, square forms and midpoint counts, with declaration names and proof status](TOOTH-FORMULAS.md).

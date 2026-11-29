@@ -13,3 +13,5 @@
 The one-square-root theorem assumes the factor form in its statement. Finding a useful multiplier or a fourth-root-accurate gap list on every semiprime in deterministic polynomial bit time remains open. [Formal statements and proof status](../lean/FACTORING-STUDY.md).
 
 [Companion sawtooth studies](sawtooth/README.md)
+
+[Prime-product rows, square forms and exact midpoint counts](tooth-midpoint/README.md) · [Paper](../papers/tooth-midpoint/paper.pdf) · [Lean](../lean/TOOTH-FORMULAS.md) · [Python](../code/tooth-midpoint/).

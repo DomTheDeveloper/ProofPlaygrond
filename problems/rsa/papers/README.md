@@ -1,0 +1,7 @@
+# RSA formula papers
+
+| Paper | Formats | Reproducibility |
+| --- | --- | --- |
+| Prime-Product Rows, Square Forms, and Exact Midpoint Counts | [IEEE PDF](tooth-midpoint/paper.pdf) · [IEEEtran TeX](tooth-midpoint/paper.tex) · [Markdown](tooth-midpoint/paper.md) | [Lean declarations and proof status](../lean/TOOTH-FORMULAS.md) · [Evidence](../artifacts/tooth-midpoint/) · [Python](../code/tooth-midpoint/) |
+
+The [RSA collection](../README.md) also indexes the previously published papers and the seven-volume research series.
