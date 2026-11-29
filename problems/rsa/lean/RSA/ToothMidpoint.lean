@@ -28,10 +28,11 @@ theorem threshold_square (p q T : Int) (hp : 0 < p) :
     have h' := Int.mul_le_mul_of_nonneg_left h (Int.le_of_lt hp)
     grind
   · intro h
-    by_contra hn
-    have h' : 2*T < p+q := by omega
-    have he := Int.mul_lt_mul_of_pos_left h' hp
-    grind
+    by_cases good : p+q ≤ 2*T
+    · exact good
+    · have h' : 2*T < p+q := by omega
+      have he := Int.mul_lt_mul_of_pos_left h' hp
+      grind
 
 /-- Integer certificate for an exact square, valid in every modulus. -/
 def squareAt (D modulus : Int) : Prop := ∃ root : Int, modulus ∣ root^2-D
@@ -49,7 +50,7 @@ theorem unit_lift (D r y s c z : Int)
       Y*Y = D + r^(k+1)*C ∧ 2*Y*s = 1+r*Z := by
     intro k
     induction k with
-    | zero => exact ⟨y,c,z, by simpa using hy, hs⟩
+    | zero => exact ⟨y,c,z, by simpa [Int.pow_succ] using hy, hs⟩
     | succ k ih =>
       obtain ⟨Y,C,Z,hY,hZ⟩ := ih
       refine ⟨Y-r^(k+1)*C*s, -C*Z+r^k*C^2*s^2, Z-2*r^k*C*s^2, ?_, ?_⟩
@@ -104,7 +105,7 @@ theorem two_table : (List.range 32).all (fun m =>
 /-- The contribution of an arithmetic progression to a translated interval
 differs from its length divided by its modulus by less than one. -/
 theorem progression_error (a L m : Nat) (hm : 0 < m) :
-    m*((a+L)/m) + a%m = L + m*(a/m) + (a+L)%m ∧
+    m*((a+L)/m) + (a+L)%m = L + m*(a/m) + a%m ∧
     a%m < m ∧ (a+L)%m < m := by
   have h₁ := Nat.mod_add_div a m
   have h₂ := Nat.mod_add_div (a+L) m

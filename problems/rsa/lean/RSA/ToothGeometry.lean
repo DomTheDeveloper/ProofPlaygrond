@@ -20,7 +20,7 @@ theorem triangle_double (n : Nat) : 2 * triangle n = n*(n+1) := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    simp only [triangle, Nat.mul_add, Nat.succ_eq_add_one]
+    simp only [triangle, Nat.mul_add]
     rw [ih]
     grind
 
@@ -61,7 +61,7 @@ theorem left_remainder (N P a : Nat) (ha : a ≤ N/P) :
 def white (N P a b : Nat) : Prop := P*a < N ∧ N < P*b
 def black (N P : Nat) (columns : List Nat) : Prop := ∃ c ∈ columns, N = P*c
 
-theorem open_edge_excludes_vertex (P a b c N : Nat) (hP : 0 < P)
+theorem open_edge_excludes_vertex (P a b c N : Nat) (_hP : 0 < P)
     (h : white N P a b) (cut : c ≤ a ∨ b ≤ c) : N ≠ P*c := by
   rcases h with ⟨hl, hr⟩
   rcases cut with h | h

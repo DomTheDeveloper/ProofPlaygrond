@@ -26,10 +26,12 @@ jobs:
           lake build
           lake env lean ToothAudit.lean
       - name: Replay finite arithmetic
+        if: always()
         working-directory: problems/rsa
         run: |
           python3 code/tooth-midpoint/replay_evidence.py
   paper:
+    if: contains(github.event.head_commit.message, 'Typeset')
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     permissions:
