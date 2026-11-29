@@ -58,10 +58,15 @@ def boundsAt (L : Nat) (K : Nat) : List (Nat × Nat) :=
   a.zip b
 
 def intersect (a b : Nat × Nat) := (max a.1 b.1,min a.2 b.2)
-def bounds (L : Nat) : Nat × Nat :=
-  let buckets := (List.range 5).foldl (fun acc K =>
-    List.zipWith intersect acc (boundsAt L K)) (List.replicate (splitBases.length+1) (0,L))
+def bucketEnclosure (L : Nat) (Ks : List Nat) (F : Nat → List (Nat × Nat))
+    (seed : List (Nat × Nat)) : Nat × Nat :=
+  let buckets := Ks.foldl (fun acc K => List.zipWith intersect acc (F K)) seed
   ((buckets.map Prod.fst).sum,min L (buckets.map Prod.snd).sum)
+
+def seedBuckets (L : Nat) : List (Nat × Nat) := List.replicate (splitBases.length+1) (0,L)
+def bounds (L : Nat) : Nat × Nat := bucketEnclosure L (List.range 5) (boundsAt L) (seedBuckets L)
+
+def enclosesCount (b : Nat × Nat) (v : Nat) : Prop := b.1≤v ∧ v≤b.2
 
 def lowCount : Nat := 141567049671042788639499741295853733592409863638577121434836911622491234560944547069682603646551391301304182314118915416660484379195856419955900739755688062343679702774888774989481528053516203447833742684514876297513524118918559039620047662755943133171042023254165834
 def highCount : Nat := 141567072115227416516119918014936348495482075206691912486594053732890174336547929635175936711272121960852482704525556076448311271492718965750485619108915489620628776557423149366055883480705942303170557956061679683453973651112696189574955125994516633335874101858914717
@@ -143,8 +148,7 @@ theorem periodic_lower (start len : Nat) : len/period ≤ semanticCount start le
 /-- Precisely the comparison between residue-class enumeration and the
 all-exponent predicate. The manuscript proves this via simple-root classes,
 CRT and progression discrepancy. -/
-def modelEncloses : Prop := ∀ start len, (bounds len).1 ≤ semanticCount start len ∧
-    semanticCount start len ≤ (bounds len).2
+def modelEncloses : Prop := ∀ start len, enclosesCount (bounds len) (semanticCount start len)
 
 /-- A disjoint census by the number of singular primes has one actual count per bucket. -/
 def coversBuckets : List (Nat × Nat) → List Nat → Prop
@@ -207,23 +211,29 @@ theorem count_le_length (start len : Nat) : semanticCount start len ≤ len := b
 truncated progression bounds for each of the five precisions independently. -/
 def localDecomposition : Prop := ∀ start len, ∃ xs : List Nat,
     semanticCount start len = xs.sum ∧
-    coversBuckets (List.replicate (splitBases.length+1) (0,len)) xs ∧
+    coversBuckets (seedBuckets len) xs ∧
     ∀ K ∈ List.range 5, coversBuckets (boundsAt len K) xs
 
-/-- The complete intersection, summation and clipping step of the count proof. -/
-set_option maxHeartbeats 800000 in
+/-- The full intersection and clipping argument on abstract finite bucket models. -/
+theorem finish_buckets (len total : Nat) (Ks : List Nat) (F : Nat → List (Nat × Nat))
+    (seed : List (Nat × Nat)) (xs : List Nat) (hs : total=xs.sum) (cap : total≤len)
+    (init : coversBuckets seed xs) (allK : ∀ k ∈ Ks, coversBuckets (F k) xs) :
+    enclosesCount (bucketEnclosure len Ks F seed) total := by
+  let merged := Ks.foldl (fun acc k => List.zipWith intersect acc (F k)) seed
+  have hall : coversBuckets merged xs := fold_covers F Ks seed xs init allK
+  have e := sum_covers merged xs hall
+  change (merged.map Prod.fst).sum≤total ∧ total≤min len (merged.map Prod.snd).sum
+  exact ⟨Nat.le_trans e.1 (Nat.le_of_eq hs.symm),
+    Nat.le_min.mpr ⟨cap,Nat.le_trans (Nat.le_of_eq hs) e.2⟩⟩
+
+attribute [local irreducible] boundsAt seedBuckets bucketEnclosure semanticCount enclosesCount
+
+/-- Specialization to the five computed levels keeps each coefficient model opaque. -/
 theorem model_of_local_decomposition (certificate : localDecomposition) : modelEncloses := by
   intro start len
   obtain ⟨xs,hs,init,hK⟩ := certificate start len
-  let seed : List (Nat × Nat) := List.replicate (splitBases.length+1) (0,len)
-  let merged := (List.range 5).foldl
-      (fun acc K => List.zipWith intersect acc (boundsAt len K)) seed
-  have hall : coversBuckets merged xs := fold_covers (boundsAt len) (List.range 5) seed xs init hK
-  have endpoints := sum_covers merged xs hall
-  change (merged.map Prod.fst).sum ≤ semanticCount start len ∧
-    semanticCount start len ≤ min len (merged.map Prod.snd).sum
-  exact ⟨Nat.le_trans endpoints.1 (Nat.le_of_eq hs.symm),
-    Nat.le_min.mpr ⟨count_le_length start len,Nat.le_trans (Nat.le_of_eq hs) endpoints.2⟩⟩
+  exact finish_buckets len (semanticCount start len) (List.range 5) (boundsAt len)
+    (seedBuckets len) xs hs (count_le_length start len) init hK
 
 /-- Numerical share bound conditional on the actual two interval enclosures.
 Cross multiplication avoids rounding any probability. -/

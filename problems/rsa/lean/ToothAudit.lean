@@ -124,3 +124,4 @@ import RSA
 #print axioms RSA.ToothCounts.sum_covers
 #print axioms RSA.ToothCounts.count_le_length
 #print axioms RSA.ToothCounts.model_of_local_decomposition
+#print axioms RSA.ToothCounts.finish_buckets
