@@ -114,3 +114,5 @@ import RSA
 #print axioms RSA.ToothCatalogue.row_sum_formula
 #print axioms RSA.ToothPrefix.certified_floor
 #print axioms RSA.ToothPrefix.prefix_everywhere
+#print axioms RSA.ToothPrefix.prime_laws_iff
+#print axioms RSA.ToothPrefix.semiprime_prefix

@@ -11,6 +11,33 @@ structure PrimeLaws (p : Nat) : Prop where
   irreducible : ∀ a b : Nat, p = a*b → a=1 ∨ b=1
   euclid : ∀ a b : Nat, p ∣ a*b → p ∣ a ∨ p ∣ b
 
+/-- Usual divisor definition, stated in the standard-library-only project. -/
+def primeByDivisors (p : Nat) : Prop := 1<p ∧ ∀ d : Nat, d∣p → d=1 ∨ d=p
+
+theorem prime_laws_iff (p : Nat) : PrimeLaws p ↔ primeByDivisors p := by
+  constructor
+  · intro h
+    refine ⟨h.gt_one,?_⟩
+    rintro d ⟨k,e⟩
+    rcases h.irreducible d k e with h₁|h₂
+    · exact Or.inl h₁
+    · subst k; simp at e; exact Or.inr e.symm
+  · rintro ⟨hp,divisors⟩
+    refine ⟨hp,?_,?_⟩
+    · intro a b e
+      rcases divisors a ⟨b,e⟩ with h|h
+      · exact Or.inl h
+      · have eq : p*1=p*b := by simpa [h] using e
+        exact Or.inr (Nat.eq_of_mul_eq_mul_left (by omega) eq).symm
+    · intro a b hab
+      rcases divisors (Nat.gcd p a) (Nat.gcd_dvd_left p a) with hg|hg
+      · have hb : p∣Nat.gcd (p*b) (a*b) := Nat.dvd_gcd ⟨b,rfl⟩ hab
+        rw [Nat.gcd_mul_right, hg, Nat.one_mul] at hb
+        exact Or.inr hb
+      · have ha := Nat.gcd_dvd_right p a
+        rw [hg] at ha
+        exact Or.inl ha
+
 theorem factor_options {p q a b : Nat} (hp : PrimeLaws p) (hq : PrimeLaws q)
     (he : p*q = a*b) : a=1 ∨ a=p ∨ a=q ∨ a=p*q := by
   have hd : p ∣ a*b := ⟨q, he.symm⟩
@@ -176,5 +203,9 @@ theorem prefix_everywhere {p q : Nat} (hp : PrimeLaws p) (hq : PrimeLaws q)
     unfold countAt
     rw [if_neg below]
     exact exact_midpoint hp hq ord hs enough depth (certified_floor _)
+
+theorem semiprime_prefix {p q : Nat} (hp : primeByDivisors p) (hq : primeByDivisors q)
+    (ord : p<q) (T : Nat) : countAt (p*q) T = if p+q≤2*T then 1 else 0 :=
+  prefix_everywhere ((prime_laws_iff p).mpr hp) ((prime_laws_iff q).mpr hq) ord T
 
 end RSA.ToothPrefix
