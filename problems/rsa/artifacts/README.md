@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[Certified midpoint exclusions and signed measurements](signed-midpoints/README.md)
+
 | Topic | Paper or research record | Lean | Python | Witnesses |
 | --- | --- | --- | --- | --- |
 | Prime products and binary multiplication | [Paper](../binary-product-polytopes/paper.pdf) · [TeX](prime-products/paper.tex) | [Restoration](../lean/projects/restoration/) · [GCD sunflowers](../lean/projects/gcd-sunflowers/) | [Enumeration](../code/prime-products/) | [Counts](../witness/prime-products/) |

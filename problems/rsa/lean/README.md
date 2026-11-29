@@ -1,5 +1,7 @@
 # Lean proofs and conjectures
 
+[Certified midpoint exclusions and signed measurements](projects/signed-midpoints/README.md)
+
 [Theorem and source catalogue](CATALOG.md) · [Open questions, by paper](QUESTIONS.md) · [Declaration locations](declarations.tsv) · [Original project manifest](projects.json) · [Build evidence](receipts/)
 
 ## Verify the shared edition
