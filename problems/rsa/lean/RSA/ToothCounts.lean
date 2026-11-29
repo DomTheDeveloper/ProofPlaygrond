@@ -146,6 +146,79 @@ CRT and progression discrepancy. -/
 def modelEncloses : Prop := ∀ start len, (bounds len).1 ≤ semanticCount start len ∧
     semanticCount start len ≤ (bounds len).2
 
+/-- A disjoint census by the number of singular primes has one actual count per bucket. -/
+def coversBuckets : List (Nat × Nat) → List Nat → Prop
+  | [], [] => True
+  | (lo,hi)::bs, x::xs => lo≤x ∧ x≤hi ∧ coversBuckets bs xs
+  | _, _ => False
+
+theorem intersect_covers (as bs : List (Nat × Nat)) (xs : List Nat)
+    (ha : coversBuckets as xs) (hb : coversBuckets bs xs) :
+    coversBuckets (List.zipWith intersect as bs) xs := by
+  induction as generalizing bs xs with
+  | nil => cases xs <;> cases bs <;> simp_all [coversBuckets]
+  | cons b rest ih =>
+    cases xs with
+    | nil => simp [coversBuckets] at ha
+    | cons x xs =>
+      cases bs with
+      | nil => simp [coversBuckets] at hb
+      | cons c cs =>
+        obtain ⟨h₁,h₂,h₃⟩ := ha
+        obtain ⟨h₄,h₅,h₆⟩ := hb
+        exact ⟨Nat.max_le.mpr ⟨h₁,h₄⟩,Nat.le_min.mpr ⟨h₂,h₅⟩,ih cs xs h₃ h₆⟩
+
+theorem fold_covers (len : Nat) (Ks : List Nat) (seed : List (Nat × Nat))
+    (xs : List Nat) (initial : coversBuckets seed xs)
+    (boundsK : ∀ K ∈ Ks, coversBuckets (boundsAt len K) xs) :
+    coversBuckets (Ks.foldl (fun acc K => List.zipWith intersect acc (boundsAt len K)) seed) xs := by
+  induction Ks generalizing seed with
+  | nil => exact initial
+  | cons K Ks ih =>
+    exact ih _ (intersect_covers _ _ _ initial (boundsK K (by simp)))
+      (fun k hk => boundsK k (by simp [hk]))
+
+theorem sum_covers (bs : List (Nat × Nat)) (xs : List Nat) (h : coversBuckets bs xs) :
+    (bs.map Prod.fst).sum ≤ xs.sum ∧ xs.sum ≤ (bs.map Prod.snd).sum := by
+  induction bs generalizing xs with
+  | nil => cases xs <;> simp_all [coversBuckets]
+  | cons b bs ih =>
+    cases xs with
+    | nil => simp [coversBuckets] at h
+    | cons x xs =>
+      obtain ⟨h₁,h₂,h₃⟩ := h
+      have h := ih xs h₃
+      simp only [List.map_cons,List.sum_cons]
+      omega
+
+theorem count_le_length (start len : Nat) : semanticCount start len ≤ len := by
+  classical
+  induction len with
+  | zero => exact Nat.le_refl 0
+  | succ len ih =>
+    have e : semanticCount start (len+1)=semanticCount start len+indicator (start+len) := rfl
+    have h : indicator (start+len)≤1 := by
+      by_cases t : survives (start+len) <;> simp [indicator,t]
+    omega
+
+/-- Local proof obligation: the disjoint singular-prime buckets have the specified
+truncated progression bounds for each of the five precisions independently. -/
+def localDecomposition : Prop := ∀ start len, ∃ xs : List Nat,
+    semanticCount start len = xs.sum ∧
+    coversBuckets (List.replicate (splitBases.length+1) (0,len)) xs ∧
+    ∀ K ∈ List.range 5, coversBuckets (boundsAt len K) xs
+
+/-- The complete intersection, summation and clipping step of the count proof. -/
+theorem model_of_local_decomposition (certificate : localDecomposition) : modelEncloses := by
+  intro start len
+  obtain ⟨xs,hs,init,hK⟩ := certificate start len
+  have all := fold_covers len (List.range 5) _ xs init hK
+  have endpoints := sum_covers _ xs all
+  have cap := count_le_length start len
+  unfold bounds
+  rw [hs] at cap ⊢
+  exact ⟨endpoints.1,Nat.le_min.mpr ⟨cap,endpoints.2⟩⟩
+
 /-- Numerical share bound conditional on the actual two interval enclosures.
 Cross multiplication avoids rounding any probability. -/
 theorem survivor_share {A B : Nat} (ha : lowCount ≤ A ∧ A ≤ highCount)

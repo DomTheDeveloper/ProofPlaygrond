@@ -119,3 +119,8 @@ import RSA
 #print axioms RSA.ToothIdentities.alternating_form
 #print axioms RSA.ToothIdentities.percent_error
 #print axioms RSA.ToothModels.sampling_bound
+#print axioms RSA.ToothCounts.intersect_covers
+#print axioms RSA.ToothCounts.fold_covers
+#print axioms RSA.ToothCounts.sum_covers
+#print axioms RSA.ToothCounts.count_le_length
+#print axioms RSA.ToothCounts.model_of_local_decomposition
