@@ -1784,6 +1784,27 @@ def certified_653_exp81_factor():
 
 
 @cache
+def certified_653_exp1_chain_factor():
+    """Lucas-certified prime divisor of T_9(1307)."""
+    certificates = (
+        (139591, (2, 3, 3, 3, 5, 11, 47), 3),
+        (2887579427, (2, 10343, 139591), 2),
+        (8628087327877, (2, 2, 3, 3, 83, 2887579427), 2),
+    )
+    proved = set()
+    for q, factors, witness in certificates:
+        assert prod(factors) == q - 1
+        assert all(r in proved or prime(r) for r in set(factors))
+        assert pow(witness, q - 1, q) == 1
+        assert all(pow(witness, (q - 1) // r, q) != 1
+                   for r in set(factors))
+        proved.add(q)
+    q = certificates[-1][0]
+    assert term(9, 1307)[0] % q == 0
+    return q
+
+
+@cache
 def certified_653_exp81_exceptional_shape():
     """Exclude the sole expensive exponent-81 shape (81,1,1,1)."""
     p = 653
@@ -1967,6 +1988,9 @@ def small_factors(x):
     q81 = certified_653_exp81_factor()
     if x % q81 == 0:
         ans.append(q81)
+    q1 = certified_653_exp1_chain_factor()
+    if x % q1 == 0:
+        ans.append(q1)
     large = certified_large_prime()
     if x % large == 0:
         ans.append(large)
@@ -2036,6 +2060,104 @@ def forced_possible(p, a, exps, d):
         return False
     t,w=term(a,p)
     return visit(t,w,{p},list(exps),set(small_factors(t)))
+
+
+def place_forced_integer(p, a, tail, d):
+    """Exact-integer forced-prime search, independent of Fraction."""
+    target = d + 1
+    nodes = 0
+    hits = []
+
+    def descendants_limited(previous, es, u, v, limits):
+        nonlocal nodes
+        nodes += 1
+        remaining = len(es)
+        bottom = prod(e + 1 for e in es)
+        gap = target * v - bottom * u
+        if gap <= 0:
+            return
+        for modulus, largest in ((3,3),(8,2),(5,5),(7,7),(9,3),
+                                 (11,11),(13,13),(16,2),(25,5),
+                                 (27,3),(17,17),(19,19),(23,23),
+                                 (29,29),(31,31),(37,37),(41,41),
+                                 (43,43),(47,47)):
+            if (largest <= previous and
+                    not any((u*z - target*v) % modulus == 0
+                            for z in allowed(modulus, es))):
+                return
+        cap = remaining * target * v // gap
+        low = max(previous + 1, limits[0][0])
+        if limits[0][1] is not None:
+            cap = min(cap, limits[0][1])
+        if low > cap:
+            return
+        if remaining == 1:
+            e = es[0]
+            high = cap + 1
+            while low < high:
+                q = (low + high) // 2
+                tu, tv = term(e, q)
+                if tu * u <= target * v * tv:
+                    high = q
+                else:
+                    low = q + 1
+            if low <= cap and prime(low):
+                tu, tv = term(e, low)
+                if tu * u == target * v * tv:
+                    yield (low,)
+            return
+        for q in range(low, cap + 1):
+            if not prime(q):
+                continue
+            tu, tv = term(es[0], q)
+            yield from ((q,) + rest for rest in
+                        descendants_limited(q, es[1:], u*tu, v*tv,
+                                            limits[1:]))
+
+    def visit(u, v, placed, seeds):
+        nonlocal nodes
+        nodes += 1
+        empty = [i for i in range(len(tail)) if i not in placed]
+        if not empty:
+            if u == target * v:
+                hits.append(p**a * prod(placed[i]**tail[i] for i in placed))
+            return
+        if u * prod(tail[i] + 1 for i in empty) >= target * v:
+            return
+        missing = u // gcd(u, target * v)
+        unavailable = {p, *placed.values(),
+                       *(q for q in range(2, p) if prime(q))}
+        if any(missing % q == 0 for q in unavailable):
+            return
+        required = [q for q in seeds if missing % q == 0]
+        if len(required) > len(empty):
+            return
+
+        def limits(i):
+            lower = max([p] + [q for j, q in placed.items() if j < i]) + 1
+            upper = min([q - 1 for j, q in placed.items() if j > i],
+                        default=None)
+            return lower, upper
+
+        if required:
+            q = min(required)
+            for i in empty:
+                low, high = limits(i)
+                if q < low or (high is not None and q > high):
+                    continue
+                tu, tv = term(tail[i], q)
+                fresh = set(small_factors(tu))
+                visit(u*tu, v*tv, dict(placed) | {i: q}, seeds | fresh)
+            return
+        es = tuple(tail[i] for i in empty)
+        caps = tuple(limits(i) for i in empty)
+        for qs in descendants_limited(p, es, u, v, caps):
+            full = dict(placed) | dict(zip(empty, qs))
+            hits.append(p**a * prod(full[i]**tail[i] for i in full))
+
+    u, v = term(a, p)
+    visit(u, v, {}, set(small_factors(u)))
+    return nodes, sorted(set(hits))
 
 def examine(smallest, a_min=1, a_max=None, tail_min=0, tail_max=None):
     hits, patterns, nodes = [], 0, 0
@@ -2201,6 +2323,13 @@ def examine(smallest, a_min=1, a_max=None, tail_min=0, tail_max=None):
             if lower_numerator > upper_numerator:
                 continue
             if not forced_possible(smallest,a,tail,d):
+                continue
+            if smallest == 653 and a == 1:
+                extra_nodes, extra_hits = place_forced_integer(
+                    smallest, a, tail, d)
+                nodes += extra_nodes
+                for n in extra_hits:
+                    hits.append((n, (), es))
                 continue
             extend((smallest,), es, tail, u, v, d + 1)
     return patterns, nodes, hits
