@@ -8,6 +8,7 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **Smith forms of cubic-lattice sphere counts** — All four parity blocks have Smith factors c, 16c, 256c, … at every rectangular size, with the radius and dimension offsets specified in the proof. · [Proof](short/lattice-smith.html) · [PDF](short/lattice-smith.pdf) · [Checker](short/lattice-smith-check.py)
 - **Mixed differences of cubic-lattice spheres** — The exact 2-adic valuation of every rectangular difference of normalized even-dimension, even-radius counts in A035607. · [Read proof](short/lattice-sphere-differences.html) · [PDF](short/lattice-sphere-differences.pdf) · [Exact checker](short/lattice-sphere-check.py)
 - **Rows ending in 33** — OEIS A372313 · [Read proof](short/a372313.html) · [PDF](short/a372313.pdf)
 - **A minimizing modulus need not be the next prime** — OEIS A348598 · [Read proof](short/a348598.html) · [PDF](short/a348598.pdf)
