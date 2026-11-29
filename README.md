@@ -6,7 +6,7 @@ Papers, Lean proofs, and computational certificates. The [playground](playground
 
 | Paper | Result | Files |
 | --- | --- | --- |
-| [Fixed Points of a Proper-Divisor Sum](problems/divisor-sums/) | The weighted proper-divisor sum fixes 21. Exact certificates exclude other fixed points with least prime at most 647 and leave six exponent cases at least prime 653. | [PDF · 18 pages](problems/divisor-sums/paper.pdf) · [TeX](problems/divisor-sums/paper.tex) · [Lean](problems/divisor-sums/lean/) |
+| [Fixed Points of a Proper-Divisor Sum](problems/divisor-sums/) | The weighted proper-divisor sum fixes 21. Exact certificates exclude other fixed points with least prime at most 647 and leave five exponent cases open when the least prime is 653. | [PDF · 18 pages](problems/divisor-sums/paper.pdf) · [TeX](problems/divisor-sums/paper.tex) · [Lean](problems/divisor-sums/lean/) |
 | [The Eventual Minimum for Perfect-Power Products](problems/power-products/) | Valuation vectors give the eventual minimum in OEIS A343881 for every fixed k > 1. At k = 12, the full prime row is determined, with minimum 144 at all primes from 7 onward. | [PDF · 20 pages](problems/power-products/paper.pdf) · [TeX](problems/power-products/paper.tex) · [Lean](problems/power-products/lean/) |
 | [Equal GCDs among Seven Semiprimes](problems/seven-semiprimes/) | Every seven distinct semiprimes contain three with equal pairwise gcds. A graph on prime factors classifies every six-member obstruction as two disjoint triangles. | [PDF · 19 pages](problems/seven-semiprimes/paper.pdf) · [TeX](problems/seven-semiprimes/paper.tex) · [Lean](problems/seven-semiprimes/lean/) |
 

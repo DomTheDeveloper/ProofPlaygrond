@@ -37,10 +37,10 @@ and the independent exact-rational engine returns the same empty hit set.
 
 ## Reproduction
 
-From this directory, with assertions enabled:
+Run the verifier from this notes directory with assertions enabled.
 
 ```sh
-python3 -I verify_653.py
+python3 -I ../../scripts/least-prime-653-partial/verify_653.py
 ```
 
 Expected output:

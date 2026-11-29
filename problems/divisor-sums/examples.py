@@ -21,11 +21,15 @@ def factor_powers(n):
         yield n, 1
 
 
+def prime_power_moment(prime, exponent):
+    return sum((j + 1) * prime**j for j in range(exponent + 1))
+
+
 def compare(n):
     if n < 1:
         raise ValueError("n must be positive")
     factors = list(factor_powers(n))
-    full = prod(sum((j+1)*p**j for j in range(e+1)) for p, e in factors)
+    full = prod(prime_power_moment(p, e) for p, e in factors)
     count = prod(e+1 for _, e in factors)
     terms = {d: d * len(divisors(d)) for d in divisors(n) if d < n}
     assert sum(terms.values()) == full - n*count
@@ -36,3 +40,9 @@ if __name__ == "__main__":
     for n in (1, 21, 15, 33, 27, 45, 105):
         terms, full, residual = compare(n)
         print(f"n={n}: proper terms={terms}, T={full}, F-n={residual}")
+
+    moment = prime_power_moment(653, 13)
+    first_factor = 6_862_319
+    second_factor = 8_019_485_273_745_814_583_387_438_525_839
+    assert moment == first_factor * second_factor
+    print(f"T_13(653) = {first_factor} * {second_factor} = {moment}")

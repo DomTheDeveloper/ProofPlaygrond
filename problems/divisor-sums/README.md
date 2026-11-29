@@ -6,12 +6,12 @@ Let $F(n)$ be the sum of $d\,\tau(d)$ over proper positive divisors of $n$. The 
 
 [First certificate release, November 27, 2026](https://github.com/DomTheDeveloper/math/commit/b377835dead07c8c0daf7558af5a3e01db06206f).
 
-If a fixed point has least prime 653, the exponent of 653 must be 1, 8, 13, 28, 33, or 81. Two exact searches excluded all other exponents. These six cases and larger least primes remain open. [November 28 partial certificate](https://github.com/DomTheDeveloper/math/blob/44cde901b809800e24d14932fdc371a7626fecd4/problems/divisor-sums/lean/notes/least-prime-653-partial/README.md).
+If a fixed point has least prime 653, the exponent of 653 must be 1, 8, 28, 33, or 81. Two exact searches excluded all other exponents. These five cases and larger least primes remain open. [November 28 partial certificate](https://github.com/DomTheDeveloper/math/blob/7ced46321c990924a47f3e5a0603772579109cb6/problems/divisor-sums/lean/notes/least-prime-653-partial/README.md).
 
 ## Inside the paper
 
 - [Factoring the squarefree equation](https://domthedeveloper.com/math/problems/divisor-sums/paper.pdf#page=5) (p. 5)
 - [Three coordinates of a divisor](https://domthedeveloper.com/math/problems/divisor-sums/paper.pdf#page=6) (p. 6)
-- [The six branches still open](https://domthedeveloper.com/math/problems/divisor-sums/paper.pdf#page=18) (p. 18)
+- [The five branches still open](https://domthedeveloper.com/math/problems/divisor-sums/paper.pdf#page=18) (p. 18)
 
 Run `python3 examples.py` from this directory to reproduce the finite examples.
