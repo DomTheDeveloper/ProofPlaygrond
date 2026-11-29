@@ -22,3 +22,8 @@ import RSA
 #print axioms RSA.ToothCases.paired_relation
 
 #print axioms RSA.ToothCases.earlier_products
+
+#print axioms RSA.ToothLayers.crt_pair
+#print axioms RSA.ToothLayers.crt_unique
+#print axioms RSA.ToothIdentities.first_center_iff
+#print axioms RSA.ToothModels.band_ratio

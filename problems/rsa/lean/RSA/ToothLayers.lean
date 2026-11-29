@@ -59,6 +59,28 @@ theorem sum_bounds (rows : List (Nat × Nat × Nat))
     simp only [List.map_cons,List.sum_cons]
     omega
 
+/-- CRT existence, given a Bézout identity for coprime moduli. -/
+theorem crt_pair (M R u v a b : Int) (cop : M*u+R*v=1) :
+    ∃ x : Int, M ∣ x-a ∧ R ∣ x-b := by
+  refine ⟨a*R*v+b*M*u, ⟨(b-a)*u,?_⟩, ⟨(a-b)*v,?_⟩⟩
+  · have h := congrArg (fun t : Int => t*a) cop
+    grind
+  · have h := congrArg (fun t : Int => t*b) cop
+    grind
+
+/-- CRT uniqueness of the simultaneous class modulo the product. -/
+theorem crt_unique (M R u v d : Int) (cop : M*u+R*v=1)
+    (hm : M ∣ d) (hr : R ∣ d) : M*R ∣ d := by
+  obtain ⟨c,hc⟩ := hm
+  obtain ⟨e,he⟩ := hr
+  refine ⟨e*u+c*v,?_⟩
+  calc
+    d = d*(M*u+R*v) := by rw [cop,Int.mul_one]
+    _ = (M*u)*d + (R*v)*d := by grind
+    _ = (M*u)*(R*e) + (R*v)*(M*c) := by conv => lhs; lhs; rw [he]
+                                          conv => lhs; rhs; rw [hc]
+    _ = M*R*(e*u+c*v) := by grind
+
 /-- This is the actual square-root conjugate algebra even for nonsquare N:
 (a,b) denotes a+b√N. There is no hypothesis asserting a rational sqrt(N). -/
 def quadMul (N : Int) (u v : Int × Int) :=

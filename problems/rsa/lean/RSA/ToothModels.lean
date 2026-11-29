@@ -12,6 +12,28 @@ law. A sample AUC and a deterministic decision theorem have different types. -/
 def capBits (bits : Nat) := 2^bits-1
 def upperHalf (N cap : Nat) := (cap^2+N)/(2*cap)
 def bandEstimate (N a b : Nat) : Nat × Nat := (max (a*b) N,min (a*b) N)
+/-- Cross-multiplied multiplicative error for the reflected band estimator. -/
+theorem band_ratio {a b p q : Nat} (ha : 0<a) (lo : a≤p) (hi : p≤b) (ord : p≤q) :
+    let estimate := bandEstimate (p*q) a b
+    a*q*estimate.2 ≤ b*p*estimate.1 ∧ a*p*estimate.1 ≤ b*q*estimate.2 := by
+  by_cases h : a*b ≤ p*q
+  · simp only [bandEstimate,Nat.max_eq_right h,Nat.min_eq_left h]
+    have h₁ := Nat.mul_le_mul_right (b*q) (Nat.mul_le_mul lo lo)
+    have h₂ := Nat.mul_le_mul_right (a*q) (Nat.mul_le_mul hi hi)
+    grind
+  · have h' : p*q ≤ a*b := by omega
+    have qb : q ≤ b := by
+      by_cases bad : b<q
+      · have e := Nat.mul_lt_mul_of_pos_left bad ha
+        have f := Nat.mul_le_mul_right q lo
+        omega
+      · omega
+    simp only [bandEstimate,Nat.max_eq_left h',Nat.min_eq_right h']
+    have h₁ := Nat.mul_le_mul_right (a*p) (Nat.mul_le_mul qb qb)
+    have aq := Nat.le_trans lo ord
+    have h₂ := Nat.mul_le_mul_right (b*p) (Nat.mul_le_mul aq aq)
+    grind
+
 def ratioFromState (x y c : Nat) := ((y+c*x)^2,y^2)
 def noCarryMaximum (N M floorSqrt : Nat) := M+N/M-2*(floorSqrt+1)
 def nextTip (primes : List Nat) (P : Nat) := primes.find? (fun q => P<q)
@@ -22,6 +44,7 @@ def integerIndex (i : Nat) :=
 theorem sqrt_witness {n r : Nat} (lo : r*r≤n) (hi : n<(r+1)*(r+1)) : n.sqrt=r := by
   have ha := Nat.sqrt_le n
   have hb := Nat.lt_succ_sqrt n
+  change n < (n.sqrt+1)*(n.sqrt+1) at hb
   by_cases h : r+1 ≤ n.sqrt
   · have e := Nat.mul_le_mul h h
     omega

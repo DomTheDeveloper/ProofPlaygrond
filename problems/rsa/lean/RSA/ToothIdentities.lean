@@ -81,4 +81,24 @@ theorem weighted_strip (f g k j b c t : Int)
 theorem gap_scale (p q n m d : Int) (hp : p=m-d) (hq : q=m+d) (hn : n=p*q) :
     (p+q)^2-4*n = (q-p)^2 ∧ (p+q)^2-4*n = 4*d^2 := by grind
 
+/-- Exact first-center cutoff, with an explicit certificate of the floor square root. -/
+theorem first_center_iff {N s m d : Nat} (lo : s*s<N) (hi : N<(s+1)*(s+1))
+    (level : m*m=N+d*d) : m=s+1 ↔ d*d≤2*s := by
+  constructor
+  · intro e
+    subst m
+    grind
+  · intro e
+    by_cases h : m≤s
+    · have hm := Nat.mul_le_mul h h
+      omega
+    · by_cases h' : s+2≤m
+      · have hm := Nat.mul_le_mul h' h'
+        grind
+      · omega
+
+/-- Coefficient identity for (sqrt(q)-sqrt(p)) squared when the witnesses exist. -/
+theorem gap_roots (x y m : Int) (sum : 2*m=x^2+y^2) :
+    2*(m-x*y)=(x-y)^2 := by grind
+
 end RSA.ToothIdentities
