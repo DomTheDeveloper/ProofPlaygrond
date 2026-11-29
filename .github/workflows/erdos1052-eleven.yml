@@ -9,6 +9,11 @@ permissions:
 
 jobs:
   audit:
+    name: ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [upstream-checker, synchronous-diagnostics]
     runs-on: ubuntu-latest
     timeout-minutes: 85
     env:
@@ -19,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: lefttosolve2/open-math-agents
-          ref: ce90ac39b5b0f1102e81e07879970fe5c365b51a
+          ref: 60ddc8457c8ec6cbfe893648bcc0e76666ed1017
           path: checker
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -106,81 +111,70 @@ jobs:
           fi
           free -h
 
-      - name: Profile the exact candidate with bounded memory
-        working-directory: fc
-        env:
-          LEAN_NUM_THREADS: '1'
+      - name: Sample the compiler and host resources
         run: |
-          set -euo pipefail
-          log="$RUNNER_TEMP/erdos-profile.log"
-          set +e
-          (
-            ulimit -v 12582912
-            exec timeout 1200 lake env lean -j1 -M 7500 -DmaxErrors=4 --profile "../submitted/$SUBMISSION"
-          ) > "$log" 2>&1 &
-          proof_pid=$!
-          while kill -0 "$proof_pid" 2>/dev/null; do
-            sleep 15
+          set -eu
+          sampler="$RUNNER_TEMP/erdos-usage.sh"
+          cat > "$sampler" <<'MONITOR'
+          while sleep 20; do
+            date -u +%T
             awk '/^MemAvailable:|^SwapFree:/ {printf "%s %d MiB ", $1, int($2/1024)} END {print ""}' /proc/meminfo
-            ps -eo comm=,rss= | awk '$1=="lean" {rss += $2} END {printf "Lean RSS %d MiB\n", int(rss/1024)}'
-            tail -1 "$log" | cut -c1-280
+            ps -C lean -o pid=,rss=,vsz=,nlwp=,etimes= || true
+            if [ -s "$RUNNER_TEMP/erdos-profile.log" ]; then tail -1 "$RUNNER_TEMP/erdos-profile.log" | cut -c1-350; fi
           done
-          wait "$proof_pid"
-          rc=$?
-          set -e
-          echo "Profiled compiler exit $rc"
-          python - "$log" <<'PY'
-          import re, sys
-          from pathlib import Path
-          lines = Path(sys.argv[1]).read_text(errors="replace").splitlines()
-          errors = [i for i, l in enumerate(lines) if re.search(r"error:|excessive memory|out of memory|stack overflow|uncaught", l, re.I)]
-          for i in errors[:6]:
-              print("\n".join(l[:550] for l in lines[max(0, i-2):i+9]))
-          print("Last profiler lines:")
-          print("\n".join(l[:300] for l in lines[-8:]))
-          PY
+          MONITOR
 
-      - name: Compile the file and audit the axiom report
-        id: checker
+      - name: Run the unmodified upstream checker
+        if: matrix.mode == 'upstream-checker'
+        working-directory: checker
         env:
           LEAN_NUM_THREADS: '1'
-        working-directory: checker
         run: |
           set -euo pipefail
           cp "../submitted/$SUBMISSION" "$SUBMISSION"
-          (
-            while sleep 15; do
-              awk '/^MemAvailable:|^SwapFree:/ {printf "%s %d MiB ", $1, int($2/1024)} END {print ""}' /proc/meminfo
-              ps -eo comm=,rss= | awk '$1=="lean" {rss += $2} END {printf "Lean RSS %d MiB\n", int(rss/1024)}'
-            done
-          ) &
+          bash "$RUNNER_TEMP/erdos-usage.sh" &
           usage_pid=$!
           trap 'kill "$usage_pid" 2>/dev/null || true' EXIT
+          export OMA_FC="$GITHUB_WORKSPACE/fc"
           rc=0
-          ( ulimit -v 14680064; export OMA_FC="$GITHUB_WORKSPACE/fc"; exec bash tools/check.sh "$SUBMISSION" "$GITHUB_WORKSPACE/verdict.json" ) || rc=$?
+          bash tools/check.sh "$SUBMISSION" "$GITHUB_WORKSPACE/verdict.json" || rc=$?
           jq -r '.verdict, .reason, .log' "$GITHUB_WORKSPACE/verdict.json"
           test "$rc" = 0
           jq -e '.verdict == "accepted"' "$GITHUB_WORKSPACE/verdict.json"
 
-      - name: Print initial Lean diagnostics on rejection
-        if: ${{ failure() && steps.checker.outcome == 'failure' }}
+      - name: Trace declarations with synchronous Lean elaboration
+        if: matrix.mode == 'synchronous-diagnostics'
         env:
           LEAN_NUM_THREADS: '1'
         working-directory: fc
         run: |
-          test -f ../verdict.json || exit 0
-          test "$(jq -r '.verdict' ../verdict.json)" = rejected || exit 0
-          timeout 1800 lake env lean -DmaxErrors=4 "../submitted/$SUBMISSION" > ../source-errors.log 2>&1 || true
-          python3 - <<'PY'
+          set -euo pipefail
+          core_file="$(lean --print-prefix)/lib/lean/Lean/Linter/Extra/UnnecessarySeqFocus.olean.private"
+          ls -lh "$core_file"
+          log="$RUNNER_TEMP/erdos-profile.log"
+          bash "$RUNNER_TEMP/erdos-usage.sh" &
+          usage_pid=$!
+          trap 'kill "$usage_pid" 2>/dev/null || true' EXIT
+          rc=0
+          timeout 1800 lake env lean -j1 -DElab.async=false -DmaxErrors=4 --profile "../submitted/$SUBMISSION" > "$log" 2>&1 || rc=$?
+          python3 - "$log" <<'PY'
+          import re, sys
           from pathlib import Path
-          lines = Path("../source-errors.log").read_text().splitlines()
+          lines = Path(sys.argv[1]).read_text(errors='replace').splitlines()
+          seen = set()
           for i, line in enumerate(lines):
-              if "error:" in line:
-                  print("\n".join(lines[i:i+12]))
+              if re.search(r'error:|out of memory|stack overflow|uncaught', line, re.I):
+                  for k in range(max(i-1,0), min(i+12,len(lines))):
+                      if k not in seen:
+                          print(lines[k][:450]); seen.add(k)
+                  if len(seen)>130: break
+          print('\n'.join(x[:350] for x in lines[-15:]))
           PY
+          echo "Synchronous compiler exit $rc"
+          exit "$rc"
 
       - name: Preserve the exact checker result
-        if: ${{ always() }}
+        if: always() && matrix.mode == 'upstream-checker'
         uses: actions/upload-artifact@v4
         with:
           name: erdos1052-eleven-verdict
