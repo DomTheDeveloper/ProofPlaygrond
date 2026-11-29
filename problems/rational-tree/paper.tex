@@ -17,6 +17,7 @@
 {\sffamily\small\color{accent}Math Playground\hfill OEIS A226247\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries A Shortest-Path Tree of the Rationals\par}
+{\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/72d2906000d77bb4d2d1c5bd5f93211f3876ee44}{Original recurrence proof, July 23, 2026}\par}
 \vspace{8pt}\textbf{Abstract.} Start at zero and repeatedly add one or take the negative reciprocal of a nonzero value. A canonical tree describes the first generation in which a reachable rational occurs. For the level sizes $a_n$, the resulting recurrence is $a_n=a_{n-1}+a_{n-3}$ for $n\ge4$.
 
 \section*{Generations and duplicate paths}
@@ -35,6 +36,8 @@ Thus, writing $A_n,B_n,C_n,D_n$ for the four counts at level $n\ge1$, the next c
   =(A_n+B_n,\ C_n,\ A_n,\ B_n).
 \]
 Summing the counts yields $1,1,2,2,3,5,7$ from level zero and the recurrence stated above. The formalization proves that a canonical path attains its depth and every other path to that vertex has at least that length. This shortest-path property connects the count to first appearances.
+
+In April 2025, mathmasterzach derived this recurrence from a transfer matrix in response to Kagey's question. In the Lean development the scalar sequence is defined using constructor counts. An explicit bijection between its level and the finite set of first-reached rational values would finish the cardinality statement. \href{https://peterkagey.com/problems/137/}{Kagey's problem and the earlier derivation.}
 
 \section*{Sources}
 {\small

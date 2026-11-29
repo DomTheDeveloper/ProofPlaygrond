@@ -17,6 +17,7 @@
 {\sffamily\small\color{accent}Math Playground\hfill Written on the Wall II, Conjecture 2\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries Spanning-Tree Leaves and Local Independence\par}
+{\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/1ef92e7bdcfc0669cb9bcc6bcb7a0f8093c4ce10}{First theorem assembly, July 22, 2026}\par}
 \vspace{8pt}\textbf{Abstract.} For a finite connected simple graph, how does the largest leaf count of a spanning tree depend on independence inside vertex neighborhoods? If the average local independence number is $\bar\lambda$, the maximum leaf count is at least $2(\bar\lambda-1)$. Cycles of length at least four attain equality.
 
 \section*{Two graph parameters}
@@ -30,6 +31,8 @@ Let $G$ be a finite connected simple graph on at least two vertices. For each ve
 Select a maximum independent subset of each open neighborhood. Counting incidences between vertices and their selected neighbors yields an adjacent pair $x,y$ for which $|N(x)\cup N(y)|\ge 2\bar\lambda$. The tree argument gives the complementary bound $|N(x)\cup N(y)|\le L_s(G)+2$ for an adjacent pair. Combining the two establishes the inequality.
 
 For a cycle of length at least four, the two neighbors of each vertex are nonadjacent, so $\lambda(v)=2$ everywhere. Every spanning tree of the cycle is a path with two leaves. Both sides are therefore equal to $2$. The linked complete Lean development contains the incidence and tree lemmas used above.
+
+A partial tree around the chosen edge attaches each remaining vertex of $N(x)\cup N(y)$ to one endpoint. Its leaves away from $x,y$ number at least $|N(x)\cup N(y)|-2$. Extending it by one adjacent vertex at a time never decreases the leaf count. At order one, the degree-one convention gives zero leaves and the inequality reads $0\ge-2$. DeLaVi\~na and Waller published the conjecture in 2008. \href{https://arxiv.org/abs/2607.24020}{Wang, Dai and Tong's July 27, 2026 preprint.}
 
 \section*{Sources}
 {\small

@@ -11,13 +11,14 @@
 \setlength{\belowdisplayskip}{8pt}
 \pagestyle{plain}
 \raggedbottom
-\hypersetup{pdftitle={A Counterexample for Perfect-Power Products},pdfsubject={OEIS A343881}}
+\hypersetup{pdftitle={The Eventual Minimum for Perfect-Power Products},pdfsubject={OEIS A343881}}
 \begin{document}
 \color{ink}
 {\sffamily\small\color{accent}Math Playground\hfill OEIS A343881\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
-{\LARGE\sffamily\bfseries A Counterexample for Perfect-Power Products\par}
-\vspace{8pt}\textbf{Abstract.} For a prime $p$ and a fixed integer $k>1$, when can $k^x m^y$ be a perfect $p$th power with $0<x,y<p$? The proposed eventual formula for the least admissible $m$ fails at $k=12$. Divisibility at 2 and 3 rules out the predicted value 72 for every prime $p$. We give the eventual minimum for each fixed $k$ and determine it at $k=12$ for every prime $p\ge7$.
+{\LARGE\sffamily\bfseries The Eventual Minimum for Perfect-Power Products\par}
+{\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/7db1d1a3347619a7c3f5d0662c43d77ed47e130e}{Original counterexample, July 23, 2026}\par}
+\vspace{8pt}\textbf{Abstract.} For a prime $p$ and a fixed integer $k>1$, when can $k^x m^y$ be a perfect $p$th power with $0<x,y<p$? The proposed eventual formula for the least admissible $m$ fails at $k=12$. Divisibility at 2 and 3 rules out the predicted value 72 for every prime $p$. We prove the eventual minimum for every fixed $k>1$, characterize when the original formula holds, and determine the entire prime row at $k=12$.
 
 \section*{The proposed value}
 For $n\ge2$ and $k\ge1$, let $T(n,k)$ be the least $m>k$ such that $k^x m^y=c^n$ for positive integers $c,x,y$ with $x,y<n$. The conjecture proposes that for each fixed $k>1$ and all sufficiently large primes $p$,
@@ -34,7 +35,7 @@ Fix a prime $p$ and suppose that $12^x72^y=c^p$. Since $12=2^2\cdot3$ and $72=2^
 \]
 Twice the second expression minus the first equals $y$. It follows that $p\mid y$, contradicting $0<y<p$. Therefore $72$ is inadmissible for every prime exponent. The same $k$ defeats every proposed threshold.
 
-There are admissible candidates in this example. For instance $m=12^{p+1}$, $x=p-1$, and $y=1$ give $12^x m^y=12^{2p}$. The public trureturing project also gives the determinant obstruction and proposes a corrected eventual minimum on the basis of finite computations.
+There are admissible candidates in this example. For instance $m=12^{p+1}$, $x=p-1$, and $y=1$ give $12^x m^y=12^{2p}$. The trureturing project gives the determinant obstruction and proposes the corrected minimum on finite computational evidence. The general proof and the complete row below were added on November 28, 2026.
 
 \section*{Sources}
 {\small
@@ -59,10 +60,26 @@ For fixed $k>1$, let $d$ be the gcd of the positive exponents in its prime facto
 \]
 For minimality, suppose $k<m<M$ works. Put $a_q=v_q(k)$ and $b_q=v_q(m)$ on the union of their prime supports. The equation imposes $xa_q+yb_q\equiv0\bmod p$ for every $q$. Since $y$ is invertible modulo $p$, every determinant $a_q b_t-a_t b_q$ vanishes modulo $p$. Each exponent is between zero and $D$, hence each determinant has absolute value at most $D^2<p$. All the determinants therefore vanish as integers.
 
-Choose $q$ with $a_q>0$. The determinant identities show that $b_t=\lambda(a_t/d)$ for every $t$, for a single rational $\lambda$. The integers $a_t/d$ have gcd one. A B\'ezout combination equalling one shows that $\lambda$ is an integer because every $b_t$ is integral. Hence $m=g^\lambda$. The strict inequalities $g^d<m<g^{d+1}$ leave no integer exponent. Finally $M=k\,g$ equals $k\,\mathrm{rad}(k)$ exactly when every positive exponent of $g$ is one. \hfill$\square$
+Take the gcd over all $t$ in the prime support of $k$. Set $e=\gcd_{t\mid k,\ t\ {\rm prime}}b_t$. Since a common scalar factors out of a gcd, $a_qe=b_qd$ for every prime $q$, including primes outside the support of $k$. Substituting $a_q=d\,v_q(g)$ and cancelling $d>0$ gives $b_q=e\,v_q(g)$. Unique factorization now gives $m=g^e$. No integer exponent lies strictly between $d$ and $d+1$, which proves minimality. Finally $M=k\,g$ equals $k\,\operatorname{rad}(k)$ exactly when each positive exponent of $g$ is one. \hfill$\square$
 
+\textbf{Examples.} For $k=36=6^2$ the eventual minimum is $6^3=216$, which agrees with the original formula. For $k=72=2^3 3^2$ the exponents have gcd one, so the eventual minimum is $72^2=5184$. Multiplying by the radical gives only $432$.
+
+\clearpage
 \section*{An exact threshold for the example}
 For $k=12$, the value $m=144$ works for every prime $p\ge3$ by taking $x=p-2$ and $y=1$. For $p\ge7$ any candidate below $144$ has no prime factor $q\ge5$. Such a prime would have exponent a positive multiple of $p$, whereas $5^7>144$. Thus $m=2^a3^b$ with $0\le a\le7$, $0\le b\le4$, and the two valuation equations imply $p\mid a-2b$. For $p\ge11$ we obtain $a=2b$, so $m=12^b$. For $p=7$ the only additional possibilities in the indicated ranges are $a-2b=7$ at $(7,0)$ and $a-2b=-7$ at $(1,4)$. The first forces $x=0\bmod 7$ at the prime 3. The second gives $m=162$. This excludes all $12<m<144$.
 
-At $p=5$, $m=54$ is already admissible since $12\cdot54^3=18^5$. Consequently $7$ is the first \emph{prime} from which $144$ persists. The accompanying Lean file verifies the original counterexample. The general minimum and the threshold on this page have mathematical proofs above.
+\section*{The three exceptional primes}
+At $p=2$ both exponents must be one. The condition that $12m$ is a square is equivalent to $m=3s^2$, so the first $m>12$ is $27$. At $p=3$, an admissible $m<18$ can contain only $2$ and $3$, since any other prime would occur to an exponent of at least three. The only such integer strictly between 12 and 18 is 16, and the valuation at 3 would force $3\mid x$. The value $18$ works because $12\cdot18=6^3$.
+
+At $p=5$ the same argument excludes primes other than $2$ and $3$ below 54. Moreover $3\mid m$, since otherwise the coordinate at 3 would force $5\mid x$. The possibilities strictly between 12 and 54 are $18,24,27,36,48$. Their values of $v_2(m)-2v_3(m)$ are $-3,1,-6,-2,2$, respectively. None is divisible by five. The value $54$ works since $12\cdot54^3=18^5$. Consequently 7 is the first prime from which the minimum stays 144.
+
+\begin{center}
+\begin{tabular}{c|rrrr}
+Prime exponent $p$ & 2 & 3 & 5 & all primes $p\ge7$ \\
+\hline
+Least value $T(p,12)$ & 27 & 18 & 54 & 144
+\end{tabular}
+\end{center}
+
+\textbf{Formal verification.} The Lean project proves the general bound, the agreement criterion, and every entry in the table for the original least-candidate predicate. The small-prime exclusions use finite kernel evaluation. The infinite tail uses valuation bounds. \href{https://github.com/DomTheDeveloper/math-playground/tree/main/problems/power-products/lean}{Proof, axiom audit and reproduction commands.}
 \end{document}

@@ -7,7 +7,7 @@
 \definecolor{accent}{HTML}{176467}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5.5pt}
-\pagestyle{empty}
+\pagestyle{plain}
 \raggedbottom
 \newcommand{\subhead}[1]{\par\medskip{\large\sffamily\bfseries #1}\par\nobreak}
 \hypersetup{pdftitle={Equal GCDs among Seven Semiprimes},pdfsubject={A sharp threshold for equal pairwise greatest common divisors}}
@@ -16,6 +16,7 @@
 {\sffamily\small\color{accent}Math Playground\hfill Number theory and combinatorics\par}
 \vspace{3pt}{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{5pt}
 {\LARGE\sffamily\bfseries Equal GCDs among Seven Semiprimes\par}
+{\small\sffamily\href{https://github.com/DomTheDeveloper/math-playground/commit/c5fb9d3fba13134a5bd805fd3d92ec519e225659}{Original Lean proof, November 28, 2026}\par}
 
 \textbf{Theorem.} Every set of at least seven distinct semiprimes contains three elements $a,b,c$ with
 \[
@@ -42,4 +43,21 @@ Represent $pq$ for $p\ne q$ by $\{(p,1),(q,1)\}$, and $p^2$ by $\{(p,1),(p,2)\}$
 
 {\small \href{https://doi.org/10.1016/0097-3165(72)90103-3}{H.~L. Abbott, D.~Hanson and N.~Sauer, \emph{Intersection theorems for systems of sets}, J.~Combin. Theory Ser.~A \textbf{12} (1972), 381--389.}\par}
 {\small \href{https://github.com/DomTheDeveloper/math-playground/blob/main/problems/seven-semiprimes/lean/Semiprimes.lean}{Lean proof and the six-element certificate.}\par}
+
+\clearpage
+\subhead{Which six-element families avoid the triple?}
+\textbf{Classification.} Choose six distinct primes $p,q,r,u,v,w$. The family
+\[
+       \{pq,pr,qr,uv,uw,vw\}
+\]
+has no constant-gcd triple. Every six-element family of distinct semiprimes with this property has this form, up to relabeling.
+
+\textit{Proof.} Build a simple graph on prime labels. Represent $pq$ for $p\ne q$ by the edge $pq$. For a square $p^2$, place an edge from $p$ to a new private vertex. Two different edges meet exactly when the corresponding semiprimes have a common prime, and that prime is their gcd. Three edges through one vertex give three equal prime gcds. Three disjoint edges give three gcds equal to one. Conversely every constant-gcd triple has one of these forms.
+
+A counterexample therefore has maximum degree at most two and matching number at most two. Discard isolated vertices. Each connected component is a path or a cycle. A path with $e\ge1$ edges has matching number $\lceil e/2\rceil$. A cycle with $e\ge3$ edges has matching number $\lfloor e/2\rfloor$. Alternating edges attain each bound, and a matching uses two vertices per edge. In each component $e\le3\nu$, where $\nu$ is its matching number. Equality is possible only for a triangle.
+
+Matching numbers add across components. Six edges give $6\le3\sum\nu\le6$, so every component attains equality. There must be two triangles. A private vertex has degree one, so a prime square cannot occur. Conversely each triangle supplies at most one edge to a matching, and no vertex is incident with three edges. This proves both directions.\hfill$\square$
+
+\subhead{Two consequences}
+Every six-element obstruction uses exactly six primes, each dividing exactly two members. In particular six semiprimes suffice whenever at least one is a square. The example on page one shows why the squarefree case still requires seven. The Lean theorem \texttt{six\_obstruction\_iff} proves both directions for every six-element set. Its arithmetic proof extracts the three common primes from a triple of intersecting factorizations. Each of those primes already occurs twice, so the other three members must form a coprime second triangle.
 \end{document}

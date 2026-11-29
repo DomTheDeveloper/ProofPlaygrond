@@ -3,3 +3,7 @@
 Choose $2n$ vertices of the honeycomb lattice. How many edges can have both endpoints among the chosen vertices? For $n\ge1$, the maximum is $3n-\lceil\sqrt{3n}\rceil$. A boundary estimate gives the upper bound, and a family of finite patches attains it.
 
 [Paper (PDF)](paper.pdf) · [LaTeX source](paper.tex) · [Lean](lean/)
+
+[Original theorem source, July 22, 2026](https://github.com/DomTheDeveloper/formal-conjectures/commit/74126a841421ca6b5a54adb7d99b41d92e057366).
+
+The even-case formula follows from the bond count of Mainini and Stefanelli. The terminal Lean source contains the upper bound and an explicit attaining construction.

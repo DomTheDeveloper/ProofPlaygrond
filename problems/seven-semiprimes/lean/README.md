@@ -11,6 +11,8 @@ lake env leanchecker --verbose Semiprimes
 
 `PrimeProductProofs.seven_semiprimes_including_squares` gives the upper bound using mathlib’s `Nat.IsSemiprime`. `PrimeProductProofs.six_example_sharp` verifies the six-element counterexample. `PrimeProductProofs.sharp_threshold` expresses optimality as an `IsLeast` statement.
 
-The axiom audit for all three declarations reports only `propext`, `Classical.choice` and `Quot.sound`.
+The axiom audit for the threshold, its witnesses and the classification reports only `propext`, `Classical.choice` and `Quot.sound`.
+
+`PrimeProductProofs.six_obstruction_iff` proves that a six-element set of semiprimes has no equal-gcd triple exactly when it is the union of two prime triangles with coprime cross terms. The proof includes prime squares in the input.
 
 [Proof](Semiprimes.lean) · [Axiom checks](Audit.lean)

@@ -17,6 +17,7 @@
 {\sffamily\small\color{accent}Math Playground\hfill Combinatorial games\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries Three Opening Bites in Chomp\par}
+{\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/5e3e3cefa5abf2f2727bd12454617e03d3a5a14a}{Original reduction, July 23, 2026}\par}
 \vspace{8pt}\textbf{Abstract.} On a 10 by 42 Chomp board, Jaideep Sai Padhi identified three winning opening bites. The local Lean reduction proves that the three bites are legal and distinct. Certifying a loss for the next player at each resulting position would complete this route to a kernel proof.
 
 \section*{The three positions}
@@ -38,6 +39,8 @@ Number rows and columns from one and put the poisoned square in the top-left cor
 A position is losing if every legal move leads to a winning position. A position is winning if it has some legal move to a losing position. These rules terminate because every bite strictly reduces the number of squares. A shared game tree can therefore record all children at a losing node and one witnessing child at a winning node.
 
 The Lean reduction constructs the three residual positions explicitly and proves that they occur among the legal options of the rectangle. Its final implication takes their three losing-position certificates as hypotheses. The accompanying proof plan describes how a checker could discharge those hypotheses using a finite directed acyclic graph.
+
+A certificate for all three losses would establish \emph{at least} three winning bites. Proving that these are exactly the winning openings also requires a winning reply after each of the other legal openings. Ekhad and Zeilberger credited Padhi's computation on August 11, 2026. \href{https://github.com/jaideepsaipadhi/chomp-three-winning-moves}{Padhi's solvers and logs.}
 
 \section*{Sources}
 {\small

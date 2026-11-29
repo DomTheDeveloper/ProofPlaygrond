@@ -1,5 +1,9 @@
-# A Counterexample for Perfect-Power Products
+# The Eventual Minimum for Perfect-Power Products
 
-For a prime $p$ and a fixed integer $k>1$, when can $k^x m^y$ be a perfect $p$th power with $0<x,y<p$? The proposed eventual formula for the least admissible $m$ fails at $k=12$. Divisibility at 2 and 3 rules out the predicted value 72 for every prime $p$. The paper proves the corrected minimum for sufficiently large primes and shows that $T(p,12)=144$ for every prime $p\ge7$. Lean verifies the original counterexample.
+For each fixed k > 1, a Lean proof gives the eventual minimum in OEIS A343881. For k = 12 it is 144 at every prime from 7 onward.
 
-[Paper (PDF)](paper.pdf) · [LaTeX source](paper.tex) · [Lean](lean/)
+[Paper (PDF)](paper.pdf) · [LaTeX source](paper.tex) · [Lean project](lean/)
+
+[Original counterexample, July 23, 2026](https://github.com/DomTheDeveloper/formal-conjectures/commit/7db1d1a3347619a7c3f5d0662c43d77ed47e130e). General theorem added November 28, 2026.
+
+If the gcd of the prime exponents of k is d and k = gᵈ, the eventual minimum is gᵈ⁺¹. The proof also characterizes exactly when Kagey’s original prediction is correct.

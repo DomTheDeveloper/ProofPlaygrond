@@ -17,6 +17,7 @@
 {\sffamily\small\color{accent}Math Playground\hfill Ramsey theory\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries A Coloring for the Bound $W(3,20)\ge389$\par}
+{\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/42a4f6b4519ee9558728dab397785acf907f998f}{Original Lean certificate, July 23, 2026}\par}
 \vspace{8pt}\textbf{Abstract.} A red-blue coloring of the integers from 1 to 388 avoids a red three-term arithmetic progression and a blue twenty-term progression. The explicit coloring gives the lower bound $W(3,20)\ge389$. The certificate can be checked by scanning each possible starting point and common difference.
 
 \section*{The coloring}
@@ -38,6 +39,8 @@ Every length-$k$ progression has the form $a,a+d,\ldots,a+(k-1)d$, where $d\ge1$
 candidates. For $k=3$, all $37{,}442$ candidates contain at least one blue position. For $k=20$, all $3{,}770$ contain at least one red position. The coloring therefore avoids both forbidden progressions, and the least forcing length is at least $389$.
 
 In the pinned Lean source the colors are stored in a Boolean array. The kernel evaluates the finite progression tests, and a separate lemma converts the two Boolean results into the inequality for $W(3,20)$.
+
+Ahmed, Kullmann and Snevily gave the lower bound in a 2011 preprint published in 2014. Kouril later established equality. The present certificate checks the existence of the coloring on 388 positions. The complementary upper bound requires ruling out every coloring on 389 positions. \href{https://doi.org/10.1016/j.dam.2014.05.007}{Original lower bounds.} \href{https://doi.org/10.3233/978-1-61499-621-7-525}{Kouril's SAT computation.}
 
 \section*{Sources}
 {\small
