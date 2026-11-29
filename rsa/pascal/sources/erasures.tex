@@ -1,0 +1,264 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.86in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,hyperref,fancyhdr}
+\definecolor{pine}{HTML}{175D59}
+\definecolor{dark}{HTML}{183035}
+\hypersetup{colorlinks=true,urlcolor=pine,linkcolor=pine,pdftitle={How many product bits determine a Pascal half-row count?}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{pine}Computational number theory}
+\fancyhead[R]{\small 28 November 2026}\fancyfoot[L]{\footnotesize Pascal counts and missing product bits}\fancyfoot[R]{\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[1]{\section*{\color{dark}#1}}
+\newcommand{\sub}[1]{\subsection*{\color{pine}#1}}
+\newcommand{\vTwo}{v_2}
+\newcommand{\rank}{\operatorname{popcount}}
+\newcommand{\modu}[1]{\pmod{#1}}
+\newcommand{\prob}{\mathbb P}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\begin{document}
+{\LARGE\bfseries\color{dark} How many product bits determine\\[3pt] a Pascal half-row count?}\par
+For odd primes $q<p<2q$, let $N=pq$ and let $C$ count $0\le j<N/2$ with $N\nmid\binom Nj$. The earlier row identity gives $C=p-(q-1)/2$. Its low bits yielded a polynomial-time decoder when sufficiently many of them were supplied. Here we bound the accuracy of every predictor of those bits when part of the product is erased. We also characterize one family of polynomial quantities that the public product determines exactly at high precision.
+
+\sub{Unrestricted computation on an incomplete product}
+Draw a pair uniformly from all distinct sorted 1,024-bit primes with a 2,048-bit product. Fix erased positions among bits 1 through 2,046 before the draw. A predictor sees the remaining bits and knows which were erased. Its target word is $C\bmod 2^{497}$.
+\begin{center}\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Erased positions & Product bits visible & Guesses & Upper success probability\\
+\midrule
+Any 32 &2,016&1 &$2^{-11}$\\
+Any 64 &1,984&1 &$2^{-43}$\\
+Any 128 &1,920&1 &$2^{-107}$\\
+Any 256 &1,792&$2^{20}$ &$2^{-150}$\\
+256 consecutive, anywhere &1,792&$2^{20}$ &$2^{-210}$\\
+256 consecutive, starting at bit $\ge498$ &1,792&$2^{20}$ &$2^{-214}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All six inequalities are strict. Bit positions are numbered from zero. In the last row, giving the true count word leaves another eligible completion of the product with probability below $2^{-215}$. This is uniqueness among the specified semiprimes. A general efficient method to construct the unique completion is open.
+
+With the entire product available, an exact adaptive algorithm for this single count word must inspect more than \textbf{1,941.9 distinct input bits on average}. At 99\% success the mean still exceeds 1,921. As the product width $b$ grows, even $(\log_2 b)^2$ low count bits require reading a $1-o(1)$ fraction of the input. Pages 5 and 6 give the decision-tree proofs.
+
+\sub{An exact public gap prediction}
+Set $\epsilon=1$ for $N\equiv1\bmod4$, and $\epsilon=-1$ otherwise. Put $D=p-\epsilon q$ and $d_0=(1-\epsilon N)\bmod8$. Then $D\equiv d_0\bmod8$. Every lift of these three bits occurs among odd local factorizations. On this complete set of lifts, the largest number of constant trailing bits attainable by a monic degree-$d$ integer polynomial is
+\[
+             3d+\vTwo(d!)=4d-\rank(d).
+\]
+In particular a degree-128 polynomial has 511 predictable zero bits. These are common to every surviving local gap. The observations do not supply count bits to the factoring decoder.
+
+\newpage
+\sect{Counting indistinguishable products}
+Write $w=1024$, $X=2^w$, $H=X/2$, $k=497$, $R=2^{k+1}$, $Z=2^g$ for $g$ erased bits, and $S$ for the number of eligible prime pairs. Page 4 proves $S>H^2/F$ with $F=1{,}850{,}000$. Each pair is one distinct product by unique factorization. The total number $O$ of observations is at most $2^{2w-2-g}=H^2/Z$.
+
+Group products by their visible bits and true count word. If a group has size $m$, it contributes $\binom m2$ unordered collisions. Write $J$ for their sum over all groups. At most $L$ words can be selected at each observation. Using $m\le1+\binom m2$ on selected groups, even an optimal choice with hindsight satisfies
+\[
+ \prob(\text{correct word is listed})\le (LO+J)/S.
+\]
+Randomization cannot improve this bound. Products in nonsingleton groups number at most $2J$, since $m\le2\binom m2$ for $m\ge2$. Positions can be revealed at no cost to obtain a stronger upper bound by leaving a subset erased. To permit $t$ wrong bits in a guessed word, expand each guess into its Hamming ball of size $\sum_{i=0}^t\binom ki$.
+
+\sub{The factor displacements lie on a line}
+Consider a colliding pair $N=pq$, $N'=PQ>N$ and let $\Delta=N'-N$. Their count words agree, so $R\mid 2(P-p)-(Q-q)$. If also $R\mid\Delta$, then both factor displacements are multiples of $R$. In fact
+\[
+ \Delta=(P-p)q+P(Q-q)\equiv(P-p)(q+2P)\pmod R.
+\]
+The second factor is odd. This gives $R\mid P-p$ and then $R\mid Q-q$.
+
+For a block beginning at bit $a\ge k+1$, write $\Delta=2^a z$, $1\le z<Z$. Set $P-p=Rh u$, $Q-q=Rh v$ with $h\ge1$, $\gcd(|u|,|v|)=1$ and $r=\max(|u|,|v|)$. Then $hr\le T=H/R$, and
+\[
+           \Delta=Rh(vp+uq+Rh u v).
+\]
+For fixed $h,u,v,z$, the possible $(p,q)$ lie on one integer line. Consecutive lattice points on this line differ by $(u,-v)$ up to sign, so a square of side $H$ contains at most $1+H/r$ such points. There are at most $8r$ signed directions at radius $r$, including the axes.
+
+The odd part $h_{\rm odd}$ divides $z$. For each $h$, at most $(Z-1)/h_{\rm odd}$ choices of $z$ survive. Summing the preceding line bound gives
+\[
+ J\le 8(Z-1)(H+T)T\sum_{h\ge1}\frac1{h\,h_{\rm odd}}
+ <20(Z-1)(H+T)T.
+\]
+Indeed the sum factors into $\sum_{i\ge0}2^{-i}=2$ and $\sum_{m\ {\rm odd}}m^{-2}<5/4$. For the second bound, $(2j+1)^{-2}<1/[4j(j+1)]$ for $j\ge1$ and the right side telescopes. This proves the last row on page 1 after division by $S$.
+
+\newpage
+\sect{Erasures extending into the low bits}
+For any arrangement of missing positions, write $P-p=hu$, $Q-q=hv$ directly, with $h\ge1$ and primitive direction $(u,v)$. Then $h\mid\Delta$ and
+\[
+      v\equiv2u\pmod{B_h},\qquad B_h=R/\gcd(R,h).
+\]
+For radius $r$, count integer directions along the four edges of the square $\max(|u|,|v|)=r$. On either vertical edge there are at most $1+2r/B_h$ choices. On either horizontal edge the congruence on $u$ leaves at most $1+4r/B_h$. This gives at most $4+12r/B_h$ directions. Counting the corners twice is harmless.
+
+Let $J_\Delta$ count collisions with a particular positive displacement. Sum the line bound $1+H/r$ over directions up to $Y=\lfloor H/h\rfloor$. Since $Y\le H$ and $\sum_{j\le Y}1/j\le1+\ln H$, the result is
+\[
+ J_\Delta \le 4H(2+\log_2 H)\,\tau(\Delta)
+       +\frac{24H^2}{R}\sum_{\substack{h\mid\Delta\\h\le H}}
+                              \frac{\gcd(R,h)}h.                       \tag{1}
+\]
+Here $\tau$ is the divisor count. This bound includes collisions sharing a prime and makes no independence assumption about product bits.
+
+\sub{A single block, at any position}
+Write $\Delta=2^az$, $1\le z<Z$. The odd part of every $h\mid\Delta$ divides $z$. Write $h=2^i m$ with $m$ odd. After summing over $z$, the last sum in (1) contributes at most
+\[
+ (Z-1)\left(\sum_{i\ge0}\frac{\gcd(R,2^i)}{2^i}\right)
+       \left(\sum_{m\ {\rm odd}}\frac1{m^2}\right)
+ < (Z-1)(k+3)\frac54 .
+\]
+The dyadic sum equals $k+3$ exactly. Page 4 gives $\tau(\Delta)<2^{436}$ for $0<\Delta<2^{2048}$. Substitution in (1) gives the one-block bound. Revealing four of the 256 erased positions at the end of the block tightens the list bound to $2^{-210}$.
+
+\sub{Arbitrary fixed positions}
+With $g$ positions erased there are at most $(3^g-1)/2$ distinct positive displacements. Each erased bit changes by $-1,0$ or $1$, and negation pairs nonzero differences. For the final sum in (1), drop $h\mid\Delta$, retain $h\le H$, and split into the odd part and the power of two. The resulting bound is
+\[
+ (k+3)\sum_{\substack{m\le H\\m\ {\rm odd}}}\frac1m
+ \le (k+3)(1+\tfrac12\ln H)<356(k+3).
+\]
+The integral comparison follows by applying monotonicity to $(2x+1)^{-1}$. For 256 arbitrary erased positions, retaining 192 of them gives the stated $2^{-150}$ list bound. For 64 erased positions the main term with one guess is $F/2^{64}$ and the probability of a nonsingleton group is below $2^{-353}$.
+
+\newpage
+\sect{Finite constants and conditional information}
+\sub{A lower bound for the sample size}
+On $X/2\le y\le X$ we have $709<\ln y<710$. Rosser and Schoenfeld's Theorem 1 gives
+\[
+ A y<\pi(y)<B y,\quad
+ A=\tfrac1{710}(1+\tfrac1{1420}),\quad
+ B=\tfrac1{709}(1+\tfrac3{1418}).
+\]
+For $(uX,vX]$ use $Xf(u,v)$ as a lower bound, where $f(u,v)=\max(0,Av-Bu)$. For a degenerate interval the lower bound is zero. Take $u_i=(250+21i)/500$ for $0\le i\le5$, so $u_5=0.71$. Each pair of distinct primes above $u_5X$ qualifies. For each lower bin $q\in(u_iX,u_{i+1}X]$, take $p>X\max(u_{i+1},1/(2u_i))$. These sets of pairs are disjoint and $pq>X^2/2$. Therefore
+\begin{align*}
+ \frac{S}{X^2} &\ge \frac12 f(u_5,1)^2-\frac1{2X}\\
+ &\quad+\sum_{i=0}^4 f(u_i,u_{i+1})\,
+                 f\!\left(\max(u_{i+1},1/(2u_i)),1\right)
+ > \frac1{4F}.
+\end{align*}
+The rational sum before the diagonal correction is recorded exactly in the archive and exceeds $1.35519\times10^{-7}$.
+The code encloses $\ln2=2\operatorname{arctanh}(1/3)$ with eight series terms and a geometric tail.
+
+\sub{A divisor bound requiring only integer arithmetic}
+If a prime $\ell\ge32$ then $(e+1)^5\le 2^{5e}\le\ell^e$. For any prime, writing $e=5j+i$ with $0\le i<5$ gives $e+1\le5(j+1)\le5\cdot2^j$. Thus $(e+1)^5\le5^5\ell^e$. There are eleven primes below 32, so $\tau(\Delta)^5\le5^{55}\Delta<2^{5\cdot436}$.
+
+\sub{How much of the missing block does the count identify?}
+For a 256-bit block above bit 497, page 2 yields $2J/S<2^{-215}$. For a 448-bit block there it still gives $2J/S<2^{-23}$. If the count word is supplied, all products in a singleton group are uniquely determined. If $O_N$ denotes the visible bits and $C_k=C\bmod2^k$, then
+\[
+ H(N\mid O_N)>g-\log_2 F,\qquad
+ H(N\mid O_N,C_k)\le g(2J/S).
+\]
+Here $H(\cdot\mid\cdot)$ denotes base-two Shannon entropy. The first bound follows from a uniform choice among $S$ products and at most $H^2/Z$ observations. The second follows because a group has at most $2^g$ members and singleton groups have zero entropy. Thus $H(C_k\mid O_N)>235$ bits for the 256-bit high block. Finding the unique product for 256 missing bits can require searching an exponential set. If $g=O(\log b)$ and the earlier quarter-length count word is supplied, testing all completions with its decoder takes polynomial time in the product bit length $b$ and returns every compatible balanced product after prime and count checks.
+
+\newpage
+\sect{Adaptive queries to the full product}
+An algorithm can inspect any bit of $N$, choosing its next position from all previous answers. It knows the prime-size promise and may perform unlimited computation between queries. Its only requested output is $C_k=C\bmod2^{497}$. We count distinct inspected input positions. Repeated queries can be answered from the algorithm's own record. The distribution throughout is the uniform one on page 1.
+
+\sub{The cost of a 497-bit output}
+Split the 2,046 variable positions into one block of length 410 and four blocks of length 409. Each block is consecutive. For block $i$ of length $g_i$ let $O_i$ be all bits outside it. Equation (1) and its one-block sum give $2J_i/S<2^{-52}$ for each block. The entropy calculation on page 4 gives
+\[
+      H(C_k\mid O_i)> g_i-\log_2 F-g_i2^{-52}.
+\]
+Fix $O_i$ and the algorithm's independent random coins. An observer can now simulate every query except the first read of a position in block $i$. The replies to those reads form a binary string $A_i$. The set of possible complete strings is prefix-free, since halting and each requested position are determined by the information supplied so far. The binary prefix-code entropy bound gives
+\[
+  \mathbb E|A_i| \ \ge\ H(A_i\mid O_i,\text{coins}).
+\]
+For exact computation the transcript determines $C_k$, so this last quantity is at least $H(C_k\mid O_i)$. Add over the disjoint blocks. The expected number of distinct input positions inspected is strictly greater than
+\[
+       2046(1-2^{-52})-5\log_2(1{,}850{,}000)>1941.9 .
+\]
+The numerical inequality follows from $1{,}850{,}000^{61}<2^{1270}$. At least one input and execution must use 1,942 or more positions. This proves a linear input-access bound for an output of only 497 bits. It permits polynomial-time algorithms.
+
+\sub{Allowing wrong answers}
+Write $\eta$ for the probability of an incorrect count word and $h_2$ for binary entropy. Once $O_i$ is known there are at most $2^{g_i}$ possible target words. Including the indicator of failure in the entropy calculation gives
+\[
+ H(C_k\mid O_i,\text{coins},A_i) \le h_2(\eta)+\eta g_i .
+\]
+An exact output costs zero conditional entropy on successful runs. On failed runs the remaining conditional entropy is at most $g_i$. Thus the lower bound for expected distinct reads loses at most $5h_2(\eta)+2046\eta$. For $\eta\le0.01$, the result exceeds 1,921, since $100^{1000}<2^{81}99^{990}$ gives $h_2(0.01)<0.081$.
+
+If a predictor can always list $L$ words including the right one, each successful transcript leaves at most $\log_2 L$ bits of conditional entropy. The mean cost still exceeds $1941.9-5\log_2 L$. Allowing a list of $2^{20}$ words therefore requires more than \textbf{1,841.9} distinct input bits on average.
+
+For full factor output, unique factorization alone already gives $H(N)>2046-\log_2 F>2025$ bits of input access on average. The count-word bound quantifies the input needed for a much shorter intermediate quantity. A word-RAM access can return many bits at once.
+
+\newpage
+\sect{Almost every bit is needed as the input grows}
+Let $b=2w$. Choose uniformly among pairs of distinct $w$-bit primes with $b$-bit product. Let $1\le k\le w/2$ and suppose $k/\log_2 b\to\infty$. Every exact classical adaptive algorithm for $C\bmod2^k$ reads at least
+\[
+                   b-O\!\left(\frac{b\log b}{k}\right)
+\]
+distinct bits of the full product on average. In particular $k=\lceil(\log_2 b)^2\rceil$ gives $b-O(b/\log b)$, and a quarter-length count word gives $b-O(\log b)$. These are distributional theorems for the specified prime pairs with unlimited computation between reads.
+
+\sub{Proof with uniform collision bounds}
+Use $H=2^{w-1}$ and $R=2^{k+1}$. For all large $w$ there are $\Omega(2^w/w)$ primes between $3\cdot2^w/4$ and $2^w$, by the explicit prime-count bounds on page 4. All pairs of distinct primes in this interval qualify. Thus in the earlier arguments one can take $F=O(w^2)$ with $S>H^2/F$. The same divisor argument gives $\tau(\Delta)\le5^{11}2^{2w/5}$ for every $0<\Delta<2^{2w}$.
+
+For a block of length $g$ at any position, equation (1) and the subsequent sum give, with an absolute implied constant,
+\[
+   \frac{2J}{S}\le O(w^3)\big(2^{g-3w/5}+2^{g-k}\big).
+\]
+Indeed the first summand before simplification is $O(Fw\,2^{g+2w/5}/H)$ and the second is $O(F(k+3)2^g/R)$. For $g\le\lfloor k/2\rfloor$ both are $O(w^3 2^{-k/2})$, uniformly across all blocks.
+
+Partition the $b-2$ free positions into consecutive blocks of length $\lfloor k/2\rfloor$ and one possible shorter block. Their number $m$ is $O(b/k)$. Write $\delta=O(w^3 2^{-k/2})$ for a common ambiguity bound. The prefix-free transcript argument gives an expected number of reads of at least
+\[
+   (b-2)-m\log_2 F-(b-2)\delta .
+\]
+Here $\log_2 F=O(\log b)$ and $b\delta=o(1)$. This proves the assertion for deterministic and almost surely halting zero-error randomized algorithms. A list of $L$ candidates guaranteed to contain the word costs at most a further $m\log_2 L$ in the lower bound. For $L=\operatorname{poly}(b)$ the same asymptotic result follows. A fixed number of incorrect positions and $O(\log b)$ marked erasures in a candidate can be expanded into a polynomial-size list. This covers the accuracy promise of the earlier count-to-factor reduction.
+
+\sub{Exact query trees at small sizes}
+For a finite candidate set $U$, stop when every member has the same count word. Otherwise the minimum total query cost is $|U|+\min_j[T(U_{j=0})+T(U_{j=1})]$, minimizing over positions that split the set. Memoizing this recurrence gives the following exact optimal means over all such adaptive strategies:
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule Product bits & Count bits & Eligible products & Minimum mean reads\\
+\midrule 12 & 3 & 14 & $45/14$\\
+14 & 3 & 42 & $101/21$\\
+16 & 4 & 148 & $987/148$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\sect{Exactly predictable functions of the prime gap}
+The sign $\epsilon$ makes $n=\epsilon N$ congruent to $1\bmod4$. For any unit $x$ modulo $2^s$ put $y=n/x$ and $d=x-y$. Then $x\equiv y\bmod4$ and $d\equiv1-n\bmod8$, since $d-(1-n)=(x-1)(y+1)$ is divisible by 8. The actual factors yield $x=p$, $y=\epsilon q$. Write $d_0$ for the public residue.
+
+Every value $d\equiv d_0\bmod8$ occurs \emph{exactly four times} among the odd choices of $x\bmod2^s$, $s\ge3$. One proof solves the quadratic by completing the square:
+\[
+             (x-d/2)^2\equiv n+(d/2)^2\pmod{2^s}.
+\]
+The right side is $1\bmod8$. Each odd square residue congruent to 1 modulo 8 has four square roots at each precision. At $s=3$ every odd residue is a root. In an inductive step pair roots differing by $2^{s-1}$. Their squares differ by $2^s$ modulo $2^{s+1}$, so one in each pair lifts in two ways. Conversely an infeasible $d$ cannot appear by the congruence already proved. For $N=667$, the possible oriented gaps modulo 64 are $4,12,20,28,36,44,52,60$, each with four local presentations. The integer prime pair gives 52.
+
+\sub{Sharp polynomial precision on the surviving residue class}
+Let $P$ be a monic integer polynomial of positive degree $m$. Suppose all values $P(d)$ for local gap residues agree with one constant modulo $2^t$ at sufficiently high precision. The full lifted class above makes this equivalent to constancy of $P(d_0+8z)$ for every integer $z$. Its $m$-th finite difference is $8^m m!$, since the leading coefficient in $z$ is $8^m$. Therefore
+\[
+          t\le3m+\vTwo(m!)=4m-\rank(m).
+\]
+Equality is attained by the monic polynomial
+\[
+       P_m(d)=\prod_{j=0}^{m-1}(d-d_0-8j),\qquad
+       P_m(d_0+8z)=8^m m!\binom zm.
+\]
+Taking $z=m$ witnesses exactness. The factorial valuation follows by summing $\lfloor m/2^i\rfloor$ over $i\ge1$. More generally the largest possible $t$ for a specified nonconstant $P$ is the valuation of the gcd of $P(d_0+8j)-P(d_0)$ for $1\le j\le m$. The forward-difference expansion in $\binom zj$ proves sufficiency. This is the classical fixed-divisor principle applied to the oriented gap coset.
+
+For degrees $1,2,4,8,128,256$ the respective sharp exponents are $3,7,15,31,511,1023$. On 32 fresh generated 2,048-bit products the degree-128 predictions held in all cases. The actual zero-bit counts ranged from 511 to 517. The reference used recursively certified primes, and the predictor read only $N$. The maximality theorem is a local modular statement. The integer product and the primality and size constraints carry additional global information.
+
+\newpage
+\sect{An exhaustive prediction benchmark}
+For each factor width $w$ the census enumerates every pair $2^{w-1}\le q<p<2^w$ of primes with $pq\ge2^{2w-1}$. It calculates the actual count from the factors, then groups observations. For each observation the optimal predictor is allowed to choose the most frequent count word with hindsight. The table therefore gives exact optima for the specified finite population.
+
+For $w=16$ there are 2,753,877 products. The target is the eight lowest count bits. A middle block starts at bit 9. The scattered mask is specified in the accompanying CSV.
+\begin{center}\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Erased & Pattern & Best single word & Best four words & Unique given word\\
+\midrule
+8 & Middle block &66.3691\% &99.5157\% &99.7419\%\\
+14 & Middle block &4.3748\% &14.5083\% &82.7072\%\\
+16 & Middle block &2.0274\% &7.0284\% &43.9331\%\\
+16 & Scattered &2.2195\% &7.6177\% &43.7782\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+The finite computation covers 48 configurations across four factor sizes. An independent program recounts every 9-bit-prime configuration. There are actual ambiguities at small sizes. For example, $225487=509\cdot443$ and $225481=487\cdot463$ agree outside bits 1 through 4. Both have half-count zero modulo 16.
+
+\sub{Formal and computational scope}
+The archive records which identities, polynomial bounds and numerical inequalities Lean checked. The collision count, prime-density argument and decision-tree entropy proof appear in these pages. O Donoghue et al.\ report 68-bit factorizations from full products using diffusion and beam search, with an empirical exponential compute trend at fixed accuracy. The November 26 multilevel-descent preprint claims expected $L_N[1/3,2.97]$ time under Dirichlet GRH. Our full-input bound measures bit access. Polynomial-time computation of the count from arbitrary balanced products remains open.
+
+\sub{References}
+{\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item J. Barkley Rosser and Lowell Schoenfeld. \emph{Approximate formulas for some functions of prime numbers}. Illinois Journal of Mathematics 6 (1962), 64--94, Theorem 1. \href{https://denisevellachemla.eu/Rosser-Schoenfeld-1962.pdf}{Paper}.
+\item Devendra Prasad, Krishnan Rajkumar and A. Satyanarayana Reddy. \emph{A Survey on Fixed Divisors}. Confluentes Mathematici 11 (2019), 29--52. Theorems 2.1 and 2.3. \href{https://doi.org/10.5802/cml.54}{Publisher}.
+\item Igor E. Shparlinski. \emph{Modular hyperbolas}. Japanese Journal of Mathematics 7 (2012), 235--294. Background on local modular product curves. \href{https://arxiv.org/abs/1103.2879}{Preprint}.
+\item Brendan O Donoghue and collaborators. \emph{Semiprime Factorization with Discrete Diffusion and Beam Search: Scaling Laws}. November 2026. \href{https://arxiv.org/abs/2611.10202}{arXiv:2611.10202}.
+\item The KeyBreak Cryptanalysis Agent. \emph{Provable Integer Factorization via Multilevel Descent: Approaching Heuristic Bounds}. Preprint, November 26, 2026. \href{https://crypto.sjtu.edu.cn/factoring.pdf}{Preprint}.
+\end{itemize}
+}
+\end{document}

@@ -1,0 +1,214 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.86in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,hyperref,fancyhdr}
+\definecolor{pine}{HTML}{155753}
+\definecolor{ink}{HTML}{193238}
+\hypersetup{colorlinks=true,urlcolor=pine,linkcolor=pine,pdftitle={Can one predicted bit recover a semiprime factor?}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{pine}Computational number theory}
+\fancyhead[R]{\small 28 November 2026}\fancyfoot[L]{\footnotesize Binary predictions and semiprime factors}\fancyfoot[R]{\thepage}
+\setlength{\headheight}{15pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\sect}[1]{\section*{\color{ink}#1}}
+\newcommand{\sub}[1]{\subsection*{\color{pine}#1}}
+\newcommand{\F}{\mathbb F}\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\proofend}{\hfill\(\square\)}
+\newcommand{\refline}[2]{\textbf{#1}\enspace #2\par}
+\begin{document}
+{\LARGE\bfseries\color{ink}Can one predicted bit recover a semiprime factor?}\par
+For a balanced product \(N=pq\) of odd primes \(q<p<2q\), let \(C\) count the indices \(0\le j<N/2\) for which \(N\) does not divide \(\binom Nj\). The earlier count formula and its immediate consequence are
+\[
+ C=p-\frac{q-1}{2},\qquad q^2+(2C-1)q=2N .
+\]
+The support of row \(N\) modulo \(p\) has \(q+1\) indices by Lucas's theorem. Its support modulo \(q\) has \(2(p-q+1)\), and only \(0,N\) lie in both. Symmetry gives the first formula. Given \(c=C\bmod 2^k\), the second equation has a unique odd root modulo \(2^{k+1}\), obtained by lifting. The previous lattice argument [1] recovers the factors in deterministic polynomial time from a polynomial-size list containing \(c\) for \(k=\lceil b/4\rceil-1\), where \(b\) is the bit length of \(N\). At precisely 2,048 bits its separate finite bound is \(k=497\).
+
+\sub{A weaker form of information suffices}
+Group the bits of \(c\), starting at the low end, into \(t\)-bit field elements. Use them as the coefficients of \(P_c\) over \(\F_Q\), where \(Q=2^t\). Pad the final group with zeros. Write \(d=\lceil k/t\rceil-1\), and choose an optional public bit function \(h\) on words. The public question \((x,y)\in\F_Q^2\) asks for the binary answer
+\[
+ B(N,x,y)= h(c)\mathbin{\oplus}\ip{y}{P_c(x)}.
+\]
+Here the inner product is the parity of the coordinatewise binary products in a fixed basis. One may set \(h=0\). If a deterministic algorithm using just \(N,x,y\) agrees on at least \(a>1/2\) of the questions for \emph{each} product, a deterministic list decoder succeeds whenever \((2a-1)^2Q>d\). Choosing \(Q\) with ample slack makes the reduction polynomial in \(b\) and \(1/(a-1/2)\). The existence of a fast predictor at the required accuracy is open.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Agreement & Field size \(Q\)& Degree \(d\)& Binary questions & Maximum list\\\midrule
+51\% &131,072&29&17,179,869,184&5,593\\
+55\% &8,192&38&67,108,864&185\\
+60\% &2,048&45&4,194,304&54\\
+75\% &256&62&65,536&97\\
+90\% &128&70&16,384&4\\\bottomrule
+\end{tabular}
+\end{center}
+These are worst-case guarantees for a 497-bit target. The table counts predictor evaluations. Interpolation and candidate verification require additional work. The 51\% row was evaluated arithmetically. The largest experimental grid had 262,144 entries.
+
+In an end-to-end test on four generated 2,048-bit products, 3,056 supplied binary replies per product, including 191 deliberately corrupted replies, led to two candidate 575-bit words and one multiplication-verified factorization in every case. The replies were generated using reference factors.
+
+\newpage
+\sect{A deterministic decoder for adversarial answers}
+Let \(A(x,y)\) be any table of replies and set \(\rho=2a-1\). For each row compute its unnormalized Walsh transform
+\[
+ W_x(v)=\sum_{y\in\F_Q}(-1)^{A(x,y)+\ip{y}{v}}.
+\]
+Orthogonality gives \(\sum_vW_x(v)^2=Q^2\). A word with agreement at least \(a\) satisfies \(\left|\sum_x W_x(P_c(x))\right|\ge\rho Q^2\), including when its offset is one. Thus its sum of absolute row scores is at least \(\rho Q^2\).
+
+\textbf{Interpolation.} For \(d>0\) assign each point \((x,v)\) multiplicity \(m_{x,v}=\lambda|W_x(v)|\), with \(\lambda\) a positive integer. A polynomial \(G(X,Y)\) vanishing to these multiplicities satisfies at most
+\[
+ \frac12\sum_{x,v}(m_{x,v}^2+m_{x,v})
+ \le \tfrac12\bigl(\lambda^2Q^3+\lambda Q^{5/2}\bigr)
+\]
+linear Hasse derivative constraints. Let \(D=\lceil\lambda\rho Q^2\rceil\). For monomials \(X^iY^j\) of weight \(i+dj<D\), summing \(D-dj\) over nonnegative \(j<D/d\) gives at least \(D^2/(2d)\) monomials by a triangle-area bound. Consequently a nonzero \(G\) exists as soon as
+\[
+ \rho^2 Q>d\left(1+\frac{1}{\lambda\sqrt Q}\right).
+\]
+The strict hypothesis on page 1 permits such a \(\lambda\). For the true word, \(G(X,P_c(X))\) has at least \(\sum_xm_{x,P_c(x)}\ge D\) zeros counted with multiplicity and degree \(<D\), so it vanishes identically. A constant outer code (\(d=0\)) is checked by enumerating the field.
+
+\textbf{Extraction.} Divide \(G\) by its greatest common power of \(X\). Enumerate the field roots \(u\) of \(G(0,Y)\). Substitute \(Y=u+XZ\), normalize again, and repeat for \(d+1\) coefficients. If \(u\) has multiplicity \(s\) at this step, the coefficient of \(X^sZ^s\) before normalization is nonzero. Every term containing \(Z^j\) has \(X\)-degree at least \(j\). The normalized child at \(X=0\) therefore has degree at most \(s\). Summing over roots bounds the number of live branches at every depth by the initial \(Y\)-degree. Retain valid words with \(\left|\sum_xW_x(P(x))\right|\ge\rho Q^2\). A known offset also permits a signed agreement filter.
+
+\textbf{List size.} Distinct outer polynomials agree in at most \(d\) rows. Their unit sign vectors across the grid have absolute inner product at most \(d/Q\). Align each to the reply vector. Cauchy--Schwarz gives \(L^2\rho^2\le L+L(L-1)d/Q\), hence \(L\le\lfloor(Q-d)/(\rho^2 Q-d)\rfloor\). This bound applies after filtering.
+
+Choosing \(Q\) a power of two between \(2(k+1)/\rho^2\) and \(4(k+1)/\rho^2\) gives polynomial size with \(\lambda=1\). All field elements can be enumerated, including during field construction. Gaussian elimination and coefficient extraction take polynomially many bit operations at these parameters. This combines Hadamard decoding [3] with algebraic soft-decision decoding and root extraction [4,5]. For arbitrary semiprimes the same argument can encode the whole smaller factor in \(\lceil b/2\rceil\) bits and check each candidate by division. The shorter Pascal target uses balance.
+
+\newpage
+\sect{Recovering two words from 1,670 replies}
+Some imperfect tables are much simpler than a worst-case table. Suppose each row has the form \(A(x,y)=s_x\oplus\ip{y}{v_x}\), with its own unknown sign. Query \(y=0\) and the \(t\) coordinate vectors. XOR with the first answer recovers all \(t\) coordinates of \(v_x\).
+
+Suppose further that \(v_x\) equals either \(P(x)\) or \(R(x)\), where \(P,R\) have degree at most \(d\). In characteristic two, their sum \(S=P+R\) and product \(T=PR\) satisfy a \emph{linear} system in their coefficients,
+\[
+             v_x S(x)+T(x)=v_x^2,\qquad \deg S\le d,\quad\deg T\le 2d .
+\]
+There are \(3d+2\) unknown coefficients. Full column rank gives unique \(S,T\). The two words then come from the polynomial roots of \(Y^2+S(X)Y+T(X)\). Rank is directly testable. For \(t=9\) and \(k=497\) there are 167 unknowns, so 167 distinct rows can suffice.
+
+\textbf{One flipped reply per row.} Take 16 masks indexed by \(z\in\F_2^4\). Their nine coordinates are the four coordinate monomials and five distinct squarefree quadratic monomials in \(z\). The replies evaluate an unknown quadratic with a constant term. The resulting ten-dimensional binary code has minimum distance at least four by the Reed--Muller distance bound. Nearest-word lookup corrects one arbitrary bit per row. It uses 16 replies in place of ten.
+
+\begin{center}\small
+\begin{tabular}{@{}crrrr@{}}\toprule
+Generated product& Distance between words & Rank & Clean queries & Corrupted queries\\\midrule
+1&234&167&1,670&2,672\\
+2&263&167&1,670&2,672\\
+3&243&167&1,670&2,672\\
+4&270&167&1,670&2,672\\\bottomrule
+\end{tabular}
+\end{center}
+All four products have 2,048 bits and certified 1,024-bit prime factors. For each, the generator chose its true word and a rival with no agreeing outer symbol. It assigned half the 512 rows to each word. Of each word's 256 assigned rows, 134 used that word's global sign and 122 the opposite sign. On the other 256 rows distinct characters agree on exactly half the entries. Both words therefore fit exactly \(134,144/262,144=51.171875\%\) of the same table. The clean and corrupted sparse decoders both recovered exactly these two words in all four cases. Their inputs contained replies only.
+
+On the same four products we independently ran full Walsh interpolation. It found both words, using 512 point constraints and a certificate of weight 110. A product-only diagonal estimate obtained none of the four true words. Its signed grid accuracy was 50\% on three and \(50.1953125\%\) on one. The sparse counts measure recovery from supplied structure. The four cases give no empirical guarantee for arbitrary error placement.
+
+\textbf{End-to-end recovery.} We repeated the construction with \(k=575,\ d=63,\ h=0\) and a fresh rival for each product. Both planted words still matched at least \(51.16\%\) of the full table after corrupting one queried bit in each of the 191 sampled rows. Using only \(N\) and the 3,056 sampled replies, the decoder recovered both words in all four trials. Testing the two candidates with the count-to-factor routine used eight dimension-nine lattices in total. In every case exactly one candidate yielded factors and their product equaled \(N\). This experiment exercised the entire reduction with structured, factor-derived replies.
+
+More generally, if \(J\) candidate polynomials cover all but \(e\) observed rows, their monic product in \(Y\), multiplied by the \(e\) linear \(X\)-factors for outliers, gives an interpolant of weight at most \(Jd+e\). A minimum-weight interpolant contains every candidate represented in more than \(Jd+e\) distinct rows, by the same univariate root count.
+
+\newpage
+\sect{The actual first bit and the leading digits of the product}
+The simplest count bit identifies the smaller prime's residue class modulo four.
+\[
+                  C\equiv1\bmod2\quad\Longleftrightarrow\quad q\equiv1\bmod4 .
+\]
+If \(N\equiv1\bmod4\), the two primes have the same class modulo four. In this case the bit is one exactly when \(-1\) is a quadratic residue modulo \(N\), equivalently when \(N\) is a sum of two integer squares. For instance \(221=13\cdot17=10^2+11^2\) has \(C=11\). The product \(77=7\cdot11\) has \(C=8\). The first equivalence follows immediately from the count formula. The other two follow from the Chinese remainder theorem and Fermat's two-square theorem.
+
+\textbf{Leading-bit theorem.} Let \(b=2w\). Choose uniformly among the pairs of distinct \(w\)-bit primes \(q<p\) with \(b\)-bit product. For any fixed \(0<\alpha<13/30\), the best possible predictor of \(C\bmod2\) using the top \(\lfloor\alpha b\rfloor\) bits of \(N\) has accuracy \(1/2+o(1)\) as \(w\to\infty\). Computation on those bits is unlimited.
+
+\textbf{Proof.} Set \(X=2^w\), \(t=\lfloor\alpha b\rfloor\), \(\Delta=X^2/2^t\) and \(H=\Delta/X\). A prefix corresponds to \([A,A+\Delta)\) with \(A=zX^2\). Fix \(\eta>0\) and consider \(1/2\le z\le1-\eta\). It suffices to prove the result for \(0.02<2\alpha<13/15\), since a rule reading fewer bits may ignore the extra ones. Then \(H\asymp X^{1-2\alpha}\). For some fixed \(\epsilon>0\), all lengths between \(H-O(1)\) and \(2H+O(1)\) lie between \((X/2)^{2/15+\epsilon}\) and \((X/2)^{0.99}\) for large \(X\).
+
+For \((A+\Delta)/X<q<\sqrt A\), the possible \(p\)'s form the prime interval \([A/q,(A+\Delta)/q)\) of length \(\Delta/q\in[H,2H]\). Enforcing the exact endpoint and ordering conditions outside this interior changes \(O(H+1)\) possible \(q\)'s, with \(O(H+1)\) integers \(p\) each. For any fixed \(B\) this error is \(o(XH/(\log X)^B)\).
+
+Discretize the possible lengths in steps \(H/(\log X)^2\) and use floor and ceiling lengths to bracket each interval, allowing two extra units at its endpoints. Guth--Maynard [6, Corollary 1.4] gives the short-interval prime asymptotic for every grid length outside one set of \(O(X(\log X)^2 e^{-c(\log X)^{1/4}})\) integer starts in \([X/2,X]\). The union bound is over grid lengths only. For \(q<q'\le\sqrt A\), \(A/q-A/q'\ge1\). Thus \(\lfloor A/q\rfloor\) is injective and a single bulk prefix can contain at most that many exceptional \(q\)'s. Each exceptional \(q\) contributes \(O(H+1)\). For the good \(q\)'s the count is uniformly \((1+o(1))\Delta/(q\log X)\).
+
+Partial summation of the prime number theorem in arithmetic progressions [7] now yields, for either \(r=1,3\bmod4\), the count of pairs in a bulk prefix with \(q\equiv r\bmod4\):
+\[
+      (1+o(1))\,\frac{\Delta}{2(\log X)^2}\log\frac{\sqrt z}{z}.
+\]
+All errors are uniform for fixed \(\eta\). Above the bulk both primes exceed \((1-\eta-o(1))X\), contributing \(O(\eta^2)\) of the total mass in the limit. The denominator is \(\gg X^2/(\log X)^2\), for example by taking both primes above \(3X/4\). Taking \(\eta\) to zero proves the claim. \proofend
+
+\newpage
+\sect{An exhaustive test of the natural bit}
+For each prefix bin, count the products with \(q\equiv1\) and \(q\equiv3\bmod4\). Adding the larger of those two numbers across bins gives the optimum over \emph{every} classifier using that prefix, including classifiers trained on the whole population. Each product occurs once by unique factorization.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Product bits & Leading bits & Eligible products & Optimal correct & Accuracy\\\midrule
+18&7&543&325&59.8527\%\\
+24&10&19,546&10,761&55.0547\%\\
+28&12&228,713&121,413&53.0853\%\\
+32&13&2,753,877&1,409,197&51.1714\%\\
+36&15&34,893,133&17,678,492&50.6647\%\\
+40&17&452,073,928&227,870,656&50.4056\%\\
+42&18&1,640,336,073&824,654,735&50.2735\%\\\bottomrule
+\end{tabular}
+\end{center}
+Here \(t=\lfloor13b/30\rfloor\). These are exact finite measurements at a sequence of prefix lengths approaching the endpoint ratio. Page 4 proves the asymptotic for strictly smaller fixed fractions. At 42 bits a second algorithm used prime counts at quotient endpoints to check the two class totals and 513 finest bins independently. Aggregating the saved histogram reproduced the optimum for all 18 prefix lengths.
+
+\textbf{A sawtooth counterexample differing by one bit.} The two 20-bit products \(637501=769\cdot829\) and \(637757=739\cdot863\) have XOR \(256\). They agree in 19 of 20 positions, have the same integer square root 798, and both sit strictly between the consecutive-prime tips \(787\cdot797=627239\) and \(797\cdot809=644773\). Yet their counts are 445 and 494, with opposite parity. At 22 bits the archive supplies an opposite-parity pair differing only at position \(j\), for every \(j=1,\ldots,20\). Thus every exact predictor that reads a fixed set of input positions must include all 20 variable positions at that size. Different positions can have different witness pairs.
+
+\textbf{Blind full-product test.} A gradient-boosted classifier used 71 features of \(N\), including all its nonconstant bits, small-modulus residues and the location of \(N\) between consecutive squares. Training used 65,536 products. The test used 16,384 further 48-bit products, and no prime occurred twice across either split. The classifier got \(8,221/16,384=50.1770\%\) of the first bits right. A descriptive 95\% Wilson interval is \(49.41\%\) to \(50.94\%\). The training-majority prediction got \(8,142/16,384\) right. This test estimates the performance of one fitted model. The preceding prefix table gives population optima under different inputs.
+
+\textbf{Exhaustive decoding test.} We separately enumerated every binary \(4\times4\) reply table, all 16 encoded words, and threshold agreement \(13/16\). There were 1,048,576 table--word comparisons. The interpolation decoder followed by an agreement check returned precisely the exhaustive list on all 65,536 tables. The numbers of tables with list sizes \(0,1,2,3\) were \(55,280,\ 9,424,\ 768,\ 64\), respectively.
+
+\textbf{Why the two accuracies answer different questions.} On page 3 the same known count is tested through many masks on one product. Here the model answers one natural parity question on each of many products. A high average on an easier subpopulation can coexist with failure on every instance of another subpopulation. Only the per-product promise drives the worst-case reduction on page 2.
+
+The proof on page 4 also admits a refinement. For \(m\le(\log X)^B\) with \(B\) fixed, each reduced class for \(q\bmod m\) has the same bulk asymptotic with \(1/\varphi(m)\) replacing \(1/2\). The exceptional-start and endpoint errors beat every fixed power of \(\log X\), and Siegel--Walfisz gives the needed uniform partial-summation estimate [7]. The leading prefix and this residue consequently approach independence in total variation.
+
+\newpage
+\sect{One fixed bit can require most input positions}
+Here \(N\) is uniform over all sorted pairs of distinct 1,024-bit primes giving a 2,048-bit product. The high and low bits of \(N\) are fixed. Write \(n=2046\) for the number of variable bits and \(k=497\) for the word length. An adaptive algorithm may perform unlimited calculation between probes to \(N\).
+
+Choose independent uniform \(a,v\in\F_{2^m}\) for \(m=4096\), and publish them once. Treat the word \(c\) as a nonnegative integer exponent and define
+\[
+                  h(c)=\ip{v}{a^c},\qquad h_u(c)=h(c)\oplus\ip{u}{c}.
+\]
+A polynomial basis fixes the binary coordinates and \(a^0=1\). Powers are evaluated by repeated squaring. For any nonempty set \(T\) of words, averaging over \(v\) gives
+\[
+   \left|\E_{a,v}(-1)^{\sum_{c\in T}h(c)}\right|
+   =\Prb_a\left[\sum_{c\in T}a^c=0\right]\le 2^{k-m}=2^{-3599}.
+\]
+The polynomial is nonzero with degree below \(2^k\). This is the finite-field small-bias construction [8]. Every page 1 term \(\ip{y}{P_c(x)}\), for fixed \(x,y\), is a linear function of \(c\).
+
+\textbf{Exact computation.} A subcube fixes some input positions of \(N\) and leaves the others free. For each subcube containing at least \(m\) different words, select \(m\) such words before choosing the seed. The restrictions of all affine functions of \(c\) to those words form a binary subspace of dimension at most \(k+1\). If \(W\) is this space, the indicator of membership is the average of the characters of \(W^\perp\). Its expectation on the random vector of the \(m\) chosen labels is at most \(2^{k+1-m}+2^{k-m}\). A union bound over \(3^n\) subcubes puts total failure below \(2^{-354}\).
+
+For every remaining seed, simultaneously for every \(u\), a subcube on which \(h_u\) is constant has at most 4,095 different count words. An exact bit algorithm's transcript gives just such a subcube. Enumerating its valid completions supplies a list containing the true word without further probes. Study [2] proves that any always-correct list of \(L\) words takes more than \(1941.9-5\log_2 L\) distinct input reads on average. Hence \emph{every} \(h_u\) for the same good seed requires more than \textbf{1,881.9 reads} on average.
+
+For general \(b=2w\) with \(k/\log b\to\infty,\ k\le b/4\), take a power of two \(m\in[2b,4b)\). The same failure estimate \(3^{b-2}(2^{k+1-m}+2^{k-m})\) is exponentially small in \(b\). For a good seed the leaf list has size \(O(b)\). The asymptotic list bound of [2] then gives \(b-O(b\log b/k)\) average distinct reads of \(N\) for each fixed \(u\). The seed is public, independent of \(N\), and has \(2m=O(b)\) bits.
+
+The statement concerns a constructed binary function. It applies to almost every seed. The implementation verifies irreducibility of its field polynomial \(X^{4096}+X^{27}+X^{15}+X+1\) and uses a reproducible seed on four controls. Whether that particular seed satisfies the all-subcubes conclusion is unverified.
+
+\newpage
+\sect{Allowing the bit algorithm a one-percent error rate}
+Split the variable positions into consecutive blocks of lengths \(410,409,409,409,409\). For one block \(i\) of length \(g\), fix the outside bits \(O_i\). Call a product good for this block if its count word is unique among products with those outside bits. Study [2] gives \(\Prb[\text{not good}]<\delta=2^{-52}\) for each block, and the total eligible population exceeds \(2^n/F\) for \(F=1{,}850{,}000\).
+
+For fixed outside bits, a subcube inside the block, and a mask \(u\), let \(M\) be the number of good products in that subcube. Their words are distinct. Let \(Z\) be the sum of their signs \((-1)^{h_u(c)}\). In the expansion of \(Z^{640}\), the terms in which every word occurs an even number of times are covered by \((639)!!\) pairings with at most \(M^{320}\) choices each. Every other term has expectation of magnitude at most \(2^{-3599}\). For \(M\ge2^{19}\), Markov's inequality gives
+\[
+ \Prb[|Z|\ge M/2]\le 2^{640}\big((639)!!\,2^{-19\cdot320}+2^{-3599}\big).
+\]
+Across blocks, outside assignments, subcubes and masks there are at most \(5\,2^{n-410}3^{410}2^{497}\) cases. Exact integer arithmetic puts the joint probability of any failure here \emph{or} on page 6 below \(2^{-132}\).
+
+Fix a seed surviving both tests. Condition on a randomized algorithm's coins, independent of \(N\), and its outside bits. A leaf with at least \(2^{19}\) good products errs on at least a quarter of those good products, whichever bit it outputs. Therefore the mass of good products at large leaves is at most \(4\eta\) for average error \(\eta\). On the remaining good products each leaf has fewer than \(2^{19}\) possibilities. The discarded probability is at most \(\gamma=4\eta+\delta\). Given the outside bits, coins and transcript, the mean remaining input entropy in that block is at most
+\[
+                h_2(\gamma)+19+\gamma(g-19)
+\]
+when \(\eta\le0.01\), by conditioning also on the indicator of discard. Here \(h_2\) is binary entropy; \(\gamma<1/24\) and \(h_2(1/24)<1/4\). Before probing, the block has conditional entropy greater than \(g-\log_2 F\). For fixed outside bits and coins, answers to distinct in-block queries form a prefix-free transcript, since the rest of the tree can be simulated from those bits and coins. Mean transcript length bounds its entropy. Summing across blocks gives mean distinct reads strictly greater than
+\[
+            2046-5\log_2 F-\tfrac54-95-(0.04+\delta)(2046-95)>1767.6.
+\]
+This linear cost concerns input access. It is compatible with polynomial-time computation on a complete product.
+
+\textbf{A bound for plain parity masks.} Set \(h=0\) and draw \(u\) uniformly, allowing a different exact algorithm for each \(u\). At fixed outside bits, restrict to the \(M\) good completions. Stopping a tree after \(j\) distinct in-block queries, with output zero for unresolved inputs, gives a real polynomial of degree at most \(j\) in \(g\) Boolean variables (use the indicators of stopped branches). The resulting evaluation space has dimension at most \(D_j=\sum_{\ell\le j}\binom g\ell\). The matrix of uncentered second moments of the sign vector over \(u\) is the identity because the \(M\) words differ. For each \(u\), Cauchy--Schwarz bounds the number of correctly stopped inputs by the squared length of the orthogonal projection of its sign vector onto that space. The expected squared length is at most \(D_j\). Summing over at most \(2^{n-g}\) outside settings gives \(\Prb[T_i\le j]\le\delta+F D_j/2^g\). Summing the complementary tail bounds gives more than \textbf{767.97 mean reads} over \(u,N\). This last average includes the constant mask.
+
+\newpage
+\sect{Verification and sources}
+\textbf{Exact small decision trees.} For the 148 eligible 16-bit products, take the low four bits of the Pascal count and enumerate every one of their 65,536 Boolean functions. If the labels on a current set \(U\) agree, its remaining cost is zero. Otherwise its optimal total cost is \(|U|+\min_i(T(U_{i=0})+T(U_{i=1}))\) over splitting bits \(i\). The exhaustive computation used 86,709 sets and 42,983,426 local table entries. The optimum for the natural first bit was \(805/148\) mean reads. The hardest possible bit cost \(815/148\), attained by truth table \texttt{0x117d} and its complement. Reading the whole four-bit word optimally cost \(987/148\).
+
+\textbf{Formal scope.} The accompanying core Lean 4.35.0 project builds without proof placeholders or project axioms. It proves the natural parity identity from the row equation, the modulo-four branch, strict decrease of integer quotients below \(\sqrt A\), Walsh energy identities, the reduction of exact monochromatic leaves to lists, the Reed--Muller distance bound and finite arithmetic inequalities. The full analytic number theory argument, interpolation/list-decoding theorem, concentration and entropy arguments are mathematical proofs in this note. The archive contains executable experiments and the proof-checker output.
+
+\textbf{Relation to recent learning results.} O Donoghue et al.\ [9] reported one strict 68-bit recovery among 15,523 held-out products in a diffusion-plus-prefix experiment. Their magnitude-only baseline predicted approximately 0.62 such hits. Their result measures factor-prefix recovery. The per-product grid experiment here measures decoding from supplied binary replies. A full-product predictor attaining the page 1 promise on all balanced inputs would supply the step still missing in this study.
+
+\sub{Sources}
+{\small\setlength{\parskip}{4.0pt}
+\refline{[1]}{Project research note. \emph{Pascal information and semiprime search}, 28 November 2026. Includes the count-to-lattice reduction and its 497-bit finite bound. \href{https://github.com/DomTheDeveloper/math/blob/main/rsa/pascal/sources/count.pdf}{Previous note}.}
+\refline{[2]}{Project research note. \emph{How many product bits determine a Pascal half-row count?}, 28 November 2026, pp.\ 4--6. Finite population, collision and list bounds. \href{https://github.com/DomTheDeveloper/math/blob/main/rsa/pascal/sources/erasures.pdf}{Previous note}.}
+\refline{[3]}{O. Goldreich and L. A. Levin. \emph{A Hard-Core Predicate for All One-Way Functions}. STOC (1989). \href{https://www.wisdom.weizmann.ac.il/~oded/annot/node43.html}{Authors' description}.}
+\refline{[4]}{R. Koetter and A. Vardy. \emph{Algebraic Soft-Decision Decoding of Reed--Solomon Codes}. IEEE Transactions on Information Theory 49 (2003), 2809--2825. \href{https://doi.org/10.1109/TIT.2003.819332}{Publisher}.}
+\refline{[5]}{R. M. Roth and G. Ruckenstein. \emph{Efficient Decoding of Reed--Solomon Codes Beyond Half the Minimum Distance}. IEEE Transactions on Information Theory 46 (2000), 246--257. \href{https://www.site.uottawa.ca/~zhcheng/efficient.pdf}{Article}.}
+\refline{[6]}{L. Guth and J. Maynard. \emph{New large value estimates for Dirichlet polynomials}. Annals of Mathematics 203 (2026), 623--675, Corollary 1.4. \href{https://annals.math.princeton.edu/2026/203-2/p06}{Publisher}.}
+\refline{[7]}{H. L. Montgomery and R. C. Vaughan. \emph{Multiplicative Number Theory I}, Ch.\ 11, Corollaries 11.19 and 11.21. Cambridge University Press. \href{https://doi.org/10.1017/CBO9780511984790.015}{Chapter}.}
+\refline{[8]}{N. Alon, O. Goldreich, J. H{\aa}stad and R. Peralta. \emph{Simple constructions of almost \(k\)-wise independent random variables}. Random Structures \& Algorithms 3 (1992), 289--304. \href{https://doi.org/10.1002/rsa.3240030308}{Publisher}.}
+\refline{[9]}{B. O Donoghue et al. \emph{Semiprime Factorization with Discrete Diffusion and Beam Search: Scaling Laws}. Preprint, November 2026. \href{https://arxiv.org/abs/2611.10202}{arXiv:2611.10202}.}
+}
+\end{document}
