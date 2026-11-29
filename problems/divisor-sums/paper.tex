@@ -1,12 +1,12 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor}
-\usepackage[margin=1.05in,top=0.9in,bottom=0.85in]{geometry}
+\usepackage[margin=1.05in,top=0.78in,bottom=0.72in]{geometry}
 \usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
 \definecolor{ink}{HTML}{192B36}
 \definecolor{accent}{HTML}{176467}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
 \pagestyle{empty}
@@ -18,7 +18,7 @@
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries Fixed Points of a Proper-Divisor Sum\par}
 {\small\sffamily\href{https://github.com/DomTheDeveloper/math-playground/commit/b377835dead07c8c0daf7558af5a3e01db06206f}{First certificate release, November 27, 2026}\par}
-\vspace{8pt}\textbf{Abstract.} Let $F(n)$ be the sum of $d\,\tau(d)$ over proper positive divisors of $n$. The question is whether 21 is its only positive fixed point. The included certificates rule out every other fixed point having a prime divisor at most 647. The unrestricted question remains open in this project.
+\vspace{8pt}\textbf{Abstract.} Let $F(n)$ be the sum of $d\,\tau(d)$ over proper positive divisors of $n$. The question is whether 21 is its only positive fixed point. The included certificates rule out every other fixed point having a prime divisor at most 647. At least prime 653, six exponents remain open.
 
 \section*{The fixed-point equation}
 Write $\tau(d)$ for the number of divisors of $d$. The proper divisors of $21$ are $1,3,7$, so $F(21)=1+6+14=21$. Adding back the omitted divisor gives a multiplicative sum
@@ -31,16 +31,20 @@ A fixed point must therefore satisfy $T(n)=n(\tau(n)+1)$. For each proposed expo
 \section*{The layer with least prime 647}
 At this prime the two certificate engines cover $44{,}909$ ordered exponent patterns. One engine uses integer divisibility and forced prime factors, and the other uses exact rational bounds. Five exceptional branches are handled separately inside the verifier. The recorded integer search visits $736{,}675$ nodes, and both engines return an empty set of hits for the layer.
 
-With the preceding layers, the recorded total is $1{,}761{,}675$ patterns through least prime $647$. Consequently any further fixed point must have least prime at least $653$. The search places no upper bound on $n$. The related Lean reduction records structural results for restricted supports, while the layer counts above come from the accompanying Python certificates.
+With the preceding layers, the recorded total is $1{,}761{,}675$ patterns through least prime $647$. Thus any further fixed point has least prime at least $653$, with no upper bound on $n$. These counts come from the Python certificates. The separate Lean reduction treats restricted supports.
 
-Křížek recorded the uniqueness question in 2014. The original certificate release and the November 28, 2026 extension through 647 are separate stages. The final verifier replays the 647 layer. The accumulated total also uses the preceding layers. \href{https://github.com/DomTheDeveloper/math-playground/tree/main/problems/divisor-sums/lean}{Layer notes, verifiers and recorded outputs.}
+\section*{Six remaining exponents at 653}
+At least prime $p$, write $a=v_p(n)$. If $a\ge p$, the proper divisor $n/p>1$ contributes $(n/p)\tau(n/p)\ge na/p\ge n$. The additional divisor $1$ then gives $F(n)>n$. Thus a fixed point must have $1\le a<p$.
+
+On November 28, 2026, two exact searches at $p=653$ excluded $21{,}890$ exponent patterns, with $682{,}318$ nodes in the integer search. Hence $v_{653}(n)\in\{1,8,13,28,33,81\}$ for a fixed point in this layer. These six cases remain open.
 
 \section*{Sources}
 {\small
 \begin{itemize}
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-\item \href{https://oeis.org/A245211}{Jaroslav Křížek, OEIS A245211}
+\item \href{https://oeis.org/A245211}{Jaroslav Křížek, OEIS A245211 (2014)}
 \item \href{https://github.com/DomTheDeveloper/math-playground/blob/main/problems/divisor-sums/lean/notes/least-prime-647/README.md}{Exact verifier and recorded output for the 647 layer}
+\item \href{https://github.com/DomTheDeveloper/math-playground/blob/44cde901b809800e24d14932fdc371a7626fecd4/problems/divisor-sums/lean/notes/least-prime-653-partial/README.md}{Two-engine partial certificate at least prime 653, November 28, 2026}
 \item \href{https://github.com/DomTheDeveloper/open-math-agents/blob/3c789e162ce0afbca110affd0f615e9ae0195c27/reductions/OeisA245211.conjecture.R3.lean}{Pinned Lean reduction for restricted prime supports}
 \end{itemize}
 }
