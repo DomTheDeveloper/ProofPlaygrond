@@ -5,3 +5,7 @@
 - The Arithmetic.lean check reported acceptance and no errors. The audited word and midpoint algebra used propext and Quot.sound. The coprime root-difference proof also used Classical.choice.
 - The independent bit-mask calculation returned zero for the intersection of all 19 wheels, covering every offset. Exhaustive enumeration of the four-by-four binary grids reproduced all 16 offset histograms recorded in the separate witness.
 - Propositions named in the [claim register](claims.md) are mathematical statements. A declaration of type Prop neither supplies its proof nor certifies an implementation or its running time.
+
+Two independently implemented enumerations excluded the first 2^40 consecutive Fermat midpoints on RSA-280. Both exhausted all candidates using moduli at most 163, and both gave the same 254-bit lower bound for the factor gap. The numerical coverage of the larger interval is an independent computational result. Wide.ResidueCover names the finite Lean proposition; gap_of_cover takes that proposition as an explicit hypothesis.
+
+The per-file Lean check on Coding.lean verified half_of_different, menu_collision_card, stitched_budget and list_cap. Their audit lists contain only standard Lean axioms. A separate two-root lemma in the same file needed a proof repair after the first check.

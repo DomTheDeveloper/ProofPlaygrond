@@ -1,9 +1,12 @@
 # Semiprime research from the factoring and restoration study
 
+[Factor-error study and the four archived experiments](factor-error/README.md)
+
 [Certified midpoint exclusions and signed measurements](signed-midpoints/README.md)
 
 | Topic | Paper or research record | Lean | Python | Witnesses |
 | --- | --- | --- | --- | --- |
+| Equal pairwise GCDs and LCMs | [IEEE paper](../papers/gcd-sunflowers/paper.pdf) | [Proofs](../lean/projects/gcd-sunflowers/) | [Verifier](../code/gcd-sunflowers/verify.py) | [Witnesses and proofs by result](gcd-sunflowers/) |
 | Prime products and binary multiplication | [Paper](../binary-product-polytopes/paper.pdf) · [TeX](prime-products/paper.tex) | [Restoration](../lean/projects/restoration/) · [GCD sunflowers](../lean/projects/gcd-sunflowers/) | [Enumeration](../code/prime-products/) | [Counts](../witness/prime-products/) |
 | Nested missing-digit restoration | [Paper](nested-restoration/paper.pdf) · [TeX](nested-restoration/paper.tex) | [DoubleDigits](../lean/projects/nested-restoration/) | [Addition and counting](../code/nested-restoration/) | [Enumerations](../witness/nested-restoration/) |
 | Binary multiplication carries | [Paper](carry-factor/paper.pdf) | [CarryFactor](../lean/projects/carry-factor/) | [Models and tests](../code/carry-factor/) | [Labeled panels](../witness/carry-factor/) |

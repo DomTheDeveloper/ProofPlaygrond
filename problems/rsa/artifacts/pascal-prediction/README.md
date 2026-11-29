@@ -5,7 +5,7 @@ RSA-280 is the 280-decimal-digit, 928-bit public factoring challenge. No factor 
 | Rank | Result on this integer | Evidence |
 | --- | --- | --- |
 | 1 | No choice of row signs or row-by-row switching among the 97 tested full-length words can reach 51% agreement with the true word. The ceiling is 8,761,573,376 of 17,179,869,184 binary answers. | [Row bounds](../../lean/pascal-prediction/PascalPrediction/Coding.lean) · [Instance arithmetic](../../lean/pascal-prediction/PascalPrediction/Challenge.lean) |
-| 2 | The first 1,048,576 Fermat midpoints all fail. Thirteen modular tests leave 48 exact square tests; a separate cover by 19 moduli eliminates the entire interval using residues alone. | [48 offsets and exact scan](../../witness/pascal-prediction/rsa280.json) · [Modular cover](../../witness/pascal-prediction/modular-sieve.json) · [Lean certificate](../../lean/pascal-prediction/PascalPrediction/Midpoints.lean) |
+| 2 | All 1,099,511,627,776 consecutive Fermat midpoints starting just above the square root fail. Two independent implementations give an empty set. The first 1,048,576 also have a separate compact Lean certificate. | [Trillion-midpoint witness](../../witness/pascal-prediction/trillion-midpoints.json) · [48 offsets and exact scan](../../witness/pascal-prediction/rsa280.json) · [Modular cover](../../witness/pascal-prediction/modular-sieve.json) · [Lean certificate](../../lean/pascal-prediction/PascalPrediction/Midpoints.lean) |
 | 3 | The two-word decoder recovered exactly the two diagonal guesses used to produce its noisy replies. It received 2,480 bits, including one flip in every one of 155 rows. Its interpolation system had rank 155. Both decoded divisors have gcd 1 with RSA-280. | [Generator and independent decoder](../../code/pascal-prediction/fieldcode.py) · [Packed answers and both words](../../witness/pascal-prediction/rsa280.json) |
 | 4 | RSA-280 is 5 modulo 8. Any odd factors have difference 4 modulo 8. The Pascal first bit takes both possible values on balanced products with this public residue. | [Arithmetic](../../lean/pascal-prediction/PascalPrediction/Arithmetic.lean) · [Explicit examples 77 and 221](../../lean/pascal-prediction/PascalPrediction/Paper.lean) |
 
@@ -31,7 +31,19 @@ For $m=97$ the ceiling is **50.9990692138671875%**. The 51% threshold is 8,761,7
 
 The list bound assumes 51% guaranteed per product. The 97-word exclusion concerns the full-length encodings. Generating accurate short labels from the public product remains open.
 
-## What the two independent midpoint checks imply
+## A trillion consecutive midpoints
+
+The prior [signed midpoint study](../signed-midpoints/rsa280-midpoints.txt) tested two windows of length $2^{34}$, including one starting at $a_0=\lfloor\sqrt{N}\rfloor+1$. The new run started at the same $a_0$ and increased the diagonal window to $2^{40}$, a factor of 64. Every midpoint in that contiguous range was excluded. The earlier separate off-diagonal window maps to 299,474,643,298 excluded integer rows of the larger-factor coordinate; that row count uses a different coordinate.
+
+The eight starting moduli have product 2,793,510,720. By the Chinese remainder theorem they leave 933,120 admissible residue classes. The first implementation groups the remaining moduli and filters offsets in blocks. It reduces 367,271,275 offsets to nine after moduli through 137, one after 151, and zero after 163. The second implementation reverses the construction order of the initial classes. For each class it packs the 393 or 394 possible locations in an integer bit mask and intersects the permitted masks prime by prime. All 933,120 progressions empty. These calculations use the decimal challenge value alone. [Group counts](../../witness/pascal-prediction/trillion-groups.json) · [Progression counts](../../witness/pascal-prediction/trillion-midpoints.json) · [Independent Python replays](../../code/pascal-prediction/)
+
+For the true prime factors $q<p$, the result implies
+\[
+p-q\ \geq\ 19293058682868470734614653077858018418994373093373207536606129220510274475482.
+\]
+This lower bound has 254 bits. It follows by taking the first odd unexcluded midpoint $A$ and rounding $2\sqrt{A^2-N}$ upward in units of two. The large computational coverage is represented by a precise [Lean proposition and a proved-form implication](../../lean/pascal-prediction/PascalPrediction/Wide.lean). The large enumeration has separate computational evidence. The next subsection details the smaller certificate.
+
+## Independent checks of the first million midpoints
 
 For $a=(p+q)/2$ and $h=(p-q)/2$, a valid factorization satisfies $a^2-N=h^2$. The searched integer midpoints started at $a_0=\lfloor\sqrt N\rfloor+1$ and ended at $a_0+2^{20}-1$, inclusive. The moduli 64, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 and 41 leave 48 candidates. Each had a positive nonsquare difference. Continuing with 43, 47, 53, 59, 61 and 67 leaves 16, 6, 4, 1, 1 and 0 candidates, respectively. The witness stores the bit mask for every modulus. [Modular replay](../../code/pascal-prediction/modular_certificate.py)
 
@@ -39,7 +51,7 @@ Both primes have the same residue modulo four, so their midpoint is odd. Let $A$
 \[
 18840890250637729685551573706582886180488396214722331099764035044708787876 .
 \]
-It has 244 bits. This excludes a narrow range around the diagonal. [Start, endpoint and bound](../../witness/pascal-prediction/rsa280.json)
+It has 244 bits and applies to the smaller certificate. The longer interval above gives the stronger 254-bit bound. [Start, endpoint and bound](../../witness/pascal-prediction/rsa280.json)
 
 ## What the sparse run measures
 
@@ -57,4 +69,7 @@ From the RSA directory, run the two commands below with Python 3.10 or later.
 python code/pascal-prediction/rsa280.py --check
 python code/pascal-prediction/modular_certificate.py
 python code/pascal-prediction/grid_census.py
+python code/pascal-prediction/trillion_midpoints.py
 ~~~
+
+The second large replay uses NumPy. Run `python code/pascal-prediction/trillion_grouped.py` to compare every grouped survivor count with the alternative witness.

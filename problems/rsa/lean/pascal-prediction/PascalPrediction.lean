@@ -7,3 +7,4 @@ import PascalPrediction.Interpolation
 import PascalPrediction.Connections
 import PascalPrediction.Finite
 import PascalPrediction.Words
+import PascalPrediction.Wide

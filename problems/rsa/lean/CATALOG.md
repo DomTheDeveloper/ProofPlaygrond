@@ -1,8 +1,12 @@
 # Formal source catalogue
 
+[Factor-error supplement and claim-by-claim formal register](projects/factor-error/README.md)
+
 Counts include private lemmas and repeated historical versions. A matched source has the same Lake hash as the input of an earlier build whose compiled object hash was also checked.
 
 [Five freshly recompiled historical projects](receipts/fresh-historical-builds.json) · [Every declaration location](declarations.tsv) · [Project and source archive hashes](projects.json) · [Exact historical build fingerprints](receipts/matched-builds.json) · [Conjectures and open formalizations](QUESTIONS.md)
+
+[Equal GCD and LCM families: theorem map, sharp thresholds and capacity supplements](../artifacts/gcd-sunflowers/README.md)
 
 | Project | Volumes | Lean files | Theorems and lemmas | Lake matches | Original verification |
 | --- | --- | ---: | ---: | ---: | --- |

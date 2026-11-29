@@ -116,8 +116,13 @@ theorem two_word_row {R : Type*} [CommRing R] (p r v : R) (hv : v=p ∨ v=r) :
 
 theorem recover_two_roots {R : Type*} [CommRing R] [IsDomain R] (p r v : R) :
     v^2-v*(p+r)+p*r=0 ↔ v=p ∨ v=r := by
-  rw [show v^2-v*(p+r)+p*r=(v-p)*(v-r) by ring, mul_eq_zero]
-  simp
+  constructor
+  · intro hv
+    have hz : (v-p)*(v-r)=0 := by linear_combination hv
+    rcases mul_eq_zero.mp hz with h | h
+    · exact Or.inl (sub_eq_zero.mp h)
+    · exact Or.inr (sub_eq_zero.mp h)
+  · rintro (rfl | rfl) <;> ring
 
 #print axioms half_of_different
 #print axioms menu_collision_card

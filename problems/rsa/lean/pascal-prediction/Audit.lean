@@ -30,3 +30,6 @@ import PascalPrediction
 
 #print axioms PascalPrediction.Words.wrong_word
 #print axioms PascalPrediction.Paper.naturalBitEquivalences_proof
+
+#print axioms PascalPrediction.Wide.gap_of_cover
+#check PascalPrediction.Wide.ResidueCover

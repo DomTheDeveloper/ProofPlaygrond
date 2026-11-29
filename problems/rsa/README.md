@@ -5,6 +5,7 @@
 - [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
 - [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)
 - [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](one-time-pad-thesis/) · [PDF](one-time-pad-thesis/paper.pdf)
+- [Equal Pairwise GCDs and LCMs in Families of Almost Primes](papers/gcd-sunflowers/paper.pdf) · [Markdown](papers/gcd-sunflowers/paper.md) · [Lean](lean/projects/gcd-sunflowers/) · [Witnesses and verification](artifacts/gcd-sunflowers/)
 - [Original binary multiplication paper](binary-multiplication/)
 
 ## Seven-volume research series
@@ -20,6 +21,8 @@ Seven illustrated papers on integer multiplication, the information visible in a
 | V | [Linear descriptions of prime multiplication](product-hulls/paper.pdf) | [TeX](product-hulls/paper.tex) · [Evidence](product-hulls/data/) · [Lean](lean/RSA/ProductHulls.lean) |
 | VI | [Pascal counts and the cost of predicting them](pascal/paper.pdf) | [TeX](pascal/paper.tex) · [Evidence](pascal/data/) · [Lean](lean/RSA/Pascal.lean) |
 | VII | [Multiplication carries and factor information](carries/paper.pdf) | [TeX](carries/paper.tex) · [Evidence](carries/data/) · [Lean](lean/RSA/Carries.lean) |
+
+[The error curve of a semiprime factor estimate](papers/factor-error/paper.pdf) · [Markdown](papers/factor-error/paper.md) · [Lean proofs](lean/projects/factor-error/README.md) · [Experiment archive](artifacts/factor-error/README.md)
 
 ## What the results establish
 
