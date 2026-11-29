@@ -1,0 +1,75 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{balance}
+\usepackage{amsmath,amssymb,booktabs,url}
+\usepackage[hidelinks]{hyperref}
+\title{A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks}
+\author{\IEEEauthorblockN{Dom the Developer}\IEEEauthorblockA{Mathematics work, independent research manuscript}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(p\) be the smallest prime factor of an odd composite \(N\) of bit length \(b\). A deterministic factorial-block search finds a nontrivial factor in \(\widetilde O(\sqrt p\,b)\) bit operations. Consequently, \(p\le N^{1/3}\) gives a sixth-root bound up to logarithmic factors. We derive the implication, prove the coverage invariant of an odd-only doubling implementation, and compare the theoretical stopping point with a finite run on RSA-280. The run exhausted all candidates through 8,590,065,663. The sixth-root exponent under this promise follows from classical fast factorial methods.
+\end{abstract}
+\begin{IEEEkeywords}integer factorization, factorial blocks, small factors, bit complexity\end{IEEEkeywords}
+\section{Which parameter controls the search?}
+Two composites of the same length can have very different least factors. One might contain a 31-bit prime while the other has two nearly equal factors. A bound written solely as a root of the input hides the quantity that distinguishes the cases. This matters for the RSA challenge, whose original generator selected primes of approximately the same length \cite{rsa}.
+
+Write \(N=pq\), \(p\le q\) prime, and \(b=\lfloor\log_2N\rfloor+1\). The search takes \(N\) alone. It also returns a proper split for a general composite. Even inputs have the immediate factor 2. Strassen's factorial approach and the fast evaluation methods of Bostan, Gaudry and Schost \cite{bgs} let a single stage cover a quadratic number of candidate integers at a cost nearly linear in its block width. Harvey's fifth-root algorithm gives a different deterministic bound on arbitrary inputs \cite{harvey}. Our purpose is to derive a sufficient family for a sixth root using the simpler method, exhibit its implementation invariant, and quantify a bounded experiment.
+
+\section{A product that detects a factor}
+For width \(m\), define
+\[
+P_m(u)=\prod_{j=0}^{m-1}(2(u+j)+1)\pmod N.
+\]
+Sample \(Q_m(i)=P_m(mi)\) represents the odd integers from \(2mi+1\) to \(2mi+2m-1\). If \(p\) lies in this block, then \(p\mid\gcd(Q_m(i),N)\). A proper gcd supplies a split. A unit gcd certifies that every candidate in the block is coprime to \(N\). If the gcd is \(N\), distinct factors may occur in the same block. Inspect its \(m\) terms individually. The first block containing the least prime factor includes the term \(p\) itself. A verifier needs only an exact division to check a proposed split.
+
+At width \(m\) the untruncated implementation checks \(4m+2\) samples indexed from 0 through \(4m+1\), including previously checked samples. Adjacent blocks partition the odd candidates through
+\begin{equation}B_m=2m(4m+2)-1=8m^2+4m-1.\label{eq:cap}\end{equation}
+When the range reaches \(\lfloor\sqrt N\rfloor\), we may truncate. Doubling preserves the samples through
+\[
+Q_{2m}(i)=Q_m(2i)Q_m(2i+1)\bmod N.
+\]
+The last available pair at stage \(m\) supplies \(i=2m\) for the next stage. Thus the first \(2m+1\) samples of the new degree-\(2m\) polynomial are available. Consecutive-node interpolation extends them to the remaining indices. This explains the additive two in the block count.
+
+\section{Bit cost of one stage}
+For integer \(x>m\), the Lagrange formula at nodes \(0,\ldots,m\) reads
+\[
+ Q_m(x)=\frac{x!}{(x-m-1)!}
+ \sum_{j=0}^m \frac{(-1)^{m-j}Q_m(j)}{j!(m-j)!(x-j)}.
+\]
+The formula works modulo \(N\) while the denominators are units. A nonunit spacing supplies a gcd. The implementation checks denominators collectively and isolates an obstructing term if a combined gcd equals \(N\). The positive integer spacings are smaller than \(N\) in the relevant stages for sufficiently large inputs. Finite exceptional inputs can be handled directly.
+
+The sum is a convolution of weighted samples with reciprocal spacings. All \(O(m)\) new values can share one fast multiplication. To account for bits, pack the coefficient lists in a radix greater than \((m+1)(N-1)^2\). Every unreduced coefficient in their product fits into one digit. The packed operands have \(O(m(b+\log m))\) bits. Fast multiplication, reduction of the recovered coefficients, \(O(m)\) block gcds and factorial preparations cost \(\widetilde O(mb)\) bit operations altogether. The notation suppresses polylogarithmic factors. Evaluating \(m\) individual products in each of \(m\) blocks would lose this saving.
+
+\section{The small-factor theorem}
+\textbf{Proposition.} For an odd composite with least prime factor \(p\), the doubling search finds a nontrivial divisor in \(\widetilde O(\sqrt p\, b)\) bit operations.
+
+\emph{Proof.} Let \(m\) be the first power of two for which \(B_m\ge p\). Equation~\eqref{eq:cap} gives \(m=O(\sqrt p)\). If the final stage truncates, \(p\le\sqrt N\) is still in its range. Each earlier width is half the next one. Summing their soft-linear costs gives the claim. The fallback within a block adds \(O(m)\) gcds. A fixed linear budget of auxiliary iterations per stage preserves the estimate. \hfill\(\square\)
+
+In particular \(p\le N^\alpha\) gives \(\widetilde O(N^{\alpha/2}b)\). Setting \(\alpha=1/3\) gives the sixth root. For \(N=pq\), this hypothesis is equivalent to \(q\ge p^2\), a strong imbalance. For \(p\asymp\sqrt N\) the same calculation gives a fourth root. A sixth root still grows exponentially in the binary input length.
+
+\begin{table}[ht]\centering\caption{Exact coverage of complete stages}
+\begin{tabular}{rrr}\toprule Width & Blocks & Last odd candidate\\\midrule
+4&18&143\\2,048&8,194&33,562,623\\32,768&131,074&8,590,065,663\\\bottomrule\end{tabular}\end{table}
+
+\balance
+\section{Worked example and challenge evidence}
+For \(N=101\cdot1{,}000{,}003=101{,}000{,}303\), \(101^3<N\). The width-two stage ends at 39. At width four, block \(i=12\) contains \(97,99,101,103\); their product has gcd 101 with \(N\). The known factors let a reader check where recovery occurs. Generating the samples uses only the product.
+
+The accompanying challenge audit \cite{data} completed width 2,048 on all 28 open inputs. RSA-280 completed width 32,768, plus 67,107,840 auxiliary collision iterations and 25,165,440 weighted-gap checks. No branch returned a factor. The deterministic cutoff remains valid when the auxiliary searches are unsuccessful. For this 928-bit number, \(N^{1/3}\) is about \(1.21\times10^{93}\). A cutoff of \(8.59\times10^9\) leaves almost the entire range in the sufficient hypothesis untested. It gives no measured sixth-root runtime for balanced RSA inputs.
+
+\section{A second route to the exponent}
+For fixed coprime positive integers \(u,v\), each coprime to \(N\), set \(k=uv\). Then
+\[
+ (up+vq)^2-4kN=(up-vq)^2.
+\]
+The displacement \(up+vq-2\sqrt{kN}\) equals \((up-vq)^2/(up+vq+2\sqrt{kN})\). A parity-compatible stream tests at most \(1+(up-vq)^2/(8\sqrt{kN})\) positions up to the witness. If \(|up-vq|=O(N^{1/3})\) and the fixed stream is included, this gap branch also satisfies a sixth-root bound. A small scaled gap can occur with large balanced factors. A small least factor can occur with a large ordinary gap. Each completed experiment should therefore record which branch supplied its certificate.
+
+\section{Conclusion}
+A completed factorial stage yields an exact divisor cutoff. Translating the stage cost into a root of the input requires an explicit relation between the least factor and the product. This distinction lets a reader reproduce progress without attributing the small-factor promise to an open challenge.
+\begin{thebibliography}{9}
+\bibitem{bgs} A. Bostan, P. Gaudry, and E. Schost, Linear recurrences with polynomial coefficients and application to integer factorization and Cartier--Manin operator, \emph{SIAM J. Comput.}, vol. 36, pp. 1777--1806, 2007. \href{https://doi.org/10.1137/S0097539704443793}{doi:10.1137/S0097539704443793}.
+\bibitem{harvey} D. Harvey, An exponent one-fifth algorithm for deterministic integer factorisation, \emph{Math. Comp.}, vol. 90, pp. 2937--2950, 2021. \url{https://arxiv.org/abs/2010.05450}.
+\bibitem{rsa} RSA Challenge Administrator, \emph{RSA List}, archived challenge description. \url{https://www.ontko.com/pub/rayo/primes/rsa_fact.html}.
+\bibitem{data} Dom the Developer, \emph{RSA challenge audit}, data and verification source, Nov. 2026. \url{https://domthedeveloper.com/math/problems/rsa/challenge-audit/}.
+\end{thebibliography}
+\end{document}

@@ -4,13 +4,13 @@ by Dom the Developer
 
 ## Featured work
 
-- [Binary Multiplication with Missing Digits Is NP-Complete](rsa/binary-multiplication/) · [PDF](rsa/binary-multiplication/paper.pdf)
+- [Binary Multiplication with Missing Digits Is NP-Complete](problems/rsa/binary-multiplication/) · [PDF](problems/rsa/binary-multiplication/paper.pdf)
 - [Perfect 2048](problems/perfect-2048/) · [PDF](problems/perfect-2048/paper.pdf)
 - [Geometric Repair Theory](problems/repair-geometry/) · [PDF](problems/repair-geometry/paper.pdf)
 
-[Website](https://domthedeveloper.com/math/) · [Complete bibliography](https://domthedeveloper.com/math/papers/) · [New Math reading list](https://domthedeveloper.com/math/new-math/) · [Playground](https://domthedeveloper.com/math/playground/)
+[Website](https://domthedeveloper.com/math/) · [New Math reading list](https://domthedeveloper.com/math/problems/new-math/) · [Playground](https://domthedeveloper.com/math/playground/)
 
-[RSA and cryptography collection](rsa/) · [One-time-pad thesis](rsa/one-time-pad-thesis/)
+[RSA and cryptography collection](problems/rsa/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
 
 ## Number theory
 
@@ -72,7 +72,7 @@ by Dom the Developer
 
 ## Computational complexity
 
-- [Binary Multiplication with Missing Digits Is NP-Complete](https://domthedeveloper.com/math/rsa/binary-multiplication/) · [PDF](rsa/binary-multiplication/paper.pdf) · [LaTeX](rsa/binary-multiplication/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/rsa/binary-multiplication/lean)
+- [Binary Multiplication with Missing Digits Is NP-Complete](https://domthedeveloper.com/math/problems/rsa/binary-multiplication/) · [PDF](problems/rsa/binary-multiplication/paper.pdf) · [LaTeX](problems/rsa/binary-multiplication/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/binary-multiplication/lean)
 - [Nested Addition with Missing Digits Is in P](https://domthedeveloper.com/math/problems/nested-addition/) · [PDF](problems/nested-addition/paper.pdf) · [LaTeX](problems/nested-addition/paper.tex)
 
 ## Computation and mathematical models
@@ -80,7 +80,7 @@ by Dom the Developer
 - [What Fixed Residues Can Prove About the Beaver Olympiad](https://domthedeveloper.com/math/problems/beaver-residues/) · [PDF](problems/beaver-residues/paper.pdf)
 - [How Far Away Can the First Jam Be?](https://domthedeveloper.com/math/problems/beaver-jam/) · [PDF](problems/beaver-jam/paper.pdf)
 - [P versus BQP in 2026](https://domthedeveloper.com/math/problems/p-versus-bqp/) · [PDF](problems/p-versus-bqp/paper.pdf)
-- [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](https://domthedeveloper.com/math/rsa/one-time-pad-thesis/) · [PDF](rsa/one-time-pad-thesis/paper.pdf)
+- [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](https://domthedeveloper.com/math/problems/rsa/one-time-pad-thesis/) · [PDF](problems/rsa/one-time-pad-thesis/paper.pdf)
 
 ## Collatz-like systems
 
@@ -94,26 +94,26 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
-[Seven-volume research series](rsa/README.md) · [Lean proofs and conjectures](rsa/lean/) · [Research history](rsa/RESEARCH-INDEX.md).
+[Seven-volume research series](problems/rsa/README.md) · [Lean proofs and conjectures](problems/rsa/lean/) · [Research history](problems/rsa/RESEARCH-INDEX.md).
 
-- [RSA-2048 and the Comparison Products](https://domthedeveloper.com/math/rsa/rsa-2048/) · [PDF](rsa/rsa-2048/paper.pdf) · [LaTeX](rsa/rsa-2048/paper.tex) · [Complete source](rsa/rsa-2048/source.zip)
-- [Prime Products, Linear Programming, and Missing Binary Digits](https://domthedeveloper.com/math/rsa/binary-product-polytopes/) · [PDF](rsa/binary-product-polytopes/paper.pdf)
-- [Prime Products and Hidden-State Games](https://domthedeveloper.com/math/rsa/hidden-state-games/) · [PDF](rsa/hidden-state-games/paper.pdf)
-- [Where the 81.12% Comes From](https://domthedeveloper.com/math/rsa/sawtooth-votes/) · [PDF](rsa/sawtooth-votes/paper.pdf)
-- [How Much Does a Tooth Path Reveal?](https://domthedeveloper.com/math/rsa/sawtooth-information/) · [PDF](rsa/sawtooth-information/paper.pdf)
-- [Where the Two Searches Split](https://domthedeveloper.com/math/rsa/sawtooth-paths/) · [PDF](rsa/sawtooth-paths/paper.pdf)
-- [The Limit of the Fourth-Bit Signal](https://domthedeveloper.com/math/rsa/fourth-bit-model/) · [PDF](rsa/fourth-bit-model/paper.pdf)
-- [Two Pascal Rows Explain the Carry Pattern](https://domthedeveloper.com/math/rsa/pascal-carries/) · [PDF](rsa/pascal-carries/paper.pdf)
+- [RSA-2048 and the Comparison Products](https://domthedeveloper.com/math/problems/rsa/rsa-2048/) · [PDF](problems/rsa/rsa-2048/paper.pdf) · [LaTeX](problems/rsa/rsa-2048/paper.tex) · [Complete source](problems/rsa/rsa-2048/source.zip)
+- [Prime Products, Linear Programming, and Missing Binary Digits](https://domthedeveloper.com/math/problems/rsa/binary-product-polytopes/) · [PDF](problems/rsa/binary-product-polytopes/paper.pdf)
+- [Prime Products and Hidden-State Games](https://domthedeveloper.com/math/problems/rsa/hidden-state-games/) · [PDF](problems/rsa/hidden-state-games/paper.pdf)
+- [Where the 81.12% Comes From](https://domthedeveloper.com/math/problems/rsa/sawtooth-votes/) · [PDF](problems/rsa/sawtooth-votes/paper.pdf)
+- [How Much Does a Tooth Path Reveal?](https://domthedeveloper.com/math/problems/rsa/sawtooth-information/) · [PDF](problems/rsa/sawtooth-information/paper.pdf)
+- [Where the Two Searches Split](https://domthedeveloper.com/math/problems/rsa/sawtooth-paths/) · [PDF](problems/rsa/sawtooth-paths/paper.pdf)
+- [The Limit of the Fourth-Bit Signal](https://domthedeveloper.com/math/problems/rsa/fourth-bit-model/) · [PDF](problems/rsa/fourth-bit-model/paper.pdf)
+- [Two Pascal Rows Explain the Carry Pattern](https://domthedeveloper.com/math/problems/rsa/pascal-carries/) · [PDF](problems/rsa/pascal-carries/paper.pdf)
 
 ### Seven-volume RSA research series
 
-- [Volume I. Binary multiplication with missing digits is NP-complete](https://domthedeveloper.com/math/rsa/missing-digits/) · [PDF](rsa/missing-digits/paper.pdf) · [LaTeX](rsa/missing-digits/paper.tex)
-- [Volume II. What the middle bits of a semiprime reveal](https://domthedeveloper.com/math/rsa/middle-bits/) · [PDF](rsa/middle-bits/paper.pdf) · [LaTeX](rsa/middle-bits/paper.tex)
-- [Volume III. A magnitude baseline for factor-prefix prediction](https://domthedeveloper.com/math/rsa/prefix-baselines/) · [PDF](rsa/prefix-baselines/paper.pdf) · [LaTeX](rsa/prefix-baselines/paper.tex)
-- [Volume IV. The information in a semiprime sawtooth](https://domthedeveloper.com/math/rsa/sawtooth/) · [PDF](rsa/sawtooth/paper.pdf) · [LaTeX](rsa/sawtooth/paper.tex)
-- [Volume V. Linear descriptions of prime multiplication](https://domthedeveloper.com/math/rsa/product-hulls/) · [PDF](rsa/product-hulls/paper.pdf) · [LaTeX](rsa/product-hulls/paper.tex)
-- [Volume VI. Pascal counts and the cost of predicting them](https://domthedeveloper.com/math/rsa/pascal/) · [PDF](rsa/pascal/paper.pdf) · [LaTeX](rsa/pascal/paper.tex)
-- [Volume VII. Multiplication carries and factor information](https://domthedeveloper.com/math/rsa/carries/) · [PDF](rsa/carries/paper.pdf) · [LaTeX](rsa/carries/paper.tex)
+- [Volume I. Binary multiplication with missing digits is NP-complete](https://domthedeveloper.com/math/problems/rsa/missing-digits/) · [PDF](problems/rsa/missing-digits/paper.pdf) · [LaTeX](problems/rsa/missing-digits/paper.tex)
+- [Volume II. What the middle bits of a semiprime reveal](https://domthedeveloper.com/math/problems/rsa/middle-bits/) · [PDF](problems/rsa/middle-bits/paper.pdf) · [LaTeX](problems/rsa/middle-bits/paper.tex)
+- [Volume III. A magnitude baseline for factor-prefix prediction](https://domthedeveloper.com/math/problems/rsa/prefix-baselines/) · [PDF](problems/rsa/prefix-baselines/paper.pdf) · [LaTeX](problems/rsa/prefix-baselines/paper.tex)
+- [Volume IV. The information in a semiprime sawtooth](https://domthedeveloper.com/math/problems/rsa/sawtooth/) · [PDF](problems/rsa/sawtooth/paper.pdf) · [LaTeX](problems/rsa/sawtooth/paper.tex)
+- [Volume V. Linear descriptions of prime multiplication](https://domthedeveloper.com/math/problems/rsa/product-hulls/) · [PDF](problems/rsa/product-hulls/paper.pdf) · [LaTeX](problems/rsa/product-hulls/paper.tex)
+- [Volume VI. Pascal counts and the cost of predicting them](https://domthedeveloper.com/math/problems/rsa/pascal/) · [PDF](problems/rsa/pascal/paper.pdf) · [LaTeX](problems/rsa/pascal/paper.tex)
+- [Volume VII. Multiplication carries and factor information](https://domthedeveloper.com/math/problems/rsa/carries/) · [PDF](problems/rsa/carries/paper.pdf) · [LaTeX](problems/rsa/carries/paper.tex)
 
 ## Proposed mathematical frameworks
 

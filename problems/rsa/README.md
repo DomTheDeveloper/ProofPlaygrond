@@ -1,0 +1,56 @@
+# RSA, factorization and cryptography
+
+- [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
+- [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)
+- [Algorithmica-Resistant Password-Gated Records and Bounded-Copy Quantum Keys](one-time-pad-thesis/) · [PDF](one-time-pad-thesis/paper.pdf)
+- [Original binary multiplication paper](binary-multiplication/)
+- [Public RSA challenge audit](challenge-audit/)
+
+## Seven-volume research series
+
+Seven illustrated papers on integer multiplication, the information visible in a semiprime, and the complexity of predicting its factors. The November 28, 2026 edition includes editable TeX, figures and supporting evidence. [Seven-volume reading index](series.html) · [RSA collection and earlier notes](https://domthedeveloper.com/math/problems/rsa/).
+
+| Volume | Paper | Sources |
+| --- | --- | --- |
+| I | [Binary multiplication with missing digits is NP-complete](missing-digits/paper.pdf) | [TeX](missing-digits/paper.tex) · [Evidence](missing-digits/data/) · [Lean](lean/RSA/Restoration.lean) |
+| II | [What the middle bits of a semiprime reveal](middle-bits/paper.pdf) | [TeX](middle-bits/paper.tex) · [Evidence](middle-bits/data/) · [Lean](lean/RSA/MiddleBits.lean) |
+| III | [A magnitude baseline for factor-prefix prediction](prefix-baselines/paper.pdf) | [TeX](prefix-baselines/paper.tex) · [Evidence](prefix-baselines/data/) · [Lean](lean/RSA/PrefixScores.lean) |
+| IV | [The information in a semiprime sawtooth](sawtooth/paper.pdf) | [TeX](sawtooth/paper.tex) · [Evidence](sawtooth/data/) · [Lean](lean/RSA/Sawtooth.lean) |
+| V | [Linear descriptions of prime multiplication](product-hulls/paper.pdf) | [TeX](product-hulls/paper.tex) · [Evidence](product-hulls/data/) · [Lean](lean/RSA/ProductHulls.lean) |
+| VI | [Pascal counts and the cost of predicting them](pascal/paper.pdf) | [TeX](pascal/paper.tex) · [Evidence](pascal/data/) · [Lean](lean/RSA/Pascal.lean) |
+| VII | [Multiplication carries and factor information](carries/paper.pdf) | [TeX](carries/paper.tex) · [Evidence](carries/data/) · [Lean](lean/RSA/Carries.lean) |
+
+## What the results establish
+
+The missing-digits paper gives an Exact Cover reduction for an explicit multiplication puzzle. The product-hull paper proves a lower bound for an exact linear representation of a family of binary strings. The middle-bits and sawtooth papers prove limits for particular observations of a prime product. The Pascal and carry papers identify extra information that suffices under stated hypotheses. The benchmark paper measures empirical gains over explicit baselines. These claims have different quantifiers. General polynomial-time classical factoring and a factorization of the public RSA-2048 challenge remain open in this collection.
+
+[Project history by research question](RESEARCH-INDEX.md) · [Source evidence and prior work](SOURCES.md) · [Assumptions and open questions](lean/QUESTIONS.md) · [Formal source catalogue](lean/CATALOG.md)
+
+## Which findings have a claim to novelty?
+
+The clearest comparison with a published open question is Volume I. Tomomi Matsui identified the base-two case of arithmetical restoration as open in 2013. The paper gives a count-preserving reduction from Exact Cover to the binary puzzle. Its original Lean development proves the combinatorial printer, recovery and counting theorems. Connecting its explicitly encoded binary language to the external Turing-machine complexity library remains an open formalization task. The historical comparison establishes what Matsui left open. It cannot certify publication priority over all later work. [Original paper, p. 403](https://doi.org/10.2197/ipsjjip.21.402) · [Exact statements](lean/QUESTIONS.md)
+
+Volume II gives a finite, numerical result about a specified product-bit observation and a specified prime sampling law. Volume IV gives an exact ceiling for a concrete observation made by the original sawtooth proposal. In Volume V the lower bound concerns the number of inequalities in exact linear extended formulations. These are precise candidate contributions because the family, observation and resource are specified. The baseline and carry measurements record reproducible findings on particular cohorts. They have a different bearing on novelty from a universal complexity theorem.
+
+The [research index](RESEARCH-INDEX.md) connects named conversations to corrections and outcomes. The [source register](SOURCE-REGISTER.tsv) fingerprints 122 distinct records, including 82 original source files and 40 preserved text extractions. A set of conversations can revise one artifact, and a single conversation can produce many.
+
+## Reproduce the edition
+
+From this directory run the following commands with Python 3.10 or later, NumPy, Matplotlib, a C++17 compiler, TeX Live with the packages listed in the sources, and Lean via Elan.
+
+~~~sh
+python3 verify.py --full
+python3 figures.py
+python3 build_papers.py
+cd lean
+lake build
+lake env lean Audit.lean
+~~~
+
+The figure script regenerates 14 plots. Six original figures are preserved in the edition. [Independent 68-bit baseline replay](prefix-baselines/data/replayed-68-bit.txt). The larger learning cohort uses its archived predictions and scores.
+
+The self-contained Lean build checks 27 named theorems. A separate replay typechecked 40 original files across five historical projects. The [historical catalogue](lean/CATALOG.md) includes all 270 archived Lean sources from 48 collections.
+
+The full verifier regenerates the complete 8,191-row sawtooth census and verifies the primality chains of the constructed full-width collision pairs. The [numerical receipt](verification.json) records the actual counts. The [formalization guide](lean/README.md) gives the pinned environments for the older versions. The [notebook](middle-bits/data/product-windows.ipynb) retains the controlled prime generators and benchmark definitions. Its full rerun also needs pandas, SymPy, threadpoolctl, and GMP or gmpy2 for fast prime generation.
+
+Pages, experiments, analytic proofs, and original Lean console records are documented separately so a numerical confirmation is never counted as a proof of a universal statement.
