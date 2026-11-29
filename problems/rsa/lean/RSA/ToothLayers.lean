@@ -77,8 +77,8 @@ theorem crt_unique (M R u v d : Int) (cop : M*u+R*v=1)
   calc
     d = d*(M*u+R*v) := by rw [cop,Int.mul_one]
     _ = (M*u)*d + (R*v)*d := by grind
-    _ = (M*u)*(R*e) + (R*v)*(M*c) := by conv => lhs; lhs; rw [he]
-                                          conv => lhs; rhs; rw [hc]
+    _ = (M*u)*(R*e) + (R*v)*d := congrArg (fun t => (M*u)*t+(R*v)*d) he
+    _ = (M*u)*(R*e) + (R*v)*(M*c) := congrArg (fun t => (M*u)*(R*e)+(R*v)*t) hc
     _ = M*R*(e*u+c*v) := by grind
 
 /-- This is the actual square-root conjugate algebra even for nonsquare N:

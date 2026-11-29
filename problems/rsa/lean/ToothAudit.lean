@@ -27,3 +27,6 @@ import RSA
 #print axioms RSA.ToothLayers.crt_unique
 #print axioms RSA.ToothIdentities.first_center_iff
 #print axioms RSA.ToothModels.band_ratio
+
+#print axioms RSA.ToothCounts.periodic_lower
+#print axioms RSA.ToothCounts.count_as_filter

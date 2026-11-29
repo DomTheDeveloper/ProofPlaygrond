@@ -1,4 +1,5 @@
 import RSA.ToothCertificate
+import RSA.ToothPrefix
 import Std
 
 /-! Integer numerators for the truncated prime-power models. The denominator in
@@ -79,10 +80,65 @@ def survives (m : Nat) : Prop :=
   RSA.ToothMidpoint.squareAtAllPowers D 2 ∧
     ∀ e ∈ entries, RSA.ToothMidpoint.squareAtAllPowers D (e.1 : Int)
 
-/-- Pure specification of the finite interval count; never evaluated at full width. -/
-noncomputable def semanticCount (start len : Nat) : Nat := by
+/-- Indicator for the actual all-power predicate, including heights below sqrt(N). -/
+noncomputable def indicator (m : Nat) : Nat := by
   classical
-  exact ((List.range len).filter fun j => decide (survives (start+j))).length
+  exact if survives m then 1 else 0
+
+noncomputable def semanticCount (start len : Nat) : Nat :=
+  RSA.ToothPrefix.segmentSum indicator start len
+
+theorem count_as_filter (start len : Nat) : semanticCount start len =
+    ((List.range len).filter (fun j => @decide (survives (start+j)) (Classical.propDecidable _))).length := by
+  classical
+  induction len with
+  | zero => rfl
+  | succ len ih =>
+    unfold semanticCount at ih ⊢
+    by_cases h : survives (start+len) <;>
+      simp [RSA.ToothPrefix.segmentSum, List.range_succ, List.filter_append, indicator, ih, h]
+
+theorem split_length (start k j : Nat) :
+    semanticCount start (k+j) = semanticCount start k + semanticCount (start+k) j := by
+  unfold semanticCount
+  induction j with
+  | zero => simp [RSA.ToothPrefix.segmentSum]
+  | succ j ih => simp [Nat.add_assoc, RSA.ToothPrefix.segmentSum, ih]
+
+theorem count_positive (start len m : Nat) (h₀ : start≤m) (h₁ : m<start+len)
+    (hm : survives m) : 1≤semanticCount start len := by
+  classical
+  induction len with
+  | zero => omega
+  | succ k ih =>
+    have eq : semanticCount start (k+1) = semanticCount start k + indicator (start+k) := rfl
+    rw [eq]
+    by_cases last : m=start+k
+    · have e : indicator (start+k)=1 := by subst m; simp [indicator,hm]
+      omega
+    · have h := ih (by omega)
+      omega
+
+theorem whole_blocks (start k : Nat) : k ≤ semanticCount start (period*k) := by
+  induction k with
+  | zero => omega
+  | succ k ih =>
+    let a := start+period*k
+    obtain ⟨m,ha,hb,hr⟩ := every_block a
+    have h := count_positive a period m ha hb (surviving_class m hr)
+    rw [Nat.mul_succ,split_length]
+    dsimp [a] at h
+    omega
+
+/-- A lower bound for the semantic all-power count in every translated interval,
+independent of the truncated density model. -/
+theorem periodic_lower (start len : Nat) : len/period ≤ semanticCount start len := by
+  have h := whole_blocks start (len/period)
+  have h₀ := Nat.mod_add_div len period
+  have e : period*(len/period)+len%period=len := by omega
+  have h₁ := split_length start (period*(len/period)) (len%period)
+  rw [e] at h₁
+  omega
 
 /-- Precisely the comparison between residue-class enumeration and the
 all-exponent predicate. The manuscript proves this via simple-root classes,
