@@ -34,6 +34,10 @@ theorem half_of_different (bs : List Bool) (h : true ∈ bs) (s : Bool) :
       have h' := complementary bs
       cases s <;> simp [maskHits, pow_succ] <;> omega
 
+theorem maskHits_le (bs : List Bool) (s : Bool) : maskHits bs s ≤ 2^bs.length := by
+  have h := complementary bs
+  cases s <;> omega
+
 section Field
 variable {F : Type*} [Field F] [DecidableEq F]
 
@@ -93,6 +97,40 @@ theorem stitched_budget (rows : Finset F) (menu : Finset F[X]) (p : F[X])
       rw [Finset.sum_add_distrib, ← Finset.sum_filter, hfilter]
       simp [Nat.mul_add, Nat.mul_comm]
     _ ≤ _ := Nat.mul_le_mul_left Q (Nat.add_le_add_left hE _)
+def differentBits {t : ℕ} (coordinates : F ↪ (Fin t → Bool)) (a b : F) : List Bool :=
+  List.ofFn (fun i ↦ decide (coordinates a i ≠ coordinates b i))
+
+theorem diff_has_true {t : ℕ} (coordinates : F ↪ (Fin t → Bool)) {a b : F} (h : a ≠ b) :
+    true ∈ differentBits coordinates a b := by
+  classical
+  have distinct : coordinates a ≠ coordinates b := fun e ↦ h (coordinates.injective e)
+  have witness : ∃ i, coordinates a i ≠ coordinates b i := by
+    by_contra! hh
+    exact distinct (funext hh)
+  obtain ⟨i,hi⟩ := witness
+  apply List.mem_ofFn.mpr
+  exact ⟨i, by simp [hi]⟩
+
+/-- Every row can choose its own menu polynomial and its own sign. The fixed
+coordinate injection is supplied by any binary basis of the finite field.
+No row-hit hypotheses are required of the predictor. -/
+theorem signed_menu {t d : ℕ} (coordinates : F ↪ (Fin t → Bool))
+    (rows : Finset F) (menu : Finset F[X]) (p : F[X]) (choose : F → F[X]) (sign : F → Bool)
+    (hp : p.natDegree ≤ d) (hm : ∀ r ∈ menu, p ≠ r ∧ r.natDegree ≤ d)
+    (selects : ∀ x ∈ rows, choose x ∈ menu) :
+    2 * (∑ x ∈ rows, maskHits (differentBits coordinates (p.eval x) ((choose x).eval x)) (sign x))
+    ≤ 2^t * (rows.card+menu.card*d) := by
+  apply stitched_budget rows menu p d (2^t) _ hp hm
+  · intro x hx
+    simpa [differentBits] using
+      maskHits_le (differentBits coordinates (p.eval x) ((choose x).eval x)) (sign x)
+  · intro x hx outside
+    have ne : p.eval x ≠ (choose x).eval x := by
+      intro he
+      apply outside
+      exact Finset.mem_biUnion.mpr ⟨choose x, selects x hx, Finset.mem_filter.mpr ⟨hx,he⟩⟩
+    have eq := half_of_different _ (diff_has_true coordinates ne) (sign x)
+    simpa [differentBits] using le_of_eq eq
 end Field
 
 theorem perturbed (raw observed E Q m d : ℕ)
@@ -127,6 +165,7 @@ theorem recover_two_roots {R : Type*} [CommRing R] [IsDomain R] (p r v : R) :
 #print axioms half_of_different
 #print axioms menu_collision_card
 #print axioms stitched_budget
+#print axioms signed_menu
 #print axioms list_cap
 #print axioms recover_two_roots
 end PascalPrediction.Coding

@@ -33,3 +33,8 @@ import PascalPrediction
 
 #print axioms PascalPrediction.Wide.gap_of_cover
 #check PascalPrediction.Wide.ResidueCover
+
+#print axioms PascalPrediction.Wide.rounded_coordinates
+#print axioms PascalPrediction.Wide.cuts_of_midpoint
+
+#print axioms PascalPrediction.Coding.signed_menu

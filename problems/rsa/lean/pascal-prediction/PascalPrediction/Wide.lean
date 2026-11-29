@@ -53,6 +53,41 @@ theorem gap_of_cover (cover : ResidueCover) {a h : ℕ} (ha : start ≤ a)
   have us : h^2 ≤ (gap/2-1)^2 := by gcongr
   omega
 
+def largerCut := firstUntested+gap/2
+def smallerCut := N/largerCut
+
+theorem rounded_coordinates :
+    largerCut=42316754995696390458380003904983624140069420419900676802287290549371666208461008993228766629032063617408661051859491002721861074197826156874 ∧
+    smallerCut=42316754995696390458380003904983624140069420419900676802287290530078607525592538258614113551174045198414287958486283466115731853687551681392 ∧
+    (root+1)/2-(smallerCut+1)/2=4823264670717117683653663269464504604748593273343301884151532304577812804982 := by decide +kernel
+
+theorem endpoint_parity : largerCut%2=0 ∧ smallerCut%2=0 := by decide +kernel
+
+theorem odd_cuts {p q : ℕ} (hp : p%2=1) (hq : q%2=1)
+    (lo : largerCut ≤ p) (hi : q ≤ smallerCut) :
+    largerCut+1 ≤ p ∧ q+1 ≤ smallerCut := by
+  obtain ⟨a,b⟩ := endpoint_parity
+  omega
+
+def oddCandidates := (root+1)/2
+def oddExcluded := oddCandidates-(smallerCut+1)/2
+
+theorem fraction_of_odd_interval :
+    2279*oddCandidates < 10^67*oddExcluded ∧ 10^67*oddExcluded < 2280*oddCandidates := by
+  decide +kernel
+
+theorem cuts_of_midpoint {a h p q : ℕ} (beyond : firstUntested ≤ a)
+    (lower : gap ≤ 2*h) (larger : p=a+h) (prod : p*q=N) :
+    largerCut ≤ p ∧ q ≤ smallerCut := by
+  have cut : largerCut ≤ p := by unfold largerCut; omega
+  refine ⟨cut, ?_⟩
+  unfold smallerCut
+  apply (Nat.le_div_iff_mul_le (by decide +kernel : 0<largerCut)).mpr
+  rw [← prod, Nat.mul_comm p q]
+  exact Nat.mul_le_mul_left q cut
+
+#print axioms rounded_coordinates
+#print axioms cuts_of_midpoint
 #print axioms finite_parameters
 #print axioms no_square_of_cover
 #print axioms gap_of_cover

@@ -6,7 +6,9 @@ have identical bytes. Preserve original relative names below their scientific ro
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
+from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 
 EXPECTED = "1f181424e3c31a5080100e3f09eb4c427d0ee9de9c2b80e6b7f224091288aad1"
@@ -63,8 +65,20 @@ def main():
         for path, contents in files.items():
             if not path.exists():
                 path.parent.mkdir(parents=True, exist_ok=True)
-                with path.open("xb") as stream:
-                    stream.write(contents)
+                with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+                    temporary = Path(stream.name)
+                    try:
+                        stream.write(contents)
+                    except BaseException:
+                        temporary.unlink(missing_ok=True)
+                        raise
+                try:
+                    os.link(temporary, path)
+                except FileExistsError:
+                    if path.read_bytes() != contents:
+                        raise
+                finally:
+                    temporary.unlink(missing_ok=True)
     for path in files:
         print(path.relative_to(args.rsa_directory))
 

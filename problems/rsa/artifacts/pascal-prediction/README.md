@@ -1,6 +1,6 @@
 # Pascal predictions on RSA-280
 
-RSA-280 is the 280-decimal-digit, 928-bit public factoring challenge. No factor was obtained in this study. There are three different objects in the experiment: the public integer, replies generated from guesses made using that integer, and the unknown replies that a correct factor would generate. The machine-readable records preserve their provenance. [Challenge catalogue](https://mysterytwister.org/challenges/list) · [Exact integer used here](../../witness/pascal-prediction/rsa280.json)
+RSA-280 is the 280-decimal-digit, 928-bit public factoring challenge. No factor was obtained in this study. There are three different objects in the experiment: the public integer, replies generated from guesses made using that integer, and the unknown replies that a correct factor would generate. The machine-readable records preserve their provenance. [RSA-280 challenge status](https://qarena.ai/b/rsaladder/leaderboard?i=rsa-280) · [RSA-number catalogue](https://en.wikipedia.org/wiki/RSA_numbers#RSA-280) · [Exact integer used here](../../witness/pascal-prediction/rsa280.json)
 
 | Rank | Result on this integer | Evidence |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ For the true prime factors $q<p$, the result implies
 \[
 p-q\ \geq\ 19293058682868470734614653077858018418994373093373207536606129220510274475482.
 \]
-This lower bound has 254 bits. It follows by taking the first odd unexcluded midpoint $A$ and rounding $2\sqrt{A^2-N}$ upward in units of two. The large computational coverage is represented by a precise [Lean proposition and a proved-form implication](../../lean/pascal-prediction/PascalPrediction/Wide.lean). The large enumeration has separate computational evidence. The next subsection details the smaller certificate.
+This lower bound has 254 bits. Translating the result back to the factor axis gives a concrete sawtooth exclusion. The larger prime is at least $A+\text{gap}/2$, and the smaller prime is at most $\lfloor N/(A+\text{gap}/2)\rfloor$. There are **4,823,264,670,717,117,683,653,663,269,464,504,604,748,593,273,343,301,884,151,532,304,577,812,804,982** excluded odd integers immediately below the integer square root. They account for approximately $2.2796\times10^{-64}$ of all odd integers from one through that root. The [rounded coordinates](../../lean/pascal-prediction/PascalPrediction/Wide.lean) give both integer endpoints. Both endpoints are even, so each odd prime lies at least one integer farther out. The gap bound follows by taking the first odd unexcluded midpoint $A$ and rounding $2\sqrt{A^2-N}$ upward in units of two. The large computational coverage is represented by a precise [Lean proposition and a proved-form implication](../../lean/pascal-prediction/PascalPrediction/Wide.lean). The large enumeration has separate computational evidence. The next subsection details the smaller certificate.
 
 ## Independent checks of the first million midpoints
 
@@ -61,7 +61,7 @@ The previous 2,048-bit controls used known factors to generate labels. Four fact
 
 ## Proof and source inventory
 
-The [claim register](claims.md) identifies Lean declarations and verification status for every section of the one-bit paper, the associated earlier reductions, and this RSA-280 experiment. The [earlier sawtooth research](../sawtooth/README.md) contains the separate diagonal, carry, midpoint, prefix and residue studies. The [factoring study](../../lean/FACTORING-STUDY.md) covers the additional bounded searches. The prior [RSA-280 small-divisor experiment](../../experiments/rsa-280/) used a different test. The reported small-prime cutoff there is 8,590,065,663. The [sixth-root paper](../../small-factor-sixth-root/paper.pdf) derives a fast factorial-block bound when the smaller prime is at most the cube root of the product. Whether RSA-280 meets that size hypothesis is unknown.
+The manuscripts and selected historical data are available in this folder through the `manuscripts` and `historical-data` directory links. These links refer to the canonical repository copies. The [claim register](claims.md) identifies Lean declarations and verification status for every section of the one-bit paper, the associated earlier reductions, and this RSA-280 experiment. The [earlier sawtooth research](../sawtooth/README.md) contains the separate diagonal, carry, midpoint, prefix and residue studies. The [factoring study](../../lean/FACTORING-STUDY.md) covers the additional bounded searches. The prior [RSA-280 small-divisor experiment](../../experiments/rsa-280/) used a different test. The reported small-prime cutoff there is 8,590,065,663. The [sixth-root paper](../../small-factor-sixth-root/paper.pdf) derives a fast factorial-block bound when the smaller prime is at most the cube root of the product. Whether RSA-280 meets that size hypothesis is unknown.
 
 From the RSA directory, run the two commands below with Python 3.10 or later.
 
