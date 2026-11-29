@@ -21,3 +21,5 @@ The upper-word checks and the nested enumerations use the standard library. The 
 ## Prime-product rows and midpoint counts
 
 Run `python3 code/tooth-midpoint/replay_evidence.py` from `problems/rsa` with assertions enabled. The [evidence register](../artifacts/tooth-midpoint/) lists each input, output and historical data source. The [code directory](tooth-midpoint/) includes the original square-form notebooks and classroom quadratic sieve.
+
+The six first-center factors have individual ECPP primality certificates. With PARI/GP installed, run `python3 code/tooth-midpoint/check_primality.py` to verify the archived certificates.

@@ -102,7 +102,7 @@ theorem gap_roots (x y m : Int) (sum : 2*m=x^2+y^2) :
     2*(m-x*y)=(x-y)^2 := by grind
 
 /-- All Fermat probe budgets, in the (half-gap, smaller-factor) plane. -/
-theorem probe_budget {N p d s H : Nat} (hp : 0<p) (hd : 0<d)
+theorem probe_budget {N p d s H : Nat} (_hp : 0<p) (_hd : 0<d)
     (lo : s*s<N) (hi : N<(s+1)*(s+1)) (prod : N=p*(p+2*d)) :
     p+d-s≤H ↔ d<H ∨ (d-H)^2<2*H*p := by
   have ps : p≤s := by

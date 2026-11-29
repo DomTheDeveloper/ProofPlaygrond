@@ -39,7 +39,6 @@ theorem sorted_rank_count (pi primeAt : Nat → Nat) (rows : List Nat) (x : Nat)
   | nil => rfl
   | cons j js ih =>
     simp [orderedCount, columnCount, List.flatMap_cons, partner_count] at ih ⊢
-    omega
 
 theorem sum_products (P : Nat) (xs : List Nat) :
     (xs.map (fun x => P*x)).sum=P*xs.sum := by
