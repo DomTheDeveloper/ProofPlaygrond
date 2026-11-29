@@ -106,6 +106,40 @@ jobs:
           fi
           free -h
 
+      - name: Profile the exact candidate with bounded memory
+        working-directory: fc
+        env:
+          LEAN_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/erdos-profile.log"
+          set +e
+          (
+            ulimit -v 12582912
+            exec timeout 1200 lake env lean -j1 -M 7500 -DmaxErrors=4 --profile "../submitted/$SUBMISSION"
+          ) > "$log" 2>&1 &
+          proof_pid=$!
+          while kill -0 "$proof_pid" 2>/dev/null; do
+            sleep 15
+            awk '/^MemAvailable:|^SwapFree:/ {printf "%s %d MiB ", $1, int($2/1024)} END {print ""}' /proc/meminfo
+            ps -eo comm=,rss= | awk '$1=="lean" {rss += $2} END {printf "Lean RSS %d MiB\n", int(rss/1024)}'
+            tail -1 "$log" | cut -c1-280
+          done
+          wait "$proof_pid"
+          rc=$?
+          set -e
+          echo "Profiled compiler exit $rc"
+          python - "$log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          lines = Path(sys.argv[1]).read_text(errors="replace").splitlines()
+          errors = [i for i, l in enumerate(lines) if re.search(r"error:|excessive memory|out of memory|stack overflow|uncaught", l, re.I)]
+          for i in errors[:6]:
+              print("\n".join(l[:550] for l in lines[max(0, i-2):i+9]))
+          print("Last profiler lines:")
+          print("\n".join(l[:300] for l in lines[-8:]))
+          PY
+
       - name: Compile the file and audit the axiom report
         id: checker
         env:
@@ -117,13 +151,13 @@ jobs:
           (
             while sleep 15; do
               awk '/^MemAvailable:|^SwapFree:/ {printf "%s %d MiB ", $1, int($2/1024)} END {print ""}' /proc/meminfo
-              ps -C lean -o rss= | awk '{rss += $1} END {printf "Lean RSS %d MiB\n", int(rss/1024)}'
+              ps -eo comm=,rss= | awk '$1=="lean" {rss += $2} END {printf "Lean RSS %d MiB\n", int(rss/1024)}'
             done
           ) &
           usage_pid=$!
           trap 'kill "$usage_pid" 2>/dev/null || true' EXIT
           rc=0
-          OMA_FC="$GITHUB_WORKSPACE/fc" bash tools/check.sh "$SUBMISSION" "$GITHUB_WORKSPACE/verdict.json" || rc=$?
+          ( ulimit -v 14680064; export OMA_FC="$GITHUB_WORKSPACE/fc"; exec bash tools/check.sh "$SUBMISSION" "$GITHUB_WORKSPACE/verdict.json" ) || rc=$?
           jq -r '.verdict, .reason, .log' "$GITHUB_WORKSPACE/verdict.json"
           test "$rc" = 0
           jq -e '.verdict == "accepted"' "$GITHUB_WORKSPACE/verdict.json"
