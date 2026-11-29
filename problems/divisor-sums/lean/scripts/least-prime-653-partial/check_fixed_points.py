@@ -1626,6 +1626,27 @@ def certified_653_exp81_factor():
 
 
 @cache
+def certified_653_exp1_chain_factor():
+    """Lucas-certified prime divisor of T_9(1307)."""
+    certificates = (
+        (139591, (2, 3, 3, 3, 5, 11, 47), 3),
+        (2887579427, (2, 10343, 139591), 2),
+        (8628087327877, (2, 2, 3, 3, 83, 2887579427), 2),
+    )
+    proved = set()
+    for q, factors, witness in certificates:
+        assert prod(factors) == q - 1
+        assert all(r in proved or is_prime(r) for r in set(factors))
+        assert pow(witness, q - 1, q) == 1
+        assert all(pow(witness, (q - 1) // r, q) != 1
+                   for r in set(factors))
+        proved.add(q)
+    q = certificates[-1][0]
+    assert sum((j+1)*1307**j for j in range(10)) % q == 0
+    return q
+
+
+@cache
 def certified_619_exceptional_shape():
     """Independently exclude (37,1,1,1,1) by exact rationals."""
     p = 619
@@ -1685,6 +1706,9 @@ def known_prime_divisors(t):
     q81 = certified_653_exp81_factor()
     if t % q81 == 0:
         factors.append(q81)
+    q1 = certified_653_exp1_chain_factor()
+    if t % q1 == 0:
+        factors.append(q1)
     factors.extend(q for q in certified_263_primes() if t % q == 0)
     large_269 = certified_269_prime()
     if t % large_269 == 0:

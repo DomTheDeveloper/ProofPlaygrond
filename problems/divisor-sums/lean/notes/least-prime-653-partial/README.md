@@ -1,49 +1,56 @@
-# OEIS A245211: stronger partial exclusion at least prime 653
+# OEIS A245211: complete exclusion through least prime 653
 
 Let
 \[
 F(n)=\sum_{d\mid n,\ d<n} d\,\tau(d).
 \]
 
-This certificate proves the exact partial statement:
+This certificate proves the exact computer-assisted statement:
 
-> If the least prime divisor of a positive integer `n` is `653` and
-> `v_653(n) != 1`, then `F(n) != n`.
+> For every positive integer `n` having a prime divisor at most `653`,
+> `F(n) = n` if and only if `n = 21`.
 
-This is a **computer-assisted partial result**. It strengthens the previous
-two-exception certificate by eliminating the entire leading-exponent-81
-branch. It does not raise the complete least-prime cutoff beyond `647`, is not
-a Lean proof or a Left to Solve merge, and makes no claim of research
-priority. The leading-exponent-1 branch remains open at this
-checkpoint, as does the unrestricted conjecture.
+Equivalently, there is no fixed point whose least prime divisor is `653`.
+Consequently every fixed point other than `21`, if one exists, has least
+prime divisor at least `659`.
 
-## New arithmetic certificate
+This is a **computer-assisted partial result**, not a Lean proof or a Left to
+Solve merge. The unrestricted conjecture and research priority remain open.
 
-Put $T_e(p)=\sum_{j=0}^{e}(j+1)p^j$. In the only expensive exponent pattern,
-$(81,1,1,1)$, the exact prime divisor
+## Final exponent-one branch
+
+Put $T_e(p)=\sum_{j=0}^{e}(j+1)p^j$. If the least prime is `653` and
+$v_{653}(n)=1$, then
 \[
-160366994507\mid T_{81}(653)
+T_1(653)=1307.
 \]
-is coprime to $657\cdot653^{81}$, where $657=\tau(n)+1$. Consequently
-this divisor must be one of the three exponent-one prime components of any
-putative fixed point of that shape. Its primality is proved by complete
-Lucas certificates in both engines. The integer engine checks all three
-ordered placements. Exact decreasing-factor bounds, modular residue filters,
-and a direct solution when only one unknown prime remains leave 64,022
-certified search nodes and no solution. This argument does not require a
-primality claim for the remaining cofactor of $T_{81}(653)$.
+The prime `1307` is forced into the support because the standard exact bound
+$3\tau(n)\le 4\cdot653$ gives $\tau(n)+1<1307$.
 
-For leading exponent 81, both engines exhaust all 13 ordered exponent
-patterns and return no hits. The second engine derives the next-prime bounds
-independently with exact rational arithmetic and forced-prime placement.
-Together with the previous certificate, the verifier covers 22,963 ordered
-exponent patterns. The integer engine visits 883,797 counted search nodes in
-total, and the independent exact-rational engine returns the same empty hit
-set.
+The sole expensive remaining exponent pattern is
+$(1,9,1,1,1,1,1)$. In that shape the Lucas-certified prime
+\[
+8628087327877\mid T_9(1307)
+\]
+is forced into an exponent-one slot. But
+\[
+3\mid 2\cdot8628087327877+1,
+\]
+while `3` is smaller than the least prime and does not divide
+$\tau(n)+1=641$, a contradiction. The recursive Lucas chain is included in
+both checkers.
+
+The integer engine uses exact numerator-denominator arithmetic, modular
+residue filters, forced-prime placement and decreasing local-factor bounds.
+The second engine independently uses `Fraction`, its own forced-prime search
+and exact next-prime bounds. They both exhaust all `46,577` admissible ordered
+exponent patterns at least prime `653` and return no hit. The integer engine
+visits `7,723,968` counted nodes. With the earlier complete layers, cumulative
+coverage is `1,808,252` ordered exponent patterns through least prime `653`.
 
 ## Reproduction
 
-Run the verifier from this notes directory with assertions enabled.
+Run the verifier with assertions enabled:
 
 ```sh
 python3 -I ../../scripts/least-prime-653-partial/verify_653.py
@@ -52,12 +59,12 @@ python3 -I ../../scripts/least-prime-653-partial/verify_653.py
 Expected output:
 
 ```text
-653 22963 883797 [] 22963 []
-All leading exponents except 1 are excluded at least prime 653.
+653 46577 7723968 [] 46577 []
+Every exponent pattern is excluded at least prime 653.
 ```
 
-The global conjecture was posed by Jaroslav Křížek. The preceding structural
-Lean reduction is merged as
+The global conjecture was posed by Jaroslav Křížek. The structural Lean
+reduction is merged as
 [Left to Solve PR #12841](https://github.com/lefttosolve2/open-math-agents/pull/12841).
 Exact computation and this continuation are by
 [@domthedeveloper](https://github.com/DomTheDeveloper).
