@@ -6,6 +6,7 @@
 
 | File | What it records | How to check it |
 | --- | --- | --- |
+| [tooth-slice-187.png](tooth-slice-187.png) · [erasure-wedge.png](erasure-wedge.png) | Reconstruction of the thread’s ten-row diagram in both orientations and the open region between columns 7 and 11. | [Regenerate both figures](../../code/tooth-midpoint/plot_geometry.py) with Matplotlib. The crossings are computed in rational arithmetic before plotting. |
 | [crossings.csv](crossings.csv) | Every rising-row crossing at heights 187 and 191, 18 per height. The first ten rows in the conversation figure contain five per height. The index is an exact reduced fraction. | Generate the rows through the first 101 primes and compare every CSV field. All larger rows start above both heights. |
 | [oeis.md](oeis.md) | Sequence definitions and the translation from the thread’s one-based index to the catalogue offset. | Follow the primary OEIS entries. |
 | [prime-certificates.json](prime-certificates.json) | Six PARI ECPP certificates for the six factors of the three first-center controls. In suffix order their chain lengths are 46/41, 50/41 and 43/42. | Run the separate PARI verifier below. The certificate's first integer must match its named factor. |
