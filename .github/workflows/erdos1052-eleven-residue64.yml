@@ -9,6 +9,11 @@ permissions:
 
 jobs:
   audit:
+    name: ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [residue-64-proof, exponent-split]
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
@@ -38,7 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: DomTheDeveloper/open-math-agents
-          ref: 3a70a882446fe7b15e697f46480fda531f289dfb
+          ref: ab9ac1f5497627ac6ef52b93002b40c54bebe153
           path: submitted
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -49,7 +54,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: DomTheDeveloper/open-math-agents
-          ref: b27886e8d090d1eb9bde5f81c9f81d2fda41d232
+          ref: c6d2552a1c5bbf38ebfd30c2b9587764095e768a
           path: residual
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -87,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(jq -r '.meta.upstreamCommit' checker/data/catalog.json)" = "$(git -C fc rev-parse HEAD)"
-          test "$(git hash-object "submitted/$SUBMISSION")" = 4bb48f1339abc7df7df0706f7bae4019bdc55846
+          test "$(git hash-object "submitted/$SUBMISSION")" = 8fcd77224c519e6272df13b02f129e0f32c61b28
           curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none --no-modify-path
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
@@ -114,6 +119,7 @@ jobs:
           lake build OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R2_H2_R1_H1_R1
 
       - name: Compile the exact proof and check its axiom report
+        if: matrix.part == 'residue-64-proof'
         working-directory: checker
         run: |
           set -euo pipefail
@@ -127,13 +133,13 @@ jobs:
           jq -e '.verdict == "accepted" and .theorem == "OMA.solution"' "$GITHUB_WORKSPACE/verdict.json"
 
       - name: Compile the exponent split and audit the reduction
-        if: ${{ !cancelled() && steps.warm.outcome == 'success' }}
+        if: matrix.part == 'exponent-split'
         working-directory: checker
         env:
           SPLIT: reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R2.H2.R1.H1.R1.H2.R1.lean
         run: |
           set -euo pipefail
-          test "$(git hash-object "../residual/$SPLIT")" = cc07224cd3dfb271dbe502e42e2ea46301027ca0
+          test "$(git hash-object "../residual/$SPLIT")" = 473df80f926a9bb63fecd779bce80865d997e15e
           mkdir -p "$(dirname "$SPLIT")"
           cp "../residual/$SPLIT" "$SPLIT"
           export OMA_FC="$GITHUB_WORKSPACE/fc"
@@ -147,7 +153,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: repeated-eleven-residue64-verdict
+          name: repeated-eleven-${{ matrix.part }}-verdict
           path: |
             verdict.json
             verdict-split.json
