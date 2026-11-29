@@ -75,10 +75,16 @@ jobs:
           ref: ${{ inputs.source_ref }}
           fetch-depth: 1
 
-      - name: Record resolved commit
+      - name: Record resolved commit and locate the Lean project
+        id: source
         run: |
           set -euo pipefail
           git rev-parse HEAD | tee "$RUNNER_TEMP/resolved-sha.txt"
+          if [[ -f lean/lean-toolchain && ! -f lean-toolchain ]]; then
+            echo 'project=lean' >> "$GITHUB_OUTPUT"
+          else
+            echo 'project=.' >> "$GITHUB_OUTPUT"
+          fi
           printf 'Requested ref: %s\n' '${{ inputs.source_ref }}'
           printf 'Resolved SHA: %s\n' "$(cat "$RUNNER_TEMP/resolved-sha.txt")"
 
@@ -90,12 +96,14 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Restore pinned Mathlib cache
+        working-directory: ${{ steps.source.outputs.project }}
         run: |
           set -euo pipefail
           "$HOME/.elan/bin/lake" exe cache unpack || true
           "$HOME/.elan/bin/lake" exe cache get
 
       - name: Reject placeholders and trust shortcuts
+        working-directory: ${{ steps.source.outputs.project }}
         if: inputs.scan_paths != ''
         env:
           SCAN_PATHS: ${{ inputs.scan_paths }}
@@ -104,6 +112,9 @@ jobs:
           paths=()
           while IFS= read -r path; do
             [[ -z "$path" ]] && continue
+            if [[ ! -e "$path" && -e "$GITHUB_WORKSPACE/$path" ]]; then
+              path="$GITHUB_WORKSPACE/$path"
+            fi
             paths+=("$path")
           done <<< "$SCAN_PATHS"
           if (( ${#paths[@]} == 0 )); then
@@ -115,6 +126,7 @@ jobs:
           fi
 
       - name: Run pinned Lean audit
+        working-directory: ${{ steps.source.outputs.project }}
         env:
           TARGET_KIND: ${{ inputs.target_kind }}
           TARGET: ${{ inputs.target }}
@@ -123,6 +135,9 @@ jobs:
           case "$TARGET_KIND" in
             file)
               [[ -n "$TARGET" ]] || { echo 'target is required for file mode' >&2; exit 2; }
+              if [[ ! -f "$TARGET" && -f "$GITHUB_WORKSPACE/$TARGET" ]]; then
+                TARGET="$GITHUB_WORKSPACE/$TARGET"
+              fi
               "$HOME/.elan/bin/lake" env lean "$TARGET" 2>&1 | tee "$RUNNER_TEMP/lean-audit.log"
               ;;
             module)
@@ -139,11 +154,15 @@ jobs:
           esac
 
       - name: Inspect theorem axioms
+        working-directory: ${{ steps.source.outputs.project }}
         if: inputs.axiom_file != ''
         env:
           AXIOM_FILE: ${{ inputs.axiom_file }}
         run: |
           set -euo pipefail
+          if [[ ! -f "$AXIOM_FILE" && -f "$GITHUB_WORKSPACE/$AXIOM_FILE" ]]; then
+            AXIOM_FILE="$GITHUB_WORKSPACE/$AXIOM_FILE"
+          fi
           "$HOME/.elan/bin/lake" env lean "$AXIOM_FILE" 2>&1 | tee -a "$RUNNER_TEMP/lean-audit.log"
 
       - name: Enforce axiom policy
