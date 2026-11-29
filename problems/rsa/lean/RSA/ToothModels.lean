@@ -1,0 +1,108 @@
+import RSA.ToothCatalogue
+import Std
+
+namespace RSA.ToothModels
+open RSA.ToothCatalogue RSA.ToothGeometry
+
+/-! Positive rational estimates are encoded by numerator/denominator.
+The probability bounds below are arithmetic bounds under the stated sampling
+law. A sample AUC and a deterministic decision theorem have different types. -/
+def capBits (bits : Nat) := 2^bits-1
+def upperHalf (N cap : Nat) := (cap^2+N)/(2*cap)
+def bandEstimate (N a b : Nat) : Nat × Nat := (max (a*b) N,min (a*b) N)
+def ratioFromState (x y c : Nat) := ((y+c*x)^2,y^2)
+def noCarryMaximum (N M floorSqrt : Nat) := M+N/M-2*(floorSqrt+1)
+def nextTip (primes : List Nat) (P : Nat) := primes.find? (fun q => P<q)
+def lowerPrime (primes : List Nat) (t : Nat) := (primes.filter (fun q => decide (q≤t))).getLast?
+def integerIndex (i : Nat) :=
+  let row := (1+Nat.sqrt (8*(i-1)+1))/2
+  (row+1,i-row*(row-1)/2)
+theorem unrank_examples : integerIndex 14=(6,4) ∧ integerIndex 20=(7,5) := by decide
+
+def closedRows (N P : Nat) (columns : List Nat) :=
+  columns.filter fun q => decide (2≤q ∧ q<P ∧ N=P*q)
+def includesSquares (primeAt : Nat → Nat) (r : Nat) :=
+  (List.range r).map fun c => term primeAt r (c+1)
+def indexSumRow (s : Nat) (primeAt : Nat → Nat) :=
+  (((List.range s).filter (fun c => decide (0<c ∧ 2*c<s))).map fun c => term primeAt (s-c) c)
+def sameDigits (base : Nat) (digits : Nat → Nat → Nat) (p q : Nat) := digits base p = digits base q
+
+theorem erased_wedge {N P a b : Nat} (hN : 0<N) (ha : 0<a) (hb : 0<b) :
+    (b<P ∧ P*a<N ∧ N<P*b) ↔
+    (whiteWedge N a b).1≤P ∧ P≤(whiteWedge N a b).2 := by
+  simp only [whiteWedge,Nat.max_le]
+  have uh : P≤(N-1)/a ↔ P*a≤N-1 := Nat.le_div_iff_mul_le ha
+  have lh : N/b<P ↔ N<P*b := Nat.div_lt_iff_lt_mul hb
+  omega
+
+/-- The parameter bound for the initial square-form quotient branch:
+s²<N and N+d²=(s+1)² imply b=1 if d²≤s and the factors differ. -/
+theorem first_quotient_one {s u d : Nat} (hd : 1≤d) (h : u+d*d=2*s+1)
+    (small : d*d≤s) : 2*s/u=1 := by
+  have hd' := Nat.mul_le_mul hd hd
+  have hu : 0<u := by omega
+  apply Nat.div_eq_of_lt_le <;> omega
+
+def firstStep (N : Nat) : Bool :=
+  let s := N.sqrt
+  let u := N-s*s
+  let b := 2*s/u
+  let P := b*u-s
+  let Q := 1+b*(s-P)
+  let t := Q.sqrt
+  let h := s-(s-P)%t
+  let V := (N-h*h)/t
+  let proper := fun z => 1<Nat.gcd z N && Nat.gcd z N<N
+  t*t==Q && ((s+h)/V)*V==2*h && (proper V || proper h)
+
+def firstCutoffClaim (p q : Nat) : Prop :=
+    firstStep (p*q) = true ↔ firstTwoUpdates ((p*q).sqrt) ((q-p)/2)
+theorem sharp_91 : firstCutoffClaim 7 13 ∧ (13-7)^2=4*(91:Nat).sqrt := by decide
+
+/-- Squared rational forms of the terminal rounding and componentwise relative-error bounds. -/
+def roundsTo (N L y p : Nat) : Prop :=
+  (2*p-1)^2*L^2 < 4*y^2*N ∧ 4*y^2*N < (2*p+1)^2*L^2
+def relativeErrorBound (N q y c t : Nat) : Prop :=
+  (c*t)^4*N < 64*q^4
+def rationalStrip (f g k j b c t : Int) : Prop :=
+  j^2*f < k*g ∧ (b*j+c)^2*f-b^2*k*g=c*t
+
+def ceilDiv (a b : Nat) := (a+b-1)/b
+def B : Nat := 2^1023
+def fourthCeil (k : Nat) := 1+(k-1).sqrt.sqrt
+def sqrtCeil (k : Nat) := 1+(k-1).sqrt
+def maxPrimeCount := ceilDiv (B*(2*125506*710-709*100000)) (100000*709*710)
+def minHighPrimeCount :=
+  B*(2*100000*1000*709-125506*1415*710)/(710*100000*1000*709)
+def firstBoundCount (weights : List Nat) :=
+  ceilDiv (32*B*(weights.map fourthCeil).sum) ((2*B^2).sqrt.sqrt) +
+    3*(weights.map sqrtCeil).sum
+def sampleDenominator := minHighPrimeCount*(minHighPrimeCount-1)
+def firstNumerator (ws : List Nat) := maxPrimeCount*firstBoundCount ws
+
+/-- Common denominator L times the product of weights for the two-update sum. -/
+def secondBoundCount (weights : List Nat) :=
+  let L := sqrtCeil B
+  let den := L * weights.foldl (·*·) 1
+  let one := fun k =>
+    let J := (2*k).sqrt
+    let T := 2*L*fourthCeil k
+    let pairs := ((List.range J).map fun j0 =>
+      let j := j0+1
+      ((((List.range (2*j)).map (·+1)).filter (fun c => (2*j)%c==0)).map
+        (fun c => 6*c*T*(den/k)+2*L*den)).sum).sum
+    J*(288*B*(den/L)+2*den)+pairs
+  ceilDiv ((weights.map one).sum) den
+
+def notebookProbabilityChecks : Bool :=
+  firstNumerator weights21 * 10^147 < 5*sampleDenominator &&
+  maxPrimeCount * secondBoundCount [1] * 10^148 < 8*sampleDenominator &&
+  maxPrimeCount * secondBoundCount weights21 * 10^145 < 3*sampleDenominator
+
+/-- Measured decimal AUCs are scaled by 1000. No population assertion. -/
+def reportedAUC : List (String × Nat) :=
+  [("pooled",513),("128-bit",515),("256-bit",508),("decoy",504),("withdrawn normalization",576)]
+def probeBench : List (Nat × Nat × Nat) :=
+  [(40,3783,12004),(50,43067,25594),(60,5400000,117000),(70,58000000,420000),
+   (80,26000000000,777000),(90,745000000,3800000)]
+end RSA.ToothModels

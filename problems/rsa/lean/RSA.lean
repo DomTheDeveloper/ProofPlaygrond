@@ -10,5 +10,10 @@ import RSA.FiniteEvidence
 import RSA.ToothGeometry
 import RSA.ToothMidpoint
 import RSA.ToothIdentities
-import RSA.ToothCertificate
 import RSA.ToothCatalogue
+import RSA.ToothCertificate
+import RSA.ToothPrefix
+import RSA.ToothLayers
+import RSA.ToothCounts
+import RSA.ToothModels
+import RSA.ToothCases

@@ -206,8 +206,42 @@ theorem each_forty_two_cell (a len : Nat) (h : (upper-lower+1)/2^42 ≤ len) :
   obtain ⟨m,hm,hm',hr⟩ := every_block a
   exact ⟨m,hm,by omega,hr⟩
 
+/-- A congruence label in an occupied block gives an actual square at every
+power of every certified base. -/
+theorem surviving_class (m : Nat) (hr : m%period=residue) :
+    squareAtAllPowers ((m : Int)^2-N) 2 ∧
+    ∀ e ∈ entries, squareAtAllPowers ((m : Int)^2-N) (e.1 : Int) := by
+  have e := Nat.mod_add_div m period
+  rw [hr] at e
+  have hm : (m : Int) = (residue : Int)+(period : Int)*((m/period : Nat) : Int) := by
+    simpa using congrArg Int.ofNat e.symm
+  rw [hm]
+  exact ⟨two_translates _, fun e he => regular_translates _ e he⟩
+
+theorem occupied_cells (a len : Nat) (h : (upper-lower+1)/2^42 ≤ len) :
+    ∃ m, a≤m ∧ m<a+len ∧ squareAtAllPowers ((m : Int)^2-N) 2 ∧
+      ∀ e ∈ entries, squareAtAllPowers ((m : Int)^2-N) (e.1 : Int) := by
+  obtain ⟨m,ha,hb,hr⟩ := each_forty_two_cell a len h
+  obtain ⟨h₂,hodd⟩ := surviving_class m hr
+  exact ⟨m,ha,hb,h₂,hodd⟩
+
 theorem rejected_next : (left^2-N)%709 = 440 ∧ (right^2-N)%709 = 101 ∧
     (List.range 709).all (fun y => (y*y)%709 != 440 && (y*y)%709 != 101) = true := by
   set_option maxRecDepth 8000 in decide +kernel
+
+theorem false_depths : (¬ ∃ y : Nat, y*y=left^2-N) ∧ (¬ ∃ y : Nat, y*y=right^2-N) := by
+  obtain ⟨hl,hr,hall⟩ := rejected_next
+  have exclude (y : Nat) : (y*y)%709 ≠ 440 ∧ (y*y)%709 ≠ 101 := by
+    have hm : y%709 ∈ List.range 709 := List.mem_range.mpr (Nat.mod_lt _ (by decide))
+    have h := (List.all_eq_true.mp hall) _ hm
+    have e := Nat.mul_mod y y 709
+    simp only [Bool.and_eq_true, bne_iff_ne] at h
+    rw [e]
+    exact h
+  constructor
+  · rintro ⟨y,h⟩
+    exact (exclude y).1 (by rw [h,hl])
+  · rintro ⟨y,h⟩
+    exact (exclude y).2 (by rw [h,hr])
 
 end RSA.ToothCertificate

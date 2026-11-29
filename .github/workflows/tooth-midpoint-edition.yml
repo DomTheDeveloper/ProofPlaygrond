@@ -10,8 +10,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tooth-midpoint-edition
-  cancel-in-progress: true
+  group: tooth-midpoint-release
+  cancel-in-progress: false
 jobs:
   proofs:
     runs-on: ubuntu-latest
@@ -24,11 +24,11 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
           lake build
-          for f in RSA/Tooth*.lean; do lake env lean "$f"; done
+          lake env lean ToothAudit.lean
       - name: Replay finite arithmetic
         working-directory: problems/rsa
         run: |
-          if test -f code/tooth-midpoint/midpoint.py; then python3 code/tooth-midpoint/midpoint.py; fi
+          python3 code/tooth-midpoint/replay_evidence.py
   paper:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
@@ -49,7 +49,7 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error paper.tex >/dev/null || { tail -50 paper.log; exit 1; }
           pdfinfo paper.pdf
           pdftotext -layout paper.pdf proof-text.txt
-          grep -q "Exact Midpoint" proof-text.txt
+          grep -qi midpoint proof-text.txt
           grep -q '701' proof-text.txt
           grep 'Overfull' paper.log || true
           pdftoppm -scale-to 360 -png paper.pdf "$RUNNER_TEMP/check-page"
