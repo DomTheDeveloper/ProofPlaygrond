@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: DomTheDeveloper/open-math-agents
-          ref: 0ea0633e9be3e1f699403dbda99386c5274f369e
+          ref: 07ee46dfeab7f72c96d9d5926710d50fd98a4c57
           path: submitted
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -57,10 +57,17 @@ jobs:
         run: |
           set -euo pipefail
           test "$(jq -r '.meta.upstreamCommit' checker/data/catalog.json)" = "$(git -C fc rev-parse HEAD)"
-          test "$(git hash-object "submitted/$SUBMISSION")" = 77d1d0b96095483271b97ba7dd272653a2272ea0
+          test "$(git hash-object "submitted/$SUBMISSION")" = 7385712a46bcc3999b221a6908167ddd49199be8
           curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none --no-modify-path
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Restore compiled parent modules
+        id: parents
+        uses: actions/cache/restore@v4
+        with:
+          path: fc/.lake/build
+          key: erdos1052-parent-linux64-lean4331-fc9097e2f-omace90ac3-v1
 
       - name: Warm Mathlib and the merged parent modules
         working-directory: fc
@@ -75,12 +82,46 @@ jobs:
           printf '\n[[lean_lib]]\nname = "OMAReductions"\nglobs = ["OMAReductions.+"]\n' >> lakefile.toml
           lake build OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R2_H2_R1
 
+      - name: Save compiled parent modules
+        if: steps.parents.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: fc/.lake/build
+          key: erdos1052-parent-linux64-lean4331-fc9097e2f-omace90ac3-v1
+
+      - name: Check available memory for the full certificate
+        run: |
+          set -eu
+          free -h
+          df -h "$RUNNER_TEMP"
+          available=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          existing=$(awk '/^SwapTotal:/ {print int($2/1024)}' /proc/meminfo)
+          extra=$((available-4096))
+          if (( extra > 8192 - existing )); then extra=$((8192-existing)); fi
+          if (( extra >= 512 )); then
+            swapfile="$RUNNER_TEMP/lean-audit.swap"
+            if sudo -n fallocate -l "${extra}M" "$swapfile" && sudo -n chmod 600 "$swapfile" && sudo -n mkswap "$swapfile"; then
+              sudo -n swapon "$swapfile" || true
+            fi
+          fi
+          free -h
+
       - name: Compile the file and audit the axiom report
         id: checker
+        env:
+          LEAN_NUM_THREADS: '1'
         working-directory: checker
         run: |
           set -euo pipefail
           cp "../submitted/$SUBMISSION" "$SUBMISSION"
+          (
+            while sleep 15; do
+              awk '/^MemAvailable:|^SwapFree:/ {printf "%s %d MiB ", $1, int($2/1024)} END {print ""}' /proc/meminfo
+              ps -C lean -o rss= | awk '{rss += $1} END {printf "Lean RSS %d MiB\n", int(rss/1024)}'
+            done
+          ) &
+          usage_pid=$!
+          trap 'kill "$usage_pid" 2>/dev/null || true' EXIT
           rc=0
           OMA_FC="$GITHUB_WORKSPACE/fc" bash tools/check.sh "$SUBMISSION" "$GITHUB_WORKSPACE/verdict.json" || rc=$?
           jq -r '.verdict, .reason, .log' "$GITHUB_WORKSPACE/verdict.json"
@@ -89,6 +130,8 @@ jobs:
 
       - name: Print initial Lean diagnostics on rejection
         if: ${{ failure() && steps.checker.outcome == 'failure' }}
+        env:
+          LEAN_NUM_THREADS: '1'
         working-directory: fc
         run: |
           test -f ../verdict.json || exit 0
