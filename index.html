@@ -4,52 +4,125 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mathematics | Papers and Lean Proofs</title>
-  <meta name="description" content="Papers, Lean proofs, and computational certificates in number theory, combinatorics, discrete geometry, and computational complexity.">
-  <meta name="keywords" content="mathematics papers, Lean 4 proofs, number theory, combinatorics, discrete geometry, computational complexity">
+  <meta name="description" content="Illustrated mathematics papers, Lean proofs, and exact computational examples in number theory, discrete geometry, combinatorics, games, and computational complexity.">
   <meta name="author" content="@DomTheDeveloper">
-  <link rel="canonical" href="https://domthedeveloper.com/math-playground/">
+  <link rel="canonical" href="https://domthedeveloper.com/math/">
   <style>
-    html { background: #fff; color: #181818; }
-    body { max-width: 46rem; margin: 2.5rem auto; padding: 0 1.25rem; font: 1.0625rem/1.5 "STIX Two Text", Georgia, "Times New Roman", serif; }
-    h1, h2 { line-height: 1.2; }
-    h1 { margin: .4rem 0 .6rem; font-size: 2.05rem; }
-    h2 { margin: 1.4rem 0 .45rem; font-size: 1.35rem; }
-    header { border-bottom: 1px solid #999; }
-    p { margin: .8rem 0; }
-    ul { margin: .45rem 0; padding-left: 1.4rem; }
-    li { margin: .35rem 0; }
-    .problems li { margin-bottom: .85rem; }
-    .files { display: inline-block; font-size: .94em; }
-    .files a + a { margin-left: .55em; }
-    a { color: #143c88; text-underline-offset: .12em; }
-    a:visited { color: #653576; }
-    a:focus-visible { outline: 2px solid #163f91; outline-offset: 2px; }
-    footer { border-top: 1px solid #999; margin-top: 1.75rem; padding-top: .6rem; font-size: .94em; }
-    @media (max-width: 36rem) {
-      body { margin: 1.1rem auto; padding: 0 1rem; }
-      h1 { font-size: 1.7rem; }
-    }
+    :root { color-scheme: light; --ink: #20282b; --link: #194f78; --rule: #bcc9cb; }
+    html { background: #fff; color: var(--ink); }
+    body { margin: 2.7rem auto; max-width: 47rem; padding: 0 1.35rem; font: 1.075rem/1.56 "STIX Two Text", Georgia, serif; }
+    main, nav, section { min-width: 0; }
+    h1, h2, h3 { line-height: 1.21; }
+    h1 { font-size: clamp(1.95rem, 5vw, 2.6rem); margin: .25rem 0 .5rem; }
+    h2 { font-size: 1.45rem; margin: 1.65rem 0 .45rem; scroll-margin-top: 1rem; }
+    h3 { font-size: 1.12rem; margin: 0 0 .15rem; }
+    p { margin: .65rem 0; }
+    header { border-bottom: 1px solid var(--rule); padding-bottom: .25rem; }
+    ul { padding-left: 1.3rem; }
+    li { margin: .28rem 0; }
+    a { color: var(--link); text-underline-offset: .13em; }
+    a:visited { color: #664c75; }
+    a:focus-visible { outline: 2px solid #145e67; outline-offset: 3px; }
+    nav, .files, footer { font-size: .94em; }
+    .subjects { display: flex; flex-wrap: wrap; column-gap: 1.1rem; row-gap: .2rem; padding: .55rem 0 .15rem; }
+    .category { border-top: 1px solid var(--rule); margin: 1.45rem 0 0; }
+    .category h2 { margin: .7rem 0 1rem; }
+    .papers { list-style: none; padding: 0; margin: 0; }
+    .papers li { margin: 0 0 1.12rem; }
+    .papers p { margin: .16rem 0; }
+    .files { color: #49595d; }
+    footer { border-top: 1px solid var(--rule); margin-top: 1.75rem; padding-top: .65rem; }
+    @media (max-width: 36rem) { body { margin: 1.25rem auto; padding: 0 1rem; } h2 { font-size: 1.28rem; } }
+    @media print { body { margin: 0; max-width: none; } .subjects, footer { display: none; } .papers li { break-inside: avoid; } }
   </style>
 </head>
 <body>
   <main>
     <header><h1>Mathematics</h1></header>
-    <p>Papers, Lean proofs, and computational certificates in number theory, combinatorics, discrete geometry, and computational complexity. The <a href="playground/">playground</a> lists the questions still under investigation.</p>
-    <h2>Problems</h2>
-    <ul class="problems">
-      <li><strong><a href="problems/checkerboard/">No Three in Line on a Checkerboard</a></strong><br>For either color of an n by n checkerboard, any selection with no three collinear centers has at most 2n − 4 squares for n ≥ 6. <span class="files"><a href="problems/checkerboard/paper.pdf">PDF</a> · <a href="problems/checkerboard/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/checkerboard/lean">Lean</a></span></li>
-      <li><strong><a href="problems/chomp/">Three Opening Bites in Chomp</a></strong><br>A Lean reduction identifies three distinct legal moves on the 10 by 42 board. Proving that each resulting board is losing would verify the three computed wins. <span class="files"><a href="problems/chomp/paper.pdf">PDF</a> · <a href="problems/chomp/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/chomp/lean">Lean</a></span></li>
-      <li><strong><a href="problems/divisor-sums/">Fixed Points of a Proper-Divisor Sum</a></strong><br>A divisor-sum witness at 21 and finite certificates exclude other fixed points with least prime at most 647. <span class="files"><a href="problems/divisor-sums/paper.pdf">PDF</a> · <a href="problems/divisor-sums/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/divisor-sums/lean">Lean</a></span></li>
-      <li><strong><a href="problems/honeycomb/">Contacts on the Honeycomb Lattice</a></strong><br>The maximum number of bonds on 2n honeycomb vertices is 3n − ⌈√(3n)⌉. A boundary inequality and an attaining patch give both directions. <span class="files"><a href="problems/honeycomb/paper.pdf">PDF</a> · <a href="problems/honeycomb/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/honeycomb/lean">Lean</a></span></li>
-      <li><strong><a href="problems/missing-digits/">Binary Multiplication with Missing Digits Is NP-Complete</a></strong><br>A solution-preserving Exact Cover reduction establishes NP-completeness even with the odd multiplier printed. The paper also proves counting and second-solution hardness. <span class="files"><a href="problems/missing-digits/paper.pdf">PDF</a> · <a href="problems/missing-digits/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/missing-digits/lean">Lean</a></span></li>
-      <li><strong><a href="problems/power-products/">The Eventual Minimum for Perfect-Power Products</a></strong><br>For each fixed k &gt; 1, a Lean proof gives the eventual minimum in OEIS A343881. For k = 12 it is 144 at every prime from 7 onward. <span class="files"><a href="problems/power-products/paper.pdf">PDF</a> · <a href="problems/power-products/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/power-products/lean">Lean</a></span></li>
-      <li><strong><a href="problems/rational-tree/">A Shortest-Path Tree of the Rationals</a></strong><br>Shortest paths for adding one and taking a negative reciprocal lead to a four-state recurrence for first appearances of rationals. <span class="files"><a href="problems/rational-tree/paper.pdf">PDF</a> · <a href="problems/rational-tree/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/rational-tree/lean">Lean</a></span></li>
-      <li><strong><a href="problems/seven-semiprimes/">Equal GCDs among Seven Semiprimes</a></strong><br>Seven distinct semiprimes force three equal pairwise gcds. Every six-element counterexample consists of two disjoint triangles of prime products, so each member is squarefree. <span class="files"><a href="problems/seven-semiprimes/paper.pdf">PDF</a> · <a href="problems/seven-semiprimes/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/seven-semiprimes/lean">Lean</a></span></li>
-      <li><strong><a href="problems/tree-leaves/">Spanning-Tree Leaves and Local Independence</a></strong><br>Average neighborhood independence bounds the number of leaves of a spanning tree from below. Every cycle of length at least four attains equality. <span class="files"><a href="problems/tree-leaves/paper.pdf">PDF</a> · <a href="problems/tree-leaves/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/tree-leaves/lean">Lean</a></span></li>
-      <li><strong><a href="problems/w3-20/">A Coloring for the Bound W(3,20) ≥ 389</a></strong><br>A two-coloring of 388 integers avoids red three-term and blue twenty-term arithmetic progressions. Lean verifies the lower-bound certificate. <span class="files"><a href="problems/w3-20/paper.pdf">PDF</a> · <a href="problems/w3-20/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math-playground/tree/main/problems/w3-20/lean">Lean</a></span></li>
-    </ul>
-    <p><a href="https://github.com/DomTheDeveloper/math-playground/blob/main/problems/REVIEW.md">Proof review and prior work</a></p>
+    <p>Illustrated papers, Lean proofs, and computational certificates. The <a href="playground/">playground</a> lists open questions and unfinished formalizations.</p>
+    <nav class="subjects" aria-label="Browse papers by subject">
+      <a href="#number-theory">Number theory</a>
+      <a href="#discrete-geometry">Discrete geometry</a>
+      <a href="#combinatorics">Combinatorics and graph theory</a>
+      <a href="#games">Combinatorial games</a>
+      <a href="#complexity">Computational complexity</a>
+    </nav>
+    <section class="category" aria-labelledby="number-theory">
+      <h2 id="number-theory">Number theory</h2>
+      <ul class="papers">
+        <li>
+          <h3><a href="problems/divisor-sums/">Fixed Points of a Proper-Divisor Sum</a></h3>
+          <p>The weighted proper-divisor sum fixes 21. Exact certificates exclude other fixed points with least prime at most 647 and leave six exponent cases at least prime 653.</p>
+          <p class="files"><a href="problems/divisor-sums/paper.pdf">PDF · 18 pages</a> · <a href="problems/divisor-sums/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/divisor-sums/lean">Lean</a></p>
+        </li>
+        <li>
+          <h3><a href="problems/power-products/">The Eventual Minimum for Perfect-Power Products</a></h3>
+          <p>Valuation vectors give the eventual minimum in OEIS A343881 for every fixed k &gt; 1. At k = 12, the full prime row is determined, with minimum 144 at all primes from 7 onward.</p>
+          <p class="files"><a href="problems/power-products/paper.pdf">PDF · 20 pages</a> · <a href="problems/power-products/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/power-products/lean">Lean</a></p>
+        </li>
+        <li>
+          <h3><a href="problems/seven-semiprimes/">Equal GCDs among Seven Semiprimes</a></h3>
+          <p>Every seven distinct semiprimes contain three with equal pairwise gcds. A graph on prime factors classifies every six-member obstruction as two disjoint triangles.</p>
+          <p class="files"><a href="problems/seven-semiprimes/paper.pdf">PDF · 19 pages</a> · <a href="problems/seven-semiprimes/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/seven-semiprimes/lean">Lean</a></p>
+        </li>
+      </ul>
+    </section>
+    <section class="category" aria-labelledby="discrete-geometry">
+      <h2 id="discrete-geometry">Discrete geometry</h2>
+      <ul class="papers">
+        <li>
+          <h3><a href="problems/checkerboard/">No Three in Line on a Checkerboard</a></h3>
+          <p>For either color of an n × n checkerboard, at most 2n − 4 centers can be chosen with no three collinear when n ≥ 6. The paper builds the weighted-line certificate and enumerates the six-board.</p>
+          <p class="files"><a href="problems/checkerboard/paper.pdf">PDF · 18 pages</a> · <a href="problems/checkerboard/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/checkerboard/lean">Lean</a></p>
+        </li>
+        <li>
+          <h3><a href="problems/honeycomb/">Contacts on the Honeycomb Lattice</a></h3>
+          <p>A boundary estimate and a family of clipped lattice patches give the exact maximum of 3n − ⌈√(3n)⌉ bonds among 2n honeycomb vertices.</p>
+          <p class="files"><a href="problems/honeycomb/paper.pdf">PDF · 18 pages</a> · <a href="problems/honeycomb/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/honeycomb/lean">Lean</a></p>
+        </li>
+      </ul>
+    </section>
+    <section class="category" aria-labelledby="combinatorics">
+      <h2 id="combinatorics">Combinatorics and graph theory</h2>
+      <ul class="papers">
+        <li>
+          <h3><a href="problems/rational-tree/">A Shortest-Path Tree of the Rationals</a></h3>
+          <p>Adding one and taking a negative reciprocal generate rational levels with a four-state recurrence. Exact breadth-first search traces their first appearances through depth 17.</p>
+          <p class="files"><a href="problems/rational-tree/paper.pdf">PDF · 18 pages</a> · <a href="problems/rational-tree/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rational-tree/lean">Lean</a></p>
+        </li>
+        <li>
+          <h3><a href="problems/tree-leaves/">Spanning-Tree Leaves and Local Independence</a></h3>
+          <p>Independent sets in local neighborhoods give a lower bound for the maximum number of leaves in a spanning tree. Cycles and a complete bipartite example illustrate equality.</p>
+          <p class="files"><a href="problems/tree-leaves/paper.pdf">PDF · 18 pages</a> · <a href="problems/tree-leaves/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/tree-leaves/lean">Lean</a></p>
+        </li>
+        <li>
+          <h3><a href="problems/w3-20/">A Coloring for the Bound W(3,20) ≥ 389</a></h3>
+          <p>An explicit coloring of 388 integers avoids red three-term and blue twenty-term progressions. The paper reproduces the Lean certificate and counts the red blockers in each twenty-term window.</p>
+          <p class="files"><a href="problems/w3-20/paper.pdf">PDF · 18 pages</a> · <a href="problems/w3-20/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/w3-20/lean">Lean</a></p>
+        </li>
+      </ul>
+    </section>
+    <section class="category" aria-labelledby="games">
+      <h2 id="games">Combinatorial games</h2>
+      <ul class="papers">
+        <li>
+          <h3><a href="problems/chomp/">Three Opening Bites in Chomp</a></h3>
+          <p>Three legal bites on a 10 × 42 rectangle lead to explicit residual boards. The paper solves smaller boards by exact recursion and identifies the three losing-position certificates still needed in Lean.</p>
+          <p class="files"><a href="problems/chomp/paper.pdf">PDF · 18 pages</a> · <a href="problems/chomp/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/chomp/lean">Lean</a></p>
+        </li>
+      </ul>
+    </section>
+    <section class="category" aria-labelledby="complexity">
+      <h2 id="complexity">Computational complexity</h2>
+      <ul class="papers">
+        <li>
+          <h3><a href="problems/missing-digits/">Binary Multiplication with Missing Digits Is NP-Complete</a></h3>
+          <p>A solution-preserving Exact Cover reduction proves NP-completeness for binary multiplication with erased digits, even with a fully printed odd multiplier. The paper also analyzes counting and uniqueness.</p>
+          <p class="files"><a href="problems/missing-digits/paper.pdf">PDF · 24 pages</a> · <a href="problems/missing-digits/paper.tex">TeX</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/missing-digits/lean">Lean</a></p>
+        </li>
+      </ul>
+    </section>
   </main>
-  <footer><a href="https://domthedeveloper.com/">domthedeveloper.com</a> · <a href="https://github.com/DomTheDeveloper/math-playground">GitHub repository</a></footer>
+  <footer><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/REVIEW.md">Proof review and prior work</a> · <a href="https://github.com/DomTheDeveloper/math">GitHub repository</a> · <a href="https://domthedeveloper.com/">domthedeveloper.com</a></footer>
 </body>
 </html>

@@ -9,12 +9,34 @@
 \setlength{\parskip}{6pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\pagestyle{empty}
+\pagestyle{plain}
 \raggedbottom
 \hypersetup{pdftitle={Contacts on the Honeycomb Lattice},pdfsubject={OEIS A263135}}
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Honeycomb contacts}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\geometry{paperwidth=7.4in,paperheight=9.35in,left=.66in,right=.66in,top=.58in,bottom=.62in,footskip=21pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.45ex plus .3ex minus .2ex}{.6ex}{\normalfont\large\sffamily\bfseries}}
+\makeatother
 \begin{document}
+\pdfbookmark[1]{Statement and proof}{opening}
 \color{ink}
-{\sffamily\small\color{accent}Math Playground\hfill OEIS A263135\par}
+{\sffamily\small\color{accent}Mathematics\hfill OEIS A263135\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries Contacts on the Honeycomb Lattice\par}
 {\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/74126a841421ca6b5a54adb7d99b41d92e057366}{Original theorem source, July 22, 2026}\par}
@@ -34,7 +56,36 @@ A six-vertex example is one hexagonal face. Its six internal edges and six bound
 
 Mainini and Stefanelli's bond formula for $N$ sites is $\lfloor 3N/2-\sqrt{3N/2}\rfloor$. Setting $N=2n$ gives the theorem above. Their preprint was deposited in 2012 and the paper appeared in 2014. \href{https://cvgmt.sns.it/paper/2062/}{Crystallization in Carbon Nanostructures, Corollary 6.6.}
 
-\section*{Sources}
+
+\clearpage
+\newgeometry{left=.75in,right=.75in,top=.78in,bottom=.72in,headheight=16pt,headsep=13pt,footskip=25pt}
+\pagestyle{edition}
+\fontsize{11.5}{14.5}\selectfont
+\pdfbookmark[1]{Guide to the paper}{editionguide}
+{\sffamily\small\color{accent}Discrete geometry\par}\medskip
+{\LARGE\bfseries\sffamily Guide to the paper\par}\smallskip
+The proof has two halves. A row inequality bounds every finite set, and a concrete shape attains the bound for each even order. The drawings use the integer coordinates of the construction so every displayed bond can also be counted directly.
+
+\vspace{7pt}{\large\bfseries\sffamily Arguments and algorithms\par}\smallskip
+\noindent\hyperref[edition0]{Coordinates with two sites per cell}\ \hfill\ {\color{accent}\pageref{edition0}}\par\vspace{-1pt}
+\noindent\hyperref[edition1]{Boundary as a contact deficit}\ \hfill\ {\color{accent}\pageref{edition1}}\par\vspace{-1pt}
+\noindent\hyperref[edition2]{How three row counts bound area}\ \hfill\ {\color{accent}\pageref{edition2}}\par\vspace{-1pt}
+\noindent\hyperref[edition3]{A lifted view of the diagonal rows}\ \hfill\ {\color{accent}\pageref{edition3}}\par\vspace{-1pt}
+\noindent\hyperref[edition4]{Balancing perimeter parameters}\ \hfill\ {\color{accent}\pageref{edition4}}\par\vspace{-1pt}
+\noindent\hyperref[edition5]{An exact patch validator}\ \hfill\ {\color{accent}\pageref{edition5}}\par\vspace{-1pt}
+\vspace{7pt}{\large\bfseries\sffamily Worked examples\par}\smallskip
+\noindent\hyperref[edition6]{One bond}\ \hfill\ {\color{accent}\pageref{edition6}}\par\vspace{-1pt}
+\noindent\hyperref[edition7]{The first clipped patch}\ \hfill\ {\color{accent}\pageref{edition7}}\par\vspace{-1pt}
+\noindent\hyperref[edition8]{A complete hexagonal face}\ \hfill\ {\color{accent}\pageref{edition8}}\par\vspace{-1pt}
+\noindent\hyperref[edition9]{Crossing a perimeter threshold}\ \hfill\ {\color{accent}\pageref{edition9}}\par\vspace{-1pt}
+\noindent\hyperref[edition10]{Filling a perimeter plateau}\ \hfill\ {\color{accent}\pageref{edition10}}\par\vspace{-1pt}
+\noindent\hyperref[edition11]{A patch with unequal side lengths}\ \hfill\ {\color{accent}\pageref{edition11}}\par\vspace{-1pt}
+\noindent\hyperref[edition12]{Clipping a regular parent}\ \hfill\ {\color{accent}\pageref{edition12}}\par\vspace{-1pt}
+\noindent\hyperref[edition13]{A larger exact square}\ \hfill\ {\color{accent}\pageref{edition13}}\par\vspace{-1pt}
+\noindent\hyperref[edition14]{Near the top of a size interval}\ \hfill\ {\color{accent}\pageref{edition14}}\par\vspace{-1pt}
+\noindent\hyperref[edition15]{A second corner regime}\ \hfill\ {\color{accent}\pageref{edition15}}\par\vspace{-1pt}
+
+\medskip{\large\bfseries\sffamily Sources\par}
 {\small
 \begin{itemize}
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
@@ -42,4 +93,966 @@ Mainini and Stefanelli's bond formula for $N$ sites is $\lfloor 3N/2-\sqrt{3N/2}
 \item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/6ad03f2a0fa5de81c0ed08fd0fc38a42f12513b7/Scratch/A263135Final.lean}{Lean theorem, contact bound, and attaining construction}
 \end{itemize}
 }
+
+\clearpage
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{Coordinates with two sites per cell}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Coordinates with two sites per cell\par}\medskip
+
+Name a vertex $(i,j,s)$ with $i,j$ integral and $s\in\{0,1\}$. A site of type zero in cell $(i,j)$ meets the three sites of type one in cells $(i,j),(i-1,j),(i,j-1)$. Reverse these steps for a site of type one.
+
+\[
+(X,Y)=\left(\tfrac{\sqrt3}{2}(i-j),\ \tfrac32(i+j)+s\right).
+\]
+
+These planar coordinates send each of the three neighbor steps to a unit segment. For instance the step within one cell has displacement $(0,1)$. The other two have vertical displacement $-1/2$ and horizontal displacement of magnitude $\sqrt3/2$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (0.000,1.050) -- (0.000,0.620);
+\draw[ocean,very thick] (0.000,1.050) -- (0.909,1.575);
+\draw[ocean,very thick] (0.000,1.050) -- (-0.909,1.575);
+\draw[ocean,very thick] (-0.909,1.575) -- (-0.909,2.625);
+\draw[clay,thick] (-0.909,1.575) -- (-1.282,1.360);
+\draw[ocean,very thick] (-0.909,2.625) -- (0.000,3.150);
+\draw[clay,thick] (-0.909,2.625) -- (-1.282,2.840);
+\draw[ocean,very thick] (0.909,1.575) -- (0.909,2.625);
+\draw[clay,thick] (0.909,1.575) -- (1.282,1.360);
+\draw[clay,thick] (0.909,2.625) -- (1.282,2.840);
+\draw[ocean,very thick] (0.909,2.625) -- (0.000,3.150);
+\draw[clay,thick] (0.000,3.150) -- (0.000,3.581);
+\fill[ocean] (0.000,1.050) circle (0.07cm);
+\fill[ocean] (-0.909,1.575) circle (0.07cm);
+\fill[ocean] (-0.909,2.625) circle (0.07cm);
+\fill[ocean] (0.909,1.575) circle (0.07cm);
+\fill[ocean] (0.909,2.625) circle (0.07cm);
+\fill[ocean] (0.000,3.150) circle (0.07cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}
+
+Every internal edge has exactly one zero-type endpoint. Iterating over that color counts bonds once and avoids a final division by two.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{Boundary as a contact deficit}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Boundary as a contact deficit\par}\medskip
+
+Classify the three incidences at each chosen vertex according to the other endpoint. An internal edge receives two marks and an outgoing edge receives one.
+
+\[
+3|S|=2C+b,\qquad |S|=2n\ \Longrightarrow\ b=2(3n-C).
+\]
+
+The boundary is even on every even set, connected or otherwise. A claimed count with the wrong parity cannot describe a valid patch. At fixed order, gaining one internal bond lowers the boundary by two.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Six selected sites & Bonds & Boundary\\ \midrule
+one hexagonal face & 6 & 6\\
+induced six-site path & 5 & 8\\
+three separated adjacent pairs & 3 & 12\\
+six mutually distant vertices & 0 & 18\\
+\bottomrule\end{tabular}\end{center}
+
+
+A contact maximum therefore has a boundary interpretation independent of how it was constructed. The example with three pairs uses sufficiently large separations to avoid all cross contacts.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{How three row counts bound area}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily How three row counts bound area\par}\medskip
+
+Each of the three lattice directions foliates the sites into zigzag rows. Write $R$ for the sum of the numbers of occupied rows over the three families. The formal row lemmas give two inequalities.
+
+\[
+6|S|\le R^2,\qquad R\le b.
+\]
+
+An occupied row has outgoing ends. In the row-by-row incidence count each boundary dart contributes to two of the row families. The more delicate estimate bounds the number of sites represented by prescribed row ranks. Chaining the inequalities gives $12n\le b^2$.
+
+{\small\sffamily\bfseries\color{ocean}Integer consequence of the row estimates\par}
+\begin{quote}\small\begin{verbatim}
+q = b / 2                   # exact by evenness
+require q*q >= 3*n
+r = 1 + floor_sqrt(3*n - 1)
+obtain q >= r
+return C <= 3*n - r
+\end{verbatim}\end{quote}
+
+
+When $3n$ is a square the ceiling is attained exactly. Using a strict inequality at that step would discard a whole family of balanced hexagons.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{A lifted view of the diagonal rows}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A lifted view of the diagonal rows\par}\medskip
+
+Lift the first two rank coordinates to the diagonal level. For each cell the two possible sites occupy parallel sheets a unit apart. A diagonal strip becomes an ordinary interval in the third coordinate.
+
+\[
+\ell=i+j+s,\qquad b\le\ell<b+a+c.
+\]
+
+Intersect the strip with $0\le i<a+b$ and $0\le j<b+c$. The clipped-corner operation then removes pairs from this finite set. Integer endpoints specify which border sites are included.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[-{Stealth},slate] (0.000,0.000) -- (5.600,0.000);
+\node[anchor=north,font=\small] at (5.600,0.000) {$i$};
+\node[below,font=\scriptsize] at (5.000,0.000) {$2$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (2.128,1.288);
+\node[anchor=west,font=\small] at (2.128,1.288) {$j$};
+\node[below right,font=\scriptsize] at (1.900,1.150) {$3$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (0.000,2.968);
+\node[anchor=south,font=\small] at (0.000,2.968) {$\ell$};
+\node[left,font=\scriptsize] at (0.000,2.650) {$4$};
+\fill[clay] (1.900,3.137) circle (.055cm);
+\fill[clay] (1.900,3.800) circle (.055cm);
+\fill[clay] (4.400,3.800) circle (.055cm);
+\fill[clay] (1.267,2.754) circle (.055cm);
+\fill[clay] (3.767,2.754) circle (.055cm);
+\fill[clay] (3.767,3.417) circle (.055cm);
+\fill[clay] (6.267,3.417) circle (.055cm);
+\fill[clay] (3.133,1.708) circle (.055cm);
+\fill[clay] (3.133,2.371) circle (.055cm);
+\fill[clay] (5.633,2.371) circle (.055cm);
+\fill[clay] (5.633,3.033) circle (.055cm);
+\fill[clay] (2.500,1.325) circle (.055cm);
+\fill[clay] (5.000,1.325) circle (.055cm);
+\fill[clay] (5.000,1.987) circle (.055cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Rank coordinates of the fourteen-site patch. The vertical axis is the diagonal row index, while the base axes are cell indices.}
+
+The extra coordinate records membership in a row family. The physical carbon lattice of the contact problem remains planar.
+
+\clearpage
+\phantomsection\label{edition4}\addcontentsline{toc}{section}{Balancing perimeter parameters}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Balancing perimeter parameters\par}\medskip
+
+Fix the half-boundary $r$. A convex parent patch uses positive integers $a,b,c$ with sum $r$. Its number of vertex pairs is $M=ab+bc+ca$.
+
+\[
+2M=r^2-(a^2+b^2+c^2).
+\]
+
+If two parameters differ by at least two, transferring one unit from the larger to the smaller strictly decreases the sum of their squares. Maximizing $M$ therefore balances the three as closely as possible.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+$r$ & Balanced triple & $M$\\ \midrule
+3 & (1, 1, 1) & 3\\
+4 & (1, 1, 2) & 5\\
+5 & (1, 2, 2) & 8\\
+6 & (2, 2, 2) & 12\\
+7 & (2, 2, 3) & 16\\
+8 & (2, 3, 3) & 21\\
+9 & (3, 3, 3) & 27\\
+\bottomrule\end{tabular}\end{center}
+
+
+The balanced value is $\lfloor r^2/3\rfloor$. For the chosen $n$ remove $d=M-n$ corner pairs. The pair-removal formulas preserve the boundary throughout the range supplied by the ceiling-square condition.
+
+\clearpage
+\phantomsection\label{edition5}\addcontentsline{toc}{section}{An exact patch validator}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily An exact patch validator\par}\medskip
+
+For a proposed set of sites, membership in a hash set suffices to check all neighbors. This yields a direct test of the attaining half that is independent of the polynomial formulas for its cardinality.
+
+\[
+r=1+\lfloor\sqrt{3n-1}\rfloor,\qquad C_{\mathrm{target}}=3n-r.
+\]
+
+Count directed internal incidences and outgoing incidences in the same pass. A duplicated input site must be removed or rejected before recording the order.
+
+{\small\sffamily\bfseries\color{ocean}Count from the coordinates alone\par}
+\begin{quote}\small\begin{verbatim}
+internal = boundary = 0
+for p in distinct_sites:
+    for q in neighbors(p):
+        if q in distinct_sites: internal += 1
+        else: boundary += 1
+require internal is even and len(distinct_sites) == 2*n
+require internal/2 == 3*n-r and boundary == 2*r
+\end{verbatim}\end{quote}
+
+
+A passing example supplies the lower bound at that order. The row inequality supplies the universal upper bound at the same order.
+
+\clearpage
+\phantomsection\label{edition6}\addcontentsline{toc}{section}{One bond}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily One bond\par}\medskip
+
+Two adjacent vertices settle the base case directly.
+
+\[
+|S|=2,\qquad r=\lceil\sqrt{3}\rceil=2,\qquad C=1,\qquad b(S)=4.
+\]
+
+The construction uses the endpoints of one edge.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,0.000) -- (0.000,1.050);
+\draw[clay,thick] (0.000,0.000) -- (-0.373,-0.215);
+\draw[clay,thick] (0.000,0.000) -- (0.373,-0.215);
+\draw[clay,thick] (0.000,1.050) -- (0.373,1.265);
+\draw[clay,thick] (0.000,1.050) -- (-0.373,1.265);
+\fill[ocean] (0.000,0.000) circle (0.07cm);
+\fill[ocean] (0.000,1.050) circle (0.07cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 2 & 0 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 2, counting every bond twice. Subtracting from three times the order gives 4 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 1 through 1, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=0$. An induced path of the same order has 1 bonds. Each of the 0 extra bonds gives an independent cycle relative to a spanning tree.
+
+\clearpage
+\phantomsection\label{edition7}\addcontentsline{toc}{section}{The first clipped patch}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The first clipped patch\par}\medskip
+
+Four sites leave a short induced path after one pair is clipped from a hexagon.
+
+\[
+|S|=4,\qquad r=\lceil\sqrt{6}\rceil=3,\qquad C=3,\qquad b(S)=6.
+\]
+
+The parent has side parameters $(1,1,1)$. It has 6 sites before clipping. Removing 1 corner pairs leaves the plotted set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (-0.909,2.625) -- (-0.909,2.195);
+\draw[ocean,very thick] (-0.909,2.625) -- (0.000,3.150);
+\draw[clay,thick] (-0.909,2.625) -- (-1.282,2.840);
+\draw[ocean,very thick] (0.909,1.575) -- (0.909,2.625);
+\draw[clay,thick] (0.909,1.575) -- (0.537,1.360);
+\draw[clay,thick] (0.909,1.575) -- (1.282,1.360);
+\draw[clay,thick] (0.909,2.625) -- (1.282,2.840);
+\draw[ocean,very thick] (0.909,2.625) -- (0.000,3.150);
+\draw[clay,thick] (0.000,3.150) -- (0.000,3.581);
+\fill[ocean] (-0.909,2.625) circle (0.07cm);
+\fill[ocean] (0.909,1.575) circle (0.07cm);
+\fill[ocean] (0.909,2.625) circle (0.07cm);
+\fill[ocean] (0.000,3.150) circle (0.07cm);
+\node[text=slate,font=\scriptsize] at (0.000,1.050) {$\times$};
+\node[text=slate,font=\scriptsize] at (-0.909,1.575) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 2 & 2 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 6, counting every bond twice. Subtracting from three times the order gives 6 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 2 through 3, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=0$. An induced path of the same order has 3 bonds. Each of the 0 extra bonds gives an independent cycle relative to a spanning tree.
+
+\clearpage
+\phantomsection\label{edition8}\addcontentsline{toc}{section}{A complete hexagonal face}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A complete hexagonal face\par}\medskip
+
+The first exact square in the ceiling formula is visible as a single cycle.
+
+\[
+|S|=6,\qquad r=\lceil\sqrt{9}\rceil=3,\qquad C=6,\qquad b(S)=6.
+\]
+
+The parent has side parameters $(1,1,1)$. It has 6 sites before clipping. Removing 0 corner pairs leaves the plotted set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (0.000,1.050) -- (0.000,0.620);
+\draw[ocean,very thick] (0.000,1.050) -- (0.909,1.575);
+\draw[ocean,very thick] (0.000,1.050) -- (-0.909,1.575);
+\draw[ocean,very thick] (-0.909,1.575) -- (-0.909,2.625);
+\draw[clay,thick] (-0.909,1.575) -- (-1.282,1.360);
+\draw[ocean,very thick] (-0.909,2.625) -- (0.000,3.150);
+\draw[clay,thick] (-0.909,2.625) -- (-1.282,2.840);
+\draw[ocean,very thick] (0.909,1.575) -- (0.909,2.625);
+\draw[clay,thick] (0.909,1.575) -- (1.282,1.360);
+\draw[clay,thick] (0.909,2.625) -- (1.282,2.840);
+\draw[ocean,very thick] (0.909,2.625) -- (0.000,3.150);
+\draw[clay,thick] (0.000,3.150) -- (0.000,3.581);
+\fill[ocean] (0.000,1.050) circle (0.07cm);
+\fill[ocean] (-0.909,1.575) circle (0.07cm);
+\fill[ocean] (-0.909,2.625) circle (0.07cm);
+\fill[ocean] (0.909,1.575) circle (0.07cm);
+\fill[ocean] (0.909,2.625) circle (0.07cm);
+\fill[ocean] (0.000,3.150) circle (0.07cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 0 & 6 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 12, counting every bond twice. Subtracting from three times the order gives 6 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 2 through 3, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=1$. An induced path of the same order has 5 bonds. Each of the 1 extra bonds gives an independent cycle relative to a spanning tree.
+
+\clearpage
+\phantomsection\label{edition9}\addcontentsline{toc}{section}{Crossing a perimeter threshold}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Crossing a perimeter threshold\par}\medskip
+
+A second vertex pair cannot fit at half-boundary three, so the half-boundary must rise.
+
+\[
+|S|=8,\qquad r=\lceil\sqrt{12}\rceil=4,\qquad C=8,\qquad b(S)=8.
+\]
+
+The parent has side parameters $(1,1,2)$. It has 10 sites before clipping. Removing 1 corner pairs leaves the plotted set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (-0.846,2.442) -- (-0.846,2.041);
+\draw[ocean,very thick] (-0.846,2.442) -- (0.000,2.930);
+\draw[ocean,very thick] (-0.846,2.442) -- (-1.692,2.930);
+\draw[ocean,very thick] (-1.692,2.930) -- (-1.692,3.907);
+\draw[clay,thick] (-1.692,2.930) -- (-2.039,2.730);
+\draw[ocean,very thick] (-1.692,3.907) -- (-0.846,4.395);
+\draw[clay,thick] (-1.692,3.907) -- (-2.039,4.107);
+\draw[ocean,very thick] (0.846,1.465) -- (0.846,2.442);
+\draw[clay,thick] (0.846,1.465) -- (0.499,1.265);
+\draw[clay,thick] (0.846,1.465) -- (1.193,1.265);
+\draw[clay,thick] (0.846,2.442) -- (1.193,2.642);
+\draw[ocean,very thick] (0.846,2.442) -- (0.000,2.930);
+\draw[ocean,very thick] (0.000,2.930) -- (0.000,3.907);
+\draw[clay,thick] (0.000,3.907) -- (0.347,4.107);
+\draw[ocean,very thick] (0.000,3.907) -- (-0.846,4.395);
+\draw[clay,thick] (-0.846,4.395) -- (-0.846,4.796);
+\fill[ocean] (-0.846,2.442) circle (0.07cm);
+\fill[ocean] (-1.692,2.930) circle (0.07cm);
+\fill[ocean] (-1.692,3.907) circle (0.07cm);
+\fill[ocean] (0.846,1.465) circle (0.07cm);
+\fill[ocean] (0.846,2.442) circle (0.07cm);
+\fill[ocean] (0.000,2.930) circle (0.07cm);
+\fill[ocean] (0.000,3.907) circle (0.07cm);
+\fill[ocean] (-0.846,4.395) circle (0.07cm);
+\node[text=slate,font=\scriptsize] at (0.000,0.977) {$\times$};
+\node[text=slate,font=\scriptsize] at (-0.846,1.465) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 1 & 6 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 16, counting every bond twice. Subtracting from three times the order gives 8 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 4 through 5, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=1$. An induced path of the same order has 7 bonds. Each of the 1 extra bonds gives an independent cycle relative to a spanning tree.
+
+\clearpage
+\phantomsection\label{edition10}\addcontentsline{toc}{section}{Filling a perimeter plateau}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Filling a perimeter plateau\par}\medskip
+
+Ten sites fit with the same half-boundary as eight. The additional pair can contribute three contacts.
+
+\[
+|S|=10,\qquad r=\lceil\sqrt{15}\rceil=4,\qquad C=11,\qquad b(S)=8.
+\]
+
+The parent has side parameters $(1,1,2)$. It has 10 sites before clipping. Removing 0 corner pairs leaves the plotted set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (0.000,0.977) -- (0.000,0.576);
+\draw[ocean,very thick] (0.000,0.977) -- (0.846,1.465);
+\draw[ocean,very thick] (0.000,0.977) -- (-0.846,1.465);
+\draw[ocean,very thick] (-0.846,1.465) -- (-0.846,2.442);
+\draw[clay,thick] (-0.846,1.465) -- (-1.193,1.265);
+\draw[ocean,very thick] (-0.846,2.442) -- (0.000,2.930);
+\draw[ocean,very thick] (-0.846,2.442) -- (-1.692,2.930);
+\draw[ocean,very thick] (-1.692,2.930) -- (-1.692,3.907);
+\draw[clay,thick] (-1.692,2.930) -- (-2.039,2.730);
+\draw[ocean,very thick] (-1.692,3.907) -- (-0.846,4.395);
+\draw[clay,thick] (-1.692,3.907) -- (-2.039,4.107);
+\draw[ocean,very thick] (0.846,1.465) -- (0.846,2.442);
+\draw[clay,thick] (0.846,1.465) -- (1.193,1.265);
+\draw[clay,thick] (0.846,2.442) -- (1.193,2.642);
+\draw[ocean,very thick] (0.846,2.442) -- (0.000,2.930);
+\draw[ocean,very thick] (0.000,2.930) -- (0.000,3.907);
+\draw[clay,thick] (0.000,3.907) -- (0.347,4.107);
+\draw[ocean,very thick] (0.000,3.907) -- (-0.846,4.395);
+\draw[clay,thick] (-0.846,4.395) -- (-0.846,4.796);
+\fill[ocean] (0.000,0.977) circle (0.07cm);
+\fill[ocean] (-0.846,1.465) circle (0.07cm);
+\fill[ocean] (-0.846,2.442) circle (0.07cm);
+\fill[ocean] (-1.692,2.930) circle (0.07cm);
+\fill[ocean] (-1.692,3.907) circle (0.07cm);
+\fill[ocean] (0.846,1.465) circle (0.07cm);
+\fill[ocean] (0.846,2.442) circle (0.07cm);
+\fill[ocean] (0.000,2.930) circle (0.07cm);
+\fill[ocean] (0.000,3.907) circle (0.07cm);
+\fill[ocean] (-0.846,4.395) circle (0.07cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 0 & 8 & 2\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 22, counting every bond twice. Subtracting from three times the order gives 8 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 4 through 5, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=2$. An induced path of the same order has 9 bonds. Each of the 2 extra bonds gives an independent cycle relative to a spanning tree.
+
+\clearpage
+\phantomsection\label{edition11}\addcontentsline{toc}{section}{A patch with unequal side lengths}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A patch with unequal side lengths\par}\medskip
+
+Balanced integer parameters need not all be equal. This order combines a nonregular parent with a removed pair.
+
+\[
+|S|=14,\qquad r=\lceil\sqrt{21}\rceil=5,\qquad C=16,\qquad b(S)=10.
+\]
+
+The parent has side parameters $(1,2,2)$. It has 16 sites before clipping. Removing 1 corner pairs leaves the plotted set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (-1.692,3.907) -- (-1.692,3.507);
+\draw[ocean,very thick] (-1.692,3.907) -- (-0.846,4.395);
+\draw[ocean,very thick] (-1.692,3.907) -- (-2.538,4.395);
+\draw[ocean,very thick] (-2.538,4.395) -- (-2.538,5.372);
+\draw[clay,thick] (-2.538,4.395) -- (-2.884,4.195);
+\draw[ocean,very thick] (-2.538,5.372) -- (-1.692,5.860);
+\draw[clay,thick] (-2.538,5.372) -- (-2.884,5.572);
+\draw[clay,thick] (0.846,2.442) -- (0.846,2.041);
+\draw[ocean,very thick] (0.846,2.442) -- (1.692,2.930);
+\draw[ocean,very thick] (0.846,2.442) -- (0.000,2.930);
+\draw[ocean,very thick] (0.000,2.930) -- (0.000,3.907);
+\draw[clay,thick] (0.000,2.930) -- (-0.347,2.730);
+\draw[ocean,very thick] (0.000,3.907) -- (0.846,4.395);
+\draw[ocean,very thick] (0.000,3.907) -- (-0.846,4.395);
+\draw[ocean,very thick] (-0.846,4.395) -- (-0.846,5.372);
+\draw[ocean,very thick] (-0.846,5.372) -- (0.000,5.860);
+\draw[ocean,very thick] (-0.846,5.372) -- (-1.692,5.860);
+\draw[clay,thick] (-1.692,5.860) -- (-1.692,6.261);
+\draw[ocean,very thick] (1.692,2.930) -- (1.692,3.907);
+\draw[clay,thick] (1.692,2.930) -- (2.039,2.730);
+\draw[clay,thick] (1.692,3.907) -- (2.039,4.107);
+\draw[ocean,very thick] (1.692,3.907) -- (0.846,4.395);
+\draw[ocean,very thick] (0.846,4.395) -- (0.846,5.372);
+\draw[clay,thick] (0.846,5.372) -- (1.193,5.572);
+\draw[ocean,very thick] (0.846,5.372) -- (0.000,5.860);
+\draw[clay,thick] (0.000,5.860) -- (0.000,6.261);
+\fill[ocean] (-1.692,3.907) circle (0.07cm);
+\fill[ocean] (-2.538,4.395) circle (0.07cm);
+\fill[ocean] (-2.538,5.372) circle (0.07cm);
+\fill[ocean] (0.846,2.442) circle (0.07cm);
+\fill[ocean] (0.000,2.930) circle (0.07cm);
+\fill[ocean] (0.000,3.907) circle (0.07cm);
+\fill[ocean] (-0.846,4.395) circle (0.07cm);
+\fill[ocean] (-0.846,5.372) circle (0.07cm);
+\fill[ocean] (-1.692,5.860) circle (0.07cm);
+\fill[ocean] (1.692,2.930) circle (0.07cm);
+\fill[ocean] (1.692,3.907) circle (0.07cm);
+\fill[ocean] (0.846,4.395) circle (0.07cm);
+\fill[ocean] (0.846,5.372) circle (0.07cm);
+\fill[ocean] (0.000,5.860) circle (0.07cm);
+\node[text=slate,font=\scriptsize] at (-0.846,2.442) {$\times$};
+\node[text=slate,font=\scriptsize] at (-1.692,2.930) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 0 & 10 & 4\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 32, counting every bond twice. Subtracting from three times the order gives 10 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 6 through 8, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=3$. An induced path of the same order has 13 bonds. Each of the 3 extra bonds gives an independent cycle relative to a spanning tree.
+
+\clearpage
+\phantomsection\label{edition12}\addcontentsline{toc}{section}{Clipping a regular parent}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Clipping a regular parent\par}\medskip
+
+A balanced regular parent permits two corner pairs to be removed while retaining its boundary.
+
+\[
+|S|=20,\qquad r=\lceil\sqrt{30}\rceil=6,\qquad C=24,\qquad b(S)=12.
+\]
+
+The parent has side parameters $(2,2,2)$. It has 24 sites before clipping. Removing 2 corner pairs leaves the plotted set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (-1.254,2.897) -- (-1.254,2.600);
+\draw[ocean,very thick] (-1.254,2.897) -- (-0.627,3.259);
+\draw[ocean,very thick] (-1.254,2.897) -- (-1.881,3.259);
+\draw[ocean,very thick] (-1.881,3.259) -- (-1.881,3.983);
+\draw[clay,thick] (-1.881,3.259) -- (-2.138,3.110);
+\draw[ocean,very thick] (-1.881,3.983) -- (-1.254,4.345);
+\draw[clay,thick] (-1.881,3.983) -- (-2.138,4.131);
+\draw[clay,thick] (0.000,2.897) -- (0.000,2.600);
+\draw[ocean,very thick] (0.000,2.897) -- (0.627,3.259);
+\draw[ocean,very thick] (0.000,2.897) -- (-0.627,3.259);
+\draw[ocean,very thick] (-0.627,3.259) -- (-0.627,3.983);
+\draw[ocean,very thick] (-0.627,3.983) -- (0.000,4.345);
+\draw[ocean,very thick] (-0.627,3.983) -- (-1.254,4.345);
+\draw[ocean,very thick] (-1.254,4.345) -- (-1.254,5.069);
+\draw[ocean,very thick] (-1.254,5.069) -- (-0.627,5.431);
+\draw[clay,thick] (-1.254,5.069) -- (-1.511,5.217);
+\draw[ocean,very thick] (1.254,2.172) -- (1.254,2.897);
+\draw[clay,thick] (1.254,2.172) -- (0.997,2.024);
+\draw[clay,thick] (1.254,2.172) -- (1.511,2.024);
+\draw[ocean,very thick] (1.254,2.897) -- (1.881,3.259);
+\draw[ocean,very thick] (1.254,2.897) -- (0.627,3.259);
+\draw[ocean,very thick] (0.627,3.259) -- (0.627,3.983);
+\draw[ocean,very thick] (0.627,3.983) -- (1.254,4.345);
+\draw[ocean,very thick] (0.627,3.983) -- (0.000,4.345);
+\draw[ocean,very thick] (0.000,4.345) -- (0.000,5.069);
+\draw[ocean,very thick] (0.000,5.069) -- (0.627,5.431);
+\draw[ocean,very thick] (0.000,5.069) -- (-0.627,5.431);
+\draw[clay,thick] (-0.627,5.431) -- (-0.627,5.728);
+\draw[ocean,very thick] (1.881,3.259) -- (1.881,3.983);
+\draw[clay,thick] (1.881,3.259) -- (2.138,3.110);
+\draw[clay,thick] (1.881,3.983) -- (2.138,4.131);
+\draw[ocean,very thick] (1.881,3.983) -- (1.254,4.345);
+\draw[ocean,very thick] (1.254,4.345) -- (1.254,5.069);
+\draw[clay,thick] (1.254,5.069) -- (1.511,5.217);
+\draw[ocean,very thick] (1.254,5.069) -- (0.627,5.431);
+\draw[clay,thick] (0.627,5.431) -- (0.627,5.728);
+\fill[ocean] (-1.254,2.897) circle (0.07cm);
+\fill[ocean] (-1.881,3.259) circle (0.07cm);
+\fill[ocean] (-1.881,3.983) circle (0.07cm);
+\fill[ocean] (0.000,2.897) circle (0.07cm);
+\fill[ocean] (-0.627,3.259) circle (0.07cm);
+\fill[ocean] (-0.627,3.983) circle (0.07cm);
+\fill[ocean] (-1.254,4.345) circle (0.07cm);
+\fill[ocean] (-1.254,5.069) circle (0.07cm);
+\fill[ocean] (1.254,2.172) circle (0.07cm);
+\fill[ocean] (1.254,2.897) circle (0.07cm);
+\fill[ocean] (0.627,3.259) circle (0.07cm);
+\fill[ocean] (0.627,3.983) circle (0.07cm);
+\fill[ocean] (0.000,4.345) circle (0.07cm);
+\fill[ocean] (0.000,5.069) circle (0.07cm);
+\fill[ocean] (-0.627,5.431) circle (0.07cm);
+\fill[ocean] (1.881,3.259) circle (0.07cm);
+\fill[ocean] (1.881,3.983) circle (0.07cm);
+\fill[ocean] (1.254,4.345) circle (0.07cm);
+\fill[ocean] (1.254,5.069) circle (0.07cm);
+\fill[ocean] (0.627,5.431) circle (0.07cm);
+\node[text=slate,font=\scriptsize] at (-0.627,1.810) {$\times$};
+\node[text=slate,font=\scriptsize] at (-1.254,2.172) {$\times$};
+\node[text=slate,font=\scriptsize] at (0.627,1.810) {$\times$};
+\node[text=slate,font=\scriptsize] at (0.000,2.172) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 1 & 10 & 9\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 48, counting every bond twice. Subtracting from three times the order gives 12 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 9 through 12, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=5$. An induced path of the same order has 19 bonds. Each of the 5 extra bonds gives an independent cycle relative to a spanning tree.
+
+\clearpage
+\phantomsection\label{edition13}\addcontentsline{toc}{section}{A larger exact square}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A larger exact square\par}\medskip
+
+Here the square root is integral and the parent is a regular hexagonal patch.
+
+\[
+|S|=24,\qquad r=\lceil\sqrt{36}\rceil=6,\qquad C=30,\qquad b(S)=12.
+\]
+
+The parent has side parameters $(2,2,2)$. It has 24 sites before clipping. Removing 0 corner pairs leaves the plotted set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (-0.627,1.810) -- (-0.627,1.513);
+\draw[ocean,very thick] (-0.627,1.810) -- (0.000,2.172);
+\draw[ocean,very thick] (-0.627,1.810) -- (-1.254,2.172);
+\draw[ocean,very thick] (-1.254,2.172) -- (-1.254,2.897);
+\draw[clay,thick] (-1.254,2.172) -- (-1.511,2.024);
+\draw[ocean,very thick] (-1.254,2.897) -- (-0.627,3.259);
+\draw[ocean,very thick] (-1.254,2.897) -- (-1.881,3.259);
+\draw[ocean,very thick] (-1.881,3.259) -- (-1.881,3.983);
+\draw[clay,thick] (-1.881,3.259) -- (-2.138,3.110);
+\draw[ocean,very thick] (-1.881,3.983) -- (-1.254,4.345);
+\draw[clay,thick] (-1.881,3.983) -- (-2.138,4.131);
+\draw[clay,thick] (0.627,1.810) -- (0.627,1.513);
+\draw[ocean,very thick] (0.627,1.810) -- (1.254,2.172);
+\draw[ocean,very thick] (0.627,1.810) -- (0.000,2.172);
+\draw[ocean,very thick] (0.000,2.172) -- (0.000,2.897);
+\draw[ocean,very thick] (0.000,2.897) -- (0.627,3.259);
+\draw[ocean,very thick] (0.000,2.897) -- (-0.627,3.259);
+\draw[ocean,very thick] (-0.627,3.259) -- (-0.627,3.983);
+\draw[ocean,very thick] (-0.627,3.983) -- (0.000,4.345);
+\draw[ocean,very thick] (-0.627,3.983) -- (-1.254,4.345);
+\draw[ocean,very thick] (-1.254,4.345) -- (-1.254,5.069);
+\draw[ocean,very thick] (-1.254,5.069) -- (-0.627,5.431);
+\draw[clay,thick] (-1.254,5.069) -- (-1.511,5.217);
+\draw[ocean,very thick] (1.254,2.172) -- (1.254,2.897);
+\draw[clay,thick] (1.254,2.172) -- (1.511,2.024);
+\draw[ocean,very thick] (1.254,2.897) -- (1.881,3.259);
+\draw[ocean,very thick] (1.254,2.897) -- (0.627,3.259);
+\draw[ocean,very thick] (0.627,3.259) -- (0.627,3.983);
+\draw[ocean,very thick] (0.627,3.983) -- (1.254,4.345);
+\draw[ocean,very thick] (0.627,3.983) -- (0.000,4.345);
+\draw[ocean,very thick] (0.000,4.345) -- (0.000,5.069);
+\draw[ocean,very thick] (0.000,5.069) -- (0.627,5.431);
+\draw[ocean,very thick] (0.000,5.069) -- (-0.627,5.431);
+\draw[clay,thick] (-0.627,5.431) -- (-0.627,5.728);
+\draw[ocean,very thick] (1.881,3.259) -- (1.881,3.983);
+\draw[clay,thick] (1.881,3.259) -- (2.138,3.110);
+\draw[clay,thick] (1.881,3.983) -- (2.138,4.131);
+\draw[ocean,very thick] (1.881,3.983) -- (1.254,4.345);
+\draw[ocean,very thick] (1.254,4.345) -- (1.254,5.069);
+\draw[clay,thick] (1.254,5.069) -- (1.511,5.217);
+\draw[ocean,very thick] (1.254,5.069) -- (0.627,5.431);
+\draw[clay,thick] (0.627,5.431) -- (0.627,5.728);
+\fill[ocean] (-0.627,1.810) circle (0.07cm);
+\fill[ocean] (-1.254,2.172) circle (0.07cm);
+\fill[ocean] (-1.254,2.897) circle (0.07cm);
+\fill[ocean] (-1.881,3.259) circle (0.07cm);
+\fill[ocean] (-1.881,3.983) circle (0.07cm);
+\fill[ocean] (0.627,1.810) circle (0.07cm);
+\fill[ocean] (0.000,2.172) circle (0.07cm);
+\fill[ocean] (0.000,2.897) circle (0.07cm);
+\fill[ocean] (-0.627,3.259) circle (0.07cm);
+\fill[ocean] (-0.627,3.983) circle (0.07cm);
+\fill[ocean] (-1.254,4.345) circle (0.07cm);
+\fill[ocean] (-1.254,5.069) circle (0.07cm);
+\fill[ocean] (1.254,2.172) circle (0.07cm);
+\fill[ocean] (1.254,2.897) circle (0.07cm);
+\fill[ocean] (0.627,3.259) circle (0.07cm);
+\fill[ocean] (0.627,3.983) circle (0.07cm);
+\fill[ocean] (0.000,4.345) circle (0.07cm);
+\fill[ocean] (0.000,5.069) circle (0.07cm);
+\fill[ocean] (-0.627,5.431) circle (0.07cm);
+\fill[ocean] (1.881,3.259) circle (0.07cm);
+\fill[ocean] (1.881,3.983) circle (0.07cm);
+\fill[ocean] (1.254,4.345) circle (0.07cm);
+\fill[ocean] (1.254,5.069) circle (0.07cm);
+\fill[ocean] (0.627,5.431) circle (0.07cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 0 & 12 & 12\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 60, counting every bond twice. Subtracting from three times the order gives 12 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 9 through 12, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=7$. An induced path of the same order has 23 bonds. Each of the 7 extra bonds gives an independent cycle relative to a spanning tree.
+
+\clearpage
+\phantomsection\label{edition14}\addcontentsline{toc}{section}{Near the top of a size interval}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Near the top of a size interval\par}\medskip
+
+The ceiling selects the same perimeter budget for a whole interval of orders. The deficit determines the number of pairs to clip.
+
+\[
+|S|=34,\qquad r=\lceil\sqrt{51}\rceil=8,\qquad C=43,\qquad b(S)=16.
+\]
+
+The parent has side parameters $(2,3,3)$. It has 42 sites before clipping. Removing 4 corner pairs leaves the plotted set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (-1.993,4.027) -- (-1.993,3.792);
+\draw[ocean,very thick] (-1.993,4.027) -- (-1.495,4.315);
+\draw[ocean,very thick] (-1.993,4.027) -- (-2.491,4.315);
+\draw[ocean,very thick] (-2.491,4.315) -- (-2.491,4.890);
+\draw[clay,thick] (-2.491,4.315) -- (-2.696,4.197);
+\draw[ocean,very thick] (-2.491,4.890) -- (-1.993,5.178);
+\draw[clay,thick] (-2.491,4.890) -- (-2.696,5.008);
+\draw[clay,thick] (-0.498,3.164) -- (-0.498,2.928);
+\draw[ocean,very thick] (-0.498,3.164) -- (0.000,3.452);
+\draw[ocean,very thick] (-0.498,3.164) -- (-0.997,3.452);
+\draw[ocean,very thick] (-0.997,3.452) -- (-0.997,4.027);
+\draw[clay,thick] (-0.997,3.452) -- (-1.201,3.334);
+\draw[ocean,very thick] (-0.997,4.027) -- (-0.498,4.315);
+\draw[ocean,very thick] (-0.997,4.027) -- (-1.495,4.315);
+\draw[ocean,very thick] (-1.495,4.315) -- (-1.495,4.890);
+\draw[ocean,very thick] (-1.495,4.890) -- (-0.997,5.178);
+\draw[ocean,very thick] (-1.495,4.890) -- (-1.993,5.178);
+\draw[ocean,very thick] (-1.993,5.178) -- (-1.993,5.753);
+\draw[ocean,very thick] (-1.993,5.753) -- (-1.495,6.041);
+\draw[clay,thick] (-1.993,5.753) -- (-2.197,5.871);
+\draw[clay,thick] (0.498,3.164) -- (0.498,2.928);
+\draw[ocean,very thick] (0.498,3.164) -- (0.997,3.452);
+\draw[ocean,very thick] (0.498,3.164) -- (0.000,3.452);
+\draw[ocean,very thick] (0.000,3.452) -- (0.000,4.027);
+\draw[ocean,very thick] (0.000,4.027) -- (0.498,4.315);
+\draw[ocean,very thick] (0.000,4.027) -- (-0.498,4.315);
+\draw[ocean,very thick] (-0.498,4.315) -- (-0.498,4.890);
+\draw[ocean,very thick] (-0.498,4.890) -- (0.000,5.178);
+\draw[ocean,very thick] (-0.498,4.890) -- (-0.997,5.178);
+\draw[ocean,very thick] (-0.997,5.178) -- (-0.997,5.753);
+\draw[ocean,very thick] (-0.997,5.753) -- (-0.498,6.041);
+\draw[ocean,very thick] (-0.997,5.753) -- (-1.495,6.041);
+\draw[clay,thick] (-1.495,6.041) -- (-1.495,6.277);
+\draw[ocean,very thick] (1.495,2.589) -- (1.495,3.164);
+\draw[clay,thick] (1.495,2.589) -- (1.290,2.471);
+\draw[clay,thick] (1.495,2.589) -- (1.699,2.471);
+\draw[ocean,very thick] (1.495,3.164) -- (1.993,3.452);
+\draw[ocean,very thick] (1.495,3.164) -- (0.997,3.452);
+\draw[ocean,very thick] (0.997,3.452) -- (0.997,4.027);
+\draw[ocean,very thick] (0.997,4.027) -- (1.495,4.315);
+\draw[ocean,very thick] (0.997,4.027) -- (0.498,4.315);
+\draw[ocean,very thick] (0.498,4.315) -- (0.498,4.890);
+\draw[ocean,very thick] (0.498,4.890) -- (0.997,5.178);
+\draw[ocean,very thick] (0.498,4.890) -- (0.000,5.178);
+\draw[ocean,very thick] (0.000,5.178) -- (0.000,5.753);
+\draw[ocean,very thick] (0.000,5.753) -- (0.498,6.041);
+\draw[ocean,very thick] (0.000,5.753) -- (-0.498,6.041);
+\draw[clay,thick] (-0.498,6.041) -- (-0.498,6.277);
+\draw[ocean,very thick] (1.993,3.452) -- (1.993,4.027);
+\draw[clay,thick] (1.993,3.452) -- (2.197,3.334);
+\draw[clay,thick] (1.993,4.027) -- (2.197,4.145);
+\draw[ocean,very thick] (1.993,4.027) -- (1.495,4.315);
+\draw[ocean,very thick] (1.495,4.315) -- (1.495,4.890);
+\draw[clay,thick] (1.495,4.890) -- (1.699,5.008);
+\draw[ocean,very thick] (1.495,4.890) -- (0.997,5.178);
+\draw[ocean,very thick] (0.997,5.178) -- (0.997,5.753);
+\draw[clay,thick] (0.997,5.753) -- (1.201,5.871);
+\draw[ocean,very thick] (0.997,5.753) -- (0.498,6.041);
+\draw[clay,thick] (0.498,6.041) -- (0.498,6.277);
+\fill[ocean] (-1.993,4.027) circle (0.07cm);
+\fill[ocean] (-2.491,4.315) circle (0.07cm);
+\fill[ocean] (-2.491,4.890) circle (0.07cm);
+\fill[ocean] (-0.498,3.164) circle (0.07cm);
+\fill[ocean] (-0.997,3.452) circle (0.07cm);
+\fill[ocean] (-0.997,4.027) circle (0.07cm);
+\fill[ocean] (-1.495,4.315) circle (0.07cm);
+\fill[ocean] (-1.495,4.890) circle (0.07cm);
+\fill[ocean] (-1.993,5.178) circle (0.07cm);
+\fill[ocean] (-1.993,5.753) circle (0.07cm);
+\fill[ocean] (0.498,3.164) circle (0.07cm);
+\fill[ocean] (0.000,3.452) circle (0.07cm);
+\fill[ocean] (0.000,4.027) circle (0.07cm);
+\fill[ocean] (-0.498,4.315) circle (0.07cm);
+\fill[ocean] (-0.498,4.890) circle (0.07cm);
+\fill[ocean] (-0.997,5.178) circle (0.07cm);
+\fill[ocean] (-0.997,5.753) circle (0.07cm);
+\fill[ocean] (-1.495,6.041) circle (0.07cm);
+\fill[ocean] (1.495,2.589) circle (0.07cm);
+\fill[ocean] (1.495,3.164) circle (0.07cm);
+\fill[ocean] (0.997,3.452) circle (0.07cm);
+\fill[ocean] (0.997,4.027) circle (0.07cm);
+\fill[ocean] (0.498,4.315) circle (0.07cm);
+\fill[ocean] (0.498,4.890) circle (0.07cm);
+\fill[ocean] (0.000,5.178) circle (0.07cm);
+\fill[ocean] (0.000,5.753) circle (0.07cm);
+\fill[ocean] (-0.498,6.041) circle (0.07cm);
+\fill[ocean] (1.993,3.452) circle (0.07cm);
+\fill[ocean] (1.993,4.027) circle (0.07cm);
+\fill[ocean] (1.495,4.315) circle (0.07cm);
+\fill[ocean] (1.495,4.890) circle (0.07cm);
+\fill[ocean] (0.997,5.178) circle (0.07cm);
+\fill[ocean] (0.997,5.753) circle (0.07cm);
+\fill[ocean] (0.498,6.041) circle (0.07cm);
+\node[text=slate,font=\scriptsize] at (-0.997,2.301) {$\times$};
+\node[text=slate,font=\scriptsize] at (-1.495,2.589) {$\times$};
+\node[text=slate,font=\scriptsize] at (-1.495,3.164) {$\times$};
+\node[text=slate,font=\scriptsize] at (-1.993,3.452) {$\times$};
+\node[text=slate,font=\scriptsize] at (0.000,2.301) {$\times$};
+\node[text=slate,font=\scriptsize] at (-0.498,2.589) {$\times$};
+\node[text=slate,font=\scriptsize] at (0.997,2.301) {$\times$};
+\node[text=slate,font=\scriptsize] at (0.498,2.589) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 1 & 14 & 19\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 86, counting every bond twice. Subtracting from three times the order gives 16 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 17 through 21, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=10$. An induced path of the same order has 33 bonds. Each of the 10 extra bonds gives an independent cycle relative to a spanning tree.
+
+\clearpage
+\phantomsection\label{edition15}\addcontentsline{toc}{section}{A second corner regime}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A second corner regime\par}\medskip
+
+Here the deletion reaches beyond the first side of the parent patch. The coordinate construction and contact count can be checked on forty-four surviving sites.
+
+\[
+|S|=44,\qquad r=\lceil\sqrt{66}\rceil=9,\qquad C=57,\qquad b(S)=18.
+\]
+
+The parent has side parameters $(3,3,3)$. It has 54 sites before clipping. Removing 5 corner pairs leaves the plotted set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[clay,thick] (-1.653,3.341) -- (-1.653,3.145);
+\draw[ocean,very thick] (-1.653,3.341) -- (-1.240,3.580);
+\draw[ocean,very thick] (-1.653,3.341) -- (-2.067,3.580);
+\draw[ocean,very thick] (-2.067,3.580) -- (-2.067,4.057);
+\draw[clay,thick] (-2.067,3.580) -- (-2.236,3.482);
+\draw[ocean,very thick] (-2.067,4.057) -- (-1.653,4.295);
+\draw[clay,thick] (-2.067,4.057) -- (-2.236,4.155);
+\draw[clay,thick] (-0.827,3.341) -- (-0.827,3.145);
+\draw[ocean,very thick] (-0.827,3.341) -- (-0.413,3.580);
+\draw[ocean,very thick] (-0.827,3.341) -- (-1.240,3.580);
+\draw[ocean,very thick] (-1.240,3.580) -- (-1.240,4.057);
+\draw[ocean,very thick] (-1.240,4.057) -- (-0.827,4.295);
+\draw[ocean,very thick] (-1.240,4.057) -- (-1.653,4.295);
+\draw[ocean,very thick] (-1.653,4.295) -- (-1.653,4.773);
+\draw[ocean,very thick] (-1.653,4.773) -- (-1.240,5.011);
+\draw[clay,thick] (-1.653,4.773) -- (-1.823,4.871);
+\draw[clay,thick] (0.413,2.625) -- (0.413,2.429);
+\draw[ocean,very thick] (0.413,2.625) -- (0.827,2.864);
+\draw[ocean,very thick] (0.413,2.625) -- (0.000,2.864);
+\draw[ocean,very thick] (0.000,2.864) -- (0.000,3.341);
+\draw[clay,thick] (0.000,2.864) -- (-0.169,2.766);
+\draw[ocean,very thick] (0.000,3.341) -- (0.413,3.580);
+\draw[ocean,very thick] (0.000,3.341) -- (-0.413,3.580);
+\draw[ocean,very thick] (-0.413,3.580) -- (-0.413,4.057);
+\draw[ocean,very thick] (-0.413,4.057) -- (0.000,4.295);
+\draw[ocean,very thick] (-0.413,4.057) -- (-0.827,4.295);
+\draw[ocean,very thick] (-0.827,4.295) -- (-0.827,4.773);
+\draw[ocean,very thick] (-0.827,4.773) -- (-0.413,5.011);
+\draw[ocean,very thick] (-0.827,4.773) -- (-1.240,5.011);
+\draw[ocean,very thick] (-1.240,5.011) -- (-1.240,5.489);
+\draw[ocean,very thick] (-1.240,5.489) -- (-0.827,5.727);
+\draw[clay,thick] (-1.240,5.489) -- (-1.409,5.586);
+\draw[ocean,very thick] (1.240,2.148) -- (1.240,2.625);
+\draw[clay,thick] (1.240,2.148) -- (1.071,2.050);
+\draw[clay,thick] (1.240,2.148) -- (1.409,2.050);
+\draw[ocean,very thick] (1.240,2.625) -- (1.653,2.864);
+\draw[ocean,very thick] (1.240,2.625) -- (0.827,2.864);
+\draw[ocean,very thick] (0.827,2.864) -- (0.827,3.341);
+\draw[ocean,very thick] (0.827,3.341) -- (1.240,3.580);
+\draw[ocean,very thick] (0.827,3.341) -- (0.413,3.580);
+\draw[ocean,very thick] (0.413,3.580) -- (0.413,4.057);
+\draw[ocean,very thick] (0.413,4.057) -- (0.827,4.295);
+\draw[ocean,very thick] (0.413,4.057) -- (0.000,4.295);
+\draw[ocean,very thick] (0.000,4.295) -- (0.000,4.773);
+\draw[ocean,very thick] (0.000,4.773) -- (0.413,5.011);
+\draw[ocean,very thick] (0.000,4.773) -- (-0.413,5.011);
+\draw[ocean,very thick] (-0.413,5.011) -- (-0.413,5.489);
+\draw[ocean,very thick] (-0.413,5.489) -- (0.000,5.727);
+\draw[ocean,very thick] (-0.413,5.489) -- (-0.827,5.727);
+\draw[clay,thick] (-0.827,5.727) -- (-0.827,5.923);
+\draw[ocean,very thick] (1.653,2.864) -- (1.653,3.341);
+\draw[clay,thick] (1.653,2.864) -- (1.823,2.766);
+\draw[ocean,very thick] (1.653,3.341) -- (2.067,3.580);
+\draw[ocean,very thick] (1.653,3.341) -- (1.240,3.580);
+\draw[ocean,very thick] (1.240,3.580) -- (1.240,4.057);
+\draw[ocean,very thick] (1.240,4.057) -- (1.653,4.295);
+\draw[ocean,very thick] (1.240,4.057) -- (0.827,4.295);
+\draw[ocean,very thick] (0.827,4.295) -- (0.827,4.773);
+\draw[ocean,very thick] (0.827,4.773) -- (1.240,5.011);
+\draw[ocean,very thick] (0.827,4.773) -- (0.413,5.011);
+\draw[ocean,very thick] (0.413,5.011) -- (0.413,5.489);
+\draw[ocean,very thick] (0.413,5.489) -- (0.827,5.727);
+\draw[ocean,very thick] (0.413,5.489) -- (0.000,5.727);
+\draw[clay,thick] (0.000,5.727) -- (0.000,5.923);
+\draw[ocean,very thick] (2.067,3.580) -- (2.067,4.057);
+\draw[clay,thick] (2.067,3.580) -- (2.236,3.482);
+\draw[clay,thick] (2.067,4.057) -- (2.236,4.155);
+\draw[ocean,very thick] (2.067,4.057) -- (1.653,4.295);
+\draw[ocean,very thick] (1.653,4.295) -- (1.653,4.773);
+\draw[clay,thick] (1.653,4.773) -- (1.823,4.871);
+\draw[ocean,very thick] (1.653,4.773) -- (1.240,5.011);
+\draw[ocean,very thick] (1.240,5.011) -- (1.240,5.489);
+\draw[clay,thick] (1.240,5.489) -- (1.409,5.586);
+\draw[ocean,very thick] (1.240,5.489) -- (0.827,5.727);
+\draw[clay,thick] (0.827,5.727) -- (0.827,5.923);
+\fill[ocean] (-1.653,3.341) circle (0.06204545454545454cm);
+\fill[ocean] (-2.067,3.580) circle (0.06204545454545454cm);
+\fill[ocean] (-2.067,4.057) circle (0.06204545454545454cm);
+\fill[ocean] (-0.827,3.341) circle (0.06204545454545454cm);
+\fill[ocean] (-1.240,3.580) circle (0.06204545454545454cm);
+\fill[ocean] (-1.240,4.057) circle (0.06204545454545454cm);
+\fill[ocean] (-1.653,4.295) circle (0.06204545454545454cm);
+\fill[ocean] (-1.653,4.773) circle (0.06204545454545454cm);
+\fill[ocean] (0.413,2.625) circle (0.06204545454545454cm);
+\fill[ocean] (0.000,2.864) circle (0.06204545454545454cm);
+\fill[ocean] (0.000,3.341) circle (0.06204545454545454cm);
+\fill[ocean] (-0.413,3.580) circle (0.06204545454545454cm);
+\fill[ocean] (-0.413,4.057) circle (0.06204545454545454cm);
+\fill[ocean] (-0.827,4.295) circle (0.06204545454545454cm);
+\fill[ocean] (-0.827,4.773) circle (0.06204545454545454cm);
+\fill[ocean] (-1.240,5.011) circle (0.06204545454545454cm);
+\fill[ocean] (-1.240,5.489) circle (0.06204545454545454cm);
+\fill[ocean] (1.240,2.148) circle (0.06204545454545454cm);
+\fill[ocean] (1.240,2.625) circle (0.06204545454545454cm);
+\fill[ocean] (0.827,2.864) circle (0.06204545454545454cm);
+\fill[ocean] (0.827,3.341) circle (0.06204545454545454cm);
+\fill[ocean] (0.413,3.580) circle (0.06204545454545454cm);
+\fill[ocean] (0.413,4.057) circle (0.06204545454545454cm);
+\fill[ocean] (0.000,4.295) circle (0.06204545454545454cm);
+\fill[ocean] (0.000,4.773) circle (0.06204545454545454cm);
+\fill[ocean] (-0.413,5.011) circle (0.06204545454545454cm);
+\fill[ocean] (-0.413,5.489) circle (0.06204545454545454cm);
+\fill[ocean] (-0.827,5.727) circle (0.06204545454545454cm);
+\fill[ocean] (1.653,2.864) circle (0.06204545454545454cm);
+\fill[ocean] (1.653,3.341) circle (0.06204545454545454cm);
+\fill[ocean] (1.240,3.580) circle (0.06204545454545454cm);
+\fill[ocean] (1.240,4.057) circle (0.06204545454545454cm);
+\fill[ocean] (0.827,4.295) circle (0.06204545454545454cm);
+\fill[ocean] (0.827,4.773) circle (0.06204545454545454cm);
+\fill[ocean] (0.413,5.011) circle (0.06204545454545454cm);
+\fill[ocean] (0.413,5.489) circle (0.06204545454545454cm);
+\fill[ocean] (0.000,5.727) circle (0.06204545454545454cm);
+\fill[ocean] (2.067,3.580) circle (0.06204545454545454cm);
+\fill[ocean] (2.067,4.057) circle (0.06204545454545454cm);
+\fill[ocean] (1.653,4.295) circle (0.06204545454545454cm);
+\fill[ocean] (1.653,4.773) circle (0.06204545454545454cm);
+\fill[ocean] (1.240,5.011) circle (0.06204545454545454cm);
+\fill[ocean] (1.240,5.489) circle (0.06204545454545454cm);
+\fill[ocean] (0.827,5.727) circle (0.06204545454545454cm);
+\node[text=slate,font=\scriptsize] at (-0.827,1.909) {$\times$};
+\node[text=slate,font=\scriptsize] at (-1.240,2.148) {$\times$};
+\node[text=slate,font=\scriptsize] at (-1.240,2.625) {$\times$};
+\node[text=slate,font=\scriptsize] at (-1.653,2.864) {$\times$};
+\node[text=slate,font=\scriptsize] at (0.000,1.909) {$\times$};
+\node[text=slate,font=\scriptsize] at (-0.413,2.148) {$\times$};
+\node[text=slate,font=\scriptsize] at (-0.413,2.625) {$\times$};
+\node[text=slate,font=\scriptsize] at (-0.827,2.864) {$\times$};
+\node[text=slate,font=\scriptsize] at (0.827,1.909) {$\times$};
+\node[text=slate,font=\scriptsize] at (0.413,2.148) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{Green bonds have both endpoints inside the patch. Orange stubs mark outgoing edges. Crosses, when present, locate deleted sites of the parent patch.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Internal degree & 0 & 1 & 2 & 3\\ \midrule
+Number of sites & 0 & 1 & 16 & 27\\
+\bottomrule\end{tabular}\end{center}
+
+
+The internal degrees sum to 114, counting every bond twice. Subtracting from three times the order gives 18 outgoing incidences, agreeing with the count of boundary stubs.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A perimeter plateau and the cycles it permits}\par
+This half-boundary persists for all integer indices from 22 through 27, inclusive. The illustrated patch is connected, so its cycle rank is $C-|S|+1=14$. An induced path of the same order has 43 bonds. Each of the 14 extra bonds gives an independent cycle relative to a spanning tree.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/honeycomb/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}

@@ -26,12 +26,29 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \linespread{1.055}\raggedbottom
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Binary multiplication with missing digits}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
 \begin{document}
 \color{ink}\thispagestyle{first}
 {\small\sffamily\color{accent}Computational complexity \hfill Research paper\par}
 \vspace{5pt}
 {\LARGE\sffamily\bfseries Binary Multiplication with Missing Digits\\[2pt]Is NP-Complete\par}
-\vspace{5pt}{\normalsize\texttt{@DomTheDeveloper}\hfill\href{https://github.com/DomTheDeveloper/math-playground/commit/0f837dfe2b8f7213b33a631777eeee34b9827760}{Original manuscript, November 28, 2026}\par}
+\vspace{5pt}{\normalsize\texttt{@DomTheDeveloper}\hfill\href{https://github.com/DomTheDeveloper/math/commit/0f837dfe2b8f7213b33a631777eeee34b9827760}{Original manuscript, November 28, 2026}\par}
 \medskip
 \textbf{Abstract.}
 An arithmetical restoration asks whether the erased digits of a displayed calculation can be filled consistently. We give a parsimonious reduction from Exact Cover to restoration of an ordinary binary long multiplication with its entire multiplier printed. The low bits of the multiplicand encode a selection of sets. At designated positions the product records how often each element is covered. A high leading bit fixes all numeral widths, and the partial products are uniquely determined. We prove that counting completions is $\sharpP$-complete and that, given one completion, deciding whether there is another is $\NP$-complete. Both conclusions persist for a fully printed odd multiplier. We give a smaller block encoding, identify polynomial-time special cases, and describe the exact scope of the accompanying Lean development.
@@ -69,6 +86,17 @@ Both decision languages belong to $\NP$. For a fixed puzzle a completed array is
 \begin{proof}
 Guess exactly $|F|+|Q|$ bits and interpret the two words at their displayed widths. Test the masks, compute a schoolbook product, and compare all the indicated partial rows. The guessed lengths and all work-array lengths are bounded by a linear function of the input length. Schoolbook multiplication and repeated scans take polynomial time. Once the operands pass, each bit of every other numeral is prescribed by $pq$ or $q_tp$. Each is written in its unique numeral of the designated length.
 \end{proof}
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (2.000,0.570);
+\node[font=\small] at (1.000,0.285) {$01$};
+\path[fill=sand,draw=white] (2.000,0.000) rectangle (4.000,0.570);
+\node[font=\small] at (3.000,0.285) {$10$};
+\path[fill=mist,draw=white] (4.000,0.000) rectangle (6.000,0.570);
+\node[font=\small] at (5.000,0.285) {$11$};
+
+\end{tikzpicture}\end{center}
+\excaption{One serialized row consisting of a printed one and a blank. The final pair terminates the row.}
 
 \nextsection{An incidence matrix as the source problem}\label{sec:inc}
 Let $A=(A_{ij})\in\{0,1\}^{m\times r}$. Regard column $j$ as an indexed set of rows. For $x\in\bits^r$ define
@@ -111,6 +139,17 @@ Take two words with base-$B$ digits $(1,1)$ in little-endian order. Their coeffi
 
 \paragraph{Interpretation.}
 Take $B=2^b$. Position $k$ in base $B$ now occupies the binary positions $bk,\ldots,bk+b-1$. Requiring its entire block to encode one is equivalent to testing $c_k=1$. A test of its least significant bit alone would accept every odd count. For example, a row of three selected entries has low bit one and next bit one.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (1.550,0.570);
+\node[font=\small] at (0.775,0.285) {1};
+\path[fill=sand,draw=white] (1.550,0.000) rectangle (3.100,0.570);
+\node[font=\small] at (2.325,0.285) {2};
+\path[fill=tide,draw=white] (3.100,0.000) rectangle (4.650,0.570);
+\node[font=\small] at (3.875,0.285) {1};
+
+\end{tikzpicture}\end{center}
+\excaption{Coefficients of $(1+B)^2$ in increasing place order. At $B=4$ all three coefficients fit; at $B=2$ the middle coefficient carries.}
 
 \nextsection{Addressing the rows of the matrix}\label{sec:address}
 Use the parameters of the Lean printer
@@ -161,6 +200,17 @@ The sum $U+V$ can have its own carries. In fact we do not inspect any of its bit
 
 \paragraph{A useful distinction.}
 The equal operand widths allow all nonzero partial rows to share a template. They do not force the numerical operands to be equal. A visibly printed multiplier belongs to each particular puzzle and can vary with the input matrix. Section~\ref{sec:tractable} gives examples of multipliers for which restoration is elementary.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (3.200,0.570);
+\node[font=\small] at (1.600,0.285) {$UV$ below bit $H$};
+\path[fill=mist,draw=white] (3.200,0.000) rectangle (7.200,0.570);
+\node[font=\small] at (5.200,0.285) {$R(U+V)$ starts at $H$};
+\path[fill=sand,draw=white] (7.200,0.000) rectangle (9.700,0.570);
+\node[font=\small] at (8.450,0.285) {$R^2$ at $2H$};
+
+\end{tikzpicture}\end{center}
+\excaption{The guard separates the inspected low coefficients from the cross terms and leading square. Bands identify place ranges schematically.}
 
 \nextsection{The explicit tableau}\label{sec:tableau}
 We can now specify every character of a puzzle $P_A$. Offsets below are ordinary binary bit positions starting at zero. A condition that matches a leading bit takes precedence in the description.
@@ -315,6 +365,15 @@ Because $0\le U<B^r$, division of the integer on the right by $B^r$ gives exactl
 \paragraph{Why modular inversion does not finish the puzzle.}
 For odd $q$ the map $u\mapsto qu\bmod 2^t$ is a permutation. Given every one of the $t$ low product bits, one could recover the low factor by multiplying by $q^{-1}\bmod 2^t$. A masked product instead presents a set of residues. The question is whether its inverse image meets the independently constrained factor mask. The theorem gives hard examples of precisely this intersection problem, even with all partials present. If the entire numerical product and the nonzero multiplier are known, a direct division suffices, as shown in Section~\ref{sec:tractable}.
 
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (3.100,0.570);
+\node[font=\small] at (1.550,0.285) {$U$ in blocks $0$ to $r-1$};
+\path[fill=sand,draw=white] (3.100,0.000) rectangle (8.600,0.570);
+\node[font=\small] at (5.850,0.285) {$UV$ starts at block $r$};
+
+\end{tikzpicture}\end{center}
+\excaption{Low product for the printed odd multiplier modulo $R$. Shifting by $r$ blocks leaves the row-count digits intact.}
+
 \nextsection{A parsimonious circuit-to-cover construction}\label{sec:circuit}
 Decision hardness alone gives no counting lower bound. We supply a construction with exactly one cover per accepting assignment. Let $C$ be an acyclic Boolean circuit of bounded fan-in with named input wires and one output. Distinct input bit strings are counted separately even when a named input is unused. Introduce binary columns $X_{w,0},X_{w,1}$ for each wire $w$ and impose a unit-sum row $X_{w,0}+X_{w,1}=1$.
 
@@ -401,6 +460,17 @@ Given the source incidence matrix, let $E_j$ be the subset of its $m$ rows incid
 
 There are $2^m$ table entries, each with at most $r+1$ bits. The bit cost is $O((r+1)2^m(m+r+1))$ using explicit masks and additions with direct access to the two tables. This algorithm exploits a supplied incidence representation. Arbitrary partial masks in a user-drawn multiplication do not supply such a representation.
 
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=mist,draw=white] (0.000,0.000) rectangle (2.700,0.570);
+\node[font=\small] at (1.350,0.285) {old subset $T$};
+\path[fill=tide,draw=white] (2.700,0.000) rectangle (5.800,0.570);
+\node[font=\small] at (4.250,0.285) {skip: retain $T$};
+\path[fill=sand,draw=white] (5.800,0.000) rectangle (9.800,0.570);
+\node[font=\small] at (7.800,0.285) {take: $T\cup E_j$ if disjoint};
+
+\end{tikzpicture}\end{center}
+\excaption{The two choices add counts into a fresh subset table. For an empty column both choices have the same destination.}
+
 \nextsection{The checked Lean statements}\label{sec:lean}
 The companion project pins Lean and Mathlib to version 4.35.0. The following are names inside the \id{BinaryMultiplication} namespace. Its typed puzzle has a fully printed multiplier. The formal witness for this type is the numerical multiplicand, since the remaining cells are determined by it.
 
@@ -445,5 +515,192 @@ Two quantitative questions follow. The compact printer still writes a full activ
 \bibitem{counting} L. Trevisan. \emph{Counting Problems}, CS 278, Lecture 10, University of California, Berkeley, 2002. \href{https://users.cs.duke.edu/~reif/courses/complectures/Trevisan/lecture09.pdf}{Lecture notes, Theorem 1}.
 \bibitem{chapman} B. Chapman, L. Chung, E. D. Demaine, Y. Irino, D. Hendrickson, T. Kamata and R. Uehara. A Bookworm Climbs up the Polynomial Hierarchy. \emph{FUN 2026}, 12:1--12:15. \href{https://doi.org/10.4230/LIPIcs.FUN.2026.12}{doi:10.4230/LIPIcs.FUN.2026.12}.
 \end{thebibliography}
-\noindent\href{https://github.com/DomTheDeveloper/math-playground/tree/main/problems/missing-digits/lean}{Lean sources, examples and axiom audit}.
+\noindent\href{https://github.com/DomTheDeveloper/math/tree/main/problems/missing-digits/lean}{Lean sources, examples and axiom audit}.
+\clearpage
+\pagestyle{edition}
+
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{Reading cover counts from an incidence matrix}
+{\sffamily\small\color{accent}Illustrated examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Reading cover counts from an incidence matrix\par}\medskip
+
+Take two elements and two proposed sets. The first set contains both elements and the second contains only the second element. A selection is a two-bit vector whose coordinates indicate which sets are chosen.
+
+\[
+I=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad Ix=(x_0,x_0+x_1)^{\mathsf T}.
+\]
+
+Both row counts must equal one. The first equation forces $x_0=1$ and the second then forces $x_1=0$. The two columns of the picture are the two proposed sets. A dark cell indicates that choosing the column increments that row.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=tide] (0.000,0.670) rectangle (0.670,1.340);
+\node[font=\scriptsize] at (0.335,1.005) {1};
+\path[draw=white,fill=mist] (0.670,0.670) rectangle (1.340,1.340);
+\node[font=\scriptsize] at (1.005,1.005) {0};
+\path[draw=white,fill=tide] (0.000,0.000) rectangle (0.670,0.670);
+\node[font=\scriptsize] at (0.335,0.335) {1};
+\path[draw=white,fill=tide] (0.670,0.000) rectangle (1.340,0.670);
+\node[font=\scriptsize] at (1.005,0.335) {1};
+\node[anchor=east] at (-0.130,1.005) {element $0$};
+\node[anchor=east] at (-0.130,0.335) {element $1$};
+
+\end{tikzpicture}\end{center}
+\excaption{The row test acts on integer counts. Reducing them modulo two would change the constraint.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+$(x_0,x_1)$ & Row counts & Restores the product mask?\\ \midrule
+$(0,0)$ & $(0,0)$ & no\\
+$(0,1)$ & $(0,1)$ & no\\
+$(1,0)$ & $(1,1)$ & yes\\
+$(1,1)$ & $(1,2)$ & no\\
+\bottomrule\end{tabular}\end{center}
+
+
+This pins down a unique restoration because the visible multiplier and the chosen multiplicand determine every partial row. The matrix tests the same four candidates as the hexadecimal example in the main proof.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{A convolution with two inspected blocks}
+{\sffamily\small\color{accent}Illustrated examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A convolution with two inspected blocks\par}\medskip
+
+In the two-column construction the visible multiplier payload is $V=16^2+16^4+16^5$. The freely selected low part is $U=x_0+16x_1$. Multiplication superimposes an unshifted copy of $V$ and a copy shifted by one hexadecimal place.
+
+\[
+[UV]_2=x_0,\qquad [UV]_5=x_0+x_1,\qquad [w]_i=\lfloor w/16^i\rfloor\bmod16.
+\]
+
+The figure shows the contributions when both switches are on. Address labels increase from least to most significant. At block five both rows contribute, giving the integer 2, which is visibly different from the required block value 1.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\node[left] at (-0.150,1.800) {$j=0$};
+\path[fill=mist,draw=white] (0.000,1.500) rectangle (0.650,2.100);
+\node[] at (0.325,1.800) {0};
+\path[fill=mist,draw=white] (0.650,1.500) rectangle (1.300,2.100);
+\node[] at (0.975,1.800) {0};
+\path[fill=ocean!35,draw=white] (1.300,1.500) rectangle (1.950,2.100);
+\node[] at (1.625,1.800) {1};
+\path[fill=mist,draw=white] (1.950,1.500) rectangle (2.600,2.100);
+\node[] at (2.275,1.800) {0};
+\path[fill=ocean!35,draw=white] (2.600,1.500) rectangle (3.250,2.100);
+\node[] at (2.925,1.800) {1};
+\path[fill=ocean!35,draw=white] (3.250,1.500) rectangle (3.900,2.100);
+\node[] at (3.575,1.800) {1};
+\path[fill=mist,draw=white] (3.900,1.500) rectangle (4.550,2.100);
+\node[] at (4.225,1.800) {0};
+\node[left] at (-0.150,0.750) {$j=1$};
+\path[fill=mist,draw=white] (0.000,0.450) rectangle (0.650,1.050);
+\node[] at (0.325,0.750) {0};
+\path[fill=mist,draw=white] (0.650,0.450) rectangle (1.300,1.050);
+\node[] at (0.975,0.750) {0};
+\path[fill=mist,draw=white] (1.300,0.450) rectangle (1.950,1.050);
+\node[] at (1.625,0.750) {0};
+\path[fill=clay!35,draw=white] (1.950,0.450) rectangle (2.600,1.050);
+\node[] at (2.275,0.750) {1};
+\path[fill=mist,draw=white] (2.600,0.450) rectangle (3.250,1.050);
+\node[] at (2.925,0.750) {0};
+\path[fill=clay!35,draw=white] (3.250,0.450) rectangle (3.900,1.050);
+\node[] at (3.575,0.750) {1};
+\path[fill=clay!35,draw=white] (3.900,0.450) rectangle (4.550,1.050);
+\node[] at (4.225,0.750) {1};
+\node[font=\scriptsize] at (0.325,2.380) {0};
+\node[font=\scriptsize] at (0.975,2.380) {1};
+\node[font=\scriptsize] at (1.625,2.380) {2};
+\draw[-{Stealth},slate] (1.625,0.200) -- (1.625,-0.050);
+\node[font=\scriptsize] at (2.275,2.380) {3};
+\node[font=\scriptsize] at (2.925,2.380) {4};
+\node[font=\scriptsize] at (3.575,2.380) {5};
+\draw[-{Stealth},slate] (3.575,0.200) -- (3.575,-0.050);
+\node[font=\scriptsize] at (4.225,2.380) {6};
+
+\end{tikzpicture}\end{center}
+\excaption{Each row gives one possible shifted contribution. Arrows indicate the two product blocks inspected by the mask.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lr@{}}\toprule
+Selection & Nonzero coefficients of $UV$ in increasing block order\\ \midrule
+$(1,0)$ & positions 2,4,5 with weights 1,1,1\\
+$(0,1)$ & positions 3,5,6 with weights 1,1,1\\
+$(1,1)$ & positions 2,3,4,5,6 with weights 1,1,1,2,1\\
+\bottomrule\end{tabular}\end{center}
+
+
+No coefficient can reach sixteen in this example. Thus a carry from a neighboring block cannot turn the rejected value two into the required value one.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{Two restorations on a Boolean cube}
+{\sffamily\small\color{accent}Illustrated examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Two restorations on a Boolean cube\par}\medskip
+
+Now choose among three sets with incidence rows $(1,1,0)$ and $(0,1,1)$. Each cube vertex is a complete selection, with its coordinates written in the order $x_0,x_1,x_2$.
+
+\[
+x_0+x_1=1,\qquad x_1+x_2=1\quad\Longrightarrow\quad x_0=x_2=1-x_1.
+\]
+
+The two highlighted vertices are the complete solution set. Cube edges indicate a single changed switch. Every neighbor of either solution fails at least one row, even though there is another restoration elsewhere in the cube.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65] (0.000,0.000) -- (0.000,2.450);
+\draw[slate!65] (0.000,0.000) -- (1.650,1.030);
+\draw[slate!65] (0.000,0.000) -- (4.200,0.000);
+\draw[slate!65] (0.000,2.450) -- (1.650,3.480);
+\draw[slate!65] (0.000,2.450) -- (4.200,2.450);
+\draw[slate!65] (1.650,1.030) -- (1.650,3.480);
+\draw[slate!65] (1.650,1.030) -- (5.850,1.030);
+\draw[slate!65] (1.650,3.480) -- (5.850,3.480);
+\draw[slate!65] (4.200,0.000) -- (4.200,2.450);
+\draw[slate!65] (4.200,0.000) -- (5.850,1.030);
+\draw[slate!65] (4.200,2.450) -- (5.850,3.480);
+\draw[slate!65] (5.850,1.030) -- (5.850,3.480);
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (0.000,0.000) {000};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (0.000,2.450) {001};
+\node[rounded corners,inner sep=2.5pt,fill=sand,draw=clay] at (1.650,1.030) {010};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (1.650,3.480) {011};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (4.200,0.000) {100};
+\node[rounded corners,inner sep=2.5pt,fill=sand,draw=clay] at (4.200,2.450) {101};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (5.850,1.030) {110};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (5.850,3.480) {111};
+
+\end{tikzpicture}\end{center}
+\excaption{Oblique projection of the assignment cube. The solutions 010 and 101 are at Hamming distance three.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Given completion & Different completion & Which coordinates change?\\ \midrule
+010 & 101 & all three\\
+101 & 010 & all three\\
+\bottomrule\end{tabular}\end{center}
+
+
+A search restricted to single-cell changes around a known solution would miss this second solution. The reduction preserves the whole set of completions and hence the designated-witness question.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{Counting covers with a subset table}
+{\sffamily\small\color{accent}Illustrated examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Counting covers with a subset table\par}\medskip
+
+For a small number of ground elements, maintain an integer for each already-covered subset. A new column can be skipped or chosen. The chosen transition is legal only when it overlaps none of the elements already covered.
+
+\[
+D_{j+1}(U)=D_j(U)+\sum_{\substack{T\cap C_j=\varnothing\\T\cup C_j=U}}D_j(T).
+\]
+
+For the cube example the three column supports, in order, are $\{0\},\{0,1\},\{1\}$. Bit zero represents ground element zero. Each line below includes decisions through the named column.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Last column & $\varnothing$ & $\{0\}$ & $\{1\}$ & $\{0,1\}$\\ \midrule
+none & 1 & 0 & 0 & 0\\
+0 & 1 & 1 & 0 & 0\\
+1 & 1 & 1 & 0 & 1\\
+2 & 1 & 1 & 1 & 2\\
+\bottomrule\end{tabular}\end{center}
+{\small\sffamily\bfseries\color{ocean}One column update\par}
+\begin{quote}\small\begin{verbatim}
+next = copy(count)                  # skip choices
+for each old subset T:
+    if T and column are disjoint:
+        next[T union column] += count[T]
+count = next
+\end{verbatim}\end{quote}
+
+
+The lower-right entry is two, agreeing with the cube. Reading exclusively from the old table prevents an input column from being selected twice. With an empty column each count doubles, correctly distinguishing the two choices of that column.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/missing-digits/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}

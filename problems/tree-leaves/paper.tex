@@ -9,12 +9,34 @@
 \setlength{\parskip}{6pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\pagestyle{empty}
+\pagestyle{plain}
 \raggedbottom
 \hypersetup{pdftitle={Spanning-Tree Leaves and Local Independence},pdfsubject={Written on the Wall II, Conjecture 2}}
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Spanning-tree leaves}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\geometry{paperwidth=7.4in,paperheight=9.35in,left=.66in,right=.66in,top=.58in,bottom=.62in,footskip=21pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.45ex plus .3ex minus .2ex}{.6ex}{\normalfont\large\sffamily\bfseries}}
+\makeatother
 \begin{document}
+\pdfbookmark[1]{Statement and proof}{opening}
 \color{ink}
-{\sffamily\small\color{accent}Math Playground\hfill Written on the Wall II, Conjecture 2\par}
+{\sffamily\small\color{accent}Mathematics\hfill Written on the Wall II, Conjecture 2\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries Spanning-Tree Leaves and Local Independence\par}
 {\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/1ef92e7bdcfc0669cb9bcc6bcb7a0f8093c4ce10}{First theorem assembly, July 22, 2026}\par}
@@ -34,7 +56,36 @@ For a cycle of length at least four, the two neighbors of each vertex are nonadj
 
 A partial tree around the chosen edge attaches each remaining vertex of $N(x)\cup N(y)$ to one endpoint. Its leaves away from $x,y$ number at least $|N(x)\cup N(y)|-2$. Extending it by one adjacent vertex at a time never decreases the leaf count. At order one, the degree-one convention gives zero leaves and the inequality reads $0\ge-2$. DeLaVi\~na and Waller published the conjecture in 2008. \href{https://arxiv.org/abs/2607.24020}{Wang, Dai and Tong's July 27, 2026 preprint.}
 
-\section*{Sources}
+
+\clearpage
+\newgeometry{left=.75in,right=.75in,top=.78in,bottom=.72in,headheight=16pt,headsep=13pt,footskip=25pt}
+\pagestyle{edition}
+\fontsize{11.5}{14.5}\selectfont
+\pdfbookmark[1]{Guide to the paper}{editionguide}
+{\sffamily\small\color{accent}Graph theory\par}\medskip
+{\LARGE\bfseries\sffamily Guide to the paper\par}\smallskip
+The proof compares two quantities on an actual edge. An incidence count finds a large pair of neighborhoods, and a double star turns such a pair into leaves. The examples enumerate all spanning trees of a series of small labeled graphs.
+
+\vspace{7pt}{\large\bfseries\sffamily Arguments and algorithms\par}\smallskip
+\noindent\hyperref[edition0]{Independence inside a neighborhood}\ \hfill\ {\color{accent}\pageref{edition0}}\par\vspace{-1pt}
+\noindent\hyperref[edition1]{One selected incidence}\ \hfill\ {\color{accent}\pageref{edition1}}\par\vspace{-1pt}
+\noindent\hyperref[edition2]{Summing the directed incidences}\ \hfill\ {\color{accent}\pageref{edition2}}\par\vspace{-1pt}
+\noindent\hyperref[edition3]{Building and extending a double star}\ \hfill\ {\color{accent}\pageref{edition3}}\par\vspace{-1pt}
+\noindent\hyperref[edition4]{Three graph statistics in one picture}\ \hfill\ {\color{accent}\pageref{edition4}}\par\vspace{-1pt}
+\noindent\hyperref[edition5]{Enumerating all spanning trees}\ \hfill\ {\color{accent}\pageref{edition5}}\par\vspace{-1pt}
+\vspace{7pt}{\large\bfseries\sffamily Worked examples\par}\smallskip
+\noindent\hyperref[edition6]{The two-vertex tree}\ \hfill\ {\color{accent}\pageref{edition6}}\par\vspace{-1pt}
+\noindent\hyperref[edition7]{A path with two endpoints}\ \hfill\ {\color{accent}\pageref{edition7}}\par\vspace{-1pt}
+\noindent\hyperref[edition8]{What a triangle changes}\ \hfill\ {\color{accent}\pageref{edition8}}\par\vspace{-1pt}
+\noindent\hyperref[edition9]{The equality case on four vertices}\ \hfill\ {\color{accent}\pageref{edition9}}\par\vspace{-1pt}
+\noindent\hyperref[edition10]{Equality along a longer cycle}\ \hfill\ {\color{accent}\pageref{edition10}}\par\vspace{-1pt}
+\noindent\hyperref[edition11]{The five-leaf star}\ \hfill\ {\color{accent}\pageref{edition11}}\par\vspace{-1pt}
+\noindent\hyperref[edition12]{Completeness suppresses local independence}\ \hfill\ {\color{accent}\pageref{edition12}}\par\vspace{-1pt}
+\noindent\hyperref[edition13]{The complete bipartite graph on five vertices}\ \hfill\ {\color{accent}\pageref{edition13}}\par\vspace{-1pt}
+\noindent\hyperref[edition14]{A regular bipartite equality case}\ \hfill\ {\color{accent}\pageref{edition14}}\par\vspace{-1pt}
+\noindent\hyperref[edition15]{A triangle attached to a square}\ \hfill\ {\color{accent}\pageref{edition15}}\par\vspace{-1pt}
+
+\medskip{\large\bfseries\sffamily Sources\par}
 {\small
 \begin{itemize}
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
@@ -42,4 +93,570 @@ A partial tree around the chosen edge attaches each remaining vertex of $N(x)\cu
 \item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/bb22eb0e9cf492f21676ea4e3f5d0d3edebf08ff/ProofAudit/2_complete.lean}{Complete Lean proof from the two adjacent-pair bounds}
 \end{itemize}
 }
+
+\clearpage
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{Independence inside a neighborhood}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Independence inside a neighborhood\par}\medskip
+
+For each vertex $v$ choose a largest independent set $I_v$ in its open neighborhood. Its size $\lambda_v$ measures how many mutually nonadjacent neighbors can surround $v$.
+
+\[
+\lambda_v=\alpha(G[N(v)]),\qquad S=\sum_v\lambda_v,\qquad \bar\lambda=S/n.
+\]
+
+In a triangle the neighbors of a vertex are adjacent, so only one can be chosen. In a triangle-free graph each open neighborhood is independent. There $\lambda_v=\deg(v)$ and $\bar\lambda=2|E|/n$.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Graph & Local values & $\bar\lambda$\\ \midrule
+triangle & 1,1,1 & 1\\
+four-cycle & 2,2,2,2 & 2\\
+three-leaf star & 3,1,1,1 & $3/2$\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theorem concerns the maximum leaf count over spanning trees. An arbitrary spanning tree need not realize the numerical guarantee.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{One selected incidence}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily One selected incidence\par}\medskip
+
+Fix $u\in I_v$. Because $I_v$ is independent, no member of $I_v$ belongs to $N(u)$. In particular $u$ itself is excluded from its own open neighborhood.
+
+\[
+\lambda_v+\deg(u)\le |N(v)\cup N(u)|.
+\]
+
+The disjoint sets $I_v$ and $N(u)$ are both contained in the union on the right. The inequality holds precisely where the chosen incidence is available. Taking the maximum over those selected incidences supplies a common upper bound $M$.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lr@{}}\toprule
+In the four-cycle & Value\\ \midrule
+$v=0,\ u=1$ & adjacent\\
+$I_0$ & $\{1,3\}$\\
+$N(1)$ & $\{0,2\}$\\
+Cardinality of their union & 4\\
+\bottomrule\end{tabular}\end{center}
+
+
+The independence constraint is essential. Choosing all neighbors in a triangle would double count their common neighbor in this disjoint-union argument.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{Summing the directed incidences}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Summing the directed incidences\par}\medskip
+
+Write $r_u$ for the number of sets $I_v$ containing $u$. Counting selected incidences from the two ends gives $\sum_u r_u=S$. Moreover $r_u\le\deg(u)$ because every selection comes from a neighbor.
+
+\[
+MS\ge\sum_v\lambda_v^2+\sum_u r_u\deg(u)\ge\sum_v\lambda_v^2+\sum_u r_u^2\ge 2S^2/n.
+\]
+
+The first inequality sums the previous bound over all ordered selected incidences. The last step applies Cauchy--Schwarz independently to the two vectors. Connectedness at order at least two implies $S>0$. Division gives an actual edge whose neighborhood union has size at least $2\bar\lambda$.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lr@{}}\toprule
+Term & Multiplicity in the sum\\ \midrule
+$\lambda_v$ & $\lambda_v$ choices at $v$\\
+$\deg(u)$ & $r_u$ selections ending at $u$\\
+\bottomrule\end{tabular}\end{center}
+
+
+Nothing in the argument requires a unique maximum independent set. Any maximizing choice at every vertex gives the required average.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Where equality can occur}\par
+Equality in both square-sum inequalities requires constant local sizes and constant reverse counts. It also requires $r_u=\deg(u)$ wherever $r_u>0$. In a regular triangle-free graph, taking $I_v=N(v)$ satisfies these three conditions. A separate check is still needed on the double-star and tree-extension bounds.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{Building and extending a double star}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Building and extending a double star\par}\medskip
+
+Fix adjacent centers $u,v$. Keep their edge. For every other vertex of $N(u)\cup N(v)$ choose one incident center and keep that edge. Shared neighbors must be assigned only once.
+
+\[
+L_{\mathrm{partial}}\ge |N(u)\cup N(v)|-2.
+\]
+
+The partial graph is a tree. All noncenters are leaves. To extend in a connected graph, add an edge from the current tree to one new vertex. If the attachment point was a leaf, the new vertex replaces it as a leaf; otherwise the leaf count increases.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65,dashed] (0.000,1.700) -- (2.771,-0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (-2.771,0.850);
+\draw[ocean,very thick] (-2.771,0.850) -- (2.771,0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (-0.000,-1.700);
+\draw[ocean,very thick] (-2.771,0.850) -- (2.771,-0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (-2.771,-0.850);
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-2.771,0.850) {1};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-2.771,-0.850) {2};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-0.000,-1.700) {3};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (2.771,-0.850) {4};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (2.771,0.850) {5};
+
+\end{tikzpicture}\end{center}
+\excaption{A shared neighbor uses one solid edge to join the double star. The dashed edge remains available in the graph.}
+
+Thus a spanning tree has at least the displayed number of leaves. Combining this with the selected edge bound proves the inequality.
+
+\clearpage
+\phantomsection\label{edition4}\addcontentsline{toc}{section}{Three graph statistics in one picture}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Three graph statistics in one picture\par}\medskip
+
+Encode a graph by its order $n$, its total local independence $S$, and its maximum leaf count $L$. The theorem compares the third coordinate to a function of the first two.
+
+\[
+n(L+2)\ge2S.
+\]
+
+The integer form avoids any rounding of the average. Each point represents one of the finite examples in this guide. Two nonisomorphic graphs can occupy the same point because these three statistics do not determine the edge set.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[-{Stealth},slate] (0.000,0.000) -- (5.600,0.000);
+\node[anchor=north,font=\small] at (5.600,0.000) {order};
+\node[below,font=\scriptsize] at (5.000,0.000) {$6$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (2.128,1.288);
+\node[anchor=west,font=\small] at (2.128,1.288) {$S$};
+\node[below right,font=\scriptsize] at (1.900,1.150) {$18$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (0.000,2.968);
+\node[anchor=south,font=\small] at (0.000,2.968) {leaves};
+\node[left,font=\scriptsize] at (0.000,2.650) {$5$};
+\fill[clay] (6.900,3.270) circle (.055cm);
+\fill[clay] (6.267,1.827) circle (.055cm);
+\fill[clay] (5.433,2.357) circle (.055cm);
+\fill[clay] (6.056,3.289) circle (.055cm);
+\fill[clay] (5.117,2.165) circle (.055cm);
+\fill[clay] (5.011,1.571) circle (.055cm);
+\fill[clay] (4.178,1.571) circle (.055cm);
+\fill[clay] (4.694,2.439) circle (.055cm);
+\fill[clay] (2.817,1.252) circle (.055cm);
+\fill[clay] (1.878,1.188) circle (.055cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Oblique projection of the ten examples. Counts in each coordinate come from the graph and exhaustive spanning-tree enumeration.}
+
+At a fixed order the equality condition is a line in the $(S,L)$ slice. Changing the order changes its slope.
+
+\clearpage
+\phantomsection\label{edition5}\addcontentsline{toc}{section}{Enumerating all spanning trees}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Enumerating all spanning trees\par}\medskip
+
+For a small graph consider all sets of $n-1$ edges. At that edge count connectedness is equivalent to being a spanning tree. Compute every degree in each accepted set.
+
+\[
+L_s(G)=\max_{T}\#\{v:\deg_T(v)=1\}.
+\]
+
+For each open neighborhood, independently enumerate its subsets and retain the largest pairwise nonadjacent one. This computation recovers both sides of the inequality directly from the input edges.
+
+{\small\sffamily\bfseries\color{ocean}Finite graph cross-check\par}
+\begin{quote}\small\begin{verbatim}
+for each vertex: find a maximum independent neighbor set
+for F in all size-(n-1) subsets of E:
+    if all vertices are reachable using F:
+        count vertices of degree one in F
+        update leaf histogram and a maximizing witness
+compare n*(largest leaf count + 2) to 2*sum(local counts)
+\end{verbatim}\end{quote}
+
+
+This enumeration is designed for small examples. The proof for general connected graphs uses the incidence inequality and the extension argument instead of enumerating trees.
+
+\clearpage
+\phantomsection\label{edition6}\addcontentsline{toc}{section}{The two-vertex tree}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The two-vertex tree\par}\medskip
+
+Both vertices have degree one and both count as leaves.
+
+\[
+n=2,\quad |E|=1,\quad S=2,\quad L_s=2.
+\]
+
+The solid tree attains the maximum over all 1 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.700) -- (-0.000,-1.700);
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-0.000,-1.700) {1};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Vertex & 0 & 1\\ \midrule
+Degree & 1 & 1\\
+Local independence & 1 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is 0. The largest union of neighborhoods of an adjacent pair has 2 vertices. The integer slack $n(L_s+2)-2S$ equals 4.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 1 of 1 labeled spanning trees attain 2 leaves. On the edge \((0,1)\), the union of open neighborhoods is \(\{0,1\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 0 peripheral leaves before spanning-tree extension.
+
+\clearpage
+\phantomsection\label{edition7}\addcontentsline{toc}{section}{A path with two endpoints}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A path with two endpoints\par}\medskip
+
+There is only one spanning tree. The local average falls below two because endpoints contribute one.
+
+\[
+n=5,\quad |E|=4,\quad S=8,\quad L_s=2.
+\]
+
+The solid tree attains the maximum over all 1 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.700) -- (-3.043,0.525);
+\draw[ocean,very thick] (-3.043,0.525) -- (-1.881,-1.375);
+\draw[ocean,very thick] (-1.881,-1.375) -- (1.881,-1.375);
+\draw[ocean,very thick] (1.881,-1.375) -- (3.043,0.525);
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-3.043,0.525) {1};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-1.881,-1.375) {2};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (1.881,-1.375) {3};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (3.043,0.525) {4};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Vertex & 0 & 1 & 2 & 3 & 4\\ \midrule
+Degree & 1 & 2 & 2 & 2 & 1\\
+Local independence & 1 & 2 & 2 & 2 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is $\frac{6}{5}$. The largest union of neighborhoods of an adjacent pair has 4 vertices. The integer slack $n(L_s+2)-2S$ equals 4.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 1 of 1 labeled spanning trees attain 2 leaves. On the edge \((1,2)\), the union of open neighborhoods is \(\{0,1,2,3\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 2 peripheral leaves before spanning-tree extension.
+
+\clearpage
+\phantomsection\label{edition8}\addcontentsline{toc}{section}{What a triangle changes}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily What a triangle changes\par}\medskip
+
+Closing a path into a triangle makes every neighborhood a clique of order two.
+
+\[
+n=3,\quad |E|=3,\quad S=3,\quad L_s=2.
+\]
+
+The solid tree attains the maximum over all 3 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65,dashed] (-2.771,-0.850) -- (2.771,-0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (-2.771,-0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (2.771,-0.850);
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-2.771,-0.850) {1};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (2.771,-0.850) {2};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Vertex & 0 & 1 & 2\\ \midrule
+Degree & 2 & 2 & 2\\
+Local independence & 1 & 1 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is 0. The largest union of neighborhoods of an adjacent pair has 3 vertices. The integer slack $n(L_s+2)-2S$ equals 6.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 3 of 3 labeled spanning trees attain 2 leaves. On the edge \((0,1)\), the union of open neighborhoods is \(\{0,1,2\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 1 peripheral leaves before spanning-tree extension.
+
+\clearpage
+\phantomsection\label{edition9}\addcontentsline{toc}{section}{The equality case on four vertices}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The equality case on four vertices\par}\medskip
+
+Deleting any one edge leaves a path. Every neighborhood is independent.
+
+\[
+n=4,\quad |E|=4,\quad S=8,\quad L_s=2.
+\]
+
+The solid tree attains the maximum over all 4 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65,dashed] (-0.000,-1.700) -- (3.200,-0.000);
+\draw[ocean,very thick] (0.000,1.700) -- (-3.200,0.000);
+\draw[ocean,very thick] (-3.200,0.000) -- (-0.000,-1.700);
+\draw[ocean,very thick] (0.000,1.700) -- (3.200,-0.000);
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-3.200,0.000) {1};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-0.000,-1.700) {2};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (3.200,-0.000) {3};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Vertex & 0 & 1 & 2 & 3\\ \midrule
+Degree & 2 & 2 & 2 & 2\\
+Local independence & 2 & 2 & 2 & 2\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is 2. The largest union of neighborhoods of an adjacent pair has 4 vertices. The integer slack $n(L_s+2)-2S$ equals 0.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 4 of 4 labeled spanning trees attain 2 leaves. On the edge \((0,1)\), the union of open neighborhoods is \(\{0,1,2,3\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 2 peripheral leaves before spanning-tree extension.
+
+\clearpage
+\phantomsection\label{edition10}\addcontentsline{toc}{section}{Equality along a longer cycle}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Equality along a longer cycle\par}\medskip
+
+The same local structure persists as the number of spanning trees rises from four to six.
+
+\[
+n=6,\quad |E|=6,\quad S=12,\quad L_s=2.
+\]
+
+The solid tree attains the maximum over all 6 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65,dashed] (2.771,-0.850) -- (2.771,0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (-2.771,0.850);
+\draw[ocean,very thick] (-2.771,0.850) -- (-2.771,-0.850);
+\draw[ocean,very thick] (-0.000,-1.700) -- (2.771,-0.850);
+\draw[ocean,very thick] (-2.771,-0.850) -- (-0.000,-1.700);
+\draw[ocean,very thick] (0.000,1.700) -- (2.771,0.850);
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-2.771,0.850) {1};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-2.771,-0.850) {2};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-0.000,-1.700) {3};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (2.771,-0.850) {4};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (2.771,0.850) {5};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Vertex & 0 & 1 & 2 & 3 & 4 & 5\\ \midrule
+Degree & 2 & 2 & 2 & 2 & 2 & 2\\
+Local independence & 2 & 2 & 2 & 2 & 2 & 2\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is 2. The largest union of neighborhoods of an adjacent pair has 4 vertices. The integer slack $n(L_s+2)-2S$ equals 0.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 6 of 6 labeled spanning trees attain 2 leaves. On the edge \((0,1)\), the union of open neighborhoods is \(\{0,1,2,5\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 2 peripheral leaves before spanning-tree extension.
+
+\clearpage
+\phantomsection\label{edition11}\addcontentsline{toc}{section}{The five-leaf star}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The five-leaf star\par}\medskip
+
+High local independence is concentrated at one vertex. The realized leaf number is much larger than the average guarantee.
+
+\[
+n=6,\quad |E|=5,\quad S=10,\quad L_s=5.
+\]
+
+The solid tree attains the maximum over all 1 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.700) -- (-2.771,0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (2.771,-0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (-0.000,-1.700);
+\draw[ocean,very thick] (0.000,1.700) -- (-2.771,-0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (2.771,0.850);
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-2.771,0.850) {1};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-2.771,-0.850) {2};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-0.000,-1.700) {3};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (2.771,-0.850) {4};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (2.771,0.850) {5};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Vertex & 0 & 1 & 2 & 3 & 4 & 5\\ \midrule
+Degree & 5 & 1 & 1 & 1 & 1 & 1\\
+Local independence & 5 & 1 & 1 & 1 & 1 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is $\frac{4}{3}$. The largest union of neighborhoods of an adjacent pair has 6 vertices. The integer slack $n(L_s+2)-2S$ equals 22.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 1 of 1 labeled spanning trees attain 5 leaves. On the edge \((0,1)\), the union of open neighborhoods is \(\{0,1,2,3,4,5\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 4 peripheral leaves before spanning-tree extension.
+
+\clearpage
+\phantomsection\label{edition12}\addcontentsline{toc}{section}{Completeness suppresses local independence}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Completeness suppresses local independence\par}\medskip
+
+Every open neighborhood is a clique. The graph still contains a spanning star.
+
+\[
+n=5,\quad |E|=10,\quad S=5,\quad L_s=4.
+\]
+
+The solid tree attains the maximum over all 125 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65,dashed] (-3.043,0.525) -- (-1.881,-1.375);
+\draw[slate!65,dashed] (-3.043,0.525) -- (1.881,-1.375);
+\draw[slate!65,dashed] (-3.043,0.525) -- (3.043,0.525);
+\draw[slate!65,dashed] (-1.881,-1.375) -- (1.881,-1.375);
+\draw[slate!65,dashed] (-1.881,-1.375) -- (3.043,0.525);
+\draw[slate!65,dashed] (1.881,-1.375) -- (3.043,0.525);
+\draw[ocean,very thick] (0.000,1.700) -- (-3.043,0.525);
+\draw[ocean,very thick] (0.000,1.700) -- (-1.881,-1.375);
+\draw[ocean,very thick] (0.000,1.700) -- (1.881,-1.375);
+\draw[ocean,very thick] (0.000,1.700) -- (3.043,0.525);
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-3.043,0.525) {1};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-1.881,-1.375) {2};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (1.881,-1.375) {3};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (3.043,0.525) {4};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Vertex & 0 & 1 & 2 & 3 & 4\\ \midrule
+Degree & 4 & 4 & 4 & 4 & 4\\
+Local independence & 1 & 1 & 1 & 1 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is 0. The largest union of neighborhoods of an adjacent pair has 5 vertices. The integer slack $n(L_s+2)-2S$ equals 20.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 5 of 125 labeled spanning trees attain 4 leaves. On the edge \((0,1)\), the union of open neighborhoods is \(\{0,1,2,3,4\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 3 peripheral leaves before spanning-tree extension.
+
+\clearpage
+\phantomsection\label{edition13}\addcontentsline{toc}{section}{The complete bipartite graph on five vertices}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The complete bipartite graph on five vertices\par}\medskip
+
+The two sides have different degrees. Each neighborhood is independent, so every local count equals its degree.
+
+\[
+n=5,\quad |E|=6,\quad S=12,\quad L_s=3.
+\]
+
+The solid tree attains the maximum over all 12 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65,dashed] (-3.043,0.525) -- (1.881,-1.375);
+\draw[slate!65,dashed] (-3.043,0.525) -- (3.043,0.525);
+\draw[ocean,very thick] (-3.043,0.525) -- (-1.881,-1.375);
+\draw[ocean,very thick] (0.000,1.700) -- (-1.881,-1.375);
+\draw[ocean,very thick] (0.000,1.700) -- (1.881,-1.375);
+\draw[ocean,very thick] (0.000,1.700) -- (3.043,0.525);
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-3.043,0.525) {1};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-1.881,-1.375) {2};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (1.881,-1.375) {3};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (3.043,0.525) {4};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Vertex & 0 & 1 & 2 & 3 & 4\\ \midrule
+Degree & 3 & 3 & 2 & 2 & 2\\
+Local independence & 3 & 3 & 2 & 2 & 2\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is $\frac{14}{5}$. The largest union of neighborhoods of an adjacent pair has 5 vertices. The integer slack $n(L_s+2)-2S$ equals 1.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 6 of 12 labeled spanning trees attain 3 leaves. On the edge \((0,2)\), the union of open neighborhoods is \(\{0,1,2,3,4\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 3 peripheral leaves before spanning-tree extension.
+
+\clearpage
+\phantomsection\label{edition14}\addcontentsline{toc}{section}{A regular bipartite equality case}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A regular bipartite equality case\par}\medskip
+
+One center in each part gives a double star with four leaves. The symmetric degrees make the incidence estimate tight.
+
+\[
+n=6,\quad |E|=9,\quad S=18,\quad L_s=4.
+\]
+
+The solid tree attains the maximum over all 81 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65,dashed] (-2.771,0.850) -- (2.771,-0.850);
+\draw[slate!65,dashed] (-2.771,0.850) -- (2.771,0.850);
+\draw[slate!65,dashed] (-2.771,-0.850) -- (2.771,-0.850);
+\draw[slate!65,dashed] (-2.771,-0.850) -- (2.771,0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (2.771,-0.850);
+\draw[ocean,very thick] (0.000,1.700) -- (-0.000,-1.700);
+\draw[ocean,very thick] (-2.771,-0.850) -- (-0.000,-1.700);
+\draw[ocean,very thick] (0.000,1.700) -- (2.771,0.850);
+\draw[ocean,very thick] (-2.771,0.850) -- (-0.000,-1.700);
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-2.771,0.850) {1};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-2.771,-0.850) {2};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-0.000,-1.700) {3};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (2.771,-0.850) {4};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (2.771,0.850) {5};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Vertex & 0 & 1 & 2 & 3 & 4 & 5\\ \midrule
+Degree & 3 & 3 & 3 & 3 & 3 & 3\\
+Local independence & 3 & 3 & 3 & 3 & 3 & 3\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is 4. The largest union of neighborhoods of an adjacent pair has 6 vertices. The integer slack $n(L_s+2)-2S$ equals 0.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 9 of 81 labeled spanning trees attain 4 leaves. On the edge \((0,3)\), the union of open neighborhoods is \(\{0,1,2,3,4,5\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 4 peripheral leaves before spanning-tree extension.
+
+\clearpage
+\phantomsection\label{edition15}\addcontentsline{toc}{section}{A triangle attached to a square}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A triangle attached to a square\par}\medskip
+
+One new vertex creates triangles in selected neighborhoods while leaving other local independent sets intact.
+
+\[
+n=5,\quad |E|=6,\quad S=9,\quad L_s=3.
+\]
+
+The solid tree attains the maximum over all 11 spanning trees of this labeled graph. Shaded vertices have degree one in the drawn tree. Vertex labels identify the local quantities in the table.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65,dashed] (-1.881,-1.375) -- (1.881,-1.375);
+\draw[slate!65,dashed] (-3.043,0.525) -- (3.043,0.525);
+\draw[ocean,very thick] (0.000,1.700) -- (-3.043,0.525);
+\draw[ocean,very thick] (-3.043,0.525) -- (-1.881,-1.375);
+\draw[ocean,very thick] (0.000,1.700) -- (1.881,-1.375);
+\draw[ocean,very thick] (0.000,1.700) -- (3.043,0.525);
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (0.000,1.700) {0};
+\node[circle,fill=white,draw=slate,inner sep=3.5pt] at (-3.043,0.525) {1};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (-1.881,-1.375) {2};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (1.881,-1.375) {3};
+\node[circle,fill=sand,draw=slate,inner sep=3.5pt] at (3.043,0.525) {4};
+
+\end{tikzpicture}\end{center}
+\excaption{Solid edges form the maximizing spanning tree. Dashed edges belong to the ambient graph only.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Vertex & 0 & 1 & 2 & 3 & 4\\ \midrule
+Degree & 3 & 3 & 2 & 2 & 2\\
+Local independence & 2 & 2 & 2 & 2 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The theoretical lower bound is $\frac{8}{5}$. The largest union of neighborhoods of an adjacent pair has 5 vertices. The integer slack $n(L_s+2)-2S$ equals 7.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Counting the maximizing trees}\par
+Exactly 4 of 11 labeled spanning trees attain 3 leaves. On the edge \((0,1)\), the union of open neighborhoods is \(\{0,1,2,3,4\}\). Attaching these vertices to the two centers gives the explicit intermediate guarantee of 3 peripheral leaves before spanning-tree extension.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/tree-leaves/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}

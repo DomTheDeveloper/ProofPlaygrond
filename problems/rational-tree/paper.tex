@@ -9,12 +9,34 @@
 \setlength{\parskip}{6pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\pagestyle{empty}
+\pagestyle{plain}
 \raggedbottom
 \hypersetup{pdftitle={A Shortest-Path Tree of the Rationals},pdfsubject={OEIS A226247}}
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}First appearances of rationals}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\geometry{paperwidth=7.4in,paperheight=9.35in,left=.66in,right=.66in,top=.58in,bottom=.62in,footskip=21pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.45ex plus .3ex minus .2ex}{.6ex}{\normalfont\large\sffamily\bfseries}}
+\makeatother
 \begin{document}
+\pdfbookmark[1]{Statement and proof}{opening}
 \color{ink}
-{\sffamily\small\color{accent}Math Playground\hfill OEIS A226247\par}
+{\sffamily\small\color{accent}Mathematics\hfill OEIS A226247\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries A Shortest-Path Tree of the Rationals\par}
 {\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/72d2906000d77bb4d2d1c5bd5f93211f3876ee44}{Original recurrence proof, July 23, 2026}\par}
@@ -39,7 +61,36 @@ Summing the counts yields $1,1,2,2,3,5,7$ from level zero and the recurrence sta
 
 In April 2025, mathmasterzach derived this recurrence from a transfer matrix in response to Kagey's question. In the Lean development the scalar sequence is defined using constructor counts. An explicit bijection between its level and the finite set of first-reached rational values would finish the cardinality statement. \href{https://peterkagey.com/problems/137/}{Kagey's problem and the earlier derivation.}
 
-\section*{Sources}
+
+\clearpage
+\newgeometry{left=.75in,right=.75in,top=.78in,bottom=.72in,headheight=16pt,headsep=13pt,footskip=25pt}
+\pagestyle{edition}
+\fontsize{11.5}{14.5}\selectfont
+\pdfbookmark[1]{Guide to the paper}{editionguide}
+{\sffamily\small\color{accent}Enumerative combinatorics\par}\medskip
+{\LARGE\bfseries\sffamily Guide to the paper\par}\smallskip
+The four rational intervals turn a branching search into a small integer recurrence. The examples check that recurrence against an independent breadth-first search with reduced fractions. At large depths a table gives the extreme values and the state counts.
+
+\vspace{7pt}{\large\bfseries\sffamily Arguments and algorithms\par}\smallskip
+\noindent\hyperref[edition0]{Two maps on reduced fractions}\ \hfill\ {\color{accent}\pageref{edition0}}\par\vspace{-1pt}
+\noindent\hyperref[edition1]{The four interval types}\ \hfill\ {\color{accent}\pageref{edition1}}\par\vspace{-1pt}
+\noindent\hyperref[edition2]{From the transition matrix to a recurrence}\ \hfill\ {\color{accent}\pageref{edition2}}\par\vspace{-1pt}
+\noindent\hyperref[edition3]{An ordinary generating function}\ \hfill\ {\color{accent}\pageref{edition3}}\par\vspace{-1pt}
+\noindent\hyperref[edition4]{A trajectory of state populations}\ \hfill\ {\color{accent}\pageref{edition4}}\par\vspace{-1pt}
+\noindent\hyperref[edition5]{Checking first appearance directly}\ \hfill\ {\color{accent}\pageref{edition5}}\par\vspace{-1pt}
+\vspace{7pt}{\large\bfseries\sffamily Worked examples\par}\smallskip
+\noindent\hyperref[edition6]{The first nonzero rational}\ \hfill\ {\color{accent}\pageref{edition6}}\par\vspace{-1pt}
+\noindent\hyperref[edition7]{The first negative rational}\ \hfill\ {\color{accent}\pageref{edition7}}\par\vspace{-1pt}
+\noindent\hyperref[edition8]{When a reciprocal retraces an edge}\ \hfill\ {\color{accent}\pageref{edition8}}\par\vspace{-1pt}
+\noindent\hyperref[edition9]{A positive proper fraction}\ \hfill\ {\color{accent}\pageref{edition9}}\par\vspace{-1pt}
+\noindent\hyperref[edition10]{All four types are present}\ \hfill\ {\color{accent}\pageref{edition10}}\par\vspace{-1pt}
+\noindent\hyperref[edition11]{Seven arrivals at one depth}\ \hfill\ {\color{accent}\pageref{edition11}}\par\vspace{-1pt}
+\noindent\hyperref[edition12]{Separating arrivals from revisits}\ \hfill\ {\color{accent}\pageref{edition12}}\par\vspace{-1pt}
+\noindent\hyperref[edition13]{Beyond a hand-drawn tree}\ \hfill\ {\color{accent}\pageref{edition13}}\par\vspace{-1pt}
+\noindent\hyperref[edition14]{Growth in three active populations}\ \hfill\ {\color{accent}\pageref{edition14}}\par\vspace{-1pt}
+\noindent\hyperref[edition15]{A check at depth seventeen}\ \hfill\ {\color{accent}\pageref{edition15}}\par\vspace{-1pt}
+
+\medskip{\large\bfseries\sffamily Sources\par}
 {\small
 \begin{itemize}
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
@@ -47,4 +98,695 @@ In April 2025, mathmasterzach derived this recurrence from a transfer matrix in 
 \item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/f14200cfbd7a5b23839ce72e69eb99d2df603b20/FormalConjectures/OEIS/226247.lean}{Lean development of canonical depth and the rank recurrence}
 \end{itemize}
 }
+
+\clearpage
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{Two maps on reduced fractions}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Two maps on reduced fractions\par}\medskip
+
+Store $x=a/b$ in lowest terms with $b>0$. Adding one preserves the denominator, and the reciprocal move exchanges the two coordinates up to sign. At zero only addition is legal.
+
+\[
+f(a/b)=(a+b)/b,\qquad g(a/b)=-b/a\quad(a\ne0).
+\]
+
+Both transformations preserve coprimality. Normalize a negative denominator by negating numerator and denominator together. Two independently generated paths can now be compared by equality of integer pairs.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Input & $f(x)$ & $g(x)$\\ \midrule
+\(0\) & \(1\) & undefined\\
+\(1\) & \(2\) & \(-1\)\\
+\(-1\) & \(0\) & \(1\)\\
+\(\frac{1}{2}\) & \(\frac{3}{2}\) & \(-2\)\\
+\(\frac{-2}{3}\) & \(\frac{1}{3}\) & \(\frac{3}{2}\)\\
+\bottomrule\end{tabular}\end{center}
+
+
+The reciprocal is its own inverse on nonzero rationals. Any two successive reciprocal steps revisit a value and are unnecessary on a shortest path.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{The four interval types}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The four interval types\par}\medskip
+
+For a canonical child retain the positive-direction edges prescribed by its type. From $A$ addition gives another $A$ and a reciprocal gives $C$. From $B$ the corresponding results have types $A$ and $D$.
+
+\[
+A=(1,\infty),\quad B=(0,1],\quad C=(-1,0),\quad D=(-\infty,-1].
+\]
+
+A type $C$ vertex retains addition into $B$. A type $D$ vertex retains no children. Other legal game edges still exist in the original graph; they reach values already represented by the canonical tree at a sufficiently low depth.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Parent & Canonical children & Representative\\ \midrule
+$A$ & $A,C$ & $2$\\
+$B$ & $A,D$ & $1$\\
+$C$ & $B$ & $-1/2$\\
+$D$ & none & $-1$\\
+\bottomrule\end{tabular}\end{center}
+
+
+The root is a separate vertex with value zero. Its single child has value one and type $B$, which fixes the indexing for all subsequent counts.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{From the transition matrix to a recurrence}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily From the transition matrix to a recurrence\par}\medskip
+
+Use column vectors ordered $A,B,C,D$. Children in each type are counted by the corresponding row of the matrix. The root seeds the recurrence at depth one.
+
+\[
+v_{n+1}=\begin{pmatrix}1&1&0&0\\0&0&1&0\\1&0&0&0\\0&1&0&0\end{pmatrix}v_n,\qquad v_1=(0,1,0,0)^{\mathsf T}.
+\]
+
+In particular $C_{n+1}=A_n$ and $B_{n+1}=C_n$. Once those shifts apply, $A_{n+1}=A_n+A_{n-2}$. The other coordinates inherit the same delayed addition, with the initial levels checked separately.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Depth & $A$ & $B$ & $C$ & $D$ & Total\\ \midrule
+1 & 0 & 1 & 0 & 0 & 1\\
+2 & 1 & 0 & 0 & 1 & 2\\
+3 & 1 & 0 & 1 & 0 & 2\\
+4 & 1 & 1 & 1 & 0 & 3\\
+5 & 2 & 1 & 1 & 1 & 5\\
+\bottomrule\end{tabular}\end{center}
+
+
+Summing the four coordinates yields $a_n=a_{n-1}+a_{n-3}$ for $n\ge4$. The constructor counts in the formal development obey this identity.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{An ordinary generating function}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily An ordinary generating function\par}\medskip
+
+Let $A(z)=\sum_{n\ge0}a_nz^n$. Multiply by the recurrence polynomial and inspect the coefficients before the recurrence begins. The initial values are $1,1,2,2$.
+
+\[
+(1-z-z^3)A(z)=1+z^2-z^3.
+\]
+
+For example, the coefficient of $z^2$ is $2-1=1$ and the coefficient of $z^3$ is $2-2-1=-1$. Every coefficient from the fourth degree vanishes. This produces a formal power series identity with no convergence assumption.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.769,0.255);
+\node[anchor=north,font=\scriptsize] at (0.385,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.385,0.335) {1};
+\path[fill=ocean] (1.350,0.000) rectangle (2.119,0.255);
+\node[anchor=north,font=\scriptsize] at (1.735,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.735,0.335) {1};
+\path[fill=ocean] (2.700,0.000) rectangle (3.470,0.510);
+\node[anchor=north,font=\scriptsize] at (3.085,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.085,0.590) {2};
+\path[fill=ocean] (4.050,0.000) rectangle (4.820,0.510);
+\node[anchor=north,font=\scriptsize] at (4.435,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.435,0.590) {2};
+\path[fill=ocean] (5.400,0.000) rectangle (6.170,0.765);
+\node[anchor=north,font=\scriptsize] at (5.785,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (5.785,0.845) {3};
+\path[fill=ocean] (6.750,0.000) rectangle (7.519,1.275);
+\node[anchor=north,font=\scriptsize] at (7.135,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (7.135,1.355) {5};
+\path[fill=ocean] (8.100,0.000) rectangle (8.870,1.785);
+\node[anchor=north,font=\scriptsize] at (8.485,-0.180) {6};
+\node[anchor=south,font=\scriptsize] at (8.485,1.865) {7};
+\path[fill=ocean] (9.450,0.000) rectangle (10.220,2.550);
+\node[anchor=north,font=\scriptsize] at (9.835,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (9.835,2.630) {10};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new rational values};
+
+\end{tikzpicture}\end{center}
+\excaption{First-appearance counts, with zero included as one value at depth zero.}
+
+Expanding the reciprocal denominator by repeated addition reproduces the integer sequence. An alternative is to iterate the transition matrix and retain all four state counts.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A coefficient check}\par
+The terms through degree six are $1+z+2z^2+2z^3+3z^4+5z^5+7z^6$. At degree six the product with $1-z-z^3$ gives $7-5-2=0$. The exceptional numerator coefficient at degree three is why the scalar recurrence is stated from depth four.
+
+\clearpage
+\phantomsection\label{edition4}\addcontentsline{toc}{section}{A trajectory of state populations}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A trajectory of state populations\par}\medskip
+
+Keep three of the four state counts as coordinates. Each depth becomes a point in population space. The missing fourth count is recovered by shifting $B$ forward one level.
+
+\[
+(A_{n+1},B_{n+1},C_{n+1})=(A_n+B_n,C_n,A_n).
+\]
+
+The projected dynamics close on these three coordinates. Type $D$ is terminal, so it contributes to a level total but never affects the next triple. This explains the cubic denominator of the generating function.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[-{Stealth},slate] (0.000,0.000) -- (5.600,0.000);
+\node[anchor=north,font=\small] at (5.600,0.000) {$A_n$};
+\node[below,font=\scriptsize] at (5.000,0.000) {$28$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (2.128,1.288);
+\node[anchor=west,font=\small] at (2.128,1.288) {$B_n$};
+\node[below right,font=\scriptsize] at (1.900,1.150) {$13$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (0.000,2.968);
+\node[anchor=south,font=\small] at (0.000,2.968) {$C_n$};
+\node[left,font=\scriptsize] at (0.000,2.650) {$19$};
+\draw[ocean!65,thin] (0.146,0.088) -- (0.179,0.000);
+\draw[ocean!65,thin] (0.179,0.000) -- (0.179,0.139);
+\draw[ocean!65,thin] (0.179,0.139) -- (0.325,0.228);
+\draw[ocean!65,thin] (0.325,0.228) -- (0.503,0.228);
+\draw[ocean!65,thin] (0.503,0.228) -- (0.682,0.367);
+\draw[ocean!65,thin] (0.682,0.367) -- (1.007,0.595);
+\draw[ocean!65,thin] (1.007,0.595) -- (1.510,0.823);
+\draw[ocean!65,thin] (1.510,0.823) -- (2.192,1.191);
+\draw[ocean!65,thin] (2.192,1.191) -- (3.198,1.786);
+\draw[ocean!65,thin] (3.198,1.786) -- (4.708,2.609);
+\draw[ocean!65,thin] (4.708,2.609) -- (6.900,3.800);
+\fill[clay] (6.900,3.800) circle (.055cm);
+\fill[clay] (4.708,2.609) circle (.055cm);
+\fill[clay] (3.198,1.786) circle (.055cm);
+\fill[clay] (2.192,1.191) circle (.055cm);
+\fill[clay] (1.510,0.823) circle (.055cm);
+\fill[clay] (1.007,0.595) circle (.055cm);
+\fill[clay] (0.146,0.088) circle (.055cm);
+\fill[clay] (0.325,0.228) circle (.055cm);
+\fill[clay] (0.503,0.228) circle (.055cm);
+\fill[clay] (0.682,0.367) circle (.055cm);
+\fill[clay] (0.179,0.000) circle (.055cm);
+\fill[clay] (0.179,0.139) circle (.055cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Oblique plot of levels one through twelve; segments join successive depths and each axis has its own scale.}
+
+At depth one the point is $(0,1,0)$. After one step it is $(1,0,0)$, even though the entire level also includes a terminal vertex of type $D$.
+
+\clearpage
+\phantomsection\label{edition5}\addcontentsline{toc}{section}{Checking first appearance directly}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Checking first appearance directly\par}\medskip
+
+Breadth-first search can test the interpretation without the constructor rules. Keep a global set of previously seen rationals and generate both legal operations from the current frontier.
+
+\[
+F_{n+1}=\bigl(f(F_n)\cup g(F_n\setminus\{0\})\bigr)\setminus\bigcup_{j=0}^n F_j.
+\]
+
+Every value created at this step has a path of length at most $n+1$. Removing all earlier levels makes this bound exact. Deduplicate candidate outputs within the new frontier as well.
+
+{\small\sffamily\bfseries\color{ocean}Independent breadth-first check\par}
+\begin{quote}\small\begin{verbatim}
+front = {0}; seen = copy(front)
+for depth in 1..limit:
+    candidates = {x + 1 for x in front}
+    candidates |= {-1/x for nonzero x in front}
+    front = candidates minus seen
+    add every member of front to seen
+    report size(front)
+\end{verbatim}\end{quote}
+
+
+The examples below use exact fractions. This finite comparison through depth seventeen is evidence about the rational levels. The repository identifies a remaining Lean equivalence between their cardinality and the constructor count.
+
+\clearpage
+\phantomsection\label{edition6}\addcontentsline{toc}{section}{The first nonzero rational}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The first nonzero rational\par}\medskip
+
+At depth one the positive interval includes its endpoint. A reciprocal from zero is unavailable.
+
+\[
+|F_{1}|=1,\qquad \left|\bigcup_{j=0}^{1} F_j\right|=2.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.000);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,0.080) {0};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,2.550);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,2.630) {1};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.000);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,0.080) {0};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.000);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,0.080) {0};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 0 & --- & ---\\
+B & 1 & \(1\) & \(1\)\\
+C & 0 & --- & ---\\
+D & 0 & --- & ---\\
+\bottomrule\end{tabular}\end{center}
+
+
+The complete frontier is \(\{1\}\).
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 1, attained at \(1\). Read \texttt{f} left to right from zero to obtain that value. The previous frontier emits 1 legal outputs. Of these, 0 repeat a same-step output and 0 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\clearpage
+\phantomsection\label{edition7}\addcontentsline{toc}{section}{The first negative rational}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The first negative rational\par}\medskip
+
+Both legal operations from one produce a new value. They occupy different interval types.
+
+\[
+|F_{2}|=2,\qquad \left|\bigcup_{j=0}^{2} F_j\right|=4.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {1};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.000);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,0.080) {0};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.000);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,0.080) {0};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.550);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,2.630) {1};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 1 & \(2\) & \(2\)\\
+B & 0 & --- & ---\\
+C & 0 & --- & ---\\
+D & 1 & \(-1\) & \(-1\)\\
+\bottomrule\end{tabular}\end{center}
+
+
+The complete frontier is \(\{-1,2\}\).
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 1, attained at \(-1\). Read \texttt{fg} left to right from zero to obtain that value. The previous frontier emits 2 legal outputs. Of these, 0 repeat a same-step output and 0 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\clearpage
+\phantomsection\label{edition8}\addcontentsline{toc}{section}{When a reciprocal retraces an edge}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily When a reciprocal retraces an edge\par}\medskip
+
+The move from minus one back to one is already accounted for. Counting operation strings would include it again.
+
+\[
+|F_{3}|=2,\qquad \left|\bigcup_{j=0}^{3} F_j\right|=6.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {1};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.000);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,0.080) {0};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {1};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.000);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,0.080) {0};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 1 & \(3\) & \(3\)\\
+B & 0 & --- & ---\\
+C & 1 & \(\frac{-1}{2}\) & \(\frac{-1}{2}\)\\
+D & 0 & --- & ---\\
+\bottomrule\end{tabular}\end{center}
+
+
+The complete frontier is \(\{\frac{-1}{2},3\}\).
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 2, attained at \(\frac{-1}{2}\). Read \texttt{ffg} left to right from zero to obtain that value. The previous frontier emits 4 legal outputs. Of these, 0 repeat a same-step output and 2 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\clearpage
+\phantomsection\label{edition9}\addcontentsline{toc}{section}{A positive proper fraction}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A positive proper fraction\par}\medskip
+
+The value one half arises by adding one to negative one half. This is the first nonintegral positive vertex.
+
+\[
+|F_{4}|=3,\qquad \left|\bigcup_{j=0}^{4} F_j\right|=9.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {1};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,2.550);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,2.630) {1};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {1};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.000);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,0.080) {0};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 1 & \(4\) & \(4\)\\
+B & 1 & \(\frac{1}{2}\) & \(\frac{1}{2}\)\\
+C & 1 & \(\frac{-1}{3}\) & \(\frac{-1}{3}\)\\
+D & 0 & --- & ---\\
+\bottomrule\end{tabular}\end{center}
+
+
+The scalar check is $a_{4}=a_{3}+a_{1}=2+1=3$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 3, attained at \(\frac{-1}{3}\). Read \texttt{fffg} left to right from zero to obtain that value. The previous frontier emits 4 legal outputs. Of these, 0 repeat a same-step output and 1 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\clearpage
+\phantomsection\label{edition10}\addcontentsline{toc}{section}{All four types are present}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily All four types are present\par}\medskip
+
+The terminal type reappears after a gap. A level may have new terminal vertices even though none has canonical children.
+
+\[
+|F_{5}|=5,\qquad \left|\bigcup_{j=0}^{5} F_j\right|=14.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {2};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.275);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,1.355) {1};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.275);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,1.355) {1};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,1.275);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,1.355) {1};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 2 & \(\frac{3}{2}\) & \(5\)\\
+B & 1 & \(\frac{2}{3}\) & \(\frac{2}{3}\)\\
+C & 1 & \(\frac{-1}{4}\) & \(\frac{-1}{4}\)\\
+D & 1 & \(-2\) & \(-2\)\\
+\bottomrule\end{tabular}\end{center}
+
+
+The scalar check is $a_{5}=a_{4}+a_{2}=3+2=5$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 4, attained at \(\frac{-1}{4}\). Read \texttt{ffffg} left to right from zero to obtain that value. The previous frontier emits 6 legal outputs. Of these, 0 repeat a same-step output and 1 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\clearpage
+\phantomsection\label{edition11}\addcontentsline{toc}{section}{Seven arrivals at one depth}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Seven arrivals at one depth\par}\medskip
+
+This level checks the recurrence after all initial values have been consumed.
+
+\[
+|F_{6}|=7,\qquad \left|\bigcup_{j=0}^{6} F_j\right|=21.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {3};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.850);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,0.930) {1};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.700);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,1.780) {2};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.850);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,0.930) {1};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 3 & \(\frac{5}{3}\) & \(6\)\\
+B & 1 & \(\frac{3}{4}\) & \(\frac{3}{4}\)\\
+C & 2 & \(\frac{-2}{3}\) & \(\frac{-1}{5}\)\\
+D & 1 & \(\frac{-3}{2}\) & \(\frac{-3}{2}\)\\
+\bottomrule\end{tabular}\end{center}
+
+
+The scalar check is $a_{6}=a_{5}+a_{3}=5+2=7$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 5, attained at \(\frac{-1}{5}\). Read \texttt{fffffg} left to right from zero to obtain that value. The previous frontier emits 10 legal outputs. Of these, 0 repeat a same-step output and 3 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\clearpage
+\phantomsection\label{edition12}\addcontentsline{toc}{section}{Separating arrivals from revisits}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Separating arrivals from revisits\par}\medskip
+
+When more words reach the same rational, removing values from the global seen set matters increasingly.
+
+\[
+|F_{7}|=10,\qquad \left|\bigcup_{j=0}^{7} F_j\right|=31.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {4};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.275);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,1.355) {2};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.912);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,1.992) {3};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.637);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,0.717) {1};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 4 & \(\frac{7}{4}\) & \(7\)\\
+B & 2 & \(\frac{1}{3}\) & \(\frac{4}{5}\)\\
+C & 3 & \(\frac{-3}{5}\) & \(\frac{-1}{6}\)\\
+D & 1 & \(\frac{-4}{3}\) & \(\frac{-4}{3}\)\\
+\bottomrule\end{tabular}\end{center}
+
+
+The scalar check is $a_{7}=a_{6}+a_{4}=7+3=10$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 6, attained at \(\frac{-1}{6}\). Read \texttt{ffffffg} left to right from zero to obtain that value. The previous frontier emits 14 legal outputs. Of these, 0 repeat a same-step output and 4 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\clearpage
+\phantomsection\label{edition13}\addcontentsline{toc}{section}{Beyond a hand-drawn tree}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Beyond a hand-drawn tree\par}\medskip
+
+The operation strings already branch too widely for a compact drawing. Interval populations retain the information needed for the recurrence.
+
+\[
+|F_{9}|=22,\qquad \left|\bigcup_{j=0}^{9} F_j\right|=68.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {9};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.133);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,1.213) {4};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.700);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,1.780) {6};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.850);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,0.930) {3};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 9 & \(\frac{7}{5}\) & \(9\)\\
+B & 4 & \(\frac{3}{7}\) & \(\frac{6}{7}\)\\
+C & 6 & \(\frac{-3}{4}\) & \(\frac{-1}{8}\)\\
+D & 3 & \(\frac{-5}{2}\) & \(\frac{-6}{5}\)\\
+\bottomrule\end{tabular}\end{center}
+
+
+The scalar check is $a_{9}=a_{8}+a_{6}=15+7=22$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 11, attained at \(\frac{-3}{11}\). Read \texttt{fffgffffg} left to right from zero to obtain that value. The previous frontier emits 30 legal outputs. Of these, 0 repeat a same-step output and 8 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\clearpage
+\phantomsection\label{edition14}\addcontentsline{toc}{section}{Growth in three active populations}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Growth in three active populations\par}\medskip
+
+The fourth type still contributes to the total, although its outgoing column is zero.
+
+\[
+|F_{12}|=69,\qquad \left|\bigcup_{j=0}^{12} F_j\right|=216.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {28};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.184);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,1.264) {13};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.730);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,1.810) {19};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.820);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,0.900) {9};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 28 & \(\frac{9}{7}\) & \(12\)\\
+B & 13 & \(\frac{3}{10}\) & \(\frac{9}{10}\)\\
+C & 19 & \(\frac{-4}{5}\) & \(\frac{-1}{11}\)\\
+D & 9 & \(\frac{-7}{2}\) & \(\frac{-9}{8}\)\\
+\bottomrule\end{tabular}\end{center}
+
+
+The scalar check is $a_{12}=a_{11}+a_{9}=47+22=69$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 24, attained at \(\frac{-5}{24}\). Read \texttt{fffffgfffffg} left to right from zero to obtain that value. The previous frontier emits 94 legal outputs. Of these, 0 repeat a same-step output and 25 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\clearpage
+\phantomsection\label{edition15}\addcontentsline{toc}{section}{A check at depth seventeen}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A check at depth seventeen\par}\medskip
+
+The independent rational frontier is large enough to test several rounds beyond the illustrative small tree.
+
+\[
+|F_{17}|=466,\qquad \left|\bigcup_{j=0}^{17} F_j\right|=1466.
+\]
+
+Within each nonempty type, the least and greatest entries are compared as reduced fractions. The extreme values do not imply that every rational between them is present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (5.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (5.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (5.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (5.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {A};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {189};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.187);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {B};
+\node[anchor=south,font=\scriptsize] at (1.863,1.267) {88};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.740);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {C};
+\node[anchor=south,font=\scriptsize] at (3.313,1.820) {129};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.810);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {D};
+\node[anchor=south,font=\scriptsize] at (4.763,0.890) {60};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {new values by type};
+
+\end{tikzpicture}\end{center}
+\excaption{Each bar counts first arrivals in one interval type.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Type & Count & Least value & Greatest value\\ \midrule
+A & 189 & \(\frac{7}{6}\) & \(17\)\\
+B & 88 & \(\frac{2}{11}\) & \(\frac{14}{15}\)\\
+C & 129 & \(\frac{-13}{16}\) & \(\frac{-1}{16}\)\\
+D & 60 & \(-6\) & \(\frac{-14}{13}\)\\
+\bottomrule\end{tabular}\end{center}
+
+
+The scalar check is $a_{17}=a_{16}+a_{14}=318+148=466$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A shortest word for a large denominator}\par
+Within this level a largest denominator is 91, attained at \(\frac{-19}{91}\). Read \texttt{ffffgfffffgfffffg} left to right from zero to obtain that value. The previous frontier emits 636 legal outputs. Of these, 0 repeat a same-step output and 170 distinct outputs have already appeared. The remainder gives the displayed first-appearance count.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/rational-tree/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}

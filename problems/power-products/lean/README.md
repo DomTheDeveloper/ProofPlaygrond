@@ -18,7 +18,7 @@ lake env leanchecker --verbose PowerProducts.General PowerProducts.Radical Power
 
 [Audit declarations](Audit.lean) · [Paper](../paper.pdf)
 
-[Passing build, axiom reports and kernel replay](https://github.com/DomTheDeveloper/math-playground/actions/runs/46218938332)
+[Passing build, axiom reports and kernel replay](https://github.com/DomTheDeveloper/math/actions/runs/46218938332)
 
 ## Original counterexample
 

@@ -11,12 +11,34 @@
 \raggedbottom
 \newcommand{\subhead}[1]{\par\medskip{\large\sffamily\bfseries #1}\par\nobreak}
 \hypersetup{pdftitle={Equal GCDs among Seven Semiprimes},pdfsubject={A sharp threshold for equal pairwise greatest common divisors}}
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Seven semiprimes}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\geometry{paperwidth=7.4in,paperheight=9.35in,left=.66in,right=.66in,top=.58in,bottom=.62in,footskip=21pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.45ex plus .3ex minus .2ex}{.6ex}{\normalfont\large\sffamily\bfseries}}
+\makeatother
 \begin{document}
+\pdfbookmark[1]{Statement and proof}{opening}
 \color{ink}
-{\sffamily\small\color{accent}Math Playground\hfill Number theory and combinatorics\par}
+{\sffamily\small\color{accent}Mathematics\hfill Number theory and combinatorics\par}
 \vspace{3pt}{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{5pt}
 {\LARGE\sffamily\bfseries Equal GCDs among Seven Semiprimes\par}
-{\small\sffamily\href{https://github.com/DomTheDeveloper/math-playground/commit/c5fb9d3fba13134a5bd805fd3d92ec519e225659}{Original Lean proof, November 28, 2026}\par}
+{\small\sffamily\href{https://github.com/DomTheDeveloper/math/commit/c5fb9d3fba13134a5bd805fd3d92ec519e225659}{Original Lean proof, November 28, 2026}\par}
 
 \textbf{Theorem.} Every set of at least seven distinct semiprimes contains three elements $a,b,c$ with
 \[
@@ -42,7 +64,7 @@ Within either group the three pairwise gcds are three different primes. A triple
 Represent $pq$ for $p\ne q$ by $\{(p,1),(q,1)\}$, and $p^2$ by $\{(p,1),(p,2)\}$. The second copy of $p$ occurs only in the set for $p^2$. Among distinct semiprimes, equal pairwise gcds therefore correspond exactly to equal pairwise intersections. Abbott, Hanson and Sauer determined the extremal bound for two-element sets in 1972. The proof above gives the arithmetic case directly.
 
 {\small \href{https://doi.org/10.1016/0097-3165(72)90103-3}{H.~L. Abbott, D.~Hanson and N.~Sauer, \emph{Intersection theorems for systems of sets}, J.~Combin. Theory Ser.~A \textbf{12} (1972), 381--389.}\par}
-{\small \href{https://github.com/DomTheDeveloper/math-playground/blob/main/problems/seven-semiprimes/lean/Semiprimes.lean}{Lean proof and the six-element certificate.}\par}
+{\small \href{https://github.com/DomTheDeveloper/math/blob/main/problems/seven-semiprimes/lean/Semiprimes.lean}{Lean proof and the six-element certificate.}\par}
 
 \clearpage
 \subhead{Which six-element families avoid the triple?}
@@ -60,4 +82,593 @@ Matching numbers add across components. Six edges give $6\le3\sum\nu\le6$, so ev
 
 \subhead{Two consequences}
 Every six-element obstruction uses exactly six primes, each dividing exactly two members. In particular six semiprimes suffice whenever at least one is a square. The example on page one shows why the squarefree case still requires seven. The Lean theorem \texttt{six\_obstruction\_iff} proves both directions for every six-element set. Its arithmetic proof extracts the three common primes from a triple of intersecting factorizations. Each of those primes already occurs twice, so the other three members must form a coprime second triangle.
+\clearpage
+\newgeometry{left=.75in,right=.75in,top=.78in,bottom=.72in,headheight=16pt,headsep=13pt,footskip=25pt}
+\pagestyle{edition}
+\fontsize{11.5}{14.5}\selectfont
+\pdfbookmark[1]{Guide to the paper}{editionguide}
+{\sffamily\small\color{accent}Number theory and combinatorics\par}\medskip
+{\LARGE\bfseries\sffamily Guide to the paper\par}\smallskip
+The opening proof gives the sharp threshold and classifies the obstruction. The following arguments translate the arithmetic into a graph, give two witness searches, and test how small changes to the six-element obstruction create a qualifying triple.
+
+\vspace{7pt}{\large\bfseries\sffamily Arguments and algorithms\par}\smallskip
+\noindent\hyperref[edition0]{What values can a common gcd take?}\ \hfill\ {\color{accent}\pageref{edition0}}\par\vspace{-1pt}
+\noindent\hyperref[edition1]{Prime squares and private endpoints}\ \hfill\ {\color{accent}\pageref{edition1}}\par\vspace{-1pt}
+\noindent\hyperref[edition2]{Extracting a witness from seven inputs}\ \hfill\ {\color{accent}\pageref{edition2}}\par\vspace{-1pt}
+\noindent\hyperref[edition3]{The matching budget in one component}\ \hfill\ {\color{accent}\pageref{edition3}}\par\vspace{-1pt}
+\noindent\hyperref[edition4]{Three incidence coordinates}\ \hfill\ {\color{accent}\pageref{edition4}}\par\vspace{-1pt}
+\noindent\hyperref[edition5]{Verifying the six-prime experiment}\ \hfill\ {\color{accent}\pageref{edition5}}\par\vspace{-1pt}
+\vspace{7pt}{\large\bfseries\sffamily Worked examples\par}\smallskip
+\noindent\hyperref[edition6]{A three-edge star}\ \hfill\ {\color{accent}\pageref{edition6}}\par\vspace{-1pt}
+\noindent\hyperref[edition7]{A matching of prime squares}\ \hfill\ {\color{accent}\pageref{edition7}}\par\vspace{-1pt}
+\noindent\hyperref[edition8]{A triangle has no core}\ \hfill\ {\color{accent}\pageref{edition8}}\par\vspace{-1pt}
+\noindent\hyperref[edition9]{Five edges in a path}\ \hfill\ {\color{accent}\pageref{edition9}}\par\vspace{-1pt}
+\noindent\hyperref[edition10]{An odd cycle with five edges}\ \hfill\ {\color{accent}\pageref{edition10}}\par\vspace{-1pt}
+\noindent\hyperref[edition11]{The extremal pair of triangles}\ \hfill\ {\color{accent}\pageref{edition11}}\par\vspace{-1pt}
+\noindent\hyperref[edition12]{Replacing one edge by a square}\ \hfill\ {\color{accent}\pageref{edition12}}\par\vspace{-1pt}
+\noindent\hyperref[edition13]{Adding a bridge between triangles}\ \hfill\ {\color{accent}\pageref{edition13}}\par\vspace{-1pt}
+\noindent\hyperref[edition14]{Adding an isolated seventh edge}\ \hfill\ {\color{accent}\pageref{edition14}}\par\vspace{-1pt}
+\noindent\hyperref[edition15]{Several simultaneous witnesses}\ \hfill\ {\color{accent}\pageref{edition15}}\par\vspace{-1pt}
+
+\clearpage
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{What values can a common gcd take?}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily What values can a common gcd take?\par}\medskip
+
+Two distinct semiprimes sharing a prime $p$ can be written $pu,pv$ with $u,v$ distinct primes. This remains true if one of $u,v$ equals $p$.
+
+\[
+\gcd(pu,pv)=p\gcd(u,v)=p.
+\]
+
+There are therefore two ways to obtain three equal gcds. Either all three members involve the same prime, or the members are pairwise coprime. These possibilities can be checked independently.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Triple & Three gcds & Common value\\ \midrule
+$(6,10,14)$ & $(2,2,2)$ & 2\\
+$(4,9,25)$ & $(1,1,1)$ & 1\\
+$(6,10,15)$ & $(2,3,5)$ & none\\
+\bottomrule\end{tabular}\end{center}
+
+
+The last line explains why pairwise intersection by itself is insufficient. The identity of the shared prime matters.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{Prime squares and private endpoints}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Prime squares and private endpoints\par}\medskip
+
+A square must represent two occurrences of one prime without introducing a loop into the graph model. Give the second occurrence a fresh vertex used only by that edge.
+
+\[
+p^2\longmapsto\{p,p^*\},\qquad pq\longmapsto\{p,q\}\quad(p\ne q).
+\]
+
+No two distinct numbers meet at a private endpoint. Incidence at the ordinary vertex $p$ still detects every other multiple of $p$. The construction gives a simple graph with one edge per input.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-2.450,0.000);
+\draw[ocean,very thick] (0.000,1.750) -- (-0.000,-1.750);
+\draw[ocean,very thick] (0.000,1.750) -- (2.450,-0.000);
+\draw[ocean,very thick] (-0.000,-1.750) -- (2.450,-0.000);
+\node[circle,draw=ocean,fill=sand,inner sep=3pt] at (0.000,1.750) {2};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.450,0.000) {2*};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-0.000,-1.750) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.450,-0.000) {5};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}
+
+In the figure the edges for $4,6,10$ meet at 2. Their pairwise gcd is therefore 2. The edge for 15 intersects the last two at different endpoints.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{Extracting a witness from seven inputs}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Extracting a witness from seven inputs\par}\medskip
+
+First inspect the incidence counts. If a prime occurs at least three times, its first three members work. Otherwise each prime occurs at most twice and every chosen member conflicts with at most two other members.
+
+\[
+7-3-3\ge1.
+\]
+
+Choose one member and discard it and its conflicts. Choose a second survivor and repeat. At least one third member remains. Each pair is coprime by construction.
+
+{\small\sffamily\bfseries\color{ocean}A witness when prime pairs are supplied\par}
+\begin{quote}\small\begin{verbatim}
+index each prime by the inputs containing it
+if any index has three members: return those three
+repeat three times:
+    choose a surviving member
+    record it and discard all members meeting its primes
+return the three recorded members
+\end{verbatim}\end{quote}
+
+
+Deduplicate a repeated prime inside a square when building the incidence lists. The same member must never be counted twice toward the threshold.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{The matching budget in one component}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The matching budget in one component\par}\medskip
+
+If no vertex has degree three, every nontrivial connected component is a path or a cycle. Alternating edges form a largest matching in each case.
+
+\[
+\nu(P_{e+1})=\lceil e/2\rceil,\qquad \nu(C_e)=\lfloor e/2\rfloor.
+\]
+
+A matching uses two vertices per edge, which proves the upper estimates. Choosing alternate edges proves attainment. The ratio between edge count and matching capacity reaches three only on a triangle.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Edges $e$ & Path capacity & Cycle capacity\\ \midrule
+1 & 1 & ---\\
+2 & 1 & ---\\
+3 & 2 & 1\\
+4 & 2 & 2\\
+5 & 3 & 2\\
+6 & 3 & 3\\
+7 & 4 & 3\\
+\bottomrule\end{tabular}\end{center}
+
+
+Matching numbers add across components. Equality throughout $6\le3\sum\nu\le6$ forces exactly two triangle components. In particular, degree-one private vertices cannot occur in an extremal obstruction.
+
+\clearpage
+\phantomsection\label{edition4}\addcontentsline{toc}{section}{Three incidence coordinates}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Three incidence coordinates\par}\medskip
+
+Project prime supports onto the divisibility indicators for $2,3,5$. Each projected observation has a binary coordinate for each prime. On these axes incidence with a given prime is a coordinate face.
+
+\[
+n\longmapsto(\mathbf1_{2\mid n},\,\mathbf1_{3\mid n},\,\mathbf1_{5\mid n}).
+\]
+
+The point for 6 lies on the 2-face and the 3-face. The products 6, 10 and 14 all lie on the 2-face. A plot with only three axes may suppress a prime that is needed to distinguish disjointness.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[-{Stealth},slate] (0.000,0.000) -- (5.600,0.000);
+\node[anchor=north,font=\small] at (5.600,0.000) {2 divides};
+\node[below,font=\scriptsize] at (5.000,0.000) {$1$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (2.128,1.288);
+\node[anchor=west,font=\small] at (2.128,1.288) {3 divides};
+\node[below right,font=\scriptsize] at (1.900,1.150) {$1$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (0.000,2.968);
+\node[anchor=south,font=\small] at (0.000,2.968) {5 divides};
+\node[left,font=\scriptsize] at (0.000,2.650) {$1$};
+\fill[clay] (6.900,1.150) circle (.055cm);
+\fill[clay] (1.900,3.800) circle (.055cm);
+\fill[clay] (1.900,1.150) circle (.055cm);
+\fill[clay] (5.000,2.650) circle (.055cm);
+\fill[clay] (5.000,0.000) circle (.055cm);
+\fill[clay] (0.000,2.650) circle (.055cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Projections of 6, 10, 14, 15, 21 and 35. The axes are binary; the signs of separation have no arithmetic role.}
+
+For example, 14 and 21 intersect at the unplotted prime 7. Conclusions about disjointness must use the full support or an exact gcd.
+
+\clearpage
+\phantomsection\label{edition5}\addcontentsline{toc}{section}{Verifying the six-prime experiment}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Verifying the six-prime experiment\par}\medskip
+
+The first six primes generate $\binom62+6=21$ semiprimes when squares are included. Enumerating six-member families gives a finite verification of the classification on this ground set.
+
+\[
+\binom{21}{6}=54{,}264,\qquad \tfrac12\binom63=10.
+\]
+
+A split into two unordered triples of prime vertices gives two disjoint triangles. Its complementary split is the same obstruction. Conversely the classification recovers the two components from the family.
+
+{\small\sffamily\bfseries\color{ocean}Independent enumeration using only gcd\par}
+\begin{quote}\small\begin{verbatim}
+for family in six_element_subsets(the 21 products):
+    found = false
+    for a, b, c in triples(family):
+        if gcd(a,b) == gcd(a,c) == gcd(b,c):
+            found = true; break
+    if not found: retain family
+\end{verbatim}\end{quote}
+
+
+Each family contains twenty candidate triples. This finite calculation checks the examples and the small-universe count. The arithmetic and graph arguments establish the result for every choice of primes.
+
+\clearpage
+\phantomsection\label{edition6}\addcontentsline{toc}{section}{A three-edge star}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A three-edge star\par}\medskip
+
+The shared center immediately supplies a triple with a prime gcd.
+
+\[
+S=\{6,10,14\}.
+\]
+
+The exact scan considers $\binom{3}{3}=1$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-2.450,0.000);
+\draw[ocean,very thick] (0.000,1.750) -- (-0.000,-1.750);
+\draw[ocean,very thick] (0.000,1.750) -- (2.450,-0.000);
+\node[circle,draw=ocean,fill=sand,inner sep=3pt] at (0.000,1.750) {2};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.450,0.000) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-0.000,-1.750) {5};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.450,-0.000) {7};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+0 & 1 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (6, 10, 14) gives the ordered gcd list (2, 2, 2). Its three entries agree.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 3, and the largest pairwise-coprime subfamily has size 1. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 1 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\clearpage
+\phantomsection\label{edition7}\addcontentsline{toc}{section}{A matching of prime squares}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A matching of prime squares\par}\medskip
+
+Squares can form a completely disjoint matching. All private endpoints are distinct.
+
+\[
+S=\{4,9,25\}.
+\]
+
+The exact scan considers $\binom{3}{3}=1$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.640,0.000) -- (-0.640,0.000);
+\draw[ocean,very thick] (3.020,0.000) -- (1.740,0.000);
+\draw[ocean,very thick] (5.400,0.000) -- (4.120,0.000);
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (0.640,0.000) {2};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-0.640,0.000) {2*};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (3.020,0.000) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (1.740,0.000) {3*};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (5.400,0.000) {5};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (4.120,0.000) {5*};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+1 & 0 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (4, 9, 25) gives the ordered gcd list (1, 1, 1). Its three entries agree.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 1, and the largest pairwise-coprime subfamily has size 3. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 0 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\clearpage
+\phantomsection\label{edition8}\addcontentsline{toc}{section}{A triangle has no core}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A triangle has no core\par}\medskip
+
+Each pair of edges meets, but the three meeting vertices are different primes.
+
+\[
+S=\{6,10,15\}.
+\]
+
+The exact scan considers $\binom{3}{3}=1$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-2.122,-0.875);
+\draw[ocean,very thick] (0.000,1.750) -- (2.122,-0.875);
+\draw[ocean,very thick] (-2.122,-0.875) -- (2.122,-0.875);
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (0.000,1.750) {2};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.122,-0.875) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.122,-0.875) {5};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+0 & 0 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (6, 10, 15) gives the ordered gcd list (2, 3, 5). Together with the exhaustive counts above this exhibits the distinction between pairwise overlap and equal pairwise gcds.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 2, and the largest pairwise-coprime subfamily has size 1. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 0 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\clearpage
+\phantomsection\label{edition9}\addcontentsline{toc}{section}{Five edges in a path}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Five edges in a path\par}\medskip
+
+Alternating edges are a matching of size three. This is why length-five paths cannot occur in an obstruction.
+
+\[
+S=\{6,15,35,77,143\}.
+\]
+
+The exact scan considers $\binom{5}{3}=10$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-2.122,0.875);
+\draw[ocean,very thick] (-2.122,0.875) -- (-2.122,-0.875);
+\draw[ocean,very thick] (-2.122,-0.875) -- (-0.000,-1.750);
+\draw[ocean,very thick] (-0.000,-1.750) -- (2.122,-0.875);
+\draw[ocean,very thick] (2.122,-0.875) -- (2.122,0.875);
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (0.000,1.750) {2};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.122,0.875) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.122,-0.875) {5};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-0.000,-1.750) {7};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.122,-0.875) {11};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.122,0.875) {13};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+1 & 0 & 9\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (6, 35, 143) gives the ordered gcd list (1, 1, 1). Its three entries agree.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 2, and the largest pairwise-coprime subfamily has size 3. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 0 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\clearpage
+\phantomsection\label{edition10}\addcontentsline{toc}{section}{An odd cycle with five edges}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily An odd cycle with five edges\par}\medskip
+
+A five-cycle has only two disjoint edges in a largest matching and degree two everywhere. Five inputs can therefore avoid both witness types.
+
+\[
+S=\{6,15,35,77,22\}.
+\]
+
+The exact scan considers $\binom{5}{3}=10$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-2.330,0.541);
+\draw[ocean,very thick] (-2.330,0.541) -- (-1.440,-1.416);
+\draw[ocean,very thick] (-1.440,-1.416) -- (1.440,-1.416);
+\draw[ocean,very thick] (1.440,-1.416) -- (2.330,0.541);
+\draw[ocean,very thick] (0.000,1.750) -- (2.330,0.541);
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (0.000,1.750) {2};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.330,0.541) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-1.440,-1.416) {5};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (1.440,-1.416) {7};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.330,0.541) {11};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+0 & 0 & 10\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (6, 15, 22) gives the ordered gcd list (3, 2, 1). Together with the exhaustive counts above this exhibits the distinction between pairwise overlap and equal pairwise gcds.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 2, and the largest pairwise-coprime subfamily has size 2. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 0 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\clearpage
+\phantomsection\label{edition11}\addcontentsline{toc}{section}{The extremal pair of triangles}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The extremal pair of triangles\par}\medskip
+
+The two components divide the family into disjoint prime alphabets. Every triple has unequal pairwise gcds.
+
+\[
+S=\{15,21,35,143,187,221\}.
+\]
+
+The exact scan considers $\binom{6}{3}=20$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-2.122,-0.875);
+\draw[ocean,very thick] (0.000,1.750) -- (2.122,-0.875);
+\draw[ocean,very thick] (-2.122,-0.875) -- (2.122,-0.875);
+\draw[ocean,very thick] (6.000,1.750) -- (3.878,-0.875);
+\draw[ocean,very thick] (6.000,1.750) -- (8.122,-0.875);
+\draw[ocean,very thick] (3.878,-0.875) -- (8.122,-0.875);
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (0.000,1.750) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.122,-0.875) {5};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.122,-0.875) {7};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (6.000,1.750) {11};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (3.878,-0.875) {13};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (8.122,-0.875) {17};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+0 & 0 & 20\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (15, 21, 35) gives the ordered gcd list (3, 5, 7). Together with the exhaustive counts above this exhibits the distinction between pairwise overlap and equal pairwise gcds.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 2, and the largest pairwise-coprime subfamily has size 2. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 0 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\clearpage
+\phantomsection\label{edition12}\addcontentsline{toc}{section}{Replacing one edge by a square}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Replacing one edge by a square\par}\medskip
+
+Substituting a square for 15 opens the first triangle and creates a matching witness.
+
+\[
+S=\{9,21,35,143,187,221\}.
+\]
+
+The exact scan considers $\binom{6}{3}=20$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-2.450,0.000);
+\draw[ocean,very thick] (0.000,1.750) -- (2.450,-0.000);
+\draw[ocean,very thick] (-0.000,-1.750) -- (2.450,-0.000);
+\draw[ocean,very thick] (6.000,1.750) -- (3.878,-0.875);
+\draw[ocean,very thick] (6.000,1.750) -- (8.122,-0.875);
+\draw[ocean,very thick] (3.878,-0.875) -- (8.122,-0.875);
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (0.000,1.750) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.450,0.000) {3*};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-0.000,-1.750) {5};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.450,-0.000) {7};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (6.000,1.750) {11};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (3.878,-0.875) {13};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (8.122,-0.875) {17};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+3 & 0 & 17\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (9, 35, 143) gives the ordered gcd list (1, 1, 1). Its three entries agree.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 2, and the largest pairwise-coprime subfamily has size 3. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 0 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\clearpage
+\phantomsection\label{edition13}\addcontentsline{toc}{section}{Adding a bridge between triangles}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Adding a bridge between triangles\par}\medskip
+
+The bridge shares a vertex with each triangle. Degree-three vertices and disjoint-edge choices can now both produce witnesses.
+
+\[
+S=\{15,21,35,143,187,221,33\}.
+\]
+
+The exact scan considers $\binom{7}{3}=35$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-2.122,0.875);
+\draw[ocean,very thick] (0.000,1.750) -- (-2.122,-0.875);
+\draw[ocean,very thick] (-2.122,0.875) -- (-2.122,-0.875);
+\draw[ocean,very thick] (-0.000,-1.750) -- (2.122,-0.875);
+\draw[ocean,very thick] (-0.000,-1.750) -- (2.122,0.875);
+\draw[ocean,very thick] (2.122,-0.875) -- (2.122,0.875);
+\draw[ocean,very thick] (0.000,1.750) -- (-0.000,-1.750);
+\node[circle,draw=ocean,fill=sand,inner sep=3pt] at (0.000,1.750) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.122,0.875) {5};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.122,-0.875) {7};
+\node[circle,draw=ocean,fill=sand,inner sep=3pt] at (-0.000,-1.750) {11};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.122,-0.875) {13};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.122,0.875) {17};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+1 & 2 & 32\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (15, 21, 33) gives the ordered gcd list (3, 3, 3). Its three entries agree.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 3, and the largest pairwise-coprime subfamily has size 3. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 2 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\clearpage
+\phantomsection\label{edition14}\addcontentsline{toc}{section}{Adding an isolated seventh edge}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Adding an isolated seventh edge\par}\medskip
+
+A product of two new primes can be combined with one edge from each triangle. This constructs coprime triples without increasing the old vertex degrees.
+
+\[
+S=\{15,21,35,143,187,221,437\}.
+\]
+
+The exact scan considers $\binom{7}{3}=35$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-1.559,-0.875);
+\draw[ocean,very thick] (0.000,1.750) -- (1.559,-0.875);
+\draw[ocean,very thick] (-1.559,-0.875) -- (1.559,-0.875);
+\draw[ocean,very thick] (4.700,1.750) -- (3.141,-0.875);
+\draw[ocean,very thick] (4.700,1.750) -- (6.259,-0.875);
+\draw[ocean,very thick] (3.141,-0.875) -- (6.259,-0.875);
+\draw[ocean,very thick] (10.040,0.000) -- (8.760,0.000);
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (0.000,1.750) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-1.559,-0.875) {5};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (1.559,-0.875) {7};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (4.700,1.750) {11};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (3.141,-0.875) {13};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (6.259,-0.875) {17};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (10.040,0.000) {19};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (8.760,0.000) {23};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+9 & 0 & 26\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (15, 143, 437) gives the ordered gcd list (1, 1, 1). Its three entries agree.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 2, and the largest pairwise-coprime subfamily has size 3. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 0 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\clearpage
+\phantomsection\label{edition15}\addcontentsline{toc}{section}{Several simultaneous witnesses}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Several simultaneous witnesses\par}\medskip
+
+Mixed squares and nonsquares test the degree and matching branches on the same input.
+
+\[
+S=\{4,6,9,25,35,49,77\}.
+\]
+
+The exact scan considers $\binom{7}{3}=35$ unordered triples. It compares the gcds in the order $(a,b),(a,c),(b,c)$ for increasing $a<b<c$.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[ocean,very thick] (0.000,1.750) -- (-2.450,0.000);
+\draw[ocean,very thick] (0.000,1.750) -- (-0.000,-1.750);
+\draw[ocean,very thick] (-0.000,-1.750) -- (2.450,-0.000);
+\draw[ocean,very thick] (6.000,1.750) -- (3.670,0.541);
+\draw[ocean,very thick] (6.000,1.750) -- (4.560,-1.416);
+\draw[ocean,very thick] (4.560,-1.416) -- (7.440,-1.416);
+\draw[ocean,very thick] (4.560,-1.416) -- (8.330,0.541);
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (0.000,1.750) {2};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-2.450,0.000) {2*};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (-0.000,-1.750) {3};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (2.450,-0.000) {3*};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (6.000,1.750) {5};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (3.670,0.541) {5*};
+\node[circle,draw=ocean,fill=sand,inner sep=3pt] at (4.560,-1.416) {7};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (7.440,-1.416) {7*};
+\node[circle,draw=ocean,fill=white,inner sep=3pt] at (8.330,0.541) {11};
+
+\end{tikzpicture}\end{center}
+\excaption{Prime labels are vertices and products are edges. A starred label is the private endpoint used for a square.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Coprime triples & Common-prime triples & Other triples\\ \midrule
+10 & 1 & 24\\
+\bottomrule\end{tabular}\end{center}
+
+
+For instance the triple (4, 9, 25) gives the ordered gcd list (1, 1, 1). Its three entries agree.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Degree and matching diagnostics}\par
+The greatest number of members sharing a prime is 3, and the largest pairwise-coprime subfamily has size 4. Summing $\binom{d_p}{3}$ over the ordinary prime vertices gives 1 common-prime triples. There is no overcount because distinct semiprimes cannot share two primes.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/seven-semiprimes/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}

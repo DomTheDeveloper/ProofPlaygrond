@@ -9,12 +9,34 @@
 \setlength{\parskip}{6pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\pagestyle{empty}
+\pagestyle{plain}
 \raggedbottom
 \hypersetup{pdftitle={Three Opening Bites in Chomp},pdfsubject={Combinatorial games}}
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Three opening bites}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\geometry{paperwidth=7.4in,paperheight=9.35in,left=.66in,right=.66in,top=.58in,bottom=.62in,footskip=21pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.45ex plus .3ex minus .2ex}{.6ex}{\normalfont\large\sffamily\bfseries}}
+\makeatother
 \begin{document}
+\pdfbookmark[1]{Statement and proof}{opening}
 \color{ink}
-{\sffamily\small\color{accent}Math Playground\hfill Combinatorial games\par}
+{\sffamily\small\color{accent}Mathematics\hfill Combinatorial games\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries Three Opening Bites in Chomp\par}
 {\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/5e3e3cefa5abf2f2727bd12454617e03d3a5a14a}{Original reduction, July 23, 2026}\par}
@@ -42,7 +64,36 @@ The Lean reduction constructs the three residual positions explicitly and proves
 
 A certificate for all three losses would establish \emph{at least} three winning bites. Proving that these are exactly the winning openings also requires a winning reply after each of the other legal openings. Ekhad and Zeilberger credited Padhi's computation on August 11, 2026. \href{https://github.com/jaideepsaipadhi/chomp-three-winning-moves}{Padhi's solvers and logs.}
 
-\section*{Sources}
+
+\clearpage
+\newgeometry{left=.75in,right=.75in,top=.78in,bottom=.72in,headheight=16pt,headsep=13pt,footskip=25pt}
+\pagestyle{edition}
+\fontsize{11.5}{14.5}\selectfont
+\pdfbookmark[1]{Guide to the paper}{editionguide}
+{\sffamily\small\color{accent}Combinatorial games\par}\medskip
+{\LARGE\bfseries\sffamily Guide to the paper\par}\smallskip
+With the poisoned bite omitted, a losing position has only winning children. The small games can be solved completely. The final three diagrams instead compute the geometry and branching of the published large residual positions.
+
+\vspace{7pt}{\large\bfseries\sffamily Arguments and algorithms\par}\smallskip
+\noindent\hyperref[edition0]{Ferrers diagrams as game states}\ \hfill\ {\color{accent}\pageref{edition0}}\par\vspace{-1pt}
+\noindent\hyperref[edition1]{A well-founded outcome recurrence}\ \hfill\ {\color{accent}\pageref{edition1}}\par\vspace{-1pt}
+\noindent\hyperref[edition2]{Counting the positions before searching}\ \hfill\ {\color{accent}\pageref{edition2}}\par\vspace{-1pt}
+\noindent\hyperref[edition3]{Transposing a strategy}\ \hfill\ {\color{accent}\pageref{edition3}}\par\vspace{-1pt}
+\noindent\hyperref[edition4]{Three-row states in three dimensions}\ \hfill\ {\color{accent}\pageref{edition4}}\par\vspace{-1pt}
+\noindent\hyperref[edition5]{Checking a strategy certificate}\ \hfill\ {\color{accent}\pageref{edition5}}\par\vspace{-1pt}
+\vspace{7pt}{\large\bfseries\sffamily Worked examples\par}\smallskip
+\noindent\hyperref[edition6]{The poisoned square}\ \hfill\ {\color{accent}\pageref{edition6}}\par\vspace{-1pt}
+\noindent\hyperref[edition7]{A single row}\ \hfill\ {\color{accent}\pageref{edition7}}\par\vspace{-1pt}
+\noindent\hyperref[edition8]{The first branching loss}\ \hfill\ {\color{accent}\pageref{edition8}}\par\vspace{-1pt}
+\noindent\hyperref[edition9]{A square with a unique winning bite}\ \hfill\ {\color{accent}\pageref{edition9}}\par\vspace{-1pt}
+\noindent\hyperref[edition10]{An asymmetric pair of rows}\ \hfill\ {\color{accent}\pageref{edition10}}\par\vspace{-1pt}
+\noindent\hyperref[edition11]{A self-conjugate staircase}\ \hfill\ {\color{accent}\pageref{edition11}}\par\vspace{-1pt}
+\noindent\hyperref[edition12]{A small rectangular opening book}\ \hfill\ {\color{accent}\pageref{edition12}}\par\vspace{-1pt}
+\noindent\hyperref[edition13]{The bite at row five}\ \hfill\ {\color{accent}\pageref{edition13}}\par\vspace{-1pt}
+\noindent\hyperref[edition14]{The bite at row seven}\ \hfill\ {\color{accent}\pageref{edition14}}\par\vspace{-1pt}
+\noindent\hyperref[edition15]{The bite at row eight}\ \hfill\ {\color{accent}\pageref{edition15}}\par\vspace{-1pt}
+
+\medskip{\large\bfseries\sffamily Sources\par}
 {\small
 \begin{itemize}
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
@@ -50,4 +101,678 @@ A certificate for all three losses would establish \emph{at least} three winning
 \item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/5e3e3cefa5abf2f2727bd12454617e03d3a5a14a/FormalConjectures/Paper/ChompThreeOpenings.lean}{Formal reduction and the three residual positions}
 \end{itemize}
 }
+
+\clearpage
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{Ferrers diagrams as game states}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Ferrers diagrams as game states\par}\medskip
+
+Record the remaining row lengths in nonincreasing order. Top and left edges are fixed, so this determines which cells remain. Drop trailing zeros after every move.
+
+\[
+\lambda=(\lambda_1,\ldots,\lambda_h),\qquad \lambda_1\ge\cdots\ge\lambda_h\ge1.
+\]
+
+At row $i$ and column $j$, keep the previous rows. Replace each length from row $i$ onward by its minimum with $j-1$. A nonpoisoned move leaves the top-left square present.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (4.100,0.820);
+\draw[white] (0.000,0.000) -- (0.000,0.820);
+\draw[white] (0.820,0.000) -- (0.820,0.820);
+\draw[white] (1.640,0.000) -- (1.640,0.820);
+\draw[white] (2.460,0.000) -- (2.460,0.820);
+\draw[white] (3.280,0.000) -- (3.280,0.820);
+\node[right,font=\scriptsize] at (4.180,0.410) {5};
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (4.100,0.000);
+\draw[white] (0.000,-0.820) -- (0.000,0.000);
+\draw[white] (0.820,-0.820) -- (0.820,0.000);
+\draw[white] (1.640,-0.820) -- (1.640,0.000);
+\draw[white] (2.460,-0.820) -- (2.460,0.000);
+\draw[white] (3.280,-0.820) -- (3.280,0.000);
+\node[right,font=\scriptsize] at (4.180,-0.410) {5};
+\path[fill=tide,draw=white] (0.000,-1.640) rectangle (2.460,-0.820);
+\draw[white] (0.000,-1.640) -- (0.000,-0.820);
+\draw[white] (0.820,-1.640) -- (0.820,-0.820);
+\fill[clay] (1.230,-1.230) circle (0.19679999999999997cm);
+\draw[white] (1.640,-1.640) -- (1.640,-0.820);
+\node[right,font=\scriptsize] at (2.540,-1.230) {3};
+\path[fill=tide,draw=white] (0.000,-2.460) rectangle (1.640,-1.640);
+\draw[white] (0.000,-2.460) -- (0.000,-1.640);
+\draw[white] (0.820,-2.460) -- (0.820,-1.640);
+\node[right,font=\scriptsize] at (1.720,-2.050) {2};
+\path[fill=slate] (0.000,0.000) rectangle (0.820,0.820);
+\node[text=white,font=\scriptsize] at (0.410,0.410) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The partition $(5,5,3,2)$ has fifteen cells. Biting $(3,2)$ leaves $(5,5,1,1)$.}
+
+The map from a legal bite to its child is injective. The first altered row identifies $i$ and its new length identifies $j-1$, interpreting a missing row as zero.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{A well-founded outcome recurrence}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A well-founded outcome recurrence\par}\medskip
+
+Use $P$ for a loss to the player about to move and $N$ for a win. A position consisting only of poison is terminal. Area gives an induction order.
+
+\[
+W(s)=\bigvee_{t\in\operatorname{Opt}(s)}\neg W(t),\qquad W((1))=\mathrm{false}.
+\]
+
+The empty disjunction is false. One losing child suffices to win. To certify a loss every legal child must be covered. Memoization is valid because future options depend only on the diagram.
+
+{\small\sffamily\bfseries\color{ocean}Exact outcome on a finite down-set\par}
+\begin{quote}\small\begin{verbatim}
+outcome(state):
+    if state is in memo: return memo[state]
+    for bite, child in legal_options(state):
+        if outcome(child) is losing:
+            memo[state] = winning
+            return winning
+    memo[state] = losing
+    return losing
+\end{verbatim}\end{quote}
+
+
+Including poison as an ordinary move to an empty losing state would reverse the answer at the base case.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{Counting the positions before searching}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Counting the positions before searching\par}\medskip
+
+Place the southeast boundary of a Ferrers diagram in an $h$ by $w$ rectangle. It is a monotone path with $h$ steps of one kind and $w$ of the other. One path bounds the empty diagram.
+
+\[
+\#\{\lambda\ne\varnothing:\lambda\subseteq h\times w\}=\binom{h+w}{h}-1.
+\]
+
+The formula includes states with fewer positive rows. It gives the size of a full dynamic-programming table. A proof for one position may use only part of it.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Box & Nonempty diagrams & Legal first bites\\ \midrule
+\(2\times 2\) & 5 & 3\\
+\(3\times 3\) & 19 & 8\\
+\(3\times 5\) & 55 & 14\\
+\(4\times 6\) & 209 & 23\\
+\(10\times 42\) & 15,820,024,219 & 419\\
+\bottomrule\end{tabular}\end{center}
+
+
+A legal opening of a rectangle is any cell except the top-left one. Distinct openings give different residual shapes.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A check by area}\par
+In a two-by-two box the nonempty diagrams are $(1),(2),(1,1),(2,1),(2,2)$. Their areas are $1,2,2,3,4$. The duplicate area shows why storing just a square count cannot identify a position, although area orders the dependencies.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{Transposing a strategy}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Transposing a strategy\par}\medskip
+
+Reflection across the main diagonal sends a diagram to its conjugate partition. A bite at $(i,j)$ corresponds to $(j,i)$ after reflection. Poison remains fixed.
+
+\[
+\lambda^{\prime}_j=\#\{i:\lambda_i\ge j\}.
+\]
+
+The map is an involution preserving every game edge. Induction on area gives $W(\lambda)=W(\lambda^\prime)$. It can merge cache entries if a stored witness is transposed back when reported.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (2.460,0.820);
+\draw[white] (0.000,0.000) -- (0.000,0.820);
+\draw[white] (0.820,0.000) -- (0.820,0.820);
+\draw[white] (1.640,0.000) -- (1.640,0.820);
+\node[right,font=\scriptsize] at (2.540,0.410) {3};
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (1.640,0.000);
+\draw[white] (0.000,-0.820) -- (0.000,0.000);
+\draw[white] (0.820,-0.820) -- (0.820,0.000);
+\node[right,font=\scriptsize] at (1.720,-0.410) {2};
+\path[fill=tide,draw=white] (0.000,-1.640) rectangle (0.820,-0.820);
+\draw[white] (0.000,-1.640) -- (0.000,-0.820);
+\node[right,font=\scriptsize] at (0.900,-1.230) {1};
+\path[fill=slate] (0.000,0.000) rectangle (0.820,0.820);
+\node[text=white,font=\scriptsize] at (0.410,0.410) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The staircase $(3,2,1)$ is self-conjugate. Off-diagonal bites occur in transposed pairs.}
+
+The symmetry exchanges an $h$ by $w$ rectangle with a $w$ by $h$ rectangle. A nonsquare rectangle generally has a different list of row lengths after transposition.
+
+\clearpage
+\phantomsection\label{edition4}\addcontentsline{toc}{section}{Three-row states in three dimensions}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Three-row states in three dimensions\par}\medskip
+
+Pad a row list with zeros to a fixed height. For three nonempty rows, each state is an integer point in an ordered tetrahedral region.
+
+\[
+1\le c\le b\le a\le w,\qquad |\lambda|=a+b+c.
+\]
+
+A bite moves weakly downward in every coordinate and strictly downward in at least one. Planes of constant coordinate sum order the computation. A single bite can change several coordinates at once.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[-{Stealth},slate] (0.000,0.000) -- (5.600,0.000);
+\node[anchor=north,font=\small] at (5.600,0.000) {$a$};
+\node[below,font=\scriptsize] at (5.000,0.000) {$4$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (2.128,1.288);
+\node[anchor=west,font=\small] at (2.128,1.288) {$b$};
+\node[below right,font=\scriptsize] at (1.900,1.150) {$4$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (0.000,2.968);
+\node[anchor=south,font=\small] at (0.000,2.968) {$c$};
+\node[left,font=\scriptsize] at (0.000,2.650) {$4$};
+\fill[clay] (6.900,1.812) circle (.055cm);
+\fill[clay] (6.900,2.475) circle (.055cm);
+\fill[clay] (6.900,3.137) circle (.055cm);
+\fill[clay] (6.900,3.800) circle (.055cm);
+\fill[clay] (5.175,1.525) circle (.055cm);
+\fill[clay] (5.175,2.188) circle (.055cm);
+\fill[clay] (5.175,2.850) circle (.055cm);
+\fill[clay] (6.425,1.525) circle (.055cm);
+\fill[clay] (6.425,2.188) circle (.055cm);
+\fill[clay] (6.425,2.850) circle (.055cm);
+\fill[clay] (3.450,1.237) circle (.055cm);
+\fill[clay] (3.450,1.900) circle (.055cm);
+\fill[clay] (4.700,1.237) circle (.055cm);
+\fill[clay] (4.700,1.900) circle (.055cm);
+\fill[clay] (5.950,1.237) circle (.055cm);
+\fill[clay] (5.950,1.900) circle (.055cm);
+\fill[clay] (1.725,0.950) circle (.055cm);
+\fill[clay] (2.975,0.950) circle (.055cm);
+\fill[clay] (4.225,0.950) circle (.055cm);
+\fill[clay] (5.475,0.950) circle (.055cm);
+
+\end{tikzpicture}\end{center}
+\excaption{All twenty strictly three-row states of width at most four. Positions with zero padding would occupy coordinate faces.}
+
+For width four choose a multiset of three positive lengths from four values. Sorting gives $\binom{6}{3}=20$, matching the point count.
+
+\clearpage
+\phantomsection\label{edition5}\addcontentsline{toc}{section}{Checking a strategy certificate}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Checking a strategy certificate\par}\medskip
+
+A certificate may share a position between several parents. Sort states by increasing area and validate each outcome after all the child claims it uses.
+
+\[
+P(s)\Rightarrow\forall t\in\operatorname{Opt}(s),N(t),\qquad N(s)\Rightarrow\exists t\in\operatorname{Opt}(s),P(t).
+\]
+
+Check every named reply for legality. At a proposed losing state regenerate the complete option list. Omitting an inconvenient child invalidates the universal claim.
+
+{\small\sffamily\bfseries\color{ocean}Replay a proof graph\par}
+\begin{quote}\small\begin{verbatim}
+for state in ascending area:
+    if label[state] is winning:
+        check a legal reply with a checked losing label
+    else:
+        for every legal child generated from state:
+            check its previously checked winning label
+\end{verbatim}\end{quote}
+
+
+The three target shapes require losing certificates. Proving exactly three winning openings would also require a winning reply after each of the other 416 legal openings.
+
+\clearpage
+\phantomsection\label{edition6}\addcontentsline{toc}{section}{The poisoned square}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The poisoned square\par}\medskip
+
+The terminal diagram tests the empty option list.
+
+\[
+|\lambda|=1,\qquad |\operatorname{Opt}(\lambda)|=0,\qquad W(\lambda)=\mathrm{false}.
+\]
+
+Exact recursion on the row lengths finds 0 winning bites. The table accounts for every safe cell in each row. A winning bite passes a losing position to the opponent.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (0.820,0.820);
+\draw[white] (0.000,0.000) -- (0.000,0.820);
+\node[right,font=\scriptsize] at (0.900,0.410) {1};
+\path[fill=slate] (0.000,0.000) rectangle (0.820,0.820);
+\node[text=white,font=\scriptsize] at (0.410,0.410) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The cross is poison. Orange circles locate the winning bites.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Row & Length & Legal bites & Winning bites\\ \midrule
+1 & 1 & 0 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+The winning-bite list is empty. Every legal option, if present, passes a winning position to the opponent.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Embedding the terminal case}\par
+For every one-row position $(w)$ with $w>1$, the bite $(1,2)$ leaves $(1)$. This supplies an explicit winning strategy for each nonterminal single row, regardless of width. The terminal loss is the induction anchor for all the rectangles in this paper.
+
+\clearpage
+\phantomsection\label{edition7}\addcontentsline{toc}{section}{A single row}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A single row\par}\medskip
+
+A horizontal strip behaves like a heap of safe squares. From any nonterminal length the player may leave only poison.
+
+\[
+|\lambda|=5,\qquad |\operatorname{Opt}(\lambda)|=4,\qquad W(\lambda)=\mathrm{true}.
+\]
+
+Exact recursion on the row lengths finds 1 winning bites. The table accounts for every safe cell in each row. A winning bite passes a losing position to the opponent.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (4.100,0.820);
+\draw[white] (0.000,0.000) -- (0.000,0.820);
+\draw[white] (0.820,0.000) -- (0.820,0.820);
+\fill[clay] (1.230,0.410) circle (0.19679999999999997cm);
+\draw[white] (1.640,0.000) -- (1.640,0.820);
+\draw[white] (2.460,0.000) -- (2.460,0.820);
+\draw[white] (3.280,0.000) -- (3.280,0.820);
+\node[right,font=\scriptsize] at (4.180,0.410) {5};
+\path[fill=slate] (0.000,0.000) rectangle (0.820,0.820);
+\node[text=white,font=\scriptsize] at (0.410,0.410) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The cross is poison. Orange circles locate the winning bites.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Row & Length & Legal bites & Winning bites\\ \midrule
+1 & 5 & 4 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+Winning coordinates in row-column order are \((1,2)\).
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Following individual replies}\par
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Bite & Residual row lengths & Next player\\ \midrule
+(1,2) & (1) & loss\\
+(1,4) & (3) & win\\
+(1,5) & (4) & win\\
+\bottomrule\end{tabular}\end{center}
+Positions are labeled from the point of view of the player about to move. A row marked loss therefore certifies a winning bite for the original player.
+
+\clearpage
+\phantomsection\label{edition8}\addcontentsline{toc}{section}{The first branching loss}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The first branching loss\par}\medskip
+
+The two arms of this hook give distinct replies. Each permits the next player to finish immediately.
+
+\[
+|\lambda|=3,\qquad |\operatorname{Opt}(\lambda)|=2,\qquad W(\lambda)=\mathrm{false}.
+\]
+
+Exact recursion on the row lengths finds 0 winning bites. The table accounts for every safe cell in each row. A winning bite passes a losing position to the opponent.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (1.640,0.820);
+\draw[white] (0.000,0.000) -- (0.000,0.820);
+\draw[white] (0.820,0.000) -- (0.820,0.820);
+\node[right,font=\scriptsize] at (1.720,0.410) {2};
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (0.820,0.000);
+\draw[white] (0.000,-0.820) -- (0.000,0.000);
+\node[right,font=\scriptsize] at (0.900,-0.410) {1};
+\path[fill=slate] (0.000,0.000) rectangle (0.820,0.820);
+\node[text=white,font=\scriptsize] at (0.410,0.410) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The cross is poison. Orange circles locate the winning bites.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Row & Length & Legal bites & Winning bites\\ \midrule
+1 & 2 & 1 & 0\\
+2 & 1 & 1 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+The winning-bite list is empty. Every legal option, if present, passes a winning position to the opponent.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Following individual replies}\par
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Bite & Residual row lengths & Next player\\ \midrule
+(1,2) & (1,1) & win\\
+(2,1) & (2) & win\\
+\bottomrule\end{tabular}\end{center}
+Positions are labeled from the point of view of the player about to move. A row marked loss therefore certifies a winning bite for the original player.
+
+\clearpage
+\phantomsection\label{edition9}\addcontentsline{toc}{section}{A square with a unique winning bite}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A square with a unique winning bite\par}\medskip
+
+The southeast corner leaves the preceding hook. This is the smallest square rectangle with two independent directions of play.
+
+\[
+|\lambda|=4,\qquad |\operatorname{Opt}(\lambda)|=3,\qquad W(\lambda)=\mathrm{true}.
+\]
+
+Exact recursion on the row lengths finds 1 winning bites. The table accounts for every safe cell in each row. A winning bite passes a losing position to the opponent.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (1.640,0.820);
+\draw[white] (0.000,0.000) -- (0.000,0.820);
+\draw[white] (0.820,0.000) -- (0.820,0.820);
+\node[right,font=\scriptsize] at (1.720,0.410) {2};
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (1.640,0.000);
+\draw[white] (0.000,-0.820) -- (0.000,0.000);
+\draw[white] (0.820,-0.820) -- (0.820,0.000);
+\fill[clay] (1.230,-0.410) circle (0.19679999999999997cm);
+\node[right,font=\scriptsize] at (1.720,-0.410) {2};
+\path[fill=slate] (0.000,0.000) rectangle (0.820,0.820);
+\node[text=white,font=\scriptsize] at (0.410,0.410) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The cross is poison. Orange circles locate the winning bites.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Row & Length & Legal bites & Winning bites\\ \midrule
+1 & 2 & 1 & 0\\
+2 & 2 & 2 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+Winning coordinates in row-column order are \((2,2)\).
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Following individual replies}\par
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Bite & Residual row lengths & Next player\\ \midrule
+(2,2) & (2,1) & loss\\
+(1,2) & (1,1) & win\\
+(2,1) & (2) & win\\
+\bottomrule\end{tabular}\end{center}
+Positions are labeled from the point of view of the player about to move. A row marked loss therefore certifies a winning bite for the original player.
+
+\clearpage
+\phantomsection\label{edition10}\addcontentsline{toc}{section}{An asymmetric pair of rows}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily An asymmetric pair of rows\par}\medskip
+
+Two rows distinguish the effect of truncating just the lower row from cutting both rows at once.
+
+\[
+|\lambda|=6,\qquad |\operatorname{Opt}(\lambda)|=5,\qquad W(\lambda)=\mathrm{true}.
+\]
+
+Exact recursion on the row lengths finds 1 winning bites. The table accounts for every safe cell in each row. A winning bite passes a losing position to the opponent.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (3.280,0.820);
+\draw[white] (0.000,0.000) -- (0.000,0.820);
+\draw[white] (0.820,0.000) -- (0.820,0.820);
+\draw[white] (1.640,0.000) -- (1.640,0.820);
+\draw[white] (2.460,0.000) -- (2.460,0.820);
+\fill[clay] (2.870,0.410) circle (0.19679999999999997cm);
+\node[right,font=\scriptsize] at (3.360,0.410) {4};
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (1.640,0.000);
+\draw[white] (0.000,-0.820) -- (0.000,0.000);
+\draw[white] (0.820,-0.820) -- (0.820,0.000);
+\node[right,font=\scriptsize] at (1.720,-0.410) {2};
+\path[fill=slate] (0.000,0.000) rectangle (0.820,0.820);
+\node[text=white,font=\scriptsize] at (0.410,0.410) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The cross is poison. Orange circles locate the winning bites.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Row & Length & Legal bites & Winning bites\\ \midrule
+1 & 4 & 3 & 1\\
+2 & 2 & 2 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+Winning coordinates in row-column order are \((1,4)\).
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Following individual replies}\par
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Bite & Residual row lengths & Next player\\ \midrule
+(1,4) & (3,2) & loss\\
+(1,3) & (2,2) & win\\
+(2,2) & (4,1) & win\\
+\bottomrule\end{tabular}\end{center}
+Positions are labeled from the point of view of the player about to move. A row marked loss therefore certifies a winning bite for the original player.
+
+\clearpage
+\phantomsection\label{edition11}\addcontentsline{toc}{section}{A self-conjugate staircase}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A self-conjugate staircase\par}\medskip
+
+The staircase is invariant under transposition. Off-diagonal winning bites must come in reflected pairs.
+
+\[
+|\lambda|=6,\qquad |\operatorname{Opt}(\lambda)|=5,\qquad W(\lambda)=\mathrm{true}.
+\]
+
+Exact recursion on the row lengths finds 3 winning bites. The table accounts for every safe cell in each row. A winning bite passes a losing position to the opponent.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (2.460,0.820);
+\draw[white] (0.000,0.000) -- (0.000,0.820);
+\draw[white] (0.820,0.000) -- (0.820,0.820);
+\draw[white] (1.640,0.000) -- (1.640,0.820);
+\fill[clay] (2.050,0.410) circle (0.19679999999999997cm);
+\node[right,font=\scriptsize] at (2.540,0.410) {3};
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (1.640,0.000);
+\draw[white] (0.000,-0.820) -- (0.000,0.000);
+\draw[white] (0.820,-0.820) -- (0.820,0.000);
+\fill[clay] (1.230,-0.410) circle (0.19679999999999997cm);
+\node[right,font=\scriptsize] at (1.720,-0.410) {2};
+\path[fill=tide,draw=white] (0.000,-1.640) rectangle (0.820,-0.820);
+\draw[white] (0.000,-1.640) -- (0.000,-0.820);
+\fill[clay] (0.410,-1.230) circle (0.19679999999999997cm);
+\node[right,font=\scriptsize] at (0.900,-1.230) {1};
+\path[fill=slate] (0.000,0.000) rectangle (0.820,0.820);
+\node[text=white,font=\scriptsize] at (0.410,0.410) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The cross is poison. Orange circles locate the winning bites.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Row & Length & Legal bites & Winning bites\\ \midrule
+1 & 3 & 2 & 1\\
+2 & 2 & 2 & 1\\
+3 & 1 & 1 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+Winning coordinates in row-column order are \((1,3)\), \((2,2)\), \((3,1)\).
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Following individual replies}\par
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Bite & Residual row lengths & Next player\\ \midrule
+(1,3) & (2,2,1) & loss\\
+(3,1) & (3,2) & loss\\
+(2,1) & (3) & win\\
+\bottomrule\end{tabular}\end{center}
+Positions are labeled from the point of view of the player about to move. A row marked loss therefore certifies a winning bite for the original player.
+
+\clearpage
+\phantomsection\label{edition12}\addcontentsline{toc}{section}{A small rectangular opening book}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A small rectangular opening book\par}\medskip
+
+All first moves can be classified by exact recursion here. The example illustrates the extra evidence needed to count every winning opening.
+
+\[
+|\lambda|=12,\qquad |\operatorname{Opt}(\lambda)|=11,\qquad W(\lambda)=\mathrm{true}.
+\]
+
+Exact recursion on the row lengths finds 1 winning bites. The table accounts for every safe cell in each row. A winning bite passes a losing position to the opponent.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (3.280,0.820);
+\draw[white] (0.000,0.000) -- (0.000,0.820);
+\draw[white] (0.820,0.000) -- (0.820,0.820);
+\draw[white] (1.640,0.000) -- (1.640,0.820);
+\draw[white] (2.460,0.000) -- (2.460,0.820);
+\node[right,font=\scriptsize] at (3.360,0.410) {4};
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (3.280,0.000);
+\draw[white] (0.000,-0.820) -- (0.000,0.000);
+\draw[white] (0.820,-0.820) -- (0.820,0.000);
+\draw[white] (1.640,-0.820) -- (1.640,0.000);
+\fill[clay] (2.050,-0.410) circle (0.19679999999999997cm);
+\draw[white] (2.460,-0.820) -- (2.460,0.000);
+\node[right,font=\scriptsize] at (3.360,-0.410) {4};
+\path[fill=tide,draw=white] (0.000,-1.640) rectangle (3.280,-0.820);
+\draw[white] (0.000,-1.640) -- (0.000,-0.820);
+\draw[white] (0.820,-1.640) -- (0.820,-0.820);
+\draw[white] (1.640,-1.640) -- (1.640,-0.820);
+\draw[white] (2.460,-1.640) -- (2.460,-0.820);
+\node[right,font=\scriptsize] at (3.360,-1.230) {4};
+\path[fill=slate] (0.000,0.000) rectangle (0.820,0.820);
+\node[text=white,font=\scriptsize] at (0.410,0.410) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The cross is poison. Orange circles locate the winning bites.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Row & Length & Legal bites & Winning bites\\ \midrule
+1 & 4 & 3 & 0\\
+2 & 4 & 4 & 1\\
+3 & 4 & 4 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+Winning coordinates in row-column order are \((2,3)\).
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Following individual replies}\par
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Bite & Residual row lengths & Next player\\ \midrule
+(2,3) & (4,2,2) & loss\\
+(2,2) & (4,1,1) & win\\
+(3,4) & (4,4,3) & win\\
+\bottomrule\end{tabular}\end{center}
+Positions are labeled from the point of view of the player about to move. A row marked loss therefore certifies a winning bite for the original player.
+
+\clearpage
+\phantomsection\label{edition13}\addcontentsline{toc}{section}{The bite at row five}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The bite at row five\par}\medskip
+
+This opening retains the fewest full rows of the three. A long lower strip compensates in area.
+
+\[
+\lambda=(42^{4},35^{6}),\qquad |\lambda|=378,\qquad 420-|\lambda|=42.
+\]
+
+The exponent on a length denotes repetition. There are 377 legal replies at this residual position. To certify a loss all must lead to wins. Grouping by removed area gives a first check on an exported reply list.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (10.000,0.410);
+\node[right,font=\scriptsize] at (10.080,0.205) {42};
+\path[fill=tide,draw=white] (0.000,-0.410) rectangle (10.000,0.000);
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (10.000,-0.410);
+\path[fill=tide,draw=white] (0.000,-1.230) rectangle (10.000,-0.820);
+\path[fill=tide,draw=white] (0.000,-1.640) rectangle (8.333,-1.230);
+\node[right,font=\scriptsize] at (8.413,-1.435) {35};
+\path[fill=tide,draw=white] (0.000,-2.050) rectangle (8.333,-1.640);
+\path[fill=tide,draw=white] (0.000,-2.460) rectangle (8.333,-2.050);
+\path[fill=tide,draw=white] (0.000,-2.870) rectangle (8.333,-2.460);
+\path[fill=tide,draw=white] (0.000,-3.280) rectangle (8.333,-2.870);
+\path[fill=tide,draw=white] (0.000,-3.690) rectangle (8.333,-3.280);
+\node[right,font=\scriptsize] at (8.413,-3.485) {35};
+\path[fill=slate] (0.000,0.000) rectangle (0.238,0.410);
+\node[text=white,font=\scriptsize] at (0.119,0.205) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The two plateaus show the surviving rows. The axes use different scales so the corner is visible.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Squares removed on next bite & 1 & 2 & 3 & 4 & 5\\ \midrule
+Number of replies & 2 & 4 & 4 & 6 & 3\\
+\bottomrule\end{tabular}\end{center}
+
+
+The least reduction is 1 square and the largest is 368. Classifying the resulting positions is the remaining game-theoretic obligation.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Two replies with very different costs}\par
+The bottom-right surviving bite $(10,35)$ removes one square. The bite $(1,2)$ leaves a column of ten squares. That single-column child is winning: its player can keep only the poison by biting $(2,1)$. This discharges one particular child of the residual position.
+
+\clearpage
+\phantomsection\label{edition14}\addcontentsline{toc}{section}{The bite at row seven}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The bite at row seven\par}\medskip
+
+Moving the corner farther down and left changes which large subrectangles survive.
+
+\[
+\lambda=(42^{6},29^{4}),\qquad |\lambda|=368,\qquad 420-|\lambda|=52.
+\]
+
+The exponent on a length denotes repetition. There are 367 legal replies at this residual position. To certify a loss all must lead to wins. Grouping by removed area gives a first check on an exported reply list.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (10.000,0.410);
+\node[right,font=\scriptsize] at (10.080,0.205) {42};
+\path[fill=tide,draw=white] (0.000,-0.410) rectangle (10.000,0.000);
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (10.000,-0.410);
+\path[fill=tide,draw=white] (0.000,-1.230) rectangle (10.000,-0.820);
+\path[fill=tide,draw=white] (0.000,-1.640) rectangle (10.000,-1.230);
+\path[fill=tide,draw=white] (0.000,-2.050) rectangle (10.000,-1.640);
+\path[fill=tide,draw=white] (0.000,-2.460) rectangle (6.905,-2.050);
+\node[right,font=\scriptsize] at (6.985,-2.255) {29};
+\path[fill=tide,draw=white] (0.000,-2.870) rectangle (6.905,-2.460);
+\path[fill=tide,draw=white] (0.000,-3.280) rectangle (6.905,-2.870);
+\path[fill=tide,draw=white] (0.000,-3.690) rectangle (6.905,-3.280);
+\node[right,font=\scriptsize] at (6.985,-3.485) {29};
+\path[fill=slate] (0.000,0.000) rectangle (0.238,0.410);
+\node[text=white,font=\scriptsize] at (0.119,0.205) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The two plateaus show the surviving rows. The axes use different scales so the corner is visible.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Squares removed on next bite & 1 & 2 & 3 & 4 & 5\\ \midrule
+Number of replies & 2 & 4 & 4 & 6 & 3\\
+\bottomrule\end{tabular}\end{center}
+
+
+The least reduction is 1 square and the largest is 358. Classifying the resulting positions is the remaining game-theoretic obligation.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Two replies with very different costs}\par
+The bottom-right surviving bite $(10,29)$ removes one square. The bite $(1,2)$ leaves a column of ten squares. That single-column child is winning: its player can keep only the poison by biting $(2,1)$. This discharges one particular child of the residual position.
+
+\clearpage
+\phantomsection\label{edition15}\addcontentsline{toc}{section}{The bite at row eight}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The bite at row eight\par}\medskip
+
+The upper seven rows retain their full length. Only three rows are shortened, giving the smallest removed area of the last two openings.
+
+\[
+\lambda=(42^{7},25^{3}),\qquad |\lambda|=369,\qquad 420-|\lambda|=51.
+\]
+
+The exponent on a length denotes repetition. There are 368 legal replies at this residual position. To certify a loss all must lead to wins. Grouping by removed area gives a first check on an exported reply list.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (10.000,0.410);
+\node[right,font=\scriptsize] at (10.080,0.205) {42};
+\path[fill=tide,draw=white] (0.000,-0.410) rectangle (10.000,0.000);
+\path[fill=tide,draw=white] (0.000,-0.820) rectangle (10.000,-0.410);
+\path[fill=tide,draw=white] (0.000,-1.230) rectangle (10.000,-0.820);
+\path[fill=tide,draw=white] (0.000,-1.640) rectangle (10.000,-1.230);
+\path[fill=tide,draw=white] (0.000,-2.050) rectangle (10.000,-1.640);
+\path[fill=tide,draw=white] (0.000,-2.460) rectangle (10.000,-2.050);
+\path[fill=tide,draw=white] (0.000,-2.870) rectangle (5.952,-2.460);
+\node[right,font=\scriptsize] at (6.032,-2.665) {25};
+\path[fill=tide,draw=white] (0.000,-3.280) rectangle (5.952,-2.870);
+\path[fill=tide,draw=white] (0.000,-3.690) rectangle (5.952,-3.280);
+\node[right,font=\scriptsize] at (6.032,-3.485) {25};
+\path[fill=slate] (0.000,0.000) rectangle (0.238,0.410);
+\node[text=white,font=\scriptsize] at (0.119,0.205) {$\times$};
+
+\end{tikzpicture}\end{center}
+\excaption{The two plateaus show the surviving rows. The axes use different scales so the corner is visible.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Squares removed on next bite & 1 & 2 & 3 & 4 & 5\\ \midrule
+Number of replies & 2 & 4 & 4 & 5 & 3\\
+\bottomrule\end{tabular}\end{center}
+
+
+The least reduction is 1 square and the largest is 359. Classifying the resulting positions is the remaining game-theoretic obligation.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Two replies with very different costs}\par
+The bottom-right surviving bite $(10,25)$ removes one square. The bite $(1,2)$ leaves a column of ten squares. That single-column child is winning: its player can keep only the poison by biting $(2,1)$. This discharges one particular child of the residual position.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/chomp/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}

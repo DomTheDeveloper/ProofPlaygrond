@@ -9,12 +9,34 @@
 \setlength{\parskip}{6pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\pagestyle{empty}
+\pagestyle{plain}
 \raggedbottom
 \hypersetup{pdftitle={No Three in Line on a Checkerboard},pdfsubject={Discrete geometry}}
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}No three in line}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\geometry{paperwidth=7.4in,paperheight=9.35in,left=.66in,right=.66in,top=.58in,bottom=.62in,footskip=21pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.45ex plus .3ex minus .2ex}{.6ex}{\normalfont\large\sffamily\bfseries}}
+\makeatother
 \begin{document}
+\pdfbookmark[1]{Statement and proof}{opening}
 \color{ink}
-{\sffamily\small\color{accent}Math Playground\hfill Discrete geometry\par}
+{\sffamily\small\color{accent}Mathematics\hfill Discrete geometry\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries No Three in Line on a Checkerboard\par}
 {\small\sffamily\href{https://github.com/DomTheDeveloper/crl/commit/961e2faaf8747b4feda4b12742d6cfc8284291ba}{Original proof, July 19, 2026}\par}
@@ -36,12 +58,990 @@ The formal argument treats even and odd boards and the two parity classes, then 
 
 Aujla, Prellberg and Sandhu record a July 21 communication of a moment proof and derive stronger bounds for four line directions. The source linked above dates this project's all-size theorem to July 19 (UTC). The later packaged proof passed its focused audit on July 23. \href{https://arxiv.org/abs/2609.12340}{Comparison with the moment method, Section 1.}
 
-\section*{Sources}
+
+\clearpage
+\newgeometry{left=.75in,right=.75in,top=.78in,bottom=.72in,headheight=16pt,headsep=13pt,footskip=25pt}
+\pagestyle{edition}
+\fontsize{11.2}{13.7}\selectfont
+\pdfbookmark[1]{Guide to the paper}{editionguide}
+{\sffamily\small\color{accent}Discrete geometry\par}\medskip
+{\LARGE\bfseries\sffamily Guide to the paper\par}\smallskip
+The main bound follows by charging selected squares to lines. The first six sections develop that argument from integer area to a complete certificate. The examples distinguish a verified maximum on a small board from an upper bound obtained by assigning line weights.
+
+\vspace{7pt}{\large\bfseries\sffamily Arguments and algorithms\par}\smallskip
+\noindent\hyperref[edition0]{Collinearity without division}\ \hfill\ {\color{accent}\pageref{edition0}}\par\vspace{-1pt}
+\noindent\hyperref[edition1]{The four line families}\ \hfill\ {\color{accent}\pageref{edition1}}\par\vspace{-1pt}
+\noindent\hyperref[edition2]{Charging an incidence twice}\ \hfill\ {\color{accent}\pageref{edition2}}\par\vspace{-1pt}
+\noindent\hyperref[edition3]{A quadratic coverage surface}\ \hfill\ {\color{accent}\pageref{edition3}}\par\vspace{-1pt}
+\noindent\hyperref[edition4]{The exceptional seven-board}\ \hfill\ {\color{accent}\pageref{edition4}}\par\vspace{-1pt}
+\noindent\hyperref[edition5]{Enumerating a small board}\ \hfill\ {\color{accent}\pageref{edition5}}\par\vspace{-1pt}
+\vspace{7pt}{\large\bfseries\sffamily Worked examples\par}\smallskip
+\noindent\hyperref[edition6]{Five centers around the middle}\ \hfill\ {\color{accent}\pageref{edition6}}\par\vspace{-1pt}
+\noindent\hyperref[edition7]{Reflection exchanges the colors}\ \hfill\ {\color{accent}\pageref{edition7}}\par\vspace{-1pt}
+\noindent\hyperref[edition8]{The larger class on an odd board}\ \hfill\ {\color{accent}\pageref{edition8}}\par\vspace{-1pt}
+\noindent\hyperref[edition9]{The smaller class on an odd board}\ \hfill\ {\color{accent}\pageref{edition9}}\par\vspace{-1pt}
+\noindent\hyperref[edition10]{An eight-point witness}\ \hfill\ {\color{accent}\pageref{edition10}}\par\vspace{-1pt}
+\noindent\hyperref[edition11]{Checking the second base case}\ \hfill\ {\color{accent}\pageref{edition11}}\par\vspace{-1pt}
+\noindent\hyperref[edition12]{Relaxing the slope test}\ \hfill\ {\color{accent}\pageref{edition12}}\par\vspace{-1pt}
+\noindent\hyperref[edition13]{Exact cost on the larger seven-board}\ \hfill\ {\color{accent}\pageref{edition13}}\par\vspace{-1pt}
+\noindent\hyperref[edition14]{Opposite diagonal parity on an even board}\ \hfill\ {\color{accent}\pageref{edition14}}\par\vspace{-1pt}
+\noindent\hyperref[edition15]{Quadratic coverage on the thin class}\ \hfill\ {\color{accent}\pageref{edition15}}\par\vspace{-1pt}
+
+\medskip{\large\bfseries\sffamily Sources\par}
 {\small
 \begin{itemize}
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-\item \href{https://github.com/DomTheDeveloper/math-playground/blob/ce800ba8d8a6b67296d0502c0a0ee20d8b579a2b/Checkerboard/AllNTheorem.lean}{Lean theorem for every board size from six onward}
-\item \href{https://github.com/DomTheDeveloper/math-playground/blob/ce800ba8d8a6b67296d0502c0a0ee20d8b579a2b/Checkerboard/Model.lean}{Incidence-counting lemma and certificate definitions}
+\item \href{https://github.com/DomTheDeveloper/math/blob/ce800ba8d8a6b67296d0502c0a0ee20d8b579a2b/Checkerboard/AllNTheorem.lean}{Lean theorem for every board size from six onward}
+\item \href{https://github.com/DomTheDeveloper/math/blob/ce800ba8d8a6b67296d0502c0a0ee20d8b579a2b/Checkerboard/Model.lean}{Incidence-counting lemma and certificate definitions}
 \end{itemize}
 }
+
+\clearpage
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{Collinearity without division}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Collinearity without division\par}\medskip
+
+Index the centers from zero along both axes. Integer coordinates make an exact orientation test available even when a slope would be vertical.
+
+\[
+\Delta(a,b,c)=(b_x-a_x)(c_y-a_y)-(b_y-a_y)(c_x-a_x).
+\]
+
+Translating $a$ to the origin turns the other differences into two column vectors. The determinant is the signed area of their parallelogram. It vanishes precisely when the vectors are dependent. Only triples of distinct points enter the predicate.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Points $a,b,c$ & $\Delta$ & Verdict\\ \midrule
+$(0,0),(2,2),(4,4)$ & 0 & collinear\\
+$(0,0),(1,1),(2,0)$ & -2 & admissible\\
+$(0,0),(0,2),(0,4)$ & 0 & collinear\\
+\bottomrule\end{tabular}\end{center}
+
+
+When extending a selection by one point, every newly forbidden triple contains that point. Testing it against each old pair is sufficient. The sign carries orientation information, while the decision uses equality with zero.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{The four line families}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The four line families\par}\medskip
+
+A single parity class occupies half the board, up to one square. The four families used for the upper bound can be indexed with integers. This turns line membership into equality of an index.
+
+\[
+x,\qquad y,\qquad x+y,\qquad x-y+n-1.
+\]
+
+Rows and columns have $n$ possible indices. Each diagonal family has $2n-1$. A line containing three selected points gives a zero determinant. Other slopes can do so as well.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=tide] (0.000,0.000) rectangle (0.621,0.621);
+\fill[clay] (0.311,0.311) circle (0.1367142857142857cm);
+\path[draw=white,fill=mist] (0.000,0.621) rectangle (0.621,1.243);
+\path[draw=white,fill=tide] (0.000,1.243) rectangle (0.621,1.864);
+\path[draw=white,fill=mist] (0.000,1.864) rectangle (0.621,2.486);
+\path[draw=white,fill=tide] (0.000,2.486) rectangle (0.621,3.107);
+\path[draw=white,fill=mist] (0.000,3.107) rectangle (0.621,3.729);
+\path[draw=white,fill=tide] (0.000,3.729) rectangle (0.621,4.350);
+\path[draw=white,fill=mist] (0.621,0.000) rectangle (1.243,0.621);
+\path[draw=white,fill=tide] (0.621,0.621) rectangle (1.243,1.243);
+\path[draw=white,fill=mist] (0.621,1.243) rectangle (1.243,1.864);
+\path[draw=white,fill=tide] (0.621,1.864) rectangle (1.243,2.486);
+\fill[clay] (0.932,2.175) circle (0.1367142857142857cm);
+\path[draw=white,fill=mist] (0.621,2.486) rectangle (1.243,3.107);
+\path[draw=white,fill=tide] (0.621,3.107) rectangle (1.243,3.729);
+\path[draw=white,fill=mist] (0.621,3.729) rectangle (1.243,4.350);
+\path[draw=white,fill=tide] (1.243,0.000) rectangle (1.864,0.621);
+\path[draw=white,fill=mist] (1.243,0.621) rectangle (1.864,1.243);
+\path[draw=white,fill=tide] (1.243,1.243) rectangle (1.864,1.864);
+\path[draw=white,fill=mist] (1.243,1.864) rectangle (1.864,2.486);
+\path[draw=white,fill=tide] (1.243,2.486) rectangle (1.864,3.107);
+\path[draw=white,fill=mist] (1.243,3.107) rectangle (1.864,3.729);
+\path[draw=white,fill=tide] (1.243,3.729) rectangle (1.864,4.350);
+\fill[clay] (1.554,4.039) circle (0.1367142857142857cm);
+\path[draw=white,fill=mist] (1.864,0.000) rectangle (2.486,0.621);
+\path[draw=white,fill=tide] (1.864,0.621) rectangle (2.486,1.243);
+\path[draw=white,fill=mist] (1.864,1.243) rectangle (2.486,1.864);
+\path[draw=white,fill=tide] (1.864,1.864) rectangle (2.486,2.486);
+\path[draw=white,fill=mist] (1.864,2.486) rectangle (2.486,3.107);
+\path[draw=white,fill=tide] (1.864,3.107) rectangle (2.486,3.729);
+\path[draw=white,fill=mist] (1.864,3.729) rectangle (2.486,4.350);
+\path[draw=white,fill=tide] (2.486,0.000) rectangle (3.107,0.621);
+\path[draw=white,fill=mist] (2.486,0.621) rectangle (3.107,1.243);
+\path[draw=white,fill=tide] (2.486,1.243) rectangle (3.107,1.864);
+\path[draw=white,fill=mist] (2.486,1.864) rectangle (3.107,2.486);
+\path[draw=white,fill=tide] (2.486,2.486) rectangle (3.107,3.107);
+\path[draw=white,fill=mist] (2.486,3.107) rectangle (3.107,3.729);
+\path[draw=white,fill=tide] (2.486,3.729) rectangle (3.107,4.350);
+\path[draw=white,fill=mist] (3.107,0.000) rectangle (3.729,0.621);
+\path[draw=white,fill=tide] (3.107,0.621) rectangle (3.729,1.243);
+\path[draw=white,fill=mist] (3.107,1.243) rectangle (3.729,1.864);
+\path[draw=white,fill=tide] (3.107,1.864) rectangle (3.729,2.486);
+\path[draw=white,fill=mist] (3.107,2.486) rectangle (3.729,3.107);
+\path[draw=white,fill=tide] (3.107,3.107) rectangle (3.729,3.729);
+\path[draw=white,fill=mist] (3.107,3.729) rectangle (3.729,4.350);
+\path[draw=white,fill=tide] (3.729,0.000) rectangle (4.350,0.621);
+\path[draw=white,fill=mist] (3.729,0.621) rectangle (4.350,1.243);
+\path[draw=white,fill=tide] (3.729,1.243) rectangle (4.350,1.864);
+\path[draw=white,fill=mist] (3.729,1.864) rectangle (4.350,2.486);
+\path[draw=white,fill=tide] (3.729,2.486) rectangle (4.350,3.107);
+\path[draw=white,fill=mist] (3.729,3.107) rectangle (4.350,3.729);
+\path[draw=white,fill=tide] (3.729,3.729) rectangle (4.350,4.350);
+\node[below,font=\scriptsize] at (0.311,-0.120) {0};
+\node[left,font=\scriptsize] at (-0.120,0.311) {0};
+\node[below,font=\scriptsize] at (0.932,-0.120) {1};
+\node[left,font=\scriptsize] at (-0.120,0.932) {1};
+\node[below,font=\scriptsize] at (1.554,-0.120) {2};
+\node[left,font=\scriptsize] at (-0.120,1.554) {2};
+\node[below,font=\scriptsize] at (2.175,-0.120) {3};
+\node[left,font=\scriptsize] at (-0.120,2.175) {3};
+\node[below,font=\scriptsize] at (2.796,-0.120) {4};
+\node[left,font=\scriptsize] at (-0.120,2.796) {4};
+\node[below,font=\scriptsize] at (3.418,-0.120) {5};
+\node[left,font=\scriptsize] at (-0.120,3.418) {5};
+\node[below,font=\scriptsize] at (4.039,-0.120) {6};
+\node[left,font=\scriptsize] at (-0.120,4.039) {6};
+
+\end{tikzpicture}\end{center}
+\excaption{The highlighted slope-three line lies in one color and meets each principal line in at most one point.}
+
+An upper bound using the four families applies to every selection satisfying the full hypothesis. A construction seeking equality must test every determinant.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{Charging an incidence twice}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Charging an incidence twice\par}\medskip
+
+Assign weight to a line only when it can contribute to a lower bound on coverage. Nonnegativity permits the replacement of each line occupancy by two.
+
+\[
+q|S|\leq\sum_{s\in S}\sum_{\ell\ni s}w_\ell=\sum_\ell w_\ell|S\cap\ell|\leq2\sum_\ell w_\ell.
+\]
+
+Write $C=2\sum w_\ell$. To rule out size $k+1$ it suffices that $C<q(k+1)$. Equality at the right endpoint would allow a selection of size $k+1$ under this argument. Both the cost and the minimum coverage can be checked by finite sums.
+
+{\small\sffamily\bfseries\color{ocean}An exact certificate checker\par}
+\begin{quote}\small\begin{verbatim}
+require all weights >= 0 and q > 0
+for each square of the target color:
+    sum the four incident line weights
+    require sum >= q
+accept if 2 * sum(all weights) < q * (k + 1)
+\end{verbatim}\end{quote}
+
+
+Unit weights on rows give $q=1$ and $C=2n$. A stronger certificate distributes the charge across several directions.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{A quadratic coverage surface}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A quadratic coverage surface\par}\medskip
+
+Put $N=n-1$. The axial weights grow near the boundary. The diagonal terms are complementary caps. Together the four terms have the same value on every square of the selected color.
+
+\[
+\begin{aligned}(2x-N)^2+(2y-N)^2&+2[N^2-(x+y-N)^2]\\&+2[N^2-(x-y)^2]=4N^2.\end{aligned}
+\]
+
+The cross terms from the two diagonals cancel. Each cap is nonnegative throughout the board. Omitting diagonals of the other parity saves total weight without changing coverage at the target squares.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[-{Stealth},slate] (0.000,0.000) -- (5.600,0.000);
+\node[anchor=north,font=\small] at (5.600,0.000) {$x$};
+\node[below,font=\scriptsize] at (5.000,0.000) {$6$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (2.128,1.288);
+\node[anchor=west,font=\small] at (2.128,1.288) {$y$};
+\node[below right,font=\scriptsize] at (1.900,1.150) {$6$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (0.000,2.968);
+\node[anchor=south,font=\small] at (0.000,2.968) {axial weight};
+\node[left,font=\scriptsize] at (0.000,2.650) {$72$};
+\draw[ocean!65,thin] (0.000,2.650) -- (0.633,1.856);
+\draw[ocean!65,thin] (0.000,2.650) -- (1.667,1.472);
+\draw[ocean!65,thin] (0.633,1.856) -- (1.267,2.239);
+\draw[ocean!65,thin] (0.633,1.856) -- (2.300,0.678);
+\draw[ocean!65,thin] (1.267,2.239) -- (1.900,3.800);
+\draw[ocean!65,thin] (1.267,2.239) -- (2.933,1.061);
+\draw[ocean!65,thin] (1.900,3.800) -- (3.567,2.622);
+\draw[ocean!65,thin] (1.667,1.472) -- (2.300,0.678);
+\draw[ocean!65,thin] (1.667,1.472) -- (3.333,1.472);
+\draw[ocean!65,thin] (2.300,0.678) -- (2.933,1.061);
+\draw[ocean!65,thin] (2.300,0.678) -- (3.967,0.678);
+\draw[ocean!65,thin] (2.933,1.061) -- (3.567,2.622);
+\draw[ocean!65,thin] (2.933,1.061) -- (4.600,1.061);
+\draw[ocean!65,thin] (3.567,2.622) -- (5.233,2.622);
+\draw[ocean!65,thin] (3.333,1.472) -- (3.967,0.678);
+\draw[ocean!65,thin] (3.333,1.472) -- (5.000,2.650);
+\draw[ocean!65,thin] (3.967,0.678) -- (4.600,1.061);
+\draw[ocean!65,thin] (3.967,0.678) -- (5.633,1.856);
+\draw[ocean!65,thin] (4.600,1.061) -- (5.233,2.622);
+\draw[ocean!65,thin] (4.600,1.061) -- (6.267,2.239);
+\draw[ocean!65,thin] (5.233,2.622) -- (6.900,3.800);
+\draw[ocean!65,thin] (5.000,2.650) -- (5.633,1.856);
+\draw[ocean!65,thin] (5.633,1.856) -- (6.267,2.239);
+\draw[ocean!65,thin] (6.267,2.239) -- (6.900,3.800);
+\fill[clay] (1.900,3.800) circle (.055cm);
+\fill[clay] (3.567,2.622) circle (.055cm);
+\fill[clay] (5.233,2.622) circle (.055cm);
+\fill[clay] (6.900,3.800) circle (.055cm);
+\fill[clay] (1.267,2.239) circle (.055cm);
+\fill[clay] (2.933,1.061) circle (.055cm);
+\fill[clay] (4.600,1.061) circle (.055cm);
+\fill[clay] (6.267,2.239) circle (.055cm);
+\fill[clay] (0.633,1.856) circle (.055cm);
+\fill[clay] (2.300,0.678) circle (.055cm);
+\fill[clay] (3.967,0.678) circle (.055cm);
+\fill[clay] (5.633,1.856) circle (.055cm);
+\fill[clay] (0.000,2.650) circle (.055cm);
+\fill[clay] (1.667,1.472) circle (.055cm);
+\fill[clay] (3.333,1.472) circle (.055cm);
+\fill[clay] (5.000,2.650) circle (.055cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Oblique view of row plus column weight on the even-coordinate subgrid of a seven-board. Heights range from 8 to 72 here.}
+
+For the shifted difference index the retained parity is $(\varepsilon+N)\bmod 2$. On an even board this reverses the parity used for the sum index.
+
+\clearpage
+\phantomsection\label{edition4}\addcontentsline{toc}{section}{The exceptional seven-board}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The exceptional seven-board\par}\medskip
+
+On the thin class $x+y$ odd of the seven-board, a small integral certificate replaces the generic assignment. Each outer row and outer column has weight one.
+
+\[
+w_j=\begin{cases}2&|j-6|=1,\\1&|j-6|=3,\\0&\text{otherwise.}\end{cases}
+\]
+
+Use these weights for each shifted diagonal family. Each family costs six units before the factor of two. The outer rows and columns contribute four units together. Every eligible square receives at least three.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.000,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.000,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.000,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.000,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.000);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.413,0.080) {0};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.000);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.863,0.080) {0};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.000);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.313,0.080) {0};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,1.275);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.763,1.355) {1};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,0.000);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (6.213,0.080) {0};
+\path[fill=ocean] (7.250,0.000) rectangle (8.076,2.550);
+\node[anchor=north,font=\scriptsize] at (7.663,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (7.663,2.630) {2};
+\path[fill=ocean] (8.700,0.000) rectangle (9.526,0.000);
+\node[anchor=north,font=\scriptsize] at (9.113,-0.180) {6};
+\node[anchor=south,font=\scriptsize] at (9.113,0.080) {0};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {diagonal weight};
+
+\end{tikzpicture}\end{center}
+\excaption{Weights on the first half of a diagonal family, reflected around index six.}
+
+The total cost is $2(4+2\cdot6)=32$. A set of eleven points would require at least $33$ units. This proves ten as an upper bound for the thin class.
+
+\clearpage
+\phantomsection\label{edition5}\addcontentsline{toc}{section}{Enumerating a small board}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Enumerating a small board\par}\medskip
+
+Order the eligible centers lexicographically. At a candidate $p_i$, store every pair of earlier indices whose centers are collinear with $p_i$. A bit mask records the selected prefix.
+
+\[
+H(t)=\sum_{\text{valid }S}t^{|S|}.
+\]
+
+Each leaf in the recursion corresponds to exactly one subset. The degree of $H$ is the maximum size and its leading coefficient counts all maximizing labeled selections. Retain the first witness at each new record size.
+
+{\small\sffamily\bfseries\color{ocean}Subset recursion\par}
+\begin{quote}\small\begin{verbatim}
+visit(i, mask):
+    if i equals the number of centers:
+        increment histogram[population(mask)]
+        return
+    visit(i + 1, mask)
+    if no forbidden pair at i is contained in mask:
+        visit(i + 1, mask with bit i set)
+\end{verbatim}\end{quote}
+
+
+The zero mask accounts for the constant coefficient one. Quotienting by symmetry would change the other coefficients.
+
+\clearpage
+\phantomsection\label{edition6}\addcontentsline{toc}{section}{Five centers around the middle}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Five centers around the middle\par}\medskip
+
+The two diagonals share the central square. Their overlap makes this a small example in which deleting one point can eliminate two forbidden triples.
+
+\[
+n=3,\qquad x+y\equiv 0\pmod 2,\qquad |V|=5,\qquad \deg H=4.
+\]
+
+The enumeration found 1 extremal labeled selections. The highlighted one contains 0 collinear triples when checked over all slopes. The last coefficients below count subsets at and just below the maximum.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=tide] (0.000,0.000) rectangle (0.780,0.780);
+\fill[clay] (0.390,0.390) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.000,0.780) rectangle (0.780,1.560);
+\path[draw=white,fill=tide] (0.000,1.560) rectangle (0.780,2.340);
+\fill[clay] (0.390,1.950) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.780,0.000) rectangle (1.560,0.780);
+\path[draw=white,fill=tide] (0.780,0.780) rectangle (1.560,1.560);
+\path[draw=white,fill=mist] (0.780,1.560) rectangle (1.560,2.340);
+\path[draw=white,fill=tide] (1.560,0.000) rectangle (2.340,0.780);
+\fill[clay] (1.950,0.390) circle (0.1716cm);
+\path[draw=white,fill=mist] (1.560,0.780) rectangle (2.340,1.560);
+\path[draw=white,fill=tide] (1.560,1.560) rectangle (2.340,2.340);
+\fill[clay] (1.950,1.950) circle (0.1716cm);
+\node[below,font=\scriptsize] at (0.390,-0.120) {0};
+\node[left,font=\scriptsize] at (-0.120,0.390) {0};
+\node[below,font=\scriptsize] at (1.170,-0.120) {1};
+\node[left,font=\scriptsize] at (-0.120,1.170) {1};
+\node[below,font=\scriptsize] at (1.950,-0.120) {2};
+\node[left,font=\scriptsize] at (-0.120,1.950) {2};
+
+\end{tikzpicture}\end{center}
+\excaption{Filled circles give one maximum for the specified line test. Coordinates increase rightward and upward.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Selected points & 0 & 1 & 2 & 3 & 4\\ \midrule
+Selections & 1 & 5 & 10 & 8 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+Among $\binom{5}{3}$ triples of centers, 2 have zero determinant. Subtraction gives the cubic coefficient for the all-slope test.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Why the witness cannot take the next center}\par
+The first unused eligible center in lexicographic order is \((1,1)\). Adding it creates 2 forbidden triples under this line test. One blocking pair is \((0,0),\, (2,2)\). The determinant is zero for those three centers. This proves maximality of the displayed selection under single additions; counting all subsets certifies its maximum cardinality.
+
+\clearpage
+\phantomsection\label{edition7}\addcontentsline{toc}{section}{Reflection exchanges the colors}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Reflection exchanges the colors\par}\medskip
+
+On an even board horizontal reflection interchanges the parity classes. Applying it twice recovers the original subset, giving a bijection in each cardinality.
+
+\[
+n=4,\qquad x+y\equiv 0\pmod 2,\qquad |V|=8,\qquad \deg H=6.
+\]
+
+The enumeration found 1 extremal labeled selections. The highlighted one contains 0 collinear triples when checked over all slopes. The last coefficients below count subsets at and just below the maximum.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=tide] (0.000,0.000) rectangle (0.780,0.780);
+\fill[clay] (0.390,0.390) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.000,0.780) rectangle (0.780,1.560);
+\path[draw=white,fill=tide] (0.000,1.560) rectangle (0.780,2.340);
+\fill[clay] (0.390,1.950) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.000,2.340) rectangle (0.780,3.120);
+\path[draw=white,fill=mist] (0.780,0.000) rectangle (1.560,0.780);
+\path[draw=white,fill=tide] (0.780,0.780) rectangle (1.560,1.560);
+\path[draw=white,fill=mist] (0.780,1.560) rectangle (1.560,2.340);
+\path[draw=white,fill=tide] (0.780,2.340) rectangle (1.560,3.120);
+\fill[clay] (1.170,2.730) circle (0.1716cm);
+\path[draw=white,fill=tide] (1.560,0.000) rectangle (2.340,0.780);
+\fill[clay] (1.950,0.390) circle (0.1716cm);
+\path[draw=white,fill=mist] (1.560,0.780) rectangle (2.340,1.560);
+\path[draw=white,fill=tide] (1.560,1.560) rectangle (2.340,2.340);
+\path[draw=white,fill=mist] (1.560,2.340) rectangle (2.340,3.120);
+\path[draw=white,fill=mist] (2.340,0.000) rectangle (3.120,0.780);
+\path[draw=white,fill=tide] (2.340,0.780) rectangle (3.120,1.560);
+\fill[clay] (2.730,1.170) circle (0.1716cm);
+\path[draw=white,fill=mist] (2.340,1.560) rectangle (3.120,2.340);
+\path[draw=white,fill=tide] (2.340,2.340) rectangle (3.120,3.120);
+\fill[clay] (2.730,2.730) circle (0.1716cm);
+\node[below,font=\scriptsize] at (0.390,-0.120) {0};
+\node[left,font=\scriptsize] at (-0.120,0.390) {0};
+\node[below,font=\scriptsize] at (1.170,-0.120) {1};
+\node[left,font=\scriptsize] at (-0.120,1.170) {1};
+\node[below,font=\scriptsize] at (1.950,-0.120) {2};
+\node[left,font=\scriptsize] at (-0.120,1.950) {2};
+\node[below,font=\scriptsize] at (2.730,-0.120) {3};
+\node[left,font=\scriptsize] at (-0.120,2.730) {3};
+
+\end{tikzpicture}\end{center}
+\excaption{Filled circles give one maximum for the specified line test. Coordinates increase rightward and upward.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Selected points & 2 & 3 & 4 & 5 & 6\\ \midrule
+Selections & 28 & 50 & 43 & 14 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+Among $\binom{8}{3}$ triples of centers, 6 have zero determinant. Subtraction gives the cubic coefficient for the all-slope test.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Why the witness cannot take the next center}\par
+The first unused eligible center in lexicographic order is \((1,1)\). Adding it creates 2 forbidden triples under this line test. One blocking pair is \((0,0),\, (3,3)\). The determinant is zero for those three centers. This proves maximality of the displayed selection under single additions; counting all subsets certifies its maximum cardinality.
+
+\clearpage
+\phantomsection\label{edition8}\addcontentsline{toc}{section}{The larger class on an odd board}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The larger class on an odd board\par}\medskip
+
+The corners and central square all belong to this class. Counts by cardinality show how many distinct labeled witnesses attain the maximum.
+
+\[
+n=5,\qquad x+y\equiv 0\pmod 2,\qquad |V|=13,\qquad \deg H=7.
+\]
+
+The enumeration found 4 extremal labeled selections. The highlighted one contains 0 collinear triples when checked over all slopes. The last coefficients below count subsets at and just below the maximum.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=tide] (0.000,0.000) rectangle (0.780,0.780);
+\fill[clay] (0.390,0.390) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.000,0.780) rectangle (0.780,1.560);
+\path[draw=white,fill=tide] (0.000,1.560) rectangle (0.780,2.340);
+\fill[clay] (0.390,1.950) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.000,2.340) rectangle (0.780,3.120);
+\path[draw=white,fill=tide] (0.000,3.120) rectangle (0.780,3.900);
+\path[draw=white,fill=mist] (0.780,0.000) rectangle (1.560,0.780);
+\path[draw=white,fill=tide] (0.780,0.780) rectangle (1.560,1.560);
+\fill[clay] (1.170,1.170) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.780,1.560) rectangle (1.560,2.340);
+\path[draw=white,fill=tide] (0.780,2.340) rectangle (1.560,3.120);
+\path[draw=white,fill=mist] (0.780,3.120) rectangle (1.560,3.900);
+\path[draw=white,fill=tide] (1.560,0.000) rectangle (2.340,0.780);
+\path[draw=white,fill=mist] (1.560,0.780) rectangle (2.340,1.560);
+\path[draw=white,fill=tide] (1.560,1.560) rectangle (2.340,2.340);
+\path[draw=white,fill=mist] (1.560,2.340) rectangle (2.340,3.120);
+\path[draw=white,fill=tide] (1.560,3.120) rectangle (2.340,3.900);
+\fill[clay] (1.950,3.510) circle (0.1716cm);
+\path[draw=white,fill=mist] (2.340,0.000) rectangle (3.120,0.780);
+\path[draw=white,fill=tide] (2.340,0.780) rectangle (3.120,1.560);
+\fill[clay] (2.730,1.170) circle (0.1716cm);
+\path[draw=white,fill=mist] (2.340,1.560) rectangle (3.120,2.340);
+\path[draw=white,fill=tide] (2.340,2.340) rectangle (3.120,3.120);
+\path[draw=white,fill=mist] (2.340,3.120) rectangle (3.120,3.900);
+\path[draw=white,fill=tide] (3.120,0.000) rectangle (3.900,0.780);
+\fill[clay] (3.510,0.390) circle (0.1716cm);
+\path[draw=white,fill=mist] (3.120,0.780) rectangle (3.900,1.560);
+\path[draw=white,fill=tide] (3.120,1.560) rectangle (3.900,2.340);
+\fill[clay] (3.510,1.950) circle (0.1716cm);
+\path[draw=white,fill=mist] (3.120,2.340) rectangle (3.900,3.120);
+\path[draw=white,fill=tide] (3.120,3.120) rectangle (3.900,3.900);
+\node[below,font=\scriptsize] at (0.390,-0.120) {0};
+\node[left,font=\scriptsize] at (-0.120,0.390) {0};
+\node[below,font=\scriptsize] at (1.170,-0.120) {1};
+\node[left,font=\scriptsize] at (-0.120,1.170) {1};
+\node[below,font=\scriptsize] at (1.950,-0.120) {2};
+\node[left,font=\scriptsize] at (-0.120,1.950) {2};
+\node[below,font=\scriptsize] at (2.730,-0.120) {3};
+\node[left,font=\scriptsize] at (-0.120,2.730) {3};
+\node[below,font=\scriptsize] at (3.510,-0.120) {4};
+\node[left,font=\scriptsize] at (-0.120,3.510) {4};
+
+\end{tikzpicture}\end{center}
+\excaption{Filled circles give one maximum for the specified line test. Coordinates increase rightward and upward.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Selected points & 3 & 4 & 5 & 6 & 7\\ \midrule
+Selections & 256 & 445 & 356 & 104 & 4\\
+\bottomrule\end{tabular}\end{center}
+
+
+Among $\binom{13}{3}$ triples of centers, 30 have zero determinant. Subtraction gives the cubic coefficient for the all-slope test.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Why the witness cannot take the next center}\par
+The first unused eligible center in lexicographic order is \((0,4)\). Adding it creates 2 forbidden triples under this line test. One blocking pair is \((0,0),\, (0,2)\). The determinant is zero for those three centers. This proves maximality of the displayed selection under single additions; counting all subsets certifies its maximum cardinality.
+
+\clearpage
+\phantomsection\label{edition9}\addcontentsline{toc}{section}{The smaller class on an odd board}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The smaller class on an odd board\par}\medskip
+
+Reflection now preserves parity. The two classes have different populations and must be counted separately. Compare the coefficient at size two with the preceding board.
+
+\[
+n=5,\qquad x+y\equiv 1\pmod 2,\qquad |V|=12,\qquad \deg H=8.
+\]
+
+The enumeration found 1 extremal labeled selections. The highlighted one contains 0 collinear triples when checked over all slopes. The last coefficients below count subsets at and just below the maximum.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=mist] (0.000,0.000) rectangle (0.780,0.780);
+\path[draw=white,fill=tide] (0.000,0.780) rectangle (0.780,1.560);
+\fill[clay] (0.390,1.170) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.000,1.560) rectangle (0.780,2.340);
+\path[draw=white,fill=tide] (0.000,2.340) rectangle (0.780,3.120);
+\fill[clay] (0.390,2.730) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.000,3.120) rectangle (0.780,3.900);
+\path[draw=white,fill=tide] (0.780,0.000) rectangle (1.560,0.780);
+\fill[clay] (1.170,0.390) circle (0.1716cm);
+\path[draw=white,fill=mist] (0.780,0.780) rectangle (1.560,1.560);
+\path[draw=white,fill=tide] (0.780,1.560) rectangle (1.560,2.340);
+\path[draw=white,fill=mist] (0.780,2.340) rectangle (1.560,3.120);
+\path[draw=white,fill=tide] (0.780,3.120) rectangle (1.560,3.900);
+\fill[clay] (1.170,3.510) circle (0.1716cm);
+\path[draw=white,fill=mist] (1.560,0.000) rectangle (2.340,0.780);
+\path[draw=white,fill=tide] (1.560,0.780) rectangle (2.340,1.560);
+\path[draw=white,fill=mist] (1.560,1.560) rectangle (2.340,2.340);
+\path[draw=white,fill=tide] (1.560,2.340) rectangle (2.340,3.120);
+\path[draw=white,fill=mist] (1.560,3.120) rectangle (2.340,3.900);
+\path[draw=white,fill=tide] (2.340,0.000) rectangle (3.120,0.780);
+\fill[clay] (2.730,0.390) circle (0.1716cm);
+\path[draw=white,fill=mist] (2.340,0.780) rectangle (3.120,1.560);
+\path[draw=white,fill=tide] (2.340,1.560) rectangle (3.120,2.340);
+\path[draw=white,fill=mist] (2.340,2.340) rectangle (3.120,3.120);
+\path[draw=white,fill=tide] (2.340,3.120) rectangle (3.120,3.900);
+\fill[clay] (2.730,3.510) circle (0.1716cm);
+\path[draw=white,fill=mist] (3.120,0.000) rectangle (3.900,0.780);
+\path[draw=white,fill=tide] (3.120,0.780) rectangle (3.900,1.560);
+\fill[clay] (3.510,1.170) circle (0.1716cm);
+\path[draw=white,fill=mist] (3.120,1.560) rectangle (3.900,2.340);
+\path[draw=white,fill=tide] (3.120,2.340) rectangle (3.900,3.120);
+\fill[clay] (3.510,2.730) circle (0.1716cm);
+\path[draw=white,fill=mist] (3.120,3.120) rectangle (3.900,3.900);
+\node[below,font=\scriptsize] at (0.390,-0.120) {0};
+\node[left,font=\scriptsize] at (-0.120,0.390) {0};
+\node[below,font=\scriptsize] at (1.170,-0.120) {1};
+\node[left,font=\scriptsize] at (-0.120,1.170) {1};
+\node[below,font=\scriptsize] at (1.950,-0.120) {2};
+\node[left,font=\scriptsize] at (-0.120,1.950) {2};
+\node[below,font=\scriptsize] at (2.730,-0.120) {3};
+\node[left,font=\scriptsize] at (-0.120,2.730) {3};
+\node[below,font=\scriptsize] at (3.510,-0.120) {4};
+\node[left,font=\scriptsize] at (-0.120,3.510) {4};
+
+\end{tikzpicture}\end{center}
+\excaption{Filled circles give one maximum for the specified line test. Coordinates increase rightward and upward.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Selected points & 4 & 5 & 6 & 7 & 8\\ \midrule
+Selections & 327 & 252 & 82 & 8 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+Among $\binom{12}{3}$ triples of centers, 20 have zero determinant. Subtraction gives the cubic coefficient for the all-slope test.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Why the witness cannot take the next center}\par
+The first unused eligible center in lexicographic order is \((1,2)\). Adding it creates 3 forbidden triples under this line test. One blocking pair is \((0,1),\, (3,4)\). The determinant is zero for those three centers. This proves maximality of the displayed selection under single additions; counting all subsets certifies its maximum cardinality.
+
+\clearpage
+\phantomsection\label{edition10}\addcontentsline{toc}{section}{An eight-point witness}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily An eight-point witness\par}\medskip
+
+At the first size covered by the theorem, a surviving eight-point selection establishes the lower bound. The universal inequality supplies the reverse one.
+
+\[
+n=6,\qquad x+y\equiv 0\pmod 2,\qquad |V|=18,\qquad \deg H=8.
+\]
+
+The enumeration found 155 extremal labeled selections. The highlighted one contains 0 collinear triples when checked over all slopes. The last coefficients below count subsets at and just below the maximum.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=tide] (0.000,0.000) rectangle (0.725,0.725);
+\fill[clay] (0.362,0.362) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.000,0.725) rectangle (0.725,1.450);
+\path[draw=white,fill=tide] (0.000,1.450) rectangle (0.725,2.175);
+\fill[clay] (0.362,1.812) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.000,2.175) rectangle (0.725,2.900);
+\path[draw=white,fill=tide] (0.000,2.900) rectangle (0.725,3.625);
+\path[draw=white,fill=mist] (0.000,3.625) rectangle (0.725,4.350);
+\path[draw=white,fill=mist] (0.725,0.000) rectangle (1.450,0.725);
+\path[draw=white,fill=tide] (0.725,0.725) rectangle (1.450,1.450);
+\fill[clay] (1.087,1.087) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.725,1.450) rectangle (1.450,2.175);
+\path[draw=white,fill=tide] (0.725,2.175) rectangle (1.450,2.900);
+\fill[clay] (1.087,2.538) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.725,2.900) rectangle (1.450,3.625);
+\path[draw=white,fill=tide] (0.725,3.625) rectangle (1.450,4.350);
+\path[draw=white,fill=tide] (1.450,0.000) rectangle (2.175,0.725);
+\path[draw=white,fill=mist] (1.450,0.725) rectangle (2.175,1.450);
+\path[draw=white,fill=tide] (1.450,1.450) rectangle (2.175,2.175);
+\path[draw=white,fill=mist] (1.450,2.175) rectangle (2.175,2.900);
+\path[draw=white,fill=tide] (1.450,2.900) rectangle (2.175,3.625);
+\path[draw=white,fill=mist] (1.450,3.625) rectangle (2.175,4.350);
+\path[draw=white,fill=mist] (2.175,0.000) rectangle (2.900,0.725);
+\path[draw=white,fill=tide] (2.175,0.725) rectangle (2.900,1.450);
+\path[draw=white,fill=mist] (2.175,1.450) rectangle (2.900,2.175);
+\path[draw=white,fill=tide] (2.175,2.175) rectangle (2.900,2.900);
+\path[draw=white,fill=mist] (2.175,2.900) rectangle (2.900,3.625);
+\path[draw=white,fill=tide] (2.175,3.625) rectangle (2.900,4.350);
+\path[draw=white,fill=tide] (2.900,0.000) rectangle (3.625,0.725);
+\fill[clay] (3.262,0.362) circle (0.1595cm);
+\path[draw=white,fill=mist] (2.900,0.725) rectangle (3.625,1.450);
+\path[draw=white,fill=tide] (2.900,1.450) rectangle (3.625,2.175);
+\fill[clay] (3.262,1.812) circle (0.1595cm);
+\path[draw=white,fill=mist] (2.900,2.175) rectangle (3.625,2.900);
+\path[draw=white,fill=tide] (2.900,2.900) rectangle (3.625,3.625);
+\path[draw=white,fill=mist] (2.900,3.625) rectangle (3.625,4.350);
+\path[draw=white,fill=mist] (3.625,0.000) rectangle (4.350,0.725);
+\path[draw=white,fill=tide] (3.625,0.725) rectangle (4.350,1.450);
+\fill[clay] (3.987,1.087) circle (0.1595cm);
+\path[draw=white,fill=mist] (3.625,1.450) rectangle (4.350,2.175);
+\path[draw=white,fill=tide] (3.625,2.175) rectangle (4.350,2.900);
+\fill[clay] (3.987,2.538) circle (0.1595cm);
+\path[draw=white,fill=mist] (3.625,2.900) rectangle (4.350,3.625);
+\path[draw=white,fill=tide] (3.625,3.625) rectangle (4.350,4.350);
+\node[below,font=\scriptsize] at (0.362,-0.120) {0};
+\node[left,font=\scriptsize] at (-0.120,0.362) {0};
+\node[below,font=\scriptsize] at (1.087,-0.120) {1};
+\node[left,font=\scriptsize] at (-0.120,1.087) {1};
+\node[below,font=\scriptsize] at (1.812,-0.120) {2};
+\node[left,font=\scriptsize] at (-0.120,1.812) {2};
+\node[below,font=\scriptsize] at (2.538,-0.120) {3};
+\node[left,font=\scriptsize] at (-0.120,2.538) {3};
+\node[below,font=\scriptsize] at (3.262,-0.120) {4};
+\node[left,font=\scriptsize] at (-0.120,3.262) {4};
+\node[below,font=\scriptsize] at (3.987,-0.120) {5};
+\node[left,font=\scriptsize] at (-0.120,3.987) {5};
+
+\end{tikzpicture}\end{center}
+\excaption{Filled circles give one maximum for the specified line test. Coordinates increase rightward and upward.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Selected points & 4 & 5 & 6 & 7 & 8\\ \midrule
+Selections & 2,211 & 3,686 & 3,202 & 1,236 & 155\\
+\bottomrule\end{tabular}\end{center}
+
+
+Among $\binom{18}{3}$ triples of centers, 62 have zero determinant. Subtraction gives the cubic coefficient for the all-slope test.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Why the witness cannot take the next center}\par
+The first unused eligible center in lexicographic order is \((0,4)\). Adding it creates 2 forbidden triples under this line test. One blocking pair is \((0,0),\, (0,2)\). The determinant is zero for those three centers. This proves maximality of the displayed selection under single additions; counting all subsets certifies its maximum cardinality.
+
+\clearpage
+\phantomsection\label{edition11}\addcontentsline{toc}{section}{Checking the second base case}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Checking the second base case\par}\medskip
+
+Reflecting a six-board exchanges its colors. An independent enumeration checks the transported conclusion and compares every coefficient of the two subset polynomials.
+
+\[
+n=6,\qquad x+y\equiv 1\pmod 2,\qquad |V|=18,\qquad \deg H=8.
+\]
+
+The enumeration found 155 extremal labeled selections. The highlighted one contains 0 collinear triples when checked over all slopes. The last coefficients below count subsets at and just below the maximum.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=mist] (0.000,0.000) rectangle (0.725,0.725);
+\path[draw=white,fill=tide] (0.000,0.725) rectangle (0.725,1.450);
+\fill[clay] (0.362,1.087) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.000,1.450) rectangle (0.725,2.175);
+\path[draw=white,fill=tide] (0.000,2.175) rectangle (0.725,2.900);
+\fill[clay] (0.362,2.538) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.000,2.900) rectangle (0.725,3.625);
+\path[draw=white,fill=tide] (0.000,3.625) rectangle (0.725,4.350);
+\path[draw=white,fill=tide] (0.725,0.000) rectangle (1.450,0.725);
+\fill[clay] (1.087,0.362) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.725,0.725) rectangle (1.450,1.450);
+\path[draw=white,fill=tide] (0.725,1.450) rectangle (1.450,2.175);
+\fill[clay] (1.087,1.812) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.725,2.175) rectangle (1.450,2.900);
+\path[draw=white,fill=tide] (0.725,2.900) rectangle (1.450,3.625);
+\path[draw=white,fill=mist] (0.725,3.625) rectangle (1.450,4.350);
+\path[draw=white,fill=mist] (1.450,0.000) rectangle (2.175,0.725);
+\path[draw=white,fill=tide] (1.450,0.725) rectangle (2.175,1.450);
+\path[draw=white,fill=mist] (1.450,1.450) rectangle (2.175,2.175);
+\path[draw=white,fill=tide] (1.450,2.175) rectangle (2.175,2.900);
+\path[draw=white,fill=mist] (1.450,2.900) rectangle (2.175,3.625);
+\path[draw=white,fill=tide] (1.450,3.625) rectangle (2.175,4.350);
+\fill[clay] (1.812,3.987) circle (0.1595cm);
+\path[draw=white,fill=tide] (2.175,0.000) rectangle (2.900,0.725);
+\path[draw=white,fill=mist] (2.175,0.725) rectangle (2.900,1.450);
+\path[draw=white,fill=tide] (2.175,1.450) rectangle (2.900,2.175);
+\path[draw=white,fill=mist] (2.175,2.175) rectangle (2.900,2.900);
+\path[draw=white,fill=tide] (2.175,2.900) rectangle (2.900,3.625);
+\path[draw=white,fill=mist] (2.175,3.625) rectangle (2.900,4.350);
+\path[draw=white,fill=mist] (2.900,0.000) rectangle (3.625,0.725);
+\path[draw=white,fill=tide] (2.900,0.725) rectangle (3.625,1.450);
+\fill[clay] (3.262,1.087) circle (0.1595cm);
+\path[draw=white,fill=mist] (2.900,1.450) rectangle (3.625,2.175);
+\path[draw=white,fill=tide] (2.900,2.175) rectangle (3.625,2.900);
+\fill[clay] (3.262,2.538) circle (0.1595cm);
+\path[draw=white,fill=mist] (2.900,2.900) rectangle (3.625,3.625);
+\path[draw=white,fill=tide] (2.900,3.625) rectangle (3.625,4.350);
+\path[draw=white,fill=tide] (3.625,0.000) rectangle (4.350,0.725);
+\fill[clay] (3.987,0.362) circle (0.1595cm);
+\path[draw=white,fill=mist] (3.625,0.725) rectangle (4.350,1.450);
+\path[draw=white,fill=tide] (3.625,1.450) rectangle (4.350,2.175);
+\path[draw=white,fill=mist] (3.625,2.175) rectangle (4.350,2.900);
+\path[draw=white,fill=tide] (3.625,2.900) rectangle (4.350,3.625);
+\path[draw=white,fill=mist] (3.625,3.625) rectangle (4.350,4.350);
+\node[below,font=\scriptsize] at (0.362,-0.120) {0};
+\node[left,font=\scriptsize] at (-0.120,0.362) {0};
+\node[below,font=\scriptsize] at (1.087,-0.120) {1};
+\node[left,font=\scriptsize] at (-0.120,1.087) {1};
+\node[below,font=\scriptsize] at (1.812,-0.120) {2};
+\node[left,font=\scriptsize] at (-0.120,1.812) {2};
+\node[below,font=\scriptsize] at (2.538,-0.120) {3};
+\node[left,font=\scriptsize] at (-0.120,2.538) {3};
+\node[below,font=\scriptsize] at (3.262,-0.120) {4};
+\node[left,font=\scriptsize] at (-0.120,3.262) {4};
+\node[below,font=\scriptsize] at (3.987,-0.120) {5};
+\node[left,font=\scriptsize] at (-0.120,3.987) {5};
+
+\end{tikzpicture}\end{center}
+\excaption{Filled circles give one maximum for the specified line test. Coordinates increase rightward and upward.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Selected points & 4 & 5 & 6 & 7 & 8\\ \midrule
+Selections & 2,211 & 3,686 & 3,202 & 1,236 & 155\\
+\bottomrule\end{tabular}\end{center}
+
+
+Among $\binom{18}{3}$ triples of centers, 62 have zero determinant. Subtraction gives the cubic coefficient for the all-slope test.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Why the witness cannot take the next center}\par
+The first unused eligible center in lexicographic order is \((0,5)\). Adding it creates 2 forbidden triples under this line test. One blocking pair is \((0,1),\, (0,3)\). The determinant is zero for those three centers. This proves maximality of the displayed selection under single additions; counting all subsets certifies its maximum cardinality.
+
+\clearpage
+\phantomsection\label{edition12}\addcontentsline{toc}{section}{Relaxing the slope test}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Relaxing the slope test\par}\medskip
+
+Here validity means at most two points on every principal line. Other collinear triples are permitted. The profile belongs to this relaxed problem.
+
+\[
+n=6,\qquad x+y\equiv 0\pmod 2,\qquad |V|=18,\qquad \deg H=8.
+\]
+
+The enumeration found 155 extremal labeled selections. The highlighted one contains 0 collinear triples when checked over all slopes. The last coefficients below count subsets at and just below the maximum.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=tide] (0.000,0.000) rectangle (0.725,0.725);
+\fill[clay] (0.362,0.362) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.000,0.725) rectangle (0.725,1.450);
+\path[draw=white,fill=tide] (0.000,1.450) rectangle (0.725,2.175);
+\fill[clay] (0.362,1.812) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.000,2.175) rectangle (0.725,2.900);
+\path[draw=white,fill=tide] (0.000,2.900) rectangle (0.725,3.625);
+\path[draw=white,fill=mist] (0.000,3.625) rectangle (0.725,4.350);
+\path[draw=white,fill=mist] (0.725,0.000) rectangle (1.450,0.725);
+\path[draw=white,fill=tide] (0.725,0.725) rectangle (1.450,1.450);
+\fill[clay] (1.087,1.087) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.725,1.450) rectangle (1.450,2.175);
+\path[draw=white,fill=tide] (0.725,2.175) rectangle (1.450,2.900);
+\fill[clay] (1.087,2.538) circle (0.1595cm);
+\path[draw=white,fill=mist] (0.725,2.900) rectangle (1.450,3.625);
+\path[draw=white,fill=tide] (0.725,3.625) rectangle (1.450,4.350);
+\path[draw=white,fill=tide] (1.450,0.000) rectangle (2.175,0.725);
+\path[draw=white,fill=mist] (1.450,0.725) rectangle (2.175,1.450);
+\path[draw=white,fill=tide] (1.450,1.450) rectangle (2.175,2.175);
+\path[draw=white,fill=mist] (1.450,2.175) rectangle (2.175,2.900);
+\path[draw=white,fill=tide] (1.450,2.900) rectangle (2.175,3.625);
+\path[draw=white,fill=mist] (1.450,3.625) rectangle (2.175,4.350);
+\path[draw=white,fill=mist] (2.175,0.000) rectangle (2.900,0.725);
+\path[draw=white,fill=tide] (2.175,0.725) rectangle (2.900,1.450);
+\path[draw=white,fill=mist] (2.175,1.450) rectangle (2.900,2.175);
+\path[draw=white,fill=tide] (2.175,2.175) rectangle (2.900,2.900);
+\path[draw=white,fill=mist] (2.175,2.900) rectangle (2.900,3.625);
+\path[draw=white,fill=tide] (2.175,3.625) rectangle (2.900,4.350);
+\path[draw=white,fill=tide] (2.900,0.000) rectangle (3.625,0.725);
+\fill[clay] (3.262,0.362) circle (0.1595cm);
+\path[draw=white,fill=mist] (2.900,0.725) rectangle (3.625,1.450);
+\path[draw=white,fill=tide] (2.900,1.450) rectangle (3.625,2.175);
+\fill[clay] (3.262,1.812) circle (0.1595cm);
+\path[draw=white,fill=mist] (2.900,2.175) rectangle (3.625,2.900);
+\path[draw=white,fill=tide] (2.900,2.900) rectangle (3.625,3.625);
+\path[draw=white,fill=mist] (2.900,3.625) rectangle (3.625,4.350);
+\path[draw=white,fill=mist] (3.625,0.000) rectangle (4.350,0.725);
+\path[draw=white,fill=tide] (3.625,0.725) rectangle (4.350,1.450);
+\fill[clay] (3.987,1.087) circle (0.1595cm);
+\path[draw=white,fill=mist] (3.625,1.450) rectangle (4.350,2.175);
+\path[draw=white,fill=tide] (3.625,2.175) rectangle (4.350,2.900);
+\fill[clay] (3.987,2.538) circle (0.1595cm);
+\path[draw=white,fill=mist] (3.625,2.900) rectangle (4.350,3.625);
+\path[draw=white,fill=tide] (3.625,3.625) rectangle (4.350,4.350);
+\node[below,font=\scriptsize] at (0.362,-0.120) {0};
+\node[left,font=\scriptsize] at (-0.120,0.362) {0};
+\node[below,font=\scriptsize] at (1.087,-0.120) {1};
+\node[left,font=\scriptsize] at (-0.120,1.087) {1};
+\node[below,font=\scriptsize] at (1.812,-0.120) {2};
+\node[left,font=\scriptsize] at (-0.120,1.812) {2};
+\node[below,font=\scriptsize] at (2.538,-0.120) {3};
+\node[left,font=\scriptsize] at (-0.120,2.538) {3};
+\node[below,font=\scriptsize] at (3.262,-0.120) {4};
+\node[left,font=\scriptsize] at (-0.120,3.262) {4};
+\node[below,font=\scriptsize] at (3.987,-0.120) {5};
+\node[left,font=\scriptsize] at (-0.120,3.987) {5};
+
+\end{tikzpicture}\end{center}
+\excaption{Filled circles give one maximum for the specified line test. Coordinates increase rightward and upward.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Selected points & 4 & 5 & 6 & 7 & 8\\ \midrule
+Selections & 2,211 & 3,686 & 3,202 & 1,236 & 155\\
+\bottomrule\end{tabular}\end{center}
+
+
+Among $\binom{18}{3}$ triples of centers, 62 have zero determinant. Subtraction gives the cubic coefficient for the all-slope test.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Why the witness cannot take the next center}\par
+The first unused eligible center in lexicographic order is \((0,4)\). Adding it creates 2 forbidden triples under this line test. One blocking pair is \((0,0),\, (0,2)\). The determinant is zero for those three centers. This proves maximality of the displayed selection under single additions; counting all subsets certifies its maximum cardinality.
+
+\clearpage
+\phantomsection\label{edition13}\addcontentsline{toc}{section}{Exact cost on the larger seven-board}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Exact cost on the larger seven-board\par}\medskip
+
+This is the first odd size at which the quadratic certificate suffices for the larger class.
+
+\[
+q=4(7-1)^2=144,\qquad \left\lfloor C/q\right\rfloor=10.
+\]
+
+All 25 eligible centers receive exactly 144 units. Requiring one more center than the bound would exceed the budget by 16 units.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.000,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.000,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.000,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.000,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,2.550);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.413,2.630) {36};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.133);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.863,1.213) {16};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.283);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.313,0.363) {4};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.000);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.763,0.080) {0};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,0.283);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (6.213,0.363) {4};
+\path[fill=ocean] (7.250,0.000) rectangle (8.076,1.133);
+\node[anchor=north,font=\scriptsize] at (7.663,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (7.663,1.213) {16};
+\path[fill=ocean] (8.700,0.000) rectangle (9.526,2.550);
+\node[anchor=north,font=\scriptsize] at (9.113,-0.180) {6};
+\node[anchor=south,font=\scriptsize] at (9.113,2.630) {36};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {row weight};
+
+\end{tikzpicture}\end{center}
+\excaption{Axial weight by row index. The column profile is identical.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Family & Row & Column & Sum & Difference\\ \midrule
+Total weight & 112 & 112 & 280 & 280\\
+\bottomrule\end{tabular}\end{center}
+
+
+Doubling the four totals gives $C=1568$. The calculation certifies an upper bound of 10. Attainment at this board size requires a separate selection.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Checking an interior square}\par
+At \((1,1)\) the row, column, sum and difference lines contribute \(16+16+40+72=144\). At a corner or near an axis those four terms can change individually. Their constant sum is what lets the same coverage bound apply to every possible selection.
+
+\clearpage
+\phantomsection\label{edition14}\addcontentsline{toc}{section}{Opposite diagonal parity on an even board}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Opposite diagonal parity on an even board\par}\medskip
+
+The shifted difference index changes parity at even size. Keeping both families on the same parity would discard a diagonal through every selected square.
+
+\[
+q=4(8-1)^2=196,\qquad \left\lfloor C/q\right\rfloor=12.
+\]
+
+All 32 eligible centers receive exactly 196 units. Requiring one more center than the bound would exceed the budget by 56 units.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.769,2.550);
+\node[anchor=north,font=\scriptsize] at (0.385,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.385,2.630) {49};
+\path[fill=ocean] (1.350,0.000) rectangle (2.119,1.301);
+\node[anchor=north,font=\scriptsize] at (1.735,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.735,1.381) {25};
+\path[fill=ocean] (2.700,0.000) rectangle (3.470,0.468);
+\node[anchor=north,font=\scriptsize] at (3.085,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.085,0.548) {9};
+\path[fill=ocean] (4.050,0.000) rectangle (4.820,0.052);
+\node[anchor=north,font=\scriptsize] at (4.435,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.435,0.132) {1};
+\path[fill=ocean] (5.400,0.000) rectangle (6.170,0.052);
+\node[anchor=north,font=\scriptsize] at (5.785,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (5.785,0.132) {1};
+\path[fill=ocean] (6.750,0.000) rectangle (7.519,0.468);
+\node[anchor=north,font=\scriptsize] at (7.135,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (7.135,0.548) {9};
+\path[fill=ocean] (8.100,0.000) rectangle (8.870,1.301);
+\node[anchor=north,font=\scriptsize] at (8.485,-0.180) {6};
+\node[anchor=south,font=\scriptsize] at (8.485,1.381) {25};
+\path[fill=ocean] (9.450,0.000) rectangle (10.220,2.550);
+\node[anchor=north,font=\scriptsize] at (9.835,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (9.835,2.630) {49};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {row weight};
+
+\end{tikzpicture}\end{center}
+\excaption{Axial weight by row index. The column profile is identical.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Family & Row & Column & Sum & Difference\\ \midrule
+Total weight & 168 & 168 & 462 & 448\\
+\bottomrule\end{tabular}\end{center}
+
+
+Doubling the four totals gives $C=2492$. The calculation certifies an upper bound of 12. Attainment at this board size requires a separate selection.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Checking an interior square}\par
+At \((1,2)\) the row, column, sum and difference lines contribute \(25+9+66+96=196\). At a corner or near an axis those four terms can change individually. Their constant sum is what lets the same coverage bound apply to every possible selection.
+
+\clearpage
+\phantomsection\label{edition15}\addcontentsline{toc}{section}{Quadratic coverage on the thin class}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Quadratic coverage on the thin class\par}\medskip
+
+At nine the quadratic family also proves the desired bound for the smaller class. This tests the uniform formula beyond the exceptional seven-board.
+
+\[
+q=4(9-1)^2=256,\qquad \left\lfloor C/q\right\rfloor=14.
+\]
+
+All 40 eligible centers receive exactly 256 units. Requiring one more center than the bound would exceed the budget by 128 units.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.684,2.550);
+\node[anchor=north,font=\scriptsize] at (0.342,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.342,2.630) {64};
+\path[fill=ocean] (1.200,0.000) rectangle (1.884,1.434);
+\node[anchor=north,font=\scriptsize] at (1.542,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.542,1.514) {36};
+\path[fill=ocean] (2.400,0.000) rectangle (3.084,0.637);
+\node[anchor=north,font=\scriptsize] at (2.742,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (2.742,0.717) {16};
+\path[fill=ocean] (3.600,0.000) rectangle (4.284,0.159);
+\node[anchor=north,font=\scriptsize] at (3.942,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (3.942,0.239) {4};
+\path[fill=ocean] (4.800,0.000) rectangle (5.484,0.000);
+\node[anchor=north,font=\scriptsize] at (5.142,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (5.142,0.080) {0};
+\path[fill=ocean] (6.000,0.000) rectangle (6.684,0.159);
+\node[anchor=north,font=\scriptsize] at (6.342,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (6.342,0.239) {4};
+\path[fill=ocean] (7.200,0.000) rectangle (7.884,0.637);
+\node[anchor=north,font=\scriptsize] at (7.542,-0.180) {6};
+\node[anchor=south,font=\scriptsize] at (7.542,0.717) {16};
+\path[fill=ocean] (8.400,0.000) rectangle (9.084,1.434);
+\node[anchor=north,font=\scriptsize] at (8.742,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (8.742,1.514) {36};
+\path[fill=ocean] (9.600,0.000) rectangle (10.284,2.550);
+\node[anchor=north,font=\scriptsize] at (9.942,-0.180) {8};
+\node[anchor=south,font=\scriptsize] at (9.942,2.630) {64};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {row weight};
+
+\end{tikzpicture}\end{center}
+\excaption{Axial weight by row index. The column profile is identical.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Family & Row & Column & Sum & Difference\\ \midrule
+Total weight & 240 & 240 & 688 & 688\\
+\bottomrule\end{tabular}\end{center}
+
+
+Doubling the four totals gives $C=3712$. The calculation certifies an upper bound of 14. Attainment at this board size requires a separate selection.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Checking an interior square}\par
+At \((1,2)\) the row, column, sum and difference lines contribute \(36+16+78+126=256\). At a corner or near an axis those four terms can change individually. Their constant sum is what lets the same coverage bound apply to every possible selection.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/checkerboard/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}

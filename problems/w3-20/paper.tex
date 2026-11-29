@@ -9,12 +9,34 @@
 \setlength{\parskip}{6pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\pagestyle{empty}
+\pagestyle{plain}
 \raggedbottom
 \hypersetup{pdftitle={A Coloring for the Bound W(3,20) >= 389},pdfsubject={Ramsey theory}}
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}A coloring of 388 integers}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\geometry{paperwidth=7.4in,paperheight=9.35in,left=.66in,right=.66in,top=.58in,bottom=.62in,footskip=21pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.45ex plus .3ex minus .2ex}{.6ex}{\normalfont\large\sffamily\bfseries}}
+\makeatother
 \begin{document}
+\pdfbookmark[1]{Statement and proof}{opening}
 \color{ink}
-{\sffamily\small\color{accent}Math Playground\hfill Ramsey theory\par}
+{\sffamily\small\color{accent}Mathematics\hfill Ramsey theory\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries A Coloring for the Bound $W(3,20)\ge389$\par}
 {\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/42a4f6b4519ee9558728dab397785acf907f998f}{Original Lean certificate, July 23, 2026}\par}
@@ -42,7 +64,36 @@ In the pinned Lean source the colors are stored in a Boolean array. The kernel e
 
 Ahmed, Kullmann and Snevily gave the lower bound in a 2011 preprint published in 2014. Kouril later established equality. The present certificate checks the existence of the coloring on 388 positions. The complementary upper bound requires ruling out every coloring on 389 positions. \href{https://doi.org/10.1016/j.dam.2014.05.007}{Original lower bounds.} \href{https://doi.org/10.3233/978-1-61499-621-7-525}{Kouril's SAT computation.}
 
-\section*{Sources}
+
+\clearpage
+\newgeometry{left=.75in,right=.75in,top=.78in,bottom=.72in,headheight=16pt,headsep=13pt,footskip=25pt}
+\pagestyle{edition}
+\fontsize{11.5}{14.5}\selectfont
+\pdfbookmark[1]{Guide to the paper}{editionguide}
+{\sffamily\small\color{accent}Ramsey theory\par}\medskip
+{\LARGE\bfseries\sffamily Guide to the paper\par}\smallskip
+A lower-bound certificate is a single coloring together with a complete check of its arithmetic progressions. The visual and numerical examples decode the Boolean array in the Lean source and make its most fragile constraints visible.
+
+\vspace{7pt}{\large\bfseries\sffamily Arguments and algorithms\par}\smallskip
+\noindent\hyperref[edition0]{From existence to a lower bound}\ \hfill\ {\color{accent}\pageref{edition0}}\par\vspace{-1pt}
+\noindent\hyperref[edition1]{Counting the candidate progressions}\ \hfill\ {\color{accent}\pageref{edition1}}\par\vspace{-1pt}
+\noindent\hyperref[edition2]{The geometry of the midpoint test}\ \hfill\ {\color{accent}\pageref{edition2}}\par\vspace{-1pt}
+\noindent\hyperref[edition3]{A window along each residue class}\ \hfill\ {\color{accent}\pageref{edition3}}\par\vspace{-1pt}
+\noindent\hyperref[edition4]{How many red blockers does a blue window have?}\ \hfill\ {\color{accent}\pageref{edition4}}\par\vspace{-1pt}
+\noindent\hyperref[edition5]{Independent verification of the coloring}\ \hfill\ {\color{accent}\pageref{edition5}}\par\vspace{-1pt}
+\vspace{7pt}{\large\bfseries\sffamily Worked examples\par}\smallskip
+\noindent\hyperref[edition6]{Consecutive positions}\ \hfill\ {\color{accent}\pageref{edition6}}\par\vspace{-1pt}
+\noindent\hyperref[edition7]{Odd and even chains}\ \hfill\ {\color{accent}\pageref{edition7}}\par\vspace{-1pt}
+\noindent\hyperref[edition8]{Seven interleaved chains}\ \hfill\ {\color{accent}\pageref{edition8}}\par\vspace{-1pt}
+\noindent\hyperref[edition9]{Near the last admissible difference}\ \hfill\ {\color{accent}\pageref{edition9}}\par\vspace{-1pt}
+\noindent\hyperref[edition10]{The last twenty-term windows}\ \hfill\ {\color{accent}\pageref{edition10}}\par\vspace{-1pt}
+\noindent\hyperref[edition11]{Removing a unique red blocker}\ \hfill\ {\color{accent}\pageref{edition11}}\par\vspace{-1pt}
+\noindent\hyperref[edition12]{Adding a red midpoint or endpoint}\ \hfill\ {\color{accent}\pageref{edition12}}\par\vspace{-1pt}
+\noindent\hyperref[edition13]{Reflection of the certificate}\ \hfill\ {\color{accent}\pageref{edition13}}\par\vspace{-1pt}
+\noindent\hyperref[edition14]{Trying to extend the coloring by one site}\ \hfill\ {\color{accent}\pageref{edition14}}\par\vspace{-1pt}
+\noindent\hyperref[edition15]{Red density along the interval}\ \hfill\ {\color{accent}\pageref{edition15}}\par\vspace{-1pt}
+
+\medskip{\large\bfseries\sffamily Sources\par}
 {\small
 \begin{itemize}
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
@@ -50,4 +101,1519 @@ Ahmed, Kullmann and Snevily gave the lower bound in a 2011 preprint published in
 \item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/c81b931c9bc70203dc1a687a1381957d6c3e167e/FormalConjectures/GreensOpenProblems/Green14ArrayCertificateBridge.lean}{Array checker and its connection to arithmetic progressions}
 \end{itemize}
 }
+
+\clearpage
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{From existence to a lower bound}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily From existence to a lower bound\par}\medskip
+
+Color each integer in $[1,N]$ red or blue. A counterexample to forcing at $N$ automatically restricts to a counterexample on every shorter initial interval.
+
+\[
+\exists R\subseteq[1,388]\text{ valid}\quad\Longrightarrow\quad W(3,20)\ge389.
+\]
+
+A red triple must have distinct positions with a positive common difference. A blue obstruction uses twenty such positions. Reversing an arithmetic progression does not change its set; counting positive differences includes each set once.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white,line width=.28pt] (0.000,0.000) rectangle (0.280,0.290);
+\node[left,font=\scriptsize] at (-0.120,0.145) {1};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,0.000) rectangle (0.560,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,0.000) rectangle (0.840,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,0.000) rectangle (1.120,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,0.000) rectangle (1.400,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,0.000) rectangle (1.680,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,0.000) rectangle (1.960,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,0.000) rectangle (2.240,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,0.000) rectangle (2.520,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,0.000) rectangle (2.800,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,0.000) rectangle (3.080,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,0.000) rectangle (3.360,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,0.000) rectangle (3.640,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,0.000) rectangle (3.920,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,0.000) rectangle (4.200,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,0.000) rectangle (4.480,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,0.000) rectangle (4.760,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,0.000) rectangle (5.040,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,0.000) rectangle (5.320,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (5.320,0.000) rectangle (5.600,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,0.000) rectangle (5.880,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,0.000) rectangle (6.160,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,0.000) rectangle (6.440,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,0.000) rectangle (6.720,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,0.000) rectangle (7.000,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,0.000) rectangle (7.280,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,0.000) rectangle (7.560,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,0.000) rectangle (7.840,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,0.000) rectangle (8.120,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,0.000) rectangle (8.400,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,0.000) rectangle (8.680,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (8.680,0.000) rectangle (8.960,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,0.000) rectangle (9.240,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,0.000) rectangle (9.520,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,0.000) rectangle (9.800,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,0.000) rectangle (10.080,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (10.080,0.000) rectangle (10.360,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,0.000) rectangle (10.640,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,0.000) rectangle (10.920,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,0.000) rectangle (11.200,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-0.290) rectangle (0.280,0.000);
+\node[left,font=\scriptsize] at (-0.120,-0.145) {41};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-0.290) rectangle (0.560,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-0.290) rectangle (0.840,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-0.290) rectangle (1.120,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (1.120,-0.290) rectangle (1.400,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-0.290) rectangle (1.680,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (1.680,-0.290) rectangle (1.960,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-0.290) rectangle (2.240,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-0.290) rectangle (2.520,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-0.290) rectangle (2.800,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-0.290) rectangle (3.080,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (3.080,-0.290) rectangle (3.360,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-0.290) rectangle (3.640,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-0.290) rectangle (3.920,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-0.290) rectangle (4.200,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-0.290) rectangle (4.480,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.290) rectangle (4.760,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-0.290) rectangle (5.040,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-0.290) rectangle (5.320,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-0.290) rectangle (5.600,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-0.290) rectangle (5.880,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-0.290) rectangle (6.160,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-0.290) rectangle (6.440,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-0.290) rectangle (6.720,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-0.290) rectangle (7.000,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (7.000,-0.290) rectangle (7.280,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-0.290) rectangle (7.560,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-0.290) rectangle (7.840,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-0.290) rectangle (8.120,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-0.290) rectangle (8.400,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-0.290) rectangle (8.680,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-0.290) rectangle (8.960,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-0.290) rectangle (9.240,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-0.290) rectangle (9.520,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-0.290) rectangle (9.800,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (9.800,-0.290) rectangle (10.080,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-0.290) rectangle (10.360,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-0.290) rectangle (10.640,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-0.290) rectangle (10.920,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-0.290) rectangle (11.200,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (0.000,-0.580) rectangle (0.280,-0.290);
+\node[left,font=\scriptsize] at (-0.120,-0.435) {81};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-0.580) rectangle (0.560,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (0.560,-0.580) rectangle (0.840,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-0.580) rectangle (1.120,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-0.580) rectangle (1.400,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-0.580) rectangle (1.680,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-0.580) rectangle (1.960,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-0.580) rectangle (2.240,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-0.580) rectangle (2.520,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-0.580) rectangle (2.800,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-0.580) rectangle (3.080,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-0.580) rectangle (3.360,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-0.580) rectangle (3.640,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-0.580) rectangle (3.920,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-0.580) rectangle (4.200,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-0.580) rectangle (4.480,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.580) rectangle (4.760,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (4.760,-0.580) rectangle (5.040,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (5.040,-0.580) rectangle (5.320,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-0.580) rectangle (5.600,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-0.580) rectangle (5.880,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-0.580) rectangle (6.160,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (6.160,-0.580) rectangle (6.440,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (6.440,-0.580) rectangle (6.720,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-0.580) rectangle (7.000,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (7.000,-0.580) rectangle (7.280,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-0.580) rectangle (7.560,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-0.580) rectangle (7.840,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-0.580) rectangle (8.120,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-0.580) rectangle (8.400,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-0.580) rectangle (8.680,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-0.580) rectangle (8.960,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-0.580) rectangle (9.240,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-0.580) rectangle (9.520,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-0.580) rectangle (9.800,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (9.800,-0.580) rectangle (10.080,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-0.580) rectangle (10.360,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-0.580) rectangle (10.640,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-0.580) rectangle (10.920,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-0.580) rectangle (11.200,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-0.870) rectangle (0.280,-0.580);
+\node[left,font=\scriptsize] at (-0.120,-0.725) {121};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-0.870) rectangle (0.560,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-0.870) rectangle (0.840,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-0.870) rectangle (1.120,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-0.870) rectangle (1.400,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-0.870) rectangle (1.680,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-0.870) rectangle (1.960,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-0.870) rectangle (2.240,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-0.870) rectangle (2.520,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-0.870) rectangle (2.800,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-0.870) rectangle (3.080,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-0.870) rectangle (3.360,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-0.870) rectangle (3.640,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-0.870) rectangle (3.920,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (3.920,-0.870) rectangle (4.200,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-0.870) rectangle (4.480,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.870) rectangle (4.760,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-0.870) rectangle (5.040,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-0.870) rectangle (5.320,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-0.870) rectangle (5.600,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-0.870) rectangle (5.880,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-0.870) rectangle (6.160,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-0.870) rectangle (6.440,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-0.870) rectangle (6.720,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (6.720,-0.870) rectangle (7.000,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-0.870) rectangle (7.280,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-0.870) rectangle (7.560,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-0.870) rectangle (7.840,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-0.870) rectangle (8.120,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (8.120,-0.870) rectangle (8.400,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-0.870) rectangle (8.680,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (8.680,-0.870) rectangle (8.960,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-0.870) rectangle (9.240,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-0.870) rectangle (9.520,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-0.870) rectangle (9.800,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-0.870) rectangle (10.080,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-0.870) rectangle (10.360,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (10.360,-0.870) rectangle (10.640,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-0.870) rectangle (10.920,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-0.870) rectangle (11.200,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-1.160) rectangle (0.280,-0.870);
+\node[left,font=\scriptsize] at (-0.120,-1.015) {161};
+\path[fill=clay,draw=white,line width=.28pt] (0.280,-1.160) rectangle (0.560,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-1.160) rectangle (0.840,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-1.160) rectangle (1.120,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-1.160) rectangle (1.400,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-1.160) rectangle (1.680,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-1.160) rectangle (1.960,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-1.160) rectangle (2.240,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-1.160) rectangle (2.520,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-1.160) rectangle (2.800,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-1.160) rectangle (3.080,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-1.160) rectangle (3.360,-0.870);
+\path[fill=clay,draw=white,line width=.28pt] (3.360,-1.160) rectangle (3.640,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-1.160) rectangle (3.920,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-1.160) rectangle (4.200,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-1.160) rectangle (4.480,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-1.160) rectangle (4.760,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-1.160) rectangle (5.040,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-1.160) rectangle (5.320,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-1.160) rectangle (5.600,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-1.160) rectangle (5.880,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-1.160) rectangle (6.160,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-1.160) rectangle (6.440,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-1.160) rectangle (6.720,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-1.160) rectangle (7.000,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-1.160) rectangle (7.280,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-1.160) rectangle (7.560,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-1.160) rectangle (7.840,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-1.160) rectangle (8.120,-0.870);
+\path[fill=clay,draw=white,line width=.28pt] (8.120,-1.160) rectangle (8.400,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-1.160) rectangle (8.680,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-1.160) rectangle (8.960,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-1.160) rectangle (9.240,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-1.160) rectangle (9.520,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-1.160) rectangle (9.800,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-1.160) rectangle (10.080,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-1.160) rectangle (10.360,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-1.160) rectangle (10.640,-0.870);
+\path[fill=clay,draw=white,line width=.28pt] (10.640,-1.160) rectangle (10.920,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-1.160) rectangle (11.200,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-1.450) rectangle (0.280,-1.160);
+\node[left,font=\scriptsize] at (-0.120,-1.305) {201};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-1.450) rectangle (0.560,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-1.450) rectangle (0.840,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-1.450) rectangle (1.120,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-1.450) rectangle (1.400,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-1.450) rectangle (1.680,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-1.450) rectangle (1.960,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-1.450) rectangle (2.240,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-1.450) rectangle (2.520,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-1.450) rectangle (2.800,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-1.450) rectangle (3.080,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-1.450) rectangle (3.360,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-1.450) rectangle (3.640,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-1.450) rectangle (3.920,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-1.450) rectangle (4.200,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (4.200,-1.450) rectangle (4.480,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-1.450) rectangle (4.760,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-1.450) rectangle (5.040,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-1.450) rectangle (5.320,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-1.450) rectangle (5.600,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-1.450) rectangle (5.880,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-1.450) rectangle (6.160,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-1.450) rectangle (6.440,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-1.450) rectangle (6.720,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-1.450) rectangle (7.000,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-1.450) rectangle (7.280,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (7.280,-1.450) rectangle (7.560,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-1.450) rectangle (7.840,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-1.450) rectangle (8.120,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-1.450) rectangle (8.400,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (8.400,-1.450) rectangle (8.680,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-1.450) rectangle (8.960,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-1.450) rectangle (9.240,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-1.450) rectangle (9.520,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-1.450) rectangle (9.800,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-1.450) rectangle (10.080,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (10.080,-1.450) rectangle (10.360,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-1.450) rectangle (10.640,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (10.640,-1.450) rectangle (10.920,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-1.450) rectangle (11.200,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-1.740) rectangle (0.280,-1.450);
+\node[left,font=\scriptsize] at (-0.120,-1.595) {241};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-1.740) rectangle (0.560,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-1.740) rectangle (0.840,-1.450);
+\path[fill=clay,draw=white,line width=.28pt] (0.840,-1.740) rectangle (1.120,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-1.740) rectangle (1.400,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-1.740) rectangle (1.680,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-1.740) rectangle (1.960,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-1.740) rectangle (2.240,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-1.740) rectangle (2.520,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-1.740) rectangle (2.800,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-1.740) rectangle (3.080,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-1.740) rectangle (3.360,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-1.740) rectangle (3.640,-1.450);
+\path[fill=clay,draw=white,line width=.28pt] (3.640,-1.740) rectangle (3.920,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-1.740) rectangle (4.200,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-1.740) rectangle (4.480,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-1.740) rectangle (4.760,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-1.740) rectangle (5.040,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-1.740) rectangle (5.320,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-1.740) rectangle (5.600,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-1.740) rectangle (5.880,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-1.740) rectangle (6.160,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-1.740) rectangle (6.440,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-1.740) rectangle (6.720,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-1.740) rectangle (7.000,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-1.740) rectangle (7.280,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-1.740) rectangle (7.560,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-1.740) rectangle (7.840,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-1.740) rectangle (8.120,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-1.740) rectangle (8.400,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-1.740) rectangle (8.680,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-1.740) rectangle (8.960,-1.450);
+\path[fill=clay,draw=white,line width=.28pt] (8.960,-1.740) rectangle (9.240,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-1.740) rectangle (9.520,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-1.740) rectangle (9.800,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-1.740) rectangle (10.080,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-1.740) rectangle (10.360,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-1.740) rectangle (10.640,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-1.740) rectangle (10.920,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-1.740) rectangle (11.200,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-2.030) rectangle (0.280,-1.740);
+\node[left,font=\scriptsize] at (-0.120,-1.885) {281};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-2.030) rectangle (0.560,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (0.560,-2.030) rectangle (0.840,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-2.030) rectangle (1.120,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (1.120,-2.030) rectangle (1.400,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (1.400,-2.030) rectangle (1.680,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-2.030) rectangle (1.960,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-2.030) rectangle (2.240,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-2.030) rectangle (2.520,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (2.520,-2.030) rectangle (2.800,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (2.800,-2.030) rectangle (3.080,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-2.030) rectangle (3.360,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-2.030) rectangle (3.640,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-2.030) rectangle (3.920,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-2.030) rectangle (4.200,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-2.030) rectangle (4.480,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-2.030) rectangle (4.760,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-2.030) rectangle (5.040,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-2.030) rectangle (5.320,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-2.030) rectangle (5.600,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-2.030) rectangle (5.880,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-2.030) rectangle (6.160,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-2.030) rectangle (6.440,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-2.030) rectangle (6.720,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-2.030) rectangle (7.000,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (7.000,-2.030) rectangle (7.280,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-2.030) rectangle (7.560,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (7.560,-2.030) rectangle (7.840,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-2.030) rectangle (8.120,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-2.030) rectangle (8.400,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-2.030) rectangle (8.680,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-2.030) rectangle (8.960,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (8.960,-2.030) rectangle (9.240,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-2.030) rectangle (9.520,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-2.030) rectangle (9.800,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-2.030) rectangle (10.080,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-2.030) rectangle (10.360,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-2.030) rectangle (10.640,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-2.030) rectangle (10.920,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-2.030) rectangle (11.200,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-2.320) rectangle (0.280,-2.030);
+\node[left,font=\scriptsize] at (-0.120,-2.175) {321};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-2.320) rectangle (0.560,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (0.560,-2.320) rectangle (0.840,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-2.320) rectangle (1.120,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-2.320) rectangle (1.400,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-2.320) rectangle (1.680,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-2.320) rectangle (1.960,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-2.320) rectangle (2.240,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-2.320) rectangle (2.520,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-2.320) rectangle (2.800,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-2.320) rectangle (3.080,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-2.320) rectangle (3.360,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-2.320) rectangle (3.640,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-2.320) rectangle (3.920,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-2.320) rectangle (4.200,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-2.320) rectangle (4.480,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (4.480,-2.320) rectangle (4.760,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-2.320) rectangle (5.040,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-2.320) rectangle (5.320,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-2.320) rectangle (5.600,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-2.320) rectangle (5.880,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (5.880,-2.320) rectangle (6.160,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-2.320) rectangle (6.440,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (6.440,-2.320) rectangle (6.720,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-2.320) rectangle (7.000,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-2.320) rectangle (7.280,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-2.320) rectangle (7.560,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-2.320) rectangle (7.840,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-2.320) rectangle (8.120,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-2.320) rectangle (8.400,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-2.320) rectangle (8.680,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (8.680,-2.320) rectangle (8.960,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-2.320) rectangle (9.240,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-2.320) rectangle (9.520,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-2.320) rectangle (9.800,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-2.320) rectangle (10.080,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (10.080,-2.320) rectangle (10.360,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-2.320) rectangle (10.640,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-2.320) rectangle (10.920,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-2.320) rectangle (11.200,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-2.610) rectangle (0.280,-2.320);
+\node[left,font=\scriptsize] at (-0.120,-2.465) {361};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-2.610) rectangle (0.560,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-2.610) rectangle (0.840,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-2.610) rectangle (1.120,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-2.610) rectangle (1.400,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-2.610) rectangle (1.680,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-2.610) rectangle (1.960,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-2.610) rectangle (2.240,-2.320);
+\path[fill=clay,draw=white,line width=.28pt] (2.240,-2.610) rectangle (2.520,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-2.610) rectangle (2.800,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-2.610) rectangle (3.080,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-2.610) rectangle (3.360,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-2.610) rectangle (3.640,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-2.610) rectangle (3.920,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-2.610) rectangle (4.200,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-2.610) rectangle (4.480,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-2.610) rectangle (4.760,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-2.610) rectangle (5.040,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-2.610) rectangle (5.320,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-2.610) rectangle (5.600,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-2.610) rectangle (5.880,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-2.610) rectangle (6.160,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-2.610) rectangle (6.440,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-2.610) rectangle (6.720,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-2.610) rectangle (7.000,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-2.610) rectangle (7.280,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-2.610) rectangle (7.560,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-2.610) rectangle (7.840,-2.320);
+
+\end{tikzpicture}\end{center}
+\excaption{Read left to right across each row. Row labels give the first position; dark cells are red and light cells are blue.}
+
+The array stores 48 red and 340 blue positions. Proving an upper bound at 389 requires an argument over all colorings there.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{Counting the candidate progressions}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Counting the candidate progressions\par}\medskip
+
+Fix a difference $d$. The last term of a length-$k$ progression with start $a$ is $a+(k-1)d$. Its allowed starts form an initial interval, which may be empty.
+
+\[
+D=\lfloor(N-1)/(k-1)\rfloor,\quad C_k=DN-(k-1)D(D+1)/2.
+\]
+
+This closed form sums the lengths of those intervals over all positive differences. Testing both endpoints avoids errors at the final admissible difference.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Length $k$ & Largest $d$ & Starts at largest $d$ & All candidates\\ \midrule
+3 & 193 & 2 & 37442\\
+20 & 20 & 8 & 3770\\
+\bottomrule\end{tabular}\end{center}
+
+
+At length twenty the largest difference is twenty. At length three, differences much larger than twenty remain relevant to the red condition.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{The geometry of the midpoint test}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The geometry of the midpoint test\par}\medskip
+
+Three increasing positions $x,y,z$ form an arithmetic progression exactly when they lie on an integer plane. The endpoints must have the same parity for their midpoint to be integral.
+
+\[
+x+z=2y,\qquad x<y<z.
+\]
+
+Choosing $(x,d)$ gives coordinates $(x,x+d,x+2d)$ on the plane. This picture uses a short interval for legibility. The full checker uses the same parametrization up to 388.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[-{Stealth},slate] (0.000,0.000) -- (5.600,0.000);
+\node[anchor=north,font=\small] at (5.600,0.000) {$x$};
+\node[below,font=\scriptsize] at (5.000,0.000) {$8$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (2.128,1.288);
+\node[anchor=west,font=\small] at (2.128,1.288) {$y$};
+\node[below right,font=\scriptsize] at (1.900,1.150) {$9$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (0.000,2.968);
+\node[anchor=south,font=\small] at (0.000,2.968) {$z$};
+\node[left,font=\scriptsize] at (0.000,2.650) {$10$};
+\fill[clay] (6.900,3.800) circle (.055cm);
+\fill[clay] (6.064,3.407) circle (.055cm);
+\fill[clay] (5.439,3.672) circle (.055cm);
+\fill[clay] (5.228,3.014) circle (.055cm);
+\fill[clay] (4.603,3.279) circle (.055cm);
+\fill[clay] (3.978,3.544) circle (.055cm);
+\fill[clay] (4.392,2.622) circle (.055cm);
+\fill[clay] (3.767,2.887) circle (.055cm);
+\fill[clay] (3.142,3.152) circle (.055cm);
+\fill[clay] (2.517,3.417) circle (.055cm);
+\fill[clay] (3.556,2.229) circle (.055cm);
+\fill[clay] (2.931,2.494) circle (.055cm);
+\fill[clay] (2.306,2.759) circle (.055cm);
+\fill[clay] (1.681,3.024) circle (.055cm);
+\fill[clay] (2.719,1.836) circle (.055cm);
+\fill[clay] (2.094,2.101) circle (.055cm);
+\fill[clay] (1.469,2.366) circle (.055cm);
+\fill[clay] (1.883,1.443) circle (.055cm);
+\fill[clay] (1.258,1.708) circle (.055cm);
+\fill[clay] (1.047,1.051) circle (.055cm);
+
+\end{tikzpicture}\end{center}
+\excaption{All increasing three-term progressions in $[1,10]$ as lattice points in three dimensions.}
+
+With only 48 red positions there are $\binom{48}{2}=1128$ unordered red endpoint pairs. An exact alternative to scanning all red triples tests just their integral midpoints.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{A window along each residue class}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A window along each residue class\par}\medskip
+
+For a fixed $d$, split $[1,388]$ into the chains $r,r+d,r+2d,\ldots$ with $1\le r\le d$. A progression of difference $d$ is a consecutive window in exactly one such chain.
+
+\[
+\text{valid at step }d \quad\Longleftrightarrow\quad L_R(d)<3\ \text{ and }\ L_B(d)<20,
+\]
+
+where the two $L$ values are the longest monochromatic runs along these chains. This characterizes validity for that one step, even when chains are too short to support the specified length.
+
+{\small\sffamily\bfseries\color{ocean}Streaming check on one difference\par}
+\begin{quote}\small\begin{verbatim}
+for r from 1 through d:
+    previous = unset; run = 0
+    for x = r, r+d, ... up to N:
+        run = run+1 if color[x] == previous else 1
+        previous = color[x]
+        reject if run reaches its forbidden color length
+\end{verbatim}\end{quote}
+
+
+Every position appears once for each difference. This scan gives the independent run lengths in the worked examples.
+
+\clearpage
+\phantomsection\label{edition4}\addcontentsline{toc}{section}{How many red blockers does a blue window have?}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily How many red blockers does a blue window have?\par}\medskip
+
+For every candidate twenty-term progression count the red sites it contains. A single such site blocks the all-blue event. The zero bin therefore decides one half of the certificate.
+
+\[
+h_j=\#\{P:|P|=20,\ |P\cap R|=j\}.
+\]
+
+The histogram counts progressions, so two windows with the same red blocker still contribute separately. The sum of all bar heights must recover the total number of candidates.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.000,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.000,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.000,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.000,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.000);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.413,0.080) {0};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.417);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.863,1.497) {644};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {1159};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.504);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.763,2.584) {1138};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,1.397);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (6.213,1.477) {635};
+\path[fill=ocean] (7.250,0.000) rectangle (8.076,0.383);
+\node[anchor=north,font=\scriptsize] at (7.663,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (7.663,0.463) {174};
+\path[fill=ocean] (8.700,0.000) rectangle (9.526,0.044);
+\node[anchor=north,font=\scriptsize] at (9.113,-0.180) {6};
+\node[anchor=south,font=\scriptsize] at (9.113,0.124) {20};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {number of windows};
+
+\end{tikzpicture}\end{center}
+\excaption{Exact distribution over all 3,770 twenty-term progressions.}
+
+There are 644 windows with exactly one blocker. Recoloring their unique red site destroys the blue-avoidance condition.
+
+\clearpage
+\phantomsection\label{edition5}\addcontentsline{toc}{section}{Independent verification of the coloring}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Independent verification of the coloring\par}\medskip
+
+The original Lean array uses false for red and true for blue. Convert array index zero to mathematical position one when exporting the colors. Keep this conversion at a single boundary.
+
+\[
+R=\{\,i+1:0\le i<388,\ \texttt{colors20}[i]=\mathrm{false}\,\}.
+\]
+
+A direct verifier needs only the array and the two target lengths. On failure it can return the start and difference, giving a small witness that can be checked by hand.
+
+{\small\sffamily\bfseries\color{ocean}Verifier for one forbidden color\par}
+\begin{quote}\small\begin{verbatim}
+for d from 1 through floor((N-1)/(k-1)):
+    for a from 1 through N-(k-1)*d:
+        if all k positions a+j*d have this color:
+            return (a, d)    # counterexample
+return valid
+\end{verbatim}\end{quote}
+
+
+The formal bridge translates the two negative Boolean searches into the lower-bound theorem. The mathematical claim is existential, so one verified array suffices.
+
+\clearpage
+\phantomsection\label{edition6}\addcontentsline{toc}{section}{Consecutive positions}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Consecutive positions\par}\medskip
+
+At difference one, only ordinary consecutive runs matter.
+
+\[
+d=1,\quad L_R=2,\quad L_B=19,\quad \#P_{20}=369.
+\]
+
+The 1 residue chain cover all 388 sites. There are 386 possible red triples at this step. The chart groups candidate blue windows by how many red sites block them.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.000,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.000,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.000,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.000,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.000);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.413,0.080) {0};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,2.550);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.863,2.630) {96};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.364);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.313,2.444) {89};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.284);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.763,2.364) {86};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,1.753);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (6.213,1.833) {66};
+\path[fill=ocean] (7.250,0.000) rectangle (8.076,0.744);
+\node[anchor=north,font=\scriptsize] at (7.663,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (7.663,0.824) {28};
+\path[fill=ocean] (8.700,0.000) rectangle (9.526,0.106);
+\node[anchor=north,font=\scriptsize] at (9.113,-0.180) {6};
+\node[anchor=south,font=\scriptsize] at (9.113,0.186) {4};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {number of windows};
+
+\end{tikzpicture}\end{center}
+\excaption{The horizontal label counts red blockers in a window. An empty zero bin certifies the blue condition for this step.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Chain count & Shortest chain & Longest chain & Blue threshold\\ \midrule
+1 & 388 & 388 & 20\\
+\bottomrule\end{tabular}\end{center}
+
+
+The identity $388-19d=369$ agrees with the sum of the histogram. The run test also checks red triples, including those whose start differs from a twenty-term window.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A longest surviving blue run}\par
+One longest blue chain segment begins at 1 and ends at 19, with step 1. Its length is \((19-1)/1+1=19\). Its predecessor is outside the interval. The following position 20 is red. Those two boundaries explain why extending this particular run fails.
+
+\clearpage
+\phantomsection\label{edition7}\addcontentsline{toc}{section}{Odd and even chains}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Odd and even chains\par}\medskip
+
+Difference two separates the certificate into its odd and even subsequences.
+
+\[
+d=2,\quad L_R=2,\quad L_B=18,\quad \#P_{20}=350.
+\]
+
+The 2 residue chains cover all 388 sites. There are 384 possible red triples at this step. The chart groups candidate blue windows by how many red sites block them.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.000);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.413,0.080) {0};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.823);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.863,0.903) {40};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {124};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.098);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.763,2.178) {102};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,1.727);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (6.213,1.807) {84};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {number of windows};
+
+\end{tikzpicture}\end{center}
+\excaption{The horizontal label counts red blockers in a window. An empty zero bin certifies the blue condition for this step.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Chain count & Shortest chain & Longest chain & Blue threshold\\ \midrule
+2 & 194 & 194 & 20\\
+\bottomrule\end{tabular}\end{center}
+
+
+The identity $388-19d=350$ agrees with the sum of the histogram. The run test also checks red triples, including those whose start differs from a twenty-term window.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A longest surviving blue run}\par
+One longest blue chain segment begins at 1 and ends at 35, with step 2. Its length is \((35-1)/2+1=18\). Its predecessor is outside the interval. The following position 37 is red. Those two boundaries explain why extending this particular run fails.
+
+\clearpage
+\phantomsection\label{edition8}\addcontentsline{toc}{section}{Seven interleaved chains}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Seven interleaved chains\par}\medskip
+
+A short gap in the printed row layout need not be short on a difference-seven chain.
+
+\[
+d=7,\quad L_R=2,\quad L_B=18,\quad \#P_{20}=255.
+\]
+
+The 7 residue chains cover all 388 sites. There are 374 possible red triples at this step. The chart groups candidate blue windows by how many red sites block them.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (8.550,0.000);
+\draw[slate!25] (-0.320,0.850) -- (8.550,0.850);
+\draw[slate!25] (-0.320,1.700) -- (8.550,1.700);
+\draw[slate!25] (-0.320,2.550) -- (8.550,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.000);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.413,0.080) {0};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.720);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.863,1.800) {58};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.453);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.313,1.533) {49};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.550);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.763,2.630) {86};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,1.720);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (6.213,1.800) {58};
+\path[fill=ocean] (7.250,0.000) rectangle (8.076,0.119);
+\node[anchor=north,font=\scriptsize] at (7.663,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (7.663,0.199) {4};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {number of windows};
+
+\end{tikzpicture}\end{center}
+\excaption{The horizontal label counts red blockers in a window. An empty zero bin certifies the blue condition for this step.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Chain count & Shortest chain & Longest chain & Blue threshold\\ \midrule
+7 & 55 & 56 & 20\\
+\bottomrule\end{tabular}\end{center}
+
+
+The identity $388-19d=255$ agrees with the sum of the histogram. The run test also checks red triples, including those whose start differs from a twenty-term window.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A longest surviving blue run}\par
+One longest blue chain segment begins at 105 and ends at 224, with step 7. Its length is \((224-105)/7+1=18\). The preceding position 98 is red. The following position 231 is red. Those two boundaries explain why extending this particular run fails.
+
+\clearpage
+\phantomsection\label{edition9}\addcontentsline{toc}{section}{Near the last admissible difference}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Near the last admissible difference\par}\medskip
+
+Only the longest residue chains can host a twenty-term window as the difference approaches its maximum.
+
+\[
+d=19,\quad L_R=2,\quad L_B=18,\quad \#P_{20}=27.
+\]
+
+The 19 residue chains cover all 388 sites. There are 350 possible red triples at this step. The chart groups candidate blue windows by how many red sites block them.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.000,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.000,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.000,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.000,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.000);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.413,0.080) {0};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.600);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.863,0.680) {4};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {17};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.000);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.763,0.080) {0};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,0.000);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (6.213,0.080) {0};
+\path[fill=ocean] (7.250,0.000) rectangle (8.076,0.600);
+\node[anchor=north,font=\scriptsize] at (7.663,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (7.663,0.680) {4};
+\path[fill=ocean] (8.700,0.000) rectangle (9.526,0.300);
+\node[anchor=north,font=\scriptsize] at (9.113,-0.180) {6};
+\node[anchor=south,font=\scriptsize] at (9.113,0.380) {2};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {number of windows};
+
+\end{tikzpicture}\end{center}
+\excaption{The horizontal label counts red blockers in a window. An empty zero bin certifies the blue condition for this step.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Chain count & Shortest chain & Longest chain & Blue threshold\\ \midrule
+19 & 20 & 21 & 20\\
+\bottomrule\end{tabular}\end{center}
+
+
+The identity $388-19d=27$ agrees with the sum of the histogram. The run test also checks red triples, including those whose start differs from a twenty-term window.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A longest surviving blue run}\par
+One longest blue chain segment begins at 15 and ends at 338, with step 19. Its length is \((338-15)/19+1=18\). Its predecessor is outside the interval. The following position 357 is red. Those two boundaries explain why extending this particular run fails.
+
+\clearpage
+\phantomsection\label{edition10}\addcontentsline{toc}{section}{The last twenty-term windows}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The last twenty-term windows\par}\medskip
+
+Just eight starts survive at difference twenty. These boundary cases can be checked individually.
+
+\[
+d=20,\quad L_R=2,\quad L_B=18,\quad \#P_{20}=8.
+\]
+
+The 20 residue chains cover all 388 sites. There are 348 possible red triples at this step. The chart groups candidate blue windows by how many red sites block them.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.000);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {0};
+\node[anchor=south,font=\scriptsize] at (0.413,0.080) {0};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,2.550);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (1.863,2.630) {2};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {2};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.550);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (4.763,2.630) {2};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,2.550);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (6.213,2.630) {2};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {number of windows};
+
+\end{tikzpicture}\end{center}
+\excaption{The horizontal label counts red blockers in a window. An empty zero bin certifies the blue condition for this step.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Chain count & Shortest chain & Longest chain & Blue threshold\\ \midrule
+20 & 19 & 20 & 20\\
+\bottomrule\end{tabular}\end{center}
+
+
+The identity $388-19d=8$ agrees with the sum of the histogram. The run test also checks red triples, including those whose start differs from a twenty-term window.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A longest surviving blue run}\par
+One longest blue chain segment begins at 9 and ends at 349, with step 20. Its length is \((349-9)/20+1=18\). Its predecessor is outside the interval. The following position 369 is red. Those two boundaries explain why extending this particular run fails.
+
+\clearpage
+\phantomsection\label{edition11}\addcontentsline{toc}{section}{Removing a unique red blocker}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Removing a unique red blocker\par}\medskip
+
+Choose the red position whose removal exposes the most previously blocked blue windows.
+
+\[
+x=173,\qquad a=163,\qquad d=1,\qquad a+(k-1)d=182.
+\]
+
+If sites tie, choose the smaller index. Flipping this single position creates 45 forbidden progressions of the newly assigned color. Any new violation must contain the flipped site.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=clay,draw=white,line width=.28pt] (0.000,0.000) rectangle (0.320,0.290);
+\node[left,font=\scriptsize] at (-0.120,0.145) {145};
+\path[fill=tide,draw=white,line width=.28pt] (0.320,0.000) rectangle (0.640,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.640,0.000) rectangle (0.960,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.960,0.000) rectangle (1.280,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.280,0.000) rectangle (1.600,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (1.600,0.000) rectangle (1.920,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.920,0.000) rectangle (2.240,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (2.240,0.000) rectangle (2.560,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.560,0.000) rectangle (2.880,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.880,0.000) rectangle (3.200,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.200,0.000) rectangle (3.520,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.520,0.000) rectangle (3.840,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.840,0.000) rectangle (4.160,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (4.160,0.000) rectangle (4.480,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,0.000) rectangle (4.800,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.800,0.000) rectangle (5.120,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.120,0.000) rectangle (5.440,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (5.440,0.000) rectangle (5.760,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.760,0.000) rectangle (6.080,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-0.290) rectangle (0.320,0.000);
+\node[left,font=\scriptsize] at (-0.120,-0.145) {164};
+\path[fill=tide,draw=white,line width=.28pt] (0.320,-0.290) rectangle (0.640,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.640,-0.290) rectangle (0.960,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.960,-0.290) rectangle (1.280,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.280,-0.290) rectangle (1.600,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.600,-0.290) rectangle (1.920,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.920,-0.290) rectangle (2.240,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-0.290) rectangle (2.560,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.560,-0.290) rectangle (2.880,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (2.880,-0.290) rectangle (3.200,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.200,-0.290) rectangle (3.520,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.520,-0.290) rectangle (3.840,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.840,-0.290) rectangle (4.160,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.160,-0.290) rectangle (4.480,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.290) rectangle (4.800,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.800,-0.290) rectangle (5.120,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.120,-0.290) rectangle (5.440,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.440,-0.290) rectangle (5.760,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.760,-0.290) rectangle (6.080,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-0.580) rectangle (0.320,-0.290);
+\node[left,font=\scriptsize] at (-0.120,-0.435) {183};
+\path[fill=tide,draw=white,line width=.28pt] (0.320,-0.580) rectangle (0.640,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.640,-0.580) rectangle (0.960,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.960,-0.580) rectangle (1.280,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.280,-0.580) rectangle (1.600,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.600,-0.580) rectangle (1.920,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.920,-0.580) rectangle (2.240,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (2.240,-0.580) rectangle (2.560,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.560,-0.580) rectangle (2.880,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.880,-0.580) rectangle (3.200,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.200,-0.580) rectangle (3.520,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.520,-0.580) rectangle (3.840,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.840,-0.580) rectangle (4.160,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.160,-0.580) rectangle (4.480,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.580) rectangle (4.800,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.800,-0.580) rectangle (5.120,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (5.120,-0.580) rectangle (5.440,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.440,-0.580) rectangle (5.760,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.760,-0.580) rectangle (6.080,-0.290);
+
+\end{tikzpicture}\end{center}
+\excaption{Read left to right across each row. Row labels give the first position; dark cells are red and light cells are blue.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Example start & Difference & Length & Flipped term index (zero-based)\\ \midrule
+163 & 1 & 20 & 10\\
+\bottomrule\end{tabular}\end{center}
+
+
+The excerpt uses the original coloring. The start and difference above reconstruct an entire failing progression after the one-bit change.
+
+\clearpage
+\phantomsection\label{edition12}\addcontentsline{toc}{section}{Adding a red midpoint or endpoint}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Adding a red midpoint or endpoint\par}\medskip
+
+Choose the blue position whose recoloring completes the most previously incomplete red triples.
+
+\[
+x=171,\qquad a=145,\qquad d=13,\qquad a+(k-1)d=171.
+\]
+
+If sites tie, choose the smaller index. Flipping this single position creates 11 forbidden progressions of the newly assigned color. Any new violation must contain the flipped site.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white,line width=.28pt] (0.000,0.000) rectangle (0.320,0.290);
+\node[left,font=\scriptsize] at (-0.120,0.145) {143};
+\path[fill=tide,draw=white,line width=.28pt] (0.320,0.000) rectangle (0.640,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (0.640,0.000) rectangle (0.960,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.960,0.000) rectangle (1.280,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.280,0.000) rectangle (1.600,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.600,0.000) rectangle (1.920,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.920,0.000) rectangle (2.240,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (2.240,0.000) rectangle (2.560,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.560,0.000) rectangle (2.880,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (2.880,0.000) rectangle (3.200,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.200,0.000) rectangle (3.520,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.520,0.000) rectangle (3.840,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.840,0.000) rectangle (4.160,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.160,0.000) rectangle (4.480,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,0.000) rectangle (4.800,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (4.800,0.000) rectangle (5.120,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.120,0.000) rectangle (5.440,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.440,0.000) rectangle (5.760,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.760,0.000) rectangle (6.080,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (0.000,-0.290) rectangle (0.320,0.000);
+\node[left,font=\scriptsize] at (-0.120,-0.145) {162};
+\path[fill=tide,draw=white,line width=.28pt] (0.320,-0.290) rectangle (0.640,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.640,-0.290) rectangle (0.960,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.960,-0.290) rectangle (1.280,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.280,-0.290) rectangle (1.600,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.600,-0.290) rectangle (1.920,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.920,-0.290) rectangle (2.240,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-0.290) rectangle (2.560,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.560,-0.290) rectangle (2.880,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.880,-0.290) rectangle (3.200,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.200,-0.290) rectangle (3.520,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (3.520,-0.290) rectangle (3.840,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.840,-0.290) rectangle (4.160,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.160,-0.290) rectangle (4.480,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.290) rectangle (4.800,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.800,-0.290) rectangle (5.120,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.120,-0.290) rectangle (5.440,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.440,-0.290) rectangle (5.760,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.760,-0.290) rectangle (6.080,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-0.580) rectangle (0.320,-0.290);
+\node[left,font=\scriptsize] at (-0.120,-0.435) {181};
+\path[fill=tide,draw=white,line width=.28pt] (0.320,-0.580) rectangle (0.640,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.640,-0.580) rectangle (0.960,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.960,-0.580) rectangle (1.280,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.280,-0.580) rectangle (1.600,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.600,-0.580) rectangle (1.920,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.920,-0.580) rectangle (2.240,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-0.580) rectangle (2.560,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.560,-0.580) rectangle (2.880,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (2.880,-0.580) rectangle (3.200,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.200,-0.580) rectangle (3.520,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.520,-0.580) rectangle (3.840,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.840,-0.580) rectangle (4.160,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.160,-0.580) rectangle (4.480,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.580) rectangle (4.800,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.800,-0.580) rectangle (5.120,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.120,-0.580) rectangle (5.440,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.440,-0.580) rectangle (5.760,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (5.760,-0.580) rectangle (6.080,-0.290);
+
+\end{tikzpicture}\end{center}
+\excaption{Read left to right across each row. Row labels give the first position; dark cells are red and light cells are blue.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Example start & Difference & Length & Flipped term index (zero-based)\\ \midrule
+145 & 13 & 3 & 2\\
+\bottomrule\end{tabular}\end{center}
+
+
+The excerpt uses the original coloring. The start and difference above reconstruct an entire failing progression after the one-bit change.
+
+\clearpage
+\phantomsection\label{edition13}\addcontentsline{toc}{section}{Reflection of the certificate}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Reflection of the certificate\par}\medskip
+
+Reverse all positions with $x\mapsto389-x$. A progression is carried to one with the same difference when written in increasing order.
+
+\[
+(a,d,k)\longmapsto\bigl(389-a-(k-1)d,\ d,\ k\bigr).
+\]
+
+The reflected set shares 48 of its 48 red positions with the original. The support of the reflected array is determined by the same involution on endpoints.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white,line width=.28pt] (0.000,0.000) rectangle (0.280,0.290);
+\node[left,font=\scriptsize] at (-0.120,0.145) {1};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,0.000) rectangle (0.560,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,0.000) rectangle (0.840,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,0.000) rectangle (1.120,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,0.000) rectangle (1.400,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,0.000) rectangle (1.680,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,0.000) rectangle (1.960,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,0.000) rectangle (2.240,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,0.000) rectangle (2.520,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,0.000) rectangle (2.800,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,0.000) rectangle (3.080,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,0.000) rectangle (3.360,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,0.000) rectangle (3.640,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,0.000) rectangle (3.920,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,0.000) rectangle (4.200,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,0.000) rectangle (4.480,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,0.000) rectangle (4.760,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,0.000) rectangle (5.040,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,0.000) rectangle (5.320,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (5.320,0.000) rectangle (5.600,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,0.000) rectangle (5.880,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,0.000) rectangle (6.160,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,0.000) rectangle (6.440,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,0.000) rectangle (6.720,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,0.000) rectangle (7.000,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,0.000) rectangle (7.280,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,0.000) rectangle (7.560,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,0.000) rectangle (7.840,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,0.000) rectangle (8.120,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,0.000) rectangle (8.400,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,0.000) rectangle (8.680,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (8.680,0.000) rectangle (8.960,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,0.000) rectangle (9.240,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,0.000) rectangle (9.520,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,0.000) rectangle (9.800,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,0.000) rectangle (10.080,0.290);
+\path[fill=clay,draw=white,line width=.28pt] (10.080,0.000) rectangle (10.360,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,0.000) rectangle (10.640,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,0.000) rectangle (10.920,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,0.000) rectangle (11.200,0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-0.290) rectangle (0.280,0.000);
+\node[left,font=\scriptsize] at (-0.120,-0.145) {41};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-0.290) rectangle (0.560,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-0.290) rectangle (0.840,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-0.290) rectangle (1.120,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (1.120,-0.290) rectangle (1.400,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-0.290) rectangle (1.680,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (1.680,-0.290) rectangle (1.960,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-0.290) rectangle (2.240,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-0.290) rectangle (2.520,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-0.290) rectangle (2.800,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-0.290) rectangle (3.080,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (3.080,-0.290) rectangle (3.360,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-0.290) rectangle (3.640,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-0.290) rectangle (3.920,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-0.290) rectangle (4.200,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-0.290) rectangle (4.480,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.290) rectangle (4.760,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-0.290) rectangle (5.040,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-0.290) rectangle (5.320,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-0.290) rectangle (5.600,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-0.290) rectangle (5.880,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-0.290) rectangle (6.160,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-0.290) rectangle (6.440,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-0.290) rectangle (6.720,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-0.290) rectangle (7.000,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (7.000,-0.290) rectangle (7.280,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-0.290) rectangle (7.560,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-0.290) rectangle (7.840,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-0.290) rectangle (8.120,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-0.290) rectangle (8.400,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-0.290) rectangle (8.680,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-0.290) rectangle (8.960,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-0.290) rectangle (9.240,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-0.290) rectangle (9.520,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-0.290) rectangle (9.800,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (9.800,-0.290) rectangle (10.080,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-0.290) rectangle (10.360,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-0.290) rectangle (10.640,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-0.290) rectangle (10.920,0.000);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-0.290) rectangle (11.200,0.000);
+\path[fill=clay,draw=white,line width=.28pt] (0.000,-0.580) rectangle (0.280,-0.290);
+\node[left,font=\scriptsize] at (-0.120,-0.435) {81};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-0.580) rectangle (0.560,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (0.560,-0.580) rectangle (0.840,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-0.580) rectangle (1.120,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-0.580) rectangle (1.400,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-0.580) rectangle (1.680,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-0.580) rectangle (1.960,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-0.580) rectangle (2.240,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-0.580) rectangle (2.520,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-0.580) rectangle (2.800,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-0.580) rectangle (3.080,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-0.580) rectangle (3.360,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-0.580) rectangle (3.640,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-0.580) rectangle (3.920,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-0.580) rectangle (4.200,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-0.580) rectangle (4.480,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.580) rectangle (4.760,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (4.760,-0.580) rectangle (5.040,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (5.040,-0.580) rectangle (5.320,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-0.580) rectangle (5.600,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-0.580) rectangle (5.880,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-0.580) rectangle (6.160,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (6.160,-0.580) rectangle (6.440,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (6.440,-0.580) rectangle (6.720,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-0.580) rectangle (7.000,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (7.000,-0.580) rectangle (7.280,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-0.580) rectangle (7.560,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-0.580) rectangle (7.840,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-0.580) rectangle (8.120,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-0.580) rectangle (8.400,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-0.580) rectangle (8.680,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-0.580) rectangle (8.960,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-0.580) rectangle (9.240,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-0.580) rectangle (9.520,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-0.580) rectangle (9.800,-0.290);
+\path[fill=clay,draw=white,line width=.28pt] (9.800,-0.580) rectangle (10.080,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-0.580) rectangle (10.360,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-0.580) rectangle (10.640,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-0.580) rectangle (10.920,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-0.580) rectangle (11.200,-0.290);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-0.870) rectangle (0.280,-0.580);
+\node[left,font=\scriptsize] at (-0.120,-0.725) {121};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-0.870) rectangle (0.560,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-0.870) rectangle (0.840,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-0.870) rectangle (1.120,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-0.870) rectangle (1.400,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-0.870) rectangle (1.680,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-0.870) rectangle (1.960,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-0.870) rectangle (2.240,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-0.870) rectangle (2.520,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-0.870) rectangle (2.800,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-0.870) rectangle (3.080,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-0.870) rectangle (3.360,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-0.870) rectangle (3.640,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-0.870) rectangle (3.920,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (3.920,-0.870) rectangle (4.200,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-0.870) rectangle (4.480,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-0.870) rectangle (4.760,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-0.870) rectangle (5.040,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-0.870) rectangle (5.320,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-0.870) rectangle (5.600,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-0.870) rectangle (5.880,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-0.870) rectangle (6.160,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-0.870) rectangle (6.440,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-0.870) rectangle (6.720,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (6.720,-0.870) rectangle (7.000,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-0.870) rectangle (7.280,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-0.870) rectangle (7.560,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-0.870) rectangle (7.840,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-0.870) rectangle (8.120,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (8.120,-0.870) rectangle (8.400,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-0.870) rectangle (8.680,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (8.680,-0.870) rectangle (8.960,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-0.870) rectangle (9.240,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-0.870) rectangle (9.520,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-0.870) rectangle (9.800,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-0.870) rectangle (10.080,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-0.870) rectangle (10.360,-0.580);
+\path[fill=clay,draw=white,line width=.28pt] (10.360,-0.870) rectangle (10.640,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-0.870) rectangle (10.920,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-0.870) rectangle (11.200,-0.580);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-1.160) rectangle (0.280,-0.870);
+\node[left,font=\scriptsize] at (-0.120,-1.015) {161};
+\path[fill=clay,draw=white,line width=.28pt] (0.280,-1.160) rectangle (0.560,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-1.160) rectangle (0.840,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-1.160) rectangle (1.120,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-1.160) rectangle (1.400,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-1.160) rectangle (1.680,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-1.160) rectangle (1.960,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-1.160) rectangle (2.240,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-1.160) rectangle (2.520,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-1.160) rectangle (2.800,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-1.160) rectangle (3.080,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-1.160) rectangle (3.360,-0.870);
+\path[fill=clay,draw=white,line width=.28pt] (3.360,-1.160) rectangle (3.640,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-1.160) rectangle (3.920,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-1.160) rectangle (4.200,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-1.160) rectangle (4.480,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-1.160) rectangle (4.760,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-1.160) rectangle (5.040,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-1.160) rectangle (5.320,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-1.160) rectangle (5.600,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-1.160) rectangle (5.880,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-1.160) rectangle (6.160,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-1.160) rectangle (6.440,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-1.160) rectangle (6.720,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-1.160) rectangle (7.000,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-1.160) rectangle (7.280,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-1.160) rectangle (7.560,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-1.160) rectangle (7.840,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-1.160) rectangle (8.120,-0.870);
+\path[fill=clay,draw=white,line width=.28pt] (8.120,-1.160) rectangle (8.400,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-1.160) rectangle (8.680,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-1.160) rectangle (8.960,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-1.160) rectangle (9.240,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-1.160) rectangle (9.520,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-1.160) rectangle (9.800,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-1.160) rectangle (10.080,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-1.160) rectangle (10.360,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-1.160) rectangle (10.640,-0.870);
+\path[fill=clay,draw=white,line width=.28pt] (10.640,-1.160) rectangle (10.920,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-1.160) rectangle (11.200,-0.870);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-1.450) rectangle (0.280,-1.160);
+\node[left,font=\scriptsize] at (-0.120,-1.305) {201};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-1.450) rectangle (0.560,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-1.450) rectangle (0.840,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-1.450) rectangle (1.120,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-1.450) rectangle (1.400,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-1.450) rectangle (1.680,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-1.450) rectangle (1.960,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-1.450) rectangle (2.240,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-1.450) rectangle (2.520,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-1.450) rectangle (2.800,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-1.450) rectangle (3.080,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-1.450) rectangle (3.360,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-1.450) rectangle (3.640,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-1.450) rectangle (3.920,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-1.450) rectangle (4.200,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (4.200,-1.450) rectangle (4.480,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-1.450) rectangle (4.760,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-1.450) rectangle (5.040,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-1.450) rectangle (5.320,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-1.450) rectangle (5.600,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-1.450) rectangle (5.880,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-1.450) rectangle (6.160,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-1.450) rectangle (6.440,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-1.450) rectangle (6.720,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-1.450) rectangle (7.000,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-1.450) rectangle (7.280,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (7.280,-1.450) rectangle (7.560,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-1.450) rectangle (7.840,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-1.450) rectangle (8.120,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-1.450) rectangle (8.400,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (8.400,-1.450) rectangle (8.680,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-1.450) rectangle (8.960,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-1.450) rectangle (9.240,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-1.450) rectangle (9.520,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-1.450) rectangle (9.800,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-1.450) rectangle (10.080,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (10.080,-1.450) rectangle (10.360,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-1.450) rectangle (10.640,-1.160);
+\path[fill=clay,draw=white,line width=.28pt] (10.640,-1.450) rectangle (10.920,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-1.450) rectangle (11.200,-1.160);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-1.740) rectangle (0.280,-1.450);
+\node[left,font=\scriptsize] at (-0.120,-1.595) {241};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-1.740) rectangle (0.560,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-1.740) rectangle (0.840,-1.450);
+\path[fill=clay,draw=white,line width=.28pt] (0.840,-1.740) rectangle (1.120,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-1.740) rectangle (1.400,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-1.740) rectangle (1.680,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-1.740) rectangle (1.960,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-1.740) rectangle (2.240,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-1.740) rectangle (2.520,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-1.740) rectangle (2.800,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-1.740) rectangle (3.080,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-1.740) rectangle (3.360,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-1.740) rectangle (3.640,-1.450);
+\path[fill=clay,draw=white,line width=.28pt] (3.640,-1.740) rectangle (3.920,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-1.740) rectangle (4.200,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-1.740) rectangle (4.480,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-1.740) rectangle (4.760,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-1.740) rectangle (5.040,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-1.740) rectangle (5.320,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-1.740) rectangle (5.600,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-1.740) rectangle (5.880,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-1.740) rectangle (6.160,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-1.740) rectangle (6.440,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-1.740) rectangle (6.720,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-1.740) rectangle (7.000,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-1.740) rectangle (7.280,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-1.740) rectangle (7.560,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-1.740) rectangle (7.840,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-1.740) rectangle (8.120,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-1.740) rectangle (8.400,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-1.740) rectangle (8.680,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-1.740) rectangle (8.960,-1.450);
+\path[fill=clay,draw=white,line width=.28pt] (8.960,-1.740) rectangle (9.240,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-1.740) rectangle (9.520,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-1.740) rectangle (9.800,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-1.740) rectangle (10.080,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-1.740) rectangle (10.360,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-1.740) rectangle (10.640,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-1.740) rectangle (10.920,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-1.740) rectangle (11.200,-1.450);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-2.030) rectangle (0.280,-1.740);
+\node[left,font=\scriptsize] at (-0.120,-1.885) {281};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-2.030) rectangle (0.560,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (0.560,-2.030) rectangle (0.840,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-2.030) rectangle (1.120,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (1.120,-2.030) rectangle (1.400,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (1.400,-2.030) rectangle (1.680,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-2.030) rectangle (1.960,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-2.030) rectangle (2.240,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-2.030) rectangle (2.520,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (2.520,-2.030) rectangle (2.800,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (2.800,-2.030) rectangle (3.080,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-2.030) rectangle (3.360,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-2.030) rectangle (3.640,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-2.030) rectangle (3.920,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-2.030) rectangle (4.200,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-2.030) rectangle (4.480,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-2.030) rectangle (4.760,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-2.030) rectangle (5.040,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-2.030) rectangle (5.320,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-2.030) rectangle (5.600,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-2.030) rectangle (5.880,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-2.030) rectangle (6.160,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-2.030) rectangle (6.440,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-2.030) rectangle (6.720,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-2.030) rectangle (7.000,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (7.000,-2.030) rectangle (7.280,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-2.030) rectangle (7.560,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (7.560,-2.030) rectangle (7.840,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-2.030) rectangle (8.120,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-2.030) rectangle (8.400,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-2.030) rectangle (8.680,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (8.680,-2.030) rectangle (8.960,-1.740);
+\path[fill=clay,draw=white,line width=.28pt] (8.960,-2.030) rectangle (9.240,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-2.030) rectangle (9.520,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-2.030) rectangle (9.800,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-2.030) rectangle (10.080,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (10.080,-2.030) rectangle (10.360,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-2.030) rectangle (10.640,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-2.030) rectangle (10.920,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-2.030) rectangle (11.200,-1.740);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-2.320) rectangle (0.280,-2.030);
+\node[left,font=\scriptsize] at (-0.120,-2.175) {321};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-2.320) rectangle (0.560,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (0.560,-2.320) rectangle (0.840,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-2.320) rectangle (1.120,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-2.320) rectangle (1.400,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-2.320) rectangle (1.680,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-2.320) rectangle (1.960,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-2.320) rectangle (2.240,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (2.240,-2.320) rectangle (2.520,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-2.320) rectangle (2.800,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-2.320) rectangle (3.080,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-2.320) rectangle (3.360,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-2.320) rectangle (3.640,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-2.320) rectangle (3.920,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-2.320) rectangle (4.200,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-2.320) rectangle (4.480,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (4.480,-2.320) rectangle (4.760,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-2.320) rectangle (5.040,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-2.320) rectangle (5.320,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-2.320) rectangle (5.600,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-2.320) rectangle (5.880,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (5.880,-2.320) rectangle (6.160,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-2.320) rectangle (6.440,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (6.440,-2.320) rectangle (6.720,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-2.320) rectangle (7.000,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-2.320) rectangle (7.280,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-2.320) rectangle (7.560,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-2.320) rectangle (7.840,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (7.840,-2.320) rectangle (8.120,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (8.120,-2.320) rectangle (8.400,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (8.400,-2.320) rectangle (8.680,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (8.680,-2.320) rectangle (8.960,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (8.960,-2.320) rectangle (9.240,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (9.240,-2.320) rectangle (9.520,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (9.520,-2.320) rectangle (9.800,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (9.800,-2.320) rectangle (10.080,-2.030);
+\path[fill=clay,draw=white,line width=.28pt] (10.080,-2.320) rectangle (10.360,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (10.360,-2.320) rectangle (10.640,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (10.640,-2.320) rectangle (10.920,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (10.920,-2.320) rectangle (11.200,-2.030);
+\path[fill=tide,draw=white,line width=.28pt] (0.000,-2.610) rectangle (0.280,-2.320);
+\node[left,font=\scriptsize] at (-0.120,-2.465) {361};
+\path[fill=tide,draw=white,line width=.28pt] (0.280,-2.610) rectangle (0.560,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (0.560,-2.610) rectangle (0.840,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (0.840,-2.610) rectangle (1.120,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (1.120,-2.610) rectangle (1.400,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (1.400,-2.610) rectangle (1.680,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (1.680,-2.610) rectangle (1.960,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (1.960,-2.610) rectangle (2.240,-2.320);
+\path[fill=clay,draw=white,line width=.28pt] (2.240,-2.610) rectangle (2.520,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (2.520,-2.610) rectangle (2.800,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (2.800,-2.610) rectangle (3.080,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (3.080,-2.610) rectangle (3.360,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (3.360,-2.610) rectangle (3.640,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (3.640,-2.610) rectangle (3.920,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (3.920,-2.610) rectangle (4.200,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (4.200,-2.610) rectangle (4.480,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (4.480,-2.610) rectangle (4.760,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (4.760,-2.610) rectangle (5.040,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (5.040,-2.610) rectangle (5.320,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (5.320,-2.610) rectangle (5.600,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (5.600,-2.610) rectangle (5.880,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (5.880,-2.610) rectangle (6.160,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (6.160,-2.610) rectangle (6.440,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (6.440,-2.610) rectangle (6.720,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (6.720,-2.610) rectangle (7.000,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (7.000,-2.610) rectangle (7.280,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (7.280,-2.610) rectangle (7.560,-2.320);
+\path[fill=tide,draw=white,line width=.28pt] (7.560,-2.610) rectangle (7.840,-2.320);
+
+\end{tikzpicture}\end{center}
+\excaption{Read left to right across each row. Row labels give the first position; dark cells are red and light cells are blue.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Red sites & Original/reflected overlap & Different positions\\ \midrule
+48 & 48 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+Since reflection is a bijection on the candidate windows, the histogram of red blockers and both validity checks are preserved.
+
+\clearpage
+\phantomsection\label{edition14}\addcontentsline{toc}{section}{Trying to extend the coloring by one site}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Trying to extend the coloring by one site\par}\medskip
+
+Preserve all 388 original bits and append position 389. Only progressions ending at the new position can introduce a forbidden event. Its color selects which length to check.
+
+\[
+a=389-(k-1)d,\qquad 1\le d\le \lfloor388/(k-1)\rfloor.
+\]
+
+The table gives one witness for each candidate color. Checking only the original prefix makes the calculation independent of how an array for 389 sites is represented.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Color at 389 & Length & Example start & Difference & Failing windows\\ \midrule
+red & 3 & 285 & 52 & 4\\
+blue & 20 & 370 & 1 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+This excludes both extensions of the displayed prefix. A universal upper bound would have to exclude every possible alternative prefix as well.
+
+\clearpage
+\phantomsection\label{edition15}\addcontentsline{toc}{section}{Red density along the interval}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Red density along the interval\par}\medskip
+
+Partition the certificate into consecutive blocks of fifty positions, leaving a shorter final block. Count the red sites in each block before normalizing by block length.
+
+\[
+\frac{|R|}{388}=\frac{48}{388}=\frac{12}{97}.
+\]
+
+Local density describes where the certificate spends its red sites. It cannot certify progression avoidance, since a fixed-difference sequence can cross many blocks.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.650,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.650,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.650,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.650,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.769,1.821);
+\node[anchor=north,font=\scriptsize] at (0.385,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (0.385,1.901) {5};
+\path[fill=ocean] (1.350,0.000) rectangle (2.119,2.550);
+\node[anchor=north,font=\scriptsize] at (1.735,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (1.735,2.630) {7};
+\path[fill=ocean] (2.700,0.000) rectangle (3.470,2.550);
+\node[anchor=north,font=\scriptsize] at (3.085,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (3.085,2.630) {7};
+\path[fill=ocean] (4.050,0.000) rectangle (4.820,2.186);
+\node[anchor=north,font=\scriptsize] at (4.435,-0.180) {4};
+\node[anchor=south,font=\scriptsize] at (4.435,2.266) {6};
+\path[fill=ocean] (5.400,0.000) rectangle (6.170,2.186);
+\node[anchor=north,font=\scriptsize] at (5.785,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (5.785,2.266) {6};
+\path[fill=ocean] (6.750,0.000) rectangle (7.519,2.550);
+\node[anchor=north,font=\scriptsize] at (7.135,-0.180) {6};
+\node[anchor=south,font=\scriptsize] at (7.135,2.630) {7};
+\path[fill=ocean] (8.100,0.000) rectangle (8.870,2.550);
+\node[anchor=north,font=\scriptsize] at (8.485,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (8.485,2.630) {7};
+\path[fill=ocean] (9.450,0.000) rectangle (10.220,1.093);
+\node[anchor=north,font=\scriptsize] at (9.835,-0.180) {8};
+\node[anchor=south,font=\scriptsize] at (9.835,1.173) {3};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {red count};
+
+\end{tikzpicture}\end{center}
+\excaption{Blocks 1 through 7 each contain fifty sites. Block 8 contains positions 351 through 388.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+First site & 1 & 51 & 101 & 151 & 201 & 251 & 301 & 351\\ \midrule
+Red sites & 5 & 7 & 7 & 6 & 6 & 7 & 7 & 3\\
+\bottomrule\end{tabular}\end{center}
+
+
+The block counts sum to 48. The progression scans preserve the order of the sites within each block, which the density summary discards.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/w3-20/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}

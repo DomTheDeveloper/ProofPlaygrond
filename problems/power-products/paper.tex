@@ -12,9 +12,31 @@
 \pagestyle{plain}
 \raggedbottom
 \hypersetup{pdftitle={The Eventual Minimum for Perfect-Power Products},pdfsubject={OEIS A343881}}
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Perfect-power products}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\geometry{paperwidth=7.4in,paperheight=9.35in,left=.66in,right=.66in,top=.58in,bottom=.62in,footskip=21pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.45ex plus .3ex minus .2ex}{.6ex}{\normalfont\large\sffamily\bfseries}}
+\makeatother
 \begin{document}
+\pdfbookmark[1]{Statement and proof}{opening}
 \color{ink}
-{\sffamily\small\color{accent}Math Playground\hfill OEIS A343881\par}
+{\sffamily\small\color{accent}Mathematics\hfill OEIS A343881\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries The Eventual Minimum for Perfect-Power Products\par}
 {\small\sffamily\href{https://github.com/DomTheDeveloper/formal-conjectures/commit/7db1d1a3347619a7c3f5d0662c43d77ed47e130e}{Original counterexample, July 23, 2026}\par}
@@ -37,18 +59,10 @@ Twice the second expression minus the first equals $y$. It follows that $p\mid y
 
 There are admissible candidates in this example. For instance $m=12^{p+1}$, $x=p-1$, and $y=1$ give $12^x m^y=12^{2p}$. The trureturing project gives the determinant obstruction and proposes the corrected minimum on finite computational evidence. The general proof and the complete row below were added on November 28, 2026.
 
-\section*{Sources}
-{\small
-\begin{itemize}
-\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-\item \href{https://oeis.org/A343881}{Peter Kagey, OEIS A343881}
-\item \href{https://www.trureturing.org/research/kagey343881-powerproducts/}{Prior counterexample and computational prediction for the eventual minimum}
-\item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/7db1d1a3347619a7c3f5d0662c43d77ed47e130e/FormalConjectures/OEIS/343881.lean}{Lean proof of the counterexample for every prime exponent}
-\end{itemize}
-}
+
 
 \clearpage
-{\sffamily\small\color{accent}Math Playground\hfill OEIS A343881\par}
+{\sffamily\small\color{accent}Mathematics\hfill OEIS A343881\par}
 \section*{The eventual minimum}
 For fixed $k>1$, let $d$ be the gcd of the positive exponents in its prime factorization. Write $k=g^d$, so the exponent vector of $g$ is primitive. Define $M=g^{d+1}$ and $D=\lfloor\log_2 M\rfloor$.
 
@@ -81,5 +95,734 @@ Least value $T(p,12)$ & 27 & 18 & 54 & 144
 \end{tabular}
 \end{center}
 
-\textbf{Formal verification.} The Lean project proves the general bound, the agreement criterion, and every entry in the table for the original least-candidate predicate. The small-prime exclusions use finite kernel evaluation. The infinite tail uses valuation bounds. \href{https://github.com/DomTheDeveloper/math-playground/tree/main/problems/power-products/lean}{Proof, axiom audit and reproduction commands.}
+\textbf{Formal verification.} The Lean project proves the general bound, the agreement criterion, and every entry in the table for the original least-candidate predicate. The small-prime exclusions use finite kernel evaluation. The infinite tail uses valuation bounds. \href{https://github.com/DomTheDeveloper/math/tree/main/problems/power-products/lean}{Proof, axiom audit and reproduction commands.}
+\clearpage
+\newgeometry{left=.75in,right=.75in,top=.78in,bottom=.72in,headheight=16pt,headsep=13pt,footskip=25pt}
+\pagestyle{edition}
+\fontsize{11.2}{13.7}\selectfont
+\pdfbookmark[1]{Guide to the paper}{editionguide}
+{\sffamily\small\color{accent}Number theory\par}\medskip
+{\LARGE\bfseries\sffamily Guide to the paper\par}\smallskip
+The first part gives the general theorem, the radical criterion and the exceptional prime exponents for twelve. The second derives practical valuation tests and uses explicit small rows to compare an effective sufficient threshold with observed behavior.
+
+\vspace{7pt}{\large\bfseries\sffamily Arguments and algorithms\par}\smallskip
+\noindent\hyperref[edition0]{Exponents form a vector equation}\ \hfill\ {\color{accent}\pageref{edition0}}\par\vspace{-1pt}
+\noindent\hyperref[edition1]{The determinant as an obstruction}\ \hfill\ {\color{accent}\pageref{edition1}}\par\vspace{-1pt}
+\noindent\hyperref[edition2]{The primitive integer on a ray}\ \hfill\ {\color{accent}\pageref{edition2}}\par\vspace{-1pt}
+\noindent\hyperref[edition3]{Valuation rays in three dimensions}\ \hfill\ {\color{accent}\pageref{edition3}}\par\vspace{-1pt}
+\noindent\hyperref[edition4]{Bounding all possible minors}\ \hfill\ {\color{accent}\pageref{edition4}}\par\vspace{-1pt}
+\noindent\hyperref[edition5]{Finding a minimum at a fixed small prime}\ \hfill\ {\color{accent}\pageref{edition5}}\par\vspace{-1pt}
+\vspace{7pt}{\large\bfseries\sffamily Worked examples\par}\smallskip
+\noindent\hyperref[edition6]{A prime square}\ \hfill\ {\color{accent}\pageref{edition6}}\par\vspace{-1pt}
+\noindent\hyperref[edition7]{A cube with one prime}\ \hfill\ {\color{accent}\pageref{edition7}}\par\vspace{-1pt}
+\noindent\hyperref[edition8]{The counterexample row}\ \hfill\ {\color{accent}\pageref{edition8}}\par\vspace{-1pt}
+\noindent\hyperref[edition9]{A fourth power}\ \hfill\ {\color{accent}\pageref{edition9}}\par\vspace{-1pt}
+\noindent\hyperref[edition10]{Unequal exponents in reverse order}\ \hfill\ {\color{accent}\pageref{edition10}}\par\vspace{-1pt}
+\noindent\hyperref[edition11]{Powers on the three-axis}\ \hfill\ {\color{accent}\pageref{edition11}}\par\vspace{-1pt}
+\noindent\hyperref[edition12]{Two equal exponents}\ \hfill\ {\color{accent}\pageref{edition12}}\par\vspace{-1pt}
+\noindent\hyperref[edition13]{A primitive vector with a large component}\ \hfill\ {\color{accent}\pageref{edition13}}\par\vspace{-1pt}
+\noindent\hyperref[edition14]{A sixth power}\ \hfill\ {\color{accent}\pageref{edition14}}\par\vspace{-1pt}
+\noindent\hyperref[edition15]{Two unequal coprime exponents}\ \hfill\ {\color{accent}\pageref{edition15}}\par\vspace{-1pt}
+
+\medskip{\large\bfseries\sffamily Sources\par}
+{\small
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \href{https://oeis.org/A343881}{Peter Kagey, OEIS A343881}
+\item \href{https://www.trureturing.org/research/kagey343881-powerproducts/}{Prior counterexample and computational prediction for the eventual minimum}
+\item \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/7db1d1a3347619a7c3f5d0662c43d77ed47e130e/FormalConjectures/OEIS/343881.lean}{Lean proof of the counterexample for every prime exponent}
+\end{itemize}
+}
+
+\clearpage
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{Exponents form a vector equation}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Exponents form a vector equation\par}\medskip
+
+Fix the finite union of the prime supports of $k$ and $m$. Each integer now corresponds to its vector of nonnegative exponents. Multiplication adds vectors and raising to a positive power scales them.
+
+\[
+k^xm^y=c^p\quad\Longleftrightarrow\quad x\,v_q(k)+y\,v_q(m)\equiv0\pmod p\quad\text{for all }q.
+\]
+
+The reverse direction constructs $c$ by dividing each nonnegative exponent by $p$. For prime $p$, a legal $y$ is invertible modulo $p$. Hence the vector for $m$ must be a nonzero scalar multiple of that for $k$ modulo $p$, with the simultaneous zero-vector case allowed.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Quantity & $v_2$ & $v_3$\\ \midrule
+$12$ & 2 & 1\\
+$18$ & 1 & 2\\
+$12\cdot18$ & 3 & 3\\
+$6^3$ & 3 & 3\\
+\bottomrule\end{tabular}\end{center}
+
+
+The example takes $p=3$ and $x=y=1$. Exponent coordinates are exact and avoid expanding high powers.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{The determinant as an obstruction}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The determinant as an obstruction\par}\medskip
+
+Eliminate $x$ between two prime coordinates. Every admissible pair must have each two-by-two minor divisible by $p$. A minor equal to one or minus one excludes every prime.
+
+\[
+D_{q,t}=v_q(k)v_t(m)-v_t(k)v_q(m)\equiv0\pmod p.
+\]
+
+At $k=12,m=72$ the two exponent vectors are $(2,1)$ and $(3,2)$. Their determinant is $2\cdot2-1\cdot3=1$. Thus no allowable pair $x,y$ can work. If both vectors vanish modulo $p$, however, every choice of $x,y$ works. A bare minor test needs that zero case handled.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+$m$ & $(v_2,v_3)$ & Minor with $(2,1)$\\ \midrule
+18 & (1, 2) & 3\\
+24 & (3, 1) & -1\\
+36 & (2, 2) & 2\\
+54 & (1, 3) & 5\\
+72 & (3, 2) & 1\\
+144 & (4, 2) & 0\\
+\bottomrule\end{tabular}\end{center}
+
+
+If one vector is zero and the other is nonzero, all minors may vanish although no legal pair exists. A complete checker must impose the nonzero-exponent condition.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{The primitive integer on a ray}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The primitive integer on a ray\par}\medskip
+
+For fixed $k>1$ take $d$ to be the gcd of its positive exponents and $g=\prod q^{v_q(k)/d}$. The exponent vector of $g$ is primitive and $k=g^d$.
+
+\[
+M=g^{d+1}=kg.
+\]
+
+Any nonnegative integral vector proportional to the primitive vector is an integer multiple of it. For instance a Bezout combination of the primitive coordinates equals one; applying the same coefficients to the proportional vector recovers the scalar as an integer.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+$k$ & $g$ & $d$ & $M$\\ \midrule
+8 & 2 & 3 & 16\\
+12 & 12 & 1 & 144\\
+36 & 6 & 2 & 216\\
+64 & 2 & 6 & 128\\
+72 & 72 & 1 & 5184\\
+216 & 6 & 3 & 1296\\
+\bottomrule\end{tabular}\end{center}
+
+
+Consequently the first integer bigger than $k$ on the same valuation ray is $M$. The general theorem forces modular collinearity to become actual collinearity once $p$ is sufficiently large.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}A finite-prime test for the radical candidate}\par
+Write $a_q=v_q(k)$ on the support of $k$. For $m=k\,\mathrm{rad}(k)$ the corresponding coordinate is $a_q+1$. A two-coordinate minor becomes $a_q-a_t$. Thus all positive exponents must have one residue $a$ modulo $p$. With this condition the single equation is $ax+(a+1)y=0$ in $\mathbf F_p$. Nonzero $x,y$ exist exactly when both $a$ and $a+1$ are nonzero. This tests admissibility at a specified prime, before testing minimality.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{Valuation rays in three dimensions}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Valuation rays in three dimensions\par}\medskip
+
+The integer $60=2^2\cdot3\cdot5$ corresponds to $(2,1,1)$. Its ordinary powers occupy a single ray. Changing an exponent independently moves the point off this ray.
+
+\[
+v(60^t)=(2t,t,t),\qquad v(180)=(2,2,1).
+\]
+
+The minor in the 3 and 5 coordinates for $60$ and $180$ is $1\cdot1-1\cdot2=-1$. The off-ray point is therefore excluded for every prime exponent in this example.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[-{Stealth},slate] (0.000,0.000) -- (5.600,0.000);
+\node[anchor=north,font=\small] at (5.600,0.000) {$v_2$};
+\node[below,font=\scriptsize] at (5.000,0.000) {$6$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (2.128,1.288);
+\node[anchor=west,font=\small] at (2.128,1.288) {$v_3$};
+\node[below right,font=\scriptsize] at (1.900,1.150) {$3$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (0.000,2.968);
+\node[anchor=south,font=\small] at (0.000,2.968) {$v_5$};
+\node[left,font=\scriptsize] at (0.000,2.650) {$3$};
+\draw[ocean!65,thin] (0.000,0.000) -- (2.300,1.267);
+\draw[ocean!65,thin] (2.300,1.267) -- (4.600,2.533);
+\draw[ocean!65,thin] (4.600,2.533) -- (6.900,3.800);
+\fill[clay] (6.900,3.800) circle (.055cm);
+\fill[clay] (4.600,2.533) circle (.055cm);
+\fill[clay] (2.933,1.650) circle (.055cm);
+\fill[clay] (2.300,1.267) circle (.055cm);
+\fill[clay] (0.000,0.000) circle (.055cm);
+
+\end{tikzpicture}\end{center}
+\excaption{Points on the line represent $1,60,60^2,60^3$. The displaced point represents 180.}
+
+An integer can also have a prime outside these three coordinates. Testing a proposed pair must always use the union of both supports.
+
+\clearpage
+\phantomsection\label{edition4}\addcontentsline{toc}{section}{Bounding all possible minors}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Bounding all possible minors\par}\medskip
+
+When testing a competitor $k<m<M$, bound every exponent by $D=\lfloor\log_2 M\rfloor$. A prime power dividing $m$ or $k$ is at least the corresponding power of two.
+
+\[
+0\le a_qb_t,a_tb_q\le D^2,\qquad |a_qb_t-a_tb_q|\le D^2.
+\]
+
+If $p>D^2$ then the only multiple of $p$ in the allowed interval is zero. The valuation vectors are proportional over the integers. The primitive-ray argument excludes a strictly intermediate $m$.
+
+{\small\sffamily\bfseries\color{ocean}Compute the sufficient eventual threshold\par}
+\begin{quote}\small\begin{verbatim}
+factor k
+d = gcd of its positive prime exponents
+g = product of primes raised to exponent/d
+M = k*g
+D = bit_length(M) - 1
+return M, max(d + 1, D*D)    # p must exceed this
+\end{verbatim}\end{quote}
+
+
+The second condition $p>d+1$ makes $x=p-d-1$ and $y=d$ legal at $m=M$. A sufficient threshold can exceed the first prime where the final value is attained.
+
+\clearpage
+\phantomsection\label{edition5}\addcontentsline{toc}{section}{Finding a minimum at a fixed small prime}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Finding a minimum at a fixed small prime\par}\medskip
+
+To test an individual candidate, exhaust one nonzero slope instead of a pair of exponents. If a pair works, multiply it by the inverse of $y$ modulo $p$ to normalize $y$ to one.
+
+\[
+v_q(m)+s\,v_q(k)\equiv0\pmod p,\qquad 1\le s<p.
+\]
+
+Scan $m$ upwards and test each slope on every prime in the combined support. The first passing candidate has least value. For explanatory finite rows the test is short and the algorithm returns a witness; its running time can depend on the size of the search interval.
+
+{\small\sffamily\bfseries\color{ocean}Direct search for one row entry\par}
+\begin{quote}\small\begin{verbatim}
+for m from k+1 upwards:
+    for s from 1 to p-1:
+        if every valuation of k^s*m is 0 modulo p:
+            return m, s, 1
+\end{verbatim}\end{quote}
+
+
+The candidate $m=k^{p+1}$ guarantees termination by taking $s=p-1$. The general theorem gives a much smaller answer directly in the large-prime range.
+
+\clearpage
+\phantomsection\label{edition6}\addcontentsline{toc}{section}{A prime square}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A prime square\par}\medskip
+
+The single primitive prime recovers the radical prediction.
+
+\[
+k=4=2^{2},\qquad M=8,\qquad k\,\operatorname{rad}(k)=8.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,1.434);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,1.514) {9};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,2.550);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,2.630) {16};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.275);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,1.355) {8};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,1.275);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,1.355) {8};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,1.275);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,1.355) {8};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 9 & 1 & 1\\
+3 & 16 & 1 & 1\\
+5 & 8 & 1 & 1\\
+7 & 8 & 2 & 1\\
+11 & 8 & 4 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=3$ and gives $T(p,4)=8$ for every prime $p>9$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=8\) is obtained by adding one to each positive exponent of 4. Among the five tested primes, the candidate passes at 5, 7, 11. It fails at 2, 3. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\clearpage
+\phantomsection\label{edition7}\addcontentsline{toc}{section}{A cube with one prime}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A cube with one prime\par}\medskip
+
+The primitive base remains two even though the gcd of the exponents has risen to three.
+
+\[
+k=8=2^{3},\qquad M=16,\qquad k\,\operatorname{rad}(k)=16.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,1.700);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,1.780) {18};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,2.550);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,2.630) {27};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.511);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,1.591) {16};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,1.511);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,1.591) {16};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,1.511);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,1.591) {16};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 18 & 1 & 1\\
+3 & 27 & 1 & 1\\
+5 & 16 & 2 & 1\\
+7 & 16 & 1 & 1\\
+11 & 16 & 6 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=4$ and gives $T(p,8)=16$ for every prime $p>16$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=16\) is obtained by adding one to each positive exponent of 8. Among the five tested primes, the candidate passes at 5, 7, 11. It fails at 2, 3. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\clearpage
+\phantomsection\label{edition8}\addcontentsline{toc}{section}{The counterexample row}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The counterexample row\par}\medskip
+
+Compare the three exceptional primes against the exact tail starting at seven proved in the opening part.
+
+\[
+k=12=12^{1},\qquad M=144,\qquad k\,\operatorname{rad}(k)=72.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.478);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,0.558) {27};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.319);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,0.399) {18};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.956);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,1.036) {54};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.550);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,2.630) {144};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,2.550);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,2.630) {144};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 27 & 1 & 1\\
+3 & 18 & 1 & 1\\
+5 & 54 & 2 & 1\\
+7 & 144 & 5 & 1\\
+11 & 144 & 9 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=7$ and gives $T(p,12)=144$ for every prime $p>49$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=72\) is obtained by adding one to each positive exponent of 12. Among the five tested primes, the candidate fails at every one. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\clearpage
+\phantomsection\label{edition9}\addcontentsline{toc}{section}{A fourth power}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A fourth power\par}\medskip
+
+With only one active coordinate, small prime exponents can admit integers outside the eventual ray.
+
+\[
+k=16=2^{4},\qquad M=32,\qquad k\,\operatorname{rad}(k)=32.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.996);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,1.076) {25};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.275);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,1.355) {32};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {64};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,1.275);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,1.355) {32};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,1.275);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,1.355) {32};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 25 & 1 & 1\\
+3 & 32 & 1 & 1\\
+5 & 64 & 1 & 1\\
+7 & 32 & 4 & 1\\
+11 & 32 & 7 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=5$ and gives $T(p,16)=32$ for every prime $p>25$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=32\) is obtained by adding one to each positive exponent of 16. Among the five tested primes, the candidate passes at 3, 7, 11. It fails at 2, 5. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\clearpage
+\phantomsection\label{edition10}\addcontentsline{toc}{section}{Unequal exponents in reverse order}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Unequal exponents in reverse order\par}\medskip
+
+Interchanging the roles of the primes in the exponent pattern changes candidate sizes because two and three have different magnitudes.
+
+\[
+k=18=18^{1},\qquad M=324,\qquad k\,\operatorname{rad}(k)=108.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.425);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,0.505) {32};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.275);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,1.355) {96};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.319);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,0.399) {24};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.637);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,0.717) {48};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,2.550);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,2.630) {192};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 32 & 1 & 1\\
+3 & 96 & 1 & 1\\
+5 & 24 & 2 & 1\\
+7 & 48 & 3 & 1\\
+11 & 192 & 5 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=8$ and gives $T(p,18)=324$ for every prime $p>64$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=108\) is obtained by adding one to each positive exponent of 18. Among the five tested primes, the candidate fails at every one. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\clearpage
+\phantomsection\label{edition11}\addcontentsline{toc}{section}{Powers on the three-axis}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Powers on the three-axis\par}\medskip
+
+Here the primitive base is three; the direct row also probes competitors divisible by other primes.
+
+\[
+k=27=3^{3},\qquad M=81,\qquad k\,\operatorname{rad}(k)=81.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,1.511);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,1.591) {48};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,2.015);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,2.095) {64};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {81};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.550);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,2.630) {81};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,2.550);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,2.630) {81};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 48 & 1 & 1\\
+3 & 64 & 1 & 1\\
+5 & 81 & 2 & 1\\
+7 & 81 & 1 & 1\\
+11 & 81 & 6 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=6$ and gives $T(p,27)=81$ for every prime $p>36$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=81\) is obtained by adding one to each positive exponent of 27. Among the five tested primes, the candidate passes at 5, 7, 11. It fails at 2, 3. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\clearpage
+\phantomsection\label{edition12}\addcontentsline{toc}{section}{Two equal exponents}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Two equal exponents\par}\medskip
+
+A square of a squarefree integer lies in the agreement case of the radical criterion.
+
+\[
+k=36=6^{2},\qquad M=216,\qquad k\,\operatorname{rad}(k)=216.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.578);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,0.658) {49};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.567);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,0.647) {48};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.267);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,2.347) {192};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.550);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,2.630) {216};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,2.550);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,2.630) {216};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 49 & 1 & 1\\
+3 & 48 & 1 & 1\\
+5 & 192 & 2 & 1\\
+7 & 216 & 2 & 1\\
+11 & 216 & 4 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=7$ and gives $T(p,36)=216$ for every prime $p>49$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=216\) is obtained by adding one to each positive exponent of 36. Among the five tested primes, the candidate passes at 5, 7, 11. It fails at 2, 3. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\clearpage
+\phantomsection\label{edition13}\addcontentsline{toc}{section}{A primitive vector with a large component}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A primitive vector with a large component\par}\medskip
+
+The exponents four and one are coprime, so the eventual answer is a square even though one exponent is large.
+
+\[
+k=48=48^{1},\qquad M=2304,\qquad k\,\operatorname{rad}(k)=288.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.590);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,0.670) {75};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.275);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,1.355) {162};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.567);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,0.647) {72};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.550);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,2.630) {324};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,0.425);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,0.505) {54};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 75 & 1 & 1\\
+3 & 162 & 2 & 1\\
+5 & 72 & 3 & 1\\
+7 & 324 & 3 & 1\\
+11 & 54 & 8 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=11$ and gives $T(p,48)=2304$ for every prime $p>121$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=288\) is obtained by adding one to each positive exponent of 48. Among the five tested primes, the candidate passes at 3. It fails at 2, 5, 7, 11. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\clearpage
+\phantomsection\label{edition14}\addcontentsline{toc}{section}{A sixth power}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A sixth power\par}\medskip
+
+A large common exponent puts the next power on the same ray close to the input in multiplicative ratio.
+
+\[
+k=64=2^{6},\qquad M=128,\qquad k\,\operatorname{rad}(k)=128.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.807);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,0.887) {81};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.245);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,1.325) {125};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,1.275);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,1.355) {128};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,2.550);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,2.630) {256};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,1.275);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,1.355) {128};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 81 & 1 & 1\\
+3 & 125 & 1 & 1\\
+5 & 128 & 3 & 1\\
+7 & 256 & 1 & 1\\
+11 & 128 & 8 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=7$ and gives $T(p,64)=128$ for every prime $p>49$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=128\) is obtained by adding one to each positive exponent of 64. Among the five tested primes, the candidate passes at 5, 11. It fails at 2, 3, 7. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\clearpage
+\phantomsection\label{edition15}\addcontentsline{toc}{section}{Two unequal coprime exponents}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Two unequal coprime exponents\par}\medskip
+
+The determinant obstruction to the radical prediction occurs for a different primitive ray than at twelve.
+
+\[
+k=72=72^{1},\qquad M=5184,\qquad k\,\operatorname{rad}(k)=432.
+\]
+
+The bars give the first passing integer at each prime. The table records witness exponents for those minima.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.651);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {2};
+\node[anchor=south,font=\scriptsize] at (0.413,0.731) {98};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.538);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,0.618) {81};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.717);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,0.797) {108};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.637);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,0.717) {96};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,2.550);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (6.213,2.630) {384};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {least admissible integer};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels give the prime exponent. The table supplies the certificates for the plotted values.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prime $p$ & Minimum $m$ & Witness $x$ & Witness $y$\\ \midrule
+2 & 98 & 1 & 1\\
+3 & 81 & 1 & 1\\
+5 & 108 & 1 & 1\\
+7 & 96 & 3 & 1\\
+11 & 384 & 5 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The uniform proof uses $D=12$ and gives $T(p,72)=5184$ for every prime $p>144$.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Testing the radical prediction at these primes}\par
+The exponent vector of \(k\,\mathrm{rad}(k)=432\) is obtained by adding one to each positive exponent of 72. Among the five tested primes, the candidate fails at every one. Passing a candidate test establishes an upper bound. The ascending scan is still needed to exclude smaller values.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/power-products/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}

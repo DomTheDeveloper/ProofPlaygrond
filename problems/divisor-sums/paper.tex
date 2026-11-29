@@ -9,15 +9,37 @@
 \setlength{\parskip}{4pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\pagestyle{empty}
+\pagestyle{plain}
 \raggedbottom
 \hypersetup{pdftitle={Fixed Points of a Proper-Divisor Sum},pdfsubject={OEIS A245211}}
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Fixed points of a divisor sum}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\geometry{paperwidth=7.4in,paperheight=9.35in,left=.66in,right=.66in,top=.58in,bottom=.62in,footskip=21pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.45ex plus .3ex minus .2ex}{.6ex}{\normalfont\large\sffamily\bfseries}}
+\makeatother
 \begin{document}
+\pdfbookmark[1]{Statement and proof}{opening}
 \color{ink}
-{\sffamily\small\color{accent}Math Playground\hfill OEIS A245211\par}
+{\sffamily\small\color{accent}Mathematics\hfill OEIS A245211\par}
 \vspace{5pt}\noindent{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}
 {\LARGE\sffamily\bfseries Fixed Points of a Proper-Divisor Sum\par}
-{\small\sffamily\href{https://github.com/DomTheDeveloper/math-playground/commit/b377835dead07c8c0daf7558af5a3e01db06206f}{First certificate release, November 27, 2026}\par}
+{\small\sffamily\href{https://github.com/DomTheDeveloper/math/commit/b377835dead07c8c0daf7558af5a3e01db06206f}{First certificate release, November 27, 2026}\par}
 \vspace{8pt}\textbf{Abstract.} Let $F(n)$ be the sum of $d\,\tau(d)$ over proper positive divisors of $n$. The question is whether 21 is its only positive fixed point. The included certificates rule out every other fixed point having a prime divisor at most 647. At least prime 653, six exponents remain open.
 
 \section*{The fixed-point equation}
@@ -38,14 +60,636 @@ At least prime $p$, write $a=v_p(n)$. If $a\ge p$, the proper divisor $n/p>1$ co
 
 On November 28, 2026, two exact searches at $p=653$ excluded $21{,}890$ exponent patterns, with $682{,}318$ nodes in the integer search. Hence $v_{653}(n)\in\{1,8,13,28,33,81\}$ for a fixed point in this layer. These six cases remain open.
 
-\section*{Sources}
+
+\clearpage
+\newgeometry{left=.75in,right=.75in,top=.78in,bottom=.72in,headheight=16pt,headsep=13pt,footskip=25pt}
+\pagestyle{edition}
+\fontsize{11.5}{14.5}\selectfont
+\pdfbookmark[1]{Guide to the paper}{editionguide}
+{\sffamily\small\color{accent}Number theory\par}\medskip
+{\LARGE\bfseries\sffamily Guide to the paper\par}\smallskip
+The proper-divisor function is easiest to evaluate by restoring its missing top term. The first part derives constraints on a hypothetical fixed point. The examples include direct integer checks, then the recorded complete and partial certificate layers.
+
+\vspace{7pt}{\large\bfseries\sffamily Arguments and algorithms\par}\smallskip
+\noindent\hyperref[edition0]{Recovering a multiplicative moment}\ \hfill\ {\color{accent}\pageref{edition0}}\par\vspace{-1pt}
+\noindent\hyperref[edition1]{A local exponent budget}\ \hfill\ {\color{accent}\pageref{edition1}}\par\vspace{-1pt}
+\noindent\hyperref[edition2]{Factoring the squarefree equation}\ \hfill\ {\color{accent}\pageref{edition2}}\par\vspace{-1pt}
+\noindent\hyperref[edition3]{Three coordinates of a divisor}\ \hfill\ {\color{accent}\pageref{edition3}}\par\vspace{-1pt}
+\noindent\hyperref[edition4]{An exact evaluator from prime powers}\ \hfill\ {\color{accent}\pageref{edition4}}\par\vspace{-1pt}
+\noindent\hyperref[edition5]{A divisibility constraint across a split}\ \hfill\ {\color{accent}\pageref{edition5}}\par\vspace{-1pt}
+\vspace{7pt}{\large\bfseries\sffamily Worked examples\par}\smallskip
+\noindent\hyperref[edition6]{The empty proper-divisor list}\ \hfill\ {\color{accent}\pageref{edition6}}\par\vspace{-1pt}
+\noindent\hyperref[edition7]{The fixed point at twenty-one}\ \hfill\ {\color{accent}\pageref{edition7}}\par\vspace{-1pt}
+\noindent\hyperref[edition8]{An overshoot on two primes}\ \hfill\ {\color{accent}\pageref{edition8}}\par\vspace{-1pt}
+\noindent\hyperref[edition9]{An undershoot on two primes}\ \hfill\ {\color{accent}\pageref{edition9}}\par\vspace{-1pt}
+\noindent\hyperref[edition10]{A prime-power chain}\ \hfill\ {\color{accent}\pageref{edition10}}\par\vspace{-1pt}
+\noindent\hyperref[edition11]{Two exponents of different sizes}\ \hfill\ {\color{accent}\pageref{edition11}}\par\vspace{-1pt}
+\noindent\hyperref[edition12]{A third prime changes the support}\ \hfill\ {\color{accent}\pageref{edition12}}\par\vspace{-1pt}
+\noindent\hyperref[edition13]{How to read a complete layer}\ \hfill\ {\color{accent}\pageref{edition13}}\par\vspace{-1pt}
+\noindent\hyperref[edition14]{The last complete layer in this edition}\ \hfill\ {\color{accent}\pageref{edition14}}\par\vspace{-1pt}
+\noindent\hyperref[edition15]{The six branches still open}\ \hfill\ {\color{accent}\pageref{edition15}}\par\vspace{-1pt}
+
+\medskip{\large\bfseries\sffamily Sources\par}
 {\small
 \begin{itemize}
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \item \href{https://oeis.org/A245211}{Jaroslav Křížek, OEIS A245211 (2014)}
-\item \href{https://github.com/DomTheDeveloper/math-playground/blob/main/problems/divisor-sums/lean/notes/least-prime-647/README.md}{Exact verifier and recorded output for the 647 layer}
-\item \href{https://github.com/DomTheDeveloper/math-playground/blob/44cde901b809800e24d14932fdc371a7626fecd4/problems/divisor-sums/lean/notes/least-prime-653-partial/README.md}{Two-engine partial certificate at least prime 653, November 28, 2026}
+\item \href{https://github.com/DomTheDeveloper/math/blob/main/problems/divisor-sums/lean/notes/least-prime-647/README.md}{Exact verifier and recorded output for the 647 layer}
+\item \href{https://github.com/DomTheDeveloper/math/blob/44cde901b809800e24d14932fdc371a7626fecd4/problems/divisor-sums/lean/notes/least-prime-653-partial/README.md}{Two-engine partial certificate at least prime 653, November 28, 2026}
 \item \href{https://github.com/DomTheDeveloper/open-math-agents/blob/3c789e162ce0afbca110affd0f615e9ae0195c27/reductions/OeisA245211.conjecture.R3.lean}{Pinned Lean reduction for restricted prime supports}
 \end{itemize}
 }
+
+\clearpage
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{Recovering a multiplicative moment}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Recovering a multiplicative moment\par}\medskip
+
+Let $T(n)$ sum $d\tau(d)$ over all divisors, including $n$. If $\gcd(x,y)=1$, every divisor of $xy$ is uniquely $uv$ with $u\mid x$ and $v\mid y$. The divisor counts multiply across these coprime factors.
+
+\[
+T(xy)=T(x)T(y),\qquad F(n)=T(n)-n\tau(n).
+\]
+
+The subtracted top term is what distinguishes the proper-divisor function. Products of the values of $F$ alone lose mixed contributions. For $n=21$ the following values exhibit the difference.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+$n$ & $\tau(n)$ & $T(n)$ & $n\tau(n)$ & $F(n)$\\ \midrule
+1 & 1 & 1 & 1 & 0\\
+3 & 2 & 7 & 6 & 1\\
+7 & 2 & 15 & 14 & 1\\
+21 & 4 & 105 & 84 & 21\\
+\bottomrule\end{tabular}\end{center}
+
+
+The fixed-point condition is $T(n)/n=\tau(n)+1$. Cross-multiplication gives an exact integer test, including at $n=1$.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{A local exponent budget}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A local exponent budget\par}\medskip
+
+If $p^e\parallel n$, then $n/p$ is a proper divisor. Its divisor count equals $e$ times the contribution of all prime factors other than $p$. When $n/p>1$, the proper divisor 1 supplies another positive term.
+
+\[
+\frac{n}{p}\tau(n/p)<n\ \Longrightarrow\ e\prod_{q\mid n,\,q\ne p}(v_q(n)+1)<p.
+\]
+
+The implication uses the fixed-point assumption. It bounds each exponent once the least prime is fixed and makes large support expensive. The prime case has $F(p)=1$ and can be discharged before applying the strict test.
+
+{\small\sffamily\bfseries\color{ocean}Necessary filter on an exponent pattern\par}
+\begin{quote}\small\begin{verbatim}
+for each prime p in the proposed support:
+    cofactor_count = product(b + 1 for other exponents b)
+    if exponent[p] * cofactor_count >= p:
+        reject the proposed fixed point
+\end{verbatim}\end{quote}
+
+
+At $21$ the inequalities become $2<3$ and $2<7$. They are necessary. Passing them leaves the full fixed-point identity to be tested.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{Factoring the squarefree equation}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Factoring the squarefree equation\par}\medskip
+
+For distinct primes $p,q$, the proper divisors of $pq$ are exactly $1,p,q$. Substitution yields a two-variable equation that can be solved over the integers.
+
+\[
+pq=1+2p+2q\quad\Longleftrightarrow\quad(p-2)(q-2)=5.
+\]
+
+If $p=2$ the left product vanishes. Otherwise the factors are positive and form $1,5$ in some order. This gives $\{p,q\}=\{3,7\}$ and proves uniqueness on this support pattern.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Pair & $(p-2)(q-2)$ & $F(pq)-pq$\\ \midrule
+(2, 3) & 0 & 5\\
+(3, 5) & 3 & 2\\
+(3, 7) & 5 & 0\\
+(3, 11) & 9 & -4\\
+(5, 7) & 15 & -10\\
+\bottomrule\end{tabular}\end{center}
+
+
+The residual $5-(p-2)(q-2)$ changes sign as $q$ increases. This factorization is special to two distinct primes with both exponents equal to one.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{Three coordinates of a divisor}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Three coordinates of a divisor\par}\medskip
+
+For $n=2^2\cdot3\cdot5$, encode a divisor as $(i,j,k)$ with each coordinate bounded by the corresponding exponent. The box contains exactly twelve lattice points.
+
+\[
+d=2^i3^j5^k,\qquad \tau(d)=(i+1)(j+1)(k+1).
+\]
+
+Coordinatewise order is divisibility. The top corner represents $n$ itself. Deleting it implements the proper-divisor convention, while retaining the origin preserves the contribution of one.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[-{Stealth},slate] (0.000,0.000) -- (5.600,0.000);
+\node[anchor=north,font=\small] at (5.600,0.000) {$v_2$};
+\node[below,font=\scriptsize] at (5.000,0.000) {$2$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (2.128,1.288);
+\node[anchor=west,font=\small] at (2.128,1.288) {$v_3$};
+\node[below right,font=\scriptsize] at (1.900,1.150) {$1$};
+\draw[-{Stealth},slate] (0.000,0.000) -- (0.000,2.968);
+\node[anchor=south,font=\small] at (0.000,2.968) {$v_5$};
+\node[left,font=\scriptsize] at (0.000,2.650) {$1$};
+\draw[ocean!65,thin] (0.000,0.000) -- (0.000,2.650);
+\draw[ocean!65,thin] (0.000,0.000) -- (1.900,1.150);
+\draw[ocean!65,thin] (0.000,0.000) -- (2.500,0.000);
+\draw[ocean!65,thin] (0.000,2.650) -- (1.900,3.800);
+\draw[ocean!65,thin] (0.000,2.650) -- (2.500,2.650);
+\draw[ocean!65,thin] (1.900,1.150) -- (1.900,3.800);
+\draw[ocean!65,thin] (1.900,1.150) -- (4.400,1.150);
+\draw[ocean!65,thin] (1.900,3.800) -- (4.400,3.800);
+\draw[ocean!65,thin] (2.500,0.000) -- (2.500,2.650);
+\draw[ocean!65,thin] (2.500,0.000) -- (4.400,1.150);
+\draw[ocean!65,thin] (2.500,0.000) -- (5.000,0.000);
+\draw[ocean!65,thin] (2.500,2.650) -- (4.400,3.800);
+\draw[ocean!65,thin] (2.500,2.650) -- (5.000,2.650);
+\draw[ocean!65,thin] (4.400,1.150) -- (4.400,3.800);
+\draw[ocean!65,thin] (4.400,1.150) -- (6.900,1.150);
+\draw[ocean!65,thin] (4.400,3.800) -- (6.900,3.800);
+\draw[ocean!65,thin] (5.000,0.000) -- (5.000,2.650);
+\draw[ocean!65,thin] (5.000,0.000) -- (6.900,1.150);
+\draw[ocean!65,thin] (5.000,2.650) -- (6.900,3.800);
+\draw[ocean!65,thin] (6.900,1.150) -- (6.900,3.800);
+\fill[clay] (1.900,1.150) circle (.055cm);
+\fill[clay] (1.900,3.800) circle (.055cm);
+\fill[clay] (4.400,1.150) circle (.055cm);
+\fill[clay] (4.400,3.800) circle (.055cm);
+\fill[clay] (6.900,1.150) circle (.055cm);
+\fill[clay] (6.900,3.800) circle (.055cm);
+\fill[clay] (0.000,0.000) circle (.055cm);
+\fill[clay] (0.000,2.650) circle (.055cm);
+\fill[clay] (2.500,0.000) circle (.055cm);
+\fill[clay] (2.500,2.650) circle (.055cm);
+\fill[clay] (5.000,0.000) circle (.055cm);
+\fill[clay] (5.000,2.650) circle (.055cm);
+
+\end{tikzpicture}\end{center}
+\excaption{The divisor box of 60. The top corner is $(2,1,1)$, and its weighted contribution is $60\cdot12=720$.}
+
+Factoring the independent three sums computes $T(60)$ without listing individual divisors. Both methods use all twelve points before the top term is removed.
+
+\clearpage
+\phantomsection\label{edition4}\addcontentsline{toc}{section}{An exact evaluator from prime powers}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily An exact evaluator from prime powers\par}\medskip
+
+A factored integer supplies an efficient way to evaluate the weighted divisor sum. Accumulate a local polynomial and the divisor count separately as each prime power is read.
+
+\[
+T(p^e)=\sum_{j=0}^e(j+1)p^j,\qquad T(p^{e+1})=T(p^e)+(e+2)p^{e+1}.
+\]
+
+The update works also at exponent zero, where both local products equal one. Multiplying local factors and subtracting the top term gives the same integer as a direct divisor scan.
+
+{\small\sffamily\bfseries\color{ocean}Evaluation on a supplied factorization\par}
+\begin{quote}\small\begin{verbatim}
+full = count = n = 1
+for p, e in prime_powers:
+    power = local = 1
+    for j from 1 through e:
+        power = power * p
+        local = local + (j + 1) * power
+    full *= local; count *= e + 1; n *= power
+return full - n * count
+\end{verbatim}\end{quote}
+
+
+This algorithm tests a specific integer. An exclusion at a fixed least prime additionally requires an exhaustive argument over admissible exponents and larger prime choices.
+
+\clearpage
+\phantomsection\label{edition5}\addcontentsline{toc}{section}{A divisibility constraint across a split}
+{\sffamily\small\color{accent}Arguments and algorithms\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A divisibility constraint across a split\par}\medskip
+
+Take a coprime split $n=xy$ with $x,y>1$. Separate the top proper term at each factor and expand $T(x)T(y)=xy(\tau(x)\tau(y)+1)$ at a fixed point.
+
+\[
+T(x)F(y)+y\tau(y)F(x)=xy.
+\]
+
+It follows that $y\mid T(x)F(y)$. Because $T(x)>x\tau(x)$ and $F(x)>0$, we also have $\tau(x)F(y)<y$. After dividing by the gcd, $y/\gcd(y,T(x))$ divides the positive integer $F(y)$.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+$x$ & $y$ & $T(x)$ & $F(y)$ & $\gcd(y,T(x))$ & $\tau(x)$\\ \midrule
+3 & 7 & 7 & 1 & 7 & 2\\
+7 & 3 & 15 & 1 & 3 & 2\\
+\bottomrule\end{tabular}\end{center}
+
+
+Together these estimates force $\gcd(y,T(x))>\tau(x)$. The table verifies the strict inequality in both orientations of the actual solution.
+
+\clearpage
+\phantomsection\label{edition6}\addcontentsline{toc}{section}{The empty proper-divisor list}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The empty proper-divisor list\par}\medskip
+
+The unit is the empty product in the multiplicative evaluation. It is also the boundary case for a direct divisor scan.
+
+\[
+T(1)=1,\qquad \tau(1)=1,\qquad F(1)=0.
+\]
+
+The profile assigns a bar to each proper divisor, with height equal to its weighted contribution. Restoring the top divisor would add 1. The signed residual $F(n)-n$ equals -1.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=tide] (0.000,0.000) rectangle (0.670,0.670);
+\node[font=\scriptsize] at (0.335,0.335) {1};
+
+\end{tikzpicture}\end{center}
+\excaption{The divisor lattice has only its top element, also its bottom. Its sole weight is removed.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lr@{}}\toprule
+Divisor $d$ & 1\\ \midrule
+Divisor count & 1\\
+Full term & 1\\
+\bottomrule\end{tabular}\end{center}
+
+
+The local calculation excludes this one integer. The magnitude of the discrepancy is 1.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}The boundary of the prime search}\par
+One has $\tau(1)=T(1)=1$, so the fixed-point identity would read $1=1(1+1)$. This early check removes the unit before speaking of a least prime divisor, which is undefined at one.
+
+\clearpage
+\phantomsection\label{edition7}\addcontentsline{toc}{section}{The fixed point at twenty-one}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The fixed point at twenty-one\par}\medskip
+
+The three proper divisors partition the entire target into the contributions 1, 6 and 14.
+
+\[
+T(21)=105,\qquad \tau(21)=4,\qquad F(21)=21.
+\]
+
+The profile assigns a bar to each proper divisor, with height equal to its weighted contribution. Restoring the top divisor would add 84. The signed residual $F(n)-n$ equals 0.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (4.200,0.000);
+\draw[slate!25] (-0.320,0.850) -- (4.200,0.850);
+\draw[slate!25] (-0.320,1.700) -- (4.200,1.700);
+\draw[slate!25] (-0.320,2.550) -- (4.200,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.182);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (0.413,0.262) {1};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.093);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,1.173) {6};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {14};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {weighted contribution};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels are divisors. The bar heights sum to the proper-divisor function.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Divisor $d$ & 1 & 3 & 7 & 21\\ \midrule
+Divisor count & 1 & 2 & 2 & 4\\
+Full term & 1 & 6 & 14 & 84\\
+\bottomrule\end{tabular}\end{center}
+
+
+This example satisfies the integer identity exactly.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}An independent multiplicative check}\par
+The local prime-power factors multiply to \(7\cdot15=105\). The target is \(21(\tau(21)+1)=105\). Comparing these two integers gives the same signed residual as summing over proper divisors. The least-prime exponent test compares 2 with 3. Its strict inequality holds here.
+
+\clearpage
+\phantomsection\label{edition8}\addcontentsline{toc}{section}{An overshoot on two primes}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily An overshoot on two primes\par}\medskip
+
+Changing the larger prime changes both the target and the contribution of that prime. This nearby squarefree pair overshoots.
+
+\[
+T(15)=77,\qquad \tau(15)=4,\qquad F(15)=17.
+\]
+
+The profile assigns a bar to each proper divisor, with height equal to its weighted contribution. Restoring the top divisor would add 60. The signed residual $F(n)-n$ equals 2.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (4.200,0.000);
+\draw[slate!25] (-0.320,0.850) -- (4.200,0.850);
+\draw[slate!25] (-0.320,1.700) -- (4.200,1.700);
+\draw[slate!25] (-0.320,2.550) -- (4.200,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.255);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (0.413,0.335) {1};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,1.530);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,1.610) {6};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {10};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {weighted contribution};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels are divisors. The bar heights sum to the proper-divisor function.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Divisor $d$ & 1 & 3 & 5 & 15\\ \midrule
+Divisor count & 1 & 2 & 2 & 4\\
+Full term & 1 & 6 & 10 & 60\\
+\bottomrule\end{tabular}\end{center}
+
+
+The local calculation excludes this one integer. The magnitude of the discrepancy is 2.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}An independent multiplicative check}\par
+The local prime-power factors multiply to \(7\cdot11=77\). The target is \(15(\tau(15)+1)=75\). Comparing these two integers gives the same signed residual as summing over proper divisors. The least-prime exponent test compares 2 with 3. Its strict inequality holds here.
+
+\clearpage
+\phantomsection\label{edition9}\addcontentsline{toc}{section}{An undershoot on two primes}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily An undershoot on two primes\par}\medskip
+
+Keeping the least prime three and increasing the other prime takes the residual to the opposite side of zero.
+
+\[
+T(33)=161,\qquad \tau(33)=4,\qquad F(33)=29.
+\]
+
+The profile assigns a bar to each proper divisor, with height equal to its weighted contribution. Restoring the top divisor would add 132. The signed residual $F(n)-n$ equals -4.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (4.200,0.000);
+\draw[slate!25] (-0.320,0.850) -- (4.200,0.850);
+\draw[slate!25] (-0.320,1.700) -- (4.200,1.700);
+\draw[slate!25] (-0.320,2.550) -- (4.200,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.116);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (0.413,0.196) {1};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.695);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,0.775) {6};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {11};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {22};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {weighted contribution};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels are divisors. The bar heights sum to the proper-divisor function.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Divisor $d$ & 1 & 3 & 11 & 33\\ \midrule
+Divisor count & 1 & 2 & 2 & 4\\
+Full term & 1 & 6 & 22 & 132\\
+\bottomrule\end{tabular}\end{center}
+
+
+The local calculation excludes this one integer. The magnitude of the discrepancy is 4.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}An independent multiplicative check}\par
+The local prime-power factors multiply to \(7\cdot23=161\). The target is \(33(\tau(33)+1)=165\). Comparing these two integers gives the same signed residual as summing over proper divisors. The least-prime exponent test compares 2 with 3. Its strict inequality holds here.
+
+\clearpage
+\phantomsection\label{edition10}\addcontentsline{toc}{section}{A prime-power chain}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A prime-power chain\par}\medskip
+
+All divisors lie on one chain, so the increase in the weight can be read directly along successive powers of three.
+
+\[
+T(27)=142,\qquad \tau(27)=4,\qquad F(27)=34.
+\]
+
+The profile assigns a bar to each proper divisor, with height equal to its weighted contribution. Restoring the top divisor would add 108. The signed residual $F(n)-n$ equals 7.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (4.200,0.000);
+\draw[slate!25] (-0.320,0.850) -- (4.200,0.850);
+\draw[slate!25] (-0.320,1.700) -- (4.200,1.700);
+\draw[slate!25] (-0.320,2.550) -- (4.200,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.094);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (0.413,0.174) {1};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.567);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,0.647) {6};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,2.550);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {9};
+\node[anchor=south,font=\scriptsize] at (3.313,2.630) {27};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {weighted contribution};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels are divisors. The bar heights sum to the proper-divisor function.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Divisor $d$ & 1 & 3 & 9 & 27\\ \midrule
+Divisor count & 1 & 2 & 3 & 4\\
+Full term & 1 & 6 & 27 & 108\\
+\bottomrule\end{tabular}\end{center}
+
+
+The local calculation excludes this one integer. The magnitude of the discrepancy is 7.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}An independent multiplicative check}\par
+The local prime-power factors multiply to \(142=142\). The target is \(27(\tau(27)+1)=135\). Comparing these two integers gives the same signed residual as summing over proper divisors. The least-prime exponent test compares 3 with 3. It already rules out equality in this example.
+
+\clearpage
+\phantomsection\label{edition11}\addcontentsline{toc}{section}{Two exponents of different sizes}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Two exponents of different sizes\par}\medskip
+
+Repeated prime factors create several intermediate divisors. Here the proper term at 15 already exceeds one third of the target.
+
+\[
+T(45)=374,\qquad \tau(45)=6,\qquad F(45)=104.
+\]
+
+The profile assigns a bar to each proper divisor, with height equal to its weighted contribution. Restoring the top divisor would add 270. The signed residual $F(n)-n$ equals 59.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (7.100,0.000);
+\draw[slate!25] (-0.320,0.850) -- (7.100,0.850);
+\draw[slate!25] (-0.320,1.700) -- (7.100,1.700);
+\draw[slate!25] (-0.320,2.550) -- (7.100,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.042);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (0.413,0.122) {1};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.255);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,0.335) {6};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.425);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,0.505) {10};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,1.147);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {9};
+\node[anchor=south,font=\scriptsize] at (4.763,1.228) {27};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,2.550);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {15};
+\node[anchor=south,font=\scriptsize] at (6.213,2.630) {60};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {weighted contribution};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels are divisors. The bar heights sum to the proper-divisor function.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Divisor $d$ & 1 & 3 & 5 & 9 & 15 & 45\\ \midrule
+Divisor count & 1 & 2 & 2 & 3 & 4 & 6\\
+Full term & 1 & 6 & 10 & 27 & 60 & 270\\
+\bottomrule\end{tabular}\end{center}
+
+
+The local calculation excludes this one integer. The magnitude of the discrepancy is 59.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}An independent multiplicative check}\par
+The local prime-power factors multiply to \(34\cdot11=374\). The target is \(45(\tau(45)+1)=315\). Comparing these two integers gives the same signed residual as summing over proper divisors. The least-prime exponent test compares 4 with 3. It already rules out equality in this example.
+
+\clearpage
+\phantomsection\label{edition12}\addcontentsline{toc}{section}{A third prime changes the support}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A third prime changes the support\par}\medskip
+
+Adding a third prime introduces the three pair products among the proper divisors. They substantially alter the sum.
+
+\[
+T(105)=1155,\qquad \tau(105)=8,\qquad F(105)=315.
+\]
+
+The profile assigns a bar to each proper divisor, with height equal to its weighted contribution. Restoring the top divisor would add 840. The signed residual $F(n)-n$ equals 210.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!25] (-0.320,0.000) -- (10.000,0.000);
+\draw[slate!25] (-0.320,0.850) -- (10.000,0.850);
+\draw[slate!25] (-0.320,1.700) -- (10.000,1.700);
+\draw[slate!25] (-0.320,2.550) -- (10.000,2.550);
+\path[fill=ocean] (0.000,0.000) rectangle (0.826,0.018);
+\node[anchor=north,font=\scriptsize] at (0.413,-0.180) {1};
+\node[anchor=south,font=\scriptsize] at (0.413,0.098) {1};
+\path[fill=ocean] (1.450,0.000) rectangle (2.276,0.109);
+\node[anchor=north,font=\scriptsize] at (1.863,-0.180) {3};
+\node[anchor=south,font=\scriptsize] at (1.863,0.189) {6};
+\path[fill=ocean] (2.900,0.000) rectangle (3.726,0.182);
+\node[anchor=north,font=\scriptsize] at (3.313,-0.180) {5};
+\node[anchor=south,font=\scriptsize] at (3.313,0.262) {10};
+\path[fill=ocean] (4.350,0.000) rectangle (5.176,0.255);
+\node[anchor=north,font=\scriptsize] at (4.763,-0.180) {7};
+\node[anchor=south,font=\scriptsize] at (4.763,0.335) {14};
+\path[fill=ocean] (5.800,0.000) rectangle (6.627,1.093);
+\node[anchor=north,font=\scriptsize] at (6.213,-0.180) {15};
+\node[anchor=south,font=\scriptsize] at (6.213,1.173) {60};
+\path[fill=ocean] (7.250,0.000) rectangle (8.076,1.530);
+\node[anchor=north,font=\scriptsize] at (7.663,-0.180) {21};
+\node[anchor=south,font=\scriptsize] at (7.663,1.610) {84};
+\path[fill=ocean] (8.700,0.000) rectangle (9.526,2.550);
+\node[anchor=north,font=\scriptsize] at (9.113,-0.180) {35};
+\node[anchor=south,font=\scriptsize] at (9.113,2.630) {140};
+\node[anchor=west,text=slate,font=\small] at (-0.350,3.100) {weighted contribution};
+
+\end{tikzpicture}\end{center}
+\excaption{Horizontal labels are divisors. The bar heights sum to the proper-divisor function.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+Divisor $d$ & 1 & 3 & 5 & 7 & 15 & 21 & 35 & 105\\ \midrule
+Divisor count & 1 & 2 & 2 & 2 & 4 & 4 & 4 & 8\\
+Full term & 1 & 6 & 10 & 14 & 60 & 84 & 140 & 840\\
+\bottomrule\end{tabular}\end{center}
+
+
+The local calculation excludes this one integer. The magnitude of the discrepancy is 210.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}An independent multiplicative check}\par
+The local prime-power factors multiply to \(7\cdot11\cdot15=1155\). The target is \(105(\tau(105)+1)=945\). Comparing these two integers gives the same signed residual as summing over proper divisors. The least-prime exponent test compares 4 with 3. It already rules out equality in this example.
+
+\clearpage
+\phantomsection\label{edition13}\addcontentsline{toc}{section}{How to read a complete layer}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily How to read a complete layer\par}\medskip
+
+This early complete layer gives a compact illustration of the two-engine output.
+
+\[
+\min\operatorname{supp}(n)=263,\qquad \#\text{tested patterns}=9,367.
+\]
+
+The scope fixes the least prime and permits unbounded input size. The recorded search is over structural patterns. Its node count measures the integer search tree, rather than a count of integers below a numerical cutoff.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lr@{}}\toprule
+Recorded quantity & Value\\ \midrule
+Integer-engine patterns & 9,367\\
+Integer-engine search nodes & 93,727\\
+Exact-rational patterns & 9,367\\
+Hits in the covered branches & 0 in each engine\\
+\bottomrule\end{tabular}\end{center}
+{\small\sffamily\bfseries\color{ocean}Replay from the problem directory\par}
+\begin{quote}\small\begin{verbatim}
+python3 lean/scripts/least-prime-263/verify_263.py
+\end{verbatim}\end{quote}
+
+
+The record can be compared with the replay output field by field. The earlier Lean results on restricted supports have a separate statement and provenance.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}What counts as a node}\par
+A pattern gives ordered exponents. The integer search can visit several partial assignments of larger primes while testing that one pattern. The rational engine also checks the pattern, but its output need only agree on the final hit set. Its internal node total need not coincide.
+
+\clearpage
+\phantomsection\label{edition14}\addcontentsline{toc}{section}{The last complete layer in this edition}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The last complete layer in this edition\par}\medskip
+
+The prime 647 is the final consecutive least-prime layer fully covered by the cited records.
+
+\[
+\min\operatorname{supp}(n)=647,\qquad \#\text{tested patterns}=44,909.
+\]
+
+The scope fixes the least prime and permits unbounded input size. The recorded search is over structural patterns. Its node count measures the integer search tree, rather than a count of integers below a numerical cutoff.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lr@{}}\toprule
+Recorded quantity & Value\\ \midrule
+Integer-engine patterns & 44,909\\
+Integer-engine search nodes & 736,675\\
+Exact-rational patterns & 44,909\\
+Hits in the covered branches & 0 in each engine\\
+\bottomrule\end{tabular}\end{center}
+{\small\sffamily\bfseries\color{ocean}Replay from the problem directory\par}
+\begin{quote}\small\begin{verbatim}
+python3 lean/scripts/least-prime-647/verify_647.py
+\end{verbatim}\end{quote}
+
+
+The cumulative total through 647 is 1,761,675 ordered patterns. The uniqueness conjecture for arbitrary least primes is open.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}From one layer to a consecutive cutoff}\par
+A number with a small prime divisor belongs to exactly the layer indexed by its least prime. Taking the union of all complete layers through 647 excludes every such number except 21. A result for one larger prime could not close a missing intermediate layer.
+
+\clearpage
+\phantomsection\label{edition15}\addcontentsline{toc}{section}{The six branches still open}
+{\sffamily\small\color{accent}Worked examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily The six branches still open\par}\medskip
+
+A partial exclusion restricts the leading exponent at 653. It leaves six candidate exponent classes for future work.
+
+\[
+\min\operatorname{supp}(n)=653,\qquad \#\text{tested patterns}=21,890.
+\]
+
+The six omitted values of $v_{653}$ are $1,8,13,28,33,81$. Only patterns outside those branches enter the counts below.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lr@{}}\toprule
+Recorded quantity & Value\\ \midrule
+Integer-engine patterns & 21,890\\
+Integer-engine search nodes & 682,318\\
+Exact-rational patterns & 21,890\\
+Hits in the covered branches & 0 in each engine\\
+\bottomrule\end{tabular}\end{center}
+{\small\sffamily\bfseries\color{ocean}Replay from the problem directory\par}
+\begin{quote}\small\begin{verbatim}
+python3 lean/scripts/least-prime-653-partial/verify_653.py
+\end{verbatim}\end{quote}
+
+
+The record can be compared with the replay output field by field. The earlier Lean results on restricted supports have a separate statement and provenance.
+
+\par\medskip\noindent{\sffamily\bfseries\color{ocean}Quantifiers in the remaining cases}\par
+A putative new solution with least prime 653 would have to use one of the six displayed exponents. Their survival in the filter supplies no integer at which the equation holds. Integers with larger least prime also lie outside this certificate.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/divisor-sums/examples.py}{Run the worked examples (Python source)}\par}
+
 \end{document}
