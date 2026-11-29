@@ -8,7 +8,7 @@ by Dom the Developer
 - [Perfect 2048](problems/perfect-2048/) · [PDF](problems/perfect-2048/paper.pdf)
 - [Geometric Repair Theory](problems/repair-geometry/) · [PDF](problems/repair-geometry/paper.pdf)
 
-[Website](https://domthedeveloper.com/math/) · [New Math reading list](https://domthedeveloper.com/math/problems/new-math/) · [Playground](https://domthedeveloper.com/math/playground/)
+[Website](https://domthedeveloper.com/math/) · [Proofs and formalizations](problems/proofs/) · [New Math reading list](https://domthedeveloper.com/math/problems/new-math/) · [Playground](https://domthedeveloper.com/math/playground/)
 
 [RSA and cryptography collection](problems/rsa/) · [Factoring research artifacts](problems/rsa/artifacts/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
 
@@ -139,7 +139,5 @@ by Dom the Developer
 - [Written on the Wall II graph conjectures](https://domthedeveloper.com/crl/math/wowii/)
 - [Erdős problem archive](https://domthedeveloper.com/crl/math/erdos/)
 - [OEIS A387471: triangle concurrency](https://domthedeveloper.com/crl/math/a387471/)
-- [Research status and certificates](https://domthedeveloper.com/crl/math/research/)
-- [Open research campaigns](https://domthedeveloper.com/crl/math/open-campaigns/)
 
 [Proof review and prior work](problems/REVIEW.md) · [domthedeveloper.com](https://domthedeveloper.com/)
