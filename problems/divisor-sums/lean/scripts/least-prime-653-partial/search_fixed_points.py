@@ -1583,6 +1583,91 @@ def certified_653_exp8_factors():
 
 
 @cache
+def certified_653_exp28_exceptional_shape():
+    """Exclude the sole expensive exponent-28 shape (28,1,1,1,1)."""
+    p = 653
+    forced = 6971
+    target = 29 * 2**4 + 1
+    u0, v0 = term(28, p)
+    assert prime(forced)
+    assert u0 % forced == 0
+    assert gcd(forced, target * v0) == 1
+
+    # Thus 6971 divides n and is one of the four exponent-one primes.
+    # Enumerate its four possible positions.  At every node the remaining
+    # local factors are decreasing and exceed 2.  The displayed cap is the
+    # standard rational upper bound used independently by the second engine.
+    moduli = ((3, 3), (8, 2), (5, 5), (7, 7), (9, 3), (11, 11),
+              (13, 13), (16, 2), (25, 5), (27, 3), (17, 17),
+              (19, 19), (23, 23), (29, 29), (31, 31), (37, 37),
+              (41, 41), (43, 43), (47, 47))
+    hits = []
+    nodes = 0
+
+    def visit(previous, position, forced_position, u, v, chosen):
+        nonlocal nodes
+        nodes += 1
+        remaining = 4 - position
+        for modulus, largest in moduli:
+            if (largest <= previous and
+                    not any((u*z - target*v) % modulus == 0
+                            for z in allowed(modulus, (1,) * remaining))):
+                return
+        if remaining == 0:
+            if u == target * v:
+                hits.append(chosen)
+            return
+        if position == forced_position:
+            if forced <= previous:
+                return
+            visit(forced, position + 1, forced_position,
+                  u * (2*forced + 1), v * forced, chosen + (forced,))
+            return
+        # If the forced prime is last, solve directly for the only prime
+        # immediately before it instead of scanning its whole interval.
+        if forced_position == position + 1 and remaining == 2:
+            a = u * (2*forced + 1)
+            denominator = target * v * forced - 2*a
+            if denominator > 0:
+                x, remainder = divmod(a, denominator)
+                if (remainder == 0 and previous < x < forced and prime(x)):
+                    visit(x, position + 1, forced_position,
+                          u * (2*x + 1), v * x, chosen + (x,))
+            return
+        denominator = target*v - 2**remaining*u
+        if denominator <= 0:
+            return
+        cap = remaining * target*v // denominator
+        lower = previous + 1
+        if forced_position > position:
+            cap = min(cap, forced - 1)
+        elif forced_position < position:
+            lower = max(lower, forced + 1)
+        if remaining == 1:
+            denominator = target*v - 2*u
+            if denominator > 0:
+                x, remainder = divmod(u, denominator)
+                if (remainder == 0 and lower <= x <= cap and prime(x)):
+                    visit(x, position + 1, forced_position,
+                          u * (2*x + 1), v * x, chosen + (x,))
+            return
+        for x in range(lower, cap + 1):
+            if prime(x):
+                visit(x, position + 1, forced_position,
+                      u * (2*x + 1), v * x, chosen + (x,))
+
+    per_position = []
+    for forced_position in range(4):
+        before = nodes
+        visit(p, 0, forced_position, u0, v0, ())
+        per_position.append(nodes - before)
+    assert tuple(per_position) == (2, 16233, 64151, 52684)
+    assert nodes == 133070
+    assert hits == []
+    return nodes
+
+
+@cache
 def certified_619_exceptional_shape():
     """Exclude (37,1,1,1,1) by an exact two-prime search."""
     p = 619
@@ -1900,6 +1985,9 @@ def examine(smallest, a_min=1, a_max=None, tail_min=0, tail_max=None):
                 continue
             if smallest == 619 and es == (37, 1, 1, 1, 1):
                 assert certified_619_exceptional_shape()
+                continue
+            if smallest == 653 and es == (28, 1, 1, 1, 1):
+                nodes += certified_653_exp28_exceptional_shape()
                 continue
             u, v = term(a, smallest)
             # If r divides T_a(p) more often than it divides D+1, r must
