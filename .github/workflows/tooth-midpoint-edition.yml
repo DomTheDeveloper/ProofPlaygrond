@@ -1,0 +1,31 @@
+name: Typeset and verify semiprime formulas
+on:
+  push:
+    branches: [rsa-tooth-midpoint-formulas]
+    paths:
+      - 'problems/rsa/lean/RSA/Tooth*.lean'
+      - 'problems/rsa/papers/tooth-midpoint/paper.tex'
+      - 'problems/rsa/code/tooth-midpoint/**'
+      - '.github/workflows/tooth-midpoint-edition.yml'
+permissions:
+  contents: read
+concurrency:
+  group: tooth-midpoint-edition
+  cancel-in-progress: true
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check all Lean modules in this edition
+        working-directory: problems/rsa/lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake build
+          for f in RSA/Tooth*.lean; do lake env lean "$f"; done
+      - name: Replay finite arithmetic
+        working-directory: problems/rsa
+        run: |
+          if test -f code/tooth-midpoint/midpoint.py; then python3 code/tooth-midpoint/midpoint.py; fi
