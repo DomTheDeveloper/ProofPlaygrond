@@ -1,5 +1,5 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{amsmath,amssymb,graphicx,booktabs}
+\usepackage{amsmath,amssymb,graphicx}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \graphicspath{{../../artifacts/tooth-midpoint/}}
@@ -47,14 +47,14 @@ This integer wedge follows by solving \(Pa<N<Pb\) with \(P>b\). It erases that e
 
 \begin{table}[t]\centering
 \caption{Within-row distances for two neighboring heights}
-{\small\begin{tabular}{@{}lrrr@{}}\toprule
-Row prime & Slot & \(187:(L,R)\) & \(191:(L,R)\) \\ \midrule
+{\small\begin{tabular}{@{}lrrr@{}}\hline
+Row prime & Slot & \(187:(L,R)\) & \(191:(L,R)\) \\ \hline
 17 & 20 & (0,0) & (4,30) \\
 19 & 25 & (54,22) & (58,18) \\
 23 & 32 & (26,66) & (30,62) \\
 29 & 39 & (42,16) & (46,12) \\
 31 & 48 & (32,30) & (36,26) \\
-\bottomrule\end{tabular}}\end{table}
+\hline\end{tabular}}\end{table}
 
 The table reproduces all crossings in the pictured ten teeth. Extending the range gives eighteen crossings at each height. The complete CSV enumerates every eligible tooth, with exact rational indices. The rise of tip heights permits a binary search for the first eligible row. Locating the integer vertex among all eligible rows requires another predicate.
 
@@ -98,7 +98,7 @@ Here \(j\) counts the terminal reverse update and \((x,y)\) starts at \((0,1)\) 
 
 The unit-multiplier first-forward, first-reverse shortcut has the stricter balanced-pair criterion \(d^2\le s\). It succeeds on 17,810 of the 340,302 pairs with \(q\le10{,}000\) and \(p<q<2p\). The first Fermat probe alone succeeds on 7,491 more. At any productive first reverse step the necessary band is \(0<\sqrt{kN}-h<t\), where \(h\) is a multiple of a factor \(f\). Equivalently, writing \(h=jf\), it gives \(0<1-jf/\sqrt{kN}<\sqrt2/(kN)^{1/4}\). The 21-multiplier probability bounds in the notebooks condition on independent uniform 1,024-bit primes of distinct value and a 2,048-bit product.
 
-The quadratic sieve collects smooth values of \(x^2-kN\)~\cite{r3}. An even sum of exponent vectors modulo two gives a square product. Matching two partials with the same leftover \(\ell\) contributes \(\ell^2 uv\). Multiplying the congruences gives \(X^2\equiv Y^2\bmod N\), and \(\gcd(X-Y,N)\) is informative when it is strictly between 1 and \(N\). Producing a useful dependency and verifying a supplied dependency have separate costs. The recorded classroom timing table measures specific integer inputs.
+The quadratic sieve collects smooth values of \(x^2-kN\)~\cite{r3}. An even sum of exponent vectors modulo two gives a square product. Matching two partials with the same leftover \(\ell\) contributes \(\ell^2 uv\). Multiplying the congruences gives \(X^2\equiv Y^2\bmod N\), and \(\gcd(X-Y,N)\) is informative when it is strictly between 1 and \(N\). Producing a useful dependency and verifying a supplied dependency have separate costs. The recorded classroom timing table measures specific integer inputs. For example, take \(N=77\). The values at 10 and 13 are \(23\) and \(92=4\cdot23\). Their product is \(46^2\), so \(130^2\equiv46^2\bmod77\) and \(\gcd(130-46,77)=7\).
 
 \section{An exact prefix for binary search}
 
@@ -130,14 +130,14 @@ Assume the two odd factors have 1,024 bits and set \(U=2^{1024}-1\). The larger 
 
 \begin{table}[t]\centering
 \caption{Finite bounds on the public challenge}
-{\small\begin{tabular}{@{}lr@{}}\toprule
-Quantity & Certified bound or value \\ \midrule
+{\small\begin{tabular}{@{}lr@{}}\hline
+Quantity & Certified bound or value \\ \hline
 Lower half survivors & \([1.41567049,1.41567073]\,10^{266}\) \\
 Upper half survivors & \([1.41567049,1.41567073]\,10^{266}\) \\
 Lower share & \([49.999996,50.000004]\%\) \\
 Occupied equal-bisection cells & All \(2^{42}\) at depth 42 \\
 False witness depths mod 709 & 440 and 101 \\
-\bottomrule\end{tabular}}\end{table}
+\hline\end{tabular}}\end{table}
 
 One common regular residue modulo \(W=16\prod_{3\le r\le701,\ r\ {\rm prime}}r\) recurs in every block of \(W\) integers. The period has 974 bits. Every interval after 42 midpoint splits has at least that length. One false witness on either side of the initial midpoint passes every prime power through base 701. The next prime 709 rejects both. The artifact records their full integers and the exact bounds. The reported share measures the sizes of the candidate sets. It does not assign a probability to the position of the genuine half-sum.
 
