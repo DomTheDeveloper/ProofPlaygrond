@@ -1562,6 +1562,27 @@ def certified_653_factors():
 
 
 @cache
+def certified_653_exp8_factors():
+    """Complete factorization of T_8(653), with Lucas certificates."""
+    certificates = (
+        (37452393791, (2, 5, 7, 683, 783359), 7),
+        (74904787583, (2, 37452393791), 5),
+        (1498095751661, (2, 2, 5, 74904787583), 2),
+    )
+    proved = set()
+    for q, factors, witness in certificates:
+        assert prod(factors) == q - 1
+        assert all(r in proved or (r <= 10**12 and prime(r)) for r in set(factors))
+        assert pow(witness, q - 1, q) == 1
+        assert all(gcd(pow(witness, (q - 1) // r, q) - 1, q) == 1 for r in set(factors))
+        proved.add(q)
+    answer = (542831, 366383, certificates[-1][0])
+    assert prod(answer) == term(8, 653)[0]
+    assert all(prime(q) for q in answer[:2])
+    return answer
+
+
+@cache
 def certified_619_exceptional_shape():
     """Exclude (37,1,1,1,1) by an exact two-prime search."""
     p = 619
@@ -1668,6 +1689,7 @@ def small_factors(x):
     ans.extend(q for q in certified_601_factors() if x % q == 0)
     ans.extend(q for q in certified_617_factors() if x % q == 0)
     ans.extend(q for q in certified_653_factors() if x % q == 0)
+    ans.extend(q for q in certified_653_exp8_factors() if x % q == 0)
     large = certified_large_prime()
     if x % large == 0:
         ans.append(large)
