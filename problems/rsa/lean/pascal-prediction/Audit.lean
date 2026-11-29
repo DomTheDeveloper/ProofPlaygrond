@@ -14,3 +14,6 @@ import PascalPrediction
 #check PascalPrediction.Paper.ProductOnlyPredictor
 #check PascalPrediction.Paper.LeadingBitLimit
 #check PascalPrediction.Paper.GoodAccessSeed
+
+#print axioms PascalPrediction.Interpolation.multiplicity_cutoff
+#print axioms PascalPrediction.Interpolation.seed_root_count

@@ -3,3 +3,4 @@ import PascalPrediction.Challenge
 import PascalPrediction.Coding
 import PascalPrediction.Midpoints
 import PascalPrediction.Paper
+import PascalPrediction.Interpolation

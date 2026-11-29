@@ -34,3 +34,5 @@ For a historical replay, prepare the matching environment under **environments/*
 Open research propositions appear as definitions of type Prop. The catalogue identifies any historical proof that uses native evaluation for a finite check. The count of source declarations includes earlier versions and private lemmas.
 
 [Factoring and restoration study, with theorem locations and open search specifications](FACTORING-STUDY.md)
+
+[Pascal prediction and the RSA-280 certificate](pascal-prediction/) includes the 97-word row bound, two-word recovery, the modular midpoint check and the paper’s open uniform predictor. [Claim register](../artifacts/pascal-prediction/claims.md).

@@ -1,0 +1,21 @@
+# Pascal prediction and RSA-280
+
+This standalone Lean 4.35.0 project uses mathlib v4.35.0. Its [subject catalogue](../../artifacts/pascal-prediction/claims.md) identifies manuscript-only proofs, historical kernel-checked results, empirical measurements and open propositions.
+
+| Module | Content |
+| --- | --- |
+| [Challenge](PascalPrediction/Challenge.lean) | RSA-280, square-root bounds, 97 indivisibility certificates, query budgets and the finite 51% threshold |
+| [Arithmetic](PascalPrediction/Arithmetic.lean) | Half-word equation, root difference, residue classes and midpoint identities |
+| [Coding](PascalPrediction/Coding.lean) | Exact cancellation of distinct binary characters, polynomial collision counts, row selection from a finite menu, list-bound algebra and the two-word identity |
+| [Interpolation](PascalPrediction/Interpolation.lean) | Vanishing with multiplicity, many-row specialization and the finite-field seed root count |
+| [Midpoints](PascalPrediction/Midpoints.lean) | Periodic bit-mask doubling, necessity of each modular test, the empty intersection and the million-midpoint exclusion |
+| [Paper](PascalPrediction/Paper.lean) | Precise predictor, model of deterministic bit computation, analytic limit, entropy parameters, finite query and census statements |
+
+To compile this project and print its terminal axiom dependencies, run the following from this directory.
+
+~~~sh
+lake build PascalPrediction
+lake env lean Audit.lean
+~~~
+
+The exact results of individual submissions are recorded in the [verification notes](../../artifacts/pascal-prediction/verification.md). The [original one-bit Lean files](../projects/pascal-one-bit/) and [earlier count decoder](../projects/pascal-bounds/CountDecoder.lean) remain the canonical versions of those proofs.

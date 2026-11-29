@@ -190,7 +190,10 @@ def SeededAccessBound {F : Type*} [Field F] [Fintype F] (coordinate : F → ℕ)
   classical
   let A := (Finset.univ : Finset F).product (Finset.range (2^4096))
   let bad := A.filter (fun z ↦ ¬ GoodAccessSeed (fun c ↦ seedBit coordinate 4096 c z.1 z.2))
-  exact bad.card * 2^132 < A.card
+  exact (Fintype.card F = 2^4096) →
+    (∀ a, coordinate a < 2^4096) → Function.Injective coordinate →
+    (∀ a b, coordinate (a+b) = coordinate a ^^^ coordinate b) →
+    bad.card * 2^132 < A.card
 
 /-- The oracle-free search goal is expressed bitwise so the very same bounded
 Boolean Turing model can be used for both a predictor and a factor algorithm. -/
@@ -259,9 +262,54 @@ def uniqueInBlock (w k mask : ℕ) (pair : ℕ × ℕ) : Prop :=
     countWord z.2 z.1 k=countWord pair.2 pair.1 k → z=pair
 
 /-- A decoder for a finite table can be tested against the exact oracle on every input. -/
-def ExhaustiveFour (decoded : ℕ → Finset ℕ) : Prop :=
+def ExhaustiveFour (offset : ℕ → Bool) (decoded : ℕ → Finset ℕ) : Prop :=
   ∀ table < 65536, decoded table =
-    qualifying 4 2 7 13 16 (fun _ ↦ false) (fun x y ↦ table.testBit (4*x+y))
+    qualifying 4 2 7 13 16 offset (fun x y ↦ table.testBit (4*x+y))
+
+def gridBin (offset : ℕ → Bool) (size : ℕ) :=
+  ((Finset.range 65536).filter (fun a ↦
+    (qualifying 4 2 7 13 16 offset (fun x y ↦ a.testBit (4*x+y))).card=size)).card
+
+/-- Finite-field sparsity and small bias. In a compatible binary coordinate
+basis the mean over masks is zero at every nonzero field value. -/
+def SeedRootBound {F : Type*} [Field F] [Fintype F] (k : ℕ) : Prop := by
+  classical
+  exact ∀ T : Finset ℕ, T.Nonempty → (∀ c ∈ T, c < 2^k) →
+    ((Finset.univ : Finset F).filter (fun a ↦ ∑ c ∈ T, a^c = 0)).card < 2^k
+
+def blockLengths : List ℕ := [410,409,409,409,409]
+def largeLeafMassBound (err delta : ℝ) := 4*err+delta
+def blockBadSeedBound : ℝ := exactSeedFail 2046 497 4096 +
+  5*(2:ℝ)^(2046-410)*3^410*2^497*momentFail
+
+def exactGrid497 : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
+  [(51,131072,29,17179869184,5593), (55,8192,38,67108864,185),
+   (60,2048,45,4194304,54), (75,256,62,65536,97), (90,128,70,16384,4)]
+
+/-- The Hasse interpolation vanishing and extraction arguments use a bivariate
+polynomial represented by coefficients in F[X]. The evaluation map substitutes P for Y. -/
+def substY {F : Type*} [Field F] (G : Polynomial (Polynomial F)) (P : Polynomial F) :=
+  G.eval P
+def weightedLT {F : Type*} [Field F] (G : Polynomial (Polynomial F)) (d D : ℕ) : Prop :=
+  ∀ j ∈ G.support, ∀ i ∈ (G.coeff j).support, i+d*j < D
+def weightSubstitution : Prop :=
+  ∀ (F : Type) [Field F] (G : Polynomial (Polynomial F)) (P : Polynomial F) (d D : ℕ),
+    P.natDegree ≤ d → weightedLT G d D → substY G P ≠ 0 → (substY G P).natDegree < D
+def multiplicityVanishing : Prop :=
+  ∀ (F : Type) [Field F] (Z : Finset F) (P : Polynomial F) (w : F → ℕ) (D : ℕ),
+    (∀ x ∈ Z, (Polynomial.X-Polynomial.C x)^(w x) ∣ P) →
+    D ≤ ∑ x ∈ Z, w x → P.natDegree < D → P=0
+
+def interpolationUnknowns (d : ℕ) := (d+1)+(2*d+1)
+theorem two_word_budget (d : ℕ) : interpolationUnknowns d=3*d+2 := by
+  unfold interpolationUnknowns; omega
+
+def exceptionalRowWeight (J d e : ℕ) := J*d+e
+def shortlistPrecision (b : ℕ) := (b+3)/4-1
+
+def TinyGridDistributions : Prop :=
+  (List.range 4).map (gridBin (fun _ ↦ false)) = [56048,8080,1152,256] ∧
+  (List.range 4).map (gridBin (fun c ↦ c.testBit 0)) = [55280,9424,768,64]
 
 end
 end PascalPrediction.Paper

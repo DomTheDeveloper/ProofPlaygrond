@@ -61,3 +61,5 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 ## Experiments
 
 [RSA experiment records and data](experiments/)
+
+[Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)
