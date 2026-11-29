@@ -1,0 +1,164 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in,top=0.86in,bottom=0.86in,headheight=15pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{172B39}
+\definecolor{accent}{HTML}{12645D}
+\definecolor{muted}{HTML}{50646A}
+\hypersetup{pdftitle={Prime products, linear programming, and missing binary digits},
+ pdfsubject={Complexity proofs and consequences of the November 2026 linear programming preprint},
+ pdfauthor={Research note prepared in ChatGPT}}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Prime products and computational complexity}
+\fancyhead[R]{\small\sffamily\color{muted}November 28, 2026}
+\fancyfoot[R]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\heading}[1]{\par\noindent{\sffamily\bfseries\color{accent}\LARGE #1\par}\vspace{3pt}}
+\newcommand{\subhead}[1]{\par\vspace{6pt}{\sffamily\large\bfseries\color{accent}#1\par}}
+\newcommand{\source}[2]{\href{#1}{\textsf{\small #2}}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\xc}{\operatorname{xc}}
+\newcommand{\COR}{\operatorname{COR}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\bqed}{\hfill\(\square\)}
+\begin{document}
+\heading{Prime products, linear programming,\\and missing binary digits}
+Kalai's November 28 post points to two November 24 preprints. One gives a strongly polynomial algorithm for explicit linear programs. The other constructs polytopes whose vertices can be superpolynomially far apart along edges. The optimization paper also computes exact values for certain two-player games. For rational stochastic games its bound is polynomial in the binary input length. \source{https://gilkalai.wordpress.com/2026/11/28/the-polynomial-hirsch-conjecture-is-false-and-other-big-news-on-linear-programming/}{Kalai's post.}
+\source{https://github.com/openai/math/tree/main/preprints/Strongly-polynomial-linear-programming-November-24-2026}{Optimization preprint.}
+\source{https://github.com/openai/math/tree/main/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026}{Diameter preprint.}
+
+\subhead{The branch decision that would factor a fixed modulus}
+For \(N\ge2\), let \(D(N,t)\) ask whether \(N\) has a prime divisor at most \(t\). This is a monotone predicate in \(t\). Its first true value is the least prime factor. Binary search uses at most \(\lceil\log_2 N\rceil\) decisions. On a semiprime \(N=pq\), one exact division recovers the other factor. Repeating the procedure gives the full factorization of an arbitrary integer in polynomially many queries.
+
+A sorted prime factorization is a unique, polynomial-length certificate from which either answer to \(D\) can be verified. Primality and multiplication have deterministic polynomial-time tests. Shor's quantum algorithm also decides \(D\) with bounded error. It follows that
+\[
+ D\in\mathsf{UP}\cap\mathsf{coUP}\cap\mathsf{BQP},
+ \qquad D\in\mathsf P\ \Longleftrightarrow\ 
+ \text{classical deterministic factoring belongs to }\mathsf{FP}.
+\]
+Either \(\mathsf P=\mathsf{NP}\) or \(\mathsf P=\mathsf{BQP}\) would give efficient classical factoring. A proof that \(D\notin\mathsf P\) would separate both pairs of classes. The LP theorem supplies neither direction. Its input is an already specified system of linear inequalities. \source{https://annals.math.princeton.edu/2004/160-2/p12}{Agrawal, Kayal and Saxena.}
+\source{https://arxiv.org/abs/quant-ph/9508027}{Shor.}
+
+\subhead{A false divisor that passes relaxed column equations}
+Take \(N=437=19\cdot23\) and propose \(q=17=2^4+1\). Write the five bits of the other factor as \(u_0,\ldots,u_4\), least significant first, and take \(u_j=0\) outside this range. The ten column equations are \(u_j+u_{j-4}+c_j=N_j+2c_{j+1}\). After relaxing bits and carries to real intervals, the equations admit
+\[
+ (u_0,\ldots,u_4)=\tfrac1{17}(17,6,14,10,17),\qquad
+ (c_0,\ldots,c_{10})=\tfrac1{17}(0,0,3,0,5,11,0,7,0,0,0).
+\]
+Both endpoint bits equal one, every carry is nonnegative, and all ten equations hold. The fractional bits encode \(437/17\), while the integer remainder is 12. This example pinpoints the lost information in this relaxation. Page 2 gives a lower bound for any LP representing the entire prime-product hull exactly.
+
+\subhead{Testing the analogous SAT and quantum shortcuts}
+Take all eight possible signed three-literal clauses on three variables and conjoin them. Every Boolean assignment falsifies one clause. Yet setting all three variables to \(1/2\) satisfies every standard clause inequality, since each left side sums to \(3/2\). A stronger LP solver will correctly report this relaxation feasible.
+
+Likewise, using squared gate entries as classical transition probabilities already gives a wrong answer on two Hadamard gates. Starting in \(\lvert0\rangle\), the two gates compose to the identity. The corresponding two classical fair transitions leave a uniform distribution. A general reduction from quantum circuits to explicit games would need to preserve that interference and use polynomially many states.
+
+\newpage
+\heading{How large is the exact prime-product hull?}
+Let \(R_w\) be the convex hull of the binary vectors
+\[
+ \big(\bits_w(p),\,\bits_w(q),\,\bits_{2w}(pq)\big)
+\]
+over all distinct \(w\)-bit primes \(p>q\). Here \(\bits_s\) uses exactly \(s\) coordinates, with leading zeros allowed in the product. The \emph{extension complexity} \(\xc(R_w)\) is the fewest inequalities in a real polyhedron projecting to \(R_w\). Auxiliary variables are allowed and equations are free.
+
+\textbf{Theorem.} For every sufficiently large \(w\), \(\xc(R_w)\ge 2^{\Omega(\sqrt w)}\). The same bound holds if the hull includes only products of exactly \(2w\) bits.
+
+\textbf{Proof.} Bourgain's prescribed-digits theorem gives an absolute \(c>0\) such that any assignment to fewer than \(cw\) non-unit bit positions of an odd integer below \(2^w\) is attained by a prime, for all sufficiently large \(w\). Choose \(r=\Theta(\sqrt w)\) small enough that \(s=r+1\), \(T=s^2\), and \(T+3<cw\), with the top three bits outside the low \(T\). \source{https://arxiv.org/abs/1307.0398}{Bourgain, prescribed binary digits of primes.}
+
+On a coordinate face, fix the top three bits of \(p\) to \(111\) and of \(q\) to \(110\). Fix enough low bits that, modulo \(2^T\),
+\[
+ p\equiv 1+\sum_{i=1}^{r}x_i2^i,\qquad
+ q\equiv 1+\sum_{j=1}^{r}y_j2^{sj},\qquad x_i,y_j\in\{0,1\}.
+\]
+Fixing a binary coordinate to zero or one selects a face. For every pair of payloads \(x,y\), Bourgain supplies compatible primes independently. Their top bits give \(p>q\) and \(pq\ge(7/8)(3/4)\,2^{2w}>2^{2w-1}\).
+
+In the low product, all exponents \(i+sj\) for \(0\le i,j\le r\) are distinct and range from \(0\) to \(T-1\). Thus multiplication creates no carry in these positions. If \(z_{ij}\) denotes product bit \(i+sj\) for \(1\le i,j\le r\), then
+\[
+ z_{ij}=x_i y_j
+\]
+at each generating point of the face. For example, when \(r=2\), the four bit positions are \(4,7\) in row one and \(5,8\) in row two.
+
+On this face the linear expression \(h=\sum_i(x_i+y_i-2z_{ii})\) is nonnegative. Its value at a generating point counts the positions where \(x\) and \(y\) differ. Taking the face \(h=0\) and projecting onto \((z_{ij})\) therefore gives exactly the correlation polytope \(\COR(r)=\conv\{xx^\top:x\in\{0,1\}^r\}\). Passing to a face and projecting cannot increase extension complexity. Kaibel and Weltge proved \(\xc(\COR(r))\ge(3/2)^r\), giving the stated bound. \source{https://arxiv.org/abs/1307.3543}{Kaibel and Weltge.}\bqed
+
+\textbf{Scope.} The bound applies to one formulation exposing the factor bits and the product bits for every modulus of a given width. It leaves open the cost of constructing an LP specialized to a supplied \(N\) or evaluating \(D(N,t)\) by a different algorithm.
+
+Indeed, fixing the product coordinates to the complete bit string of a balanced semiprime selects the single point encoding its unique ordered pair and its product. Describing that point is easy once the primes are known. Computing a description of the point or its threshold answers from \(N\) alone is the algorithmic question.
+
+\newpage
+\heading{Which missing digits make multiplication hard?}
+\textbf{Theorem.} Give three explicit binary strings of lengths \(w,w,2w\), with some positions marked as blanks. Deciding whether they can be completed to \(p,q,pq\), where \(p>q\) are \(w\)-bit primes and \(pq\) has exactly \(2w\) bits, is NP-complete. Without the prime requirement, ordinary binary long-multiplication restoration is NP-complete even when the multiplier is printed in full.
+
+\subhead{One output block counts how many sets cover one element}
+Take an Exact Cover instance with \(m\) elements and \(r\) sets. Its incidence matrix is \(A\in\{0,1\}^{m\times r}\). We seek \(x\in\{0,1\}^r\) with \(Ax=\mathbf1\). Put \(b=\lceil\log_2(r+2)\rceil\), \(B=2^b\), \(k_i=i(r+1)\) for \(1\le i\le m\), and \(T=b(k_m+1)\). Define the low-bit patterns
+\[
+ U(x)=1+\sum_{j=1}^{r}x_j B^j,\qquad
+ V=1+\sum_{i=1}^{m}\sum_{j=1}^{r}A_{ij}B^{k_i-j}.
+\]
+The intervals \([k_i-r,k_i-1]\) are disjoint and omit every \(k_i\). In the product \(U(x)V\), at most \(r+1<B\) ones contribute to any base-\(B\) digit. No carry crosses a digit boundary. At the particular digit \(k_i\), the coefficient is exactly \(\sum_j A_{ij}x_j\). Requiring digit \(k_i\) to equal one is just a mask on \(b\) ordinary binary digits. \source{https://mathworld.wolfram.com/ExactCoverProblem.html}{Exact Cover and its complexity.}
+
+For example, let the two sets be \(\{1,2\}\) and \(\{2\}\). Here \(B=4\), \(V=1297\), and the target digits have indices \(3,6\), counting from zero. Taking only the first set gives \(U=5\), and \(6485=5V\) has target digits \((1,1)\). Taking both gives \(U=21\), and \(27237=21V\) has digits \((1,2)\). The second digit records that element 2 was covered twice.
+
+\textbf{Prime factors.} Prescribe \(p\bmod 2^T=U(x)\) using one free bit for each \(x_j\). Prescribe \(q\bmod 2^T=V\) completely. Fix prefixes \(111\) and \(110\) as on page 2. Take \(w\) above Bourgain's fixed threshold and a sufficiently large constant multiple of \(T+3\). Every satisfying \(x\) has prime lifts. Conversely, the output masks on any valid lifts force \(Ax=\mathbf1\). The reduction only prints masks of polynomial length. The primes are existential witnesses. Their primality, their product and every mask can be checked in polynomial time.\bqed
+
+\textbf{A fully known multiplier in Matsui's puzzle.} Use ordinary integers \(a=2^H+U(x)\) and \(d=2^H+V\), with \(H=T+2\). Print \(d\) completely and fix every bit of \(a\) except its selectors. Both factors have \(H+1\) bits. Their product has exactly \(2H+1\) bits because \(2^H\le a,d<(5/4)2^H\). Impose the same output masks. For every 1-bit of \(d\), print an \(H+1\)-digit partial row with leading 1 and the other positions blank. For a 0-bit print the single digit 0. Shift the rows as in long multiplication. Given \(x\), all rows and the product are uniquely determined. The printed layout has \(O(H^2)\) cells. This proves the binary case posed in Matsui's paper and preserves the number of solutions. \source{https://www.jstage.jst.go.jp/article/ipsjjip/21/3/21_402/_pdf/-char/en}{Matsui, sections 2--4.}\bqed
+
+A public RSA modulus supplies every product bit. For an ordered semiprime, that fixes a unique pair of prime factors. The reduction above encodes its constraints in selected product blocks and lets the other product bits vary.
+
+\textbf{Few missing product bits.} If only \(h\le C\log_2 w\) product bits are unknown for a fixed \(C\), there are at most \(w^C\) completions. List them in order and certify the canonical prime factorization of each integer at least two. A deterministic verifier can then evaluate all the masks. This gives a unique polynomial-length certificate for either answer. Shor's algorithm with amplification also checks the whole list in bounded-error polynomial time. Thus this restricted language lies in \(\mathsf{UP}\cap\mathsf{coUP}\cap\mathsf{BQP}\), even if all factor bits are free.
+
+\newpage
+\heading{Nested restoration with a known binary multiplier}
+Group the missing bits by level. At level one the question is whether a completion exists. At level two, ask whether the outer blanks can be filled so that exactly one completion remains. At level \(k\), the quantifiers on the successive blocks of bits are \(\exists,\exists!,\ldots,\exists!\).
+
+\textbf{Corollary.} For ordinary binary multiplication with a multiplier supplied in full, counting restorations is \(\#\mathsf P\)-complete. For each fixed \(k\ge1\), level-\(k\) restoration is \(\Sigma_k^{\mathsf P}\)-complete. If the number of levels is part of the input, the problem is \(\mathsf{PSPACE}\)-complete. These statements concern the ordinary-integer construction on page 3.
+
+\subhead{Preserving each Boolean choice}
+Encode a Boolean circuit by Exact Cover equations. For each wire \(v\), introduce selectors \(v_0,v_1\) with \(v_0+v_1=1\). For each gate, introduce one selector per permitted truth-table row and require their sum to be one. For each pin on wire \(v\), impose
+\[
+ v_0+\sum_{\text{local rows with pin value }1}t_{\text{row}}=1 .
+\]
+Also require the output's true selector to be one. All equations have the form \(Ax=\mathbf1\) with \(0/1\) entries. From a satisfying input there is exactly one assignment to all wire and gate selectors. Conversely, the designated selector \(v_1\) recovers each input bit.
+
+Page 3 places each selector in its own bit of the unknown multiplicand. All other entries of the multiplication tableau are determined by those bits. Composing the constructions therefore gives a polynomial-time bijection with satisfying assignments. It proves the counting lower bound, and guessing all blank bits gives membership in \(\#\mathsf P\).
+
+For nested puzzles, give each designated input bit the level of its Boolean variable and give every auxiliary blank the innermost level. For each complete assignment to the original variables there is exactly one extension if it satisfies the circuit, and zero otherwise. Thus the innermost witness counts agree after fixing the outer variables. Induction preserves every remaining uniqueness test. Chapman et al.'s fixed-\(k\) classification for nested Boolean satisfiability gives hardness. For the upper bound, translate the polynomial-time tableau checker to a Boolean circuit, assigning its uniquely determined gate values to the innermost block. \source{https://doi.org/10.4230/LIPIcs.FUN.2026.12}{Chapman et al., theorems 10--11.}
+
+\subhead{When the nesting depth can grow}
+Start with a fully quantified Boolean formula. In alternating block form its inner quantifiers can be written as successive negated existential blocks by changing the polarity of the final predicate if needed. For each inner block \(X_i\), Chapman et al.'s hardness construction adds a flag \(a_i\). Once a flag is set, all later flags must be set and all their data blocks, including the first flagged block, must be zero. This gives each step one default accepting choice. With the flag unset its additional accepting choices are precisely the successful ordinary witnesses. Exactly one choice survives if and only if there are zero such witnesses. This translation adds only linearly many flag and zero constraints, even when \(k\) varies. Compose it with the bit-preserving reduction above for PSPACE-hardness. Depth-first enumeration stores the current assignments and a witness count capped at two at each level, so polynomial space suffices. \source{https://drops.dagstuhl.de/storage/00lipics/lipics-vol366-fun2026/html/LIPIcs.FUN.2026.12/LIPIcs.FUN.2026.12.html}{Chapman et al., proof of theorem 11.}\bqed
+
+\newpage
+\heading{What follows directly from the optimization paper?}
+\subhead{Finite-state verification}
+The paper's theorem 11 gives optimal policies and exact values in finite, explicit turn-based games of perfect information. Its parity specialization gives a polynomial-time winner test. For a finite transition system \(M\) and a modal \(\mu\)-calculus formula \(\varphi\), the evaluation game has positions consisting of a state and a subformula. The existential and universal connectives assign the moves, and fixed-point nesting supplies the parity priorities. The game is polynomial in the joint input size. Thus the preprint implies polynomial-time model checking with unrestricted alternation depth. \source{https://mathcommunity.github.io/oai-math-revised/papers/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf}{Theorem 11, section 9.}
+\source{https://www.labri.fr/perso/igw/Papers/igw-mu.pdf}{Bradfield and Walukiewicz, section 2.4.}
+
+The decision problem is then \(\mathsf P\)-complete under logspace reductions. To see hardness, direct each gate of an acyclic monotone circuit to its inputs. Label gates \(\mathsf{Or}\) or \(\mathsf{And}\) and true inputs \(T\). The fixed formula
+\[
+ \mu X.\bigl(T\lor(\mathsf{Or}\land\Diamond X)\lor(\mathsf{And}\land\Box X)\bigr)
+\]
+holds at precisely the true gates, by induction on gate depth. Evaluating monotone circuits is \(\mathsf P\)-complete and this construction uses logarithmic workspace. \source{https://doi.org/10.1145/1008354.1008356}{Goldschlager.}
+
+\subhead{Two-player games with hidden information}
+Suppose a finite, zero-sum game is given as an explicit tree, both players have perfect recall, and payoffs and chance probabilities are rational. Its sequence form has realization plans \(Ex=e,\ x\ge0\) and \(Fy=f,\ y\ge0\), with expected payoff \(x^\top Ay\). Dualizing the minimizing player's optimization gives the single LP
+\[
+ \max_{x,v} f^\top v
+ \quad\text{subject to}\quad
+ Ex=e,\quad x\ge0,\quad F^\top v\le A^\top x .
+\]
+The sequence form has polynomial size in the explicit tree. Chance reach probabilities and payoff entries are built with polynomially many arithmetic operations and polynomial intermediate bit lengths. The strongly polynomial LP theorem therefore yields exact optimal realization plans for both players within a strongly polynomial arithmetic bound in tree size. At a positive-probability parent, dividing each child weight by its parent weight gives the behavioral probabilities. At a zero-weight parent any legal distribution completes the plan. This covers explicit heads-up poker trees with perfect recall. \source{https://doi.org/10.1006/game.1996.0050}{Von Stengel, sequence form.}
+\source{https://github.com/openai/math/tree/main/preprints/Strongly-polynomial-linear-programming-November-24-2026}{Optimization preprint.}
+
+\subhead{Checks and status}
+The attached Python verifier checks all \(5{,}460\) payload pairs for \(1\le r\le6\) on actual primes below \(2^{64}\). For all \(512\) binary \(3\times3\) incidence matrices and all eight selectors it checks \(4{,}096\) cases in each of the prime and known-multiplier constructions. Exactly \(283\) matrices admit a cover. It also checks the ten fractional column identities on page 1 and the quantified encoding on all \(256\) truth tables for three Boolean inputs.
+
+The prime-product proofs use established results of Bourgain and Kaibel--Weltge. The game conclusions depend on the November preprint. The reductions in this note have been checked by hand and on finite examples. Publication priority and independent proof review are unverified.
+\end{document}

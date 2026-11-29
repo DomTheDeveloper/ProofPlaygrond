@@ -10,7 +10,7 @@ by Dom the Developer
 
 [Website](https://domthedeveloper.com/math/) · [Proofs and formalizations](problems/proofs/) · [New Math reading list](https://domthedeveloper.com/math/problems/new-math/) · [Playground](https://domthedeveloper.com/math/playground/)
 
-[RSA and cryptography collection](problems/rsa/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
+[RSA and cryptography collection](problems/rsa/) · [Factoring research artifacts](problems/rsa/artifacts/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
 
 ## Number theory
 

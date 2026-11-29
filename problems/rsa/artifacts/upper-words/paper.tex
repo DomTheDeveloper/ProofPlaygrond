@@ -1,0 +1,199 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=0.86in,top=0.83in,bottom=0.84in,headheight=14pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{172D38}\definecolor{accent}{HTML}{125856}\definecolor{muted}{HTML}{4E646D}
+\hypersetup{pdftitle={One square root for a family of semiprimes},pdfauthor={Research note}}
+\linespread{1.035}\color{ink}\setlength{\parindent}{0pt}\setlength{\parskip}{4.8pt plus 0.3pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{muted}One square root for a family of semiprimes}
+\fancyhead[R]{\small\color{muted}Computational number theory}
+\fancyfoot[L]{\small\color{muted}November 28, 2026}\fancyfoot[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\Large\bfseries\color{accent}#1}\par\vspace{2pt}}
+\newcommand{\named}[1]{\textcolor{accent}{\textbf{#1.}}\ }
+\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}\newcommand{\Z}{\mathbb Z}
+\newcommand{\wt}{\operatorname{wt}}\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\begin{document}
+\thispagestyle{plain}
+{\small\sffamily\color{muted}RESEARCH NOTE\hfill NOVEMBER 28, 2026}\par\vspace{5pt}
+{\fontsize{28}{31}\selectfont\bfseries One square root for a family\\ of semiprimes}\par\vspace{4pt}
+{\large\color{accent}Recovering factors from the upper product when lower carries are ambiguous}\par\vspace{6pt}
+For a family containing balanced, widely separated primes, the entire product determines both factors by a single integer square root. We give two independently verifiable 2,048-bit examples. In the more widely separated example the gap between the two primes is 1,022 bits long. The same algorithm recovers none of four ordinary 2,048-bit controls. For a 1,024-bit low-product window we also prove that an online predictor needs at least 599 additional bits to guarantee all 1,023 carry forecasts. Deterministic polynomial-bit-time factoring for arbitrary semiprimes remains open [1].
+
+\sect{1. Reading the upper product}
+Let $H=2^h$ with $h\ge1$, $X\ge1$, and $1\le C<H$ odd. Suppose the factors have the form
+\[
+               p=HX+1,\qquad q=H(X+C)-1.
+\]
+Neither the construction parameters nor the factor sizes are inputs to the algorithm. The identity
+\[
+        N+1=H\bigl(C+H X(X+C)\bigr),\qquad N=pq
+\]
+recovers $H$ as the largest power of two dividing $N+1$, since the quantity in parentheses is odd. Divide $N+1$ by $H$, and divide again by $H$ with remainder. The remainder is $C$ and the quotient is $W=X(X+C)$. Therefore
+\[
+        C^2+4W=(2X+C)^2,\qquad
+        X=\frac{\sqrt{C^2+4W}-C}{2}.
+\]
+The square test, parity, nontriviality and the final product are checked exactly. Counting trailing zeros, integer division and one integer square root have polynomial bit cost. Lean proves the public decoder returns the two specified factors for all inputs satisfying these hypotheses. Primality is unnecessary for the algebra.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+2,048-bit synthetic inputs & Tested & Split & Gap bits & Fourth-root bits\\\midrule
+$h=512$, $C=1$ & 1 & 1 & 512 & 512\\
+$h=512$, $C=2^{509}+1$ & 1 & 1 & 1,022 & 512\\
+Ordinary balanced controls & 4 & 0 & --- & 512\\\bottomrule
+\end{tabular}
+\end{center}
+The exact decimal inputs, factors, and elementary primality witnesses are in the companion archive. The implementation accepts a single integer. The two positive cases were deliberately constructed to test the theorem. No claim of priority is made for this special-case factoring identity.
+
+\newpage
+\sect{2. When low carries are ambiguous}
+For $C=2^{h-3}+1$ and $h\ge4$, the low $2h$ bits of $N$ are always $HC-1$. The low $h$ bits of $p$ and $q$ are respectively $1$ and $H-1$. Their upper words are $X$ and $X+2^{h-3}$, which have the same lowest $h-3$ bits. Take $3H/4\le X<7H/8$. Every one of the $2^{h-3}$ bit strings appears there once. Both factors have $2h$ bits and $N$ has $4h$ bits throughout this interval. At each of these $h-3$ equal-bit positions the next carry has two equiprobable values, even when all earlier operand bits are given. One rule restricted to the low product can be correct at all of them for at most one $X$. For $h=512$ that gives 509 consecutive ambiguous carry choices. An unrestricted decoder can use the upper word $W$ to recover $X$ immediately. The uniform count covers integer pairs. Separate certificates establish primality for the two displayed examples.
+
+\named{Prime certificates}For $p$ the supplied base $a$ satisfies $a^{(p-1)/2}\equiv-1\pmod p$. For every prime divisor $l$ of $p$, the order of $a$ modulo $l$ is then divisible by $H$. Thus $l\ge H+1>\sqrt p$ in both examples. For $q$ the supplied trace $t$ satisfies $\gcd(t^2-4,q)=1$ and $z^{(q+1)/2}=-1$ in $(\Z/q\Z)[z]/(z^2-tz+1)$. For each prime $l\mid q$, a root in $\mathbb F_{l^2}$ has order divisible by $H$. Frobenius sends the root to itself or its inverse, so $l\ge H-1>\sqrt q$ in both examples. Each witness therefore certifies primality. The bases are 3 and 7 for the two left factors, and both right traces are 3.
+
+\named{A sufficient target for every semiprime}Relabel the factors so that $p\ge q\ge2$. Let $N=pq$, $D=p-q$, and $n=\floor{\log_2N}+1$. For an integer $x\ge0$ define
+\[
+ T_N(x)=\left\lfloor\frac{x+\sqrt{x^2+4N}}{2}\right\rfloor .
+\]
+An integer square root followed by integer division computes $T_N$ exactly. The real function inside the floor has derivative $(1+x/\sqrt{x^2+4N})/2\in[1/2,1)$ and takes the integer value $p$ at $x=D$. Thus $|x-D|\le B$ implies $|T_N(x)-p|\le B$ for each nonnegative integer $B$. Equivalently, $T_N(x)$ is the largest nonnegative $z$ with $z^2\le xz+N$. The Lean theorem \texttt{stable\_gap} proves the stability inequality directly from these integer comparisons.
+
+\named{Gap criterion}A deterministic polynomial-bit-time procedure that outputs polynomially many nonnegative integers, one within $\floor{N^{1/4}}$ of $p-q$ on every semiprime, suffices for deterministic polynomial-bit-time semiprime factoring. Conversely, a factorization produces a one-element list.
+
+Indeed, apply $T_N$ to the list. The approximation-to-divisor theorem of Blömer and May, Corollary 14 and its linear application [2], recovers a divisor $p\ge\sqrt N$ given this additive accuracy. Exact division verifies each returned candidate. The finite list multiplies two polynomial running times. The factorization of an even number or a prime square can also be handled directly.
+
+\named{One provable family}Let $j=\lfloor(\log_2N)/4\rfloor$. If the integer $\lfloor D/2^j\rfloor$ has a representation by at most a fixed $s$ signed powers of two at distinct positions between $0$ and $n$, enumerate these signed sums and multiply by $2^j$. One nonnegative candidate differs from $D$ by less than $2^j$. The list has at most $\sum_{i\le s}2^i\binom{n+1}{i}$ terms. This promise constrains the gap and permits arbitrary low digits in both factors.
+
+\newpage
+\sect{3. How many advice bits can replace the upper product?}
+Fix $k\ge2$, put $m=k-1$, and fix an odd $R$ modulo $2^k$. Choose $U$ uniformly from the odd residues and let $V=R/U\pmod{2^k}$. At column $i=1,\ldots,m$, a deterministic predictor sees $R$, all earlier true operand bits in their given order, and earlier true carries. Its task is to predict the outgoing carry. A helper may choose a predictor separately for each actual pair. A fixed $b$-bit message selects one of at most $2^b$ rules. Each predictor may vary freely with $R$.
+
+After subtracting the known contributions from older digit pairs, the current product bit fixes $u_i\oplus v_i$. The next $u_i$ is fair given the entire previous history and $R$, since the low $i$ bits of $V$ are determined by the low $i$ bits of $U$, and each odd residue $U$ has the same probability. If $u_i\ne v_i$, their sum is one and the outgoing carry is forced. If $u_i=v_i$, their sum is zero or two with equal probabilities and the outgoing carries differ by one. The event of ambiguity is known before observing $u_i$. Replacing an illegal forecast by a legal one can only improve its score.
+
+Write $E$ for the number of ambiguous columns and $M$ for the number of errors. Fix $d\ge1$. Start a product of weights at one. At a forced step multiply by $d+1$. At an ambiguous step multiply by $2d$ for a hit and by $2$ for a miss. The conditional mean multiplier in both cases is $d+1$. Induction gives, for each $R$ and each normalized rule,
+\[
+  \E_R\!\left[(d+1)^{m-E}(2d)^E d^{-M}\right]=(d+1)^m .
+\]
+For exact recovery use weights one on forced steps, two on correct ambiguous steps and zero on a miss. Then $\E_R[2^E\mathbf1_{M=0}]=1$.
+
+\named{Advice theorem}If some rule in a list of $L$ makes at most $s$ errors on every ordered odd pair, then
+\[
+  L\ \ge\ d^{-s}\left(\frac{3d+1}{2d+2}\right)^m,\qquad
+  L\ \ge\ (3/2)^m\quad\text{when }s=0.
+\]
+To see this, average also over a uniform odd $R$. Now $U,V$ are independent uniform odd residues. At each higher position two of the four bit pairs agree. Thus the mean unpenalized weight is $((3d+1)/2)^m$. At least one rule loses at most a factor $d^s$ on each pair. Summing over rules and using the per-rule identity proves the inequality. For the exact case the mean demand is $\E 2^E=(3/2)^m$.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}\toprule
+Allowed carry errors & 0 & 8 & 32 & 64\\
+\midrule Fixed-length advice bits required, $k=1024$ & 599 & 536 & 413 & 294\\
+Parameter $d$ for the relaxed bound & --- & 80 & 20 & 9\\\bottomrule
+\end{tabular}
+\end{center}
+These are worst-case lower bounds for predicting the first $m$ outgoing carries. The upper product is freely available to an unrestricted factoring algorithm. A lower bound on the number of advice bits in this experiment gives no running-time lower bound for that algorithm.
+
+\newpage
+\sect{4. A finite bound for every odd low word}
+The preceding count guarantees hard pairs across all residues. Another argument bounds a single predictor's success for \emph{each} specified $R$. For integers $3\le r$, $2r\le k$, $1\le h\le m$, put $A=\sum_{j<h}2^j\binom mj$. A list of $L$ normalized predictors satisfies
+\[
+ \Prb_R\{\text{some rule makes at most }s\text{ errors}\}
+ \le 2^{3-r}+2^{r-m}A+L\,2^{-h}\sum_{j=0}^{\min(h,s)}\binom hj. \tag{1}
+\]
+
+\named{Few ambiguities give few sums}If $u_i\ne v_i$ the contribution to $U+V$ is $2^i$. If $u_i=v_i$ it differs from that baseline by $\pm2^i$. The units bits each contribute one, and $2+\sum_{i=1}^m2^i=2^k$. Thus when $E<h$, the sum $T=U+V\pmod{2^k}$ has at most $A$ possibilities.
+
+\named{Multiplicity of a sum}Use $v_2(0)=+\infty$. The condition $v_2(U-V)\ge r$ forces $U^2\equiv R\pmod {2^r}$. An odd square residue has at most four roots modulo $2^r$. Given a root $a$, one of $x-a$ and $x+a$ has valuation one for any other odd root $x$, so the other is divisible by $2^{r-1}$. Its relative frequency among the $2^{r-1}$ odd residues is at most $2^{3-r}$.
+
+For a represented $T$ with a pair of valuation $t=v_2(U-V)<r$, each other possible first operand $x$ satisfies $2^k\mid(x-U)(x-V)$. As $k>2t$, at least one difference has valuation greater than $t$ and the other then has valuation $t$. Hence $x$ lies in the class of $U$ or $V$ modulo $2^{k-t}$, giving at most $2^{t+1}\le2^r$ possible $x$ modulo $2^k$. Dividing by the $2^m$ choices of $U$ bounds the contribution from the unramified pairs with $E<h$ by $2^{r-m}A$.
+
+\named{At least $h$ ambiguities}There is one fresh fair bit per ambiguous step. A precise coupling uses separate streams of independent fair bits for ambiguous choices and for forced-step orientations. Select the stream from the past. At ambiguity use its bit to say whether the forecast is correct, and choose the unique matching operand bit. This generates the original uniform $U$. On paths with $E\ge h$, success with at most $s$ misses implies at most $s$ ones among the first $h$ error bits in the ambiguous stream. This gives the last term of (1) by a union bound. The event $E<h$ is common to all rules.
+
+\named{At 1,024 bits}Take $r=145$, $h=141$, $L=1$ and $s=0$. The binomial theorem gives $A\le 14^{1023}/12^{883}<2^{730}$ by bounding the coefficient sum with a generating function at $1/12$. Thus (1) is strictly below $2^{-142}+2^{-148}+2^{-141}<2^{-140}$. The exact integer comparison is checked in Lean.
+
+\named{Realization by primes}For each fixed $k$, every ordered pair of odd residues lifts to arbitrarily large pairs of distinct primes of equal bit length. Use the prime number theorem in fixed arithmetic progressions in two disjoint proportional intervals inside the same dyadic shell. For example choose intervals $[1.7X,1.8X]$ and $[1.5X,1.6X]$ with $X$ a sufficiently large power of two. The order of the factors and the product bit length are then fixed. This transfers worst-case failures. The finite probability above uses the uniform distribution on odd residues. The prime realization holds at sufficiently large sizes for each fixed $k$.
+
+\newpage
+\sect{5. The asymptotic carry error rate}
+For a fixed low word $R$, some early digits can be strongly biased. Farther into the product, equal-digit frequency concentrates. Uniformly over all odd residues $R\pmod{2^k}$, for each fixed $0<\epsilon<1/4$ there are constants $C_\epsilon,c_\epsilon>0$ such that
+\[
+    \Prb_R\{|E-m/2|>\epsilon k\}\le C_\epsilon e^{-c_\epsilon k}.
+    \tag{2}
+\]
+Here $U$ is still uniform over odd residues. To prove (2), project $U,V$ to their low $t$ bits. The result is uniform on the $2^{t-1}$ points of the modular hyperbola $xy=R\pmod{2^t}$. Shparlinski's box estimate [3, Eq.~(10)] gives, uniformly for intervals $I,J$ and odd $R$,
+\[
+  \Prb\{U\bmod 2^t\in I, V\bmod 2^t\in J\}
+  = |I||J|/2^{2t} + O\!\left(2^{-t/2+o(t)}\right).
+\]
+A block of $w$ bits ending at position $t-1$ is the top $w$ bits of the projection. There are $2^{2w}$ pairs of aligned intervals specifying both blocks. The total variation from two independent uniform $w$-bit strings is $O(2^{2w-t/2+o(t)})$. For $w\le t/5$ this is exponentially small in $t$.
+
+Discard the lowest $\lfloor\epsilon k/4\rfloor$ positions. Divide the rest into full blocks of length $w=\lfloor\epsilon k/32\rfloor$ and discard the short remainder. For sufficiently large $k$ each block has $w\le t/5$, has length proportional to $k$, and its endpoint also grows proportionally to $k$. Under independence the number of equal digits in a block is binomial with mean $w/2$. The elementary Hoeffding bound gives probability at most $2\exp(-\epsilon^2 w/2)$ for deviation greater than $\epsilon w/2$. Add the variation bound and sum over the $O_\epsilon(1)$ blocks. The discarded positions contribute less than the unused error allowance. No independence between blocks is required. Adjusting the constant accounts for the finite small $k$.
+
+At an ambiguous column the conditional mean error of a legal rule is $1/2$ and at a forced column it is zero. Hence $M-E/2$ is a martingale at the terminal time, with individual increments bounded in absolute value by $1/2$. Azuma's inequality and (2) give
+\[
+  \Prb_R\{|M-m/4|>\epsilon k\}\le C'_\epsilon e^{-c'_\epsilon k}.
+\]
+For a menu of $2^{o(k)}$ predictors a union bound still makes the probability of an error fraction below $1/4-\epsilon$ exponentially small for large $k$. An illegal choice cannot improve a lower-tail result. The single-rule average over all low words is exactly $m/4$. Both statements already allow unlimited computation and access to all previous true operand bits.
+
+An unrestricted procedure may read the full product before predicting its first carry. Its upper bits depend on both operands and change the conditional distribution used throughout this argument. The gap method in the next section illustrates what this additional input can and cannot achieve for a particular class of estimates.
+
+\newpage
+\sect{6. Testing geometry with the full product}
+For a ratio $a/b\approx p/q$, a natural scale for the gap is
+\[
+  x_{a,b}(N)=\left\lfloor (a-b)\sqrt{N/(ab)}\right\rfloor .
+\]
+Test the 47 reduced ratios $1\le a/b\le2$ with $1\le b\le12$, at the full fourth-root radius $B=\floor{N^{1/4}}$. All centers use only $N$ and integer arithmetic. A small-input reference calculation scans each window for a gap $g$ such that $g^2+4N$ is a square, then verifies the resulting product exactly. This scanner costs $O(B)$ per center. It is used to measure the mathematical coverage on small inputs. The polynomial endgame in section 2 uses the cited approximation-to-divisor algorithm.
+
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+Factor bit length & Distinct synthetic products & Recovered by window scan\\\midrule
+10 & 64 & 63\\14 & 64 & 51\\18 & 64 & 17\\22 & 64 & 6\\\bottomrule
+\end{tabular}
+\end{center}
+The primes were drawn by a seeded rejection sampler from the whole indicated bit-length interval and tested by trial division. A counterexample is $1\,003\,643=983\cdot1021$. The true gap is 38, its closest center is 0, and the radius is 31. Lean checks all the ratios, the product identity and the integer fourth-root inequalities.
+
+On eight previously generated synthetic 2,048-bit products (four ordinary controls and four from a structured construction), the radius had 512 bits. The smallest absolute error among the 47 estimates had between 1,016 and 1,020 bits on every input. This comparison uses known factors exclusively to score the estimates. All 24 products from the three-size panel are included for reproduction.
+
+\named{Coverage theorem}Consider any interval $[X,2X]$ for primes $p\ge q$. Suppose the estimates have the form $\lfloor\alpha_j\sqrt N\rfloor$, drawn from lists of at most $L$ real constants per product bit length. The proportion of balanced prime pairs in this shell covered at radius $N^{1/4}$ is $O(L\log X/\sqrt X)$. A selector using $b$ additional input-dependent bits increases the bound by at most $2^b$.
+
+For fixed $q$ write $f_q(p)=(p-q)/\sqrt{pq}$. On $[X,2X]$ the derivative $(p+q)/(2p\sqrt{pq})$ is at least $1/(4X)$. A covered $p$ has $|f_q(p)-\alpha_j|\le (N^{1/4}+1)/\sqrt N=O(X^{-1/2})$. Its allowable interval therefore contains $O(\sqrt X)$ integers for that center and $q$. A shell has at most three product bit lengths. Summing over $q$ and dividing by the total number of ordered prime pairs, of order $(X/\log X)^2$ by the prime number theorem, proves the estimate. The selector can use at most $2^b$ menus. Thus any polynomial-size menu of this form misses a proportion tending to one, even after multiplication by the exact public scale $\sqrt N$.
+
+\newpage
+\sect{7. Can a multiplier make the decoder universal?}
+If $N\equiv1\pmod4$, the public radix is 2 and $C=1$. Both candidate factors equal $2X+1$. The direct decoder therefore fails on every product of two distinct primes in this residue class. Lean checks this obstruction. On the family in section 1 the actual gap is the public integer $HC-2$.
+
+Try the special-case decoder on $mN$. If it returns $A,B$, the gcds of $A$ and $B$ with $N$ may split the original product. For example, $N=77$ is missed by the direct test. Use $H=32$ and choose $m=27$ from $mN\equiv H-1\pmod{H^2}$. Then $mN=2\,079$, $C=1$, $W=2$, and the square root is 3. The returned factors are 33 and 63, giving $\gcd(33,77)=11$ and $\gcd(63,77)=7$. The multiplier is itself coprime to 77.
+
+\named{A useful multiplier always exists}For any distinct odd primes $p,q$, $N=pq$, there is an odd $1\le m<16N$ such that the decoder on $mN$ with public $H=4$ and $C=1$ returns one multiple of $p$ and one multiple of $q$, each coprime to the other prime. To prove this, choose $0\le X<N$ by the Chinese remainder theorem so that
+\[
+          4X\equiv-1\pmod p,\qquad 4X\equiv-3\pmod q .
+\]
+Put $A=4X+1$ and $B=4X+3$. Their difference is two. Consequently $p\nmid B$ and $q\nmid A$, and $m=AB/N$ is an odd integer below $16N$. Section 1 applies. In this construction $mN+1=(4X+2)^2$. Taking the square root modulo $N$ gives $+1$ modulo one prime and $-1$ modulo the other. This is the classical nontrivial-square-root-of-unity method in the coordinates of the decoder.
+
+The multiplier has $O(\log N)$ bits, while enumerating the $O(N)$ values within the bound costs exponentially many trials in the input length. A deterministic polynomial-time procedure producing polynomially many $m$'s with one successful split on every semiprime would settle the problem. A known factorization suffices to compute a useful $m$ by the displayed congruences.
+
+\named{Testing product-dependent multipliers}For every $h=1,\ldots,n$, $H=2^h$, compute the least positive solution of $mN\equiv H-1\pmod{2H}$ and test it and the next three lifts. Also prescribe $mN\equiv HC-1\pmod{H^2}$ for $C=1$ and for $C=1+H/8$ when $h\ge4$. Test the least positive solution and its next lift for each prescribed value. All inverses exist because $N$ is odd. Deduplicate the multipliers at each width. The number tested is at most $8n$ per input, their bit lengths are $O(n)$, and the algorithm sees only $N$.
+
+Across the eight earlier 2,048-bit controls this gave 130,966 tests, including 65,482 on the four ordinary controls. None split a multiple or recovered an original factor. Forcing the desired low product bits succeeded in every trial. Nine discriminants were perfect squares. All nine gave $X=0$ and the trivial factor 1. The existence proof chooses its multiplier using the unknown factors. Finding one from $N$ in polynomial bit time remains open.
+
+\newpage
+\sect{8. Verification and the open step}
+Lean 4.35.0 checks the decoder, both 2,048-bit output pairs, the modulo-four obstruction and integer stability of the gap estimate. It verifies the multiplication tree, both weighted counting identities, the bounds for covering lists of predictor trees, the numerical advice inequalities in section 3, and the concrete missing-center example. The predicate \texttt{aligned} records the forced and ambiguous branches. The probability estimate (1), the use of modular hyperbolas in section 5, the prime-density argument, the multiplier existence proof and the approximation-to-divisor theorem are proved or cited in the text.
+
+The independent integer audit verifies four prime-order witnesses and recomputes every multiplier trial. It checks both weighted identities at every odd low word for $2\le k\le8$. At $k=8$ it tests all 16,384 ordered odd pairs. A predictor that varies with the product and both operand histories made 28,672 errors in 114,688 forecasts. The audit also verifies recovered divisors on 256 small products and scores gap estimates on 24 larger products. Its numerical bounds use exact integer or rational arithmetic.
+
+The full problem admits approaches other than predicting carries. The November 2026 diffusion study [4] uses the entire product to generate candidate factors and reports recoveries at 68 bits, with compute rising exponentially in bit length in its scaling experiments. A separate November preprint [5] claims expected subexponential time from multilevel descent. Harvey and Hittmeir [6] remove a size restriction from a deterministic large-order subroutine. None of these results supplies a worst-case polynomial-time construction of a list of factor-gap estimates at fourth-root accuracy on every semiprime.
+
+For the gap criterion, the outstanding theorem would take $N$ in binary and construct in polynomial bit time an input-dependent list guaranteed to meet one explicit interval, $[p-q-\floor{N^{1/4}},p-q+\floor{N^{1/4}}]$. Section 6 rules out one family of such lists. Establishing that guarantee for an unrestricted construction would settle semiprime factoring.
+
+\sect{References}
+{\small
+[1] Google DeepMind, \emph{Formal Conjectures}, \href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/IntegerFactorization.lean}{IntegerFactorization.lean}. Its open statement concerns complete factorization of general natural numbers.\par
+[2] J. Blömer and A. May, \href{https://www.iacr.org/cryptodb/archive/2005/EUROCRYPT/1930/1930.pdf}{A Tool Kit for Finding Small Roots of Bivariate Polynomials over the Integers}, EUROCRYPT 2005, Corollary 14 and its factoring application. See also D. Coppersmith, \href{https://doi.org/10.1007/s001459900030}{Small Solutions to Polynomial Equations, and Low Exponent RSA Vulnerabilities}, 1997.\par
+[3] I. E. Shparlinski, \href{https://arxiv.org/abs/1103.2879}{Modular Hyperbolas}, Japanese Journal of Mathematics 7 (2012), 235--294, Eq.~(10).\par
+[4] B. O'Donoghue et al., \href{https://arxiv.org/abs/2611.10202}{Semiprime Factorization with Discrete Diffusion and Beam Search: Scaling Laws}, November 2026 preprint.\par
+[5] The KeyBreak Cryptanalysis Agent, \href{https://crypto.sjtu.edu.cn/factoring.pdf}{Provable Integer Factorization via Multilevel Descent: Approaching Heuristic Bounds}, November 26, 2026 preprint, Theorems 1.1--1.2.\par
+[6] D. Harvey and M. Hittmeir, \href{https://arxiv.org/abs/2601.11131}{Deterministic Methods for Finding Elements of Large Multiplicative Order}, 2026.\par}
+\end{document}

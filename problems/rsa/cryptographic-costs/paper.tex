@@ -7,7 +7,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A security-strength label, a quantum query count, and a cloud invoice measure different things. We develop a cost ledger that identifies the public observations, success event, computational model, number of targets, and evidence for a hardware rate. A worked general number field sieve estimate translates 84 accelerator-years into a 13-day capacity requirement. Comparisons with elliptic-curve discrete logarithms, symmetric keys, hash functions, lattice-based key establishment and one-time pads show where the same conversion fails. We distinguish measured runs from projections, and computational inversion from secrets that observations cannot identify.
+A security-strength label, a quantum query count, and a cloud invoice measure different things. We develop a cost ledger that identifies the public observations, success event, computational model, number of targets, and evidence for a hardware rate. A published general number field sieve workload illustrates the capacity and rental cost implied by a hypothetical 13-day deadline. Comparisons with elliptic-curve discrete logarithms, symmetric keys, hash functions, lattice-based key establishment and one-time pads show where the same conversion fails. We distinguish measured runs from projections, and computational inversion from secrets that observations cannot identify.
 \end{abstract}
 \begin{IEEEkeywords}cryptographic strength, resource estimation, quantum computation, perfect secrecy, factoring\end{IEEEkeywords}
 
@@ -40,15 +40,15 @@ For a generic integer the conventional GNFS heuristic is
 \]
 Here \(c=(64/9)^{1/3}\). Implementations select polynomials, collect relations, filter a matrix, solve a large sparse linear system, and extract a square root. These stages have different memory and communication profiles \cite{records}. Lu reports approximately 4,900 GPU-days for RSA-260 and uses \$3.50 per GPU-hour in his cost comparison \cite{lu}. Multiplying those rounded inputs gives \$411,600, consistent with the reported roughly \$400,000 market-price valuation. Hardware that an organization already owns can have a different marginal cash cost.
 
-Using the ratio of the leading \(L\) terms from the RSA-260 and RSA-280 moduli gives about \(6.2\) (the lower-order terms are unknown). Multiplying roughly 13.5 GPU-years by this ratio gives the rounded scenario of 84 GPU-years. We use 365 days per year. At full utilization this is 735,840 GPU-hours. A 13-day deadline provides 312 hours per device, giving 2,359 equivalent continuously available devices after rounding up, with roughly \$2.58 million in compute. These are a capacity requirement and a valuation under ideal scaling. No full RSA-280 factorization was measured here.
+Treat the reported 4,900 device-days as a reference workload. At 24 hours per day, the model has 117,600 device-hours to allocate. For a hypothetical 13-day deadline, each device supplies at most 312 hours, so perfect utilization requires at least 377 equivalent devices. Table~\ref{tab:util} holds the workload fixed and varies useful utilization relative to the reference rate.
 
-\begin{table}[ht]\centering\caption{Sensitivity of the 84 GPU-year scenario at \$3.50/hour}
-\begin{tabular}{rrr}\toprule Useful utilization & Devices for 13 days & Compute, USD\\\midrule
-100\% & 2,359 & 2.58 million\\
-75\% & 3,145 & 3.43 million\\
-50\% & 4,717 & 5.15 million\\\bottomrule
+\begin{table}[ht]\centering\caption{Idealized 13-day capacity for 4,900 GPU-days at \$3.50 per GPU-hour}\label{tab:util}
+\begin{tabular}{rrr}\toprule Useful utilization & Devices & Compute, USD\\\midrule
+100\% & 377 & 411,600\\
+75\% & 503 & 548,800\\
+50\% & 754 & 823,200\\\bottomrule
 \end{tabular}\end{table}
-The last column charges the required device-hours before rounding the fleet to an integer. A 13-day commitment needs additional evidence that enough work can run simultaneously and that the linear algebra fits the cluster. A separate CPU illustration multiplies Lu's RSA-260 estimate of 7,010 core-years by 6.2, giving about 43,000 core-years. This second figure compounds two extrapolations. It supplies no universal GPU-to-CPU conversion factor.
+The final column prices the required hours before rounding the fleet to whole devices. Actual completion in 13 days would require stage-level throughput, memory and communication measurements. The table expresses the capacity implied by a workload estimate under ideal parallel scheduling.
 
 \section{Cross-family comparisons}
 \textbf{RSA and elliptic curves.} NIST's classical comparison assigns about 112 bits to RSA-2048 and about 128 bits to RSA-3072 and elliptic-curve groups in the 256--383-bit range \cite{nist}. For a prime-order curve with order near \(2^{256}\), generic collision methods require on the order of \(2^{128}\) group operations for a discrete logarithm. A group operation has a different cost from one AES trial. An improvement in integer factoring alone supplies no general reduction for elliptic-curve discrete logarithms. Shor's quantum algorithms address both mathematical problems via period or group structure \cite{shor}; the shared quantum vulnerability is a separate fact.
