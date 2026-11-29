@@ -1,0 +1,5 @@
+import Semiprimes
+
+#print axioms PrimeProductProofs.seven_semiprimes_including_squares
+#print axioms PrimeProductProofs.six_example_sharp
+#print axioms PrimeProductProofs.sharp_threshold

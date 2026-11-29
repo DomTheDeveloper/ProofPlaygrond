@@ -1,0 +1,45 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,xcolor}
+\usepackage[margin=1.0in,top=.82in,bottom=.82in]{geometry}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\definecolor{ink}{HTML}{192B36}
+\definecolor{accent}{HTML}{176467}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\pagestyle{empty}
+\raggedbottom
+\newcommand{\subhead}[1]{\par\medskip{\large\sffamily\bfseries #1}\par\nobreak}
+\hypersetup{pdftitle={Equal GCDs among Seven Semiprimes},pdfsubject={A sharp threshold for equal pairwise greatest common divisors}}
+\begin{document}
+\color{ink}
+{\sffamily\small\color{accent}Math Playground\hfill Number theory and combinatorics\par}
+\vspace{3pt}{\color{accent}\rule{\linewidth}{0.5pt}}\par\vspace{5pt}
+{\LARGE\sffamily\bfseries Equal GCDs among Seven Semiprimes\par}
+
+\textbf{Theorem.} Every set of at least seven distinct semiprimes contains three elements $a,b,c$ with
+\[
+  \gcd(a,b)=\gcd(a,c)=\gcd(b,c).
+\]
+Seven is the least such threshold. A semiprime is a product of two primes, so prime squares are included.
+
+\subhead{Why seven suffice}
+Two distinct semiprimes divisible by a prime $p$ have gcd exactly $p$. Indeed, write them as $pu$ and $pv$. The primes $u$ and $v$ are distinct, so $\gcd(pu,pv)=p$. This also covers the case $u=p$.
+
+If some prime divides three members, those three give the desired triple. Otherwise each prime divides at most two members. Choose $a=pq$ and discard it together with all remaining members sharing a prime with it. At most one other member contains $p$ and at most one contains $q$, so this discards at most three members in total. At least four remain, all coprime to $a$. Choose $b$ from these and repeat the same deletion. At least one member $c$ survives. The three pairwise gcds are all $1$.
+
+\subhead{Why six can fail}
+Take two groups of three products
+\[
+  \{3\cdot5,\,3\cdot7,\,5\cdot7\}
+  \qquad\text{and}\qquad
+  \{11\cdot13,\,11\cdot17,\,13\cdot17\}.
+\]
+Within either group the three pairwise gcds are three different primes. A triple meeting both groups has a within-group pair with gcd greater than $1$ and a cross-group pair with gcd $1$. Thus $\{15,21,35,143,187,221\}$ contains no qualifying triple.
+
+\subhead{Connection with the sunflower theorem}
+Represent $pq$ for $p\ne q$ by $\{(p,1),(q,1)\}$, and $p^2$ by $\{(p,1),(p,2)\}$. The second copy of $p$ occurs only in the set for $p^2$. Among distinct semiprimes, equal pairwise gcds therefore correspond exactly to equal pairwise intersections. Abbott, Hanson and Sauer determined the extremal bound for two-element sets in 1972. The proof above gives the arithmetic case directly.
+
+{\small \href{https://doi.org/10.1016/0097-3165(72)90103-3}{H.~L. Abbott, D.~Hanson and N.~Sauer, \emph{Intersection theorems for systems of sets}, J.~Combin. Theory Ser.~A \textbf{12} (1972), 381--389.}\par}
+{\small \href{https://github.com/DomTheDeveloper/math-playground/blob/main/problems/seven-semiprimes/lean/Semiprimes.lean}{Lean proof and the six-element certificate.}\par}
+\end{document}
