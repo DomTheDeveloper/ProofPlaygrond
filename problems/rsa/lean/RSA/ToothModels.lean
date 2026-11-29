@@ -84,7 +84,7 @@ theorem first_quotient_one {s u d : Nat} (hd : 1≤d) (h : u+d*d=2*s+1)
 
 /-- Arithmetic core of the first-square necessity proof. The forward quotient
 and either possible reverse square force the sharp bound on the half-gap. -/
-theorem quotient_cutoff {s u b t d : Int} (dpos : 0<d) (bpos : 0<b)
+theorem quotient_cutoff {s u b t d : Int} (dpos : 0<d) (_bpos : 0<b)
     (upper : 2*s<(b+1)*u) (remEq : u=2*s+1-d^2)
     (squareEq : t^2=1+b*(2*s-b*u)) (size : t^2≤2*s)
     (options : t=d ∨ t=2*d) : d^2≤s := by
@@ -96,7 +96,12 @@ theorem quotient_cutoff {s u b t d : Int} (dpos : 0<d) (bpos : 0<b)
     · have hb : b=1 := by omega
       subst b; grind
     · omega
-  · subst t; grind
+  · subst t
+    have hs : (2*d)^2=4*d^2 := by grind
+    have hn : 0≤d*d := Int.mul_nonneg (by omega) (by omega)
+    have he : d^2=d*d := by grind
+    rw [hs] at size
+    omega
 
 def firstStep (N : Nat) : Bool :=
   let s := N.sqrt
