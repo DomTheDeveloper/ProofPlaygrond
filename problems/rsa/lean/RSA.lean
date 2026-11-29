@@ -11,3 +11,4 @@ import RSA.ToothGeometry
 import RSA.ToothMidpoint
 import RSA.ToothIdentities
 import RSA.ToothCertificate
+import RSA.ToothCatalogue

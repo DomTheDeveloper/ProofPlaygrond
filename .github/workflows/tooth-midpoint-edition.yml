@@ -29,3 +29,43 @@ jobs:
         working-directory: problems/rsa
         run: |
           if test -f code/tooth-midpoint/midpoint.py; then python3 code/tooth-midpoint/midpoint.py; fi
+  paper:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rsa-tooth-midpoint-formulas
+      - name: Install the IEEE typesetting tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-publishers texlive-latex-recommended texlive-fonts-recommended poppler-utils
+      - name: Compile the IEEE manuscript and check its text
+        working-directory: problems/rsa/papers/tooth-midpoint
+        run: |
+          pdflatex -interaction=nonstopmode -halt-on-error paper.tex >/dev/null || { tail -50 paper.log; exit 1; }
+          pdflatex -interaction=nonstopmode -halt-on-error paper.tex >/dev/null || { tail -50 paper.log; exit 1; }
+          pdfinfo paper.pdf
+          pdftotext -layout paper.pdf proof-text.txt
+          grep -q "Exact Midpoint" proof-text.txt
+          grep -q '701' proof-text.txt
+          grep 'Overfull' paper.log || true
+          pdftoppm -scale-to 360 -png paper.pdf "$RUNNER_TEMP/check-page"
+      - name: Publish the compiled PDF on the preparation branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- problems/rsa/papers/tooth-midpoint/paper.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m 'Typeset the IEEE formula paper'
+            git pull --rebase origin rsa-tooth-midpoint-formulas
+            git push origin HEAD:rsa-tooth-midpoint-formulas
+          fi
+      - name: Retain rendered pages for the visual check
+        uses: actions/upload-artifact@v4
+        with:
+          name: tooth-midpoint-page-proofs
+          path: ${{ runner.temp }}/check-page-*.png
+          retention-days: 2
