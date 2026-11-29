@@ -17,4 +17,4 @@ With [elan](https://github.com/leanprover/elan) installed, run these commands fr
 (cd matsui-statement && lake exe cache get && lake build)
 ```
 
-The examples compare all 16 two-by-two incidence matrices and all four assignments. The axiom audit reports the standard Lean foundations used by the main theorems.
+The theorem `another_witness_iff` also shows that designating one cover preserves the existence of a different restoration. The examples compare all 16 two-by-two incidence matrices and all four assignments. The axiom audit reports the standard Lean foundations used by the main theorems.

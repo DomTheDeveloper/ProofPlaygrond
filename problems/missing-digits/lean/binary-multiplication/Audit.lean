@@ -7,3 +7,4 @@ import BinaryMultiplication
 #print axioms BinaryMultiplication.finite_solutions
 #print axioms BinaryMultiplication.dense_print_work
 #print axioms BinaryMultiplication.transfer_decider
+#print axioms BinaryMultiplication.another_witness_iff

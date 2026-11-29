@@ -24,6 +24,22 @@ theorem binary_restoration_reduction (I : Instance) :
     (printPuzzle I).cells ≤ ((inputSize I+3)^2+4)^2 :=
   ⟨canonical_exactCover_iff I,printWork_polynomial I,by rw [printPuzzle_correct]; exact tableau_size I⟩
 
+/-- Specifying one cover preserves the existence of a different solution. -/
+theorem another_witness_iff (I : Instance) (x : CoverWitness I) :
+    (∃ y : CoverWitness I, y ≠ x) ↔
+      ∃ b : {a : ℕ // CanonicalRestores (printPuzzle I) a}, b ≠ canonicalEquiv I x := by
+  let e := canonicalEquiv I
+  constructor
+  · rintro ⟨y, hy⟩
+    exact ⟨e y, fun he => hy (e.injective he)⟩
+  · rintro ⟨b, hb⟩
+    refine ⟨e.symm b, ?_⟩
+    intro he
+    apply hb
+    calc
+      b = e (e.symm b) := (e.apply_symm_apply b).symm
+      _ = e x := congrArg e he
+
 /-- With positive dimensions, the dense incidence bits alone control the input size. -/
 theorem dense_input_bound (I : Instance) (hm : 0 < I.rows) (hr : 0 < I.cols) :
     inputSize I ≤ 3*I.cells.length+1 := by
