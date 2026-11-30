@@ -20,6 +20,7 @@ predictive experiments developed for that question.
 
 ## Contents
 
+- [Sawtooth Search III](../papers/sawtooth-search-iii/) gives an exact comparator from two class-number sums.
 - [Formula catalogue](FORMULAS.md) gives the mathematical statement behind
   every comparator family and records its cost and logical status.
 - [Research catalogue](paper.pdf) is the illustrated 16-page companion.
