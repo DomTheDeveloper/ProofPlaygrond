@@ -14,7 +14,7 @@ by Dom the Developer
 
 [RSA and cryptography collection](problems/rsa/) · [Factoring research artifacts](problems/rsa/artifacts/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
 
-[Counting Sawtooth survivors without scanning the interval](problems/rsa/papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](problems/rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](problems/rsa/papers/hurwitz-cutoff/)
+[Implicit midpoint counts in Sawtooth Search](problems/rsa/papers/sawtooth-implicit-ranks/) · [Counting Sawtooth survivors without scanning the interval](problems/rsa/papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](problems/rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](problems/rsa/papers/hurwitz-cutoff/)
 
 ## Number theory
 

@@ -1,0 +1,157 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[letterpaper,margin=.92in]{geometry}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+\hypersetup{pdftitle={Implicit midpoint counts in Sawtooth Search},pdfauthor={@domthedeveloper}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\sect}[1]{\par\smallskip{\large\bfseries #1}\par}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\done}{\hfill\(\square\)}
+\begin{document}
+{\LARGE\bfseries Implicit midpoint counts in Sawtooth Search\par}
+\smallskip
+A supplement to Sawtooth Search IV\qquad\texttt{@domthedeveloper}\qquad November 30, 2026
+
+\textbf{Abstract.} A local quadratic sieve singles out the factor half-sum on seven synthetic balanced semiprimes of 72 to 88 bits when the prime cutoff is 199. A bounded wheel and individual prime masks give exact midpoint counts without materializing the full Chinese-remainder product. We prove a stronger obstruction for explicit lists. If a set of primes with product \(M\) isolates one integer in an interval of growing length \(H\), then \(M\ge H^{2-o(1)}\). On balanced inputs this raises the two-list storage bound from \(N^{1/4-o(1)}\) to \(N^{1/2-o(1)}\). Under isolation, one parity bit suffices. We give a polynomial-time query for reflection-aligned intervals and compute the exact linear complexity of the parity sequence for all shifts.
+
+\sect{The filter and the size of an isolating modulus}
+For distinct odd primes \(q<p\le2q\), set \(N=pq\) and
+\[
+ I_N=[L,U]\cap\Z,\qquad L=\lceil\sqrt N\rceil,\quad U=\lfloor\sqrt{9N/8}\rfloor .
+\]
+The true value \(u_*=(p+q)/2\) belongs to \(I_N\), and \(u_*^2-N=((p-q)/2)^2\). Let \(S\) be any finite set of distinct odd primes coprime to \(N\). For \(\ell\in S\) let \(A_\ell\) consist of residues \(u\) for which \(u^2-N\) is a square modulo \(\ell\), including zero. Set
+\[
+ M=\prod_{\ell\in S}\ell,\quad k=|S|,\quad B=\prod_{\ell\in S}|A_\ell|,\quad
+ f(u)=\prod_{\ell\in S}\mathbf1_{A_\ell}(u\bmod\ell).
+\]
+The count in a translated window of width \(w\) is \(C_w(t)=\sum_{j=0}^{w-1} f(t+j)\). It has mean \(wB/M\) over starts modulo \(M\).
+
+\textbf{Theorem 1.} Uniformly in \(N,S,t\) and integer \(w\ge1\), for \(M>1\),
+\[
+ \left|C_w(t)-\frac{wB}{M}\right|
+ \le 2^k\sqrt M(1+\log M)\prod_{\ell\mid M}(1+\ell^{-1/2}).
+ \tag{1}
+\]
+Consequently, along any family of intervals of length \(H\to\infty\) with exactly one survivor, \(M\ge H^{2-o(1)}\).
+
+\textit{Local calculation.} The nonzero residues \(v\) map to \(u=(v+N/v)/2\). The two inverse images of an unramified passing residue are \(u\pm\sqrt{u^2-N}\). There is one inverse image when \(u^2=N\). Thus \(a_\ell=|A_\ell|=(\ell+(N/\ell))/2\), by counting the orbits of \(v\mapsto N/v\). In particular \(\ell/3\le a_\ell<\ell\). Write \(e_m(x)=\exp(2\pi i x/m)\). For \(c\ne0\) in \(\F_\ell\) the same fibers give
+\[
+ 2\sum_{u\in A_\ell} e_\ell(cu)=
+   \sum_{v\in\F_\ell^\times}e_\ell\big((c/2)v+(cN/2)v^{-1}\big)
+   +\sum_{u^2=N}e_\ell(cu).
+\]
+Weil's bound for the first sum is \(2\sqrt\ell\) \cite{weil}. The second has at most two terms. The local Fourier coefficient has absolute value at most \(\sqrt\ell+1\).
+
+\newpage
+\sect{Completing the interval sum}
+Let \(\widehat f(h)=\sum_{u\bmod M} f(u)e_M(hu)\). Chinese remaindering factors this coefficient into local sums. Their frequency at \(\ell\) is \(h(M/\ell)^{-1}\bmod\ell\). For \(g=(h,M)\), a zero local frequency contributes \(a_\ell\le\ell\). The other local bounds on page 1 give
+\[
+ |\widehat f(h)|\le g\,2^{k-\omega(g)}\sqrt{M/g}\le 2^k\sqrt{Mg}.
+\]
+In Fourier inversion the zero mode gives \(wB/M\). For \(1\le h<M\), the geometric sum over the interval has modulus at most \(M/(2\min(h,M-h))\). This follows from \(\sin(\pi x)\ge2x\) on \([0,1/2]\), including windows covering several periods. Pairing \(h\) with \(M-h\) bounds the difference from the mean by
+\[
+ 2^k\sqrt M\sum_{1\le h\le M/2}\frac{\sqrt{(h,M)}}{h}
+ \le 2^k\sqrt M\sum_{d\mid M}d^{-1/2}\sum_{j\le M/(2d)}j^{-1}.
+\]
+The harmonic sum is at most \(1+\log M\), and the divisor sum factors. This proves (1).
+
+Distinct primes give \(M\ge k!\), hence \(k=o(\log M)\) as \(M\to\infty\). The right side of (1) is \(M^{1/2+o(1)}\), and \(B/M\ge 3^{-k}=M^{-o(1)}\). For a singleton, \(HB/M\le 1+M^{1/2+o(1)}\). A bounded period cannot isolate a singleton in intervals of unbounded length. It follows that \(H\le M^{1/2+o(1)}\), which proves the last assertion. More generally, for every fixed \(\epsilon>0\) and \(w\ge M^{1/2+\epsilon}\), the count divided by its period mean tends uniformly to one. \done
+
+\textbf{Corollary 2.} On balanced inputs, \(H=|I_N|=(3/\sqrt8-1)\sqrt N+O(1)\). Every isolating subset therefore satisfies \(M\ge N^{1-o(1)}\) and \(B\ge N^{1-o(1)}\). A representation that stores all partial assignments in two lists of sizes \(d,e\) has \(de=B\) and needs \(d+e\ge2\sqrt B\) entries. With four explicit lists the corresponding bound is \(4B^{1/4}\). The storage exponents are thus at least \(1/2-o(1)\) and \(1/4-o(1)\), respectively. The earlier bounds in the prefix-count supplement used only \(2M>H\) \cite{prefix}. These conclusions concern explicit lists.
+
+\textbf{A finite cutoff bound.} For all odd primes through 53,
+\[
+ M=16{,}294{,}579{,}238{,}595{,}022{,}365,\qquad
+ B\ge\prod_{\ell\in S}\frac{\ell-1}{2}=135{,}344{,}297{,}088{,}000 .
+\]
+Every interval of length \(M\) contains exactly \(B\) survivors. At input bit length \(b\ge139\), \(\sqrt N\ge2^{69}\), and \(H\ge\lfloor3\sqrt N/50\rfloor\ge2M\). Both arithmetic halves therefore contain at least the displayed number of survivors whenever the prime tests are coprime to \(N\). This explicit threshold suffices regardless of the position of the true half-sum.
+
+\newpage
+\sect{A compact parity equation and a fast special case}
+If \(I_N\) has exactly one survivor then \(C_{m-L+1}(L)\in\{0,1\}\) at every midpoint \(m\). In particular its parity gives the complete answer. Work in \(\F_2[X]/(X^M-1)\), where negative powers are read modulo \(M\). Set
+\[
+ P_\ell(X)=\sum_{a\in A_\ell} X^a,\quad
+ e_\ell=(M/\ell)((M/\ell)^{-1}\bmod\ell),\quad
+ V_N(X)=\prod_{\ell\in S}P_\ell(X^{e_\ell}).
+\]
+Each local tuple gives one residue, and each passing residue has one tuple. Thus the coefficient of \(X^u\) in the degree-below-\(M\) representative of \(V_N\) is \(f(u)\). The open coefficient query is
+\[
+ \boxed{\quad C_w(t)\bmod2=[X^{t\bmod M}]\, V_N(X)
+             (1+X^{-1}+\cdots+X^{-(w-1)}).\quad}                 \tag{2}
+\]
+The right side is reduced cyclically before reading the coefficient. The stored factors require \(O(\sum\ell+k\log(2M))\) bits using local coefficient masks. Writing \(S_j=\sum_{i<j,\,i\ge0}X^{-i}\), the identity \(S_{2j}=(1+X^{-j})S_j\) and one extra monomial for odd lengths build the interval factor in \(O(\log(2w))\) ring operations. Construction has polynomial bit cost when the primes are polynomial in \(b\). A ring element can need \(M\) bits if expanded. The bit cost of extracting the one coefficient at the required balanced prefixes remains open.
+
+\textbf{Theorem 3 (reflection).} Let \(G(0)=0\), \(G(t+1)-G(t)=f(t)\) on \(\Z\). Evenness gives \(G(1-t)+G(t)=f(0)\), because the left side has zero successive differences and equals \(f(0)\) at zero. Also \(G(t+hM)=G(t)+hB\). Pairing \(u,-u\) in the odd period shows \(B\equiv f(0)\pmod2\). For an inclusive query \([L,x]\), choose \(h\) nearest to \((L+x)/M\), and put \(z=hM+1-L\). Substitution gives
+\[
+ C_{x-L+1}(L)\equiv(h+1)f(0)+
+ \sum_{\min(z,x+1)\le u<\max(z,x+1)}f(u)\pmod2 .
+\]
+The correction tests exactly \(d=|L+x-hM|\) positions. With the moduli supplied as primes, modular powering tests each local square in polynomial bit time, including zero. Hence the query is polynomial in the binary input size whenever \(d\) is polynomial in it. This statement also holds for large binary-encoded prime tests. \done
+
+For an exact example, take all odd primes through 199, \(N=M-1\), and let \(r\) be the smaller positive representative of \(\pm3/4\bmod M\). On \([M-r+1,M+r-1]\), reflection gives odd parity. Adding \(M+r\) gives even parity, since \(16(r^2+1)\equiv25\pmod M\). The enlarged width has 82 decimal digits. This example concerns a modular filter. For an isolating set on growing balanced inputs, Corollary 2 gives \(M/\sqrt N\to\infty\). The first balanced midpoint has \(L+m=\Theta(\sqrt N)\), so its nearest multiple is eventually zero and this direct reflection correction still has order \(\sqrt N\).
+
+\newpage
+\sect{Which uniform linear summaries can compute the bit?}
+Fix the positive query width \(w\) and vary the start \(t\) over all phases. The order of a sequence is the least order of a homogeneous recurrence with constant coefficients over the specified field. The zero sequence has order zero.
+
+\textbf{Theorem 4.} For the integer sequence \(C_w(t)\) over \(\mathbb Q\) the order is \(M-\gcd(M,w)+1\). For its parity over \(\F_2\), set
+\[
+ c_\ell=\ell-\deg\gcd(P_\ell,X^\ell-1),\qquad
+ d_\ell=a_\ell\bmod2,\qquad g=\gcd(w,M).
+\]
+The gcd is in \(\F_2[X]\). The exact binary order is
+\[
+ \prod_{\ell\mid M} c_\ell
+ -\prod_{\ell\mid g} c_\ell\prod_{\ell\mid M/g}d_\ell
+ +(w\bmod2)\prod_{\ell\mid M}d_\ell .                           \tag{3}
+\]
+When \(M\nmid w\), the parity sequence has least period \(M\), and its order is at least \(\prod_{\ell\mid M}\ord_\ell(2)\). For the cutoff 53 this lower bound is \(7{,}699{,}586{,}678{,}784{,}000\).
+
+\textit{Proof.} In either characteristic the \(M\)-th roots are distinct. The sequences \(t\mapsto\zeta^t\) are independent by the Vandermonde determinant. A recurrence annihilates the sequence exactly when its characteristic polynomial vanishes at every supported root. The product over these roots has coefficients in the base field by conjugacy. Hence the order equals the number of supported frequencies, the finite-field form of Blahut's theorem \cite{blahut}.
+
+Over \(\mathbb Q\), a nontrivial prime-order root at which \(P_\ell\) vanishes would force \(1+X+\cdots+X^{\ell-1}\) to divide it. The local set is nonempty and proper, so this is impossible. The zero frequency also survives. CRT therefore gives all \(M\) modes for \(f\). Summing \(w\) shifts removes exactly the nontrivial \(g\)-th roots and keeps the constant, proving the rational formula.
+
+Over \(\F_2\) exactly \(c_\ell\) local roots survive, including the root 1 precisely when \(d_\ell=1\). The CRT product gives the first term of (3). Its supported roots of order dividing \(g\) have trivial components at primes outside \(g\), giving the subtracted term. The length-\(w\) sum kills their nontrivial roots and retains the constant only for odd \(w\), giving the last term. At each prime at least one nontrivial mode survives, since otherwise the local indicator would be constant. Squaring conjugates a nontrivial root through an orbit of size \(\ord_\ell(2)\). Choosing such a mode at every prime gives primitive \(M\)-th roots, all retained for \(M\nmid w\). This proves the lower bound and forces the least period \(M\). \done
+
+Thus an estimator depending on the start only modulo a proper divisor of \(M\) cannot round correctly at every shift with strict error below \(1/2\). If an isolating set uses only primes \(\ell\le b^A\) for fixed \(A>0\), Corollary 2 gives \(k=\Omega(b/\log b)\). Since every \(\ord_\ell(2)\ge2\), even parity requires order \(2^{\Omega(b/\log b)}\) in this uniform linear model. The theorem allows nonlinear evaluation and algorithms specialized to the prescribed balanced starts.
+
+\newpage
+\sect{A bounded index and its measured cost}
+The exact integer counter uses a small wheel of period \(D\le b^3\). It records the residues of that wheel passing its primes. For each of the remaining primes and each possible phase, it builds one \(W\)-bit periodic mask. On the lane \(u=r+Dj\), the admissible \(j\) modulo \(\ell\) form \(D^{-1}A_\ell-D^{-1}r\). Thus a cyclic phase shift of a single local pattern gives its exact mask for any consecutive block of \(j\). Intersecting masks and counting set bits gives the survivor count in that block. The lanes partition the window. The implementation also removes complete periods and can count from the nearer of the full-period and half-period anchors. The exclusive prefix at \((M+1)/2\) has mass \((B+f(0))/2\) by reflection.
+
+With \(T\) retained lanes, preprocessing tests at most \(D\) wheel residues and stores at most \(W\sum_{\ell\nmid D}\ell\) local phase bits plus \(T\) wheel offsets and parameters. Here the sum ranges over remaining test primes. Polynomial bounds on \(D,W\) and the test primes give polynomial preprocessing bit cost. Over a residual arc of length \(h\), the number of packed blocks is \(O(T(1+h/(DW)))\). Each block uses at most \(k\) intersections and one population count on \(W\) bits. In the ordinary first-half regime of Corollary 2 the program processes the direct arc. Even one retained lane takes at least \(\lfloor h/(DW)\rfloor\) blocks. Thus this implementation retains exponential query work for \(h=\Theta(\sqrt N)\) and polynomial \(D,W\).
+
+\textbf{Measurements.} All 309,563 nonempty prefixes on the 7,883 balanced inputs from Part IV were checked individually. We then used the same four cutoffs on seven larger synthetic inputs. The known primes generated the fixtures and checked the side. The counter received only \(N\), the filter primes and the window. Each entry below is the pair of exact counts in the left and right halves. The table shows four of the seven runs. The full record includes each modulus, width and timing.
+\begin{center}\small\begin{tabular}{r r r r r}\toprule
+Bits & \(P=53\) & \(P=101\) & \(P=151\) & \(P=199\)\\\midrule
+72 & 28,716 / 29,100 & 27 / 25 & 1 / 0 & 1 / 0\\
+80 & 1,056,443 / 1,056,602 & 1,069 / 1,033 & 2 / 4 & 0 / 1\\
+84 & 7,424,676 / 7,422,391 & 6,991 / 7,279 & 11 / 8 & 1 / 0\\
+88 & 13,606,716 / 13,603,872 & 13,175 / 13,054 & 9 / 12 & 0 / 1\\\bottomrule
+\end{tabular}\end{center}
+At 199 all seven full windows held one survivor. A second 88-bit fixture gave \(1/0\), checking the opposite direction. The first 88-bit window held 1,022,289,289,902 integers. In one CPython 3.12.14 run on x86-64, its index took 0.135 s to build and both counts took 7.395 s together. The corresponding 80-bit times were 0.110 s and 0.604 s. Both indices used a wheel of period 255,255 and up to 34,152,448 bytes of phase-mask payload, excluding object overhead. At cutoff 53 on that 80-bit input, the bounded-wheel method took 0.41 s against 22.29 s for contiguous packed blocks, with construction included in both. A separate matched control at the isolating cutoff 199 took 0.736 s with the wheel and 29.965 s with contiguous packed blocks. At width 59 a scalar loop was faster. These wall times describe the recorded runs.
+
+\newpage
+\sect{What happened at 80 bits in the lattice experiments?}
+Schnorr's 2021 ePrint 2021/232 discussed costs near 400 and 800 bits. IACR records its withdrawal on June 5. A separate corrected July submission retained those estimates \cite{schnorr}. Testing the March 3 version, Ducas reported zero usable relations in 1,000 trials at 400 bits with 47 factor-base elements \cite{ducas}. The RSA-2048 estimate involving 372 qubits appears in the later hybrid proposal of Yan and coauthors, who reported an experimental factorization up to 48 bits \cite{yan}.
+
+Khattar and Yosri tested that hybrid proposal's sublinear-dimension prescription. Their Table I labels the 70-bit exhaustive low-energy search a success, with 1,064 smooth-relation pairs, and the 80-bit search a failure, with 1,295 pairs \cite{ky}. A sentence in section III describes success up to 80 bits. The abstract, the subsequent sentence and the explicit table entries agree on 70-bit success and 80-bit failure. The authors used exhaustive energy evaluation as a control for the optimizer, then selected a limited number of low-energy states. A usable relation also requires that the third integer \( |u-vN| \) factor completely over the chosen small primes. The required relation budget also grows. Their appendix gives the scale \(2m^2\), about 1,058 for dimension 23 and 1,352 for dimension 26. A raw pair count alone cannot certify a usable parity dependency and a nontrivial factorization. Later, Tesoro and coauthors reported full factorizations through 100 bits with a different tensor-network method and resource simulations through 130 bits \cite{tesoro}. The 80-bit outcome is a parameter-specific experimental result.
+
+\textbf{Consequence.} Larger cutoffs supplied correct midpoint directions for these Sawtooth fixtures through 88 bits. These local counts use a different arithmetic condition from Schnorr's smooth relations. Their measured cost includes the length-dependent packed query. Equation (2) states the remaining arithmetic problem under a supplied isolating filter.
+
+\textbf{Reproduction.} The accompanying Python includes the local polynomial-gcd computation, a packed counter, a reflection-only parity query, 3,360 direct interval comparisons, 12,892 local fiber identities, and 408 binary recurrence checks by independent matrix elimination. Lean checks signed-prefix reflection, parity transfer, the list-size inequalities and the integer threshold used on page 2. The analytic and spectral proofs appear in the text.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{prefix} \texttt{@domthedeveloper}. \href{https://github.com/DomTheDeveloper/math/pull/238}{Counting Sawtooth survivors without scanning the interval} and \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/sawtooth-search-iv}{Sawtooth Search IV}.
+\bibitem{weil} G. Harcos. \href{https://www.renyi.hu/~gharcos/weil.pdf}{Weil's bound for Kloosterman sums}, Theorem 1.
+\bibitem{blahut} W. Meidl and A. Winterhof. \href{https://research.sabanciuniv.edu/id/eprint/21908/1/HFFchapter10-4.pdf}{Linear complexity of sequences and multisequences}, \textit{Handbook of Finite Fields}, Theorem 10.4.29.
+\bibitem{schnorr} C. P. Schnorr. \href{https://eprint.iacr.org/2021/232}{ePrint 2021/232} and \href{https://eprint.iacr.org/2021/933}{corrected ePrint 2021/933}.
+\bibitem{ducas} L. Ducas. \href{https://github.com/lducas/SchnorrGate}{SchnorrGate}, March 2021 experimental report.
+\bibitem{yan} B. Yan et al. \href{https://arxiv.org/abs/2212.12372}{Factoring integers with sublinear resources on a superconducting quantum processor} (2022).
+\bibitem{ky} T. Khattar and N. Yosri. \href{https://arxiv.org/pdf/2307.09651}{A comment on ``Factoring integers with sublinear resources on a superconducting quantum processor''}, Table I and Appendix A (2023).
+\bibitem{tesoro} M. Tesoro et al. \href{https://doi.org/10.1103/d9dl-ctt4}{Integer factorization via tensor-network Schnorr's sieving}, \textit{Phys. Rev. A} 113, 032418 (2026).
+\end{thebibliography}
+\end{document}

@@ -22,3 +22,16 @@ python3 problems/rsa/code/hurwitz-cutoff/check_prefix_rank.py
 ```
 
 In [prefix_rank.py](prefix_rank.py), `PrefixRank(n, primes).count(low, high)` returns an inclusive interval count for the full supplied prime list. `StreamedRank` gives the same answer with four smaller base lists. `compress_on_window` uses whole-window count queries to remove redundant primes. The optional existence guarantee is justified for the balanced semiprime window in the [proof](../../papers/hurwitz-prefix-ranks/paper.pdf). Compressed counts apply to subintervals of the window used to construct them.
+
+## Implicit midpoint counts
+
+[The paper](../../papers/sawtooth-implicit-ranks/paper.pdf) proves the modulus bound, a reflection identity for parity, and the orders of uniform constant-coefficient recurrences. In [implicit_rank.py](implicit_rank.py), `LocalMaskRank(n, primes, width_hint=H).count(low, high)` counts the full finite filter. It stores a bounded wheel and periodic masks for individual primes. `ReflectionParity(n, primes).parity(low, high)` assumes supplied odd primes coprime to the input and tests only the shortest of two period remainders and a reflection correction. Both accept inclusive signed endpoints. `parity_factors` constructs the factored binary polynomial in equation (2). `recurrence_orders` uses local polynomial gcds to evaluate equation (3).
+
+Run the following from the repository root. The first command reproduces deterministic [census and algebra checks](../../artifacts/sawtooth-implicit-ranks/checks.json). The others reproduce exact counts and fresh machine-dependent timings for the [fixed cutoff](../../artifacts/sawtooth-implicit-ranks/scaling.json), the [cutoff sweep](../../artifacts/sawtooth-implicit-ranks/cutoffs.json), and the [matched control](../../artifacts/sawtooth-implicit-ranks/control.json).
+
+```sh
+python3 problems/rsa/code/hurwitz-cutoff/check_implicit_rank.py
+python3 problems/rsa/code/hurwitz-cutoff/check_implicit_rank.py --scaling
+python3 problems/rsa/code/hurwitz-cutoff/check_implicit_rank.py --cutoffs
+python3 problems/rsa/code/hurwitz-cutoff/check_implicit_rank.py --control
+```

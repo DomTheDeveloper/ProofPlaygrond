@@ -1,6 +1,7 @@
 import RSA.CutoffArithmetic
 import RSA.CutoffEvaluator
 import RSA.HurwitzPrefixRank
+import RSA.ImplicitRank
 
 #print axioms HurwitzCutoff.belowBoth
 #print axioms HurwitzCutoff.betweenPrimes
@@ -22,3 +23,11 @@ import RSA.HurwitzPrefixRank
 #print axioms HurwitzPrefixRank.wrappedPair
 #print axioms HurwitzPrefixRank.wrappedList
 #print axioms HurwitzPrefixRank.singletonCertificate
+
+#print axioms SawtoothImplicitRank.prefixReflection
+#print axioms SawtoothImplicitRank.reflectedParity
+#print axioms SawtoothImplicitRank.singletonParity
+#print axioms SawtoothImplicitRank.decodedPeriod
+#print axioms SawtoothImplicitRank.twoListSize
+#print axioms SawtoothImplicitRank.fourListSize
+#print axioms SawtoothImplicitRank.cutoff53Size

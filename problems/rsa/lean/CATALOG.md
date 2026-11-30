@@ -1,5 +1,7 @@
 # Formal source catalogue
 
+[Signed reflection, midpoint parity and list-size bounds](RSA/ImplicitRank.lean)
+
 [Modular prefix-rank carry and singleton proofs](RSA/HurwitzPrefixRank.lean)
 
 [Hurwitz cutoff arithmetic](RSA/CutoffArithmetic.lean) · [Evaluator lemmas](RSA/CutoffEvaluator.lean) · [Axiom audit](HurwitzCutoffAudit.lean)
