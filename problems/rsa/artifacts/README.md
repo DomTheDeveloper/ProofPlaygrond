@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[Sawtooth Search V function map, collision witnesses, figures and route census](sawtooth-search-v/)
+
 [Hurwitz cutoff tables and evaluator checks](hurwitz-cutoff/checks.json)
 
 [Sawtooth midpoints, regulator evaluations and structured 2048-bit recovery](sawtooth-regulator/)

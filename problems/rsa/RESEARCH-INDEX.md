@@ -6,6 +6,7 @@
 
 | Conversations or study family | What became precise | Where to look |
 | --- | --- | --- |
+| Functions of two primes and short transformation paths | A 10,000-expression generator gives 1,000 uniformly decodable square packings. Every other initially lossless generated row has a wider-range collision. | [Sawtooth Search V](papers/sawtooth-search-v/) · [Collision witnesses](artifacts/sawtooth-search-v/wider-checks.csv) |
 | Prime-pair dumps, geometric inversion, tips, shards and fitted curves | Triangular indices are unique. A band in product height may cross many rows. Its best attainable exact-row accuracy is a count over those collisions. | [Sawtooth](sawtooth/paper.pdf) |
 | Error curves, midpoint signs, ratio fits and fixed bands | The half-sum equals the square root of the product times the hyperbolic cosine of half the log ratio. A local slope on the correct row contains a factor; selecting that row or ratio still costs information. | [Sharp minimax theorem and fixed case checks](lean/projects/factor-error/README.md) · [Full error study](papers/factor-error/paper.pdf) · [Ratio proofs](lean/projects/factor-ratio-bounds/) · [Midpoint witnesses](lean/projects/midpoint-witness/) |
 | Next-bit models, prediction of a complete prefix and target switching | A test given the true parent prefix can score well even though an autonomous path loses cases at every wrong turn. Either-factor and named-prime hits are different events. | [Prefix study](prefix-baselines/paper.pdf) |

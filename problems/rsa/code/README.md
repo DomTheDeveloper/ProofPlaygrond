@@ -1,5 +1,7 @@
 # Reproducing the calculations
 
+[Reproduce Sawtooth Search V and its 10,000-expression generator](pq-function-map/)
+
 [Hurwitz cutoff and evaluator checks](hurwitz-cutoff/)
 
 [Replay the eight sawtooth and regulator experiments](sawtooth-regulator/)

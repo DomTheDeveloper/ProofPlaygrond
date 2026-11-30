@@ -104,6 +104,8 @@ by Dom the Developer
 
 - [Sawtooth Search III](problems/rsa/papers/sawtooth-search-iii/) · [PDF](problems/rsa/papers/sawtooth-search-iii/paper.pdf) · [TeX](problems/rsa/papers/sawtooth-search-iii/paper.tex)
 
+- [Sawtooth Search V](problems/rsa/papers/sawtooth-search-v/) · [PDF](problems/rsa/papers/sawtooth-search-v/paper.pdf) · [Function map](problems/rsa/artifacts/sawtooth-search-v/)
+
 - [Certified sawtooth decisions for balanced semiprimes](problems/rsa/papers/sawtooth-regulator/paper.pdf) · [Proofs and certificates](problems/rsa/lean/projects/sawtooth-regulator/)
 
 [Seven-volume research series](problems/rsa/README.md) · [Lean proofs and conjectures](problems/rsa/lean/) · [Research history](problems/rsa/RESEARCH-INDEX.md) · [Sawtooth studies and evidence](problems/rsa/artifacts/sawtooth/).

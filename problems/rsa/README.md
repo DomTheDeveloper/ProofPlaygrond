@@ -8,6 +8,8 @@ The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` de
 
 [Sawtooth Search IV](papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](papers/hurwitz-cutoff/) · [Python checks](code/hurwitz-cutoff/) · [Lean](lean/RSA/CutoffEvaluator.lean)
 
+[Sawtooth Search V](papers/sawtooth-search-v/) · [100 functions and 10,000 generated expressions](artifacts/sawtooth-search-v/) · [Python](code/pq-function-map/) · [Lean](lean/RSA/FunctionMap.lean)
+
 [Certified sawtooth decisions for balanced semiprimes](papers/sawtooth-regulator/paper.pdf) · [TeX](papers/sawtooth-regulator/paper.tex) · [Markdown](papers/sawtooth-regulator/paper.md) · [Lean](lean/projects/sawtooth-regulator/) · [Evidence](artifacts/sawtooth-regulator/) · [Python](code/sawtooth-regulator/)
 
 [Certified midpoint exclusions and signed measurements](papers/signed-midpoints/paper.pdf)
