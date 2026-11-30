@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Complete proofs explaining how index maps generate multiplicative characters, what residue data can determine, and how a CRT mismatch yields a factor in elliptic-curve arithmetic.">
+  <link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/index-map/">
+  <title>One Product, Many Characters | Mathematics work</title>
+  <style>
+    :root { color-scheme: light; color: #242720; background: #fff; font: 112%/1.6 Georgia, serif; }
+    body { max-width: 46rem; margin: 2.5rem auto; padding: 0 1.15rem; }
+    nav, footer, .meta { font-size: .95rem; }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: clamp(2rem, 6vw, 2.8rem); margin: 1.5rem 0 .3rem; }
+    h2 { margin-top: 1.7rem; font-size: 1.35rem; }
+    .subtitle { margin-top: 0; font-size: 1.15rem; }
+    a { color: #154b68; text-underline-offset: .15em; }
+    .equation { overflow-x: auto; text-align: center; padding: .8rem 0; font-size: 1.12rem; }
+    code { font-size: .9em; overflow-wrap: anywhere; }
+    li { margin: .35rem 0; }
+    footer { border-top: 1px solid #ccd2cc; margin-top: 2.2rem; padding-top: .9rem; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Breadcrumb"><a href="../../../../">Mathematics work</a> / <a href="../../">RSA and factorization</a></nav>
+  <main>
+    <h1>One Product, Many Characters</h1>
+    <p class="subtitle">Index maps, residue information, and the factoring boundary</p>
+    <p class="meta">By <a href="https://github.com/DomTheDeveloper">@DomTheDeveloper</a> · November 30, 2026</p>
+    <p><a href="paper.pdf">Read the paper (PDF)</a> · <a href="paper.tex">LaTeX</a> · <a href="paper.md">Markdown</a></p>
+    <p>A synthesis of classical finite-group character theory with complete proofs, explicit computation costs, and fresh exact verification. The paper identifies a common structure behind residue and character identities for a prime product.</p>
+    <h2>One coordinate for a cyclic unit group</h2>
+    <p>Let ℓ be prime, let <i>g</i> be a primitive root, and assume ℓ does not divide <i>N</i> = <i>pq</i>. The index <i>L</i><sub>ℓ,g</sub>(<i>n</i>) is the exponent of <i>g</i> representing <i>n</i> modulo ℓ.</p>
+    <p class="equation"><i>L</i><sub>ℓ,g</sub>(<i>N</i>) ≡ <i>L</i><sub>ℓ,g</sub>(<i>p</i>) + <i>L</i><sub>ℓ,g</sub>(<i>q</i>) &nbsp; (mod ℓ − 1).</p>
+    <p>Every multiplicative character of this cyclic group is a projection of that index. This includes quadratic, cubic, quartic, quintic, and higher orders dividing ℓ − 1. A finite-field character value can also be computed directly as <i>N</i><sup>(ℓ−1)/d</sup> mod ℓ, without a full discrete-log table.</p>
+    <h2>What the theorem establishes</h2>
+    <ul>
+      <li>General finite unit groups use vectors of cyclic indices, with a precise classification of their characters.</li>
+      <li>The complete compatible residue system lies in the profinite ring. An integer greater than one is not a unit at every modulus.</li>
+      <li>A unit product modulo <i>m</i> has exactly φ(<i>m</i>) ordered residue-pair decompositions. Modulo 31, an index sum of 10 has 30 ordered pairs.</li>
+      <li>These statements classify modular characters and count local possibilities. They do not classify all efficient public functions or prove that factoring is hard.</li>
+    </ul>
+    <h2>A working elliptic-curve witness</h2>
+    <p>On <i>y</i>² = <i>x</i>³ + 2<i>x</i> + 1 modulo 91, start at <i>P</i> = (0, 1). Two doublings give 2<i>P</i> = (1, 89) and 4<i>P</i> = (28, 13). The next doubling needs the inverse of 26; gcd(26, 91) = 13 reveals a factor.</p>
+    <p>The local point orders are 5 modulo 7 and 8 modulo 13. This illustrates the CRT mismatch used by elliptic-curve factoring. Both point groups are abelian; the calculation needs no point-count oracle.</p>
+    <h2>Reproducible evidence</h2>
+    <p>The verifier checks 11,180 unit pairs and 98,608 character cases across five prime moduli, plus 3,000 distinct small semiprimes of at most 19 bits. It also checks 1,160,877 residue-pair memberships across moduli 2 through 200. These are finite checks of the proved identities, with retained inputs, source hashes, measured runtime, hardware, and storage.</p>
+    <p><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/code/index-map">Verifier and instructions</a> · <a href="../../artifacts/index-map/checks.json">Verification receipt</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/artifacts/index-map">Inputs and evidence</a></p>
+  </main>
+  <footer><a href="https://domthedeveloper.com/">Dom the Developer</a> · <a href="https://github.com/DomTheDeveloper/math">Source repository</a></footer>
+</body>
+</html>

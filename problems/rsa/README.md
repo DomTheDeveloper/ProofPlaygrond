@@ -1,5 +1,9 @@
 # RSA, factorization and cryptography
 
+## Index maps and multiplicative characters
+
+[One Product, Many Characters](papers/index-map/) proves how discrete-log coordinates generate finite multiplicative characters, gives the exact residue-pair ambiguity, and explains the CRT mechanism behind elliptic-curve factoring. The results synthesize classical theory and include fresh exact checks; they do not establish a general factoring lower bound. [PDF](papers/index-map/paper.pdf) · [LaTeX](papers/index-map/paper.tex) · [Markdown](papers/index-map/paper.md) · [Verifier](code/index-map/) · [Measured evidence](artifacts/index-map/)
+
 ## Sawtooth Binary Search comparator subseries
 
 The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` decision. [Subseries index](sawtooth-search/) · [All formulas](sawtooth-search/FORMULAS.md) · [Research catalogue](sawtooth-search/paper.pdf) · [Current Python](sawtooth-search/code/sawtooth_search.py) · [Historical comparator implementations](sawtooth-search/code/hilo_catalog.py) · [Finite verifier](sawtooth-search/code/verify.py)

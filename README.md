@@ -102,6 +102,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [One Product, Many Characters](problems/rsa/papers/index-map/) · [PDF](problems/rsa/papers/index-map/paper.pdf) · [LaTeX](problems/rsa/papers/index-map/paper.tex) · [Exact checks](problems/rsa/code/index-map/)
+
 - [Residue crossings and the factor sum modulo eight](problems/rsa/papers/residue-crossings/) · [PDF](problems/rsa/papers/residue-crossings/paper.pdf) · [LaTeX](problems/rsa/papers/residue-crossings/paper.tex) · [Solver and checks](problems/rsa/code/atlas-maps/#residue-crossings)
 
 - [The fourth-root limit for Eisenstein arc certificates](problems/rsa/papers/eisenstein-arcs/) · [PDF](problems/rsa/papers/eisenstein-arcs/paper.pdf) · [LaTeX](problems/rsa/papers/eisenstein-arcs/paper.tex) · [Atlas solver](problems/rsa/code/atlas-maps/)

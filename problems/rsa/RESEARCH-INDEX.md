@@ -8,6 +8,7 @@ The [prime-pair atlas work plan](../../playground/prime-pair-atlas/) collects th
 
 | Conversations or study family | What became precise | Where to look |
 | --- | --- | --- |
+| Universal index map and character crossings | Finite-group characters are projections of chosen index coordinates. The full residue system belongs to the profinite ring; a unit product has exactly one partner for each possible first unit. These facts do not classify all efficient public computations or prove factoring hardness. ECM uses abelian point groups and a CRT mismatch. | [Complete paper](papers/index-map/) · [Exact checks](code/index-map/) · [Evidence](artifacts/index-map/) |
 | Residue crossings and sums of two squares | A fixed-modulus collision theorem and the exact factor sum modulo eight given the two-square bit. | [Proof](papers/residue-crossings/paper.pdf) · [Solver and checks](code/atlas-maps/#residue-crossings) |
 | Sum and gap residue atlas | The public product fixes a squared-sum class at 3 and, for nonsquare units, at 5. Tiled masks preserve exact search certificates. | [Proof](papers/sum-residues/) · [All rows and benchmark](artifacts/sum-residues/) |
 | Fixed −3 residuosity and Eisenstein norms | Two canonical norm representations give a factor. A complete empty sector identifies the inert case under the semiprime promise. The fourth-root coverage bound applies to the polynomial certificates in the paper. | [Paper](papers/eisenstein-arcs/paper.pdf) · [Atlas integration](code/atlas-maps/) |
