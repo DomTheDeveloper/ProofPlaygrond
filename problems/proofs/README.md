@@ -222,6 +222,7 @@ These proof files accompany the larger dossiers in the mathematics bibliography.
 These established problem pages provide the paper, its source, and the supporting formalization or exact certificate where available.
 
 - **When One Block Contains a Shortest Vector** · [Paper](../lattice-support/paper.pdf) · [LaTeX](../lattice-support/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/lattice-support/lean) · [Problem page](../lattice-support/)
+- **The fourth-root limit for Eisenstein arc certificates** · [Complete proof](../rsa/papers/eisenstein-arcs/paper.pdf) · [TeX](../rsa/papers/eisenstein-arcs/paper.tex) · [Source and checks](../rsa/code/atlas-maps/)
 - **Binary Multiplication with Missing Digits Is NP-Complete** · [Paper](../rsa/binary-multiplication/paper.pdf) · [Problem and sources](../rsa/binary-multiplication/)
 - **Perfect 2048** · [Paper](../perfect-2048/paper.pdf) · [Problem and sources](../perfect-2048/)
 - **The Eventual Minimum for Perfect-Power Products** · [Paper](../power-products/paper.pdf) · [Problem and sources](../power-products/)

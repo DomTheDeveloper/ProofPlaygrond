@@ -100,6 +100,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [The fourth-root limit for Eisenstein arc certificates](problems/rsa/papers/eisenstein-arcs/) · [PDF](problems/rsa/papers/eisenstein-arcs/paper.pdf) · [LaTeX](problems/rsa/papers/eisenstein-arcs/paper.tex) · [Atlas solver](problems/rsa/code/atlas-maps/)
+
 - [Sawtooth Binary Search comparator subseries](https://domthedeveloper.com/math/problems/rsa/sawtooth-search/) · [Formula catalogue](problems/rsa/sawtooth-search/FORMULAS.md) · [Current Python](problems/rsa/sawtooth-search/code/sawtooth_search.py) · [Research catalogue](problems/rsa/sawtooth-search/paper.pdf)
 
 - [Sawtooth Search III](problems/rsa/papers/sawtooth-search-iii/) · [PDF](problems/rsa/papers/sawtooth-search-iii/paper.pdf) · [TeX](problems/rsa/papers/sawtooth-search-iii/paper.tex)
