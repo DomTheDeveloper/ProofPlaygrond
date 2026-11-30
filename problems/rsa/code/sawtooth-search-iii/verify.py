@@ -1,6 +1,7 @@
 """Independent small-input checks, run with python3 verify.py."""
 
 from math import isqrt
+from sampling import variance_and_energy
 from class_moments import getPairs, moments, six_hurwitz
 
 
@@ -20,6 +21,12 @@ def main():
             assert getPairs(n) == (p, q)
             for row in (p-1, p, p+1):
                 assert totals.compare_row(n, row) == (p > row) - (p < row)
+            v, uniform, optimal, energy = variance_and_energy(n)
+            assert v == totals.v
+            assert energy == n*n*totals.u - n*v - 2*(1+q**5)
+            assert uniform >= optimal >= 0
+            if n >= 100:
+                assert 8*optimal >= n**4
             count += n % 2
     assert count == 93
     print("All nonsquares from 2 through 500 passed, including 93 odd distinct-prime semiprimes.")
