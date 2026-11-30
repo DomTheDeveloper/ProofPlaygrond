@@ -1,5 +1,7 @@
 # Reproducing the calculations
 
+[Hurwitz cutoff and evaluator checks](hurwitz-cutoff/)
+
 [Replay the eight sawtooth and regulator experiments](sawtooth-regulator/)
 
 [Factor-error Python, historical sources and replay commands](factor-error/README.md)

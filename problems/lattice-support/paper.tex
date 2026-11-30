@@ -1,0 +1,216 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[top=.77in,bottom=.69in,left=.86in,right=.86in,headheight=13pt,headsep=13pt,footskip=21pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array,longtable,calc,xcolor,fancyhdr,titlesec}
+\usepackage{hyperref}
+\definecolor{deep}{HTML}{173D46}
+\definecolor{muted}{HTML}{436770}
+\hypersetup{unicode,colorlinks=true,urlcolor=muted,linkcolor=deep,pdftitle={When One Block Contains a Shortest Vector},pdfauthor={Dom the Developer},pdfsubject={When One Block Contains a Shortest Vector}}
+\setcounter{secnumdepth}{0}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.3pt plus 1pt minus .4pt}
+\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{2pt}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\tightlist}{\setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\color{muted}Cyclotomic ideals and integral lattices}
+\fancyhead[R]{\sffamily\small\color{muted}30 November 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}When One Block Contains a Shortest Vector}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{.6pt}\renewcommand{\footrulewidth}{.3pt}
+\titleformat{\section}{\raggedright\color{deep}\fontsize{25}{27}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\raggedright\color{deep}\fontsize{15.2}{17.5}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{7pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\linespread{1.04}\raggedbottom\emergencystretch=1.2em
+\begin{document}
+\section[When One Block Contains a Shortest Vector]{When One Block Contains\\a Shortest Vector}
+{\large\itshape Exact descent for symmetric cyclotomic ideals and bounds for integral lattices}\par
+{\sffamily Dom the Developer \hfill 30 November 2026}\par
+
+\textbf{Abstract.} Let $K=\mathbb Q(\zeta_{2d})$ and $F=\mathbb Q(\zeta_{2b})$ for powers of two $2\le b\mid d$. Suppose a fractional ideal $I$ of $K$ is invariant under every automorphism fixing $F$. In the Euclidean coefficient norm, $I\cap F$ contains a shortest vector of $I$. Thus one exact shortest-vector computation in dimension $b$ suffices for the original problem in dimension $d$. A binary residue code also gives an exact formula when $F=\mathbb Q$. For higher module rank we bound the support of any strict improvement over a computable vector. For general integral lattices we give a basis-dependent approximation and exactness certificate. Finally, a family of principal ideals has full coefficient support throughout any prescribed approximation radius.
+
+The shortest-vector problem (SVP) asks for a nonzero lattice vector of least length $\lambda_1$. Write $s$ for the input bit length and $n$ for the integer rank. Quasipolynomial time means $2^{(\log(2n))^{O(1)}}\operatorname{poly}(s)$. For a cyclotomic field we use the power basis in its specified order. Its coefficient norm is the canonical Euclidean norm divided by the square root of the field degree when all embeddings are counted. This normalization makes the inclusion of a subfield isometric.
+
+Porter, Mendelsohn and Ling [6] developed dimension reductions for ideal and module SVP using decomposition groups. Here the input condition is directly testable on an ideal basis. The proof tracks the possible leftover power of the ramified prime above two. The binary calculation is a special case of repeated-root cyclic-code theory [8]. We give the argument in full to identify the minimizing vector.
+
+\subsection{1. A certificate from the Gram matrix}\label{a-certificate-from-the-gram-matrix}
+
+Let \(G\) be a positive-definite integral Gram matrix for the input basis. Partition its coordinate indices into \(t\) nonempty blocks of size at most \(b\). Form \(D\) by retaining the diagonal blocks of \(G\) and setting all other entries to zero. Compute an integer \(C\ge1\) for which \(CG-D\succeq0\). Doubling \(C\) and testing positive semidefiniteness with exact rational arithmetic suffices. The search takes polynomial time in the input length because rational positive-definite matrices have polynomial-bit eigenvalue bounds.
+
+Let \(U\) be the least squared length of a nonzero vector supported on one block. Exact SVP in dimension \(b\) computes \(U\). For \(1\le h\le t\), let \(V_h\) be the analogous minimum over vectors supported on at most \(h\) blocks. For \(h<t\), \[
+\min\{V_h,(h+1)U/C\}\ \le\ \lambda_1(L)^2\ \le\ V_h.
+\]
+
+\textbf{Proof.} A vector \(z\) with \(k\) occupied blocks has \(z^TDz\ge kU\), since every occupied block contributes at least \(U\). Hence \(z^TGz\ge kU/C\). Vectors in at most \(h\) blocks are covered by \(V_h\). Every other vector has \(k\ge h+1\). Taking the minimum proves both inequalities. For \(h=t\), \(V_h\) is exact by definition.
+
+\clearpage
+\subsection{2. Turning the certificate into two algorithms}\label{turning-the-certificate-into-two-algorithms}
+
+Computing the best single block gives a \(\sqrt C\)-approximation. More generally, since \(V_h\le U\), the vector attaining \(V_h\) is within a factor \(\max\{1,\sqrt{C/(h+1)}\}\) of shortest for \(h<t\). The measured test \(CV_h\le(h+1)U\) certifies exactness. An integer \(h\ge C-1\), or \(h=t\), always suffices.
+
+Each choice of \(h\) blocks yields an SVP of dimension at most \(bh\). Every smaller support lies inside at least one such choice. Applying deterministic exact SVP {[}1{]} gives time \(\binom th 2^{O(bh)}\operatorname{poly}(s)\). Computing the cost of an indexed support reversibly and applying quantum minimum finding {[}2{]} gives bounded-error time \[
+\sqrt{\binom th}\;2^{O(bh)}\operatorname{poly}(s).
+\] Supports can be indexed and unranked in polynomial time. Thus polylogarithmic \(b\) and polynomial \(C\) give a polynomial approximation factor in quasipolynomial time by taking \(h=1\). Polylogarithmic \(b\) and \(C\) suffice for exact SVP. The success of the quantum minimum search is probabilistic. Exhaustive support search yields the deterministic certificate.
+
+\textbf{Dependence on the basis.} Set \(B=\left(\begin{smallmatrix}a&a+1\\a-1&a\end{smallmatrix}\right)\) for \(a\ge2\). Its determinant is one, so \(B\mathbb Z^2=\mathbb Z^2\) and the actual minimum is one. In the displayed basis, both individual columns have length at least \(a\). For the singleton partition of \(G=B^TB\), the bound \(U\le C\lambda_1^2\) forces \(C\ge a^2\). Positive-definiteness and integrality alone do not control this certificate.
+
+\subsection{3. Fixed-rank modules with a subfield symmetry}\label{fixed-rank-modules-with-a-subfield-symmetry}
+
+Let \(d\ge2\) and \(b\mid d\) be powers of two. Put \(x=\zeta_{2d}\), \(t=d/b\), \(y=x^t\), \(R=\mathbb Z[x]\), \(S=\mathbb Z[y]\), \(K=\mathbb Q(x)\) and \(F=\mathbb Q(y)\). Give \(K^r\) the Euclidean norm of its rational coefficient vectors in the power basis. We use full \(R\)-lattices \(M\subset K^r\), supplied by a rational coefficient basis. Their integer rank is \(rd\).
+
+Every \(v\in K^r\) has a unique expansion \(v=\sum_{j=0}^{t-1}x^jv_j\) with \(v_j\in F^r\). The coefficient blocks are orthogonal. Let \(P\) be the image of \(M\) under extraction of the constant block, and set \(J=M\cap F^r\). Multiplication by powers of \(x\) shows that every block has image \(P\). Thus \(JR\subseteq M\subseteq PR\) and every occupied block has length at least \(\mu=\lambda_1(P)\). Both \(P\) and \(J\) have integer rank \(rb\) and are computable by integer linear algebra.
+
+\textbf{Theorem.} Suppose every automorphism of \(K\) fixing \(F\), acting coordinatewise, preserves \(M\). Define \(A_1=2\) and \(A_r=4A_{r-1}^2\) for \(r>1\). Then \(A_rP\subseteq J\) and \(tP\subseteq J\). These two inclusions control both approximation and exact search.
+
+\clearpage
+\subsection{4. Proof of the subfield theorem}\label{proof-of-the-subfield-theorem}
+
+\textbf{The trace bound.} The conjugates of \(x\) over \(F\) are the \(t\) roots of \(X^t-y\). Consequently \(\operatorname{Tr}_{K/F}(v)=t v_0\). Stability puts this sum in \(J\), giving \(tP\subseteq J\).
+
+\textbf{Rank one.} A Galois-stable fractional ideal \(I\) of \(R\) has the form \(I=\mathfrak P^j BR\) for a fractional ideal \(B\) of \(S\), where \(\mathfrak P\) is the unique prime above 2 and \(0\le j<t\). Indeed, away from 2 the extension is unramified and valuations are constant on each orbit over a prime of \(S\). At 2, divide the valuation by the relative ramification index \(t\) with remainder \(j\). Total ramification in the power-of-two cyclotomic tower gives \(v_{\mathfrak P}(2)=d\) {[}3{]}. Thus \(2BR\subseteq I\subseteq BR\). All coefficient blocks of \(I\) lie in \(B\), and \(2B\subseteq I\cap F\). This proves the assertion for \(r=1\).
+
+\textbf{Induction.} Identify the kernel of the last coordinate map on \(M\) with \(M'\subset K^{r-1}\), and call its image \(I\subset K\). Both are stable. Write \(J'=M'\cap F^{r-1}\) and \(A=A_{r-1}\). The induction hypothesis gives \(AM'\subseteq J'R\subseteq M'\) by applying the coefficient inclusions to every block.
+
+For \(w\in I\cap F\), take a lift \((u,w)\in M\). Then \(\sigma u-u\in M'\) for every \(\sigma\in\operatorname{Gal}(K/F)\). For \(0<j<t\), let \(e\) be the exponent of 2 in \(j\) and choose \(\sigma_j(x)=x^{1+d/2^e}\). This odd exponent is \(1\bmod 2b\), so it fixes \(F\). It sends \(x^j\) to \(-x^j\) and permutes the block lines \(x^iF\). The \(j\)th coefficient of \(\sigma_j u-u\) is therefore \(-2u_j\). It follows that \(2Au_j\in J'\) for every \(j>0\). Subtracting those blocks from \(2A(u,w)\) now gives \[
+(2Au_0,2Aw)\in J.
+\]
+
+Take any \((v,z)\in M\). By the rank-one case each coefficient \(z_j\) of \(z\in I\) satisfies \(2z_j\in I\cap F\). The lift just proved yields \(c_j\in J\) with last coordinate \(4Az_j\). Hence \(4A(v,z)-\sum_j x^jc_j\in M'\). Multiplication by \(A\) puts the difference in \(J'R\), so \(4A^2 M\subseteq JR\). Taking the constant block gives \(A_rP\subseteq J\) and completes the induction.
+
+\textbf{Algorithm and time.} Let \(H=\min(t,A_r)\). An exact shortest \(p\in P\) yields \(Hp\in M\) of length \(H\mu\). A vector strictly shorter has fewer than \(H^2\) occupied blocks. Search supports of size \(h=\min(t,\max(1,H^2-1))\), computing a basis of each intersection \(M\cap\bigoplus_{j\in T}x^jF^r\) and solving exact SVP in rank at most \(rbh\). Keep the best vector including \(Hp\). This costs \(\binom th 2^{O(rbh)}\operatorname{poly}(s)\). Quantum minimum finding replaces the binomial by its square root. For fixed \(r\) and polylogarithmic \(b\) this is quasipolynomial. The rank-two bound is \(A_2=16\), so the support exponent can be large. Stability can itself be checked from the basis by testing the images under the field automorphisms.
+
+\clearpage
+\subsection{5. Exact contraction of a stable ideal}
+Keep the notation of §3, take $r=1$, and write $\mathfrak P=(1-x)R$ and $\mathfrak p=(1-y)S$. These lie above two, their residue fields are $\mathbb F_2$, and $\mathfrak p R=\mathfrak P^t$. The same notation covers $b=1$, where $y=-1$ and $\mathfrak p=2\mathbb Z$.
+
+\textbf{Theorem 5.1.} If $I$ is a nonzero fractional ideal of $R$ stable under $\operatorname{Gal}(K/F)$ and $b\ge2$, then, in the coefficient norm,
+\[
+                  \boxed{\lambda_1(I)=\lambda_1(I\cap F).}
+\]
+In particular, a shortest vector of the contraction, regarded as an element of $I$, solves the original SVP.
+
+\textbf{Identifying the two base ideals.} By §4, $I=\mathfrak P^jBR$ with $0\le j<t$. Its constant projection is precisely $B$. Indeed, $I\subset BR$ and $(1-x)^j p\in I$ has constant block $p$ for every $p\in B$, since $j<t$. For $z\in F^\times$, the relative valuation at $\mathfrak P$ is $t$ times the valuation at $\mathfrak p$. The other primes impose exactly the conditions defining $B$. Therefore
+\[
+ J=I\cap F=\begin{cases}
+ B&j=0,\\ \mathfrak p B&j>0.
+ \end{cases}
+\]
+Projection and contraction come directly from a rational basis by taking an image and an integer kernel after clearing denominators. Also $[BR:I]=2^j$, since the successive ideal quotients at $\mathfrak P$ have size two.
+
+\textbf{Proof of Theorem 5.1.} Write $U=\lambda_1(B)^2$ and $c=\lambda_1(J)^2$. If $j=0$, then $c=U$. If $j>0$, take $p\in B$ with $\|p\|^2=U$ and set $i=y^{b/2}$. Since $i^2=-1$ and $y\equiv1\bmod\mathfrak p$, we have $(1+i)p\in\mathfrak pB=J$. Multiplication by $1+i$ multiplies squared length by $(1+i)(1-i)=2$ in the trace norm. Hence $c\le 2U$ in both cases.
+
+For any nonzero $v=\sum x^k v_k\in I$, each occupied block $v_k$ lies in $B$ and contributes at least $U$ to its squared length. If $v$ has two or more occupied blocks its squared length is at least $2U\ge c$. If it has one, say $v=x^kp$, multiplication by the unit $x^{-k}$ gives $p\in J$ of the same length. A vector attaining $c$ in $J$ attains the bound in $I$.\hfill$\square$
+
+\textbf{Algorithm.} Compute $J$ and run exact SVP on its $b$-dimensional coefficient lattice. The running time is $2^{O(b)}\operatorname{poly}(s)$ by [1]. Stability can be verified by comparing the input lattice with its conjugates using Hermite normal forms. All operations other than the one SVP call take polynomial time. This gives polynomial time when $b=O(\log n)$, including $b=2$, and quasipolynomial time when $b$ is polylogarithmic.
+
+\textbf{Corollary 5.2 (Gaussian index formula).} When $F=\mathbb Q(i)$ and $I\subset R$ is integral and stable over $F$, the squared shortest length follows from an integer determinant:
+\[
+              \lambda_1(I)^2=[\mathbb Z[i]:I\cap\mathbb Q(i)].
+\]
+Indeed $J$ is an ideal of the Euclidean ring $\mathbb Z[i]$, so $J=(a+bi)$ for some integers $a,b$. Its nonzero vectors have squared lengths $(a^2+b^2)(u^2+v^2)$, with minimum $a^2+b^2$. The multiplication matrix has columns $(a,b)$ and $(-b,a)$, hence determinant $a^2+b^2$. Theorem 5.1 yields the formula. A Gaussian gcd of the elements of a $\mathbb Z$-basis of $J$ gives an explicit shortest vector.
+
+\clearpage
+\subsection{6. The rational base and the binary residue calculation}
+\textbf{Theorem 6.1.} With $U=\lambda_1(B)^2$ and $W=\lambda_1(\mathfrak p B)^2$, the exact minimum for every $b\ge1$ is
+\[
+\lambda_1(I)^2 =
+\begin{cases}
+ U & j=0,\\
+ \min\{W,2U\} & 0<j\le t/2,\\
+ W & t/2<j<t.
+\end{cases}
+\]
+This requires at most two base-field minima. Since $2B\subset\mathfrak pB$, we always have $W\le4U$.
+
+\textbf{Reduction modulo $\mathfrak p$.} The invertible ideal $B$ has $B/\mathfrak pB$ of dimension one over $\mathbb F_2$ (localize at $\mathfrak p$, where $B$ is principal). Choosing its nonzero residue identifies $BR/\mathfrak pBR$ with the binary polynomials of degree $<t$. Multiplication by $x$ is cyclic shift because $x^t=y\equiv1$. The image of $I=(1-x)^jBR$ consists of the multiples of $(1+X)^j$ modulo $(1+X)^t=X^t+1$. Since $(1+X)^j$ divides the modulus, ordinary divisibility of the representative is equivalent. As $\mathfrak pBR=\mathfrak P^tBR\subset I$, this condition characterizes membership inside $BR$.
+
+\textbf{Minimum.} If $j=0$ the block sum is orthogonal with a shortest base vector. For $j>0$, a nonzero vector with zero residue has some nonzero coefficient in $\mathfrak pB$, hence costs at least $W$. A nonzero residue is divisible by $X+1$ and has even Hamming weight, hence costs at least $2U$. The pure base block of cost $W$ belongs to $I$. For $0<j\le t/2$, take a shortest $p\in B$. The two-block vector $(1-x^{t/2})p$ costs $2U$ and belongs to $I$: its residue is either zero or a multiple of $1+X^{t/2}=(1+X)^{t/2}$. This proves the middle line.
+
+Suppose $t/2<j<t$. A nonzero residue representative has the form $(1+X^{t/2})g$, where $\deg g<t/2$ and $X+1$ divides $g$. Its two disjoint halves are copies of $g$, so its weight is at least four. Its cost is at least $4U\ge W$. The pure base block attains $W$.\hfill$\square$
+
+\textbf{Two examples.} For $F=\mathbb Q$ and $B=m\mathbb Z$ with $m>0$ rational, $U=m^2$, $W=4m^2$. In degree eight the successive squared minima for $j=0,\ldots,7$ are $m^2$ times $(1,2,2,2,2,4,4,4)$. For $F=\mathbb Q(i)$, $B=(2+i)\mathbb Z[i]$, $d=8$, the values are $(5,10,10,10)$, all attained in $F$. Over $\mathbb Q$, the middle regime can genuinely require two rational coefficient blocks.
+
+The integral coefficient version for $B=\mathbb Z$ is formalized as \texttt{RationalBase.exact\_minimum}. Its domain is all nonzero $f\in\mathbb Z[X]$ of degree below $t$ whose reduction modulo two is divisible by $(1+X)^j$. The witnesses in the three cases are $1$, $1+X^{t/2}$, and $2$. A zero residue forces a nonzero even coefficient of absolute value at least two. A nonzero residue has squared coefficient norm at least its Hamming weight. These two lower bounds prove optimality for all $t=2,4,8,\ldots$.
+
+\clearpage
+\subsection{7. A dense family that defeats every fixed support search}\label{a-dense-family-that-defeats-every-fixed-support-search}
+
+\textbf{Theorem.} For any power of two \(d\ge2\) and factor \(\Gamma\ge1\), there is an integral principal ideal in \(R\) for which every nonzero vector of length at most \(\Gamma\lambda_1\) has \textbf{all \(d\) coefficients nonzero}. For polynomial \(\Gamma\), the construction has polynomial bit length in \(d\).
+
+Choose an integer \(a>2\Gamma\), let \(D=a^d+1\), and put \[
+u=\frac{a+x}{a+x^{-1}},\qquad g=Du,\qquad I=gR .
+\] The finite geometric-series identity shows \(D/(a+x^{-1})\in R\). As \(u\bar u=1\), multiplication by \(u\) preserves the coefficient Euclidean norm. This follows, for example, from \(\|z\|^2=d^{-1}\operatorname{Tr}_{K/\mathbb Q}(z\bar z)\). Thus \(\lambda_1(I)=D\), and all candidates within factor \(\Gamma\) are \(Duz\) with \(z\in R\) and \(0<\|z\|\le\Gamma\).
+
+Write \(X\) for signed cyclic shift and \(v=uz\). Then \[
+a(v-z)=Xz-X^{-1}v,\qquad \|v-z\|_\infty\le2\Gamma/a<1 .
+\] If any \(v_j\) were integral, it would equal \(z_j\). The equation then makes \((X^{-1}v)_j\) integral, so the next coordinate of \(v\) is also integral. Following the cycle gives \(v=z\) and \((X-X^{-1})z=0\). Multiplication by \(x-x^{-1}\) is injective in \(K\), a contradiction. In particular every coordinate of \(v\) is nonzero. This proves the claim for even one omitted coefficient, and hence for every proper union of coefficient blocks.
+
+\textbf{Exact recovery in the same family.} Given only an integral ideal basis, compute \(N=[R:I]\). For any ideal admitting a generator with \(g\bar g=c\in\mathbb Q\), integrality makes \(c\) a positive integer and \(N^2=c^d\). Test this root and \(I\bar I=cR\). Theorem 1.3 of Lenstra and Silverberg {[}4{]} then decides whether a generator with that product exists, and computes one in deterministic polynomial time when it does. Its multiplication scales lengths by \(\sqrt c\), giving an exact shortest vector. This succeeds on the dense family despite complete failure of sparse-coordinate search.
+
+\textbf{Finite checks.} At \(d=8\), \(\Gamma=3\), \(a=7\), and \(D=5{,}764{,}802\), exact integer enumeration found 33,808 nonzero vectors through radius \(3D\). Every vector used all eight coordinates. The enumeration covered the multiplier ball \(0<\|z\|^2\le9\) and verified that the multiplication matrix of \(g\) has Gram matrix \(D^2 I_8\). A separate check used the Hermite normal form of the ideal, recovered \(D\) from its index and \(a\) from \(D-1\), and verified equality with the reconstructed principal ideal. This last check uses the displayed family formula.
+
+\clearpage
+\subsection{8. Exact search from a hidden generator norm in a small field}\label{exact-search-from-a-hidden-generator-norm-in-a-small-field}
+
+The dense example has a scalar generator norm \(g\bar g\). A similar argument works when this relative norm lies in a small field, even if the ideal basis conceals the generator.
+
+\textbf{Theorem.} Use the notation of §3 with \(b\ge2\). Set \(E=F\cap\mathbb R\) and \(m=[E:\mathbb Q]=b/2\). Given an integral ideal \(I\subset R\) by an ordinary coefficient basis, one can decide whether it admits a generator \(g\) with \(g\bar g\in E\) in time \(2^{O(b^2\log(2b))}\operatorname{poly}(s)\). In the affirmative case one finds an exact shortest vector within the same bound.
+
+\textbf{Finding a short list of candidate norms.} Compute the ideal \(B=(I\bar I)\cap E\) of \(\mathcal O_E\) by integer linear algebra and its absolute norm \(N=[\mathcal O_E:B]\). If a desired generator exists, then \(B=w\mathcal O_E\) for \(w=g\bar g\), which is positive at every real embedding. In particular \(N=\prod_\tau \tau(w)\).
+
+For prime-power conductor \(2b\), the cyclotomic units \(u_j=(y^j-1)/(y-1)\) indexed by representatives of \((\mathbb Z/2b)^\times/\{\pm1\}\) other than 1 give \(m-1\) independent log vectors {[}5{]}. Thus the logs of \(u_j\bar u_j\) span the trace-zero hyperplane in \(\mathbb R^m\). Each of their coordinates has absolute value at most \(2\log(2b)\), by the sine formula for the distance between roots of unity. Subtract the mean from the log vector of \(w\), expand it in this basis, and round the negatives of its coefficients to nearest integers. Multiplying \(g\) by the associated product of units produces another generator with norm \(w'\) satisfying \[
+0<\tau(w')\le (2b)^m N^{1/m}\qquad\text{for every real embedding }\tau .
+\] This is an existence bound. The algorithm can enumerate candidates without knowing \(g\) or those exponents.
+
+\textbf{Enumeration and recovery.} In the real embedding lattice of \(B\), every \(0\ne v\in B\) has Euclidean length at least \(\sqrt m\,N^{1/m}\) by the arithmetic-geometric mean inequality and \(|N_{E/\mathbb Q}(v)|\ge N\). Enumerate the ball of radius \(\sqrt m(2b)^m\lceil N^{1/m}\rceil\), using the exact trace Gram matrix. In an LLL-reduced basis, every Gram--Schmidt length is at least \(2^{-(m-1)/2}\lambda_1(B)\). Each of the \(m\) enumeration levels therefore has at most \(1+4(2b)^m 2^{(m-1)/2}\) choices, proving the time bound including intermediate nodes. For every totally positive candidate \(w'\) with \(w'R=I\bar I\), apply {[}4, Thm. 1.3{]} to recover a matching generator \(g'\) if it exists.
+
+For \(f=\sum_j x^jf_j\) with \(f_j\in S\), relative trace kills every cross term, giving \[
+\|g'f\|^2=\sum_{j=0}^{t-1}\frac1b\operatorname{Tr}_{F/\mathbb Q}(w'f_j\bar f_j).
+\] The minimum is attained in one block. Solve exact SVP for this positive rational form of rank \(b\) and multiply its minimizing element by \(g'\). This completes both the decision procedure and the search proof.
+
+\clearpage
+\subsection{9. A split-prime obstruction}\label{which-instances-remain}
+
+\textbf{A family outside both subfield reductions.} Take a prime \(p\equiv1\pmod{2d}\), a primitive \(2d\)th root \(\omega\bmod p\), and the ideal \(I=(p,x-\omega)\). Evaluation at \(\omega\) identifies \(R/I\) with \(\mathbb F_p\). The Galois conjugates of \(I\) correspond to the \(d\) distinct primitive roots modulo \(p\), so the stabilizer of \(I\) is trivial. The product \(I\bar I\) corresponds to the unordered pair \(\{\omega,\omega^{-1}\}\) and has stabilizer precisely \(\{1,-1\}\). If \(b<d/2\), then \(|\operatorname{Gal}(K/F)|>2\). Hence neither stability of \(I\) over \(F\) nor a generator with \(g\bar g\in F\) is possible.
+
+An individual instance can still admit a short certificate. At \(d=8\), \(p=97\), \(\omega=8\), the element \(f=-1-x+x^3+x^5\) evaluates to \(33{,}271=343\cdot97\). Its squared norm is four. For every nonzero \(v\in I\), the arithmetic-geometric mean inequality over the embeddings gives \(\|v\|^2\ge |N_{K/\mathbb Q}(v)|^{2/d}\ge 97^{1/4}>3\). Integrality of squared length proves that \(f\) is shortest. Finding comparably sharp witnesses uniformly over growing dimensions remains a separate problem.
+
+\textbf{A check directly from ideal bases.} Let $X$ denote the signed shift matrix for multiplication by $x$. For rational base degree one, take the column Hermite normal form $H$ of $(1-X)^j$ (here $1$ denotes the identity). Enumerating all integral vectors of squared length at most four and testing $H^{-1}v\in\mathbb Z^d$ verifies every regime for $d=2,4,8,16$. For $d=8$ and $B=(2+i)\mathbb Z[i]$, use $(2+X^4)(1-X)^j$ and squared-length cutoff ten. The four minima are $5,10,10,10$. These finite basis computations do not use the residue criterion.
+
+\textbf{Scope.} For arbitrary integral Gram matrices, even an integer basis \(B\) for a general Euclidean lattice gives such an input by forming \(B^TB\). An exact general quantum solver with quasipolynomial runtime would put NP in bounded-error quantum quasipolynomial time via the classical randomized hardness reduction {[}7{]}. For arbitrary cyclotomic modules, small module rank guarantees cyclic rotations of vectors, while stability under field automorphisms is an additional condition. The missing general step is to obtain a polynomial approximation guarantee or an exact short-vector search without the extra tests in §§1--8. Subfield methods for selected ideals and modules also appear in {[}6{]}.
+
+\clearpage
+\subsection{10. Implications and scope of verification}
+\textbf{What the symmetry buys.} A stable ideal in degree $d$ with $b\ge2$ has a shortest vector in a specified subspace of dimension $b$. One can compute this subspace intersection before solving any SVP. Ties can occur with vectors having more occupied blocks. For fixed higher module rank, the denominator bound instead controls how many blocks a strictly shorter competitor may occupy. At rank two the bound is 255 blocks and gives an asymptotic guarantee with potentially large cost.
+
+\textbf{Quantum and cryptographic implications.} In the general support search, quantum minimum finding reduces the number of evaluations of an independently computable support cost. For stable ideals in Theorem 5.1 a classical algorithm already needs only one such computation. Extending either result to a cryptographic hardness assumption would require a reduction covering that assumption's problem, metric and instance distribution. The split-prime example already shows why low module rank alone cannot guarantee the subfield hypothesis. The dense example shows why sparsity of a shortest or approximately shortest vector also requires justification.
+
+\textbf{Formal verification.} The companion Lean project checks the finite-sum support certificate and exactness comparison, the rank-constant recurrence and lift arithmetic, the full rational-base minimum in the integer polynomial model for every dyadic degree, the binary weight bounds, attainment of the one-block minimum in a coordinate array, the Gaussian norm and determinant, the metric identities for a quarter-turn and a unit phase, and the density propagation recurrence. It also checks the exact minimum for the degree-eight split-prime instance, including the lower bound for every integer vector. The identification of the ideal contraction and residue module, the Galois argument, and the running-time proofs are given in mathematical prose. The project README maps the formal statements to the sections above.
+
+\textbf{Provenance.} This AI-assisted research note gives independently specified problems and proofs. The title digest that prompted this work establishes only a string match. The theorems here have their own stated hypotheses. We make no claim of priority for subfield descent or repeated-root code bounds.
+
+\subsection{References}\label{sources}
+
+{\small\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  D. Micciancio and P. Voulgaris. \emph{A deterministic single exponential time algorithm for most lattice problems based on Voronoi cell computations.} \href{https://cseweb.ucsd.edu/~pvoulgar/files/voronoi_full.pdf}{Paper}.
+\item
+  C. Dürr and P. Høyer. \emph{A quantum algorithm for finding the minimum.} \href{https://arxiv.org/abs/quant-ph/9607014}{arXiv}.
+\item
+  H. Cohen. \emph{Number Theory, Volume I}. §3.5, cyclotomic fields and ramification. \href{https://link.springer.com/book/10.1007/978-0-387-49923-9}{Publisher}.
+\item
+  H. W. Lenstra Jr.~and A. Silverberg. \emph{Testing isomorphism of lattices over CM-orders.} Theorem 1.3. \href{https://arxiv.org/abs/1706.07373}{Paper}.
+\item
+  R. Cramer, L. Ducas, C. Peikert, and O. Regev. \emph{Recovering short generators of principal ideals in cyclotomic rings.} Lemma 2.7 and Theorem 2.8. \href{https://www.cwi.nl/documents/199019/logunit_web.pdf}{Paper}.
+\item
+  C. Porter, A. Mendelsohn and C. Ling.~\emph{Subfield algorithms for ideal- and module-SVP based on the decomposition group.} \href{https://arxiv.org/abs/2105.03219}{arXiv}.
+\item
+  D. Micciancio. \emph{The shortest vector in a lattice is hard to approximate to within some constant.} \href{https://cseweb.ucsd.edu/~daniele/papers/SVP.pdf}{Paper}.
+\item G. Castagnoli, J. L. Massey, P. A. Schoeller and N. von Seemann. \emph{On repeated-root cyclic codes.} IEEE Trans. Inform. Theory 37 (1991), 337--342. \href{https://www.isiweb.ee.ethz.ch/archive/massey_pub/pdf/BI433.pdf}{Paper}.
+\end{enumerate}}
+
+\end{document}

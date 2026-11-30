@@ -14,8 +14,11 @@ by Dom the Developer
 
 [RSA and cryptography collection](problems/rsa/) · [Factoring research artifacts](problems/rsa/artifacts/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
 
+[Sawtooth Search IV](problems/rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](problems/rsa/papers/hurwitz-cutoff/)
+
 ## Number theory
 
+- [When One Block Contains a Shortest Vector](problems/lattice-support/) · [PDF](problems/lattice-support/paper.pdf) · [LaTeX](problems/lattice-support/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/lattice-support/lean)
 - [Fixed Points of a Proper-Divisor Sum](https://domthedeveloper.com/math/problems/divisor-sums/) · [PDF](problems/divisor-sums/paper.pdf) · [LaTeX](problems/divisor-sums/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/divisor-sums/lean)
 - [The Eventual Minimum for Perfect-Power Products](https://domthedeveloper.com/math/problems/power-products/) · [PDF](problems/power-products/paper.pdf) · [LaTeX](problems/power-products/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/power-products/lean)
 - [Equal Pairwise GCDs and LCMs in Families of Almost Primes](problems/rsa/papers/gcd-sunflowers/paper.pdf) · [Markdown](problems/rsa/papers/gcd-sunflowers/paper.md) · [Lean](problems/rsa/lean/projects/gcd-sunflowers/) · [Witnesses and verification](problems/rsa/artifacts/gcd-sunflowers/)

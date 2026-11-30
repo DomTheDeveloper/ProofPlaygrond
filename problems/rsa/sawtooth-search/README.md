@@ -1,5 +1,7 @@
 # Sawtooth Binary Search: the comparator subseries
 
+[Sawtooth Search IV](../papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](../papers/hurwitz-cutoff/)
+
 Sawtooth Binary Search arranges each distinct-prime semiprime \(N=pq\), with
 \(p>q\), on the row labelled by its larger prime \(p\).  The outer search is a
 binary search over possible rows.  Its central question is the comparator

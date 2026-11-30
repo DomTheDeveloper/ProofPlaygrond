@@ -4,10 +4,13 @@ by Dom the Developer
 
 [Browse the proof directory](https://domthedeveloper.com/math/problems/proofs/) · [Mathematics work](../../)
 
+[Sawtooth Search IV](../rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](../rsa/papers/hurwitz-cutoff/) · [Checked arithmetic](../rsa/lean/HurwitzCutoffAudit.lean)
+
 ## Short proofs
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **Residues with a prescribed decimal length and digit sum** — Two complementary blocks realize every residue compatible with the digit sum and the modulus, with an explicit logarithmic margin. · [Read proof](short/decimal-residues.html) · [PDF](short/decimal-residues.pdf) · [Lean proof](lean/DecimalResidues.lean)
 - **Which moduli equidistribute the Lerch quotients?** — Every residue has the same limiting frequency among prime inputs exactly for moduli of the form 2ᵃ3ᵇ. · [Read proof](short/lerch-distribution.html) · [PDF](short/lerch-distribution.pdf) · [Exact checker](short/lerch-distribution.py)
 - **Squares with exactly two binary zeros** — The five squares are 4, 9, 25, 121 and 32761. The maximum Hamming weight is 13, attained only at 181². · [Read proof](short/two-zero-squares.html) · [PDF](short/two-zero-squares.pdf) · [Lean proof](lean/TwoZeroSquares.lean)
 - **Smith forms of cubic-lattice sphere counts** — All four parity blocks have Smith factors c, 16c, 256c, … at every rectangular size, with the radius and dimension offsets specified in the proof. · [Proof](short/lattice-smith.html) · [PDF](short/lattice-smith.pdf) · [Checker](short/lattice-smith-check.py)
@@ -213,6 +216,7 @@ These proof files accompany the larger dossiers in the mathematics bibliography.
 
 These established problem pages provide the paper, its source, and the supporting formalization or exact certificate where available.
 
+- **When One Block Contains a Shortest Vector** · [Paper](../lattice-support/paper.pdf) · [LaTeX](../lattice-support/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/lattice-support/lean) · [Problem page](../lattice-support/)
 - **Binary Multiplication with Missing Digits Is NP-Complete** · [Paper](../rsa/binary-multiplication/paper.pdf) · [Problem and sources](../rsa/binary-multiplication/)
 - **Perfect 2048** · [Paper](../perfect-2048/paper.pdf) · [Problem and sources](../perfect-2048/)
 - **The Eventual Minimum for Perfect-Power Products** · [Paper](../power-products/paper.pdf) · [Problem and sources](../power-products/)
