@@ -249,4 +249,48 @@ theorem sigmaCollision : inStudy 71 59 ∧ inStudy 79 53 ∧
 theorem squaresCollision : inStudy 37 29 ∧ inStudy 41 23 ∧
     squares 37 29 = 2210 ∧ squares 41 23 = 2210 := by decide
 
+/-- Sparse integer polynomial. A term represents coefficient * X^i * Y^j. -/
+structure Monomial where
+  coefficient : Int
+  i : Nat
+  j : Nat
+
+def evaluate (terms : List Monomial) (x y : Int) : Int :=
+  (terms.map (fun t => t.coefficient * x^t.i * y^t.j)).sum
+
+/-- Substitute Y = N/X and multiply through by X^d, where every j ≤ d. -/
+def specialize (terms : List Monomial) (d : Nat) (n x : Int) : Int :=
+  (terms.map (fun t => t.coefficient * x^t.i * n^t.j * x^(d-t.j))).sum
+
+theorem specializeAtProduct (terms : List Monomial) (d : Nat) (p q : Int)
+    (hd : ∀ t ∈ terms, t.j ≤ d) :
+    specialize terms d (p*q) p = p^d * evaluate terms p q := by
+  induction terms with
+  | nil => simp [evaluate, specialize]
+  | cons t ts ih =>
+    have hj := hd t (by simp)
+    have htail := ih (fun u hu => hd u (by simp [hu]))
+    have hp : p^t.j * p^(d-t.j) = p^d := by
+      rw [← Int.pow_add, Nat.add_sub_of_le hj]
+    change t.coefficient * p^t.i * (p*q)^t.j * p^(d-t.j) + specialize ts d (p*q) p =
+      p^d * (t.coefficient * p^t.i * q^t.j + evaluate ts p q)
+    rw [htail, Int.mul_pow, Int.mul_add]
+    congr 1
+    rw [← hp]
+    ac_rfl
+
+theorem observationHasRoot (terms : List Monomial) (d : Nat) (p q v : Int)
+    (hd : ∀ t ∈ terms, t.j ≤ d) (hv : v = evaluate terms p q) :
+    specialize terms d (p*q) p - v * p^d = 0 := by
+  rw [specializeAtProduct terms d p q hd, hv, Int.mul_comm]
+  omega
+
+/-- Two identities for the weighted quadratic on a fixed product. -/
+theorem weightedNormIdentities (a b p q : Int) :
+    let t := a*p^2 + b*q^2
+    let n := p*q
+    t^2 - 4*a*b*n^2 = (a*p^2-b*q^2)^2 ∧ a*p^4 - t*p^2 + b*n^2 = 0 := by
+  dsimp
+  constructor <;> grind
+
 end RSA.FunctionMap

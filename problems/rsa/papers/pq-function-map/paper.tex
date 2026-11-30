@@ -3,8 +3,8 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,booktabs,array,graphicx,microtype}
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
-\hypersetup{pdftitle={Sawtooth Search V: A Map of 100 Functions of p and q},pdfauthor={@domthedeveloper}}
-\graphicspath{{../../artifacts/sawtooth-search-v/figures/}}
+\hypersetup{pdftitle={Prime-Pair Function Map: What the Product and One Observation Determine},pdfauthor={@domthedeveloper}}
+\graphicspath{{../../artifacts/pq-function-map/figures/}}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
 \setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
 \newcommand{\floor}[1]{\lfloor #1\rfloor}
@@ -14,17 +14,17 @@
 \newcommand{\qedmark}{\hfill\(\square\)}
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Sawtooth Search V}\\[3pt]
-{\Large A Map of 100 Functions of \(p\) and \(q\)}\\[5pt]
+{\LARGE\bfseries Prime-Pair Function Map}\\[3pt]
+{\Large What the Product and One Observation Determine}\\[5pt]
 \texttt{@domthedeveloper}\qquad November 30, 2026
 \end{center}
 
-\textbf{Abstract.} Which functions preserve a prime pair, and which can we compute
-from its product? On 20,095 equally weighted pairs, 39 of 100 named functions and
-1,179 of 10,000 generated expressions are lossless. One proved decoder accounts
-for 1,000. All other 179 acquire collisions when the larger prime bound rises to 10,000.
-Five reported uniqueness percentages reproduce. A shortest-path census refutes the
-proposed route classification. We obtain no improvement in factoring.
+\textbf{Abstract.} On 20,095 equally weighted prime pairs, 39 of 100 named functions
+and 1,179 of 10,000 generated expressions identify every pair from their value alone.
+With the product already known, 4,000 polynomial observations and 1,000 rounded
+norms admit polynomial-time recovery if their value is supplied. We prove a
+classification for fixed polynomials and a precision bound for the rounded case.
+A product-only midpoint estimates the rounded norm within \(N^{1/4}\) on 4.90\% of the largest test band. We obtain no faster algorithm for factoring the product alone.
 
 \section*{1\quad What the measurements count}
 Enumerate primes with \(5\le q<p\le2q\) and \(p<2000\). Each of the \(M=20{,}095\)
@@ -62,7 +62,7 @@ evaluation from \(N\). The companion labelled plot gives every name and ID. Righ
 
 \newpage
 \section*{2\quad What a fast inverse receives}
-The inverse gets the displayed value alone. It receives \(N\) only when the value includes
+For the catalogue tags, the inverse gets the displayed value alone. It receives \(N\) only when the value includes
 it. \emph{Fast} means a uniform classical algorithm polynomial in the bit length of the
 specified value. A public evaluation must run in time polynomial in \(\log N\), including
 writing its output. \emph{Uses \(p,q\)} describes the evaluator available to us.
@@ -118,7 +118,8 @@ in-range pairs. The Lean certificates also test primality, ordering and bounds.
 \end{center}
 
 \newpage
-\section*{3\quad Ten thousand expressions and a general equation}
+\section*{3\quad What the product and one observation determine}
+\begingroup\small
 The generator fixes its order before it sees a pair. Each round takes the next
 coprime \(a,b\ge2\), ordered by \((a+b,a)\), with \(b\le2a\). Its ten templates
 are interleaved, so the first 500 and 1,000 expressions cover every template.
@@ -148,37 +149,53 @@ For the other 179 rows, put \(C=aN+b(p-q)\). Algebra gives
 (340,301 pairs), all four also collide. For example, \(15N+2(p-q)=32{,}737{,}065\)
 on both \((1523,1433)\) and \((2053,1063)\). We record a collision for every row.
 
-\textbf{One equation for every polynomial observation.} Introduce \(S=p+q\)
-and take \(X=p\), so \(q=S-X\) and \(X^2-SX+N=0\).
-For any \(F\in\mathbb Z[P,Q]\), divide \(F(X,S-X)\) by this monic quadratic
-in \(\mathbb Z[S,N][X]\). Evaluating its remainder gives
+\textbf{Polynomial classification.} Fix \(F\in\mathbb Z[X,Y]\). If \(F\in\mathbb Z[XY]\),
+its value is a polynomial in \(N\). Otherwise, evaluating \(F(p,q)\) from \(N\) is
+polynomial-time equivalent to factoring distinct-prime semiprimes.
+Indeed, write \(F(X,T/X)=\sum_k A_k(T)X^k\). Some \(A_k\ne0\) for \(k\ne0\).
+For \(A_k(N)\ne0\) and \(v=F(p,q)\),
 \[
-                 F(p,q)=A(S,N)+p\,B(S,N).
+ H(X)=X^{\deg F}\bigl(F(X,N/X)-v\bigr)
 \]
-For example \(p^2q=Np\) and \(p^3+q^3=S^3-3NS\). More generally, the power sums
-\(T_m=p^m+q^m\) satisfy \(T_0=2,\ T_1=S,\ T_m=ST_{m-1}-NT_{m-2}\) for \(m\ge2\).
-For any function on ordered pairs, even a bit operation, the more general identity is
-\(f(p,q)=f((S+D)/2,(S-D)/2)\), \(D=\sqrt{S^2-4N}\).
-The missing coordinate \(S\) is itself equivalent to recovering the factors, by \(Q(S,N)\).
+is a nonzero integer polynomial with root \(p\). Its bounded degree and
+\(O_F(1+\log N)\)-bit coefficients permit rational polynomial factorization in polynomial
+bit time \cite{lll}. Test its integer roots for a proper divisor. Positive zeros of the
+fixed \(A_k\) are bounded, so trial division handles the exceptions in constant time
+depending on \(F\). Conversely, the factors give \(v\) by evaluation.\qedmark
 
-\textbf{Empty-cell lemma.} On balanced distinct-prime semiprimes of unbounded
-size, suppose \(E(N)=f(p,q)\) and \(D_f(f(p,q))=(p,q)\) are uniform classical
-polynomial-time algorithms. Then \(D_f\circ E\) factors these inputs in
-polynomial time. Conversely, a polynomial-time factorer fills the cell with
-\(f(p,q)=pq\). The proof is composition, including the polynomial limit on the
-output length of \(E\). \qedmark
+This covers all 4,000 rows in the first four arithmetic templates. In particular all
+1,000 mixed observations reveal exactly \(h=(v-aN)/b\) when \(N\) is supplied,
+including the 179 with wider collisions. For the common value 2,210 on page~2,
+\(p+q=\sqrt{2210+2N}\) gives 66 at \(N=1073\) and 64 at \(N=943\).
 
-The empty cell describes the open problem. Every complete recovery route studied
-either takes factor-dependent data as input or performs a factorization starting
-from \(N\). All injective rows induce the same partition into singleton pairs.
-Counting different expressions does not count independent factoring methods.
+\textbf{Rounded norms.} All 1,000 integer-root observations also suffice with \(N\).
+Set \(T=ap^2+bq^2,\ r=\isqrt(T),\ U=(r+1)^2,\ K=2\sqrt{ab}\,N\). For one sign,
+\(2\sqrt a\,p=\sqrt{T+K}\pm\sqrt{T-K}\). Replacing \(T\) by \(U\) changes either
+radical by at most \(\sqrt{U-T}\le\sqrt{2r+1}\). The two computable estimates for
+\(p\) therefore have error at most \(\sqrt{(2r+1)/a}=O_{a,b}(N^{1/4})\) for the
+correct sign, since balance gives \(r^2\le (2a+b)N\). A constant number of dyadic
+blocks of this width, subdivided by a fixed constant, gives the possible high-bit
+prefixes required by Coppersmith's Theorem~4 \cite{coppersmith}. Each candidate
+factorization is checked by multiplication.\qedmark
 
-\textbf{Reproduction.} From \auxfile{problems/rsa/code/pq-function-map/}, run
-\auxfile{./reproduce.sh}. The tables include all 10,100 rows with both tags and all
-three statistics, per-input graph work, and a comparison against the supplied claims.
-Lean 4.35.0 checks the finite count by exact membership and a duplicate-free
-enumeration. The shared project's axiom receipt covers the requested proofs and
-the square-packing decoder.
+\textbf{A quantitative target.} For \(r=\isqrt(3p^2+2q^2)\), the derivative of
+\(g(x)=\sqrt{3x^2+2N^2/x^2}\) is at least \(1/\sqrt5\) on the balanced branch.
+Hence exact \(r\) leaves at most three integers for \(p\). A certified estimate
+within \(O(N^{1/4})\) also suffices by the high-bits theorem. The integer midpoint
+of the two floored balance limits \(\sqrt{5N},\sqrt{7N}\) fell within \(\lfloor N^{1/4}\rfloor\) of \(r\) in 522/1,882 cases for \(p<500\), and 11,797/240,631 for
+\(5000\le p<10{,}000\). By the \href{https://dlmf.nist.gov/27.12}{prime number theorem},
+balanced prime ratios approach both 1 and 2 along subsequences, so \(r/\sqrt N\) approaches
+both \(\sqrt5\) and \(\sqrt7\). Any estimate with a single limiting ratio to \(\sqrt N\)
+has errors of order \(\sqrt N\) infinitely often. Sica uses a different symmetric hint \cite{sica}.
+See \auxfile{relationships.md} for the sharp bound. From \auxfile{code/pq-function-map},
+\auxfile{./reproduce.sh} regenerates the record.
+
+\textbf{Empty-cell lemma.} If \(E(N)=f(p,q)\) and \(D(f(p,q))=(p,q)\) are uniform
+polynomial-bit-time algorithms on balanced inputs, their composition factors these
+inputs in polynomial time. Conversely, a polynomial-time factorer fills the cell
+with \(f(p,q)=pq\). The empty cell is the open problem. Every complete route here
+either uses data about the factors or performs a factorization from \(N\).\qedmark
+\endgroup
 
 \newpage
 \section*{4\quad The cost of finding a short route}
@@ -266,7 +283,7 @@ hypotheses \cite{bc}. Shamir's logarithmic arithmetic-step result permits
 intermediate integers of exponential bit length \cite{shamir}. Here every graph
 vertex fits in \(O(\log N)\) bits, and the branch search contributes to measured work.
 
-\begin{thebibliography}{7}\small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \bibitem{fermat} NIST Digital Library of Mathematical Functions, \href{https://dlmf.nist.gov/27.19}{\S27.19, Methods of computation: factorization}.
 \bibitem{lehman} R. S. Lehman, \href{https://doi.org/10.1090/S0025-5718-1974-0340163-2}{Factoring large integers}, Math. Comp. 28 (1974), 637--646.
 \bibitem{pollard} J. M. Pollard, \href{https://doi.org/10.1007/BF01933667}{A Monte Carlo method for factorization}, BIT 15 (1975), 331--334.
@@ -274,5 +291,7 @@ vertex fits in \(O(\log N)\) bits, and the branch search contributes to measured
 \bibitem{hs} N. Heninger and H. Shacham, \href{https://hovav.net/ucsd/papers/hs09.html}{Reconstructing RSA private keys from random key bits}, CRYPTO 2009, 1--17.
 \bibitem{bc} E. Bach and D. Charles, \href{https://arxiv.org/abs/0708.1192}{The hardness of computing an eigenform}, 2007, Thm.~2.2.
 \bibitem{shamir} A. Shamir, \href{https://doi.org/10.1016/0020-0190(79)90087-5}{Factoring numbers in \(O(\log n)\) arithmetic steps}, Inform. Process. Lett. 8 (1979), 28--31.
+\bibitem{lll} A. K. Lenstra, H. W. Lenstra, Jr. and L. Lov\'asz, \href{https://doi.org/10.1007/BF01457454}{Factoring polynomials with rational coefficients}, Math. Ann. 261 (1982), 515--534.
+\bibitem{sica} F. Sica, \href{https://doi.org/10.1515/jmc-2020-0078}{Factoring with hints}, J. Math. Cryptol. 15 (2021), 123--130.
 \end{thebibliography}
 \end{document}

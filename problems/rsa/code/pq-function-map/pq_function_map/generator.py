@@ -7,6 +7,7 @@ import numpy as np
 
 from .measure import array_metrics
 from .data import map_pairs, write_rows
+from .observations import classify_hints, roots, rounded_audit
 
 
 def coefficients():
@@ -15,13 +16,6 @@ def coefficients():
             b = total-a
             if b <= 2*a and gcd(a,b) == 1:
                 yield a, b
-
-
-def roots(v):
-    r = np.sqrt(v).astype(np.int64)
-    if not np.all((r*r <= v) & (v < (r+1)*(r+1))):
-        raise ArithmeticError("square-root rounding on this dataset")
-    return r
 
 
 def decimal_sum(v):
@@ -87,13 +81,17 @@ def run_generator(pairs, out, size=10000):
         raise ValueError("choose a prefix between 1 and 10000")
     p, q = np.array(pairs, dtype=np.int64).T
     rows = []
+    audits = []
     counts = Counter()
     prefixes = {}
     parameters = list(islice(coefficients(), (size+9)//10))
     for idx,(template,formula,values) in enumerate(islice(generated(p,q,parameters), size), 1):
         a,b = parameters[(idx-1)//10]
         result = array_metrics(values)
-        rows.append(dict(id=f"G{idx:05d}", template=template, formula=formula,
+        row_id = f"G{idx:05d}"
+        if template == "integer root":
+            audits.append(rounded_audit(p, q, a, b, values, row_id))
+        rows.append(dict(id=row_id, template=template, formula=formula,
                          a=a if template != "public modulus" else "",
                          b=b if template != "public modulus" else "",
                          from_N_alone=template == "public modulus",
@@ -105,4 +103,5 @@ def run_generator(pairs, out, size=10000):
         raise ValueError("duplicate expression")
     write_rows(out / "generated.csv", rows)
     return dict(rows=size, evaluations=len(pairs)*size, lossless_by_prefix=prefixes,
-                lossless_by_template=dict(counts), wider_mixed_checks=wider_checks(rows,out))
+                lossless_by_template=dict(counts), wider_mixed_checks=wider_checks(rows,out),
+                with_product=classify_hints(rows, audits, out))

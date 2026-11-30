@@ -100,11 +100,11 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [Prime-Pair Function Map](problems/rsa/papers/pq-function-map/) · [PDF](problems/rsa/papers/pq-function-map/paper.pdf) · [Function map](problems/rsa/artifacts/pq-function-map/)
+
 - [Sawtooth Binary Search comparator subseries](https://domthedeveloper.com/math/problems/rsa/sawtooth-search/) · [Formula catalogue](problems/rsa/sawtooth-search/FORMULAS.md) · [Current Python](problems/rsa/sawtooth-search/code/sawtooth_search.py) · [Research catalogue](problems/rsa/sawtooth-search/paper.pdf)
 
 - [Sawtooth Search III](problems/rsa/papers/sawtooth-search-iii/) · [PDF](problems/rsa/papers/sawtooth-search-iii/paper.pdf) · [TeX](problems/rsa/papers/sawtooth-search-iii/paper.tex)
-
-- [Sawtooth Search V](problems/rsa/papers/sawtooth-search-v/) · [PDF](problems/rsa/papers/sawtooth-search-v/paper.pdf) · [Function map](problems/rsa/artifacts/sawtooth-search-v/)
 
 - [Certified sawtooth decisions for balanced semiprimes](problems/rsa/papers/sawtooth-regulator/paper.pdf) · [Proofs and certificates](problems/rsa/lean/projects/sawtooth-regulator/)
 

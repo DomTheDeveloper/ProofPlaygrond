@@ -1,6 +1,6 @@
 # Lean proofs and conjectures
 
-[Sawtooth Search V proofs](RSA/FunctionMap.lean) · [Axiom audit](FunctionMapAudit.lean) · [Checked receipt](receipts/function-map.txt)
+[Prime-Pair Function Map proofs](RSA/FunctionMap.lean) · [Axiom audit](FunctionMapAudit.lean) · [Checked receipt](receipts/function-map.txt)
 
 [Certified sawtooth search, real-quadratic regulators, and unconditional midpoint bands](projects/sawtooth-regulator/)
 

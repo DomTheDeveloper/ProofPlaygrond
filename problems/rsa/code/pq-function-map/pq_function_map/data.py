@@ -3,7 +3,7 @@ import csv
 from math import isqrt
 from pathlib import Path
 
-DEFAULT_OUTPUT = Path(__file__).resolve().parents[3] / "artifacts" / "sawtooth-search-v"
+DEFAULT_OUTPUT = Path(__file__).resolve().parents[3] / "artifacts" / "pq-function-map"
 
 
 def primes_up_to(n):

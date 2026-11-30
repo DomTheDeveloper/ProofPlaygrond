@@ -1,5 +1,11 @@
 # RSA, factorization and cryptography
 
+## Prime-Pair Function Map
+
+Which observations of two primes permit efficient recovery once their product is known? The paper classifies fixed polynomials and gives a quantitative precision threshold for rounded norms.
+
+[Prime-Pair Function Map](papers/pq-function-map/) · [100 functions and 10,000 generated expressions](artifacts/pq-function-map/) · [Python](code/pq-function-map/) · [Lean](lean/RSA/FunctionMap.lean) · [Full proofs and prior work](papers/pq-function-map/relationships.md)
+
 ## Sawtooth Binary Search comparator subseries
 
 The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` decision. [Subseries index](sawtooth-search/) · [All formulas](sawtooth-search/FORMULAS.md) · [Research catalogue](sawtooth-search/paper.pdf) · [Current Python](sawtooth-search/code/sawtooth_search.py) · [Historical comparator implementations](sawtooth-search/code/hilo_catalog.py) · [Finite verifier](sawtooth-search/code/verify.py)
@@ -7,8 +13,6 @@ The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` de
 [Sawtooth Search III](papers/sawtooth-search-iii/) · [PDF](papers/sawtooth-search-iii/paper.pdf) · [TeX](papers/sawtooth-search-iii/paper.tex) · [Python](code/sawtooth-search-iii/) · [Lean](lean/RSA/ClassNumberMoments.lean)
 
 [Sawtooth Search IV](papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](papers/hurwitz-cutoff/) · [Python checks](code/hurwitz-cutoff/) · [Lean](lean/RSA/CutoffEvaluator.lean)
-
-[Sawtooth Search V](papers/sawtooth-search-v/) · [100 functions and 10,000 generated expressions](artifacts/sawtooth-search-v/) · [Python](code/pq-function-map/) · [Lean](lean/RSA/FunctionMap.lean)
 
 [Certified sawtooth decisions for balanced semiprimes](papers/sawtooth-regulator/paper.pdf) · [TeX](papers/sawtooth-regulator/paper.tex) · [Markdown](papers/sawtooth-regulator/paper.md) · [Lean](lean/projects/sawtooth-regulator/) · [Evidence](artifacts/sawtooth-regulator/) · [Python](code/sawtooth-regulator/)
 

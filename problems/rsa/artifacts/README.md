@@ -1,6 +1,6 @@
 # Semiprime research from the factoring and restoration study
 
-[Sawtooth Search V function map, collision witnesses, figures and route census](sawtooth-search-v/)
+[Prime-Pair Function Map function map, collision witnesses, figures and route census](pq-function-map/)
 
 [Hurwitz cutoff tables and evaluator checks](hurwitz-cutoff/checks.json)
 

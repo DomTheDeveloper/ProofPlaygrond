@@ -12,7 +12,7 @@ trap 'rm -f "$audit_output"' EXIT
   diff -u receipts/function-map.txt "$audit_output"
 )
 (
-  cd ../../papers/sawtooth-search-v
+  cd ../../papers/pq-function-map
   export SOURCE_DATE_EPOCH=1795996800 FORCE_SOURCE_DATE=1
   pdflatex -halt-on-error -interaction=nonstopmode paper.tex
   pdflatex -halt-on-error -interaction=nonstopmode paper.tex

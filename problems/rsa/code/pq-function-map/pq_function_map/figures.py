@@ -14,7 +14,7 @@ from .catalogue import FAST, OPEN, SLOW, UNKNOWN
 
 BLUE, ORANGE, GREEN, PURPLE, GREY = "#0072B2", "#D55E00", "#007C61", "#9B4F81", "#59636B"
 CLASSES = {FAST:(BLUE,"o"), OPEN:(ORANGE,"s"), SLOW:(PURPLE,"^"), UNKNOWN:(GREY,"D")}
-META = {"Creator":"Sawtooth Search V", "CreationDate":None, "ModDate":None}
+META = {"Creator":"Prime-Pair Function Map", "CreationDate":None, "ModDate":None}
 plt.rcParams.update({"font.size":8, "axes.labelsize":8.5, "xtick.labelsize":7.5,
                      "ytick.labelsize":7.5, "legend.fontsize":7, "font.family":"DejaVu Sans",
                      "axes.spines.top":False, "axes.spines.right":False,
