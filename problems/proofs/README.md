@@ -10,6 +10,7 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **Even powers between two powers of a fixed base** — For fixed b ≥ 2, even d ≥ 2 and A,C,D > 0, the equation xᵈ + A + Cbᵐ = Dbⁿ has finitely many nonnegative integer solutions with m ≤ n. · [Read proof](short/two-exponents.html) · [PDF](short/two-exponents.pdf) · [Arithmetic checks](checks/two-exponents.py)
 - **Residues with a prescribed decimal length and digit sum** — Two complementary blocks realize every residue compatible with the digit sum and the modulus, with an explicit logarithmic margin. · [Read proof](short/decimal-residues.html) · [PDF](short/decimal-residues.pdf) · [Lean proof](lean/DecimalResidues.lean)
 - **Which moduli equidistribute the Lerch quotients?** — Every residue has the same limiting frequency among prime inputs exactly for moduli of the form 2ᵃ3ᵇ. · [Read proof](short/lerch-distribution.html) · [PDF](short/lerch-distribution.pdf) · [Exact checker](short/lerch-distribution.py)
 - **Squares with exactly two binary zeros** — The five squares are 4, 9, 25, 121 and 32761. The maximum Hamming weight is 13, attained only at 181². · [Read proof](short/two-zero-squares.html) · [PDF](short/two-zero-squares.pdf) · [Lean proof](lean/TwoZeroSquares.lean)
