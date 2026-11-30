@@ -35,3 +35,14 @@ python3 problems/rsa/code/hurwitz-cutoff/check_implicit_rank.py --scaling
 python3 problems/rsa/code/hurwitz-cutoff/check_implicit_rank.py --cutoffs
 python3 problems/rsa/code/hurwitz-cutoff/check_implicit_rank.py --control
 ```
+
+### Larger balanced windows
+
+[The larger-input benchmark](check_larger_midpoints.py) applies the same counter, default wheel, and full balanced interval to one predetermined synthetic product apiece at 90, 92, 96, and 100 bits. It first uses all odd primes through 199. If more than one candidate survives, it repeats both counts with all odd primes through 251. The prime factors specify the test fixtures and verify the true side. The measured counter receives only the product and cutoff. Timings include one index build and both exact counts, with fixture generation and verification outside the timer.
+
+```sh
+python3 problems/rsa/code/hurwitz-cutoff/check_larger_midpoints.py
+python3 problems/rsa/code/hurwitz-cutoff/check_larger_midpoints.py --bits 100
+```
+
+An empty half certifies the direction since the true half-sum always passes every test. A total count of one additionally certifies uniqueness on the full window. The [run record](../../artifacts/sawtooth-implicit-ranks/larger-bits.json) includes every attempted cutoff, both half counts, both interval boundaries, and the separate build and query times.

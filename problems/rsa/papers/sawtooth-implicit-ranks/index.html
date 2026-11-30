@@ -4,7 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/sawtooth-implicit-ranks/">
 <title>Implicit midpoint counts in Sawtooth Search</title>
-<style>body{max-width:46rem;margin:2.5rem auto;padding:0 1rem;font:1.1rem/1.55 Georgia,serif;color:#19252d}h1{line-height:1.15}a{color:#185168}nav,footer{font-size:.95rem}footer{margin-top:2rem;border-top:1px solid #ccc;padding-top:.6rem}</style>
+<style>body{max-width:46rem;margin:2.5rem auto;padding:0 1rem;font:1.1rem/1.55 Georgia,serif;color:#19252d}h1{line-height:1.15}a{color:#185168}nav,footer{font-size:.95rem}footer{margin-top:2rem;border-top:1px solid #ccc;padding-top:.6rem}table{border-collapse:collapse;font-size:.92rem}th,td{border-bottom:1px solid #ccc;padding:.2em .38em;text-align:right}caption{text-align:left;font-weight:bold;margin-bottom:.25em}@media(max-width:32rem){th,td{padding:.18em}}
+</style>
 </head>
 <body>
 <nav><a href="../../">RSA collection</a> · <a href="../sawtooth-search-iv/">Sawtooth Search IV</a> · <a href="../hurwitz-prefix-ranks/">Explicit prefix ranks</a></nav>
@@ -14,6 +15,20 @@
 <p><a href="paper.pdf">Read the paper (PDF)</a> · <a href="paper.tex">TeX source</a> · <a href="../../lean/RSA/ImplicitRank.lean">Lean arithmetic</a></p>
 <p><a href="../../code/hurwitz-cutoff/implicit_rank.py">Python counters</a> · <a href="../../code/hurwitz-cutoff/check_implicit_rank.py">Reproduce the measurements</a></p>
 <p><a href="../../artifacts/sawtooth-implicit-ranks/checks.json">Census and finite checks</a> · <a href="../../artifacts/sawtooth-implicit-ranks/scaling.json">Fixed-cutoff timings</a> · <a href="../../artifacts/sawtooth-implicit-ranks/cutoffs.json">Four-cutoff comparison</a> · <a href="../../artifacts/sawtooth-implicit-ranks/control.json">Matched 80-bit control</a></p>
+<h2>Midpoint tests above 88 bits</h2>
+<p>Four fixed synthetic products extend the benchmark to 90, 92, 96 and 100 bits. Each run counts both halves of the full balanced interval. The first cutoff is 199, with a second test at 251 whenever several candidates pass. The run record gives both counts and separate construction and query times.</p>
+<table>
+<caption>Exact counts at the first midpoint</caption>
+<thead><tr><th>Bits</th><th>Cutoff</th><th>Left</th><th>Right</th><th>Certified side</th><th>Seconds</th></tr></thead>
+<tbody>
+<tr><td>90</td><td>199</td><td>0</td><td>1</td><td>right</td><td>23.32</td></tr>
+<tr><td>92</td><td>199</td><td>1</td><td>0</td><td>left</td><td>14.28</td></tr>
+<tr><td>96</td><td>199</td><td>0</td><td>1</td><td>right</td><td>75.00</td></tr>
+<tr><td>100</td><td>199</td><td>1</td><td>2</td><td>undetermined</td><td>254.25</td></tr>
+<tr><td>100</td><td>251</td><td>1</td><td>0</td><td>left</td><td>268.44</td></tr>
+</tbody></table>
+<p>At 100 bits, the cutoff of 199 left twice as many survivors on the right, although the true half-sum lies on the left. The eight additional primes through 251 excluded both right-hand candidates. The successful pass covered 64,272,060,465,773 candidate positions.</p>
+<p><a href="../../artifacts/sawtooth-implicit-ranks/larger-bits.json">Larger-input results</a> · <a href="../../code/hurwitz-cutoff/check_larger_midpoints.py">Reproduce the benchmark</a></p>
 </main>
 <footer><a href="../../../../">Mathematics work</a> · <a href="https://domthedeveloper.com/">Dom the Developer</a></footer>
 </body>
