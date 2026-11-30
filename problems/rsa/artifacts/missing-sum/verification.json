@@ -1,0 +1,1999 @@
+{
+  "title": "The Missing Sum: finite verification and public-input residue sieve",
+  "generated_at_utc": "2026-11-30T23:25:22.682546+00:00",
+  "machine": {
+    "python": "3.12.14",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpus_visible": 9,
+    "timer": "time.perf_counter",
+    "execution": "single process; one measured pass; shared virtualized host; no CPU pinning"
+  },
+  "seed": 20261130,
+  "generator_repetitions_per_family_and_bit_size": 4,
+  "input_manifest_sha256": "1d8a78598764f18610d47052350742fa38ad35558455a2316bccb73e0bec0ddb",
+  "source_sha256": "eb1b32008e96f401737c9c846e47192c56bd08128728ae410f070418a0dcd7e7",
+  "checks": {
+    "all_assertions_passed": true,
+    "prime_bound": 251,
+    "odd_primes_in_decoder_check": 53,
+    "distinct_prime_pairs": 1378,
+    "sum_phi_sigma_lambda_decodes": 5512,
+    "lambda_identity_checks": 1378,
+    "newton_recurrence_checks_k_0_through_8": 12402,
+    "power_sum_decodes_k_1_through_8": 11024,
+    "unit_fiber_moduli_checked": 128,
+    "unit_product_classes_checked": 5022,
+    "ordered_unit_pairs_enumerated": 302890,
+    "universally_deterministic_moduli_through_128": [
+      1,
+      2,
+      4
+    ],
+    "odd_prime_moduli_checked": 30,
+    "prime_nonzero_product_classes_checked": 1688,
+    "supplied_witnesses": [
+      {
+        "modulus": 5,
+        "product": 2,
+        "claimed_sums": [
+          2,
+          3
+        ],
+        "complete_sum_fiber": [
+          2,
+          3
+        ],
+        "valid": true
+      },
+      {
+        "modulus": 7,
+        "product": 4,
+        "claimed_sums": [
+          2,
+          5
+        ],
+        "complete_sum_fiber": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "valid": true
+      },
+      {
+        "modulus": 11,
+        "product": 1,
+        "claimed_sums": [
+          4,
+          7
+        ],
+        "complete_sum_fiber": [
+          2,
+          3,
+          4,
+          7,
+          8,
+          9
+        ],
+        "valid": true
+      }
+    ],
+    "composite_ring_counterexample": {
+      "modulus": 8,
+      "polynomial": "t^2-4t+3",
+      "unit_roots": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "product_w": 3,
+      "constant_sum": 4
+    },
+    "moduli_3_and_6_counterexamples": [
+      {
+        "modulus": 3,
+        "first_primes": [
+          13,
+          7
+        ],
+        "second_primes": [
+          11,
+          5
+        ],
+        "product_residue": 1,
+        "sum_residues": [
+          2,
+          1
+        ]
+      },
+      {
+        "modulus": 6,
+        "first_primes": [
+          13,
+          7
+        ],
+        "second_primes": [
+          11,
+          5
+        ],
+        "product_residue": 1,
+        "sum_residues": [
+          2,
+          4
+        ]
+      }
+    ],
+    "interpretation": "Finite regression checks; the proofs in the paper establish the general results."
+  },
+  "finite_check_elapsed_seconds": 0.13357748299995365,
+  "input_generation_elapsed_seconds": 0.0011075939999045659,
+  "shared_index": {
+    "base_primes": [
+      3,
+      5,
+      7,
+      11,
+      13,
+      17,
+      19,
+      23,
+      29,
+      31,
+      37,
+      41,
+      43
+    ],
+    "T_build_seconds": 5.2094000011493335e-05,
+    "payload_bytes": 279,
+    "retained_python_bytes_upper_count": 1408,
+    "representation": "one byte per quadratic-residue flag, plus Python containers"
+  },
+  "cost_model": {
+    "bit_complexity": "Let b=bit_length(N), k=#base primes, P=sum(base primes), C=#candidate sums. With schoolbook arithmetic the implemented sieve has O(P*log(P)^2) build-bit-cost upper bound, O(k*b^2) setup upper bound, O(C*k*b^2) online upper bound, and O(R*b^2) verification for R square-test survivors. Bounds are conservative and include arbitrary-precision operands; they do not treat N as one machine word.",
+    "space": "Index payload is P bytes in this implementation (P bits suffice abstractly); solver working integers use O(b + k*log(max(base primes))) bits, excluding Python object overhead, input/output records and the retained index.",
+    "T_verify_definition": "Sum of exact integer-square/discriminant/parity/product-check time over all sieve survivors; excluded from T_online.",
+    "T_setup_definition": "N-only balanced-interval computation, validation, N residues, and first congruent sum; excludes test-data generation.",
+    "T_build_definition": "One shared residue-index construction including its small-prime validation; reused for all measured inputs.",
+    "first_query": "T_build + T_setup + T_online + T_verify",
+    "amortized_Q_queries": "T_build/Q + mean(T_setup + T_online + T_verify)",
+    "peak_memory": "Measured maximum RSS of the entire Python verification process, including interpreter, finite checks, all data records and benchmark; not a per-query measurement.",
+    "limitations": "Tiny 20-40 bit synthetic semiprimes; no RSA challenge factorization, performance projection, optimized implementation, or general polynomial-time claim."
+  },
+  "benchmark": {
+    "query_count": 48,
+    "candidate_budget_per_query": 5000,
+    "factored": 44,
+    "unknown": 4,
+    "totals": {
+      "T_setup_seconds": 0.00016362100018341152,
+      "T_online_seconds": 0.031087670001625156,
+      "T_verify_seconds": 3.5326999068274745e-05,
+      "candidate_tests": 39209,
+      "square_test_survivors": 48
+    },
+    "first_measured_query_seconds_including_build": 7.20710002042324e-05,
+    "amortized_seconds_per_query_including_build": 0.0006528898333518404,
+    "results": [
+      {
+        "case": "b20-close-1",
+        "family": "close",
+        "N": 576077,
+        "bits": 20,
+        "lower": 1518,
+        "upper": 1610,
+        "start_sum": 1518,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 24,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          761,
+          757
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 1.1410000070100068e-05,
+        "T_online_seconds": 6.814000244048657e-06,
+        "T_verify_seconds": 1.7529998785903445e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b20-close-2",
+        "family": "close",
+        "N": 605203,
+        "bits": 20,
+        "lower": 1556,
+        "upper": 1650,
+        "start_sum": 1556,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 24,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          787,
+          769
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 7.071000027281116e-06,
+        "T_online_seconds": 5.64499987376621e-06,
+        "T_verify_seconds": 1.2870000318798702e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b20-close-3",
+        "family": "close",
+        "N": 644773,
+        "bits": 20,
+        "lower": 1606,
+        "upper": 1703,
+        "start_sum": 1606,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 25,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          809,
+          797
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 4.47500019618019e-06,
+        "T_online_seconds": 2.9730001642747084e-06,
+        "T_verify_seconds": 8.580000212532468e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b20-close-4",
+        "family": "close",
+        "N": 594437,
+        "bits": 20,
+        "lower": 1542,
+        "upper": 1635,
+        "start_sum": 1542,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 24,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          773,
+          769
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.8849997306679143e-06,
+        "T_online_seconds": 2.043999984380207e-06,
+        "T_verify_seconds": 4.949999947712058e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b20-separated-1",
+        "family": "separated",
+        "N": 627031,
+        "bits": 20,
+        "lower": 1584,
+        "upper": 1679,
+        "start_sum": 1584,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 24,
+        "candidate_tests": 15,
+        "square_test_survivors": 1,
+        "factors": [
+          1033,
+          607
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.8640001801250037e-06,
+        "T_online_seconds": 1.5258999837897136e-05,
+        "T_verify_seconds": 1.030000021273736e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b20-separated-2",
+        "family": "separated",
+        "N": 650393,
+        "bits": 20,
+        "lower": 1613,
+        "upper": 1710,
+        "start_sum": 1614,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 25,
+        "candidate_tests": 16,
+        "square_test_survivors": 1,
+        "factors": [
+          1061,
+          613
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.6550001166469883e-06,
+        "T_online_seconds": 1.1507999943205505e-05,
+        "T_verify_seconds": 4.0300005821336526e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b20-separated-3",
+        "family": "separated",
+        "N": 707023,
+        "bits": 20,
+        "lower": 1682,
+        "upper": 1783,
+        "start_sum": 1684,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 25,
+        "candidate_tests": 16,
+        "square_test_survivors": 1,
+        "factors": [
+          1103,
+          641
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.2619999526796164e-06,
+        "T_online_seconds": 1.3059999901088304e-05,
+        "T_verify_seconds": 4.500000159168849e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b20-separated-4",
+        "family": "separated",
+        "N": 643037,
+        "bits": 20,
+        "lower": 1604,
+        "upper": 1701,
+        "start_sum": 1606,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 24,
+        "candidate_tests": 15,
+        "square_test_survivors": 1,
+        "factors": [
+          1049,
+          613
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.1949999791104347e-06,
+        "T_online_seconds": 7.973400033733924e-05,
+        "T_verify_seconds": 7.049998203001451e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b24-close-1",
+        "family": "close",
+        "N": 10017221,
+        "bits": 24,
+        "lower": 6330,
+        "upper": 6713,
+        "start_sum": 6330,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 96,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          3167,
+          3163
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.9880000056436984e-06,
+        "T_online_seconds": 1.9050000901188469e-06,
+        "T_verify_seconds": 4.6099989958747756e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b24-close-2",
+        "family": "close",
+        "N": 9102253,
+        "bits": 24,
+        "lower": 6034,
+        "upper": 6400,
+        "start_sum": 6034,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 92,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          3023,
+          3011
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 4.778999709742493e-06,
+        "T_online_seconds": 1.883000095403986e-06,
+        "T_verify_seconds": 4.3000000005122274e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b24-close-3",
+        "family": "close",
+        "N": 9752933,
+        "bits": 24,
+        "lower": 6246,
+        "upper": 6624,
+        "start_sum": 6246,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 95,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          3137,
+          3109
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.353000127186533e-06,
+        "T_online_seconds": 2.0390000372572104e-06,
+        "T_verify_seconds": 6.400000529538374e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b24-close-4",
+        "family": "close",
+        "N": 9272009,
+        "bits": 24,
+        "lower": 6090,
+        "upper": 6459,
+        "start_sum": 6090,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 93,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          3049,
+          3041
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.6669999897421803e-06,
+        "T_online_seconds": 1.782000026651076e-06,
+        "T_verify_seconds": 4.510000053414842e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b24-separated-1",
+        "family": "separated",
+        "N": 9761047,
+        "bits": 24,
+        "lower": 6249,
+        "upper": 6627,
+        "start_sum": 6252,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 94,
+        "candidate_tests": 56,
+        "square_test_survivors": 1,
+        "factors": [
+          4079,
+          2393
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.283999947394477e-06,
+        "T_online_seconds": 3.920999984075024e-05,
+        "T_verify_seconds": 4.690000423579477e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b24-separated-2",
+        "family": "separated",
+        "N": 10120861,
+        "bits": 24,
+        "lower": 6363,
+        "upper": 6748,
+        "start_sum": 6366,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 96,
+        "candidate_tests": 57,
+        "square_test_survivors": 1,
+        "factors": [
+          4153,
+          2437
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.2980000267125433e-06,
+        "T_online_seconds": 6.769200012968213e-05,
+        "T_verify_seconds": 5.489998784469208e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b24-separated-3",
+        "family": "separated",
+        "N": 9814309,
+        "bits": 24,
+        "lower": 6266,
+        "upper": 6645,
+        "start_sum": 6266,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 95,
+        "candidate_tests": 57,
+        "square_test_survivors": 1,
+        "factors": [
+          4091,
+          2399
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.4089999897114467e-06,
+        "T_online_seconds": 4.076900017935259e-05,
+        "T_verify_seconds": 4.589999207382789e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b24-separated-4",
+        "family": "separated",
+        "N": 10951637,
+        "bits": 24,
+        "lower": 6619,
+        "upper": 7020,
+        "start_sum": 6622,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 100,
+        "candidate_tests": 60,
+        "square_test_survivors": 1,
+        "factors": [
+          4327,
+          2531
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.3809998310753144e-06,
+        "T_online_seconds": 3.767299995161011e-05,
+        "T_verify_seconds": 4.290000106266234e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b28-close-1",
+        "family": "close",
+        "N": 149939989,
+        "bits": 28,
+        "lower": 24490,
+        "upper": 25975,
+        "start_sum": 24490,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 372,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          12251,
+          12239
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 3.395000021555461e-06,
+        "T_online_seconds": 1.9919998521800153e-06,
+        "T_verify_seconds": 4.070000159117626e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b28-close-2",
+        "family": "close",
+        "N": 145033813,
+        "bits": 28,
+        "lower": 24086,
+        "upper": 25547,
+        "start_sum": 24086,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 366,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          12049,
+          12037
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.321000238225679e-06,
+        "T_online_seconds": 1.8930002170236548e-06,
+        "T_verify_seconds": 3.5099992601317354e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b28-close-3",
+        "family": "close",
+        "N": 154479977,
+        "bits": 28,
+        "lower": 24858,
+        "upper": 26365,
+        "start_sum": 24858,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 377,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          12437,
+          12421
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.288999894517474e-06,
+        "T_online_seconds": 1.7710001429804834e-06,
+        "T_verify_seconds": 4.3899990487261675e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b28-close-4",
+        "family": "close",
+        "N": 146482573,
+        "bits": 28,
+        "lower": 24206,
+        "upper": 25674,
+        "start_sum": 24206,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 368,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          12109,
+          12097
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.50500011134136e-06,
+        "T_online_seconds": 1.692999830993358e-06,
+        "T_verify_seconds": 3.60000058208243e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b28-separated-1",
+        "family": "separated",
+        "N": 154808431,
+        "bits": 28,
+        "lower": 24885,
+        "upper": 26393,
+        "start_sum": 24888,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 377,
+        "candidate_tests": 221,
+        "square_test_survivors": 1,
+        "factors": [
+          16229,
+          9539
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 3.2640000426908955e-06,
+        "T_online_seconds": 0.00015297400022973306,
+        "T_verify_seconds": 4.559999524644809e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b28-separated-2",
+        "family": "separated",
+        "N": 155232403,
+        "bits": 28,
+        "lower": 24919,
+        "upper": 26430,
+        "start_sum": 24920,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 378,
+        "candidate_tests": 222,
+        "square_test_survivors": 1,
+        "factors": [
+          16253,
+          9551
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.959999847007566e-06,
+        "T_online_seconds": 0.00016736999987188028,
+        "T_verify_seconds": 5.760000476584537e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b28-separated-3",
+        "family": "separated",
+        "N": 172945561,
+        "bits": 28,
+        "lower": 26302,
+        "upper": 27897,
+        "start_sum": 26302,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 399,
+        "candidate_tests": 235,
+        "square_test_survivors": 1,
+        "factors": [
+          17159,
+          10079
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.5400001959496876e-06,
+        "T_online_seconds": 0.0001632119999612769,
+        "T_verify_seconds": 4.529999841906829e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b28-separated-4",
+        "family": "separated",
+        "N": 167631307,
+        "bits": 28,
+        "lower": 25895,
+        "upper": 27465,
+        "start_sum": 25896,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 393,
+        "candidate_tests": 230,
+        "square_test_survivors": 1,
+        "factors": [
+          16883,
+          9929
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.342000016142265e-06,
+        "T_online_seconds": 0.00015489199972762435,
+        "T_verify_seconds": 4.3200020627409685e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b32-close-1",
+        "family": "close",
+        "N": 2494802623,
+        "bits": 32,
+        "lower": 99896,
+        "upper": 105955,
+        "start_sum": 99896,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 1515,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          49957,
+          49939
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 4.708000005848589e-06,
+        "T_online_seconds": 2.379000079599791e-06,
+        "T_verify_seconds": 1.24100006360095e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b32-close-2",
+        "family": "close",
+        "N": 2327965901,
+        "bits": 32,
+        "lower": 96498,
+        "upper": 102351,
+        "start_sum": 96498,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 1464,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          48259,
+          48239
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.705000042624306e-06,
+        "T_online_seconds": 2.0279999262129422e-06,
+        "T_verify_seconds": 4.6200011638575234e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b32-close-3",
+        "family": "close",
+        "N": 2377927687,
+        "bits": 32,
+        "lower": 97528,
+        "upper": 103444,
+        "start_sum": 97528,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 1480,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          48767,
+          48761
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 3.1230001695803367e-06,
+        "T_online_seconds": 2.1240000478428556e-06,
+        "T_verify_seconds": 7.669998467463301e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b32-close-4",
+        "family": "close",
+        "N": 2289622451,
+        "bits": 32,
+        "lower": 95700,
+        "upper": 101505,
+        "start_sum": 95700,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 1452,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          47857,
+          47843
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.8029999157297425e-06,
+        "T_online_seconds": 1.997000254050363e-06,
+        "T_verify_seconds": 4.459998308448121e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b32-separated-1",
+        "family": "separated",
+        "N": 2674880573,
+        "bits": 32,
+        "lower": 103439,
+        "upper": 109713,
+        "start_sum": 103442,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 1568,
+        "candidate_tests": 917,
+        "square_test_survivors": 1,
+        "factors": [
+          67447,
+          39659
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.5529998310958035e-06,
+        "T_online_seconds": 0.0006019770000875724,
+        "T_verify_seconds": 1.0609999208099907e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b32-separated-2",
+        "family": "separated",
+        "N": 2799528961,
+        "bits": 32,
+        "lower": 105822,
+        "upper": 112240,
+        "start_sum": 105822,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 1605,
+        "candidate_tests": 938,
+        "square_test_survivors": 1,
+        "factors": [
+          68993,
+          40577
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.8539998311316594e-06,
+        "T_online_seconds": 0.0007358700001987017,
+        "T_verify_seconds": 9.059999683813658e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b32-separated-3",
+        "family": "separated",
+        "N": 2596760471,
+        "bits": 32,
+        "lower": 101917,
+        "upper": 108099,
+        "start_sum": 101920,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 1545,
+        "candidate_tests": 903,
+        "square_test_survivors": 1,
+        "factors": [
+          66449,
+          39079
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.835000032064272e-06,
+        "T_online_seconds": 0.0006495159998394229,
+        "T_verify_seconds": 7.380001534329494e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b32-separated-4",
+        "family": "separated",
+        "N": 2790081653,
+        "bits": 32,
+        "lower": 105643,
+        "upper": 112050,
+        "start_sum": 105646,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 1602,
+        "candidate_tests": 936,
+        "square_test_survivors": 1,
+        "factors": [
+          68879,
+          40507
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.8199999633216066e-06,
+        "T_online_seconds": 0.0007410150001305738,
+        "T_verify_seconds": 9.219997991749551e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b36-close-1",
+        "family": "close",
+        "N": 38764096771,
+        "bits": 36,
+        "lower": 393772,
+        "upper": 417658,
+        "start_sum": 393772,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 5972,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          196901,
+          196871
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 3.5810001008940162e-06,
+        "T_online_seconds": 2.294000069014146e-06,
+        "T_verify_seconds": 7.259998255904065e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b36-close-2",
+        "family": "close",
+        "N": 37035462691,
+        "bits": 36,
+        "lower": 384892,
+        "upper": 408239,
+        "start_sum": 384892,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 5837,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          192461,
+          192431
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 3.1000001854408765e-06,
+        "T_online_seconds": 2.1749999632447725e-06,
+        "T_verify_seconds": 3.790000846493058e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b36-close-3",
+        "family": "close",
+        "N": 37842698903,
+        "bits": 36,
+        "lower": 389064,
+        "upper": 412664,
+        "start_sum": 389064,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 5901,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          194543,
+          194521
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.643000016178121e-06,
+        "T_online_seconds": 2.010000116570154e-06,
+        "T_verify_seconds": 3.879999894706998e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b36-close-4",
+        "family": "close",
+        "N": 36928155853,
+        "bits": 36,
+        "lower": 384334,
+        "upper": 407647,
+        "start_sum": 384334,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 5829,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          192173,
+          192161
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.6160000743402634e-06,
+        "T_online_seconds": 1.9889998839062173e-06,
+        "T_verify_seconds": 6.059999577701092e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b36-separated-1",
+        "family": "separated",
+        "N": 40400264087,
+        "bits": 36,
+        "lower": 401997,
+        "upper": 426381,
+        "start_sum": 402000,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 6096,
+        "candidate_tests": 3559,
+        "square_test_survivors": 1,
+        "factors": [
+          262079,
+          154153
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.694999921004637e-06,
+        "T_online_seconds": 0.0025175659998240008,
+        "T_verify_seconds": 1.4240001746657072e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b36-separated-2",
+        "family": "separated",
+        "N": 41377892617,
+        "bits": 36,
+        "lower": 406832,
+        "upper": 431509,
+        "start_sum": 406834,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 6169,
+        "candidate_tests": 3602,
+        "square_test_survivors": 1,
+        "factors": [
+          265231,
+          156007
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 6.498999937321059e-06,
+        "T_online_seconds": 0.002770794000070964,
+        "T_verify_seconds": 1.5539999367319979e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b36-separated-3",
+        "family": "separated",
+        "N": 39440781139,
+        "bits": 36,
+        "lower": 397195,
+        "upper": 421287,
+        "start_sum": 397196,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 6023,
+        "candidate_tests": 3517,
+        "square_test_survivors": 2,
+        "factors": [
+          258949,
+          152311
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 4.335999847171479e-06,
+        "T_online_seconds": 0.0032203250002567074,
+        "T_verify_seconds": 3.066999852308072e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b36-separated-4",
+        "family": "separated",
+        "N": 41644603391,
+        "bits": 36,
+        "lower": 408141,
+        "upper": 432898,
+        "start_sum": 408144,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 6189,
+        "candidate_tests": 3613,
+        "square_test_survivors": 2,
+        "factors": [
+          266081,
+          156511
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 5.019000127504114e-06,
+        "T_online_seconds": 0.002439401999936308,
+        "T_verify_seconds": 1.7639999896346126e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b40-close-1",
+        "family": "close",
+        "N": 613594922293,
+        "bits": 40,
+        "lower": 1566646,
+        "upper": 1661679,
+        "start_sum": 1566646,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 23759,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          783329,
+          783317
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 4.050999677929212e-06,
+        "T_online_seconds": 2.3380000584438676e-06,
+        "T_verify_seconds": 8.439999419351807e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b40-close-2",
+        "family": "close",
+        "N": 636803999471,
+        "bits": 40,
+        "lower": 1596000,
+        "upper": 1692813,
+        "start_sum": 1596000,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 24204,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          798023,
+          797977
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 3.0020000849617645e-06,
+        "T_online_seconds": 2.1070000002509914e-06,
+        "T_verify_seconds": 7.710000318184029e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b40-close-3",
+        "family": "close",
+        "N": 651918982081,
+        "bits": 40,
+        "lower": 1614830,
+        "upper": 1712785,
+        "start_sum": 1614830,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 24489,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          807427,
+          807403
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.606999942145194e-06,
+        "T_online_seconds": 1.865000285761198e-06,
+        "T_verify_seconds": 4.209998678561533e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b40-close-4",
+        "family": "close",
+        "N": 630110501701,
+        "bits": 40,
+        "lower": 1587590,
+        "upper": 1683893,
+        "start_sum": 1587590,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 24076,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          793813,
+          793777
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 2.6149998575419886e-06,
+        "T_online_seconds": 1.9219999103370355e-06,
+        "T_verify_seconds": 4.260000423528254e-07,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b40-separated-1",
+        "family": "separated",
+        "N": 697830514217,
+        "bits": 40,
+        "lower": 1670726,
+        "upper": 1772071,
+        "start_sum": 1670726,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 25337,
+        "candidate_tests": 5000,
+        "square_test_survivors": 2,
+        "factors": null,
+        "status": "unknown",
+        "reason": "budget_exhausted",
+        "T_setup_seconds": 2.409000217085122e-06,
+        "T_online_seconds": 0.003958816000022125,
+        "T_verify_seconds": 2.0709999262180645e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b40-separated-2",
+        "family": "separated",
+        "N": 695528992721,
+        "bits": 40,
+        "lower": 1667968,
+        "upper": 1769146,
+        "start_sum": 1667970,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 25295,
+        "candidate_tests": 5000,
+        "square_test_survivors": 0,
+        "factors": null,
+        "status": "unknown",
+        "reason": "budget_exhausted",
+        "T_setup_seconds": 4.819999958272092e-06,
+        "T_online_seconds": 0.0040508940001018345,
+        "T_verify_seconds": 0.0,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b40-separated-3",
+        "family": "separated",
+        "N": 639693208009,
+        "bits": 40,
+        "lower": 1599617,
+        "upper": 1696649,
+        "start_sum": 1599618,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 24258,
+        "candidate_tests": 5000,
+        "square_test_survivors": 0,
+        "factors": null,
+        "status": "unknown",
+        "reason": "budget_exhausted",
+        "T_setup_seconds": 5.087000090497895e-06,
+        "T_online_seconds": 0.004375053000103435,
+        "T_verify_seconds": 0.0,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      {
+        "case": "b40-separated-4",
+        "family": "separated",
+        "N": 706987554467,
+        "bits": 40,
+        "lower": 1681652,
+        "upper": 1783660,
+        "start_sum": 1681652,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 25503,
+        "candidate_tests": 5000,
+        "square_test_survivors": 0,
+        "factors": null,
+        "status": "unknown",
+        "reason": "budget_exhausted",
+        "T_setup_seconds": 4.548000106296968e-06,
+        "T_online_seconds": 0.004025426999987758,
+        "T_verify_seconds": 0.0,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      }
+    ]
+  },
+  "illustrations": [
+    {
+      "N": 10403,
+      "expected_factors_for_verification": [
+        103,
+        101
+      ],
+      "solver": {
+        "N": 10403,
+        "bits": 14,
+        "lower": 204,
+        "upper": 216,
+        "start_sum": 204,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 4,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          103,
+          101
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 3.2210002700594487e-06,
+        "T_online_seconds": 2.7129999580211006e-06,
+        "T_verify_seconds": 1.3530000160244526e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      "small_prime_fibers": [
+        {
+          "modulus": 3,
+          "N_residue": 2,
+          "sum_residues": [
+            0
+          ]
+        },
+        {
+          "modulus": 5,
+          "N_residue": 3,
+          "sum_residues": [
+            1,
+            4
+          ]
+        },
+        {
+          "modulus": 7,
+          "N_residue": 1,
+          "sum_residues": [
+            1,
+            2,
+            5,
+            6
+          ]
+        },
+        {
+          "modulus": 11,
+          "N_residue": 8,
+          "sum_residues": [
+            0,
+            2,
+            5,
+            6,
+            9
+          ]
+        },
+        {
+          "modulus": 13,
+          "N_residue": 3,
+          "sum_residues": [
+            0,
+            3,
+            4,
+            5,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "modulus": 17,
+          "N_residue": 16,
+          "sum_residues": [
+            0,
+            2,
+            3,
+            7,
+            8,
+            9,
+            10,
+            14,
+            15
+          ]
+        },
+        {
+          "modulus": 19,
+          "N_residue": 10,
+          "sum_residues": [
+            0,
+            3,
+            5,
+            7,
+            8,
+            11,
+            12,
+            14,
+            16
+          ]
+        }
+      ],
+      "CRT_modulus": 4620,
+      "CRT_sum_class_count": 40,
+      "CRT_class_density": 0.008658008658008658,
+      "CRT_surviving_sums_in_balance_interval": [
+        204
+      ]
+    },
+    {
+      "N": 15481,
+      "expected_factors_for_verification": [
+        137,
+        113
+      ],
+      "solver": {
+        "N": 15481,
+        "bits": 14,
+        "lower": 249,
+        "upper": 263,
+        "start_sum": 250,
+        "sum_stride": 4,
+        "candidate_budget": 5000,
+        "interval_candidates": 4,
+        "candidate_tests": 1,
+        "square_test_survivors": 1,
+        "factors": [
+          137,
+          113
+        ],
+        "status": "factored",
+        "reason": "exact_square_and_product_verified",
+        "T_setup_seconds": 1.9653000208563753e-05,
+        "T_online_seconds": 8.062000006248127e-06,
+        "T_verify_seconds": 2.2790000002714805e-06,
+        "balance_promise": "distinct odd primes q<p<=2q"
+      },
+      "small_prime_fibers": [
+        {
+          "modulus": 3,
+          "N_residue": 1,
+          "sum_residues": [
+            1,
+            2
+          ]
+        },
+        {
+          "modulus": 5,
+          "N_residue": 1,
+          "sum_residues": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "modulus": 7,
+          "N_residue": 4,
+          "sum_residues": [
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "modulus": 11,
+          "N_residue": 4,
+          "sum_residues": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "modulus": 13,
+          "N_residue": 11,
+          "sum_residues": [
+            1,
+            2,
+            3,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "modulus": 17,
+          "N_residue": 11,
+          "sum_residues": [
+            1,
+            3,
+            5,
+            6,
+            11,
+            12,
+            14,
+            16
+          ]
+        },
+        {
+          "modulus": 19,
+          "N_residue": 15,
+          "sum_residues": [
+            0,
+            1,
+            2,
+            3,
+            8,
+            11,
+            16,
+            17,
+            18
+          ]
+        }
+      ],
+      "CRT_modulus": 4620,
+      "CRT_sum_class_count": 144,
+      "CRT_class_density": 0.03116883116883117,
+      "CRT_surviving_sums_in_balance_interval": [
+        250
+      ]
+    }
+  ],
+  "budget_behavior_checks": {
+    "zero_budget": {
+      "N": 10403,
+      "bits": 14,
+      "lower": 204,
+      "upper": 216,
+      "start_sum": 204,
+      "sum_stride": 4,
+      "candidate_budget": 0,
+      "interval_candidates": 4,
+      "candidate_tests": 0,
+      "square_test_survivors": 0,
+      "factors": null,
+      "status": "unknown",
+      "reason": "budget_exhausted",
+      "T_setup_seconds": 6.009000117046526e-06,
+      "T_online_seconds": 7.370001640083501e-07,
+      "T_verify_seconds": 0.0,
+      "balance_promise": "distinct odd primes q<p<=2q"
+    },
+    "excluded_true_sum": {
+      "N": 10403,
+      "bits": 14,
+      "lower": 208,
+      "upper": 216,
+      "start_sum": 208,
+      "sum_stride": 4,
+      "candidate_budget": 10,
+      "interval_candidates": 3,
+      "candidate_tests": 3,
+      "square_test_survivors": 0,
+      "factors": null,
+      "status": "unknown",
+      "reason": "interval_exhausted",
+      "T_setup_seconds": 2.7409998892835574e-06,
+      "T_online_seconds": 3.3129999792436138e-06,
+      "T_verify_seconds": 0.0
+    }
+  },
+  "complete_run_elapsed_seconds_before_serialization": 0.7324092640001254,
+  "process_peak_rss_bytes": 21495808,
+  "verification_labels_not_passed_to_solver": [
+    {
+      "case": "b20-close-1",
+      "bits": 20,
+      "family": "close",
+      "N": 576077,
+      "expected_p": 761,
+      "expected_q": 757
+    },
+    {
+      "case": "b20-close-2",
+      "bits": 20,
+      "family": "close",
+      "N": 605203,
+      "expected_p": 787,
+      "expected_q": 769
+    },
+    {
+      "case": "b20-close-3",
+      "bits": 20,
+      "family": "close",
+      "N": 644773,
+      "expected_p": 809,
+      "expected_q": 797
+    },
+    {
+      "case": "b20-close-4",
+      "bits": 20,
+      "family": "close",
+      "N": 594437,
+      "expected_p": 773,
+      "expected_q": 769
+    },
+    {
+      "case": "b20-separated-1",
+      "bits": 20,
+      "family": "separated",
+      "N": 627031,
+      "expected_p": 1033,
+      "expected_q": 607
+    },
+    {
+      "case": "b20-separated-2",
+      "bits": 20,
+      "family": "separated",
+      "N": 650393,
+      "expected_p": 1061,
+      "expected_q": 613
+    },
+    {
+      "case": "b20-separated-3",
+      "bits": 20,
+      "family": "separated",
+      "N": 707023,
+      "expected_p": 1103,
+      "expected_q": 641
+    },
+    {
+      "case": "b20-separated-4",
+      "bits": 20,
+      "family": "separated",
+      "N": 643037,
+      "expected_p": 1049,
+      "expected_q": 613
+    },
+    {
+      "case": "b24-close-1",
+      "bits": 24,
+      "family": "close",
+      "N": 10017221,
+      "expected_p": 3167,
+      "expected_q": 3163
+    },
+    {
+      "case": "b24-close-2",
+      "bits": 24,
+      "family": "close",
+      "N": 9102253,
+      "expected_p": 3023,
+      "expected_q": 3011
+    },
+    {
+      "case": "b24-close-3",
+      "bits": 24,
+      "family": "close",
+      "N": 9752933,
+      "expected_p": 3137,
+      "expected_q": 3109
+    },
+    {
+      "case": "b24-close-4",
+      "bits": 24,
+      "family": "close",
+      "N": 9272009,
+      "expected_p": 3049,
+      "expected_q": 3041
+    },
+    {
+      "case": "b24-separated-1",
+      "bits": 24,
+      "family": "separated",
+      "N": 9761047,
+      "expected_p": 4079,
+      "expected_q": 2393
+    },
+    {
+      "case": "b24-separated-2",
+      "bits": 24,
+      "family": "separated",
+      "N": 10120861,
+      "expected_p": 4153,
+      "expected_q": 2437
+    },
+    {
+      "case": "b24-separated-3",
+      "bits": 24,
+      "family": "separated",
+      "N": 9814309,
+      "expected_p": 4091,
+      "expected_q": 2399
+    },
+    {
+      "case": "b24-separated-4",
+      "bits": 24,
+      "family": "separated",
+      "N": 10951637,
+      "expected_p": 4327,
+      "expected_q": 2531
+    },
+    {
+      "case": "b28-close-1",
+      "bits": 28,
+      "family": "close",
+      "N": 149939989,
+      "expected_p": 12251,
+      "expected_q": 12239
+    },
+    {
+      "case": "b28-close-2",
+      "bits": 28,
+      "family": "close",
+      "N": 145033813,
+      "expected_p": 12049,
+      "expected_q": 12037
+    },
+    {
+      "case": "b28-close-3",
+      "bits": 28,
+      "family": "close",
+      "N": 154479977,
+      "expected_p": 12437,
+      "expected_q": 12421
+    },
+    {
+      "case": "b28-close-4",
+      "bits": 28,
+      "family": "close",
+      "N": 146482573,
+      "expected_p": 12109,
+      "expected_q": 12097
+    },
+    {
+      "case": "b28-separated-1",
+      "bits": 28,
+      "family": "separated",
+      "N": 154808431,
+      "expected_p": 16229,
+      "expected_q": 9539
+    },
+    {
+      "case": "b28-separated-2",
+      "bits": 28,
+      "family": "separated",
+      "N": 155232403,
+      "expected_p": 16253,
+      "expected_q": 9551
+    },
+    {
+      "case": "b28-separated-3",
+      "bits": 28,
+      "family": "separated",
+      "N": 172945561,
+      "expected_p": 17159,
+      "expected_q": 10079
+    },
+    {
+      "case": "b28-separated-4",
+      "bits": 28,
+      "family": "separated",
+      "N": 167631307,
+      "expected_p": 16883,
+      "expected_q": 9929
+    },
+    {
+      "case": "b32-close-1",
+      "bits": 32,
+      "family": "close",
+      "N": 2494802623,
+      "expected_p": 49957,
+      "expected_q": 49939
+    },
+    {
+      "case": "b32-close-2",
+      "bits": 32,
+      "family": "close",
+      "N": 2327965901,
+      "expected_p": 48259,
+      "expected_q": 48239
+    },
+    {
+      "case": "b32-close-3",
+      "bits": 32,
+      "family": "close",
+      "N": 2377927687,
+      "expected_p": 48767,
+      "expected_q": 48761
+    },
+    {
+      "case": "b32-close-4",
+      "bits": 32,
+      "family": "close",
+      "N": 2289622451,
+      "expected_p": 47857,
+      "expected_q": 47843
+    },
+    {
+      "case": "b32-separated-1",
+      "bits": 32,
+      "family": "separated",
+      "N": 2674880573,
+      "expected_p": 67447,
+      "expected_q": 39659
+    },
+    {
+      "case": "b32-separated-2",
+      "bits": 32,
+      "family": "separated",
+      "N": 2799528961,
+      "expected_p": 68993,
+      "expected_q": 40577
+    },
+    {
+      "case": "b32-separated-3",
+      "bits": 32,
+      "family": "separated",
+      "N": 2596760471,
+      "expected_p": 66449,
+      "expected_q": 39079
+    },
+    {
+      "case": "b32-separated-4",
+      "bits": 32,
+      "family": "separated",
+      "N": 2790081653,
+      "expected_p": 68879,
+      "expected_q": 40507
+    },
+    {
+      "case": "b36-close-1",
+      "bits": 36,
+      "family": "close",
+      "N": 38764096771,
+      "expected_p": 196901,
+      "expected_q": 196871
+    },
+    {
+      "case": "b36-close-2",
+      "bits": 36,
+      "family": "close",
+      "N": 37035462691,
+      "expected_p": 192461,
+      "expected_q": 192431
+    },
+    {
+      "case": "b36-close-3",
+      "bits": 36,
+      "family": "close",
+      "N": 37842698903,
+      "expected_p": 194543,
+      "expected_q": 194521
+    },
+    {
+      "case": "b36-close-4",
+      "bits": 36,
+      "family": "close",
+      "N": 36928155853,
+      "expected_p": 192173,
+      "expected_q": 192161
+    },
+    {
+      "case": "b36-separated-1",
+      "bits": 36,
+      "family": "separated",
+      "N": 40400264087,
+      "expected_p": 262079,
+      "expected_q": 154153
+    },
+    {
+      "case": "b36-separated-2",
+      "bits": 36,
+      "family": "separated",
+      "N": 41377892617,
+      "expected_p": 265231,
+      "expected_q": 156007
+    },
+    {
+      "case": "b36-separated-3",
+      "bits": 36,
+      "family": "separated",
+      "N": 39440781139,
+      "expected_p": 258949,
+      "expected_q": 152311
+    },
+    {
+      "case": "b36-separated-4",
+      "bits": 36,
+      "family": "separated",
+      "N": 41644603391,
+      "expected_p": 266081,
+      "expected_q": 156511
+    },
+    {
+      "case": "b40-close-1",
+      "bits": 40,
+      "family": "close",
+      "N": 613594922293,
+      "expected_p": 783329,
+      "expected_q": 783317
+    },
+    {
+      "case": "b40-close-2",
+      "bits": 40,
+      "family": "close",
+      "N": 636803999471,
+      "expected_p": 798023,
+      "expected_q": 797977
+    },
+    {
+      "case": "b40-close-3",
+      "bits": 40,
+      "family": "close",
+      "N": 651918982081,
+      "expected_p": 807427,
+      "expected_q": 807403
+    },
+    {
+      "case": "b40-close-4",
+      "bits": 40,
+      "family": "close",
+      "N": 630110501701,
+      "expected_p": 793813,
+      "expected_q": 793777
+    },
+    {
+      "case": "b40-separated-1",
+      "bits": 40,
+      "family": "separated",
+      "N": 697830514217,
+      "expected_p": 1089191,
+      "expected_q": 640687
+    },
+    {
+      "case": "b40-separated-2",
+      "bits": 40,
+      "family": "separated",
+      "N": 695528992721,
+      "expected_p": 1087391,
+      "expected_q": 639631
+    },
+    {
+      "case": "b40-separated-3",
+      "bits": 40,
+      "family": "separated",
+      "N": 639693208009,
+      "expected_p": 1042829,
+      "expected_q": 613421
+    },
+    {
+      "case": "b40-separated-4",
+      "bits": 40,
+      "family": "separated",
+      "N": 706987554467,
+      "expected_p": 1096307,
+      "expected_q": 644881
+    }
+  ],
+  "prior_art": [
+    {
+      "author": "Markus Hittmeir",
+      "title": "Integer Factorization as Subset-Sum Problem",
+      "url": "https://arxiv.org/abs/2205.10074",
+      "relevance": "Lemma 3.4, Lemma 3.6, Remark 3.8 and Section 4: residue-image counts, CRT, polynomial images and Fermat sieving."
+    },
+    {
+      "author": "Kiran S. Kedlaya",
+      "title": "Notes on analytic number theory, Chapter 4",
+      "url": "https://kskedlaya.org/ant/chap-primes-in-ap.html",
+      "relevance": "Theorem 4.2 (Dirichlet) realizes each unit-residue pair by distinct primes."
+    }
+  ]
+}

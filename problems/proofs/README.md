@@ -2,6 +2,8 @@
 
 by Dom the Developer
 
+[The Missing Sum: exact polynomial hints, semiprime recovery, and residue constraints](../rsa/papers/missing-sum/) · [Complete written proofs](../rsa/papers/missing-sum/paper.pdf) · [Executable checks](../rsa/code/missing-sum/)
+
 [Browse the proof directory](https://domthedeveloper.com/math/problems/proofs/) · [Mathematics work](../../)
 
 [One Product, Many Characters](../rsa/papers/index-map/) · Complete proofs for the finite-character and residue-fiber statements, with a worked elliptic-curve witness. [PDF](../rsa/papers/index-map/paper.pdf) · [Exact checks](../rsa/code/index-map/)
