@@ -10,14 +10,14 @@ jobs:
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
     with:
       repository: DomTheDeveloper/formal-conjectures
-      commit: 65380e7a89e8998ace18bb90424fe82dfff0fb98
+      commit: 821de65f2d35d2fd7bed24e7680d0910a8c4e5e0
       pipeline_commit: 351a8fde2398f75215fc3e4ada37061d0ef4f151
       request_id: zetadens0001
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
   endpoint:
-    name: Check the exact statement and the weighted endpoint
+    name: Compile the statement, weighted endpoint and final theorem
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: DomTheDeveloper/formal-conjectures
-          ref: 65380e7a89e8998ace18bb90424fe82dfff0fb98
+          ref: 821de65f2d35d2fd7bed24e7680d0910a8c4e5e0
           persist-credentials: false
       - name: Install Lean
         run: |
@@ -52,4 +52,35 @@ jobs:
           expected = {"propext", "Classical.choice", "Quot.sound"}
           if match is None or {name.strip() for name in match[1].split(",")} != expected:
               raise SystemExit("Unexpected endpoint axiom report")
+          PYTHON
+      - name: Compile the unconditional theorem against the pinned RH build
+        run: |
+          set -euo pipefail
+          export LAKE_CONFIG="$PWD/.lake/packages/GRH/lakefile.toml"
+          packages="$PWD/.lake/packages"
+          rh="$packages/GRH"
+          mkdir -p "$rh/.lake"
+          if [[ ! -e "$rh/.lake/packages" ]]; then ln -s "$packages" "$rh/.lake/packages"; fi
+          (
+            cd "$rh"
+            python3 scripts/tauceti-cache-get.py
+            ulimit -Sn "$(ulimit -Hn)"
+            status=0
+            python3 scripts/ci-cache-get.py --jobs 8 --baseline origin/main || status=$?
+            case "$status" in
+              0) ;;
+              3|4) lake build +Main ;;
+              *) exit "$status" ;;
+            esac
+          )
+          lake env lean -j1 --tstack=100000 -o "$RUNNER_TEMP/Solution.olean" DensityRegistry/Solution.lean
+          cp DensityRegistry/Solution.lean "$RUNNER_TEMP/FinalAxioms.lean"
+          echo '#print axioms DensityHypothesis.density_hypothesis_zeta_zeros' >> "$RUNNER_TEMP/FinalAxioms.lean"
+          lake env lean -j1 --tstack=100000 "$RUNNER_TEMP/FinalAxioms.lean" | tee "$RUNNER_TEMP/final-axioms.log"
+          python3 - "$RUNNER_TEMP/final-axioms.log" <<'PYTHON'
+          import pathlib, re, sys
+          report = pathlib.Path(sys.argv[1]).read_text()
+          match = re.search(r"'DensityHypothesis\.density_hypothesis_zeta_zeros' depends on axioms:\s*\[([^\]]*)\]", report)
+          if match is None or {name.strip() for name in match[1].split(",")} != {"propext", "Classical.choice", "Quot.sound"}:
+              raise SystemExit("Unexpected final axiom report")
           PYTHON
