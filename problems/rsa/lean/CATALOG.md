@@ -1,5 +1,7 @@
 # Formal source catalogue
 
+[Finite prime products and failure budgets for the 1,000-bit isolation tests](RSA/Isolation1000.lean)
+
 [Opposite-side witnesses on 66- and 108-bit products, verified for every modulus through 251](RSA/FixedCutoffReach.lean)
 
 [Signed reflection, midpoint parity and list-size bounds](RSA/ImplicitRank.lean)

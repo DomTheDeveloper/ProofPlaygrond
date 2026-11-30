@@ -3,6 +3,7 @@ import RSA.CutoffEvaluator
 import RSA.HurwitzPrefixRank
 import RSA.ImplicitRank
 import RSA.FixedCutoffReach
+import RSA.Isolation1000
 
 #print axioms HurwitzCutoff.belowBoth
 #print axioms HurwitzCutoff.betweenPrimes
@@ -40,3 +41,12 @@ import RSA.FixedCutoffReach
 #print axioms SawtoothFixedCutoff.fixture108
 #print axioms SawtoothFixedCutoff.obstruction66
 #print axioms SawtoothFixedCutoff.obstruction108
+
+#print axioms SawtoothIsolation1000.tailProducts
+#print axioms SawtoothIsolation1000.rejectionFraction
+#print axioms SawtoothIsolation1000.fourDraws
+#print axioms SawtoothIsolation1000.familyBudget
+#print axioms SawtoothIsolation1000.simultaneousBudget
+#print axioms SawtoothIsolation1000.panelCutoff359
+#print axioms SawtoothIsolation1000.conductorProduct
+#print axioms SawtoothIsolation1000.conditionalCutoff

@@ -24,3 +24,4 @@ import RSA.CutoffEvaluator
 import RSA.HurwitzPrefixRank
 import RSA.ImplicitRank
 import RSA.FixedCutoffReach
+import RSA.Isolation1000

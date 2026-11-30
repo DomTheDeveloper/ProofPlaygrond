@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/sawtooth-isolation-tests/">
+<title>Isolating the half-sum of a 1,000-bit semiprime</title>
+<style>
+body{max-width:44rem;margin:2.5rem auto;padding:0 1rem;font:1.1rem/1.5 Georgia,serif;color:#19252d}
+h1,h2{line-height:1.15} a{color:#185168} nav,footer{font-size:.95rem}
+table{border-collapse:collapse;font-size:.96rem}th,td{text-align:right;padding:.2rem .65rem;border-bottom:1px solid #bbb}
+th:first-child,td:first-child{text-align:left}caption{text-align:left;margin-bottom:.4rem}footer{margin-top:2rem}
+@media(max-width:34rem){th,td{padding:.2rem .35rem}}
+</style>
+</head>
+<body>
+<nav><a href="../../">RSA collection</a> · <a href="../sawtooth-search-iv/">Sawtooth Search IV</a> · <a href="../sawtooth-implicit-ranks/">Implicit midpoint counts</a></nav>
+<main>
+<h1>Isolating the half-sum of a 1,000-bit semiprime</h1>
+<p>A list of 832 independently sampled Jacobi tests isolates the true half-sum on a fixed balanced 1,000-bit product with failure probability below 2<sup>−128</sup>. A single list of 1,500 tests achieves the same bound simultaneously for all such products. Both guarantees concern the random draw of the test list.</p>
+<p><a href="paper.pdf">Paper (PDF)</a> · <a href="paper.tex">TeX source</a> · <a href="../../lean/RSA/Isolation1000.lean">Lean checks of the finite bounds</a></p>
+<h2>Testing a known half-sum</h2>
+<p>Two disjoint panels each contained 65,536 false candidates from a 1,000-bit product. One spanned the balanced window. The second also spanned the window, using candidates congruent to the known half-sum at every odd prime through 251.</p>
+<table>
+<caption>Last test needed to reject every false candidate in each panel</caption>
+<thead><tr><th>Panel</th><th>Prime cutoff</th><th>Jacobi draws</th></tr></thead>
+<tbody><tr><td>Evenly spaced strata</td><td>59</td><td>16</td></tr><tr><td>Passing the old cutoff</td><td>359</td><td>18</td></tr></tbody>
+</table>
+<p>The true half-sum passed every test. The cutoff of 359 still leaves over 5.6 × 10<sup>126</sup> survivors per half of the full window for every balanced 1,000-bit input. Under Dirichlet GRH, a separate deterministic choice isolates it throughout the full interval on every balanced 1,000-bit product by checking squares modulo 4 and the 43,389 odd primes through 524,288. Efficient counting below a midpoint remains open.</p>
+<p><a href="../../artifacts/sawtooth-isolation-tests/checks.json">Fixture and counts</a> · <a href="../../artifacts/sawtooth-isolation-tests/jacobi-1500.hex">Sampled denominators in draw order</a> · <a href="../../code/hurwitz-cutoff/check_isolation_1000.py">Python verifier</a> · <a href="../../code/hurwitz-cutoff/README.md">Reproduction commands</a></p>
+</main>
+<footer><a href="../../../../">Mathematics work</a> · <a href="https://domthedeveloper.com/">Dom the Developer</a></footer>
+</body></html>

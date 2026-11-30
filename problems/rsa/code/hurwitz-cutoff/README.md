@@ -58,3 +58,15 @@ python3 problems/rsa/code/hurwitz-cutoff/check_cutoff_obstructions.py
 ```
 
 The second command reconstructs the [finite Fourier bounds](../../artifacts/sawtooth-implicit-ranks/fixed-cutoff-reach.json) in Appendix A using integer convolution and rational arithmetic. The third verifies the [two opposite-side examples](../../artifacts/sawtooth-implicit-ranks/obstructions-251.json), their fixture primes and their common square-root certificate for all moduli through 251. It also counts both halves on the 66-bit example at cutoffs 251 and 257. [Lean checks the finite witnesses](../../lean/RSA/FixedCutoffReach.lean). From the Lean directory, run `lake build RSA.FixedCutoffReach` or build the whole project and run `lake env lean -DwarningAsError=true HurwitzCutoffAudit.lean`.
+
+### Isolation tests at 1,000 bits
+
+The [isolation supplement](../../papers/sawtooth-isolation-tests/) proves probability bounds for 832 draws on one fixed balanced product and 1,500 shared draws across all balanced 1,000-bit products. It also gives a deterministic prime list under Dirichlet GRH. The fixture has two publicly known 500-bit Proth primes. Its known half-sum selects the difficult control panel and verifies the results.
+
+```sh
+python3 problems/rsa/code/hurwitz-cutoff/check_isolation_1000.py
+```
+
+This replays the [1,500 denominators](../../artifacts/sawtooth-isolation-tests/jacobi-1500.hex) in draw order and prints the [committed JSON](../../artifacts/sawtooth-isolation-tests/checks.json). Each line of the denominator file is one unsigned hexadecimal integer. The first 832 lines are the original fixed-input sample. The verifier checks the fixture primes, endpoints, true survivor, disjoint panels, all first-rejection counts and the finite numerical bounds in both proofs. It regenerates the 43,389 odd primes in increasing order. The true symbol is checked at every denominator. Each false candidate needs only its first rejection.
+
+For a fresh independent list, pass `--draw-new /tmp/independent-1500.hex` and replay it with `--replay /tmp/independent-1500.hex`. Drawing uses operating-system randomness and requires a new file path. Panel counts and hashes can vary across draws. From the Lean directory, `lake build` and `lake env lean -DwarningAsError=true HurwitzCutoffAudit.lean` check the [integer certificates](../../lean/RSA/Isolation1000.lean).
