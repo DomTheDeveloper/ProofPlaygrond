@@ -12,3 +12,13 @@ The first command checks the [companion cutoff proof](../../papers/hurwitz-cutof
 The Lean project uses version 4.35.0. From `problems/rsa/lean`, run `lake build RSA.CutoffArithmetic RSA.CutoffEvaluator` followed by `lake env lean -DwarningAsError=true HurwitzCutoffAudit.lean`. Lean checks divisor-side and rounding statements. The papers contain the analytic proofs and cite the conditional least-prime theorem.
 
 Each TeX source compiles with two passes of `pdflatex paper.tex` from its own directory.
+
+## Exact prefix counts
+
+From the repository root, run the command below with Python 3.10 or newer to reproduce the [census and edge checks](../../artifacts/hurwitz-prefix-ranks/checks.json).
+
+```sh
+python3 problems/rsa/code/hurwitz-cutoff/check_prefix_rank.py
+```
+
+In [prefix_rank.py](prefix_rank.py), `PrefixRank(n, primes).count(low, high)` returns an inclusive interval count for the full supplied prime list. `StreamedRank` gives the same answer with four smaller base lists. `compress_on_window` uses whole-window count queries to remove redundant primes. The optional existence guarantee is justified for the balanced semiprime window in the [proof](../../papers/hurwitz-prefix-ranks/paper.pdf). Compressed counts apply to subintervals of the window used to construct them.

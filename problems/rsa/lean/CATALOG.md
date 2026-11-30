@@ -1,5 +1,7 @@
 # Formal source catalogue
 
+[Modular prefix-rank carry and singleton proofs](RSA/HurwitzPrefixRank.lean)
+
 [Hurwitz cutoff arithmetic](RSA/CutoffArithmetic.lean) · [Evaluator lemmas](RSA/CutoffEvaluator.lean) · [Axiom audit](HurwitzCutoffAudit.lean)
 
 [Sawtooth regulator project, theorem register and kernel audit](projects/sawtooth-regulator/)
