@@ -1,5 +1,7 @@
 # Formal source catalogue
 
+[Hurwitz cutoff arithmetic](RSA/CutoffArithmetic.lean) · [Evaluator lemmas](RSA/CutoffEvaluator.lean) · [Axiom audit](HurwitzCutoffAudit.lean)
+
 [Sawtooth regulator project, theorem register and kernel audit](projects/sawtooth-regulator/)
 
 [Factor-error supplement and claim-by-claim formal register](projects/factor-error/README.md)

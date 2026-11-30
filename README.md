@@ -14,6 +14,8 @@ by Dom the Developer
 
 [RSA and cryptography collection](problems/rsa/) · [Factoring research artifacts](problems/rsa/artifacts/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
 
+[Sawtooth Search IV](problems/rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](problems/rsa/papers/hurwitz-cutoff/)
+
 ## Number theory
 
 - [When One Block Contains a Shortest Vector](problems/lattice-support/) · [PDF](problems/lattice-support/paper.pdf) · [LaTeX](problems/lattice-support/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/lattice-support/lean)

@@ -1,0 +1,14 @@
+# Hurwitz cutoff checks
+
+Run the following commands from the repository root with Python 3.10 or newer. Both scripts use the standard library.
+
+```sh
+python3 problems/rsa/code/hurwitz-cutoff/verify_cutoff.py
+python3 problems/rsa/code/hurwitz-cutoff/evaluator_checks.py
+```
+
+The first command checks the [companion cutoff proof](../../papers/hurwitz-cutoff/). The second prints the complete [committed JSON results](../../artifacts/hurwitz-cutoff/checks.json) for [Sawtooth Search IV](../../papers/sawtooth-search-iv/). It independently computes fundamental discriminants and conductors, certifies all five printed table entries, checks the midpoint error on the balanced test set, and counts surviving half-sums in the worked example and on all 7,883 balanced pairs with smaller prime at least 101 and product at most one million. It also counts the negative Jacobi symbols on a complete character period for 527.
+
+The Lean project uses version 4.35.0. From `problems/rsa/lean`, run `lake build RSA.CutoffArithmetic RSA.CutoffEvaluator` followed by `lake env lean -DwarningAsError=true HurwitzCutoffAudit.lean`. Lean checks divisor-side and rounding statements. The papers contain the analytic proofs and cite the conditional least-prime theorem.
+
+Each TeX source compiles with two passes of `pdflatex paper.tex` from its own directory.
