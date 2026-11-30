@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[Sawtooth Search V · Measurements, figures and discrepancies](pq-function-map/README.md)
+
 [Hurwitz cutoff tables and evaluator checks](hurwitz-cutoff/checks.json)
 
 [Sawtooth midpoints, regulator evaluations and structured 2048-bit recovery](sawtooth-regulator/)

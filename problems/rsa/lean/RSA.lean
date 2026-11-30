@@ -21,3 +21,5 @@ import RSA.ClassNumberMoments
 import RSA.ClassNumberCertificates
 import RSA.CutoffArithmetic
 import RSA.CutoffEvaluator
+import RSA.FunctionMap
+import RSA.FunctionMapResidues

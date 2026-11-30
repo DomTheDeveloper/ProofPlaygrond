@@ -1,0 +1,17 @@
+section,supplied,expression,value,bit_time,method
+A1,N,N mod 2,1,O(1),low bit
+A1,N,floor(sqrt(N)),11,O(b^3),binary-search bound
+A1,N,2^N mod N,85,O(b^3),binary powering
+A1,N,prime(N),823,O(P_N log^2(P_N)),doubling sieve; P_k is the k-th prime
+A1,N,pi(N),34,O(N*b^2),sieve to N
+A2,N and phi(N),N+1-phi(N),24,O(b),exact sum when the extra value is supplied
+A2,N and p,N div p,11,O(b^2),exact quotient
+A2,N and integer y (here 2q),"gcd(N,y)",11,O(b^3) for y of O(b) bits,auxiliary argument may contain a factor
+B1,"p,q","(p mod 2,q mod 2)","(1, 1)",O(1),low bits
+B1,"p,q","(p+q,p-q)","(24, 2)",O(b),sum and difference
+B1,"p,q",tooth label p,13,O(b),write the larger prime
+B1,"p,q",nonempty tooth ordinal pi(p)-1,5,O(p*log^2(p)),3 labels the first nonempty tooth
+B1,"p,q",prime(p),41,O(P_p log^2(P_p)),OEIS A000040 at the larger prime
+B2,"p,q,N",(p^2*q)/N,13,O(b^2),equals p on the promised product
+B2,"p,q,N","(N,p+q)","(143, 24)",O(b),quadratic inversion
+B2,"p,q,N",N-(p-q),141,O(b),product with a signed gap adjustment

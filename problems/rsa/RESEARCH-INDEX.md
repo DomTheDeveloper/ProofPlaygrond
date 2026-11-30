@@ -1,5 +1,7 @@
 # Research threads and their outcomes
 
+[Sawtooth Search V · 100 observables, their bit costs and local sum residues](papers/sawtooth-search-v/)
+
 [Sawtooth Binary Search comparator subseries](sawtooth-search/) · [All comparator formulas](sawtooth-search/FORMULAS.md) · [Current code](sawtooth-search/code/sawtooth_search.py) · [Historical code catalogue](sawtooth-search/code/hilo_catalog.py)
 
 [Character moments, regulator-ratio certification, fixed-field descent and structured 2048-bit recovery](papers/sawtooth-regulator/paper.md) · [Eight source releases](artifacts/sawtooth-regulator/)

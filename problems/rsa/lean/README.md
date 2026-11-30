@@ -1,5 +1,7 @@
 # Lean proofs and conjectures
 
+[Sawtooth Search V proofs](RSA/FunctionMap.lean) · [Local sum residues](RSA/FunctionMapResidues.lean) · [Axiom audit](receipts/function-map.txt)
+
 [Certified sawtooth search, real-quadratic regulators, and unconditional midpoint bands](projects/sawtooth-regulator/)
 
 [Factor-error formulas, proofs and the case 21 certificate checks](projects/factor-error/README.md)

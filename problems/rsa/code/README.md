@@ -1,5 +1,7 @@
 # Reproducing the calculations
 
+[Sawtooth Search V · Reproduce the 100-function map](pq-function-map/README.md)
+
 [Hurwitz cutoff and evaluator checks](hurwitz-cutoff/)
 
 [Replay the eight sawtooth and regulator experiments](sawtooth-regulator/)

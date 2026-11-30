@@ -1,0 +1,342 @@
+\documentclass[11pt]{article}
+% Omit the path-dependent PDF trailer ID for byte-identical rebuilds.
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[letterpaper,hmargin=0.84in,vmargin=0.76in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,graphicx,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+\hypersetup{pdftitle={Sawtooth Search V: A Map of 100 Functions of p and q},pdfauthor={@domthedeveloper}}
+\graphicspath{{../../artifacts/pq-function-map/figures/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\isqrt}{\operatorname{isqrt}}
+\newcommand{\auxfile}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\smallcaptext}[1]{{\small #1\par}}
+\newcommand{\qedmark}{\hfill\(\square\)}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Sawtooth Search V}\\[3pt]
+{\Large A Map of 100 Functions of \(p\) and \(q\)}\\[5pt]
+\texttt{@domthedeveloper}\qquad November 30, 2026
+\end{center}
+
+\textbf{Abstract.} For each observable of a prime pair, we ask how much information it
+preserves and what an algorithm must be given to compute or invert it. On 20,095
+balanced pairs the 100 documented functions induce 57 different partitions. Exactly
+39 distinguish every input on this range. All five previously reported singleton
+percentages reproduce. On a separate set of 26,807 products, blind graph search has
+a fitted work exponent of 0.459. Its shortest paths disprove a proposed exhaustive
+classification by three root values. We obtain no advance in factoring.
+
+\section*{1\quad What the measurements count}
+Enumerate primes with \(5\le q<p\le2q\) and \(p<2000\). Each of the \(M=20{,}095\)
+ordered pairs has probability \(1/M\). For a function value \(v\), let \(m_v\) be its
+number of preimages. The three statistics are
+\[
+ U=100\,\frac{\#\{v:m_v=1\}}M,\qquad
+ I=100\!\left(1-\frac{\sum_v m_v\log_2 m_v}{M\log_2 M}\right),\qquad
+ A=\frac{1}{M}\sum_v m_v^2 .
+\]
+Here \(U\) counts singleton pairs, \(I\) is the percentage of Shannon entropy retained, and
+\(A\) is the mean preimage size seen by a uniformly sampled pair. A row is \emph{lossless} here precisely when
+every \(m_v=1\) on this dataset. We compare reduced fractions and fixed-degree
+positive radicals exactly. Six-decimal ratios use nearest-integer rounding of
+\(10^6p/q\).
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule Function & Singleton pairs & \(U\) (\%) & \(I\) (\%) & \(A\)\\\midrule
+\(\varphi(N)\) &18,465&91.89&99.4055&1.08778\\
+\(\sigma(N)\) &18,240&90.77&99.3203&1.10072\\
+\(p^2+q^2\) &16,973&84.46&98.8367&1.17467\\
+\(p/q\), six decimals &20,089&99.97&99.9979&1.00030\\
+\(2^N\bmod N\) &19,717&98.12&99.8416&1.03762\\\bottomrule
+\end{tabular}
+\end{center}
+The historical summary includes examples and aggregate counts. Its full row list and
+hand tags could not be recovered. We use the independently specified six-family catalogue
+preserved in the repository's earlier function-map branch. It yields
+39 lossless and 61 lossy rows against the reported 40 and 60.
+\begin{center}
+\includegraphics[width=.49\linewidth]{information-ranked}\hfill
+\includegraphics[width=.49\linewidth]{lossless-grid}
+\end{center}
+\smallcaptext{\textbf{Figure 1.} Left, all 100 functions ranked by retained information, with stars for
+evaluation from \(N\). The companion labelled plot gives every name and ID. Right, the
+39 dataset-lossless rows. Evaluation and inversion labels are algorithmic judgments.}
+
+\newpage
+\section*{2\quad What a fast inverse receives}
+The inverse gets the displayed value alone. It receives \(N\) only when the value includes
+it. \emph{Fast} means a uniform classical algorithm polynomial in the bit length of the
+specified value. A public evaluation must run in time polynomial in \(\log N\), including
+writing its output. \emph{Uses \(p,q\)} describes the evaluator available to us.
+The remaining inversion tags are \emph{no known fast inverse}, \emph{slow} (an explicit
+exhaustive decoder), and \emph{unknown} (no general decoder assessed). A collision
+rules out unique recovery from that value. The tags establish no lower bounds.
+
+For the lossless rows, our counts in the order pair/fast, pair/other, public/other,
+public/fast are \(23,10,6,0\). The historical summary reported \(20,13,7,0\).
+
+Write \(s=p+q,\ h=p-q\). Let \(Q(s,N)=((s+D)/2,(s-D)/2)\) for
+\(D=\isqrt(s^2-4N)\). The roots of \(X^2-sX+N=(X-p)(X-q)\) are precisely \(p,q\),
+and \(p>q\) determines their order. The table gives every fast inverse in the
+100-row manifest. Each row uses its own displayed coordinates.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.09}
+\begin{tabular}{@{}p{.37\linewidth}p{.59\linewidth}@{}}
+\toprule Value & Ordered output or decoding rule\\\midrule
+\((s,N),\ (h,N)\) & \(Q(s,N),\ Q(\isqrt(h^2+4N),N)\), respectively.\\
+\((s,h),\ (u,v)=(s/2,h/2)\) & \(((s+h)/2,(s-h)/2),\ (u+v,u-v)\).\\
+\(p/q,\ q/p,\ h/s\) reduced to \(u/v\) & \((u,v),\ (v,u),\ (v+u,v-u)\). For the last ratio \(\gcd(s,h)=2\) since the primes are odd and distinct.\\
+\((p^2,q^2),\ (s,T=p^2+q^2)\) & Take both integer roots, or use \(Q(s,(s^2-T)/2)\).\\
+\(z=2^p+2^q\) & Indices of the highest and lowest set bits (bit 0 is the units bit). The binary output has \(p+1\) bits.\\
+\(z=p^2+q,\ z=q^2+p\) & Set \(r=\isqrt(z),\ t=z-r^2\). Return \((r,t)\) or \((t,r)\). In the second case \(p\le2q\).\\
+Cantor \(c=s(s+1)/2+q\) & \(s=\floor{(\isqrt(8c+1)-1)/2}\), \(q=c-s(s+1)/2\), \(p=s-q\).\\
+\((p,q),\ (u,v)=(p\mathbin{\mathrm{xor}}q,p)\) & Identity, or \((v,u\mathbin{\mathrm{xor}}v)\).\\
+Binary interleaving & From bit 0, read even positions into \(p\), odd into \(q\), preserving order within each word.\\
+\(C=p\Vert q,\ C=q\Vert p\) & For \(d\) decimal digits, split off \(\floor{d/2}\) or \(\lceil d/2\rceil\) suffix digits, respectively.\\
+Reversed pair, woven digits & Reverse each decimal word again. For the weave, pad \(q\) on the left to the width of \(p\), then undo alternating characters.\\
+\((u,N)=(\varphi,N),\ (v,N)=(\sigma,N)\) & \(Q(N+1-u,N),\ Q(v-N-1,N)\).\\
+\((u,v)=(\varphi,\sigma)\) & \(Q((v-u)/2,(u+v)/2-1)\).\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Decimal split lemma.} A \(d\)-digit word has at most \(d-1\) valid prime splits.
+Each internal cut chooses one quotient and remainder modulo \(10^k\). Discard a suffix
+with a leading zero and either part failing primality. There are \(d-1\) cuts.
+Under balance the two widths differ by at most one, so order fixes the cut.
+Without balance, \(1913=19\Vert13=191\Vert3\) even with the larger prime first.
+The unrestricted example is \(237=2\Vert37=23\Vert7\). \qedmark
+
+For \(C=10^kp+q\), multiplication by \(q\) yields \(q^2-Cq+10^kN=0\).
+On balanced pairs the cut computes \(C\to(p,q)\to N\). The reverse direction requires computing the missing digits of \(C\). A fast way to compute \(C\) from \(N\) on the balanced promise would factor \(N\).
+
+\textbf{Collisions.} For distinct primes the totient is \((p-1)(q-1)\), and the
+divisor sum is \((p+1)(q+1)\). Direct substitution gives the following distinct
+in-range pairs. The Lean certificates also test primality, ordering and bounds.
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule Observation & First \((p,q)\) & Second \((p,q)\) & Common value\\\midrule
+\(\varphi(pq)\)&\((61,43)\)&\((71,37)\)&2,520\\
+\(\sigma(pq)\)&\((71,59)\)&\((79,53)\)&4,320\\
+\(p^2+q^2\)&\((37,29)\)&\((41,23)\)&2,210\\\bottomrule\end{tabular}
+\end{center}
+
+\newpage
+\section*{3\quad Which inputs pay for an expression?}
+Set \(b=\lfloor\log_2N\rfloor+1\). Bounds count binary operations, including
+output, for a stated construction. We assume random access to input bits and use
+schoolbook arithmetic. Constant-width residues can use the low bits directly.
+Write \(P_k\) for the \(k\)-th prime (OEIS A000040) and \(\pi(x)\) for the prime
+counting function. Sieve to \(x\) in \(O(x\log^2 x)\) bit operations by a
+conservative charge for addresses and marking multiples. Doubling the sieve limit
+until it contains \(k\) primes gives \(O(P_k\log^2 P_k)\) for \(P_k\).
+
+\begin{center}\small
+\begin{tabular}{@{}p{.20\linewidth}p{.36\linewidth}p{.36\linewidth}@{}}
+\toprule Supplied inputs & Example & Constructive bit-time bound\\\midrule
+A1. Product & \(N\bmod 2,\ \lfloor\sqrt N\rfloor,\ 2^N\bmod N\) &
+\(O(1),\,O(b^3),\,O(b^3)\), respectively\\
+A1. Product & \(P_N,\ \pi(N)\) & \(O(P_N\log^2P_N),\,O(Nb^2)\)\\
+A2. Product and a hint & \(s=N+1-\varphi(N),\ q=N/p\) & \(O(b),\,O(b^2)\) with the indicated hint\\
+B1. Prime pair & parities, tooth label \(p\), \(P_p\) &
+\(O(1),\,O(b),\,O(P_p\log^2P_p)\)\\
+B1. Prime pair & nonempty tooth ordinal \(\pi(p)-1\) &
+\(O(p\log^2p)\) by sieving, with \(p=3\) on tooth one\\
+B2. Pair and product & \((N,p+q),\ p^2q/N=p\) & \(O(b),\,O(b^2)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The cost table supplies a bound from the declared inputs for every one of the 100
+rows, a construction from \(N\), and the inverse bound when known. A general
+fallback is trial division followed by evaluation. On balanced inputs the written
+integer \(2^p+2^q\) alone has \(p+1=\Theta(\sqrt N)\) bits. A fast decoder in its
+displayed input length can therefore coexist with an exponentially long encoding
+in \(b\). Exact radicals use a fixed root degree and a binary radicand.
+
+\textbf{C. Relations between coordinates.} Let \(s=p+q\), \(h=p-q\), and
+\(r=p/q\). Then
+\[
+ \frac{s}{\sqrt N}=\sqrt r+\frac{1}{\sqrt r},\qquad
+ 2\sqrt N<s\le\frac{3}{\sqrt2}\sqrt N,\qquad h^2=s^2-4N .
+\]
+The envelope follows by monotonicity on \(1<r\le2\).
+Its width grows with \(\sqrt N\). If the exact even \(s\) is supplied,
+\(Q(s,N)\) recovers the factors. Other exact bridges include
+\(p^2q=Np\), \(\varphi(N)=N+1-s\), and \(\sigma(N)=N+1+s\).
+These extra coordinates require their own evaluators.
+
+\textbf{An exact public image.} For primes \(p,q\ge5\),
+\[
+ \gcd(p+q,24)=\gcd(N+1,24),\qquad \gcd(p-q,24)=\gcd(N-1,24).
+\]
+Indeed an odd square is 1 modulo 8, and a square prime to 3 is 1 modulo 3.
+Thus \(p^2\equiv1\pmod{24}\). Multiplying \(p\pm q\) by the unit \(p\)
+preserves its gcd with 24 and yields \(1\pm N\) modulo 24. This gives genuine
+information about the factors in \(O(b)\) time. For example \(N\equiv23\pmod{24}\)
+forces \(24\mid p+q\). The eight possible product residues and all permitted sum
+residues are tabulated in the companion data. \qedmark
+
+\textbf{Empty-cell lemma.} Suppose a uniform classical algorithm computes
+\(f(p,q)\) from \(N\) in polynomial bit time on every balanced semiprime, and
+a second such algorithm inverts this value to \((p,q)\). Their composition
+factors \(N\) in polynomial time, since the first output has polynomial length.
+Conversely a polynomial-time factorer fills the cell with \(f(p,q)=pq\).
+\qedmark
+
+The zero in Figure 1 is a catalogue count. The uniform version is the open
+factoring problem. Every complete recovery route here either uses information
+about the factors or carries out a factorization from the product.
+
+\newpage
+\section*{4\quad The cost of finding a short route}
+Start at \(x=N\). In the displayed order, generate
+\(x+1,x-1,2x,\floor{x/2},\isqrt(x),x^2,\gcd(x,N)\).
+Keep vertices in \([1,4N]\) and discard other moves. Edges have unit cost.
+Breadth-first search visits each vertex once. To measure blind work we count
+distinct vertices removed from the queue, including the start and first
+\(1<x<N\) dividing \(N\). The stopping test receives \(N\) alone.
+
+\begin{center}
+\includegraphics[width=.49\linewidth]{minimum-steps}\hfill
+\includegraphics[width=.49\linewidth]{blind-work}
+\end{center}
+\smallcaptext{\textbf{Figure 2.} Left, the first 300 distinct-prime products in increasing order
+(\(6\) through \(1047\)). The largest minimum distances are 5 to \(q\) and 10 to
+\(p\). Symbols are displaced vertically by 0.08 for visibility. Right, every
+balanced product through four million, including \(q=2,3\). The square-root
+reference meets the fit at the geometric mean of \(N\).}
+
+For all 26,807 balanced products, ordinary least squares of \(\log W\) on \(\log N\)
+gives slope \(0.4588\), against the reported \(0.43\), and \(R^2=0.226\).
+Each input has weight one. The historical sampling and work counter were unspecified.
+The median work was 2,653 popped vertices. The largest count, 36,461, came from
+\(N=3{,}513{,}217\), whose minimum distance was only 11. The fitted slope describes this work counter on this finite range. At most \(4N\) vertices are popped. A direct indexed visited array gives the coarse worst-case bound \(O(Nb^3)\) in the bit-cost model.
+
+Among all 1,346 products through 5,000, the input groups \(q=2,3,\ge5\) have
+366, 259, and 721 members. Halving reaches \(p\) in one step for all 366 even
+inputs. Only \(N=6\) also has a one-step root route. For \(q=3\), halving,
+subtracting one and taking a gcd reaches 3 every time. It is shortest for 162 of
+259 inputs, always tied with another word. Already \(\isqrt(15)=3\).
+
+To count ties, take every edge from a vertex at distance \(j\) to one at distance
+\(j+1\). Sum predecessor counts, recording whether a square-root edge has hit a
+named root. Induction on the distance counts each shortest operation word once.
+Both factor endpoints contribute if they occur in the same first factor layer.
+
+For \(q\ge5\), an optimal word contains a root edge landing on
+\(\isqrt(N),\isqrt(2N)\), or \(\isqrt(\isqrt N)\) on 676 inputs. Every
+optimal word has such an edge on 490. For \(N=55\), halving then rooting gives 5
+at a different root. For \(N=371\), the optimal path
+\(371,185,92,91,7\) uses no root at all. Two other inputs, 1043 and
+1099, also have a root-free optimum.
+
+For odd \(N\), let \(r=N\bmod 2^t\). Multiplication by \(2^t\) preserves the gcd
+with \(N\). Thus \(\gcd(\floor{N/2^t}-c,N)=\gcd(r+2^tc,N)\).
+This explains the tests for 3 and 7 within the paths above.
+
+The graph's two short ends correspond to \(q\) near \(\sqrt N\), and \(p\) near \(\sqrt{2N}\), hence \(q\)
+near \(\sqrt{N/2}\). These are the close-factor geometries of Fermat and scaled
+Fermat/Lehman \cite{fermat,lehman}. The largest binned mean, 7.832 steps, occurs
+15--20\% below \(\sqrt N\).
+
+\newpage
+\section*{5\quad Repeated partitions and a held-out prediction}
+\textbf{E. Patterns across functions and algorithms.}
+Give each distinct output its first-occurrence label in the common input order.
+Two rows define the same partition exactly when their label arrays match. The 100
+arrays give 57 partitions, including one shared by all 39 injective rows.
+On this domain \(p\bmod q=p-q\), and the integer floor and ceiling of \(\sqrt N\)
+differ by one. Each pair of formulas induces one partition. Deterministic recoding
+obeys \(H(f)=H(g(f))+H(f\mid g(f))\), so it cannot increase retained information.
+
+\begin{center}
+\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{routes-and-balance}
+\smallcaptext{\textbf{Figure 3.} Top, all/some/none of the shortest words contain
+a root edge to a named anchor. Bottom, the mean first-divisor depth peaks in the
+15--20\% deficit bin and then falls.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{sum-geometry}
+\smallcaptext{\textbf{Figure 4.} Each dot is a factor-labelled sum at a public
+coordinate. The vertical line separates training products from larger validation
+products. The solid and dashed lines give the algebraic bounds.}
+
+\small The blind-search median grows from 124 popped vertices at 11 bits to
+4,049 at 22 bits. The companion table gives the count, mean, median and maximum
+at every represented bit length.
+\end{minipage}
+\end{center}
+
+\textbf{The semiprime geniustree.} Fit a depth-two least-squares tree to
+\(s/\sqrt N\) on all 8,095 catalogue products below one million. Inputs are bit
+length, residues modulo 7 and 24, and \(\lfloor16\sqrt N\rfloor-16\lfloor\sqrt N\rfloor\).
+Each leaf needs 32 training inputs. Freeze the rules and project the predicted
+sum onto the nearest even value or onto the nearest residue allowed by Section 3,
+breaking ties upwards. Validate on all 6,662 products with \(10^6\le N<2\cdot10^6\).
+Balance implies \(p<2000\) on both intervals.
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule & \multicolumn{2}{c}{Parity only} & \multicolumn{2}{c}{Modulo 24}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Public prediction & Mean abs.\ error & Exact sums & Mean abs.\ error & Exact sums\\\midrule
+Analytic midpoint &44.41&74&44.31&433\\
+Training mean &37.35&82&37.29&555\\
+Depth-two tree &37.26&65&37.17&548\\\bottomrule
+\end{tabular}
+\end{center}
+All splits select the fractional-root bin. Modulo 24 the tree recovers 548 sums
+(8.23\%). The projected training mean recovers seven more.
+
+\newpage
+\section*{6\quad Recurrences, methods and verification}
+\textbf{Bit-lifting lemma.} For odd \(N\) and \(k\ge1\), the congruence
+\(ab\equiv N\pmod{2^k}\) has exactly \(2^{k-1}\) ordered pairs of odd residues.
+For each odd \(a\) its inverse exists and forces \(b=Na^{-1}\) in the residue
+ring. There are \(2^{k-1}\) possible \(a\). Under lifting to \(k+1\) bits, write
+\((a+u2^k)(b+v2^k)\) with \(u,v\in\{0,1\}\). At the new bit the equation fixes
+\(u+v\bmod 2\), leaving two of the four lifts. Thus \(L_1=1,\ L_{k+1}=2L_k\).
+\qedmark
+
+\textbf{Next-composite recurrence.} For composite \(c\ge4\), the next composite
+is \(c+1\) if \(c+1\) is composite, and \(c+2\) otherwise. In the second case
+\(c+1>2\) is prime, so its successor is even and greater than two. The rule
+enumerates composites at the cost of one primality test and \(O(b)\) additional
+bit operations for a \(b\)-bit input. \qedmark
+
+\textbf{D. Methods for a given observation.} Fermat's difference of squares
+depends on the factor gap. Lehman's method examines scaled products and gives
+an \(O(N^{1/3})\) arithmetic-step bound \cite{fermat,lehman}. Pollard's rho
+looks for a collision modulo an unknown factor \cite{pollard}. The quadratic
+and number field sieves collect smooth relations \cite{hac}. Coppersmith's
+known-high-bits result and Heninger--Shacham's partial-key analysis take
+additional information as input \cite{coppersmith,hs}. Bach--Charles reduce
+factoring a density-one subset of RSA moduli to exact coefficient evaluation
+under their eigenform hypotheses \cite{bc}. Shamir's logarithmic arithmetic-step
+count permits exponentially long intermediate integers \cite{shamir}.
+The accompanying methods table states the input, cost model and restrictions for
+each family and the measured graph and prediction methods.
+
+\textbf{F. Recursive self-improvement.} This section is reserved for future comparisons of successive models.
+
+\textbf{Verification and data.} From \auxfile{problems/rsa/code/pq-function-map/}
+run \auxfile{./reproduce.sh}. It regenerates the numerical tables and figures,
+tests all 23 named decoders on every pair, checks the Lean receipt, and compiles
+this paper. Lean 4.35.0 checks the residue count by a duplicate-free enumeration
+with exact membership, all genuine prime cuts and their bound, the ordered
+quadratic inverse, the modulo-24 characterization, and the three collision witnesses including primality and range.
+Each finite collision is certified by \auxfile{decide}.
+
+\begin{thebibliography}{8}\small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{fermat} NIST Digital Library of Mathematical Functions, \href{https://dlmf.nist.gov/27.19}{\S27.19, Methods of computation: factorization}.
+\bibitem{lehman} R. S. Lehman, \href{https://doi.org/10.1090/S0025-5718-1974-0340163-2}{Factoring large integers}, Math. Comp. 28 (1974), 637--646.
+\bibitem{pollard} J. M. Pollard, \href{https://doi.org/10.1007/BF01933667}{A Monte Carlo method for factorization}, BIT 15 (1975), 331--334.
+\bibitem{coppersmith} D. Coppersmith, \href{https://doi.org/10.1007/s001459900030}{Small solutions to polynomial equations, and low exponent RSA vulnerabilities}, J. Cryptology 10 (1997), 233--260.
+\bibitem{hs} N. Heninger and H. Shacham, \href{https://hovav.net/ucsd/papers/hs09.html}{Reconstructing RSA private keys from random key bits}, CRYPTO 2009, 1--17.
+\bibitem{bc} E. Bach and D. Charles, \href{https://arxiv.org/abs/0708.1192}{The hardness of computing an eigenform}, 2007, Thm.~2.2.
+\bibitem{shamir} A. Shamir, \href{https://doi.org/10.1016/0020-0190(79)90087-5}{Factoring numbers in \(O(\log n)\) arithmetic steps}, Inform. Process. Lett. 8 (1979), 28--31.
+\bibitem{hac} A. Menezes, P. van Oorschot and S. Vanstone,
+\href{https://cacr.uwaterloo.ca/hac/about/chap3.pdf}{Handbook of Applied Cryptography},
+ch.~3, CRC Press, 1996.
+\end{thebibliography}
+\end{document}
