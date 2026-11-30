@@ -1,0 +1,55 @@
+name: Palomar zeta density preflight
+on:
+  push:
+    branches: [ci/palomar-zeta-density]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
+    with:
+      repository: DomTheDeveloper/formal-conjectures
+      commit: 65380e7a89e8998ace18bb90424fe82dfff0fb98
+      pipeline_commit: 351a8fde2398f75215fc3e4ada37061d0ef4f151
+      request_id: zetadens0001
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
+  endpoint:
+    name: Check the exact statement and the weighted endpoint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: DomTheDeveloper/formal-conjectures
+          ref: 65380e7a89e8998ace18bb90424fe82dfff0fb98
+          persist-credentials: false
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Restore pinned dependencies and check the endpoint
+        run: |
+          set -euo pipefail
+          lake exe mathlib/cache get
+          export LAKE_CONFIG="$PWD/.lake/packages/GRH/lakefile.toml"
+          lake cache get --package TauCeti --service tauceti-public --repo TauCetiProject/TauCeti --mappings-only
+          lake build +DensityRegistry.Challenge +DensityHypothesis.Endpoint
+          cat > "$RUNNER_TEMP/EndpointAxioms.lean" <<'LEAN'
+          import DensityHypothesis.Endpoint
+          #print axioms DensityHypothesis.critical_line_estimate
+          LEAN
+          lake env lean "$RUNNER_TEMP/EndpointAxioms.lean" | tee "$RUNNER_TEMP/endpoint-axioms.log"
+          python3 - "$RUNNER_TEMP/endpoint-axioms.log" <<'PYTHON'
+          import pathlib, re, sys
+          report = pathlib.Path(sys.argv[1]).read_text()
+          match = re.search(r"'DensityHypothesis\.critical_line_estimate' depends on axioms:\s*\[([^\]]*)\]", report)
+          expected = {"propext", "Classical.choice", "Quot.sound"}
+          if match is None or {name.strip() for name in match[1].split(",")} != expected:
+              raise SystemExit("Unexpected endpoint axiom report")
+          PYTHON
