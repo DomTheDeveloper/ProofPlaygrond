@@ -1,5 +1,7 @@
 # Reproducing the calculations
 
+[Semiprime atlas solver and the fixed −3 observation](atlas-maps/) · [Eisenstein arc searches and data](atlas-maps/eisenstein/)
+
 [Hurwitz cutoff and evaluator checks](hurwitz-cutoff/)
 
 [Replay the eight sawtooth and regulator experiments](sawtooth-regulator/)

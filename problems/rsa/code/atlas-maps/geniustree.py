@@ -1,0 +1,313 @@
+"""Exact public features and factor-labelled measurements. Python 3.10+."""
+import argparse
+from collections import Counter
+from functools import lru_cache
+from math import gcd, isqrt
+import json
+from eisenstein.observation import DEFAULT_BLOCK_LIMIT, measure as measure_minus3
+
+
+@lru_cache(maxsize=12)
+def primes_through(limit):
+    if limit < 2:
+        return ()
+    sieve = bytearray(b'\x01') * (limit + 1)
+    sieve[0:2] = b'\x00\x00'
+    for p in range(2, isqrt(limit) + 1):
+        if sieve[p]:
+            start = p * p
+            sieve[start::p] = bytes((limit - start) // p + 1)
+    return tuple(i for i, prime in enumerate(sieve) if prime)
+
+
+@lru_cache(maxsize=64)
+def prime_prefix(count):
+    if count < 1:
+        return ()
+    limit = max(16, count * (count.bit_length() + 2))
+    while True:
+        primes = primes_through(limit)
+        if len(primes) >= count:
+            return primes[:count]
+        limit *= 2
+
+
+MODULI = primes_through(199)[1:]
+
+
+@lru_cache(maxsize=None)
+def totient(m):
+    n, result = m, m
+    for r in range(2, isqrt(m) + 1):
+        if n % r == 0:
+            result -= result // r
+            while n % r == 0:
+                n //= r
+    if n > 1:
+        result -= result // n
+    return result
+
+
+def capped_power(a, exponent, cap):
+    """min(a**exponent, cap), without constructing an uncapped large power."""
+    if cap <= 1 or a >= cap and exponent > 0:
+        return cap
+    if exponent >= cap.bit_length():  # a >= 2
+        return cap
+    return min(pow(a, exponent), cap)
+
+
+def tower_cap(a, height, cap):
+    value = 1
+    for _ in range(height):
+        if value >= cap:
+            break
+        value = capped_power(a, value, cap)
+    return min(value, cap)
+
+
+@lru_cache(maxsize=None)
+def stable_height(m):
+    """A proved uniform height above which every base >= 2 stabilizes modulo m."""
+    if m == 1:
+        return 0
+    f = totient(m)
+    h, value = 0, 1
+    while value < f:
+        value = capped_power(2, value, f)
+        h += 1
+    return 1 + max(stable_height(f), h)
+
+
+@lru_cache(maxsize=65000)
+def _tower(a, height, m):
+    if m == 1:
+        return 0
+    if height == 0:
+        return 1 % m
+    f = totient(m)
+    small = tower_cap(a, height - 1, f)
+    exponent = small if small < f else f + _tower(a, min(height - 1, stable_height(f)), f)
+    return pow(a, exponent, m)
+
+
+def tower_mod(a, height, m):
+    return _tower(a, min(height, stable_height(m)), m)
+
+
+def pent_cap(a, height, cap):
+    value = 1
+    for _ in range(height):
+        if value >= cap:
+            break
+        value = tower_cap(a, value, cap)
+    return min(value, cap)
+
+
+def hyper_mod(rank, a, height, m):
+    """Prime/digit conventions: a >= 2, height >= 0, positive known modulus."""
+    if a < 2 or height < 0 or m < 1:
+        raise ValueError("need base >= 2, nonnegative height, and positive modulus")
+    if rank == 2:
+        return (a * height) % m
+    if rank == 3:
+        return pow(a, height, m)
+    if rank == 4:
+        return tower_mod(a, height, m)
+    if rank == 5:
+        if height == 0:
+            return 1 % m
+        return tower_mod(a, pent_cap(a, height - 1, stable_height(m)), m)
+    raise ValueError("supported ranks are 2 through 5")
+
+
+def digits(n, base=10):
+    if n < 0 or base < 2:
+        raise ValueError("expected n >= 0 and base >= 2")
+    if n == 0:
+        return (0,)
+    items = []
+    while n:
+        n, digit = divmod(n, base)
+        items.append(digit)
+    return tuple(reversed(items))
+
+
+def digit_function(ds, rank, modulus=None, shift=0, reverse=False):
+    seq = reversed(ds) if reverse else iter(ds)
+    weights = prime_prefix(len(ds) + shift)[shift:]
+    if modulus is None:
+        if rank == 2:
+            return sum(a * d for a, d in zip(weights, seq))
+        if rank == 3:
+            return sum(pow(a, d) for a, d in zip(weights, seq))
+        raise ValueError("supply a modulus for tower and pentation sums")
+    return sum(hyper_mod(rank, a, d, modulus) for a, d in zip(weights, seq)) % modulus
+
+
+def common_divisor(n, ell):
+    """Line marker SMALL_FACTOR. Only a proper divisor is a factor hit."""
+    d = gcd(n, ell)
+    return d if 1 < d < n else None
+
+
+def coset_measure(n, ell, u, v):
+    """Return image size s and z**s for hidden z=p**u * N**v modulo ell."""
+    n0 = n % ell
+    if n0 == 0:
+        raise ValueError("unit chart excludes ell dividing N")
+    s = (ell - 1) // gcd(ell - 1, u)
+    return s, pow(n0, (s * v) % (ell - 1), ell)  # PUBLIC_POWER
+
+
+def affine_candidates(n, ell, h, k):
+    """All locally admissible h*(p+q)+k*N, using only N."""
+    n0 = n % ell
+    if n0 == 0:
+        raise ValueError("unit chart excludes ell dividing N")
+    return {(h * (x + n0 * pow(x, -1, ell)) + k * n0) % ell
+            for x in range(1, ell)}  # PUBLIC_SUM_SET
+
+
+def affine_size(n, ell):
+    n0 = n % ell
+    if not n0:
+        raise ValueError("unit chart excludes ell dividing N")
+    roots = 2 if pow(n0, (ell-1)//2, ell) == 1 else 0
+    return (ell - 1 + roots) // 2  # PUBLIC_SUM_SIZE
+
+
+def affine_accepts(n, ell, h, k, target):
+    s = ((target - k * n) * pow(h, -1, ell)) % ell
+    delta = (s*s - 4*n) % ell
+    return pow(delta, (ell-1)//2, ell) != ell-1  # PUBLIC_SUM_TEST
+
+
+def singleton_sum_label(n, ell, k):
+    if ell == 3 and n % 3 == 2:
+        return k * n % 3  # PUBLIC_SINGLETON
+    return None
+
+
+def mixed_products(n):
+    return (n, n*n, 2*n, n*n*n)  # PUBLIC_PRODUCTS
+
+
+def public_quartic_moment(n, ell):
+    if ell % 4 != 1 or pow(n, (ell-1)//2, ell) != ell-1:
+        return None
+    d = (ell - 1) // 4
+    return 2 * pow(n, d, ell) % ell  # PUBLIC_QUARTIC
+
+
+def labelled_monomial(p, q, ell, u, v):
+    return pow(p, u, ell) * pow(p*q, v, ell) % ell  # LABELLED_POWER
+
+
+def labelled_affine(p, q, ell, h, k):
+    return (h * (p+q) + k * p*q) % ell  # LABELLED_SUM
+
+
+def signatures(n, rank, modulus):
+    ds = digits(n)
+    return tuple(digit_function(ds, rank, modulus, shift, reverse)
+                 for shift in (0, 1, 4) for reverse in (False, True))
+
+
+def features(n):
+    ds = digits(n)
+    values = {"bit_length": n.bit_length(), "digit_count": len(ds), "digit_sum": sum(ds),
+              "parity": n & 1, "digit_histogram": dict(sorted(Counter(ds).items())),
+              "prime_times_digit": digit_function(ds, 2),
+              "prime_power_digit": digit_function(ds, 3)}
+    for m in (31, 97, 1009):
+        values[f"mod_{m}"] = {f"H{r}": digit_function(ds, r, m) for r in (2, 3, 4, 5)}
+    return values
+
+
+def basic_profile(n):
+    if n < 2:
+        raise ValueError("expected N >= 2")
+    small = [r for r in (2,) + MODULI if common_divisor(n, r)]
+    unit = {}
+    for ell in MODULI:
+        if n % ell == 0:
+            continue
+        chi = pow(n, (ell-1)//2, ell)
+        unit[str(ell)] = {"N_mod": n % ell, "legendre_product": 1 if chi == 1 else -1,
+                          "possible_sum_residues": sorted(affine_candidates(n, ell, 1, 0)),
+                          "quartic_power_sum_squared": public_quartic_moment(n, ell)}
+    # This test certifies compositeness on failure; passing supplies no primality proof.
+    witness = pow(2, n - 1, n)
+    return {"N": str(n), "features": features(n), "proper_small_divisors_through_199": small,
+            "base_2_fermat_residue": str(witness), "composite_certificate": bool(small) or (n != 2 and witness != 1),
+            "unit_charts": unit, "costs": {
+                "digit_read": "O(b^2) repeated word-base division, O(b) bits",
+                "prime_setup": "O(D log^3(2D)) bit operations and O(D log^2(2D)) bits conservatively",
+                "parity":"O(1) on a resident binary integer", "digit_count_sum_histogram":"O(D log(2D)) after decoding",
+                "rank2_rank3_decimal_exact":"O(D log^2(2D)) after decoding and prime setup",
+                "rank2_5_mod_fixed":"O(D log^2(2D)) warm after decoding, with fixed rank and modulus",
+                "small_divisors":"O(46*b*log^2(199))", "fermat":"O(b^3) schoolbook bit operations",
+                "affine_sets":"O(sum_ell (b*t + ell*t^3)), t=ceil(log2 ell), including explicit sets",
+                "factor_label":"conditional on N=pq, p>q prime. Public computations accept all integers N>=2."}}
+
+
+def gap120(n):
+    if n % 120 == 97:
+        return (24, 96)  # PUBLIC_GAP_120
+    return None
+
+
+FILTER_MODULI = (31,29,23,19,17,13,11,7,5,3)
+FILTER_SQUARES = {ell:{x*x%ell for x in range(ell)} for ell in FILTER_MODULI}
+
+
+def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
+          minus3_multiplicity=None):
+    from public_catalog import public_catalog
+    from compile_order import compiled_order
+    ans = basic_profile(n)
+    observation = measure_minus3(n, ans["proper_small_divisors_through_199"],
+                                 max_blocks=minus3_blocks, multiplicity=minus3_multiplicity)
+    ans["minus3"] = observation
+    chart = ans["unit_charts"].get("3")
+    if chart is not None and observation["status"] != "outside_domain":
+        label = observation["under_semiprime_promise"]
+        chart["possible_sum_residues_under_semiprime_promise"] = (
+            [label["sum_mod_3"]] if label is not None else list(chart["possible_sum_residues"])
+        )
+    ans["costs"]["minus3"] = {
+        "model": "bit operations; b=bit_length(N), k=visited top-level blocks, w=returned norm points",
+        "T_build": "0", "T_setup": "poly(b) for tangent lines; poly(b,m) for lattice parameters",
+        "T_online": "tangent lines O((1+k)*poly(b)); full scan O(N^(1/3)*poly(b)); "
+                    "lattice full scan O_m(N^((m+1)/(4m+2))*poly(b)) for fixed multiplicity m; "
+                    "32 optional cube-witness bases cost O(b^3) with schoolbook arithmetic",
+        "T_verify": "O(b^2) per positive witness or proper divisor; rerun the complete scan for an empty sector",
+        "S_index": "0", "S_peak": "poly(b)+O(w*b) bits for tangent lines; poly(b,m)+O(w*b) bits for the lattice",
+    }
+    ans["gap_mod_120_under_semiprime_promise"] = gap120(n)
+    ans["costs"]["gap120"] = "O(b) at fixed modulus 120"
+    ans["F_filter_order"] = compiled_order(n)
+    ans["costs"]["F_filter_order"] = "O(K*(b*t+t^2)+K*log(2K)*t) including ties, using public square tables; this order evaluates a necessary predicate on a proposed sum"
+    ans["sieve_index_limit"] = sieve_index_limit
+    ans["A_catalog"] = public_catalog(n, sieve_index_limit, minus3=observation)
+    return ans
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("N", type=int)
+    work = parser.add_mutually_exclusive_group()
+    work.add_argument("--minus3-blocks", type=int, default=DEFAULT_BLOCK_LIMIT,
+                      help="maximum number of top-level norm blocks (default: %(default)s)")
+    work.add_argument("--minus3-all", dest="minus3_blocks", action="store_const", const=None,
+                      help="cover the entire norm sector")
+    parser.add_argument("--minus3-multiplicity", type=int,
+                        help="use the paper's SymPy lattice search at this positive multiplicity")
+    args = parser.parse_args()
+    if args.minus3_blocks is not None and args.minus3_blocks < 0:
+        parser.error("--minus3-blocks must be nonnegative")
+    if args.minus3_multiplicity is not None and args.minus3_multiplicity < 1:
+        parser.error("--minus3-multiplicity must be positive")
+    print(json.dumps(solve(args.N, minus3_blocks=args.minus3_blocks,
+                           minus3_multiplicity=args.minus3_multiplicity), indent=2))

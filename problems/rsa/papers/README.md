@@ -2,6 +2,7 @@
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| The fourth-root limit for Eisenstein arc certificates | [PDF](eisenstein-arcs/paper.pdf) · [TeX](eisenstein-arcs/paper.tex) · [Markdown](eisenstein-arcs/paper.md) | [Solver](../code/atlas-maps/) · [Experiments](../code/atlas-maps/eisenstein/) |
 | Sawtooth Search III | [PDF](sawtooth-search-iii/paper.pdf) · [TeX](sawtooth-search-iii/paper.tex) | [Proofs and checks](sawtooth-search-iii/) |
 | Why nine eighths? The geometry of the Sawtooth window | [PDF](sawtooth-window-geometry/paper.pdf) · [TeX](sawtooth-window-geometry/paper.tex) | [Python](../code/hurwitz-cutoff/check_window_geometry.py) · [Lean](../lean/RSA/WindowGeometry.lean) · [Data](../artifacts/sawtooth-window-geometry/checks.json) |
 | Locating the Sawtooth survivor | [PDF](sawtooth-midpoint-decision/paper.pdf) · [TeX](sawtooth-midpoint-decision/paper.tex) | [Python](../code/hurwitz-cutoff/check_midpoint_information.py) · [Lean](../lean/RSA/MidpointInformation.lean) · [Data](../artifacts/sawtooth-midpoint-decision/checks.json) |
