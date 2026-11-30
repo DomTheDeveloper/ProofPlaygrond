@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 from functools import cache
-from math import ceil, floor, isqrt, prod
+from math import ceil, floor, gcd, isqrt, prod
 import json
 
 from verify_cutoff import cutoff_interval, kronecker_at_prime, local_factor, primes_through
@@ -189,6 +189,43 @@ def intersection_census():
     }
 
 
+def jacobi(value, odd_modulus):
+    """Jacobi symbol for a positive odd denominator, by quadratic reciprocity."""
+    if odd_modulus <= 0 or odd_modulus % 2 == 0:
+        raise ValueError("expected a positive odd denominator")
+    sign = 1
+    value %= odd_modulus
+    while value:
+        while value % 2 == 0:
+            value //= 2
+            if odd_modulus % 8 in (3, 5):
+                sign = -sign
+        if value % 4 == odd_modulus % 4 == 3:
+            sign = -sign
+        value, odd_modulus = odd_modulus % value, value
+    return sign if odd_modulus == 1 else 0
+
+
+def jacobi_period_example():
+    n = 17*31
+    wrong, true = half_sum_interval(n)
+    assert (wrong, true) == (23, 24)
+    d = wrong**2 - n
+    modulus = 8*n*d
+    units = rejected = 0
+    for a in range(1, modulus, 2):
+        if gcd(a, modulus) != 1:
+            continue
+        units += 1
+        symbol = jacobi(d, a)
+        assert symbol == (-1 if a % 8 in (3, 5) else 1)
+        assert jacobi(true**2 - n, a) >= 0
+        rejected += symbol == -1
+    assert (units, rejected) == (3840, 1920)
+    return {"N": n, "false_candidate": wrong, "true_candidate": true,
+            "period": modulus, "units": units, "negative_symbols": rejected}
+
+
 def main():
     print(json.dumps({
         "certified_table": table_rows(),
@@ -196,6 +233,7 @@ def main():
         "midpoint_checks": test_midpoint(),
         "intersection_example": intersection_example(),
         "intersection_census": intersection_census(),
+        "jacobi_period_example": jacobi_period_example(),
     }, indent=2))
 
 

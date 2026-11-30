@@ -14,3 +14,6 @@ import RSA.CutoffEvaluator
 #print axioms HurwitzCutoff.Evaluator.orbitIdentity
 #print axioms HurwitzCutoff.Evaluator.squareWitness
 #print axioms HurwitzCutoff.Evaluator.prefixComparison
+
+#print axioms HurwitzCutoff.Evaluator.inputDivisorResidue
+#print axioms HurwitzCutoff.Evaluator.completePeriodsCoverHalf

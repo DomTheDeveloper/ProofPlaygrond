@@ -25,7 +25,7 @@
 
 \medskip
 \textbf{I proved it for the evaluator that reproduces your table.}
-For \(143=11\cdot13\), the rounded limiting value jumps from 143 to 156 at the smaller prime, then to 168 at the larger. The three finite values below identify the exact Euler-factor convention and padding. We prove the cutoff limit for every odd \(N\) coprime to 3, give a range of paddings where an elementary evaluator meets the requested accuracy, and study a way to retain joint information across primes.
+For \(143=11\cdot13\), the rounded limiting value jumps from 143 to 156 at the smaller prime, then to 168 at the larger. The three finite values below identify the exact Euler-factor convention and padding. We prove the cutoff limit for every odd \(N\) coprime to 3, give a range of paddings where an elementary evaluator meets the requested accuracy, and prove conditional and unconditional results on joint congruence tests.
 
 \head{The cutoff theorem}
 Let \(s=2^a\), \(a\ge0\), with \(n=sN\equiv2\pmod3\). Let \(H(D)\) denote the Hurwitz class number with \(H(3)=1/3\), \(H(4)=1/2\). Bringmann, Kane and Pujahari's Theorem 1.1 gives \cite{bkp}
@@ -159,6 +159,45 @@ The remaining value is \(1504=(1009+1999)/2\). The tests describe it using prime
 We also tested every balanced pair with \(q\ge101\) and \(pq\le10^6\). All 7,883 true half-sums became unique using auxiliary primes strictly below \(q\). The largest first isolating prime was 53, reached on two inputs, including \(371677=443\cdot839\). The committed histogram records every first cutoff. These finite counts use interval enumeration independently of GRH.
 
 \newpage
+\head{Small prime witnesses without GRH}
+Let \(\alpha=1/(4\sqrt e)=0.1516\ldots\). For every fixed \(\epsilon>0\) there are \(N_0(\epsilon)\) and \(\kappa(\epsilon)>0\) such that, for each balanced input \(N>N_0\), every false half-sum in \(I_N\) is rejected by more than \(N^\kappa\) distinct odd primes
+\[
+               \ell\le (2N)^{\alpha+\epsilon},\qquad \ell\nmid N .
+\]
+The same numerical cutoff applies to all candidates on that input. When \(\epsilon<1/2-\alpha\), every witness used by this theorem lies below the smaller factor for sufficiently large \(N\).
+
+\textit{Proof.} For a false \(u\), write \(d=u^2-N\). The previous page shows that \(d\) is a positive nonsquare bounded by \(N/8\). Choose the least \(j\ge0\) with \(m=2^j(8d)\ge N\), so \(N\le m<2N\). On its units, the character \(\chi(a)=(d/a)\) is induced by the nontrivial primitive quadratic character of the squarefree part of \(d\). The fundamental conductor divides \(4d\). The square divisors of \(d\) are covered by \(m\), so at primes coprime to \(m\) the value agrees with \((d/\ell)\).
+
+Pollack's Theorem 1.1 applies to nontrivial Dirichlet characters, including those induced to a larger modulus \cite{pollack}. It supplies more than \(m^\kappa\) primes below or equal to \(m^{\alpha+\epsilon}\) on which \(\chi\) is neither zero nor one. Here their value is therefore \(-1\). They are odd. If one divided \(N\), it would give \(d\equiv u^2\pmod\ell\), contradicting that value. Each of them rejects \(u\). The bound \(\ell<q\) follows from \(q>\sqrt{N/2}\) for large balanced inputs. \hfill\(\square\)
+
+The power of two in this proof pads the \emph{character modulus}. It lets Pollack's large-modulus theorem cover even a candidate with very small \(d\), with the same input threshold and witness count. The power of two in the class-number moment serves a separate purpose: it converts an error estimate into an integer after normalization.
+
+This result unconditionally makes the prime intersection on page 5 a singleton at a sub-square-root cutoff. The exponent comes from Pollack's character theorem. The application here is to every candidate of the same semiprime. Enumerating those primes in order still takes a power of \(N\); the result gives no classical polynomial-bit-time moment evaluator.
+
+\newpage
+\head{A polynomial-size randomized description}
+One can dispense with both GRH and the power-size prime list if the auxiliary moduli may be composite. Let \(b\) be the bit length of \(N\), let \(\lambda\ge1\) be an integer, and make
+\[
+            T=4(2b+1)(b+\lambda)
+\]
+independent uniform draws \(a\in\{0,\ldots,2^{2b+1}-1\}\). Keep the odd \(a>1\) coprime to \(N\). Apply this \emph{same list} to every \(u\in I_N\), rejecting a candidate when its Jacobi symbol \(((u^2-N)/a)\) is \(-1\).
+
+\textbf{Theorem.} With probability at least \(1-2^{-\lambda}\), the list admits precisely the true \(u_*\). The true value is always admitted. Both generation and the evaluation of the list at one candidate take polynomial bit time in \(b+\lambda\).
+
+\textit{Proof.} For a false \(u\), again put \(d=u^2-N\). The nonprincipal real character induced to \(m=8Nd\) takes the value \(-1\) on exactly half of the \(\varphi(m)\) units. On these units its value equals the Jacobi symbol in the test. All these residues are odd and coprime to \(N\). The range of a draw has size \(X=2^{2b+1}\ge2m\), since \(m\le N^2\). Complete periods occupy at least half the range. Thus a draw rejects this candidate with probability at least \(\varphi(m)/(4m)\).
+
+If the distinct prime divisors in ascending order are \(p_1,\ldots,p_r\), then \(p_i\ge i+1\) and
+\[
+ \frac{\varphi(m)}m=\prod_i(1-1/p_i)\ge\prod_{i=1}^r\frac{i}{i+1}
+    =\frac1{r+1}\ge\frac1{2b+1}.
+\]
+The failure probability for this \(u\) is at most \(\exp(-T/[4(2b+1)])\). Union-bound over fewer than \(2^b\) candidates to get at most \(2^b e^{-(b+\lambda)}\le2^{-\lambda}\). A square always gives symbol 0 or 1. GCDs and Jacobi symbols use Euclidean arithmetic on \(O(b)\)-bit integers. \hfill\(\square\)
+
+\textbf{Exact check.} For \(N=17\cdot31=527\), the interval consists of 23 and 24. The true value 24 gives \(d=49\). The false value 23 gives \(d=2\), with period \(m=8432\). Direct enumeration counts 3,840 units and 1,920 negative symbols in that period. No test rejects 24.
+
+This is a short description of the unknown integer. The auxiliary moduli can have large prime factors, and a verifier can already check a supplied candidate by an integer square root. The useful open question is whether the shared description permits efficient counting of accepted candidates \emph{across a whole interval}.
+
+\newpage
 \head{What it would take to evaluate the intersection}
 For an odd prime \(\ell\nmid N\), let \(A_\ell\) be the set of passing residues \(u\bmod\ell\). Each has the form \((x+N/x)/2\) for a unit \(x\bmod\ell\), since \((u-v)(u+v)=N\) for \(v^2=u^2-N\). The fibers are the orbits of the involution \(x\mapsto N/x\), with \(1+(N/\ell)\) fixed points. Hence
 \[
@@ -168,18 +207,19 @@ For any finite set of such primes let \(M\) be their product, \(k\) their number
 
 \textbf{Cost of listing complete residue sets.} As \(|A_\ell|\ge\ell/3\), we have \(B\ge M/3^k\). Distinct primes give \(M\ge k!\), whence \(k=O(\log M/\log\log M)\). Thus \(B\ge M^{1-o(1)}\). Since \(H=(3/\sqrt8-1)\sqrt N+O(1)\), any method that expands the complete set of residues modulo an isolating \(M\) must list at least \(N^{1/2-o(1)}\) entries. This is an unconditional output-size bound for that representation. It allows algorithms operating on the interval or an implicit representation.
 
-\textbf{The remaining equation.} Use the odd primes \(\mathcal L_N\) in the conditional isolation theorem. A specific global quantity to compute is
+\textbf{The remaining equation.} Let \(\mathcal L_N\) consist of the prime tests in either isolation theorem. A specific global quantity to compute is
 \[
  C_N(x)=\sum_{u=L}^{\min(x,U)}\ \prod_{\ell\in\mathcal L_N}
         {\bf1}_{\{u\bmod\ell\in A_\ell\}},\qquad L\le x\le U.
 \]
-Under the stated hypothesis it equals \({\bf1}_{\{u_*\le x\}}\). An estimate with absolute error strictly below \(1/2\) for each queried prefix would supply the higher/lower comparison. Bisection would give \(u_*\) in \(O(\log N)\) such evaluations. The completed proofs supply the criteria, the verified table and bounds for two proposed evaluations. A polynomial-bit-time classical computation of this prefix count, or of the required moment on the full quadratic-padding family, remains open here.
+In the respective ranges it equals \({\bf1}_{\{u_*\le x\}}\). An estimate with absolute error strictly below \(1/2\) for each queried prefix would supply the higher/lower comparison. Bisection would give \(u_*\) in \(O(\log N)\) such evaluations. One may also replace the prime indicators by the Jacobi tests on page 7, obtaining the same step function with the proved success probability. A polynomial-bit-time classical computation of this prefix count, or of the required moment on the full quadratic-padding family, remains open here.
 
-{\small\begin{thebibliography}{5}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+{\small\begin{thebibliography}{6}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \bibitem{bkp} K. Bringmann, B. Kane and S. Pujahari. \href{https://arxiv.org/abs/2109.07325}{Formulas for moments of class numbers in arithmetic progressions}. Theorem 1.1.
 \bibitem{zagier} D. Zagier. \href{https://doi.org/10.1007/BFb0065299}{Modular forms whose Fourier coefficients involve zeta-functions of quadratic fields}. Proposition 3.
 \bibitem{companion} \texttt{@domthedeveloper}. \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/hurwitz-cutoff}{What a prime cutoff sees in a Hurwitz class-number sum}. Companion proof, November 2026.
 \bibitem{bach} E. Bach. \href{https://doi.org/10.1090/S0025-5718-1990-1023756-8}{Explicit bounds for primality testing and related problems}. Math. Comp. 55 (1990), 355--380.
 \bibitem{lls} Y. Lamzouri, X. Li and K. Soundararajan. \href{https://arxiv.org/abs/1309.3595}{Conditional bounds for the least quadratic non-residue and related problems}. Introduction and Theorem 1.1.
+\bibitem{pollack} P. Pollack. \href{https://arxiv.org/abs/1508.05035}{Bounds for the first several prime character nonresidues}. Theorem 1.1.
 \end{thebibliography}}
 \end{document}

@@ -39,4 +39,17 @@ theorem prefixComparison (candidates : List Nat) (u x : Nat) (passes : Nat → B
   rw [unique]
   by_cases h : u ≤ x <;> simp [h]
 
+/-- A divisor of the input cannot see the candidate discriminant as a nonsquare. -/
+theorem inputDivisorResidue (u n ell : Int) (h : ell ∣ n) :
+    (u^2 - n) % ell = u^2 % ell := by
+  obtain ⟨k, rfl⟩ := h
+  exact Int.sub_mul_emod_self_left (u^2) ell k
+
+/-- At least half of the sampling interval consists of complete periods. -/
+theorem completePeriodsCoverHalf (x m : Nat) (hm : 0 < m) (hx : 2*m ≤ x) :
+    x ≤ 2*(m*(x/m)) := by
+  have split := Nat.div_add_mod x m
+  have rem := Nat.mod_lt x hm
+  omega
+
 end HurwitzCutoff.Evaluator
