@@ -109,6 +109,7 @@ These files prove the specific statements below. The project records explain why
 
 These papers and proof modules live at their published commits. Each entry names the theorem whose proof is available. Some papers prove a deduction from an explicitly cited hypothesis or earlier theorem.
 
+- **Cycles of clocked XOR recurrences** — A single change of coordinates at all binary precisions classifies the cycles and the unique continuous 2-adic invariant graph. · [Proof](short/xor-cycle-conjugacy.html) · [One-page PDF](short/xor-cycle-conjugacy.pdf) · [Exact checks](short/xor-cycle-conjugacy.py)
 - **Congruences for sums of three polygonal numbers** — An exact criterion on three polygonal orders determines local universality and gives every obstructed residue class. · [Proof](short/polygonal-congruences.html) · [One-page PDF](short/polygonal-congruences.pdf) · [Exact checks](short/polygonal-congruences.py)
 - **Digits of even powers on bounded languages** — A bound in every base forces a positive proportion of nonmaximal digits in even powers of roots built from a fixed number of repeated words. · [Proof](short/repeated-block-powers.html) · [One-page PDF](short/repeated-block-powers.pdf) · [Exact checks](short/repeated-block-powers.py)
 - **Square gaps and four missing binary digits** — A sharp exponent for the distance to the nearest square implies finiteness for even-length binary squares with at most four zeros. · [Proof](papers/square-gaps/index.html) · [PDF](papers/square-gaps/paper.pdf) · [Exact checks](papers/square-gaps/check.py)
