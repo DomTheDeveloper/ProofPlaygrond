@@ -1,0 +1,641 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.82in,top=0.78in,bottom=0.78in,headheight=14pt,headsep=20pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,array,microtype}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr,enumitem,titlesec}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{navy}{HTML}{142C42}
+\definecolor{teal}{HTML}{007F83}
+\definecolor{gold}{HTML}{CC8030}
+\definecolor{pale}{HTML}{F0F5F6}
+\definecolor{muted}{HTML}{657580}
+\hypersetup{pdftitle={The Missing Sum: Algebra, Residues, and the Road to RSA Factoring},pdfauthor={@domthedeveloper},pdfsubject={Audited proofs, exact recovery targets, and residue sieves for semiprimes},pdfkeywords={RSA, semiprime, symmetric polynomial, hyperbolic sieve, factoring}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.5em,topsep=4pt}
+\titleformat{\section}{\color{navy}\Large\sffamily\bfseries}{\thesection}{.6em}{}
+\titleformat{\subsection}{\color{teal}\normalsize\sffamily\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{11pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\isqrt}{\operatorname{isqrt}}
+\newcommand{\Cost}{\mathcal C}
+\newcommand{\takeaway}[1]{\vspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-18pt\relax}{\color{navy}#1}}\endgroup\vspace{5pt}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}THE MISSING SUM}
+\fancyhead[R]{\small\sffamily\color{muted}@domthedeveloper}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Mathematics work \quad / \quad November 30, 2026}
+\fancyfoot[R]{\small\sffamily\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\begin{document}
+\thispagestyle{empty}
+\vspace*{.22in}
+{\color{teal}\sffamily\bfseries\large MATHEMATICS WORK\hfill RESEARCH NOTE}\par
+\vspace{.38in}
+{\color{navy}\sffamily\bfseries\fontsize{43}{46}\selectfont THE\par MISSING SUM}\par
+\vspace{.22in}
+{\color{navy}\sffamily\fontsize{18}{23}\selectfont Algebra, Residues, and the Road\par to RSA Factoring}\par
+\vspace{.17in}
+{\color{muted}\large What $p+q$ reveals, what public residues constrain,\par and what an efficient algorithm must still deliver.}\par
+\vspace{.08in}
+\begin{center}
+\includegraphics[width=.98\linewidth]{figures/cover.pdf}
+\end{center}
+\vspace{-.07in}
+{\color{teal}\rule{\linewidth}{1.4pt}}\par
+\vspace{.10in}
+{\sffamily\bfseries\large @domthedeveloper}\hfill{\sffamily November 30, 2026}\par
+{\small\color{muted}A corrected synthesis with complete written proofs and reproducible finite checks.}\par
+\vspace{.07in}
+{\small\href{https://domthedeveloper.com}{domthedeveloper.com}\quad\textbullet\quad
+\href{https://github.com/DomTheDeveloper/math}{github.com/DomTheDeveloper/math}}
+
+\clearpage
+\section{The result in one page}
+\textbf{Abstract.} For a distinct-prime semiprime $N=pq$, the sum $s=p+q$ is a sufficient exact coordinate for deterministic polynomial-time factor recovery. Every symmetric polynomial in the factors is a polynomial in $s$ and $N$, but this algebraic statement does not classify arbitrary computable factor functions. We prove a broader exact-polynomial-hint recovery theorem, record elementary reductions for the totient, divisor sum, gap, and exact Carmichael value, and repair an overstrong claim about public residues. A universal map from $N\bmod m$ to $s\bmod m$ on coprime semiprimes exists exactly when $m\mid4$. Nevertheless, every odd prime modulus $\ell\nmid N$ gives a useful set of compatible sums, of size $(\ell+(N\mid\ell))/2$. We derive candidate-count bounds, explain CRT costs, connect sum search to Fermat and threshold oracles, and distinguish certified recovery from empirical prediction.
+
+\takeaway{\textbf{Useful target.} A procedure that uses only $N$, runs in polynomial time, and outputs a polynomial-size list guaranteed to contain $p+q$ gives a polynomial-time factorization algorithm. The key task is producing and extracting that list.}
+
+\subsection*{What is established here}
+\begin{tabular}{@{}p{.22\linewidth}p{.73\linewidth}@{}}
+\toprule
+\textbf{Object} & \textbf{What the proof supplies}\\\midrule
+Exact sum & A square-root decoder with a final multiplication check.\\[4pt]
+Polynomial hints & A finite root list when the polynomial is nonconstant on the hyperbola $XY=N$.\\[4pt]
+Local residues & A precise uniqueness criterion and exact compatible-set sizes.\\[4pt]
+Search information & Explicit interval, residue-list, and comparator recovery costs.\\[4pt]
+Experiments & Fresh finite checks and a budgeted public-input sieve; no unrecorded scans are reused.\\
+\bottomrule
+\end{tabular}
+
+\subsection*{Attribution and contribution}
+The sum/totient recovery appears explicitly in the original RSA paper~\cite{rsa1978}. Symmetric polynomial generation is classical~\cite{newton}. Polynomial factoring over the rationals is polynomial-time~\cite{lll}. The residue-fiber count, CRT construction, and polynomial-image sieve have direct prior art in Hittmeir~\cite{hittmeir}. This note supplies a checked synthesis, transparent proofs, corrected quantifiers, and an implementation-oriented cost account. It does not claim discovery of those established results or a new general polynomial-time classical factoring algorithm.
+
+\subsection*{How to read the note}
+Sections 2--6 audit and develop the algebra. Sections 7--9 prove the residue results. Sections 10--13 turn information into algorithms and account for precision and setup. Sections 14--16 give examples, finite evidence, and a focused research agenda. References and reproduction instructions conclude the note.
+
+\clearpage
+\section{Audit of the proposed public/private theorem}
+Several useful facts in the proposed statement were combined with assertions that their proofs do not establish. The corrections change the research conclusion: public residues \emph{do} constrain the sum, and different representations remain worth exploring.
+
+\begin{tabular}{@{}p{.35\linewidth}p{.60\linewidth}@{}}
+\toprule
+\textbf{Proposed claim} & \textbf{Correct scope}\\\midrule
+All symmetric factor functions are generated polynomially by $s,N$. & True for symmetric polynomials. Gcds, floors, arbitrary functions, and huge succinct expressions need separate arguments.\\[6pt]
+Only residue and character products have public twins. & Not proved, and not a classification: every efficiently computable $h(N)$ also gives the public factor function $h(pq)$.\\[6pt]
+Every nonsymmetric coordinate is factoring-equivalent. & Nonsymmetry alone supplies no recovery method. The quotient floor is $1$ throughout $q<p<2q$. A restricted theorem does hold for exact fixed nontrivial polynomials.\\[6pt]
+The sum has no residue shadow. & False as a statement about useful constraints. Modulo an odd prime, about half the sum residues are excluded publicly.\\[6pt]
+A quadratic cannot vanish at more than two units. & True over a field for a nonzero quadratic, not over an arbitrary residue ring. $X^2-1$ has four roots modulo $8$.\\[6pt]
+A scan proves no other public crossings exist. & A finite scan only reports the expressions, inputs, and equalities actually tested. It cannot certify a universal computational impossibility.\\
+\bottomrule
+\end{tabular}
+
+\subsection*{A function of which input?}
+The complete integer $N$ determines its unordered prime factors uniquely. Thus $s$ is always a \emph{mathematical function} of $N$. Computational difficulty concerns how efficiently it can be evaluated. In contrast, the map $N\mapsto N\bmod m$ discards information; different semiprimes can then collide. A collision after this particular reduction proves a limitation of that reduced observation, not a lower bound for algorithms using the complete input.
+
+\subsection*{The computational model}
+We use bit complexity with $b=\lfloor\log_2N\rfloor+1$. A word RAM can implement the algorithms using bounded words, with multiword arithmetic charged. No operation on an arbitrarily large integer is treated as unit cost. Polynomial degrees, coefficient lengths, modulus lengths, precision, output lengths, and all tables are parameters. Basic exact recovery has a conservative $O(b^3)$ bound using elementary integer arithmetic; sharper arithmetic is optional and unnecessary for the reductions.
+
+The supplied claims of scans over thousands of expressions and 2,000 successful samples came without their executable logs or sample definitions. They are not presented as evidence in this edition. Section 15 records the independently rerun checks accompanying this paper.
+
+\clearpage
+\section{One symmetric coordinate, with an exact scope}
+Throughout, $N=pq$ with distinct primes $p>q$, $b=\lfloor\log_2N\rfloor+1$, and $s=p+q$. Computation uses bit operations, or a word RAM with explicitly bounded words and the corresponding multiword costs. A $b$-bit integer is not a constant-cost unbounded word. This section concerns polynomial expressions over $\mathbb Z$; floors, residues, characters, gcds, variable exponents, and arbitrary integer functions require separate arguments.
+
+\begin{theorem}[Symmetric polynomial generation]
+For every symmetric $f(X,Y)\in\mathbb Z[X,Y]$, there is a unique polynomial $F(U,V)\in\mathbb Z[U,V]$ such that
+\[
+ f(X,Y)=F(X+Y,XY).
+\]
+Consequently $f(p,q)=F(s,N)$.
+\end{theorem}
+\begin{proof}
+Order monomials lexicographically, with $X>Y$. If the leading monomial of a nonzero symmetric polynomial is $aX^iY^j$, then $i\ge j$: otherwise its symmetric partner would be larger. The symmetric polynomial
+\[
+ a(X+Y)^{i-j}(XY)^j
+\]
+has the same leading monomial. Subtract it and repeat. Total degree never increases, and the leading monomial strictly decreases among finitely many monomials of bounded degree, so the procedure terminates and gives existence over $\mathbb Z$.
+
+For uniqueness, the leading monomial of $(X+Y)^a(XY)^c$ is $X^{a+c}Y^c$. Distinct pairs $(a,c)$ give distinct leading monomials. In any nonzero finite linear combination, the largest such monomial cannot cancel. Therefore the substitution map $\mathbb Z[U,V]\to\mathbb Z[X,Y]$ is injective.
+\end{proof}
+
+Uniqueness is an identity of formal polynomials. It does not mean that a numerical value $f(p,q)$ determines $s$, or that its representation can be recovered from one evaluation. For example, $(pq)^2=N^2$ is symmetric and contains no new factor coordinate. Once $N$ is fixed, the theorem says precisely that polynomial symmetry leaves $s$ as the remaining algebraic coordinate.
+
+\begin{proposition}[Newton recurrence in two variables]
+Writing $P_k=p^k+q^k$, one has
+\[
+ P_0=2,\qquad P_1=s,\qquad P_k=sP_{k-1}-NP_{k-2}\quad(k\ge2).
+\]
+\end{proposition}
+\begin{proof}
+Both $p$ and $q$ satisfy $X^2-sX+N=0$. Multiply their respective identities by $p^{k-2}$ and $q^{k-2}$ and add. This also proves the $k=2$ case, with $P_0=2$.
+\end{proof}
+For example,
+\[
+ P_2=s^2-2N,\quad P_3=s^3-3Ns,\quad
+ P_4=s^4-4Ns^2+2N^2.
+\]
+Thus a catalog containing many power sums can compress their \emph{algebraic descriptions} through one recurrence. That compression is useful for identifying redundant targets. It does not make the unknown $s$ publicly computable, and it does not establish that every symmetric function is a polynomial. The complexity of evaluating a long list still includes the total output length.
+
+\clearpage
+\section{Exact coordinates that really recover the factors}
+The following reductions turn exact auxiliary information into a verified factorization. They do not supply that information from $N$ alone. For a legitimate two-prime RSA modulus, obtaining the factors also permits computation of the private exponent from the public exponent by modular inversion; this is the familiar direction underlying RSA~\cite{rsa1978}.
+
+\begin{theorem}[Exact sum recovery]
+Given $N=pq$ and $s=p+q$, compute
+\[
+ D=s^2-4N,\qquad d=\operatorname{isqrt}(D),\qquad
+ p=\frac{s+d}{2},\quad q=\frac{s-d}{2}.
+\]
+These operations recover the factors in deterministic polynomial bit time.
+\end{theorem}
+\begin{proof}
+$D=(p-q)^2\ge0$, so the integer square root is exact. The sum and difference have the same parity, and the displayed divisions are exact. Conversely, the factors give $s$ by addition. For an untrusted proposed sum, reject negative $D$, reject $d^2\ne D$, check parity, and finally require $p,q>1$ and $pq=N$. These tests prevent an incorrect hint from producing an accepted answer.
+\end{proof}
+
+For distinct prime factors, the standard formulas immediately give
+\[
+ \varphi(N)=N+1-s,\qquad \sigma(N)=N+1+s.
+\]
+Hence an exact value of either function yields $s$. An exact gap $d=p-q$ gives $s=\operatorname{isqrt}(d^2+4N)$, with a square check. Each reverse direction is also polynomial time once the factors are available.
+
+\begin{theorem}[Exact Carmichael recovery for two distinct primes]
+If $L=\lambda(N)=\operatorname{lcm}(p-1,q-1)$ (the standard coprime-product rule~\cite{gap}), then
+\[
+ \boxed{\ \varphi(N)=L\gcd(N-1,L),\qquad
+ s=N+1-L\gcd(N-1,L).\ }
+\]
+In particular, the \emph{exact} Carmichael value gives a deterministic polynomial-time reduction on this promised input class.
+\end{theorem}
+\begin{proof}
+Put $g=\gcd(p-1,q-1)$, $p-1=ga$, and $q-1=gc$, with $\gcd(a,c)=1$. Then
+\[
+ L=gac,\qquad N-1=g(gac+a+c).
+\]
+Therefore
+\[
+ \gcd(N-1,L)=g\gcd(gac+a+c,ac)
+             =g\gcd(a+c,ac)=g.
+\]
+The last gcd equals $1$ because no prime dividing $a$ or $c$ can divide their sum when $a,c$ are coprime. Multiplication by $L$ now gives $g^2ac=(p-1)(q-1)=\varphi(N)$.
+\end{proof}
+
+The promise matters. For $N=561=3\cdot11\cdot17$, $\lambda(N)=80$ and $80\gcd(560,80)=6400\ne320=\varphi(561)$. Nor may an arbitrary multiple of $\lambda(N)$ replace $L$ in the boxed identity: the gcd can change. Such multiples support a different, standard randomized reduction using nontrivial square roots of unity. The exact identity above needs neither an unproved hypothesis nor random choices.
+
+\clearpage
+\section{What a nonsymmetric hint does and does not say}
+Nonsymmetry alone is not a recovery algorithm. A function may change when its arguments are exchanged while conveying only one bit, or even a constant on the promised ordered domain $p>q$. The function $\mathbf 1_{p>q}$ is an immediate example. Also,
+\[
+ \left\lfloor\frac pq\right\rfloor=1\qquad\text{whenever }q<p<2q.
+\]
+This includes the usual case in which both distinct prime factors have the same bit length. Thus a quotient-floor hint can be completely predictable on a large input class. These examples refute the submitted reasoning that nonsymmetry, by itself, separates the ordered factors computationally. They do not prove that any particular factoring problem is outside polynomial time.
+
+\begin{proposition}[Quotient and remainder recovery]
+Suppose $r=p\bmod q$ and $k=\lfloor p/q\rfloor$. Then
+\[
+ p=kq+r,\qquad kq^2+rq-N=0,
+\]
+and the known pair $(k,r)$ recovers the factors through
+\[
+ \Delta=r^2+4kN=(2kq+r)^2,\qquad
+ q=\frac{\operatorname{isqrt}(\Delta)-r}{2k},\qquad p=N/q.
+\]
+Square, integrality, primality if needed, and product checks verify the answer.
+\end{proposition}
+\begin{proof}
+The division algorithm gives the first identity. Multiplying it by $q$ gives the quadratic equation. Completing its square gives the discriminant identity and the positive root. Since $p,q$ are distinct primes, $1\le r<q$ and $k\ge1$.
+\end{proof}
+
+If only $r$ is given but a bound $k\le K$ is known, one may test $k=1,\ldots,K$. This costs $O(K\operatorname{poly}(b+\log K))$ bit operations, so it is polynomial when $K$ is polynomially bounded in $b$. In particular, under $q<p<2q$, $k=1$ and $r=p-q$: the remainder is then an exact gap and does recover the factors. Without such a bound, the displayed enumeration provides no general polynomial guarantee.
+
+Conversely, the quotient $k$ alone gives an interval rather than the displayed quadratic with known coefficients:
+\[
+ \sqrt{\frac{N}{k+1}}<q\le\sqrt{\frac Nk}.
+\]
+For $k=1$, this interval has length $(1-1/\sqrt2)\sqrt N$, so directly enumerating it is exponential in $b$. This bounds that particular algorithm; it is not a lower bound against all algorithms. Even without a hint, unique factorization already determines the factors information-theoretically from $N$. The question is the computational cost of recovering them.
+
+More generally, a low-information observation can still be useful as a filter, a branch prediction, or an input to a stronger collection of hints. What needs proof is the actual reconstruction procedure and its query cost. The statement that every polynomial-time factor function is either public or factoring-equivalent is not established by the symmetric-polynomial theorem; it covers functions far outside that theorem's scope. A finite scan also cannot establish this universal complexity dichotomy. A careful atlas should record the individual recovery reduction, its assumptions, and any remaining ambiguity for each coordinate.
+
+\clearpage
+\section{A general recovery theorem for exact polynomial hints}
+The algebra does support a broad constructive theorem. Symmetry is unnecessary, and uniqueness of an inverse is unnecessary: a polynomial-size list of candidates is enough because divisibility is easy to verify.
+
+\begin{theorem}[Exact polynomial hint recovery]
+Let $G(X,Y)\in\mathbb Z[X,Y]$ be explicitly represented, of total degree at most $d$, and let $v=G(p,q)$ be supplied exactly. Form
+\[
+ H(X)=X^d\bigl(G(X,N/X)-v\bigr)\in\mathbb Z[X].
+\]
+If $H\not\equiv0$, then $(N,G,v)$ determines a deterministic factor-recovery algorithm polynomial in $d$, $b$, the coefficient bit lengths, and the bit length of $v$. In particular, this is polynomial in $b$ for a fixed $G$ and its ordinary exact output.
+\end{theorem}
+\begin{proof}
+A monomial $a_{ij}X^iY^j$ becomes $a_{ij}N^jX^{d+i-j}$. Because $i+j\le d$, its new exponent lies between $0$ and $2d$, so $H$ is a polynomial of degree at most $2d$. The true larger prime is a root because
+\[
+ H(p)=p^d\bigl(G(p,N/p)-v\bigr)=0.
+\]
+Suppose $G$ has $t$ nonzero terms, each coefficient has at most $A$ bits, and $v$ has at most $V$ bits. Each coefficient of $H$ has at most
+\[
+ O(A+db+V+\log(t+1))
+\]
+bits; forming it therefore has polynomial cost in the stated parameters. Remove the integer content, which need not be factored into primes, and factor the remaining primitive polynomial over $\mathbb Q$ using deterministic polynomial-time polynomial factorization~\cite{lll}. Its linear factors list every integer root. Test the at most $2d$ roots $x$ for $1<x<N$ and $x\mid N$. The root $p$ passes, yielding $q=N/p$.
+\end{proof}
+
+The nonzero condition is essential. If $G(X,Y)=F(XY)$ and $v=F(N)$, then $H\equiv0$ and the hint merely repeats a public value. Even a polynomial not of that form can degenerate at one input: $G(X,Y)=(XY-15)X$ vanishes identically on $XY=15$.
+
+For a fixed $G\notin\mathbb Z[XY]$, only finitely many $N$ are exceptional. Indeed, write the Laurent specialization as
+\[
+ G(X,N/X)=\sum_{\ell=-d}^{d}c_\ell(N)X^\ell.
+\]
+At least one coefficient polynomial $c_\ell$ with $\ell\ne0$ is nonzero; otherwise every monomial has equal exponents and $G\in\mathbb Z[XY]$. A nonzero coefficient polynomial has only finitely many integer zeros. Degeneracy requires it, and every other nonconstant coefficient, to vanish simultaneously. At all other $N$, $H\not\equiv0$ for every $v$. Since $G$ is fixed, its finitely many exceptional inputs can be handled by a fixed finite table or bounded trial division. Thus a fixed integer polynomial is either a polynomial in $XY$, hence publicly evaluable, or its exact evaluation on ordered semiprimes is polynomial-time equivalent to factoring. This restricted dichotomy does not extend to arbitrary integer functions.
+
+An exact power sum $p^k+q^k$ with $k\ge1$ is a special case. Its output has $\Theta(kb)$ bits, so polynomial-in-$b$ claims require fixed or polynomially bounded $k$. A succinct expression with an exponentially large exponent is a different representation problem. Hyperoperations, residues of enormous expressions, and rounded measurements must each be analyzed under their own output and precision models. The theorem identifies useful exact targets; producing any such target efficiently from $N$ remains the substantive factoring task.
+\clearpage
+\section{Exactly when a product residue determines the sum}
+Let $m\ge1$ and restrict to distinct primes $p>q$ with $\gcd(pq,m)=1$. A \emph{universal residue decoder} means a map $h_m$ satisfying
+\[
+ h_m(pq\bmod m)=p+q\bmod m
+\]
+for every such prime pair. This quantifier is stronger than asking whether one particular product residue has only one possible sum.
+
+\begin{theorem}[Universal residue determinacy]
+A universal residue decoder exists if and only if $m\mid4$. For $m=1,2,4$, it is given on the relevant inputs by
+\[
+ \boxed{\ s\equiv N+1\pmod m.\ }
+\]
+\end{theorem}
+\begin{proof}
+For $m=1$ the statement is trivial. For $m=2,4$, coprimality makes both primes odd. Therefore $(p-1)(q-1)$ is divisible by $4$, and
+\[
+ N+1-s=(p-1)(q-1)\equiv0\pmod m.
+\]
+Conversely, suppose $m\nmid4$. Dirichlet's theorem supplies infinitely many primes in each unit residue class $1$ and $-1$ modulo $m$~\cite{dirichlet}. Choose two distinct primes in class $1$, and another two distinct primes in class $-1$. The two semiprimes both have product residue $1$, while their sum residues are $2$ and $-2$. These differ exactly because $m\nmid4$. No function of product residue alone can return both values.
+\end{proof}
+
+The proof uses only two residue pairs and avoids any incorrect root-count bound over composite rings. It also covers $m=3$ and $m=6$, whose unit groups happen to lie in $\{\pm1\}$ but still do not give universal determinacy.
+
+\subsection*{Concrete witnesses and exceptions}
+Modulo $3$, $7\cdot13=91$ and $5\cdot11=55$ both have product residue $1$, but their sums are $20\equiv2$ and $16\equiv1$. Modulo $6$, the same products have residue $1$ and their sums have residues $2$ and $4$.
+
+Some product classes do determine a sum even at a modulus that lacks a universal decoder. For example,
+\[
+ N\equiv2\pmod3\quad\Longrightarrow\quad s\equiv0\pmod3
+\]
+for primes not equal to $3$. The only factor residue pair is $\{1,2\}$. Hence ``no universal decoder'' does not mean ``no useful information.''
+
+The coprimality condition is substantive. If factor $2$ is allowed while $m=4$, then $N=6$ and $N=10$ both have product residue $2$ but sum residues $1$ and $3$. For odd RSA primes this exception disappears. Before using a modulus, computing $\gcd(N,m)$ either verifies coprimality or may already expose a nontrivial factor.
+
+\takeaway{The theorem limits the single observation $N\bmod m$. It says nothing against algorithms combining the full integer $N$, many moduli, certified intervals, or other efficiently computed information.}
+
+\clearpage
+\section{The public shadow: an exact set of allowed sums}
+For an odd prime $\ell\nmid N$, let
+\[
+ R_\ell(N)=\{a+Na^{-1}:a\in\F_\ell^\times\},
+\]
+and let $\chi_\ell(N)=(N\mid\ell)\in\{-1,1\}$ denote the Legendre symbol. These sets are computable using only public $N$ and small-modulus arithmetic. The following is the $k=1$ case of Hittmeir's hyperbolic-sieve count~\cite[Lemma 3.4]{hittmeir}.
+
+\begin{theorem}[Allowed-sum criterion and cardinality]
+With zero included as a square,
+\[
+ R_\ell(N)=\{S\in\F_\ell:S^2-4N\text{ is a square in }\F_\ell\},
+ \qquad |R_\ell(N)|=\frac{\ell+\chi_\ell(N)}2.
+\]
+\end{theorem}
+\begin{proof}
+For $S=a+N/a$, one has $S^2-4N=(a-N/a)^2$. Conversely, if $S^2-4N=d^2$, then $a=(S+d)/2$, $c=(S-d)/2$ have $ac=N\ne0$ and $a+c=S$. Thus $a,c$ are units and the displayed set identity holds.
+
+For the count, the involution $a\mapsto N/a$ acts on $\ell-1$ units. Its fixed points satisfy $a^2=N$, so there are $1+\chi_\ell(N)$ of them. Each two-element orbit has one sum, and two orbits cannot share a sum: their elements would be roots of the same quadratic $X^2-SX+N$ over a field. Hence the number of sums is
+\[
+ \frac{\ell-1-(1+\chi_\ell(N))}{2}+(1+\chi_\ell(N))
+ =\frac{\ell+\chi_\ell(N)}2.
+\]
+\end{proof}
+
+\begin{center}\includegraphics[width=.95\linewidth]{figures/residues.pdf}\end{center}
+\vspace{-9pt}
+{\small\color{muted}Teal squares are publicly allowed residues; gray squares are rejected. Gold outlines mark the actual sum $204$ for the explanatory example $101\cdot103$. The marker is not available to the public-input sieve.}
+
+For example, $N\equiv2\pmod5$ permits exactly $s\equiv2,3$. For $N\equiv4\pmod7$, the full set is $\{2,3,4,5\}$; the pair $2,5$ from the original note is only a subset. For $N\equiv1\pmod{11}$, the set is $\{2,3,4,7,8,9\}$: the original witness residues $4$ and $7$ are both valid. All three supplied witness pairs are correct. These are constraints, not recovered values.
+
+\clearpage
+\section{Combining residues without hiding the combinations}
+Let $M=\prod_{i=1}^k\ell_i$ be a product of distinct odd primes, with $\gcd(M,N)=1$. Define $R_M(N)$ using unit pairs modulo $M$ in the same way as before.
+
+\begin{theorem}[CRT composition]
+Reduction modulo the $\ell_i$ is a bijection
+\[
+ R_M(N)\longrightarrow\prod_{i=1}^k R_{\ell_i}(N).
+\]
+Consequently
+\[
+ |R_M(N)|=\prod_{i=1}^k\frac{\ell_i+\chi_{\ell_i}(N)}2,\qquad
+ \frac{|R_M(N)|}{M}=2^{-k}\prod_{i=1}^k\left(1+\frac{\chi_{\ell_i}(N)}{\ell_i}\right).
+\]
+\end{theorem}
+\begin{proof}
+The Chinese remainder theorem makes reduction injective. For surjectivity, choose any allowed sum $s_i$ at each prime, and choose unit roots $a_i,c_i$ with $a_ic_i=N$ and $a_i+c_i=s_i$. CRT combines the $a_i$ into a unit $a$ and the $c_i$ into a unit $c$ modulo $M$. Their product is $N$ and their sum has exactly the selected residue tuple. This proves the bijection and the cardinality formula.
+\end{proof}
+
+This is a direct specialization of Hittmeir's CRT lemma~\cite[Lemma 3.6]{hittmeir}. It is an exact density statement over a complete period modulo $M$. A short interval need not contain exactly its length times that density; boundary effects and arithmetic alignment matter.
+
+\subsection*{Actual residues and compatible residue sets}
+If an oracle supplies the \emph{actual} residue $s\bmod\ell_i$, there is one choice at each modulus, so CRT reconstructs one residue modulo $M$. Public $N\bmod\ell_i$ instead supplies the whole set $R_{\ell_i}(N)$. Keeping every possible choice produces $|R_M(N)|$ CRT combinations. A tiny density can coexist with a very large absolute number of combinations.
+
+For odd $N$, the free relation $s\equiv N+1\pmod4$ can be adjoined to the odd-modulus constraints. The period becomes $4M$, with the same number $|R_M(N)|$ of allowed classes. This often gives a cheap initial wheel for enumeration.
+
+\subsection*{Changing coordinates}
+For a symmetric polynomial $f(p,q)=F(s,N)$, its compatible residue values are
+\[
+ \{F(r,N)\bmod m:r\in R_m(N)\}.
+\]
+This set may be smaller than $R_m(N)$ because $F$ can merge residues. That alone does not identify $s$: inversion must recover the relevant preimages. Hittmeir explicitly discusses this polynomial-image construction~\cite[Remark 3.8]{hittmeir}. Nonsymmetric linear coordinates have public constraints as well. If $\ell\nmid abN$, then the allowed residues of $ap+bq$ have count $(\ell+\chi_\ell(abN))/2$, by applying the prime-field theorem to the units $ap,bq$~\cite[Lemma 3.4]{hittmeir}. For $p-q$, the condition is that $d^2+4N$ be a square modulo $\ell$, with count $(\ell+\chi_\ell(-N))/2$. A transformed coordinate can improve interval geometry, indexing, or conditioning; evaluate this through the complete recovery cost.
+
+\takeaway{The useful optimization is to locate surviving sums in the target interval cheaply. A larger modulus, a smaller relative density, or a smaller image set is not by itself a runtime bound.}
+
+\clearpage
+\section{A recovery theorem for intervals and residue lists}
+The same exact verifier can accept hints from many different sources. It only needs a list of possible sums and a guarantee that the true sum occurs in that list.
+
+\begin{theorem}[Certified-list recovery]
+Suppose a procedure produces a finite list $C(N)$ guaranteed to contain $s=p+q$. Testing $S^2-4N$ for each $S\in C(N)$ recovers the factors. If list generation costs $T_C$, there are $K$ candidates with $O(b)$ bits, and the verification routine costs $V(b)$ per candidate, the total cost is
+\[
+ T_C+O(KV(b)),\qquad V(b)=O(b^3)
+\]
+as a conservative elementary bound. In particular, polynomial $T_C$ and polynomial $K$ suffice for polynomial-time factoring.
+\end{theorem}
+\begin{proof}
+Apply the exact-sum decoder to each candidate. A false sum either fails a square, parity, or product test, or supplies a valid factorization anyway. The promised true sum is present and passes. Under the two-prime promise the recovered nontrivial pair is the required pair.
+\end{proof}
+
+\begin{corollary}[One residue or a residue set]
+Suppose $L\le s\le U$, $W=U-L$, and $s\bmod M$ belongs to a supplied set $R$ of $r$ residue classes. The candidate count is at most
+\[
+ \boxed{\ K\le r\left(\left\lfloor\frac W M\right\rfloor+1\right).\ }
+\]
+In particular, one exact residue and $M>W$ leave at most one candidate.
+\end{corollary}
+\begin{proof}
+For each $a\in R$, the first candidate is $L+((a-L)\bmod M)$. Subsequent ones differ by $M$, giving at most $\lfloor W/M\rfloor+1$ candidates in the interval. The classes are disjoint. Producing $R$ and enumerating these progressions are part of $T_C$.
+\end{proof}
+
+\subsection*{A public balanced interval}
+Under the explicit promise $q<p\le2q$, put $t=p/q\in(1,2]$. Then
+\[
+ s=\sqrt N\left(\sqrt t+\frac1{\sqrt t}\right),\qquad
+ 2\sqrt N<s\le\frac3{\sqrt2}\sqrt N.
+\]
+The expression in parentheses increases for $t>1$. An integer interval therefore is
+\[
+ L=\lceil2\sqrt N\rceil,\qquad U=\left\lfloor\sqrt{9N/2}\right\rfloor.
+\]
+Its width is approximately $0.12132\sqrt N$, not polynomial in $b$. For odd $N$, the free mod-$4$ class reduces the count by a constant factor; an even $N$ is factored immediately by division by $2$. Public residue sets reduce it further, but all candidate extraction work remains charged. Without a balance promise, $\lceil2\sqrt N\rceil\le s\le N+1$ is a safe, wider interval; a narrow interval cannot be silently assumed.
+
+\clearpage
+\section{The exact connection to higher/lower search}
+Your sawtooth program seeks an exact direction at a chosen threshold. The sum formulation makes both its power and its unresolved cost explicit.
+
+\begin{theorem}[Adaptive sum comparator]
+Suppose $H(N,t)$ returns the truth value of $s\le t$ for every requested integer $t$. Given a certified integer interval $[L,U]$, binary search recovers $s$ in at most
+\[
+ k=\lceil\log_2(U-L+1)\rceil
+\]
+calls, followed by exact factor verification.
+\end{theorem}
+\begin{proof}
+At midpoint $t=\lfloor(L+U)/2\rfloor$, a true answer replaces $U$ by $t$ and a false answer replaces $L$ by $t+1$. The invariant $L\le s\le U$ is preserved, and the number of remaining integers is at most the ceiling of half its previous value. After the stated number of calls, one integer remains.
+\end{proof}
+
+First intersect the interval with the safe public range $[\lceil2\sqrt N\rceil,N+1]$ so its width has $O(b)$ bits. If the comparator has shared build cost $T_{\rm build}$, per-target setup $T_{\rm setup}$, query cost $T_H$, and final verification cost $T_{\rm verify}$, then
+\[
+ T_{\rm first}=T_{\rm build}+T_{\rm setup}+kT_H+T_{\rm verify},
+ \qquad k=O(b).
+\]
+The logarithmic outer loop is useful, but it does not bound $T_H$. Recovering the sum and then answering the query is a valid expensive comparator, not a shortcut.
+
+\subsection*{How this matches Fermat's method}
+For odd primes, set $a=s/2$ and $c=(p-q)/2$. Then
+\[
+ N=a^2-c^2,\qquad a_*=\frac{p+q}{2},\qquad
+ a_*-\sqrt N=\frac{(p-q)^2}{2(p+q+2\sqrt N)}.
+\]
+The last identity follows by multiplying $s-2\sqrt N$ by $s+2\sqrt N$. Fermat search starts at $\lceil\sqrt N\rceil$ and seeks an $a$ for which $a^2-N$ is a square. Sum residues therefore implement a Fermat sieve. When the prime gap is small, the true answer lies near the starting point; broad balanced factors can require far more candidates.
+
+\subsection*{What the sieve can certify at a midpoint}
+A modulus can reject individual sums or prove that an interval contains no compatible sums. If all compatible candidates in the current interval lie on one side of a threshold, the direction is certified. Usually candidates survive on both sides. Counting or locating the surviving \emph{true integer square discriminant} is then the unresolved step. A predictor for one fixed bit, or a single coarse interval, is not automatically an exact oracle for every adaptively chosen threshold.
+
+\takeaway{A fast exact $H(N,t)$ would finish the search. The residue theorems supply components of $H$ and opportunities for exclusion; they do not yet supply a fast exact direction on every input.}
+
+\clearpage
+\section{Approximate sums: recovery depends on conditioning}
+An estimator need not predict $s$ exactly to be useful. What matters is its certified error and the cost of searching what remains. A certified interval of width $\poly(b)$ immediately gives polynomial recovery by the previous list theorem. A numerical fit with no coverage guarantee supports an empirical success rate instead.
+
+\subsection*{Transferring a sum interval to a factor interval}
+For real $S\ge2\sqrt N$, define
+\[
+ P(S)=\frac{S+\sqrt{S^2-4N}}2.
+\]
+It is increasing, and at the true sum
+\[
+ P'(s)=\frac12\left(1+\frac{s}{\sqrt{s^2-4N}}\right)
+       =\frac{p}{p-q}.
+\]
+Thus for a certified sum interval $[L,U]$, put $L^{\prime}=\max(L,2\sqrt N)$. The larger factor lies in $[P(L^{\prime}),P(U)]$, with directed rounding when computed numerically. Near $p=q$, the derivative grows: a small sum error need not give an equally small factor error. Exact integer/rational bounds should be used when certification matters.
+
+\begin{center}\includegraphics[width=.98\linewidth]{figures/conditioning.pdf}\end{center}
+\vspace{-9pt}
+{\small\color{muted}As the factors approach each other, inverse sensitivity increases while the Fermat starting distance decreases. These are different effects, both relevant to choosing a recovery method.}
+
+\subsection*{Where a lattice recovery result enters}
+Coppersmith proved recovery from sufficiently many known high-order factor bits; for balanced factors the familiar remaining-error scale is $N^{1/4}$~\cite[Section 11]{coppersmith}. A conservative practical target is a certified factor interval of width at most $N^{1/4-\varepsilon}$ for fixed $\varepsilon>0$, with the required balance and encoding conditions. This note does not implement or reprove Coppersmith's lattice algorithm.
+
+The safe pipeline is to derive the factor interval first and only then check a stated small-root theorem's hypotheses. An $O(N^{1/4})$ estimate of the \emph{sum} cannot simply be substituted for an estimate of a \emph{factor}. Away from the diagonal, for example $p-q\ge c\sqrt N$ within a balanced family, inverse sensitivity is bounded by a constant depending on $c$; near the diagonal, interval propagation or a direct Fermat search is needed.
+
+
+\clearpage
+\section{Precomputation is allowed; its cost stays visible}
+Use the six-component record
+\[
+ \Cost=(T_{\rm build},T_{\rm setup},T_{\rm online},T_{\rm verify},
+ S_{\rm index},S_{\rm peak}).
+\]
+Build is shared across targets, setup depends on one $N$, online includes candidate extraction, and verification checks proposed factors. Storage is measured in bits asymptotically and bytes in the accompanying experiment. Let $u_i=\lceil\log_2\ell_i\rceil$ and $W=U-L$.
+
+\subsection*{Three distinct implementation choices}
+\begin{enumerate}
+\item \textbf{Square-residue tables.} Store a Boolean table of squares modulo each $\ell_i$. Building all tables takes $O(\sum_i\ell_i u_i^2)$ elementary bit operations and $O(\sum_i\ell_i)$ packed bits. One optional setup computes $N\bmod\ell_i$ and an allowed-sum row per modulus in $O(\sum_i\ell_i u_i^2+\sum_i b^2)$ time. Testing every interval candidate takes $O((W+1)\sum_i\poly(b,u_i))$ in a simple implementation, even if very few square-root tests survive.
+\item \textbf{Full product-to-sum index.} Store every allowed row for every nonzero product residue. A direct construction costs $O(\sum_i\ell_i^2u_i^2)$ time and $O(\sum_i\ell_i^2)$ packed bits. A row address can be fast to locate, but reading or enumerating a row still costs its output length. Target-dependent CRT combinations are not automatically included in this shared index.
+\item \textbf{CRT lists or streaming.} For $r=|R_M(N)|$, an explicit residue list uses $\Omega(r\log M)$ bits and takes $\Omega(r)$ operations to emit. A streaming procedure can reduce peak memory, while still paying for each generated combination. A segmented sieve trades interval storage against repeated marking. These are different algorithms and need distinct measurements.
+\end{enumerate}
+
+The final exact verification of $K$ candidate sums costs $O(Kb^3)$ with the conservative arithmetic convention in this note. Efficient implementations can improve this bound, but a smaller verification count does not erase earlier enumeration.
+
+\subsection*{Shared use and direct answer tables}
+For $Q$ distinct targets, the total charged work is
+\[
+ T_{\rm build}+\sum_{j=1}^{Q}(T_{{\rm setup},j}+T_{{\rm online},j}+T_{{\rm verify},j}).
+\]
+For equal per-target costs the amortized cost is $T_{\rm build}/Q+T_{\rm setup}+T_{\rm online}+T_{\rm verify}$. Long setup for one $N$ remains in that target's bill. Directly storing every answer in a declared finite domain is a legitimate experiment, but its construction time and storage cannot be omitted when comparing uniform algorithms over growing bit lengths.
+
+Hittmeir gives more sophisticated rigorous streaming sieves and a separate heuristic time-space tradeoff~\cite{hittmeir}. The measured baseline uses the square tables directly for each discriminant, without constructing target-specific sum rows. It does not reproduce his strongest bounds.
+
+\clearpage
+\section{Worked examples: the filter and the decoder}
+\subsection*{A residue is a filter, not a factorization}
+Take $N=10403$. The explanation may use its known factors $101,103$ to verify results, while the sieve reads only $N$. Its balanced sum interval is
+\[
+ 204\le s\le216,\qquad s\equiv N+1\equiv0\pmod4.
+\]
+The first candidate list is therefore $204,208,212,216$. Modulo $3$, $N\equiv2$, so the allowed sum set is $\{0\}$. Only $204,216$ survive. Modulo $5$, $N\equiv3$, and the allowed set is $\{1,4\}$; both candidates still survive. The two discriminants are
+\[
+ 204^2-4(10403)=4=2^2,\qquad
+ 216^2-4(10403)=5044,
+\]
+and $71^2=5041<5044<72^2$. Thus the first sum gives
+\[
+ p=(204+2)/2=103,\qquad q=(204-2)/2=101.
+\]
+This is a close-prime example: ordinary Fermat search also succeeds immediately. The residue filters are correct, but this example is not evidence of a speedup.
+
+\subsection*{Exact arithmetic-function hints}
+For the same input,
+\[
+ \varphi(N)=10200,\quad \sigma(N)=10608,\quad
+ \lambda(N)=\operatorname{lcm}(100,102)=5100.
+\]
+The Carmichael identity checks directly:
+\[
+ \gcd(10402,5100)=2,\qquad
+ 5100\cdot2=10200,\qquad10404-10200=204.
+\]
+Each formula recovers the same sum. None computes the unknown hint merely by knowing that such a hint would suffice.
+
+\subsection*{A broader balanced example}
+For $N=15481=113\cdot137$, the true sum is $250$, and the balanced interval is $249\le s\le263$. The mod-$4$ condition gives $250,254,258,262$. Their discriminants are respectively
+\[
+ 576=24^2,\quad2592,\quad4640,\quad6720.
+\]
+The valid sum again yields a verified pair. Meanwhile $\lfloor137/113\rfloor=1$, exactly as it was for $103/101$; the quotient-floor observation adds no discrimination within this promised balanced class.
+
+\subsection*{Why these examples belong in the atlas}
+They exercise the whole interface: public constraints, an explicit candidate set, exact recovery, and verification. Larger experiments should use the same interface and report all failed or budget-exhausted targets as well as successes. The value of a new coordinate is then measured by how much it reduces total work at a stated coverage rate.
+
+\clearpage
+\section{Finite evidence and reproducibility}
+This edition has written proofs and executable checks; it claims no Lean formalization. All results on this page come from the accompanying fresh run. Finite tests verify the implementation on their stated domains; the universal statements in earlier sections rest on their written proofs. Training labels used by the checker are never passed to the public-input sieve.
+
+\begingroup\small
+\begin{tabular}{@{}p{.77\linewidth}r@{}}
+\toprule\textbf{Finite check}&\textbf{Passed}\\\midrule
+Distinct odd-prime pairs (primes $\le251$)&1,378\\
+Exact sum / totient / divisor-sum / Carmichael decodes&5,512\\
+Newton recurrence / positive-degree power-sum decodes&12,402 / 11,024\\
+Unit-product classes across 128 moduli&5,022\\
+Nonzero classes across 30 odd prime moduli&1,688\\
+\bottomrule
+\end{tabular}
+\endgroup
+\subsection*{48 synthetic inputs, one shared index}
+\begin{center}\small
+\begin{tabular}{@{}rrrl@{}}
+\toprule Bits & Close cases solved & Separated cases solved & Separated candidates visited\\\midrule
+20&4/4&4/4&15--16\\
+24&4/4&4/4&56--60\\
+28&4/4&4/4&221--235\\
+32&4/4&4/4&903--938\\
+36&4/4&4/4&3,517--3,613\\
+40&4/4&0/4&5,000 (budget)\\
+\bottomrule\end{tabular}\end{center}
+The run visited 39,209 candidate sums and made 48 exact discriminant checks: 44 inputs were factored and 4 returned \texttt{unknown}. Shared build took 52.094 $\mu$s; total setup, online, and verification over all 48 inputs took 0.163621, 31.087670, and 0.035327 ms, respectively. The raw index is 279 bytes; retained Python objects have a 1,408-byte upper count. Whole-process peak RSS was 20.5 MiB. CPython 3.12.14, Intel Xeon Platinum 8573C, Linux x86-64; single process on a shared host, one measured pass.
+
+
+\subsection*{What the checks establish}
+The arithmetic-function checks verify exact reconstruction, including the Carmichael gcd identity. Newton checks compare the recurrence with direct powers. Exhaustive residue checks enumerate unit-product fibers independently, compare them with discriminant-square tests, and check the stated cardinality and universal-determinacy criterion. Witness records confirm all three supplied residue examples and retain counterexamples to the composite-ring root argument and to treating moduli $3$ and $6$ as universally deterministic.
+
+\subsection*{What the benchmark establishes}
+The budgeted interval search starts from public $N$ and a declared interval. It first applies the free mod-$4$ condition and then tests small-modulus compatibility. A surviving candidate receives the exact discriminant test. The report separates shared table construction, target setup, online traversal, and exact verification, and includes index size and measured process memory. The code returns \texttt{unknown} when the declared candidate budget expires; that status is not interpreted as evidence of primality or of an impossible factorization.
+
+These synthetic cases validate the implementation and illustrate costs; they do not establish RSA-scale performance, a distribution-independent predictor, or a general factoring bound.
+
+\clearpage
+\section{How this helps the RSA search}
+For a valid two-prime RSA public key $(N,e)$, a successful factorization supplies
+\[
+ \lambda(N)=\operatorname{lcm}(p-1,q-1),\qquad
+ d_{\rm RSA}\equiv e^{-1}\pmod{\lambda(N)}.
+\]
+This is the private-exponent relation specified in RFC 8017~\cite[Section 3.2]{rfc8017}. The paper studies this factoring route. It does not equate every possible attack on RSA encryption or an implementation with factoring.
+
+\subsection*{The most productive next experiments}
+\begin{enumerate}
+\item \textbf{Make candidate extraction the objective.} Compare a segmented sum sieve, streaming CRT, and a memory-budgeted meet-in-the-middle extraction routine on the same certified interval. Record total time, storage, survivor count, and final verification count.
+\item \textbf{Use transformed coordinates where they change cost.} Higher-degree or nonsymmetric expressions can improve conditioning, residue geometry, or indexing even when exact values reduce to the same hidden factors. Keep a transformation when it lowers the complete cost or improves certified coverage.
+\item \textbf{Strengthen the higher/lower rule.} Seek an $N$-only argument that excludes every true sum on one side of a threshold without scanning them all. A modular incompatibility proves a valid exclusion; the absence of a simple local contradiction does not decide the direction.
+\item \textbf{Evaluate a shortlist, not just a point estimate.} Measure whether the true sum or factor lies in a bounded output list. A modest prediction error is useful only if the resulting search is cheap enough. Preserve separate results for close, broad balanced, and unbalanced factors.
+\item \textbf{Use the best applicable recovery method.} Close factors favor Fermat. A certified narrow factor interval can enable a small-root method. An exact nondegenerate polynomial hint reduces to univariate integer-root recovery. The public estimator must still pay its full cost.
+\end{enumerate}
+
+\subsection*{The remaining mathematical goal}
+The target can now be stated precisely: construct from $N$ a guaranteed sufficiently small and cheaply enumerable set of candidates, or a reliable adaptive comparator, with materially lower total cost. For broad balanced factors, the initial sum window still has order $\sqrt N$ candidates; its short binary description does not make it cheap to search. A large numerical sieve improvement is useful without proving polynomial-time behavior in $b$.
+
+The algebraic reductions neither prove nor refute the existence of a general polynomial-time classical factoring algorithm. They also do not imply $P=NP$, and a successful factoring algorithm alone would not establish that equality. The notation ``$P=F$'' is not needed; the precise computational statement would be that the promised factoring function has a polynomial-time algorithm.
+
+\takeaway{\textbf{The actionable contribution:} correct recovery targets, public filters that provably retain the answer, and a cost model that exposes where a new algorithm must save work. The search remains open, and these results give it a concrete interface.}
+
+\clearpage
+\section*{References and reproduction}
+\addcontentsline{toc}{section}{References and reproduction}
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{rsa1978} R. L. Rivest, A. Shamir, and L. Adleman.
+\emph{A Method for Obtaining Digital Signatures and Public-Key Cryptosystems.}
+Communications of the ACM 21(2), 120--126, 1978. Section IX.B explicitly gives the totient-to-sum-to-factor reduction.
+\url{https://people.csail.mit.edu/rivest/pubs/RSA78.pdf}
+
+\bibitem{newton} NPTEL, \emph{Algebra}, Lecture 6, ``Symmetric Polynomials I,'' Theorem 6.4. The fundamental theorem over a commutative coefficient ring; this note supplies a self-contained two-variable proof.
+\url{https://archive.nptel.ac.in/content/storage2/courses/111101001/modules/lec6/6.3.html}
+
+\bibitem{lll} A. K. Lenstra, H. W. Lenstra Jr., and L. Lov\'asz.
+\emph{Factoring Polynomials with Rational Coefficients.}
+Mathematische Annalen 261, 515--534, 1982.
+\url{https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1982f/art.pdf}
+
+\bibitem{dirichlet} K. S. Kedlaya. \emph{Notes on Analytic Number Theory}, Chapter 4, ``Primes in arithmetic progressions,'' Dirichlet's theorem.
+\url{https://kskedlaya.org/ant/chap-primes-in-ap.html}
+
+\bibitem{hittmeir} M. Hittmeir. \emph{Integer Factorization as Subset-Sum Problem.}
+arXiv:2205.10074v2, November 9, 2026; original preprint 2022. Lemmas 3.4 and 3.6, Remark 3.8, Lemma 4.2, and the Fermat-sieve constructions are directly relevant prior work.
+\url{https://arxiv.org/html/2205.10074v2}
+
+\bibitem{coppersmith} D. Coppersmith. \emph{Small Solutions to Polynomial Equations, and Low Exponent RSA Vulnerabilities.} Journal of Cryptology 10, 233--260, 1997. Section 11, Theorems 4--5.
+\url{https://link.springer.com/content/pdf/10.1007/s001459900030.pdf}
+
+\bibitem{rfc8017} K. Moriarty, B. Kaliski, J. Jonsson, and A. Rusch.
+\emph{PKCS \#1: RSA Cryptography Specifications Version 2.2.}
+RFC 8017, November 2016, Sections 3.1--3.2.
+\url{https://www.rfc-editor.org/rfc/rfc8017}
+
+\bibitem{gap} The GAP Group. \emph{GAP Reference Manual}, Section 15.2-3, Carmichael's function. Definition and coprime-product lcm rule.
+\url{https://docs.gap-system.org/doc/ref/chap15.html}
+\end{thebibliography}
+\endgroup
+
+\subsection*{Reproduce this edition}
+From the repository root, run the verifier and figure script with Python 3 installed; the figure script also uses NumPy and Matplotlib:
+\begin{verbatim}
+python3 problems/rsa/code/missing-sum/verify.py
+python3 problems/rsa/code/missing-sum/make_figures.py
+cd problems/rsa/papers/missing-sum
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+\end{verbatim}
+The paper, figures, exact code, and measurement record are linked from the paper's index. Timings vary by machine; mathematical counts and exact witnesses should reproduce. The publication date belongs to this new note and does not change the dates of earlier RSA work.
+\end{document}
