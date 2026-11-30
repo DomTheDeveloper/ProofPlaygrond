@@ -13,6 +13,8 @@ NONE="none beyond input"
 
 
 def cost_tier(group,expr,cost,source="N"):
+    if group == "residue crossings":
+        return "family-specific costs in costs.crossings"
     if group == "Eisenstein norm":
         return "method and certificate dependent; see costs.minus3"
     if group=="full hyperoperation":
@@ -30,7 +32,7 @@ def cost_tier(group,expr,cost,source="N"):
     return "O(b^2) conservative fixed-chart bound"
 
 
-def public_catalog(n, sieve_index_limit=100000, *, minus3=None):
+def public_catalog(n, sieve_index_limit=100000, *, minus3=None, crossings=None):
     ds=digits(n)
     records=[]
     def add(group,expr,online,setup,val,source="N"):
@@ -89,4 +91,19 @@ def public_catalog(n, sieve_index_limit=100000, *, minus3=None):
             value = {"status": minus3["status"], "value": label[field] if label else None}
             add("Eisenstein norm", expr, "shared evaluation in costs.minus3; O(1) to reuse",
                 NONE, value, "N, under the distinct-primes-greater-than-3 promise")
+    if crossings is not None:
+        def crossing(expr, value, source="N"):
+            add("residue crossings", expr, "shared evaluation in costs.crossings", NONE, value, source)
+
+        for m, value in crossings["residues"].items():
+            crossing(f"N mod {m}", value)
+        for a, value in crossings["kronecker"].items():
+            crossing(f"Kronecker({a},N)", value)
+        crossing("order-three character N^2 mod 7", crossings["order_3_character_mod_7"])
+        crossing("kernel size of cubing on units mod N", crossings["cubing_under_minus3_promise"],
+                 "N, under the distinct-primes-greater-than-3 promise")
+        crossing("Lucas U_k and V_k mod N", crossings["lucas"])
+        crossing("is N a sum of two integer squares?", crossings["two_squares"])
+        crossing("factor residues mod 4 and sum mod 8", crossings["under_distinct_odd_prime_promise"],
+                 "N, under the distinct-odd-prime semiprime promise")
     return records

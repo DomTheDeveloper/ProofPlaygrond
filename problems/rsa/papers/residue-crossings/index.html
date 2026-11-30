@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How sum-of-two-squares information selects the factor sum modulo eight, and what fixed residue tables can distinguish.">
+  <link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/residue-crossings/">
+  <title>Residue crossings and the factor sum modulo eight | Mathematics work</title>
+  <style>
+    :root { color-scheme: light; color: #20231f; background: #fff; font: 112%/1.55 Georgia, serif; }
+    body { max-width: 43rem; margin: 2.5rem auto; padding: 0 1.15rem; }
+    h1, h2 { line-height: 1.17; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); margin: 1.6rem 0 .6rem; }
+    h2 { font-size: 1.4rem; margin: 1.5rem 0 .45rem; }
+    a { color: #154b68; text-underline-offset: .15em; }
+    nav, footer { font-size: .93rem; }
+    p { margin: .65rem 0; }
+    table { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: .9rem 0; }
+    th, td { padding: .25rem .7rem .25rem 0; text-align: left; vertical-align: top; }
+    thead, footer { border-bottom: 1px solid #bbb; }
+    footer { border: 0; border-top: 1px solid #bbb; margin-top: 1.8rem; padding-top: .7rem; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Breadcrumb"><a href="../../../../">Mathematics work</a> / <a href="../../">RSA and factorization</a></nav>
+  <main>
+    <h1>Residue crossings and the factor sum modulo eight</h1>
+    <p><a href="paper.pdf">Read the paper (PDF)</a> · <a href="paper.tex">LaTeX</a></p>
+    <p>Suppose <i>N</i> = <i>pq</i> for distinct odd primes. The last two bits of <i>p</i> + <i>q</i> equal the last two bits of <i>N</i> + 1. When <i>N</i> ≡ 1 (mod 4), one more bit follows from whether <i>N</i> is a sum of two squares.</p>
+    <table>
+      <thead><tr><th scope="col"><i>N</i></th><th scope="col">Residue mod 128</th><th scope="col">Two squares</th><th scope="col">Factor sum mod 8</th></tr></thead>
+      <tbody>
+        <tr><td>65 = 5 × 13</td><td>65</td><td>1² + 8²</td><td>2</td></tr>
+        <tr><td>321 = 3 × 107</td><td>65</td><td>No representation</td><td>6</td></tr>
+      </tbody>
+    </table>
+    <p>For any fixed modulus, every invertible residue class compatible with 1 modulo 4 contains infinitely many semiprimes of each type. The proof uses primes in four arithmetic progressions.</p>
+    <h2>Computing the crossings</h2>
+    <p>The atlas returns residues for arbitrary positive moduli, Kronecker symbols and Lucas sequence terms. It also computes an order-three character modulo 7 and reuses certified factor classes modulo 3 to describe cubing on units. The two-square test returns its evidence. If the available evidence leaves both factor sums possible, the solver returns both.</p>
+    <p>Knowing the factors decides whether a number is a sum of two squares. A reduction from factoring to that decision would require a further argument. The paper also explains what the Chinese remainder theorem gives for elliptic-curve point counts.</p>
+    <p><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/code/atlas-maps#residue-crossings">Use solve(N)</a> · <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/code/atlas-maps/check_crossings.py">Reproduce the checks</a></p>
+  </main>
+  <footer><a href="https://domthedeveloper.com/">Dom the Developer</a></footer>
+</body>
+</html>

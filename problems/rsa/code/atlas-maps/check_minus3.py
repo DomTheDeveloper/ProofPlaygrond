@@ -37,7 +37,8 @@ def check():
     for n, expected_sum in ((91, 2), (55, 1), (35, 0)):
         profile = solve(n, sieve_index_limit=0)
         assert profile["unit_charts"]["3"]["possible_sum_residues_under_semiprime_promise"] == [expected_sum]
-        assert profile["A_catalog"][-1]["value"] == {"status": "decided", "value": expected_sum}
+        record = next(r for r in profile["A_catalog"] if r["expression"] == "(p+q) mod 3")
+        assert record["value"] == {"status": "decided", "value": expected_sum}
     partial = solve(91, minus3_blocks=1)["minus3"]
     assert partial["representations"] == [(9, 1)] and not partial["search"]["complete"]
     assert partial["factor_pair"] is None and partial["under_semiprime_promise"]["minus3_is_square"]

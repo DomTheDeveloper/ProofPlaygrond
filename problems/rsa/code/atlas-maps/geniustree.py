@@ -4,6 +4,7 @@ from collections import Counter
 from functools import lru_cache
 from math import gcd, isqrt
 import json
+from crossings import COSTS as CROSSING_COSTS, DEFAULT_MODULI, DEFAULT_TWO_SQUARE_STEPS, measure_crossings
 from eisenstein.observation import DEFAULT_BLOCK_LIMIT, measure as measure_minus3
 
 
@@ -263,13 +264,19 @@ FILTER_SQUARES = {ell:{x*x%ell for x in range(ell)} for ell in FILTER_MODULI}
 
 
 def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
-          minus3_multiplicity=None):
+          minus3_multiplicity=None, crossing_moduli=DEFAULT_MODULI,
+          lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS):
     from public_catalog import public_catalog
     from compile_order import compiled_order
     ans = basic_profile(n)
     observation = measure_minus3(n, ans["proper_small_divisors_through_199"],
                                  max_blocks=minus3_blocks, multiplicity=minus3_multiplicity)
     ans["minus3"] = observation
+    crossings = measure_crossings(n, ans["proper_small_divisors_through_199"], minus3=observation,
+                                  moduli=crossing_moduli, lucas_probe=lucas_probe,
+                                  two_square_steps=two_square_steps, trial_bound=MODULI[-1])
+    ans["crossings"] = crossings
+    ans["costs"]["crossings"] = dict(CROSSING_COSTS)
     chart = ans["unit_charts"].get("3")
     if chart is not None and observation["status"] != "outside_domain":
         label = observation["under_semiprime_promise"]
@@ -290,7 +297,7 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     ans["F_filter_order"] = compiled_order(n)
     ans["costs"]["F_filter_order"] = "O(K*(b*t+t^2)+K*log(2K)*t) including ties, using public square tables; this order evaluates a necessary predicate on a proposed sum"
     ans["sieve_index_limit"] = sieve_index_limit
-    ans["A_catalog"] = public_catalog(n, sieve_index_limit, minus3=observation)
+    ans["A_catalog"] = public_catalog(n, sieve_index_limit, minus3=observation, crossings=crossings)
     return ans
 
 
@@ -304,10 +311,27 @@ if __name__ == "__main__":
                       help="cover the entire norm sector")
     parser.add_argument("--minus3-multiplicity", type=int,
                         help="use the paper's SymPy lattice search at this positive multiplicity")
+    parser.add_argument("--crossing-modulus", dest="crossing_moduli", action="append", type=int,
+                        help="positive modulus for the residue profile (repeat to choose several)")
+    parser.add_argument("--lucas", nargs=3, type=int, metavar=("P", "Q", "K"),
+                        help="return U_K(P,Q) and V_K(P,Q) modulo N")
+    squares = parser.add_mutually_exclusive_group()
+    squares.add_argument("--two-square-steps", type=int, default=DEFAULT_TWO_SQUARE_STEPS,
+                         help="maximum square coordinates to test (default: %(default)s)")
+    squares.add_argument("--two-square-all", dest="two_square_steps", action="store_const", const=None,
+                         help="allow the entire two-square search, up to 1+floor(sqrt(N/2)) coordinates")
     args = parser.parse_args()
     if args.minus3_blocks is not None and args.minus3_blocks < 0:
         parser.error("--minus3-blocks must be nonnegative")
     if args.minus3_multiplicity is not None and args.minus3_multiplicity < 1:
         parser.error("--minus3-multiplicity must be positive")
+    if args.crossing_moduli and min(args.crossing_moduli) < 1:
+        parser.error("--crossing-modulus must be positive")
+    if args.lucas and args.lucas[2] < 0:
+        parser.error("the Lucas index must be nonnegative")
+    if args.two_square_steps is not None and args.two_square_steps < 0:
+        parser.error("--two-square-steps must be nonnegative")
     print(json.dumps(solve(args.N, minus3_blocks=args.minus3_blocks,
-                           minus3_multiplicity=args.minus3_multiplicity), indent=2))
+                           minus3_multiplicity=args.minus3_multiplicity,
+                           crossing_moduli=args.crossing_moduli or DEFAULT_MODULI,
+                           lucas_probe=args.lucas, two_square_steps=args.two_square_steps), indent=2))
