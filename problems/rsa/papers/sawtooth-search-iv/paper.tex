@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[letterpaper,left=.92in,right=.92in,top=.90in,bottom=.86in,headheight=14pt,headsep=13pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{194557}
+\definecolor{muted}{HTML}{4E626D}
+\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={Sawtooth Search IV: The first factor is the first jump},pdfauthor={@domthedeveloper}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\sffamily\color{muted}Sawtooth Search IV}
+\rhead{\small\sffamily\color{muted}Hurwitz class numbers}
+\cfoot{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\head}[1]{\par\vspace{3pt}{\large\bfseries\color{ink}#1}\par}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Dcal}{\mathcal D}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\begin{document}
+{\LARGE\bfseries Sawtooth Search IV\par}
+{\Large\color{ink} The first factor is the first jump\par}
+\smallskip
+\texttt{@domthedeveloper}\qquad November 30, 2026
+
+\medskip
+\textbf{I proved it for the evaluator that reproduces your table.}
+For \(143=11\cdot13\), the rounded limiting value jumps from 143 to 156 at the smaller prime, then to 168 at the larger. The three finite values below identify the exact Euler-factor convention and padding. We prove the cutoff limit for every odd \(N\) coprime to 3, give a range of paddings where an elementary evaluator meets the requested accuracy, and study a way to retain joint information across primes.
+
+\head{The cutoff theorem}
+Let \(s=2^a\), \(a\ge0\), with \(n=sN\equiv2\pmod3\). Let \(H(D)\) denote the Hurwitz class number with \(H(3)=1/3\), \(H(4)=1/2\). Bringmann, Kane and Pujahari's Theorem 1.1 gives \cite{bkp}
+\[
+ W(n)=\sum_{\substack{t\in\Z,\ t^2<4n\\t\equiv1\pmod3}}t^2 H(4n-t^2)
+      =\tfrac12 n\sigma(n),\qquad \frac{2W(n)}{n(2s-1)}=\sigma(N).
+\]
+Replace each class number by the order formula with its Euler factors retained through \(P\), as specified on page 2. Call the resulting moment \(W_P(n)\) and let \(\Dcal_P=2W_P(n)/(n(2s-1))\). For fixed \(P\ge3\) and fixed odd \(N\) with \(3\nmid N\),
+\begin{equation}
+ \lim_{\substack{a\to\infty\\2^aN\equiv2\ (3)}}\Dcal_P
+ =T_P(N):=N\prod_{\substack{\ell\mid N\\\ell\le P}}
+       \left(\sum_{j=0}^{v_\ell(N)}\ell^{-j}\right). \tag{1}
+\end{equation}
+Products over \(\ell\) run over primes. For squarefree \(N\), each retained divisor contributes \(1+1/\ell\). For \(N=pq\), \(5\le q<p\), the three values are \(N, N+p, N+1+p+q\) as \(P\) passes \(q\) and \(p\). A trial divisor at \(q\) recovers both factors. The full divisor sum appears in (1) at \(p\). For balanced pairs \(p\le2q\), \(q>\sqrt{N/2}\), so testing primes in order up to the first jump takes \(\Theta(\sqrt N/\log N)\) tests by the prime number theorem.
+
+\begin{center}\begin{tabular}{rrrrr}\toprule
+\(N\)&Padding \(s\)&Cutoff \(P\)&Finite \(\Dcal_P\)&Limit \(T_P(N)\)\\\midrule
+143&\(2^{16}\)&7&143.0015&143\\
+143&\(2^{16}\)&11&156.0018&156\\
+143&\(2^{16}\)&13&168.0016&168\\
+187&\(2^{15}\)&11&203.998&204\\
+187&\(2^{15}\)&17&216.006&216\\\bottomrule
+\end{tabular}\end{center}
+Every displayed decimal is certified by rational lower and upper bounds. At \(s=2^{10}\) the same three cutoffs for 143 give 143.031613, 156.038799 and 168.053639. Changing the padding changes the finite values.
+
+\newpage
+\head{The Euler factor and its Haar mean}
+Write \(\Delta=-D=df^2<0\), with \(d\) fundamental. Let \(k=v_\ell(f)\), \(\chi=(d/\ell)\) the Kronecker symbol, \(\sigma_j=1+\ell+\cdots+\ell^j\), and \(\sigma_{-1}=0\). The Euler factor for orders, including all conductor corrections, is
+\begin{align}
+ \delta_\ell(D)
+ &=\frac{\sigma_k-\chi\sigma_{k-1}}{\ell^k(1-\chi/\ell)}
+   =\sum_{i=0}^{k-1}\ell^{-i}+\frac{\ell^{-k}}{1-\chi/\ell}. \tag{2}
+\end{align}
+The class-number formula gives \(H(D)=\sqrt D\,\prod_\ell\delta_\ell(D)/\pi\), with the quadratic Dirichlet \(L\)-value understood at 1 \cite{zagier}. Our evaluator uses \(\sqrt D\prod_{\ell\le P}\delta_\ell(D)/\pi\). The finite factors in (2) are positive and at most \(\ell/(\ell-1)\le2\). Away from \(D=0\) they are locally constant on admissible discriminants. The valuation and the unit part modulo \(\ell\) suffice at odd primes, and modulo 8 at 2.
+
+For \(D=4n-t^2\), set \(R_m(t,n)=\#\{x\bmod m:x^2-tx+n\equiv0\pmod m\}\), with \(R_1=1\). Zagier's root-count form of the same local factor is
+\begin{equation}
+ \delta_\ell(4n-t^2)=\frac{\ell}{\ell+1}
+   \sum_{j\ge0}\ell^{-j}R_{\ell^j}(t,n). \tag{3}
+\end{equation}
+Indeed \(b=t-2x\) identifies these roots with \(b\bmod 2m\) satisfying \(b^2\equiv\Delta\pmod{4m}\), and the factor from \(\zeta(2z)/\zeta(z)\) at \(z=1\) is \(\ell/(\ell+1)\). This also defines the local integrand on \(\Z_\ell\) up to irrelevant values at its finitely many zeros of \(D\).
+
+\textbf{Local mean lemma.} For normalized Haar measure and \(v=v_\ell(n)\),
+\[
+ \beta_\ell(n)=\int_{\Z_\ell}\delta_\ell(4n-t^2)\,dt
+     =1+\ell^{-1}+\cdots+\ell^{-v}.
+\]
+To prove it, sum \(R_{\ell^j}\) over all \(t\bmod\ell^j\). Writing \(u=x, w=t-x\) counts the pairs \(uw\equiv n\pmod{\ell^j}\). For \(v_\ell(u)=i<j\) there are \((1-1/\ell)\ell^{j-i}\) choices of \(u\), with \(\ell^i\) choices of \(w\) if \(i\le v\). The extra class \(u=0\) supplies \(\ell^j\) choices if \(j\le v\). Thus the average root count is \(1+j(1-1/\ell)\) for \(j\le v\) and \((v+1)(1-1/\ell)\) for \(j>v\). Sum the two geometric series in (3). Nonnegativity justifies integrating term by term.
+
+In particular, \(\beta_2(2^aN)=2-2^{-a}\) exactly. At the restricted prime 3, \(\Delta\equiv2\pmod3\) and \(\delta_3=3/4\) throughout \(t\equiv1\pmod3\). Its integral over that class is \(1/4\).
+
+\textbf{Check at an odd divisor.} When \(v_\ell(n)=1\), unit traces occupy measure \(1-1/\ell\) and have \(\chi=1\), hence contribute 1 to the integral. Traces divisible by \(\ell\) have \(v_\ell(D)=1\), giving \(\delta_\ell=1\) on measure \(1/\ell\). The sum is \(1+1/\ell\).
+
+\newpage
+\head{Equidistribution of the weighted traces}
+For completeness, consider an odd unit \(4n\). If it is a nonsquare modulo \(\ell\), the counts of plus and minus Legendre symbols for \(t^2-4n\) are \((\ell-1)/2\) and \((\ell+1)/2\). Their contributions average to 1. The character sum underlying these counts is \(-1\), obtained by counting \((t-y)(t+y)=4n\) over the field. If \(4n\) is a square, each of the two root balls maps isometrically onto \(\ell\Z_\ell\) by \(t\mapsto4n-t^2\), since its derivative is a unit there and each lift exists uniquely. Each ball contributes
+\[
+ J=\frac1{\ell-1}-\frac1{(\ell+1)(\ell^3-1)}-\frac{\ell}{\ell^3-1}
+   =\frac{\ell}{\ell^2-1}.
+\]
+Indeed a shell \(v_\ell(D)=e\) has measure \((1-1/\ell)\ell^{-e}\). On \(e=2k\) the mean factor in (2) is \(\ell/(\ell-1)-\ell^{1-k}/(\ell^2-1)\), by averaging the two unit characters. On \(e=2k+1\) it is \(\ell/(\ell-1)-\ell^{-k}/(\ell-1)\). Summing gives \(J\). The other residue classes contribute \((\ell-3)/(2(\ell-1))+(\ell-1)/(2(\ell+1))\), giving mean 1.
+
+Set \(g_n(t)=t^2\sqrt{\max(4n-t^2,0)}/\pi\). Its integral is \(2n^2\), and its four monotone pieces have total variation \(O(n^{3/2})\). On each residue class modulo \(M\), integration over mesh \(M\) gives
+\[
+ \sum_{t\equiv r\ (M)} g_n(t)=\frac{2n^2}{M}+O(n^{3/2}).
+\]
+For fixed \(K\ge1\), discard the traces at each \(\ell\le P\) for which \(v_\ell(4n-t^2)>K\). The retained factors depend on \(t\bmod\ell^{K+3}\), so their product is periodic modulo \(M=\prod_{\ell\le P}\ell^{K+3}\). The Chinese remainder theorem factors the period mean, including the restriction at 3.
+
+For \(j=K+1\), fix one root \(t_0^2\equiv4n\pmod{\ell^j}\) if it exists. Any other root has \(\ell^j\mid(t-t_0)(t+t_0)\), so it lies in one of two classes modulo \(\ell^{\lceil j/2\rceil}\). The deleted traces have local measure \(O(\ell^{-K/2})\), and the trace interval contains \(O(1+\sqrt n\,\ell^{-K/2})\) of them at this prime. Boundedness from (2) gives
+\[
+ \frac{W_P(n)}{n^2}
+ =\frac12\prod_{\substack{\ell\le P\\\ell\ne3}}\beta_\ell(n)
+    +O_P(2^{-K/2})+O_{P,K}(n^{-1/2}).
+\]
+The bounds are uniform in admissible \(n\). First let \(n\) grow, then let \(K\) grow. Multiplying by \(2n/(2s-1)\) and using \(s\beta_2/(2s-1)=1\) proves (1) for fixed \(N\).
+
+The companion proof \cite{companion} bounds the finite error for semiprimes by
+\(80NP^{64}\exp(-\log n/(8\log P))\). It gives \(|\Dcal_P-T_P|\le80N^{-63}\) simultaneously for \(3\le P\le N\) when \(a=1024b^2+\varepsilon\), \(b\) is the bit length of \(N\), and \(\varepsilon\in\{0,1\}\) enforces \(n\equiv2\pmod3\).
+
+\newpage
+\head{Where the requested evaluator already works}
+Take a balanced distinct-prime product \(N=pq\), \(q<p\le2q\), \(q\ge5\). All logs in the error target are natural. Set \(u_*=(p+q)/2\) and compute from \(N\) alone
+\[
+ L=\lceil\sqrt N\rceil,\qquad U=\lfloor\sqrt{9N/8}\rfloor,\qquad
+ W_0(n)=\tfrac12 n(2s-1)(N+1+L+U).
+\]
+AM--GM gives \(L\le u_*\). Writing \(r=p/q\in(1,2]\) gives \(u_*/\sqrt N=(\sqrt r+1/\sqrt r)/2\le3/\sqrt8\), so \(u_*\le U\).
+Thus \(|L+U-2u_*|\le U-L\le(3/\sqrt8-1)\sqrt N<\sqrt N/16\).
+The evaluator uses integer square roots and a fixed number of arithmetic operations. Its relative-to-\(n^2\) error satisfies
+\[
+ \frac{|W_0-W|}{n^2}
+ =\frac{2s-1}{2s}\frac{|L+U-2u_*|}{N}<\frac1{16\sqrt N}.
+\]
+Consequently it meets \(n^2e^{-\sqrt{\log n}}\) uniformly whenever
+\(\sqrt{\log n}\le\tfrac12\log N+\log16\). This includes infinitely many balanced inputs and every admissible padding in that range.
+
+\textbf{At the quadratic padding.} For \(a=1024b^2+\varepsilon\), we have \(\log n\ge1024(\log N)^2\). Any estimate \(A\) satisfying the requested error there has
+\[
+ \left|\frac{2A}{n(2s-1)}-\sigma(N)\right|
+ \le 2N e^{-\sqrt{\log n}}\le 2N^{-31}<\tfrac12.
+\]
+Rounding gives \(p+q=\sigma(N)-N-1\). Conversely the factors give \(W(n)\) exactly, and the padding has polynomial bit length in both directions of this reduction. For the close-factor subfamily \((p-q)^2<8\sqrt N+4\) one already gets the exact answer at every padding: \(u_*^2=N+((p-q)/2)^2<(\sqrt N+1)^2\), hence \(u_*=L\). This is the first difference-of-squares test.
+
+\textbf{Can several small cutoffs repair the error?} Suppose \(P_i<q\), each \(P_i\ge3\), with the same input \(N\) and any admissible paddings satisfying \(\log n_i\ge1024(\log N)^2\). Write \(D_i=\Dcal_{P_i}\). For real coefficients with \(\sum c_i=1\), the companion bound gives
+\[
+ \left|\sum c_iD_i-N\right|\le80N^{-63}\sum|c_i|.
+\]
+If the combination approximates \(\sigma(N)\) within \(1/2\), its coefficient norm is at least \((p+q+1/2)N^{63}/80\). This rules out convex averaging and quantifies the amplification a signed extrapolation would need. Coefficients of that size can still have polynomial bit length. The inequality concerns conditioning.
+
+\newpage
+\head{Keeping all prime tests on the same candidate}
+The Euler product in (1) averages the trace variable. A different calculation keeps a single integer \(u\in I_N=[L,U]\cap\Z\) and asks, prime by prime, whether \(u^2-N\) is a square modulo \(\ell\), including zero as a square. The true \(u_*\) passes every test. This distinction matters to the scope of the cutoff theorem.
+
+\textbf{Conditional isolation theorem.} Assume Dirichlet GRH for the least-prime-outside-a-subgroup bound. Set
+\[
+ P_N=\left\lceil3\big(\log(8N^2)\big)^2\right\rceil.
+\]
+Among \(u\in I_N\), \(u_*\) is the unique integer passing the tests for all odd primes \(\ell\le P_N\) coprime to \(N\). For sufficiently large balanced inputs, every tested prime lies strictly below \(q\).
+
+\textit{Proof.} The integer \(d_u=u^2-N\) is positive since \(N\) is nonsquare, and \(d_u\le N/8\). If \(d_u=v^2\), the positive integers \(u-v,u+v\) multiply to \(N\). The pair \((1,N)\) has half-sum \((N+1)/2>U\) for \(N\ge35\). Only the pair \((q,p)\) remains.
+
+Otherwise write \(d_u=d_0 r^2\) with squarefree \(d_0>1\), and let \(D_0\) be its positive fundamental discriminant. The primitive nonprincipal quadratic character attached to \(D_0\) induces a nonprincipal character on the units modulo \(m=64Nd_u\), since \(D_0\mid4d_u\) and the reduction of the unit groups is surjective. Here \(m\ge4480\) and \(m\le8N^2\). Under the cited GRH bound, the kernel omits a prime \(\ell\nmid m\) with \(\ell\le3(\log m)^2\) \cite{bach,lls}. Thus \((d_u/\ell)=-1\). Including \(d_u\) in the modulus excludes primes dividing the square part \(r^2\), which would give a zero Legendre symbol. This excludes every false \(u\). Finally \(P_N=O((\log N)^2)<\sqrt{N/2}<q\) eventually. \hfill\(\square\)
+
+\textbf{A finite intersection.} For \(N=1009\cdot1999=2\,016\,991\), the interval is \([1421,1506]\). The surviving counts below were obtained by exact integer arithmetic. The example needs no hypothesis.
+\begin{center}\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
+Last prime&none&3&5&7&11&13&17&19&23\\\midrule
+Surviving \(u\)&86&57&35&19&11&7&4&2&1\\\bottomrule
+\end{tabular}\end{center}
+The remaining value is \(1504=(1009+1999)/2\). The tests describe it using primes at most 23, while the limiting raw Euler cutoff at 23 equals \(N\). An integer square root already verifies a supplied candidate unconditionally. Direct interval enumeration performed 86 initial candidate checks. The example verifies isolation on this input and measures no asymptotic speedup.
+
+We also tested every balanced pair with \(q\ge101\) and \(pq\le10^6\). All 7,883 true half-sums became unique using auxiliary primes strictly below \(q\). The largest first isolating prime was 53, reached on two inputs, including \(371677=443\cdot839\). The committed histogram records every first cutoff. These finite counts use interval enumeration independently of GRH.
+
+\newpage
+\head{What it would take to evaluate the intersection}
+For an odd prime \(\ell\nmid N\), let \(A_\ell\) be the set of passing residues \(u\bmod\ell\). Each has the form \((x+N/x)/2\) for a unit \(x\bmod\ell\), since \((u-v)(u+v)=N\) for \(v^2=u^2-N\). The fibers are the orbits of the involution \(x\mapsto N/x\), with \(1+(N/\ell)\) fixed points. Hence
+\[
+ |A_\ell|=\frac{\ell+(N/\ell)}{2}.
+\]
+For any finite set of such primes let \(M\) be their product, \(k\) their number, and \(B=\prod |A_\ell|\). Every interval of \(M\) consecutive integers contains exactly \(B\) passing residues, by the Chinese remainder theorem. Write \(H=|I_N|\). If only one candidate survives in \(I_N\), then \(2M>H\), since two complete periods would contain at least two.
+
+\textbf{Cost of listing complete residue sets.} As \(|A_\ell|\ge\ell/3\), we have \(B\ge M/3^k\). Distinct primes give \(M\ge k!\), whence \(k=O(\log M/\log\log M)\). Thus \(B\ge M^{1-o(1)}\). Since \(H=(3/\sqrt8-1)\sqrt N+O(1)\), any method that expands the complete set of residues modulo an isolating \(M\) must list at least \(N^{1/2-o(1)}\) entries. This is an unconditional output-size bound for that representation. It allows algorithms operating on the interval or an implicit representation.
+
+\textbf{The remaining equation.} Use the odd primes \(\mathcal L_N\) in the conditional isolation theorem. A specific global quantity to compute is
+\[
+ C_N(x)=\sum_{u=L}^{\min(x,U)}\ \prod_{\ell\in\mathcal L_N}
+        {\bf1}_{\{u\bmod\ell\in A_\ell\}},\qquad L\le x\le U.
+\]
+Under the stated hypothesis it equals \({\bf1}_{\{u_*\le x\}}\). An estimate with absolute error strictly below \(1/2\) for each queried prefix would supply the higher/lower comparison. Bisection would give \(u_*\) in \(O(\log N)\) such evaluations. The completed proofs supply the criteria, the verified table and bounds for two proposed evaluations. A polynomial-bit-time classical computation of this prefix count, or of the required moment on the full quadratic-padding family, remains open here.
+
+{\small\begin{thebibliography}{5}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{bkp} K. Bringmann, B. Kane and S. Pujahari. \href{https://arxiv.org/abs/2109.07325}{Formulas for moments of class numbers in arithmetic progressions}. Theorem 1.1.
+\bibitem{zagier} D. Zagier. \href{https://doi.org/10.1007/BFb0065299}{Modular forms whose Fourier coefficients involve zeta-functions of quadratic fields}. Proposition 3.
+\bibitem{companion} \texttt{@domthedeveloper}. \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/hurwitz-cutoff}{What a prime cutoff sees in a Hurwitz class-number sum}. Companion proof, November 2026.
+\bibitem{bach} E. Bach. \href{https://doi.org/10.1090/S0025-5718-1990-1023756-8}{Explicit bounds for primality testing and related problems}. Math. Comp. 55 (1990), 355--380.
+\bibitem{lls} Y. Lamzouri, X. Li and K. Soundararajan. \href{https://arxiv.org/abs/1309.3595}{Conditional bounds for the least quadratic non-residue and related problems}. Introduction and Theorem 1.1.
+\end{thebibliography}}
+\end{document}

@@ -4,6 +4,8 @@ by Dom the Developer
 
 [Browse the proof directory](https://domthedeveloper.com/math/problems/proofs/) · [Mathematics work](../../)
 
+[Sawtooth Search IV](../rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](../rsa/papers/hurwitz-cutoff/) · [Checked arithmetic](../rsa/lean/HurwitzCutoffAudit.lean)
+
 ## Short proofs
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.

@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[letterpaper,top=.87in,bottom=.83in,left=.93in,right=.93in,headheight=14pt,headsep=13pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{204657}
+\definecolor{quiet}{HTML}{53616B}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink]{hyperref}
+\hypersetup{pdftitle={What a prime cutoff sees in a Hurwitz class-number sum},pdfsubject={Semiprime factor identities and uniform truncation error}}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\sffamily\color{quiet}Sawtooth Search}
+\rhead{\small\sffamily\color{quiet}Research note \enspace / \enspace November 30, 2026}
+\cfoot{\small\sffamily\color{quiet}\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\sect}[1]{\par\vspace{5pt}{\large\bfseries\color{ink}#1}\par\smallskip}
+\newcommand{\sig}{\sigma}
+\newcommand{\CE}{\mathcal D_P}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\done}{\hfill\(\square\)}
+\begin{document}
+{\LARGE\bfseries What a prime cutoff sees in a\\[2pt] Hurwitz class-number sum\par}
+\vspace{4pt}
+A positive class-number moment determines the two factors of a semiprime. We prove a uniform estimate for the same moment with its Euler factors truncated. One explicit power-of-two padding makes rounding agree with trial division for every cutoff from 3 through \(N\), simultaneously. Its bit length is quadratic in the bit length of \(N\).
+
+\sect{An exact identity and a precision threshold}
+Write \(N=pq\), where \(p>q\ge5\) are primes. Let \(s=2^a\), \(a\ge0\), and choose the parity of \(a\) so that \(n=sN\equiv2\pmod3\). The admissible values of \(s\) differ by factors of four. Let \(H(D)\) be the Hurwitz class number of discriminant \(-D\), with \(H(3)=1/3\) and \(H(4)=1/2\). Theorem 1.1 of Bringmann, Kane and Pujahari \cite{bkp} gives the identity below, with both signs of the integer trace subject to the residue condition.
+\begin{equation}
+ W(n)=\sum_{\substack{t\in\Z,\ t^2<4n\\t\equiv1\pmod3}}t^2 H(4n-t^2)
+      =\frac{n\sig(n)}{2},\qquad
+ \frac{2W(n)}{n(2s-1)}=\sig(N)=N+1+p+q. \tag{1}
+\end{equation}
+The normalization uses \(\sig(s)=2s-1\) and \((s,N)=1\). Subtract \(N+1\) from the normalized integer to obtain \(S=p+q\). The two roots of \(X^2-SX+N\) recover the primes.
+
+Suppose a uniform deterministic classical algorithm on this promised family returns a rational \(A(n)\) in time polynomial in \(\log n\), with \(|A(n)-W(n)|\le Cn^{2-\delta}\) for fixed \(C,\delta>0\). Its normalized error is at most \(2CNn^{-\delta}\). Choose an admissible \(n\) with \(n^{\delta}>4CN\) and \(\log n=O_{C,\delta}(\log N)\). One rounding recovers \(\sig(N)\). Conversely, the prime factors of the odd part of \(n\) give (1) exactly in polynomial time. This proves the deterministic equivalence on the stated family. The broader divisor-sum reduction is classical \cite{bms}. Even an error \(Cn^2\exp(-c\sqrt{\log n})\), with fixed \(c>0\), suffices if \(\log n\) is a sufficiently large constant times \((\log N)^2\).
+
+\sect{The finite-cutoff theorem}
+Define \(R_m(t,n)=\#\{x\bmod m:x^2-tx+n\equiv0\pmod m\}\), including \(R_1=1\). For a prime \(\ell\) and a cutoff \(P\ge3\), put
+\[
+ B_\ell(t,n)=\frac{\ell}{\ell+1}\sum_{j\ge0}\frac{R_{\ell^j}(t,n)}{\ell^j},\qquad
+ H_P(4n-t^2)=\frac{\sqrt{4n-t^2}}{\pi}\prod_{\ell\le P} B_\ell(t,n).
+\]
+Products indexed by \(\ell\) run over primes. Write \(W_P\) for (1) with \(H_P\) in place of \(H\).
+For every fixed \(K>0\), uniformly in \(3\le P\le(\log n)^K\),
+\begin{equation}
+ \boxed{\quad\CE(s,N):=\frac{2W_P(n)}{n(2s-1)}
+     = T_P(N)+O_K(Nn^{-\eta}),\quad
+ T_P(N)=N\!\!\prod_{\substack{\ell\mid N\\\ell\le P}}(1+\ell^{-1})\quad}
+ \tag{2}
+\end{equation}
+where \(\eta=1/(16\max(1,K))\). Every retained prime includes all powers in its local factor. Page 3 proves an explicit bound for arbitrary finite \(P\) and gives one padding for which \(\operatorname{round}(\CE(s,N))=T_P(N)\) for every \(3\le P\le N\).
+
+\newpage
+\sect{Proof of the finite-cutoff theorem}
+\textbf{The local normalization.}
+Put \(\Delta=t^2-4n<0\). In Zagier's series \(L(z,\Delta)\), the root-count coefficient counts \(b\bmod 2m\) satisfying \(b^2\equiv\Delta\pmod{4m}\). The bijection \(b=t-2x\) identifies that coefficient with \(R_m(t,n)\), including at 2. The series has the prefactor \(\zeta(2z)/\zeta(z)\), whose \(\ell\)-factor at \(z=1\) is \(\ell/(\ell+1)\). The class-number formula is \(H(-\Delta)=\sqrt{-\Delta}\,L(1,\Delta)/\pi\) \cite[Prop. 3]{zagier}. These formulas specify our finite product independently of any approximation to the omitted primes.
+
+\textbf{The local means.}
+Let \(b=v_\ell(n)\) and average \(R_{\ell^j}\) over all \(t\bmod\ell^j\). The change of variables \(u=x,\ v=t-x\) turns the total root count into the number of pairs with \(uv\equiv n\pmod{\ell^j}\). For \(v_\ell(u)=i<j\), there are \((1-1/\ell)\ell^{j-i}\) choices for \(u\) and \(\ell^i\) choices for \(v\) if \(i\le b\). The residue \(u=0\) contributes another \(\ell^j\) choices precisely when \(j\le b\). Thus, for \(j\ge1\),
+\[
+ \av{R_{\ell^j}}=
+ \begin{cases}1+j(1-1/\ell),&j\le b,\\(b+1)(1-1/\ell),&j>b.\end{cases}
+ \qquad
+ \av{B_\ell}=\frac{\ell}{\ell+1}\sum_{j\ge0}\ell^{-j}\av{R_{\ell^j}}
+             =\sum_{i=0}^{b}\ell^{-i}.
+\]
+The final equality sums two geometric series. For the restricted traces at 3, \(\Delta\equiv2\pmod3\), so there are no roots modulo 3 at any positive level. The mean of \(B_3\ind_{t\equiv1\,(3)}\) is consequently \((3/4)/3=1/4\).
+
+\textbf{A uniform error for the average.}
+Let \(F(x)=x^2\sqrt{\max(4-x^2,0)}/\pi\) and \(h=\sqrt n\). This function has bounded variation, compact support, and integral 2. For an \(m\)-periodic function \(g\) of mean \(\bar g\) and supremum norm \(M\),
+\[
+ \left|h^{-1}\sum_{t\in\Z}F(t/h)g(t)-2\bar g\right|
+   \le 20 M\min(1,m/h).
+\]
+For \(m\le h\), the mesh on each residue class is \(m/h\), and its Riemann-sum error is at most the mesh times the total variation. Here \(\|F\|_\infty<3\) and \(F\) has four monotone pieces, so its variation is at most 12. For \(m>h\ge1\), at most \(4h+1\) terms contribute, giving the bound \((15+2)M\).
+
+Uniformly in \(n,t\), we have \(R_{\ell^j}\le4\ell^{\lfloor j/2\rfloor}\) for \(j\ge1\). For odd \(\ell\), complete the square. A zero target has \(\ell^{\lfloor j/2\rfloor}\) square roots. For target valuation \(2i<j\), dividing out \(\ell^{2i}\) leaves at most two unit roots and \(\ell^i\) lifts per root. An odd valuation below \(j\) gives zero roots. At 2, odd \(t\) gives at most two simple roots that lift uniquely. With even \(t\), translate by \(t/2\) and use the same square-root count with at most four unit roots.
+
+Expand the local series in the weighted average for \(W_P/n^2\). Each term, including the trace restriction at 3, has period dividing \(m=3\prod_{\ell\ne3}\ell^{j_\ell}\). Its mean factors by the Chinese remainder theorem. The root bound gives absolute uniform convergence for finite \(P\). With \(\theta=1/(4\max(1,K))\), use \(\min(1,m/h)\le(m/h)^\theta\) to sum the errors:
+\[
+ \ll_\theta n^{-\theta/2}
+ \prod_{\ell\le P}\left(1+4\sum_{j\ge1}\ell^{-\lceil j/2\rceil+j\theta}\right)
+ \le n^{-\theta/2}\exp\!\big(O_\theta(P^{2\theta})\big).
+\]
+Even and odd \(j\) give geometric sums of order \(\ell^{-1+2\theta}\). Sum this bound over all integers up to \(P\). Since \(2K\theta\le1/2\), the final error is \(O_K(n^{-\theta/4})\).
+
+\newpage
+\sect{One finite padding for every cutoff}
+Multiplying the means gives the integral 2, the restricted factor \(1/4\) at 3, the factor \(2-1/s\) at 2, and \(1+1/\ell\) for each retained divisor of \(N\). Therefore
+\[
+ \frac{W_P(n)}{n^2}=\frac12(2-1/s)
+ \prod_{\substack{\ell\mid N\\\ell\le P}}(1+1/\ell)+O_K(n^{-\eta}).
+\]
+Multiplication by \(2n/(2s-1)\le2N\) proves (2). \done
+
+The fixed-power estimate (2) gives rounding with linear input length. Choose fixed \(A>\max(1,1/\eta)\) and admissible \(n\in[N^A,4N^A)\). Then \(Nn^{-\eta}=o(1)\), so every cutoff in (2) rounds to its integer \(T_P(N)\) for sufficiently large \(N\). On balanced inputs \(q<p\le2q\), we have \(q\ge\sqrt{N/2}>(\log n)^K\) eventually. Taking also \(A>1/\delta\) rules out a uniform \(O(n^{2-\delta})\) error for this raw cutoff for every fixed \(\delta>0\).
+
+\textbf{An explicit estimate for any \(P\ge3\).} The periodic argument on page 2 also gives
+\begin{equation}
+ |\CE(s,N)-T_P(N)|\le 80 N P^{64}\exp\!\left(-\frac{\log n}{8\log P}\right). \tag{3}
+\end{equation}
+All logarithms without subscripts are natural. Set \(\theta=1/(4\log P)<1/4\). For \(\ell\le P\), we have \(\ell^{2\theta}\le\sqrt e<2\) and \(1-\ell^{-1+2\theta}>1/4\). Consequently
+\[
+ \sum_{j\ge1}\ell^{-\lceil j/2\rceil+j\theta}
+ =\frac{\ell^{-1+\theta}+\ell^{-1+2\theta}}{1-\ell^{-1+2\theta}}\le\frac{16}{\ell}.
+\]
+The product bounding the sum of errors is at most
+\(\prod_{\ell\le P}(1+64/\ell)\le P^{64}\), using
+\(\sum_{k=2}^{\lfloor P\rfloor}1/k\le\log P\). Multiply by the quadrature constant 20, by \(3^\theta<2\) for the period at 3, and by \(2n/(2s-1)\le2N\) to pass to \(\CE\). The remaining factor is \(n^{-\theta/2}\), giving (3).
+
+\textbf{Simultaneous rounding, for every input.} Let \(b=\lceil\log_2(N+1)\rceil\), set \(a=1024b^2+\varepsilon\), and choose \(\varepsilon\in\{0,1\}\) so that \(n=2^aN\equiv2\pmod3\). Then \(\log n\ge1024(\log N)^2\). For every \(3\le P\le N\), (3) gives
+\[
+ |\CE(2^a,N)-T_P(N)|\le 80 N^{1+64-128}=80N^{-63}<\tfrac12 .
+\]
+The same padding works for every cutoff. Since \(T_P(N)\) is integral, its full set of possible rounded values is
+\begin{equation}
+ \operatorname{round}(\CE(2^a,N))=
+ \begin{cases}
+ N,&P<q,\\
+ N+p,&q\le P<p,\\
+ N+1+p+q,&p\le P\le N.
+ \end{cases} \tag{4}
+\end{equation}
+Dividing \(N\) by trial primes through \(P\) computes this value. As soon as the cutoff reaches \(q\), a single division also gives \(p\). The power of two in (4) serves to prove simultaneous rounding. Computing the trace sum by enumerating its \(t\)-values costs exponentially many steps in the padded bit length.
+
+\newpage
+\sect{Numerical check and the missing factor sum}
+\textbf{A finite example.} For \(N=143=11\cdot13\), the exact normalized value is 168. Each entry below is rounded to six decimal places. Rational enclosures certify every displayed digit. At the smaller padding, \(W(143)=12012\) by direct counting of reduced quadratic forms. The entries for \(s=1\) also illustrate how finite trace averages differ from their means.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Prime cutoff \(P\)&\(\CE(1,143)\)&\(\CE(1024,143)\)&\(T_P(143)\)\\
+\midrule
+7  &142.783874&143.031613&143\\
+11 &155.122712&156.038799&156\\
+13 &167.544837&168.053639&168\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The verifier uses integer square roots to enclose each archimedean factor and an alternating series for each arctangent in Machin's formula for \(\pi\). It checks the exact trace identity by counting reduced forms for all 167 balanced pairs with \(q\ge5\) and \(pq\le10\,000\). Separate checks compare 364 local factors with root-count enclosures and verify 132 local means by enumeration.
+
+\textbf{The open equation.}
+On the padding in (4), any cutoff below the smaller prime discards the following normalized contribution:
+\[
+ \frac{2(W(n)-W_P(n))}{n(2s-1)}=1+p+q+E,\qquad |E|\le80N^{-63}.
+\]
+For balanced inputs the relative error in the original moment is therefore \(\Theta(N^{-1/2})\), even though the rounded value misses \(\sig(N)\) by \(1+p+q\). Other uses of the residuals or of the omitted primes are outside this rounding theorem.
+
+One exact global expression for the missing integer uses
+\(Z_N=\#\{(u,v)\bmod N:uv\equiv0\pmod N\}\).
+At a prime \(r\), there are \(2r-1\) such pairs, so the Chinese remainder theorem gives \(Z_N=(2p-1)(2q-1)\) and \(1+p+q=(4N+3-Z_N)/2\). Since \(Z_N\equiv1\pmod4\), an estimate within one unit determines \(Z_N\) and hence both factors. For \(N=143\) the count is \(25\cdot21=525\), giving the missing integer 25. A direct uniform draw of \(1\le u<N\) yields a nontrivial \(\gcd(u,N)\) with probability \((p+q-2)/(N-1)\), of order \(N^{-1/2}\) for balanced inputs. A classical evaluation of the missing integer from \(N\) in time polynomial in \(\log N\) remains open here.
+
+{\small
+\begin{thebibliography}{3}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{bkp} K. Bringmann, B. Kane and S. Pujahari. \href{https://arxiv.org/abs/2109.07325}{Formulas for moments of class numbers in arithmetic progressions}. Theorem 1.1.
+\bibitem{zagier} D. Zagier. \href{https://doi.org/10.1007/BFb0065299}{Modular forms whose Fourier coefficients involve zeta-functions of quadratic fields}. Proposition 3.
+\bibitem{bms} E. Bach, G. Miller and J. Shallit. \href{https://doi.org/10.1137/0215083}{Sums of divisors, perfect numbers and factoring}. SIAM J. Comput. 15 (1986), 1143--1154.
+\end{thebibliography}}
+\end{document}
