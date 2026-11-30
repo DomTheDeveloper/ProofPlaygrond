@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Missing Sum · Mathematics work</title>
+<meta name="description" content="Complete proofs, corrected residue constraints, and practical recovery targets for semiprime factoring.">
+<style>
+:root{--ink:#142c42;--teal:#007f83;--line:#d4dddd;--muted:#5f6d77}*{box-sizing:border-box}body{margin:0 auto;padding:2rem 1.2rem 3rem;max-width:50rem;font:18px/1.6 Georgia,serif;color:var(--ink);background:#fff}a{color:var(--teal);text-underline-offset:.15em}a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}nav,footer,.meta,.files{font-family:Arial,sans-serif;font-size:.9rem}nav{border-bottom:1px solid var(--line);padding-bottom:1rem}h1{font-size:clamp(2.8rem,7vw,4.3rem);line-height:1.05;margin:2rem 0 .5rem;letter-spacing:-.035em}h2{font-size:1.4rem;margin:1.8rem 0 .5rem}p{margin:.7rem 0 1rem}.subtitle{font-size:1.4rem;line-height:1.4}.meta{color:var(--muted)}.files{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;margin:1.3rem 0 1.5rem;padding:1rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.lead{font-size:1.15rem}li{margin:.45rem 0}.formula{font-size:1.3rem;text-align:center;background:#f0f5f6;padding:1rem;overflow-wrap:anywhere}footer{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem}code{font-size:.85em} @media(max-width:35rem){body{font-size:17px}h1{margin-top:1.5rem}}
+</style>
+</head>
+<body>
+<nav><a href="../../../../">Mathematics work</a> / <a href="../../">RSA and factorization</a></nav>
+<main>
+<h1>The Missing Sum</h1>
+<p class="subtitle">Algebra, Residues, and the Road to RSA Factoring</p>
+<p class="meta">by @domthedeveloper · November 30, 2026</p>
+<div class="files"><a href="paper.pdf">Read PDF</a><a href="paper.tex">LaTeX source</a><a href="../../code/missing-sum/">Reproducible code</a><a href="../../artifacts/missing-sum/">Measurements and witnesses</a></div>
+<p class="lead">The sum of two prime factors is enough to recover them. Public residues constrain that sum, and those constraints can filter a factoring search. This note proves the precise statements and shows what an efficient algorithm must still deliver.</p>
+<p class="formula">N = pq &nbsp; · &nbsp; s = p + q &nbsp; · &nbsp; s² − 4N = (p − q)²</p>
+<h2>Complete arguments</h2>
+<ul>
+<li>Symmetric polynomial generation and recovery from exact polynomial hints.</li>
+<li>Exact sum, totient, divisor-sum, gap, and Carmichael-value reductions.</li>
+<li>The exact modulus criterion for universal sum-residue determination.</li>
+<li>Compatible residue counts, CRT, and certified candidate-list recovery.</li>
+<li>Fermat search, higher/lower comparators, precision, and full precomputation costs.</li>
+</ul>
+<h2>What the experiment shows</h2>
+<p>The companion checks 1,378 distinct odd-prime pairs and every unit-product fiber for moduli through 128. A public-input demonstration on 48 synthetic 20–40-bit semiprimes factors 44 and reports “unknown” for four when its 5,000-candidate budget expires. The record includes build, setup, online, verification, and storage costs.</p>
+<h2>Scope and attribution</h2>
+<p>This is an audited synthesis with complete written proofs and finite executable checks. It credits the original RSA paper, the classical symmetric polynomial theorem, polynomial factorization, Coppersmith’s recovery results, and Hittmeir’s hyperbolic-sieve work. It does not claim a general polynomial-time classical factoring algorithm or a new Lean formalization.</p>
+</main>
+<footer><a href="https://domthedeveloper.com/">Personal site</a> · <a href="https://github.com/DomTheDeveloper/math">GitHub repository</a> · <a href="../../../../problems/proofs/">Proof catalogue</a></footer>
+</body>
+</html>

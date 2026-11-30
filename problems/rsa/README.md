@@ -1,5 +1,7 @@
 # RSA, factorization and cryptography
 
+[The Missing Sum: Algebra, Residues, and the Road to RSA Factoring](papers/missing-sum/) · [PDF](papers/missing-sum/paper.pdf) · [LaTeX](papers/missing-sum/paper.tex) · [Proof checks](code/missing-sum/)
+
 ## Sawtooth Binary Search comparator subseries
 
 The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` decision. [Subseries index](sawtooth-search/) · [All formulas](sawtooth-search/FORMULAS.md) · [Research catalogue](sawtooth-search/paper.pdf) · [Current Python](sawtooth-search/code/sawtooth_search.py) · [Historical comparator implementations](sawtooth-search/code/hilo_catalog.py) · [Finite verifier](sawtooth-search/code/verify.py)

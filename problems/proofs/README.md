@@ -2,6 +2,8 @@
 
 by Dom the Developer
 
+[The Missing Sum: exact polynomial hints, semiprime recovery, and residue constraints](../rsa/papers/missing-sum/) · [Complete written proofs](../rsa/papers/missing-sum/paper.pdf) · [Executable checks](../rsa/code/missing-sum/)
+
 [Browse the proof directory](https://domthedeveloper.com/math/problems/proofs/) · [Mathematics work](../../)
 
 [Why nine eighths? The geometry of the Sawtooth window](../rsa/papers/sawtooth-window-geometry/) · [Locating the Sawtooth survivor](../rsa/papers/sawtooth-midpoint-decision/) · [Implicit midpoint counts in Sawtooth Search](../rsa/papers/sawtooth-implicit-ranks/) · [Counting Sawtooth survivors without scanning the interval](../rsa/papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](../rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](../rsa/papers/hurwitz-cutoff/) · [Checked arithmetic](../rsa/lean/HurwitzCutoffAudit.lean)

@@ -102,6 +102,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [The Missing Sum: Algebra, Residues, and the Road to RSA Factoring](problems/rsa/papers/missing-sum/) · [PDF](problems/rsa/papers/missing-sum/paper.pdf) · [LaTeX](problems/rsa/papers/missing-sum/paper.tex) · [Proof checks](problems/rsa/code/missing-sum/)
+
 - [Residue crossings and the factor sum modulo eight](problems/rsa/papers/residue-crossings/) · [PDF](problems/rsa/papers/residue-crossings/paper.pdf) · [LaTeX](problems/rsa/papers/residue-crossings/paper.tex) · [Solver and checks](problems/rsa/code/atlas-maps/#residue-crossings)
 
 - [The fourth-root limit for Eisenstein arc certificates](problems/rsa/papers/eisenstein-arcs/) · [PDF](problems/rsa/papers/eisenstein-arcs/paper.pdf) · [LaTeX](problems/rsa/papers/eisenstein-arcs/paper.tex) · [Atlas solver](problems/rsa/code/atlas-maps/)
