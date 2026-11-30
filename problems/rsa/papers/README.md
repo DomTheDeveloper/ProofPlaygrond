@@ -2,7 +2,7 @@
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
-| Residue crossings and the factor sum modulo eight | [PDF](residue-crossings/paper.pdf) · [TeX](residue-crossings/paper.tex) | [Solver](../code/atlas-maps/#residue-crossings) · [Independent checks](../code/atlas-maps/check_crossings.py) |
+| Residue crossings and the factor sum modulo eight | [PDF](residue-crossings/paper.pdf) · [TeX](residue-crossings/paper.tex) | [Solver](../code/atlas-maps/#residue-crossings) · [Independent checks](../code/atlas-maps/check_crossings.py) · [Lean](../lean/projects/residue-crossings/) |
 | The fourth-root limit for Eisenstein arc certificates | [PDF](eisenstein-arcs/paper.pdf) · [TeX](eisenstein-arcs/paper.tex) · [Markdown](eisenstein-arcs/paper.md) | [Solver](../code/atlas-maps/) · [Experiments](../code/atlas-maps/eisenstein/) |
 | Sawtooth Search III | [PDF](sawtooth-search-iii/paper.pdf) · [TeX](sawtooth-search-iii/paper.tex) | [Proofs and checks](sawtooth-search-iii/) |
 | Why nine eighths? The geometry of the Sawtooth window | [PDF](sawtooth-window-geometry/paper.pdf) · [TeX](sawtooth-window-geometry/paper.tex) | [Python](../code/hurwitz-cutoff/check_window_geometry.py) · [Lean](../lean/RSA/WindowGeometry.lean) · [Data](../artifacts/sawtooth-window-geometry/checks.json) |

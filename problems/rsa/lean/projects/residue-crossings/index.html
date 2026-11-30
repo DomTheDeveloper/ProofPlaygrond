@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Residue crossings and factor witnesses | Mathematics work</title>
+<meta name="description" content="60 checked Lean theorems about RSA residues, characters, CRT, Lucas recurrences, and fixed-modulus ambiguity.">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/lean/projects/residue-crossings/">
+<style>
+body{max-width:56rem;margin:2.5rem auto;padding:0 1.1rem;font:1.08rem/1.6 Georgia,serif;color:#20242b;background:#fff}
+a{color:#17446f;text-underline-offset:.15em}h1,h2{line-height:1.2}h1{font-size:2.1rem}h2{font-size:1.45rem;margin-top:2rem}
+nav,footer,.meta{font: .94rem/1.6 system-ui,sans-serif}nav{border-bottom:1px solid #bbb;padding-bottom:.7rem}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:.5rem;border-bottom:1px solid #ddd}pre{overflow:auto;padding:.9rem;background:#f4f4f4}code{font-size:.9em}.equation{padding:.65rem 1rem;border-left:3px solid #678;background:#f7f8fa}footer{border-top:1px solid #bbb;margin-top:2rem;padding-top:1rem}
+@media(max-width:36rem){body{margin-top:1.2rem}h1{font-size:1.8rem}th,td{padding:.4rem .2rem;font-size:.95rem}}
+</style>
+</head>
+<body>
+<nav><a href="../../">RSA Lean collection</a> · <a href="../../../">RSA collection</a> · <a href="https://domthedeveloper.com/">Dom the Developer</a></nav>
+<h1>Residue crossings, character ambiguity, and factor witnesses</h1>
+<p class="meta">@domthedeveloper · November 30, 2026 · Lean 4.35.0</p>
+<p>A formally verified catalogue of what residue observations determine, how characters and recurrences pass through CRT, and which witnesses expose a prime factor.</p>
+<p><strong>60 theorems across ten modules; all 70 declarations audited.</strong> The project contains complete proofs with no placeholders or added axioms. Its arithmetic foundations are classical. It does not claim a universal factoring lower bound.</p>
+<p><a href="README.md">Full theorem statements, proofs, costs, and prior work</a> · <a href="Crossings.lean">Lean entry point</a> · <a href="THEOREMS.tsv">Declaration index</a> · <a href="receipts/verification.json">Verification receipt</a></p>
+<h2>The principal theorem</h2>
+<p>For every fixed positive modulus and every cutoff, there are two products of distinct primes above that cutoff with the same residue, exactly one of which is a sum of two squares. Dirichlet's theorem supplies the primes. The obstruction also applies to every fixed finite collection of positive moduli.</p>
+<p class="equation">65 = 5 × 13 = 1² + 8²; &nbsp;321 = 3 × 107.<br>65 ≡ 321 (mod 128), while 321 is not a sum of two squares.</p>
+<p>The fixed-observation hypothesis matters: this theorem does not rule out algorithms that inspect additional information from the full integer.</p>
+<h2>Lean modules</h2>
+<table>
+<thead><tr><th>Module</th><th>Checked content</th></tr></thead>
+<tbody>
+<tr><td><a href="Crossings/Observation.lean">Observation</a></td><td>Decoders, observation fibers, postprocessing, and injectivity of canonically ordered prime multiplication.</td></tr>
+<tr><td><a href="Crossings/ProductFibers.lean">Product fibers</a></td><td>Unit-twist characterization and exactly φ(m) compatible ordered unit-residue pairs.</td></tr>
+<tr><td><a href="Crossings/Characters.lean">Characters</a></td><td>All-modulus residue identity, Jacobi multiplicativity, supplementary laws, and sign ambiguity.</td></tr>
+<tr><td><a href="Crossings/CubicCharacter.lean">Cubic character</a></td><td>A character of order three computed using only a residue modulo 7.</td></tr>
+<tr><td><a href="Crossings/CRT.lean">CRT and Lucas</a></td><td>Ring-homomorphism preservation, CRT root counts, easy cubic-decision family, and gcd extraction from a split witness.</td></tr>
+<tr><td><a href="Crossings/SumSquares.lean">Sum of two squares</a></td><td>Exact semiprime classification, natural/integer equivalence, square roots of −1, and concrete examples.</td></tr>
+<tr><td><a href="Crossings/FactorSum.lean">Factor-sum bits</a></td><td>The public sum modulo 4 and the exact equivalence between the two-squares bit and the sum modulo 8.</td></tr>
+<tr><td><a href="Crossings/ResidueCollision.lean">Fixed-modulus collisions</a></td><td>Arbitrarily large collisions and the impossibility of a universal fixed-modulus classifier.</td></tr>
+<tr><td><a href="Crossings/ResidueFamilies.lean">Fixed residue families</a></td><td>The corresponding impossibility theorem for any fixed finite vector of positive-modulus observations.</td></tr>
+<tr><td><a href="Crossings/AdmissibleClasses.lean">Admissible residue classes</a></td><td>Both semiprime types in every invertible class compatible with 1 modulo gcd(m,4), above every cutoff.</td></tr>
+</tbody></table>
+<h2>Prior work</h2>
+<p>The closest conceptual precedent found is <a href="https://mathoverflow.net/questions/3820/how-hard-is-it-to-compute-the-number-of-prime-factors-of-a-given-integer">Terence Tao's 2009 discussion</a> of extracting a useful factor bit, varying number fields or characters, and gathering congruences for CRT. It is a research heuristic with qualifications. The <a href="README.md#9-prior-work-and-novelty">source review</a> also covers Goldwasser–Micali, Helfgott's two-squares question, efficient cubic and quartic symbols, Schoof, and Lenstra.</p>
+<h2>Reproduce</h2>
+<pre><code>lake exe cache get
+lake build
+lake env lean Audit.lean
+# Or generate all verification receipts:
+python3 verify.py</code></pre>
+<p><a href="lean-toolchain">Toolchain</a> · <a href="lake-manifest.json">Pinned dependencies</a> · <a href="receipts/build.txt">Build output</a> · <a href="receipts/axioms.txt">Complete axiom report</a></p>
+<footer><a href="https://domthedeveloper.com/math/">Mathematics work</a> by Dom the Developer.</footer>
+</body>
+</html>

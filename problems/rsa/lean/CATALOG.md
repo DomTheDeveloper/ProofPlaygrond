@@ -1,5 +1,9 @@
 # Formal source catalogue
 
+## Residue crossings and factor witnesses
+
+[Standalone project](projects/residue-crossings/) · [Theorem index](projects/residue-crossings/THEOREMS.tsv) · [Build and axiom audit](projects/residue-crossings/receipts/verification.json). Ten modules, 60 theorems, and 70 audited declarations; Lean 4.35.0 with pinned mathlib. Completed formal proofs cover characters, CRT/Lucas transport, exact two-squares criteria, and fixed-residue impossibility with explicit quantifiers.
+
 [The balanced half-sum bound, weighted coordinates and residues modulo eight](RSA/WindowGeometry.lean)
 
 [Boolean trade volume and the probability bounds for weighted prefix estimates](RSA/MidpointInformation.lean)

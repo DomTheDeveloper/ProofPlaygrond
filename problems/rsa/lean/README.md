@@ -1,5 +1,7 @@
 # Lean proofs and conjectures
 
+[Residue crossings, character ambiguity, and factor witnesses: 60 checked theorems](projects/residue-crossings/) · [Build and axiom audit](projects/residue-crossings/receipts/verification.json)
+
 [Certified sawtooth search, real-quadratic regulators, and unconditional midpoint bands](projects/sawtooth-regulator/)
 
 [Factor-error formulas, proofs and the case 21 certificate checks](projects/factor-error/README.md)

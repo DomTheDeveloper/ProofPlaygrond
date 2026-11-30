@@ -2,7 +2,7 @@
 
 ## Residue crossings
 
-`solve(N)["crossings"]` returns 31 default residues, 13 Kronecker symbols, an order-three character modulo 7, a Lucas sequence pair, and evidence about sums of two squares. For distinct odd primes with `N = p*q`, it also gives the possible values of `(p + q) % 8`. The proof covers any fixed modulus. [Paper and proof](../../papers/residue-crossings/) · [PDF](../../papers/residue-crossings/paper.pdf)
+`solve(N)["crossings"]` returns 31 default residues, 13 Kronecker symbols, an order-three character modulo 7, a Lucas sequence pair, and evidence about sums of two squares. For distinct odd primes with `N = p*q`, it also gives the possible values of `(p + q) % 8`. The proof covers any fixed modulus. [Paper and proof](../../papers/residue-crossings/) · [PDF](../../papers/residue-crossings/paper.pdf) · [Lean arithmetic theorems and prior work](../../lean/projects/residue-crossings/). These proofs certify the stated identities and implications; the Python implementation is not extracted from Lean.
 
 | Input | Two-square evidence | Factor residues mod 4 | Factor sum mod 8 |
 | --- | --- | --- | --- |

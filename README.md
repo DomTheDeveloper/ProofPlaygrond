@@ -100,7 +100,7 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
-- [Residue crossings and the factor sum modulo eight](problems/rsa/papers/residue-crossings/) · [PDF](problems/rsa/papers/residue-crossings/paper.pdf) · [LaTeX](problems/rsa/papers/residue-crossings/paper.tex) · [Solver and checks](problems/rsa/code/atlas-maps/#residue-crossings)
+- [Residue crossings and the factor sum modulo eight](problems/rsa/papers/residue-crossings/) · [PDF](problems/rsa/papers/residue-crossings/paper.pdf) · [LaTeX](problems/rsa/papers/residue-crossings/paper.tex) · [Solver and checks](problems/rsa/code/atlas-maps/#residue-crossings) · [Lean theorems and prior work](problems/rsa/lean/projects/residue-crossings/)
 
 - [The fourth-root limit for Eisenstein arc certificates](problems/rsa/papers/eisenstein-arcs/) · [PDF](problems/rsa/papers/eisenstein-arcs/paper.pdf) · [LaTeX](problems/rsa/papers/eisenstein-arcs/paper.tex) · [Atlas solver](problems/rsa/code/atlas-maps/)
 
