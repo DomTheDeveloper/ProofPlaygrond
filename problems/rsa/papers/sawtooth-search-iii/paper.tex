@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.93in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\paperTitle}{Sawtooth Search III}
+\hypersetup{pdftitle={Sawtooth Search III},pdfauthor={@domthedeveloper}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries \paperTitle}\\[5pt]
+{\large Hurwitz class numbers and an exact semiprime row comparison}\\[7pt]
+\texttt{@domthedeveloper}\qquad November 30, 2026
+\end{center}
+
+\textbf{Abstract.} A distinct-prime semiprime \(N=pq\), \(p>q\), occupies row
+\(p\) in Sawtooth Search. Two specializations of the level-one trace formula
+give the row and a cubic function of \(q\) as sums over the same quadratic
+discriminants. We derive exact comparison thresholds, quantify the error
+allowed at a midpoint, and check the identities by direct enumeration of
+binary quadratic forms. The cost of aggregating the class numbers determines
+the cost of this search. A weight-six identity gives a variance lower bound for estimating the signed sum by independent sampling.
+
+\section{Two moments at a composite index}
+Write \(H(D)\) for the Hurwitz class number: the weighted number of classes
+of positive definite integral binary quadratic forms of discriminant \(-D\)
+under \(\mathrm{PSL}_2(\mathbb Z)\), including imprimitive forms. Each class
+has weight the reciprocal of the order of its stabilizer. Thus \(H(3)=1/3\)
+and \(H(4)=1/2\). For a nonsquare \(N>1\), set
+\[
+ U(N)=\sum_{t^2<4N}H(4N-t^2),\qquad
+ V(N)=\sum_{t^2<4N}(N-t^2)H(4N-t^2).
+\]
+Both sums range over signed integers \(t\). The nonsquare hypothesis removes
+the endpoint \(H(0)\).
+
+\textbf{Theorem 1.} For distinct primes \(p>q\) with \(N=pq\),
+\[
+ \boxed{U(N)=2(N+p),\qquad V(N)=2(1+q^3).}
+\]
+\textit{Proof.} In the level-one trace formula the weight-two full modular
+space and the weight-four cusp space both vanish. The weight-two trace
+polynomial is \(1\), and the weight-four polynomial is \(t^2-N\). Setting
+the traces equal to zero gives, respectively \cite{zagier},
+\[
+ U(N)=\sum_{d\mid N}\max(d,N/d),\qquad
+ V(N)=\sum_{d\mid N}\min(d,N/d)^3 .
+\]
+In divisor order \(1,q,p,N\), the maxima are \(N,p,p,N\), and the minima
+are \(1,q,q,1\). Summation proves the claim. \(\square\)
+
+Axiom Math's report \cite{axiom} relates Hecke traces at prime powers to
+finite-field geometry and derives Deligne's coefficient bound. Bach and
+Charles \cite{bach} use exact coefficients at \(N,N^2\) in a factoring
+reduction. The zero-dimensional spaces above remove the unknown trace from
+the identity. The remaining sum still depends on the individual input \(N\).
+
+\newpage
+\section{Comparison, precision, and computation}
+At a proposed larger-prime row \(R\), the repository's \textsc{higher} turn
+means \(p>R\). At a proposed smaller-prime cut \(m\), the direction concerns
+\(q\). Theorem 1 gives both orientations explicitly:
+\[
+ \sgn(p-R)=\sgn\!\big(U-2(N+R)\big),\qquad
+ \sgn(q-m)=\sgn\!\big(V-2(1+m^3)\big).
+\]
+For a rational smaller-prime cut \(N/R\), the two directions are reversed
+because \(p>R\) if and only if \(q<N/R\).
+
+\textbf{Proposition 2.} Let \(m\ge2\) be an integer in the smaller-factor
+search interval and exclude equality \(q=m\) by checking divisibility. If
+\[
+ |\widehat V-V|<2\big(m^3-(m-1)^3\big)=6m^2-6m+2,
+\]
+then \(\widehat V-2(1+m^3)\) has the sign of \(q-m\).
+
+\textit{Proof.} The nearest possible cubes below and above \(m^3\) are at
+\((m-1)^3\) and \((m+1)^3\). The lower gap is smaller. An error strictly
+less than twice that gap cannot move either value across the cut. \(\square\)
+
+\textbf{Direct check.} Enumerate reduced forms \([a,b,c]\) with
+\(b^2-4ac=-D\) and \(|b|\le a\le c\). Require \(b\ge0\) when \(|b|=a\)
+or \(a=c\). Then \(a\le\sqrt{D/3}\); test integrality of
+\(c=(b^2+D)/(4a)\). Count the square and hexagonal classes with weights
+\(1/2\) and \(1/3\), including their scalar multiples. The Python reference
+uses integer sixths throughout. It checks both divisor identities on every
+nonsquare \(2\le N\le500\), including all 93 odd products of distinct primes.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule \(N\)&\(U(N)\)&\(V(N)\)&\(U/2-N\)&\(\sqrt[3]{V/2-1}\)\\
+\midrule
+15&40&56&5&3\\77&176&688&11&7\\143&312&2664&13&11\\221&476&4396&17&13\\
+\bottomrule
+\end{tabular}
+\end{center}
+Direct evaluation has \(\lfloor 2\sqrt N\rfloor+1\) distinct nonnegative
+trace indices. An odd-modulus evaluator for \(U\) would give the larger
+prime modulo that modulus via \(p\equiv U/2-N\). Producing these residues
+cheaply for sufficiently many moduli, or certifying the error above in time
+polynomial in the bit length of \(N\), remains open in this approach.
+The accompanying Lean proofs check the divisor-side algebra, turn rules and
+enclosure implications. The classical trace formula is the published input.
+
+\textbf{Precision for a balanced pair.}
+For balanced primes \(3\le q<p\le 2q\), one certified approximation
+\(|\widehat V-V|\le N\) already recovers \(q\): choose the nearest member
+of \(\{2(1+j^3):j\ge1\}\). Half the gap to the preceding member is
+\(3q^2-3q+1>2q^2\ge N\); the gap above is larger. Thus a single estimate
+at this precision suffices for all subsequent turns on that input.
+
+\newpage
+\section{Two limits on short evaluations}
+\textbf{Theorem 3 (independent sampling).} Write \(h_t=H(4N-t^2)\),
+\(w_t=(N-t^2)h_t\), and \(A=\sum_t|w_t|\). Draw an index \(t\) with
+probability \(\pi_t>0\) on every nonzero term and return \(X=w_t/\pi_t\).
+For every distinct-prime semiprime \(N\ge100\),
+\[
+  \min_{\pi}\operatorname{Var}(X)=A^2-V^2\ \ge\ N^4/8.
+\]
+Consequently, the mean of \(s\) independent such draws needs
+\(s\ge N^2/8\) to achieve root-mean-square error at most \(N\).
+
+\textit{Proof.} The weight-six cusp space also vanishes. Its trace polynomial
+is \(t^4-3Nt^2+N^2\), so its sum against \(h_t\) equals
+\(-2(1+q^5)\) by the same four-divisor calculation \cite{zagier}. As
+\((N-t^2)^2=(t^4-3Nt^2+N^2)+Nt^2\), this gives the positive moment
+\[
+  E=\sum_t(N-t^2)^2h_t=N^2U-NV-2(1+q^5).
+\]
+Using \(q<\sqrt N,\ U\ge2N\) gives
+\(E\ge2N^3-4N^{5/2}-2N-2\ge 3N^3/2\) for \(N\ge100\).
+Since \(|N-t^2|\le3N\), we have \(E\le3NA\), so \(A\ge N^2/2\).
+Cauchy--Schwarz yields \(\sum_t w_t^2/\pi_t\ge A^2\), with equality for
+probabilities proportional to \(|w_t|\) on the nonzero terms.
+Subtract \(V^2\le9N^3\) and use \(N\ge100\). Independence divides the
+variance by \(s\). Combining the equal contributions at \(t,-t\) preserves
+\(A\) and the bound. \(\square\)
+
+For \(N=143\), folding the symmetry leaves 24 distinct indices. Exact
+enumeration gives \(E=5{,}677{,}032\) and minimum single-draw variance
+\(1{,}237{,}581{,}504\). Even the optimal independent estimator needs
+\(60{,}521\) draws for RMS error at most 143. This is a mean-square guarantee
+for term-by-term sampling with replacement; a deterministic sum can visit
+each index once. Grouped identities and estimators with control variates
+fall outside the theorem.
+
+\textbf{A fixed-residue obstruction.} For any fixed \(M\ge1\) and odd
+prime \(\ell\), \(N\bmod M\) alone cannot determine \(U(N)\bmod\ell\)
+on all distinct-prime semiprimes. Let \(L=\operatorname{lcm}(M,\ell)\).
+Choose two distinct primes both \(1\bmod L\), or two both \(-1\bmod L\);
+Dirichlet's theorem supplies arbitrarily large examples in both classes
+\cite{dirichlet}. Both products are \(1\bmod M\), while the two answers
+are \(4\) and \(0\bmod\ell\). For \(M=\ell=5\), \(41\cdot61=2501\)
+and \(59\cdot79=4661\) exhibit the distinction with balanced factors.
+An evaluator reading the whole integer \(N\) has additional information.
+
+\begin{thebibliography}{9}\small
+\bibitem{zagier} D. Zagier, \emph{Introduction to Modular Forms},
+\href{https://people.mpim-bonn.mpg.de/zagier/files/scanned/IntroductionToModularForms/fulltext.pdf}{chapter 4, level-one Eichler--Selberg trace formula}.
+\bibitem{axiom} Axiom Math, \href{https://github.com/AxiomMath/RamanujanPetersson/blob/main/TechnicalReport.pdf}{\emph{A proof of the Ramanujan--Petersson conjecture, formalized in Lean}}, technical report, 2026.
+\bibitem{bach} E. Bach and D. Charles, \href{https://arxiv.org/abs/0708.1192}{\emph{The hardness of computing an eigenform}}, 2007, Theorem 2.2.
+\bibitem{dirichlet} A. Sutherland, \href{https://ocw.mit.edu/courses/18-785-number-theory-i-fall-2021/mit18_785f21_lec18.pdf}{\emph{Dirichlet L-functions and primes in arithmetic progressions}}, MIT 18.785, lecture 18.
+\end{thebibliography}
+\end{document}

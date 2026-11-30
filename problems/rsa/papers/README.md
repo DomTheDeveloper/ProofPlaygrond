@@ -2,6 +2,7 @@
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| Sawtooth Search III | [PDF](sawtooth-search-iii/paper.pdf) · [TeX](sawtooth-search-iii/paper.tex) | [Proofs and checks](sawtooth-search-iii/) |
 | Sawtooth Search IV | [PDF](sawtooth-search-iv/paper.pdf) · [TeX](sawtooth-search-iv/paper.tex) | [Python](../code/hurwitz-cutoff/evaluator_checks.py) · [Lean](../lean/RSA/CutoffEvaluator.lean) · [Data](../artifacts/hurwitz-cutoff/checks.json) |
 | Hurwitz Cutoff Proof | [PDF](hurwitz-cutoff/paper.pdf) · [TeX](hurwitz-cutoff/paper.tex) | [Python](../code/hurwitz-cutoff/verify_cutoff.py) · [Lean](../lean/RSA/CutoffArithmetic.lean) |
 | Prime-Product Rows, Square Forms, and Exact Midpoint Counts | [IEEE PDF](tooth-midpoint/paper.pdf) · [IEEEtran TeX](tooth-midpoint/paper.tex) · [Markdown](tooth-midpoint/paper.md) | [Lean declarations and proof status](../lean/TOOTH-FORMULAS.md) · [Evidence](../artifacts/tooth-midpoint/) · [Python](../code/tooth-midpoint/) |
