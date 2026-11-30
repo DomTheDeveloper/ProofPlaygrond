@@ -1,5 +1,7 @@
 # Formal source catalogue
 
+[The balanced half-sum bound, weighted coordinates and residues modulo eight](RSA/WindowGeometry.lean)
+
 [Boolean trade volume and the probability bounds for weighted prefix estimates](RSA/MidpointInformation.lean)
 
 [Finite prime products and failure budgets for the 1,000-bit isolation tests](RSA/Isolation1000.lean)

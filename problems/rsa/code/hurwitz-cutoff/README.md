@@ -80,3 +80,13 @@ python3 problems/rsa/code/hurwitz-cutoff/check_midpoint_information.py
 ```
 
 The replay uses every candidate of two products with known factors and the archived 1,500 denominators. It reads the RSA-280 modulus to calculate the balanced window and reads the 108-bit benchmark to calculate the full-sweep projection. The [Lean companion](../../lean/RSA/MidpointInformation.lean) verifies the Boolean trade-volume bound and the two integer inequalities used for the failure probabilities.
+
+## The geometry of the window
+
+The [window geometry paper](../../papers/sawtooth-window-geometry/) classifies the best single linear coordinate under each of three residue conditions. From the repository root, reproduce its [exact endpoint counts, residue classes and rational bounds](../../artifacts/sawtooth-window-geometry/checks.json).
+
+```sh
+python3 problems/rsa/code/hurwitz-cutoff/check_window_geometry.py
+```
+
+The verifier uses 10,838 small prime pairs, the published 1,000-bit Proth fixture and eight constructed 2,048-bit products with known factors. The [Lean file](../../lean/RSA/WindowGeometry.lean) checks the algebraic identities, the integer envelope and the modulo-8 identities used in the proof.

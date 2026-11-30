@@ -5,6 +5,7 @@ import RSA.ImplicitRank
 import RSA.FixedCutoffReach
 import RSA.Isolation1000
 import RSA.MidpointInformation
+import RSA.WindowGeometry
 
 #print axioms HurwitzCutoff.belowBoth
 #print axioms HurwitzCutoff.betweenPrimes
@@ -55,3 +56,12 @@ import RSA.MidpointInformation
 #print axioms SawtoothMidpointInformation.minimumTradeVolume
 #print axioms SawtoothMidpointInformation.weightedFixed
 #print axioms SawtoothMidpointInformation.weightedSimultaneous
+
+#print axioms SawtoothWindowGeometry.gapIdentity
+#print axioms SawtoothWindowGeometry.ratioIdentity
+#print axioms SawtoothWindowGeometry.ratioBound
+#print axioms SawtoothWindowGeometry.balancedBound
+#print axioms SawtoothWindowGeometry.weightedSquare
+#print axioms SawtoothWindowGeometry.curvatureIdentity
+#print axioms SawtoothWindowGeometry.oddSquareEight
+#print axioms SawtoothWindowGeometry.weightedResidue

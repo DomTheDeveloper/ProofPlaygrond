@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/sawtooth-window-geometry/">
+<title>Why nine eighths? The geometry of the Sawtooth window</title>
+<style>
+body{max-width:44rem;margin:2.5rem auto;padding:0 1rem;font:1.1rem/1.5 Georgia,serif;color:#19252d}
+h1,h2{line-height:1.15}a{color:#185168}nav,footer{font-size:.95rem}footer{margin-top:2rem}
+table{border-collapse:collapse}th,td{padding:.3rem .7rem;text-align:right;border-bottom:1px solid #bbb}
+th:first-child,td:first-child{text-align:left}caption{text-align:left;margin-bottom:.4rem}
+@media(max-width:34rem){th,td{padding:.2rem .3rem}}
+</style>
+</head>
+<body>
+<nav><a href="../../">RSA collection</a> · <a href="../sawtooth-midpoint-decision/">Locating the Sawtooth survivor</a></nav>
+<main>
+<h1>Why nine eighths?</h1>
+<p>For <i>N</i> = <i>pq</i> and a known upper bound <i>R</i> on the factor ratio <i>p</i>/<i>q</i>, the square of the half-sum is at most <i>N</i>(<i>R</i> + 1)²/(4<i>R</i>). Setting <i>R</i> = 2 gives 9<i>N</i>/8. Prime pairs approach this endpoint at arbitrarily large sizes.</p>
+<p><a href="paper.pdf">Paper (PDF)</a> · <a href="paper.tex">TeX source</a> · <a href="../../lean/RSA/WindowGeometry.lean">Lean identities</a></p>
+<h2>Changing the coordinate</h2>
+<p>Among positive primitive integer combinations <i>ap</i> + <i>bq</i> that keep the full factor-ratio order in either direction, <i>p</i> + <i>q</i> minimizes the leading list size after all compatibility tests modulo 8. If <i>N</i> ≡ 1 (mod 4), the combination 5<i>p</i> + 7<i>q</i> gives a 22.25% smaller list at leading order. Its turning point at <i>p</i>/<i>q</i> = 7/5 changes what a midpoint comparison means.</p>
+<table>
+<caption>List lengths on two products with known factors</caption>
+<thead><tr><th>Product</th><th><i>p</i> + <i>q</i></th><th>5<i>p</i> + 7<i>q</i></th><th>Bisections for either list</th></tr></thead>
+<tbody>
+<tr><td>1,000-bit Proth fixture</td><td>8.36 × 10<sup>148</sup></td><td>6.50 × 10<sup>148</sup></td><td>495</td></tr>
+<tr><td>2,048-bit arithmetic-equal</td><td>4.35 × 10<sup>306</sup></td><td>3.38 × 10<sup>306</sup></td><td>1,019</td></tr>
+</tbody></table>
+<p>The verifier checks 10,838 small prime pairs, nine labelled large products, and exact residue images and width comparisons for 647 primitive coefficient pairs. The paper proves the result for unbounded coefficients and explains how the true factor ratio controls the remaining uncertainty.</p>
+<p><a href="../../artifacts/sawtooth-window-geometry/checks.json">Verified data</a> · <a href="../../code/hurwitz-cutoff/check_window_geometry.py">Python verifier</a> · <a href="../../code/hurwitz-cutoff/README.md">Reproduction commands</a></p>
+</main>
+<footer><a href="../../../../">Mathematics work</a> · <a href="https://domthedeveloper.com/">Dom the Developer</a></footer>
+</body></html>
