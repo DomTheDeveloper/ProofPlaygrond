@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+\hypersetup{pdftitle={Isolating the half-sum of a 1,000-bit semiprime},pdfauthor={@domthedeveloper}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\smallskip{\large\bfseries #1}\par}
+\newcommand{\done}{\hfill\(\square\)}
+\newcommand{\J}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\Z}{\mathbb Z}
+\begin{document}
+{\LARGE\bfseries Isolating the half-sum of a 1,000-bit semiprime\par}
+\smallskip
+A supplement to Sawtooth Search IV\qquad\texttt{@domthedeveloper}\qquad November 30, 2026
+
+\textbf{Abstract.} For each fixed balanced 1,000-bit semiprime, 832 independently sampled odd denominators give a common list of Jacobi tests that admits only the true half-sum with probability greater than \(1-2^{-128}\). One list of 1,500 draws gives the same guarantee simultaneously for every such product. A deterministic alternative tests squares modulo 4 and the 43,389 odd primes through \(2^{19}\). Its full-window guarantee assumes Dirichlet GRH. On a public fixture the first 18 sampled denominators rejected all 131,072 audited false candidates, including 65,536 deliberately chosen to pass the earlier prime cutoff of 251. Both results describe an integer by tests on a proposed value. The cost of locating it from prefix counts remains open.
+
+\head{The window and the 1,000-bit experiment}
+Let \(q<p\le2q\) be odd primes, \(2^{999}\le N=pq<2^{1000}\), and write
+\[
+ L=\lceil\sqrt N\rceil,\qquad U=\lfloor\sqrt{9N/8}\rfloor,\qquad
+ u_*=(p+q)/2,\qquad d(u)=u^2-N.
+\]
+The ratio bound gives \(u_*\in[L,U]\). Within this interval \(0<d(u)\le N/8<2^{997}\). If \(d(u)=v^2\), the positive factors \(u-v,u+v\) multiply to \(N\). The pair \(1,N\) gives \((N+1)/2>U\), leaving \(u_*\) as the only integer here with square difference. For any odd prime \(\ell\), reject \(u\) if \(d(u)\) is a nonresidue modulo \(\ell\). For an odd denominator \(a\), reject only if its Jacobi symbol \(\J{d(u)}a=-1\). A true square survives both tests, including when its symbol is zero.
+
+The test product has two public 500-bit Proth primes and a window of \(1.67235\times10^{149}\) integers. The first panel takes one integer from the center of each of 65,536 equal strata of the window. For the second panel, let \(M\) be the product of the odd primes through 251. Take the 65,536 centers in the interval of indices \(j\) with \(L\le u_*+jM\le U\), then use \(u_*+jM\) as the candidates. Every one passes the old cutoff by construction. The panels are disjoint, contain equal numbers in each half, and leave out \(u_*\), which was checked separately.
+\begin{center}\small\begin{tabular}{lrrrrrrr}\toprule
+Odd prime cutoff & 53 & 59 & 251 & 257 & 283 & 353 & 359\\\midrule
+False survivors, ordinary strata & 1 & 0 & 0 & 0 & 0 & 0 & 0\\
+False survivors, old-cutoff class & 65,536 & 65,536 & 65,536 & 32,894 & 506 & 1 & 0\\\bottomrule
+\end{tabular}\end{center}
+Although cutoff 359 cleared both panels, it leaves more than \(5.6\times10^{126}\) survivors \emph{in each half} on every balanced 1,000-bit product. The shorter half has length at least \(\lfloor(3/\sqrt8-1)\sqrt N/2\rfloor\ge\lfloor3033\sqrt{2^{999}}/100000\rfloor\). At 359 this contains at least 4,236 complete prime-product periods. Each contributes at least \(\prod_{\ell\mid M_{359}}\frac{\ell-1}{2}\) passing residues, where \(M_{359}\) is the product of the odd primes through 359. The local count is derived on page 3.
+
+In a separate run with the published Jacobi list, the ordinary panel reached zero false survivors after 16 tests, and the old-cutoff panel after 18. The true half-sum passed the entire list of 1,500. The fixture factors determined the second panel and the reference half-sum. The record gives both factors, both panel definitions, the denominator list, and the first-rejection histograms.
+
+\newpage
+\head{An unconditional whole-window probability bound}
+\textbf{Theorem 1.} Set \(W=4\prod_{3\le\ell\le251,\ \ell\ \mathrm{prime}}\ell\) and \(K=2^{1013}\). For each independent draw choose \(s\) uniformly among the units \(1\le s<W\) modulo \(W\), choose \(0\le j<K\) uniformly and independently, and return \(a=Wj+s\). For each fixed balanced 1,000-bit product, the probability that any false \(u\in[L,U]\) passes all 832 draws is below \(2^{-128}\). A single list of 1,500 draws isolates every such product simultaneously with probability greater than \(1-2^{-128}\). Every denominator has at most 1,349 bits.
+
+\textit{Proof.} Fix a false candidate and put \(d=d(u)\), a positive nonsquare. On units modulo \(4d\), \(a\mapsto\J da\) is a nonprincipal real character. Indeed, writing \(d=t r^2\) with \(t>1\) squarefree gives the quadratic character of \(t\), whose fundamental discriminant divides \(4d\). One can see nontriviality directly by reciprocity. If an odd prime \(p\) divides \(t\), choose \(a\) nonsquare modulo \(p\), and congruent to 1 modulo 8 and every other odd prime divisor of \(d\). If \(t=2\), take \(a\equiv5\bmod8\) coprime to the odd part of \(d\). These choices are compatible by the Chinese remainder theorem.
+
+Write \(m=\operatorname{lcm}(W,4d)\) and \(h=m/W\). Since \(4\mid W\), \(h\le d<2^{997}\). Group the \(K\) consecutive \(j\)'s into blocks of length \(h\). Complete blocks cover a fraction greater than \(1-2^{-16}\). Within each complete block, pairs \((j,s)\) represent all residues modulo \(m\) coprime to \(W\) with equal probability. The fraction also coprime to \(m\) is
+\[
+ \frac{\varphi(m)/m}{\varphi(W)/W}
+ =\prod_{\ell\mid d,\ \ell>251}\left(1-\frac1\ell\right).
+\]
+On those units the induced nonprincipal character takes the value \(-1\) exactly half the time. Multiplication by any fixed unit of negative character pairs the two signs.
+
+Let \(t_1,t_2,\ldots\) be the primes above 251 in increasing order. Integer multiplication gives
+\[
+ \prod_{i=1}^{109}t_i < 2^{997} \le \prod_{i=1}^{110}t_i,\qquad
+ t_{109}=967,\quad t_{110}=971.
+\]
+Thus \(d\) has at most 109 such prime divisors. The smallest possible lower bound from their ordered sizes uses \(t_1,\ldots,t_{109}\). A single draw rejects our candidate with probability at least
+\[
+ \frac{1-2^{-16}}{2}\prod_{i=1}^{109}\left(1-\frac1{t_i}\right)
+ >\frac{4054}{10000}.
+\]
+This is an integer comparison after clearing denominators. The number of false candidates is \(U-L<\sqrt N/16<2^{496}\), since \(9/8<(17/16)^2\). Independence across draws for each candidate and a union bound across the interval give
+\[
+ \Pr(\text{some false candidate passes})\le
+ 2^{496}\left(\frac{2973}{5000}\right)^{832}<2^{-128}.
+\]
+Indeed \(8\cdot2973^4<5000^4\), so each group of four draws leaves any fixed nonsquare with probability below \(2^{-3}\). With 832 draws there are 208 groups. For simultaneous coverage, a test sees only \(d\). Applying the union bound to all positive nonsquares below \(2^{997}\), the 375 groups of four in 1,500 draws give failure probability below \(2^{997-3\cdot375}=2^{-128}\) for the entire set. In particular a universal list exists unconditionally. Only the draws need to be independent. The maximum denominator \(WK-1\) has bit length 1,349. \done
+
+The first 832 operating-system draws were saved before their audit. All were retained, and 668 fresh draws were appended for the simultaneous bound. The probability guarantees concern the sampling process. The panel counts are exact properties of the archived list. Part IV's earlier sufficient budget at these parameters was 9,028,512 raw draws using a different sampling rule.
+
+\newpage
+\head{A deterministic prime list under Dirichlet GRH}
+\textbf{Theorem 2.} Assume Dirichlet GRH. For every balanced 1,000-bit \(N\), exactly one \(u\in[L,U]\) gives a square difference modulo 4 and modulo every odd prime through \(2^{19}=524{,}288\). There are 43,389 odd primes in this list.
+
+\textit{Proof.} The true value always passes. Fix a false value and set \(d=d(u)\). The test modulo 4 leaves the possibilities \(d\equiv1\bmod4\) and \(4\mid d\). In the first case use \(Q_0=2d\). Quadratic reciprocity identifies \(\J da\) with \(\J ad\) on its units. In the second case use \(Q_0=d\), since \(d=4h\) and the fundamental discriminant of the squarefree part of \(h\) divides \(4h\). In both cases we obtain a nonprincipal quadratic character, and the modulus includes every prime dividing \(d\). These choices give \(Q_0<2^{998}\).
+
+Multiply \(Q_0\) by the least nonnegative power of two needed to obtain \(Q\ge2^{997}\). Then \(Q<2^{998}\). Surjectivity of the reduction on unit groups ensures that the induced character still has a proper kernel. Let \(t=\log Q\) and \(v=\log t\). The product of the first 129 primes exceeds \(2^{998}\), giving \(\omega(Q)\le128\), where \(\omega\) counts distinct prime divisors. Here \(690<t<692\) and \(v<131/20\).
+
+Theorem 1.1(1) of Lamzouri, Li and Soundararajan, with its nonnegative correction \(A(Q)\) dropped, gives under GRH a prime \(\ell\nmid Q\) outside this kernel with
+\[
+ \ell\le\left(t+2v+3+\frac{2\omega(Q)v^2}{t}\right)^2
+ <\left(692+2(131/20)+3+\frac{256(131/20)^2}{690}\right)^2
+ <2^{19}. \tag{1}
+\]
+Their hypothesis \(Q\ge3000\) holds. The prime is odd because \(2\mid Q\). Its symbol is \(-1\), so it rejects \(u\). This proves the assertion for all false candidates. The verifier certifies the numerical logarithm bounds using the geometric tail for the series of \(\log2=2\operatorname{arctanh}(1/3)\) and the first fourteen Taylor terms of \(\exp(131/20)\). \done
+
+\textbf{What a smaller prime cutoff measures.} For cutoff \(P\) write \(M_P=\prod_{3\le\ell\le P}\ell\) over primes and \(B_P=\prod_{\ell\mid M_P}\frac{\ell+(N/\ell)}{2}\). The local count follows by pairing \(x\) with \(N/x\) in the parametrization \(u=(x+N/x)/2\bmod\ell\). For window length \(H=U-L+1\), the exact mean count over all translated starts modulo \(M_P\) is \(HB_P/M_P\). On the fixture it first falls below one at \(P=3541\), from \(1.51350\ldots\) to \(0.75696\ldots\). This average concerns translated intervals. The specific balanced interval necessarily contains \(u_*\).
+
+\textbf{Verification and sources.} Each fixture prime has the form \(k2^{250}+1\) with \(k<2^{250}\) odd. For each fixture factor \(r\), the stored witness satisfies \(a^{(r-1)/2}\equiv-1\pmod r\). Thus its order modulo each prime divisor of \(r\) is divisible by \(2^{250}\). Every prime divisor exceeds \(\sqrt r\), proving primality. The Python verifier checks these witnesses, regenerates the prime list and reproduces the two panels. Lean checks the prime products and the integer comparisons in both theorems. The character and probability arguments are given above.
+
+{\small
+Y. Lamzouri, X. Li and K. Soundararajan, \href{https://arxiv.org/abs/1309.3595}{Conditional bounds for the least quadratic non-residue and related problems}, Theorem 1.1, \textit{Math. Comp.} 84 (2015), 2391--2412.\\
+NIST Digital Library of Mathematical Functions, \href{https://dlmf.nist.gov/27.9}{Quadratic characters}, \S27.9.\\
+\texttt{@domthedeveloper}, \href{https://github.com/DomTheDeveloper/math/pull/238}{Sawtooth Search IV and midpoint-count supplements}.}
+\end{document}

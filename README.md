@@ -14,7 +14,7 @@ by Dom the Developer
 
 [RSA and cryptography collection](problems/rsa/) · [Factoring research artifacts](problems/rsa/artifacts/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
 
-[Sawtooth Search IV](problems/rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](problems/rsa/papers/hurwitz-cutoff/)
+[Why nine eighths? The geometry of the Sawtooth window](problems/rsa/papers/sawtooth-window-geometry/) · [Locating the Sawtooth survivor](problems/rsa/papers/sawtooth-midpoint-decision/) · [Isolating the half-sum of a 1,000-bit semiprime](problems/rsa/papers/sawtooth-isolation-tests/) · [Implicit midpoint counts in Sawtooth Search](problems/rsa/papers/sawtooth-implicit-ranks/) · [Counting Sawtooth survivors without scanning the interval](problems/rsa/papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](problems/rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](problems/rsa/papers/hurwitz-cutoff/)
 
 ## Number theory
 

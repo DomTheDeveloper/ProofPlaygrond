@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Why nine eighths? The geometry of the Sawtooth window},pdfauthor={@domthedeveloper}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\smallskip{\large\bfseries #1}\par}
+\newcommand{\done}{\hfill\(\square\)}
+\definecolor{inkblue}{HTML}{124653}
+\definecolor{amber}{HTML}{934619}
+\begin{document}
+{\LARGE\bfseries Why nine eighths?\par}
+{\large The geometry of the Sawtooth window\par}
+\smallskip A supplement to Sawtooth Search IV\qquad\texttt{@domthedeveloper}\qquad November 30, 2026
+
+\head{The extremal factor ratio gives the constant}
+Let \(N=pq\) with distinct odd primes \(q<p\), and let \(u=(p+q)/2\). Write \(r=p/q\). The factor hyperbola has the parametrization \(p=\sqrt{Nr}\), \(q=\sqrt{N/r}\). Its half-sum satisfies
+\[
+  \frac{u^2}{N}=\frac{(r+1)^2}{4r}
+        =1+\frac{(r-1)^2}{4r}.
+\]
+The derivative of the right side is \((1-r^{-2})/4>0\) for \(r>1\). Under the promise \(r\le R\), this gives the closed integer window
+\[
+   \boxed{\quad \lceil\sqrt N\rceil\le u\le
+     \left\lfloor\sqrt{\frac{(R+1)^2}{4R}\,N}\right\rfloor.\quad}
+\]
+At \(R=2\), the numerator is \((2+1)^2=9\) and the denominator is \(4\cdot2=8\). Equivalently, at the real endpoint \(p=2q\) we have \(u=3q/2\) and \(N=2q^2\). An integer certificate of the bound is \(9pq-2(p+q)^2=(2q-p)(2p-q)\ge0\).
+
+\textbf{Sharpness for primes.} Fix \(R>1\) and \(0<\eta<R-1\). As primes \(q\) grow, the prime number theorem gives \(\pi(Rq)-\pi((R-\eta)q)\sim \eta q/\log q\). Thus there are arbitrarily large balanced prime pairs with \(R-\eta<p/q\le R\). Sending \(\eta\) to zero proves sharpness among all constant upper envelopes for that ratio bound. Primes in \((q,(1+\eta)q]\) give sharpness at the lower endpoint. Even \(28/25=1.12\) already fails at \(79\cdot157=12{,}403\), where \(u=118\) and \(u^2/N=13{,}924/12{,}403>28/25\). [1]
+
+\textbf{How much uncertainty is left?} The integer count is \(H_R=c_R\sqrt N+O(1)\), with absolute rounding error at most one, where
+\[
+ c_R=\frac{(\sqrt R-1)^2}{2\sqrt R}
+     =\frac{(R-1)^2}{2\sqrt R\,(\sqrt R+1)^2}.
+\]
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+Guaranteed upper ratio \(R\)&\(2\)&\(3/2\)&\(11/10\)\\\midrule
+Candidates per \(\sqrt N\), before local tests&0.06066017&0.02062073&0.00113572\\\bottomrule
+\end{tabular}
+\end{center}
+For \(R=1+\epsilon\) with \(\epsilon\to0\), \(c_R=\epsilon^2/8+O(\epsilon^3)\). Uniformly for \(1<R\le2\) the denominator in the second formula for \(c_R\) is bounded above and below by positive constants. For \(J\ge1\), this envelope contains \(O(J)\) candidates exactly when the ratio promise satisfies \(\epsilon=O(N^{-1/4}\sqrt J)\). For fixed \(R>1\) each fourfold increase in \(N\) doubles the leading count. The extra information here is a bound on this particular pair's separation. The same dependence appears in \(u-\sqrt N=(\sqrt p-\sqrt q)^2/2\). Rescaling the list to the unit interval preserves the rank of every integer on it.
+
+\newpage
+\head{Can another linear combination use less space?}
+Fix \(1\le r\le2\). For coprime positive integers \(a,b\), the integral coordinate \(S=ap+bq\) obeys
+\[
+ S^2-4abN=(ap-bq)^2,\qquad S/\sqrt N=f_{a,b}(x)=ax+b/x,
+ \qquad x=\sqrt r\in[1,c],\quad c=\sqrt2 .
+\]
+We count the integers in the closed interval from the minimum to the maximum of \(S\) over this real arc that are compatible with \(N\) modulo \(m\). Compatibility means that some odd residues \(P,Q\) satisfy \(PQ\equiv N\) and \(aP+bQ\equiv S\bmod m\). The count measures the length of a candidate list before square tests, and the endpoints may be rounded exactly. A common divisor of \(a,b\) simply rescales the primitive coordinate.
+
+\textbf{Theorem.} Write \(D_{a,b}=\max f_{a,b}-\min f_{a,b}\). For \(m\in\{2,4,8\}\), the list contains \(D_{a,b}\sqrt N/s+O(1)\) integers, with absolute error at most one and \(s=2\gcd(a+bN,m/2)\). The following primitive coordinates uniquely minimize the leading coefficient, for the convention \(p>q\).
+\begin{center}\small
+\begin{tabular}{llrrl}\toprule
+Local data & \(N\) & \((a,b)\) & Count per \(\sqrt N\) & Preserves order?\\\midrule
+Modulo 2 & odd & \((2,3)\) & 0.05051026 & no\\
+Modulo 4 & odd & \((1,1)\) & 0.03033009 & yes\\
+Modulo 8 & \(1\bmod4\) & \((5,7)\) & 0.02358196 & no\\
+Modulo 8 & \(3\bmod4\) & \((1,1)\) & 0.01516504 & yes\\\bottomrule
+\end{tabular}
+\end{center}
+If the coordinate must be monotone in \(r\) on the full interval (either direction), \((1,1)\) uniquely minimizes the coefficient in every row.
+
+\textit{Residue count.} Every odd residue \(P\) satisfies \(P^2\equiv1\bmod8\), hence \(Q\equiv NP\bmod m\). The full residue set for \(S\) is \((a+bN)P\bmod m\) as \(P\) runs through the odd residues. Writing \(k=a+bN\), these are precisely \(k+2kj\bmod m\), the single class \(k\bmod \gcd(2k,m)=k\bmod s\). Every such \(P,Q\) realizes the class locally. Counting one arithmetic progression in a closed interval gives the stated error.
+
+\textit{Curvature bound.} Let \(y=\sqrt c\) and \(K=(y-1)^2\). An exact cancellation of the \(b/x\) terms gives
+\[
+   \frac{f_{a,b}(1)+y f_{a,b}(c)}{1+y}-f_{a,b}(y)=aK.
+\]
+The weighted endpoint average is at most the maximum, and \(f_{a,b}(y)\) is at least the minimum. Therefore \(D_{a,b}\ge aK\), with \(0.03579<K<0.03580\). Equality is attained for the real ratio \(b/a=c\), where the endpoints agree. This inequality is the geometric obstruction to making the entire arc arbitrarily flat with one integral linear coordinate.
+
+\textit{Finite comparisons.} For fixed \(a\), \(D_{a,b}\) decreases with \(b\) up to \(ac\) and increases thereafter. Indeed \(f(c)-f(1)=(c-1)(a-b/c)\). If \(1\le b/a\le2\) the minimum is \(2\sqrt{ab}\), the lower endpoint otherwise supplies the minimum for \(b/a<1\), and the upper endpoint does so for \(b/a>2\). Differentiating the resulting expressions gives the two monotonicities. On any arithmetic progression of possible \(b\)'s, only the neighboring values on either side of \(ac\) need comparison.
+
+\newpage
+\head{Proof of the minima and their effect on a midpoint}
+Denote three raw widths by
+\[
+ D_{11}=3/\sqrt2-2,\qquad D_{23}=5-2\sqrt6,\qquad
+ D_{57}=17/\sqrt2-2\sqrt{35}.
+\]
+Here subscripts abbreviate coefficient pairs. The following enumeration gives the comparisons over \emph{all} positive integer weights. The rational inequalities in it can be checked by squaring positive quantities.
+
+\textit{All weights.} Since \(3K>D_{23}\), only \(a=1,2\) can minimize raw width. The neighbors of \(ac\) are \(b=1,2\) at \(a=1\) and \(b=2,3\) at \(a=2\). The four widths are \(D_{11},\,3-2\sqrt2,\,2D_{11},\,D_{23}\), respectively. The last is strictly smallest. Parity alone supplies stride 2 for every primitive pair.
+
+\textit{Both weights odd.} Since \(5K>D_{11}\), the remaining choices for \(a\) are 1 and 3. The neighboring odd values of \(b\) are \(1,3\) and \(3,5\), respectively. The four widths are \(D_{11},\,4-5/\sqrt2,\,3D_{11},\,8-2\sqrt{15}\). The first is strictly smallest. At modulus 4, two odd weights give stride 4. Mixed weights have stride 2 even at modulus 8, and \(D_{23}/2>D_{11}/4\).
+
+\textit{Two odd weights with \(a+b\equiv0\bmod4\).} Since \(7K>D_{57}\), only \(a=1,3,5\) remain. The neighboring admissible \(b\)'s are respectively \(3\), then \(1,5\), then \(7,11\). Their widths in that order are \(4-5/\sqrt2,\ 7/\sqrt2-4,\ 8-2\sqrt{15},\ D_{57},\ 16-21/\sqrt2\). The fourth is strictly smallest. The first class has only one neighbor because \(b>0\). At modulus 8 and \(N\equiv1\bmod4\), the present weight pairs get stride 8 and other odd pairs get stride 4. Since \(D_{57}/8<D_{11}/4\), the winner is \((5,7)\). For \(N\equiv3\bmod4\), \((1,1)\) already has stride 8 and the smallest width among odd pairs.
+
+\textit{Keeping the Sawtooth order.} The sign of \(f'_{a,b}(x)=a-b/x^2\) stays fixed precisely when \(b\le a\) or \(b\ge2a\). In the first range \(D_{a,b}=(c-1)(a-b/c)\ge aD_{11}\). In the second \(D_{a,b}=(c-1)(b/c-a)\ge a(3-2\sqrt2)>aD_{11}\). Thus \(D_{11}\) is the least raw width among monotone coordinates. For modulus 8 and \(N\equiv1\bmod4\), any \(a\ge2\) has \(D_{a,b}/s\ge2D_{11}/8\), with equality requiring the nonprimitive pair \((2,2)\). At \(a=1\), \(b=2\) has stride 2, and \(b\ge3\) has raw width at least \(4-5/\sqrt2>2D_{11}\). This proves the remaining constrained minimum. \done
+
+\textbf{A 22.25 percent narrower list.} For \(N\equiv1\bmod4\) the ratio of list sizes tends to \(D_{57}/(2D_{11})=0.7775106\ldots\). Its base-two logarithmic saving is \(0.3631\) bits, independent of input size. However \(5p+7q\) reaches its minimum at \(p/q=7/5\). A sublevel set around that minimum selects a middle band of factor ratios. An original half-sum prefix always starts at \(r=1\). A single higher/lower answer in these two orders can refer to different subsets.
+
+\textbf{Any fixed modulus.} At least one residue class occurs for an actual input. One such class in a raw interval of length \(D_{a,b}\sqrt N\) contributes at least \(\lfloor D_{23}\sqrt N/m\rfloor\) integers. Thus even weights varying with the input cannot give a sub-\(\sqrt N\) worst-case candidate count by a single linear projection, its continuous balance envelope and a fixed modulus \(m\). This is a bound on the explicit candidate set. The cost of an arithmetic prefix query can differ from its cardinality.
+
+\newpage
+\head{What the two coordinate orders look like}
+For \(N\equiv1\bmod4\) the plot shows \((f_{a,b}(\sqrt r)-\min f_{a,b})/s\) against \(r=p/q\). The vertical range is the leading count per \(\sqrt N\) after the modulo-8 condition.
+\begin{center}
+\begin{tikzpicture}[x=8.9cm,y=85cm,font=\small]
+\draw[gray,->] (0,0)--(1.065,0) node[right,black]{\(r\)};
+\draw[gray,->] (0,0)--(0,.036);
+\foreach \i/\txt in {0/1,.2/1.2,.4/1.4,.6/1.6,.8/1.8,1/2}{\draw[gray] (\i,0)--(\i,-.00055) node[below,black]{\txt};}
+\foreach \v in {.01,.02,.03}{\draw[gray!35] (0,\v)--(1,\v);\node[left] at (0,\v){\(\v\)};}
+\draw[inkblue,very thick,domain=0:1,samples=75] plot (\x,{(sqrt(1+\x)+1/sqrt(1+\x)-2)/4});
+\draw[amber,very thick,dashed,domain=0:1,samples=75] plot (\x,{(5*sqrt(1+\x)+7/sqrt(1+\x)-2*sqrt(35))/8});
+\fill[amber] (.4,0) circle[radius=1.7pt];
+\node[inkblue,anchor=west] at (.69,.028){\(p+q\)};
+\node[amber,anchor=west] at (.13,.0215){\(5p+7q\)};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Known-factor census.} We used every prime pair with \(101\le q\le1000\) and \(q<p\le2q\). Integer square roots of rational endpoint squares gave the closed intervals exactly. Each count used its full residue class modulo 8 and included the known factor coordinate.
+\begin{center}\small
+\begin{tabular}{rrrrr}\toprule
+\(N\bmod4\) & Prime pairs & Values for \(p+q\) & Values for selected weights & Pairs improved\\\midrule
+1 & 5,381 & 128,001 & 99,610 & 5,357\\
+3 & 5,457 & 64,871 & 64,871 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+The remaining 24 pairs in the first row tied after rounding. The verifier also checks the full residue images and separates the predicted coefficient minima by disjoint rational bounds for each primitive \(1\le a,b\le32\). The curvature bound extends the proof to all positive weights.
+
+\textbf{Large labelled controls.} On the 1,000-bit Proth fixture the two lists contained \(8.36177\times10^{148}\) and \(6.50136\times10^{148}\) values, rounded to six significant digits. Both require up to 495 ideal bisections. On the 2,048-bit \texttt{arithmetic-equal} control the counts were \(4.35351\times10^{306}\) and \(3.38490\times10^{306}\), both at depth 1,019. Exact integer counts on all eight constructed 2,048-bit controls gave identical paired depths. These calculations used published factor labels and measured list lengths. [3]
+
+\textbf{The constants in the weighted midpoint test.} Let \(H\) bound the number of false values, let \(r_0\) be a lower bound on the rejection probability for each false value under each independent draw, and give a value rejected \(j\) times weight \(B^{-j}\), \(B>1\). With \(k\) draws, the chance that the total false weight reaches \(\delta\in(0,1)\) is at most
+\[
+             (H/\delta)(1-r_0+r_0/B)^k .
+\]
+This follows by taking expectations for each value and applying Markov's inequality to the sum. On the complementary event the true value contributes 1, and the false values together contribute less than \(\delta\) to every prefix. Threshold \((1+\delta)/2\) tolerates absolute error strictly below \((1-\delta)/2\). Taking \(\delta=1/4\) gives threshold \(5/8\) and tolerance \(3/8\). The earlier paper used \(B=4\) and 1,500 draws for a fixed input of at most 1,000 bits. These are sufficient choices. Changing them changes the false weight and the margin. The work needed to sum a prefix remains the open quantity. [2]
+
+{\small [1] NIST Digital Library of Mathematical Functions, \href{https://dlmf.nist.gov/27.2#E3}{the prime number theorem}, Eq.~27.2.3.\par
+[2] \texttt{@domthedeveloper}, \href{https://github.com/DomTheDeveloper/math/tree/3b70adf5a03d29a62ea868775af2c3b899be65b7/problems/rsa/papers/sawtooth-midpoint-decision}{Locating the Sawtooth survivor}. The underlying difference-of-squares coordinates are classical. See \href{https://mathworld.wolfram.com/FermatsFactorizationMethod.html}{Fermat's factorization method}.\par
+[3] \texttt{@domthedeveloper}, \href{https://github.com/DomTheDeveloper/math/blob/3b70adf5a03d29a62ea868775af2c3b899be65b7/problems/rsa/artifacts/sawtooth-isolation-tests/checks.json}{1,000-bit Proth fixture} and \href{https://github.com/DomTheDeveloper/math/blob/3b70adf5a03d29a62ea868775af2c3b899be65b7/problems/rsa/artifacts/signed-midpoints/Eight-2048-bit-Factorizations.txt}{eight constructed 2,048-bit products}.}
+\end{document}
