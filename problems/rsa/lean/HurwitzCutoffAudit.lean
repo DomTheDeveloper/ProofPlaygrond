@@ -2,6 +2,7 @@ import RSA.CutoffArithmetic
 import RSA.CutoffEvaluator
 import RSA.HurwitzPrefixRank
 import RSA.ImplicitRank
+import RSA.FixedCutoffReach
 
 #print axioms HurwitzCutoff.belowBoth
 #print axioms HurwitzCutoff.betweenPrimes
@@ -31,3 +32,11 @@ import RSA.ImplicitRank
 #print axioms SawtoothImplicitRank.twoListSize
 #print axioms SawtoothImplicitRank.fourListSize
 #print axioms SawtoothImplicitRank.cutoff53Size
+
+#print axioms SawtoothFixedCutoff.nonsquare
+#print axioms SawtoothFixedCutoff.commonSquare
+#print axioms SawtoothFixedCutoff.rejectedAt257
+#print axioms SawtoothFixedCutoff.fixture66
+#print axioms SawtoothFixedCutoff.fixture108
+#print axioms SawtoothFixedCutoff.obstruction66
+#print axioms SawtoothFixedCutoff.obstruction108

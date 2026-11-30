@@ -1,5 +1,7 @@
 # Formal source catalogue
 
+[Opposite-side witnesses on 66- and 108-bit products, verified for every modulus through 251](RSA/FixedCutoffReach.lean)
+
 [Signed reflection, midpoint parity and list-size bounds](RSA/ImplicitRank.lean)
 
 [Modular prefix-rank carry and singleton proofs](RSA/HurwitzPrefixRank.lean)

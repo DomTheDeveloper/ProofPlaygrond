@@ -46,3 +46,15 @@ python3 problems/rsa/code/hurwitz-cutoff/check_larger_midpoints.py --bits 100
 ```
 
 An empty half certifies the direction since the true half-sum always passes every test. A total count of one additionally certifies uniqueness on the full window. The [run record](../../artifacts/sawtooth-implicit-ranks/larger-bits.json) includes every attempted cutoff, both half counts, both interval boundaries, and the separate build and query times.
+
+### Full-window counts through 108 bits and fixed-cutoff obstructions
+
+The timed extension repeats the earlier 100-bit fixture at cutoff 251 and continues the same alternating fixture rule at 104 and 108 bits. Eight Linux processes share the unchanged index and count every one of the 32 subintervals. The [JSON lines file](../../artifacts/sawtooth-implicit-ranks/window-reach.jsonl) contains the count per piece in increasing endpoint order, the totals for each half and the wall times. Only the arithmetic results are machine-independent.
+
+```sh
+python3 problems/rsa/code/hurwitz-cutoff/check_window_reach.py --workers 8
+python3 problems/rsa/code/hurwitz-cutoff/fixed_cutoff_reach.py
+python3 problems/rsa/code/hurwitz-cutoff/check_cutoff_obstructions.py
+```
+
+The second command reconstructs the [finite Fourier bounds](../../artifacts/sawtooth-implicit-ranks/fixed-cutoff-reach.json) in Appendix A using integer convolution and rational arithmetic. The third verifies the [two opposite-side examples](../../artifacts/sawtooth-implicit-ranks/obstructions-251.json), their fixture primes and their common square-root certificate for all moduli through 251. It also counts both halves on the 66-bit example at cutoffs 251 and 257. [Lean checks the finite witnesses](../../lean/RSA/FixedCutoffReach.lean). From the Lean directory, run `lake build RSA.FixedCutoffReach` or build the whole project and run `lake env lean -DwarningAsError=true HurwitzCutoffAudit.lean`.

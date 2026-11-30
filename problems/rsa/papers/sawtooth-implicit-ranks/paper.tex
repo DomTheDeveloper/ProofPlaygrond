@@ -15,7 +15,7 @@
 \smallskip
 A supplement to Sawtooth Search IV\qquad\texttt{@domthedeveloper}\qquad November 30, 2026
 
-\textbf{Abstract.} A local quadratic sieve singles out the factor half-sum on seven synthetic balanced semiprimes of 72 to 88 bits when the prime cutoff is 199. A bounded wheel and individual prime masks give exact midpoint counts without materializing the full Chinese-remainder product. We prove a stronger obstruction for explicit lists. If a set of primes with product \(M\) isolates one integer in an interval of growing length \(H\), then \(M\ge H^{2-o(1)}\). On balanced inputs this raises the two-list storage bound from \(N^{1/4-o(1)}\) to \(N^{1/2-o(1)}\). Under isolation, one parity bit suffices. We give a polynomial-time query for reflection-aligned intervals and compute the exact linear complexity of the parity sequence for all shifts.
+\textbf{Abstract.} A local quadratic sieve singles out the factor half-sum on seven synthetic balanced semiprimes of 72 to 88 bits when the prime cutoff is 199. A bounded wheel and individual prime masks give exact midpoint counts without materializing the full Chinese-remainder product. We prove a stronger obstruction for explicit lists. If a set of primes with product \(M\) isolates one integer in an interval of growing length \(H\), then \(M\ge H^{2-o(1)}\). On balanced inputs this raises the two-list storage bound from \(N^{1/4-o(1)}\) to \(N^{1/2-o(1)}\). Under isolation, one parity bit suffices. We give a polynomial-time query for reflection-aligned intervals and compute the exact linear complexity of the parity sequence for all shifts. The appendices extend the full-window measurements to 108 bits and prove that every balanced product of at least 461 bits has survivors on both sides at cutoff 251.
 
 \sect{The filter and the size of an isolating modulus}
 For distinct odd primes \(q<p\le2q\), set \(N=pq\) and
@@ -153,5 +153,61 @@ Khattar and Yosri tested that hybrid proposal's sublinear-dimension prescription
 \bibitem{yan} B. Yan et al. \href{https://arxiv.org/abs/2212.12372}{Factoring integers with sublinear resources on a superconducting quantum processor} (2022).
 \bibitem{ky} T. Khattar and N. Yosri. \href{https://arxiv.org/pdf/2307.09651}{A comment on ``Factoring integers with sublinear resources on a superconducting quantum processor''}, Table I and Appendix A (2023).
 \bibitem{tesoro} M. Tesoro et al. \href{https://doi.org/10.1103/d9dl-ctt4}{Integer factorization via tensor-network Schnorr's sieving}, \textit{Phys. Rev. A} 113, 032418 (2026).
+\bibitem{pseudosquares} R. F. Lukes, C. D. Patterson and H. C. Williams. \href{https://cr.yp.to/bib/1996/lukes.pdf}{Some results on pseudosquares}, \textit{Math. Comp.} 65 (1996), 361--372.
 \end{thebibliography}
+\newpage
+\sect{Appendix A. When both halves must contain a survivor}
+\textbf{Theorem 5.} Fix the odd test primes through \(P\). Every balanced semiprime of at least 111 bits has a survivor in each half of its first midpoint window when \(P=53\). The same conclusion holds from 381 bits for \(P=199\) and from 461 bits for \(P=251\). These are sufficient thresholds. Below them, the outcome can depend on the product.
+
+\textit{Proof.} Retain \(A_\ell,a_\ell,M,B,f\) from page 1. Let \(v_\ell\in[0,1]\) bound the absolute value of every nonconstant Fourier coefficient of \(\mathbf1_{A_\ell}\), divided by \(a_\ell\), for every unit \(N\bmod\ell\). Put
+\[
+ E=\prod_{\ell\mid M}(1+\ell v_\ell)-\prod_{\ell\mid M}(1+v_\ell),
+ \qquad R=\lfloor E\rfloor+1.
+\]
+We claim that every \(2R-1\) consecutive integers contain a survivor. Center the weights \(K(s)=(R-|s|)_+/R\) on the middle integer. They sum to \(R\). Their Fourier transform at a rational point \(a/d\) is \(R^{-1}|\sum_{0\le j<R} e_d(aj)|^2\), which is nonnegative. Write \(r=R\bmod d\). By orthogonality, summing these transforms over \(1\le a<d\) gives \(r(d-r)/R\): the \(d\) residue classes among \(0,\ldots,R-1\) occur either \(\lfloor R/d\rfloor\) or \(\lceil R/d\rceil\) times. The sum is at most \(d-1\).
+
+A frequency of exact order \(d\mid M\) has nontrivial local components precisely at primes dividing \(d\). By CRT its normalized coefficient has magnitude at most \(\prod_{\ell\mid d}v_\ell\). In the Fourier inversion of the weighted count, multiply by \(M/B\) so that the constant term is \(R\). At each order \(d>1\) bound the sum over primitive frequencies by the sum of the nonnegative transforms over all \(1\le a<d\). The total error is at most
+\[
+ \sum_{d\mid M,\ d>1}(d-1)\prod_{\ell\mid d}v_\ell=E<R.
+\]
+The weighted count is positive for every center, proving the claim.
+
+\textit{Integer certificate for the local bounds.} Multiplication of \(N\) by a unit square dilates \(A_\ell\), permuting its frequencies. Test one square and one nonsquare \(N\) for each prime. Let \(J\) be the 64-fold cyclic convolution of its indicator and write \(a=|A_\ell|\). Orthogonality and the distinct conjugate frequencies \(c,-c\) give
+\[
+ 2\max_{c\ne0}|\widehat{\mathbf1}_{A_\ell}(c)|^{128}
+ \ \le\ \ell\sum_j J(j)^2-a^{128}=:T .
+\]
+For each class take the smallest \(m\in[0,2^{20}]\cap\Z\) with \(2(am)^{128}\ge T(2^{20})^{128}\), using \(m=2^{20}\) if none exists. The trivial bound \(|\widehat{\mathbf1}_{A_\ell}|\le a\) covers the latter case. Take the larger class numerator and divide by \(2^{20}\) to obtain \(v_\ell\).
+
+Finally \(|I_N|\ge\lfloor(3/\sqrt8-1)\sqrt N\rfloor\). The smaller half has at least \(\lfloor3033\sqrt N/100000\rfloor\) elements, since \(8(50000+3033)^2<9(50000)^2\). For bit length \(b\), it suffices that \(3033^2\,2^{b-1}\ge[100000(2R-1)]^2\). The supplied integer certificate computes all local numerators, both products and the three stated thresholds. \done
+
+\newpage
+\sect{Appendix B. Full-window measurements and opposite-side witnesses}
+For each synthetic product, both halves cover the entire interval from \(L=\lceil\sqrt N\rceil\) through \(U=\lfloor\sqrt{9N/8}\rfloor\), inclusive. The split is \([L,m]\), \([m+1,U]\), where \(m=\lfloor(L+U)/2\rfloor\). Each count tests all 53 odd primes through 251. The 100-bit product repeats the earlier single-worker control. For 104 and 108 bits the predetermined fixture rule continues the alternating proportions used at 96 and 100 bits. The known fixture factors verify the true side after counting.
+
+\begin{center}\small
+\begin{tabular}{r r r r r}
+\toprule
+Bits & Integers in the window & Left & Right & Wall time (s)\\\midrule
+100 & 64,272,060,465,773 & 1 & 0 & 47.46\\
+104 & 261,706,058,214,435 & 0 & 1 & 247.13\\
+108 & 1,028,352,967,452,352 & 1 & 0 & 981.96\\\bottomrule
+\end{tabular}
+\end{center}
+The same wheel and local masks serve all queries. Eight Linux workers inherit one index and count 16 disjoint pieces of each half. The elapsed times include index creation, worker startup and all 32 pieces. They exclude fixture generation and verification. A zero count on one side certifies a direction, since the true half-sum always passes. A total of one certifies uniqueness throughout this window. The measurements concern one first-midpoint query per input. At 128 bits the same definition gives approximately \(7.9\times 10^{17}\) to \(1.12\times 10^{18}\) positions, depending on \(N\).
+
+\textbf{Proposition 6 (a fixed-size obstruction).} There are balanced products of 66 and 108 bits where even using every modulus from 1 through 251 leaves a candidate on each side.
+
+\textit{Proof.} Use the classical pseudosquare \(d=6{,}384{,}991{,}873{,}059{,}836{,}689\) of Lukes, Patterson and Williams \cite[p.~368, Table~4.1]{pseudosquares}. It lies strictly between \(2526854145^2\) and \(2526854146^2\). For each example below, \(N=pq\), the true witness is \(u_*=(p+q)/2\), and the displayed false witness satisfies \(x^2-N=d\).
+\begin{center}\small
+\begin{tabular}{r r r r}
+\toprule
+Bits & \(q\) & \(p\) & \(x\)\\\midrule
+66 & 7,400,001,703 & 8,217,336,437 & 8,197,151,670\\
+108 & 12,429,934,971,582,673 & 23,752,234,280,395,139 & 17,182,512,259,128,894\\\bottomrule
+\end{tabular}
+\end{center}
+The 66-bit midpoint is \(8{,}034{,}480{,}953\), strictly between \(u_*\) on the left and \(x\) on the right. The 108-bit midpoint is \(17{,}703{,}659{,}331{,}752{,}524\), with \(x\) on the left and \(u_*\) on the right. Both candidates lie inside each respective window. For \(u_*\), the difference \(u_*^2-N=((p-q)/2)^2\) is a square. For \(x\), the certificate gives a single integer \(z\) with \(z^2\equiv d\pmod{\operatorname{lcm}(1,\ldots,251)}\). Reducing this congruence verifies every stated modulus. The Lean file checks both endpoints, the midpoint, the witnesses and all 251 congruences. The Python verifier additionally checks primality of the four fixture factors by trial division. \done
+
+A separate full-window count on the 66-bit example gives exactly one survivor on each side for the odd prime tests. At the next prime, \(d\equiv179\pmod{257}\) is a nonresidue, and the 66-bit counts become \(1/0\). The 108-bit obstruction uses a different product from the timed row. Its two witnesses certify ambiguity without an exhaustive count. Theorem 5 applies to all sufficiently large balanced products for each fixed cutoff. The largest bit length at which this cutoff can certify a side on some balanced product therefore lies between 108 and 460, inclusive. An efficient midpoint decision with a growing isolating cutoff remains open.
 \end{document}

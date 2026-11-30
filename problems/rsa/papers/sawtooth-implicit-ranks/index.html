@@ -15,6 +15,22 @@
 <p><a href="paper.pdf">Read the paper (PDF)</a> · <a href="paper.tex">TeX source</a> · <a href="../../lean/RSA/ImplicitRank.lean">Lean arithmetic</a></p>
 <p><a href="../../code/hurwitz-cutoff/implicit_rank.py">Python counters</a> · <a href="../../code/hurwitz-cutoff/check_implicit_rank.py">Reproduce the measurements</a></p>
 <p><a href="../../artifacts/sawtooth-implicit-ranks/checks.json">Census and finite checks</a> · <a href="../../artifacts/sawtooth-implicit-ranks/scaling.json">Fixed-cutoff timings</a> · <a href="../../artifacts/sawtooth-implicit-ranks/cutoffs.json">Four-cutoff comparison</a> · <a href="../../artifacts/sawtooth-implicit-ranks/control.json">Matched 80-bit control</a></p>
+
+<h2>How far does cutoff 251 reach?</h2>
+<p>All 53 odd primes through 251 were applied to three predetermined balanced products. Eight workers counted 16 disjoint parts of each half. The 100-bit row repeats the earlier control.</p>
+<table>
+<caption>Full windows at cutoff 251, eight workers</caption>
+<thead><tr><th>Bits</th><th>Integers</th><th>Left</th><th>Right</th><th>Certified side</th><th>Seconds</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>64,272,060,465,773</td><td>1</td><td>0</td><td>left</td><td>47.46</td></tr>
+<tr><td>104</td><td>261,706,058,214,435</td><td>0</td><td>1</td><td>right</td><td>247.13</td></tr>
+<tr><td>108</td><td>1,028,352,967,452,352</td><td>1</td><td>0</td><td>left</td><td>981.96</td></tr>
+</tbody></table>
+<p>On a separate 66-bit product, exactly one candidate survives on each side. A second constructed product, of 108 bits, also has opposite-side survivors. One candidate in each example gives the same nonsquare difference, which passes every modulus from 1 to 251. Appendix B gives the two witnesses and their exact midpoints.</p>
+<p>Appendix A proves that every balanced product of at least 461 bits has survivors in both halves at cutoff 251. The corresponding sufficient thresholds are 111 bits at cutoff 53 and 381 bits at cutoff 199. These thresholds certify ambiguity. Smaller products can already be ambiguous.</p>
+<p><a href="../../artifacts/sawtooth-implicit-ranks/window-reach.jsonl">Full-window counts and timings</a> · <a href="../../artifacts/sawtooth-implicit-ranks/fixed-cutoff-reach.json">Fixed-cutoff bounds</a> · <a href="../../artifacts/sawtooth-implicit-ranks/obstructions-251.json">Opposite-side witnesses</a></p>
+<p><a href="../../code/hurwitz-cutoff/README.md">Reproduction commands</a> · <a href="../../lean/RSA/FixedCutoffReach.lean">Lean witness proofs</a></p>
+
 <h2>Midpoint tests above 88 bits</h2>
 <p>Four fixed synthetic products extend the benchmark to 90, 92, 96 and 100 bits. Each run counts both halves of the full balanced interval. The first cutoff is 199, with a second test at 251 whenever several candidates pass. The run record gives both counts and separate construction and query times.</p>
 <table>
