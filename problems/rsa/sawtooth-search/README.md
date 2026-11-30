@@ -1,6 +1,6 @@
 # Sawtooth Binary Search: the comparator subseries
 
-[Sawtooth Search IV](../papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](../papers/hurwitz-cutoff/)
+[Implicit midpoint counts in Sawtooth Search](../papers/sawtooth-implicit-ranks/) · [Counting Sawtooth survivors without scanning the interval](../papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](../papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](../papers/hurwitz-cutoff/)
 
 [Sawtooth Search V · A Map of 100 Functions of p and q](../papers/sawtooth-search-v/)
 

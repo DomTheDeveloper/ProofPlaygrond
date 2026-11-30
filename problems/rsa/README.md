@@ -6,7 +6,7 @@ The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` de
 
 [Sawtooth Search III](papers/sawtooth-search-iii/) · [PDF](papers/sawtooth-search-iii/paper.pdf) · [TeX](papers/sawtooth-search-iii/paper.tex) · [Python](code/sawtooth-search-iii/) · [Lean](lean/RSA/ClassNumberMoments.lean)
 
-[Sawtooth Search IV](papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](papers/hurwitz-cutoff/) · [Python checks](code/hurwitz-cutoff/) · [Lean](lean/RSA/CutoffEvaluator.lean)
+[Why nine eighths? The geometry of the Sawtooth window](papers/sawtooth-window-geometry/) · [Locating the Sawtooth survivor](papers/sawtooth-midpoint-decision/) · [Isolating the half-sum of a 1,000-bit semiprime](papers/sawtooth-isolation-tests/) · [Implicit midpoint counts in Sawtooth Search](papers/sawtooth-implicit-ranks/) · [Counting Sawtooth survivors without scanning the interval](papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](papers/hurwitz-cutoff/) · [Python checks](code/hurwitz-cutoff/) · [Lean](lean/RSA/CutoffEvaluator.lean)
 
 [Sawtooth Search V · A Map of 100 Functions of p and q](papers/sawtooth-search-v/) · [Python](code/pq-function-map/) · [Lean](lean/RSA/FunctionMap.lean) · [Figures and data](artifacts/pq-function-map/)
 

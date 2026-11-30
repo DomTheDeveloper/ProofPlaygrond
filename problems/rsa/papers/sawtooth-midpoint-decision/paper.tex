@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+\hypersetup{pdftitle={Locating the Sawtooth survivor},pdfauthor={@domthedeveloper}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\smallskip{\large\bfseries #1}\par}
+\newcommand{\done}{\hfill\(\square\)}
+\newcommand{\Z}{\mathbb Z}
+\definecolor{inkblue}{HTML}{124653}
+\definecolor{amber}{HTML}{95511E}
+\begin{document}
+{\LARGE\bfseries Locating the Sawtooth survivor\par}
+\smallskip A supplement to Sawtooth Search IV\qquad \texttt{@domthedeveloper}\qquad November 30, 2026
+
+\head{One coordinate and the cost of a direction}
+For \(N=pq\) with distinct odd primes \(q<p\le2q\), define \(I_N=[L,U]\cap\Z\) with \(L=\lceil\sqrt N\rceil\) and \(U=\lfloor\sqrt{9N/8}\rfloor\). With the output ordered from smaller to larger, the half-sum version of Sawtooth has the one-line specification
+\[
+ \boxed{\operatorname{Sawtooth}(N)=(u-v,u+v),\quad
+ u=\min\{t\in I_N:t^2-N\text{ is a square}\},\quad v=\sqrt{u^2-N}.}
+\]
+In the original triangle, the row and column indices are \(\pi(p),\pi(q)\). In this version the search variable is the integer \(u=(p+q)/2\). Its companion \(v=(p-q)/2\) satisfies \(u^2-v^2=N\). The balance bound follows from \(u/\sqrt N=(\sqrt{p/q}+\sqrt{q/p})/2\). A square difference gives a factor pair, and the trivial pair \(1,N\) has half-sum above \(U\). Thus exactly one \(t\) qualifies. This is Fermat's difference-of-squares geometry. The proposed bisection asks whether this point lies in a whole prefix. The Jacobi outcomes describe candidates in a separate space of test results. [1,2]
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\begin{scope}[shift={(0,0)}]
+\draw[->,gray] (0,0)--(4,0) node[right,black] {\(q\)};
+\draw[->,gray] (0,0)--(0,2.1) node[above,black] {\(p\)};
+\draw[inkblue,thick,domain=44.2:62.45,samples=50] plot ({(\x-42)*.17},{(3901/\x-60)*.067});
+\draw[amber,densely dashed,domain=43:64.0] plot ({(\x-42)*.17},{(128-\x-60)*.067});
+\fill[inkblue] ({(47-42)*.17},{(83-60)*.067}) circle (2pt) node[above right,black] {\((47,83)\)};
+\node[anchor=south east,inkblue] at (3.95,1.08) {\(pq=3901\)};
+\node[anchor=west,amber,font=\footnotesize] at (.40,.26) {\(p+q=128\)};
+\end{scope}
+\begin{scope}[shift={(5.5,.80)}]
+\draw[->,gray] (-.35,0)--(4.2,0) node[right,black] {\(u\)};
+\foreach \j/\n in {0/63,1.2/64,2.4/65,3.6/66}{\draw[gray] (\j,-.07)--(\j,.07) node[below=4pt,black] {\(\n\)};}
+\fill[inkblue] (2.4,0) circle (2.3pt);
+\draw[amber,densely dashed] (1.2,.40)--(1.2,-.10);
+\node[above,amber] at (1.2,.4) {\(m\)};
+\node[above,inkblue] at (2.4,.4) {\(u_*\)};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+For \(N=3901\), the midpoint \(m=64\) asks whether \(p+q\le128\). The half-sum is \(65\), and \(65^2-3901=18^2\). More generally, a prefix cuts the factor hyperbola with the line \(p+q=2m\). For \(m\ge L\), its lower-factor boundary is \(q\ge m-\lfloor\sqrt{m^2-N}\rfloor\), by solving \(q+N/q\le2m\).
+
+\textbf{RSA-280 scale.} The 280-digit modulus in the challenge list has bit length 928 and checksum 422082 modulo 991889. The list describes the primes as approximately equal in length. The interval estimate assumes \(p\le2q\). Its width \(H=U-L+1\) is \(2.5669416272\ldots\times10^{138}\), so exact bisection takes at most \(\lceil\log_2H\rceil=460\) decisions. At a constant cost of one second per decision this is 7 minutes 40 seconds, plus setup. The cost of an actual decision at this size has yet to be measured. [3]
+
+The 108-bit run counted \(1{,}028{,}352{,}967{,}452{,}352\) positions in 981.963857 seconds with eight workers. Holding only that effective position rate constant gives \(7.77\times10^{118}\) years for one full sweep. The fixed-cutoff implementation skips complete periods. At its prime cutoff of 251, complete periods alone give more than \(2.8\times10^{121}\) survivors in each RSA-280-sized half. A factoring runtime with an isolating list requires the cost of its prefix query. [4]
+
+\newpage
+\head{A weighted sum whose threshold gives the side}
+Let \(A_1,\ldots,A_{1500}\) be independent draws from the presieved Jacobi distribution in [5]. The true difference is an integer square and always passes. Every positive nonsquare \(d<2^{997}\) is rejected by each draw with probability greater than \(r=2027/5000\). Let \(R(d)\) count its rejections in the common list. Define, for \(b>1\),
+\[
+ Z_b(m)=\sum_{t=L}^{m} b^{-R(t^2-N)},\qquad C(m)={\bf1}_{\{u_*\le m\}}.
+\]
+Each test uses the Jacobi symbol of a supplied difference. The sum is an aggregate over the prefix. We use the inclusive midpoint convention throughout.
+
+\textbf{Theorem 1.} Fix a balanced product of at most 1,000 bits independently of the draws. With probability greater than \(1-2^{-286}\), every \(m\in I_N\) satisfies
+\[
+                 0\le Z_4(m)-C(m)<\tfrac14.
+\]
+With base \(256\), a single list gives the same deterministic error bound for every prefix of \emph{every} such balanced product simultaneously with probability greater than \(1-2^{-120}\).
+
+\textit{Proof.} The true term has weight one. For a fixed positive nonsquare \(d<2^{997}\) with one-draw rejection probability \(r_d\), independence of the draws gives
+\[
+ \mathbb E\, b^{-R(d)}=(1-r_d+r_d/b)^{1500}
+                    \le (1-r+r/b)^{1500}.
+\]
+Within one interval \(t^2-N\) increases strictly. There are fewer than \(2^{496}\) false candidates because \(U-L<\sqrt N/16\). For \(b=4\), bound the expected total weight of all false candidates by \(2^{496}(13919/20000)^{1500}\). Markov's inequality at \(1/4\) bounds the failure probability by \(4\) times that expectation, which is below \(2^{-286}\). Nonnegativity makes the same event sufficient for every prefix. For simultaneous coverage, sum once over all positive nonsquares below \(2^{997}\). At \(b=256\), the resulting failure probability is at most \(4\cdot2^{997}(152623/256000)^{1500}<2^{-120}\). The Lean companion checks both final integer inequalities. \done
+
+\textbf{What an evaluator would need.} On either good event, a prefix ending before the half-sum has \(Z_b<1/4\). A prefix containing it has \(Z_b\ge1\). An estimate with absolute error strictly below \(3/8\) therefore decides the side at threshold \(5/8\). Bisection can reuse the same list and the same good event on every adaptive prefix. If the estimator itself can fail with conditional probability at most \(\eta\) on each call for every prior transcript, add at most \(k\eta\) for \(k\) calls. A uniform fast aggregate evaluator remains open.
+
+\textbf{Exact replay on known products.} With the archived 1,500 denominators from [5], we computed every weight with denominator \(4^{1500}\), including at the endpoints. The exponent \(e\) is the largest integer such that the total false weight in the full interval is at most \(2^{-e}\).
+\begin{center}\small\begin{tabular}{rrrrr}\toprule
+\(N\) & True \(u_*\) & Prefixes checked & Fewest rejections of a false value & \(e\)\\\midrule
+3,901 & 65 & 4 & 750 & 1499\\
+2,016,991 & 1504 & 86 & 704 & 1407\\\bottomrule
+\end{tabular}\end{center}
+Thresholding the exact sums returned the correct side on all 90 prefixes. The test computed each sum by enumerating the short control interval. For RSA-280 only the public window sizes and conditional time budgets were computed.
+
+\newpage
+\head{The exact cost of a midpoint using point tests}
+Consider any ordered list of \(a+b\) positions with exactly one marked position. The left part has \(a\ge1\) positions and the right part \(b\ge1\). A point query answers whether its specified position is marked. The hidden position may be anywhere. We count the worst-case number of queries and allow adaptive randomized strategies.
+
+\textbf{Theorem 2.} For a budget \(k<\min(a,b)\), put \(A=1-k/a\), \(B=1-k/b\). The smallest possible worst-case error probability for identifying the marked side is exactly
+\[
+                           \frac{AB}{A+B}.
+\]
+For \(k\ge\min(a,b)\) the error can be zero. Thus an exact decision needs \(\min(a,b)\) queries in the worst case. For equally sized halves of \(h\) positions, success probability is at most \((1+k/h)/2\) when \(k\le h\), and this bound is attained.
+
+\textit{Lower bound.} Fix the algorithm's internal random choices and follow the path on which every query misses. Suppose the fallback answer on that path is right. At most \(k\) left positions were probed, so the error averaged uniformly over marks on the left is at least \(A\). A fallback answer of left gives average error at least \(B\) over marks on the right. If the fallback is right with probability \(s\), at least one individual mark has error at least \(\max(sA,(1-s)B)\). The smallest possible value occurs at \(s=B/(A+B)\).
+
+\textit{Attainment.} With that probability \(s\), probe \(k\) distinct uniformly random left positions and use right as the fallback. Otherwise probe \(k\) distinct uniformly random right positions and use left as the fallback. A hit gives the true side. Each mark on the left has error \(sA\) and each mark on the right has error \((1-s)B\). At \(k=\min(a,b)\) one can exhaust the smaller half. \done
+
+\textbf{Uniform sampling of the weighted prefix.} Consider a prefix of \(h\ge2\) points that contains the true value. On the good event of Theorem 1 its weights \(w_t\) have sum \(Z<5/4\), with one weight equal to 1. For a uniform point \(T\), the unbiased one-sample estimator \(h w_T\) satisfies
+\[
+        \operatorname{Var}(h w_T)=h\sum_t w_t^2-Z^2>h-25/16.
+\]
+Averaging \(k\) independent uniform draws with replacement divides the variance by \(k\). A root-mean-square error below \(3/8\) therefore requires \(k>(64h-100)/9\). This linear bound applies to that particular estimator. The replay checks this variance bound on all control prefixes that contain the true value and have length at least two.
+
+On the RSA-280-sized balanced window the smaller half contains \(1.28347\ldots\times10^{138}\) integers. This is the exact worst-case point-probe cost at the first midpoint under the abstract singleton promise. The theorem uses only the point predicate as input. The public modulus, the individual Jacobi symbols and the structure of \(t^2-N\) supply additional information to an arithmetic method.
+
+\textbf{Where the extra information matters.} A single ordered-prefix query can partition a long interval into two equal halves. A miss at one position rules out just that position in the point model. For the actual half-sum, an equivalent direction bit is the existence of a proper divisor in
+\[
+ \big[\max\{2,m-\lfloor\sqrt{m^2-N}\rfloor\},\ \lfloor\sqrt N\rfloor\big].
+\]
+Indeed \(x+N/x\le2m\) is equivalent to \((x-m)^2\le m^2-N\) for \(x>0\). The only proper divisor in the lower-factor range is \(q\). This is also the divisor-prefix identity in the row-midpoint paper. A fast, uniform decision oracle together with bisection would yield fast factor recovery on its promised family. Conversely, supplied factors determine a direction by comparing \(p+q\) to \(2m\). [1]
+
+\newpage
+\head{How many joint test counts can distinguish the sides?}
+Encode the results of \(K\ge1\) tests as a binary row for each candidate, with 1 indicating a pass. Suppose exactly one row is all ones in the full interval. For each half and each set \(S\) of at most \(j\) test indices, suppose we know exactly how many rows pass all tests in \(S\). Call these the joint counts through order \(j\). Counts for any specified mixture of zeros and ones on at most \(j\) tests follow by inclusion--exclusion.
+
+\textbf{Theorem 3.} Let \(h\) be the smaller half size, \(h\ge1\). For arbitrary binary test rows, the minimum order whose complete collection of joint counts always determines the survivor's side is
+\[
+                 \boxed{\min\{K,\ 1+\lfloor\log_2 h\rfloor\}.}
+\]
+The claim is about information in supplied counts. Their number and evaluation cost can both be large.
+
+\textit{Indistinguishable tables.} If \(j<K\) and \(h\ge2^j\), choose \(j+1\) coordinates and take the \(2^j\) rows with an even number of zeros for one side, and the \(2^j\) rows with an odd number for the other. Set the remaining coordinates to one. Every restriction of at most \(j\) coordinates leaves one varied coordinate free, whose flip pairs the two parity classes. Thus their joint counts agree. Exactly one class contains the all-ones row. Exchanging the classes exchanges the marked side. Pad each half to its prescribed size with identical failing rows in both instances. For \(j=1\) the two core classes are \(\{00,11\}\) and \(\{01,10\}\).
+
+\textit{Sufficiency.} When \(j=K\), the all-pass count is supplied directly. Otherwise consider two different outcome histograms on the smaller half with identical joint counts. Their difference \(F\) is an integer-valued function on the Boolean cube. All partial-assignment sums of order at most \(j\) vanish. Its positive mass is at least \(2^j\), the minimum volume bound for a Boolean trade. [6]
+
+For completeness, at \(j=0\) the total is zero and a nonzero integer table has positive mass at least one. At \(j>0\), pick a coordinate on which two distinct support points differ. Both slices are nonzero. In each slice all sums through order \(j-1\) vanish by fixing that coordinate. Induction gives positive mass at least \(2^{j-1}\) on each slice. Adding proves the bound. The positive mass of a difference of two histograms of \(h\) rows is at most \(h\). Hence \(h<2^j\) forces identical histograms, and the smaller half determines the side under the singleton promise. \done
+
+At the RSA-280 window dimensions and \(K=1500\), the threshold for arbitrary tables is 459. Even all order-458 counts can agree with the all-pass row on opposite sides. The construction uses abstract Boolean rows. Applying such a lower bound to the Jacobi rows of actual semiprimes would require a realizability proof.
+
+{\small
+[1] \texttt{@domthedeveloper}, \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/tooth-midpoint}{Prime-product rows and exact midpoint counts}. Row order is \href{https://oeis.org/A339116}{OEIS A339116}.\par
+[2] E. W. Weisstein, \href{https://mathworld.wolfram.com/FermatsFactorizationMethod.html}{Fermat's factorization method}, MathWorld.\par
+[3] RSA Factoring Challenge Administrator, \href{https://www.ontko.com/pub/rayo/primes/rsa_fact.html}{original challenge list, archived copy}.\par
+[4] \texttt{@domthedeveloper}, \href{https://github.com/DomTheDeveloper/math/blob/003bc19dfbe6beaea005531602771e5ac5fe3602/problems/rsa/artifacts/sawtooth-implicit-ranks/window-reach.jsonl}{complete 108-bit window benchmark}.\par
+[5] \texttt{@domthedeveloper}, \href{https://github.com/DomTheDeveloper/math/tree/769bf7b4ffa3262b706b1dfcef8aee12ad32f069/problems/rsa/papers/sawtooth-isolation-tests}{Isolating the half-sum of a 1,000-bit semiprime}.\par
+[6] E. Ghorbani, S. Kamali, G. B. Khosrovshahi and D. S. Krotov, \href{https://doi.org/10.37236/8367}{On the volumes and affine types of trades}, \textit{Electron. J. Combin.} 27 (2020), P1.29.}
+\end{document}

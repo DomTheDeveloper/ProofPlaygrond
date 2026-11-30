@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[letterpaper,margin=.94in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
+\hypersetup{pdftitle={Counting Sawtooth survivors without scanning the interval},pdfauthor={@domthedeveloper}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\sect}[1]{\par\medskip{\large\bfseries #1}\par}
+\newcommand{\Z}{\mathbb Z}
+\begin{document}
+{\LARGE\bfseries Counting Sawtooth survivors without scanning the interval\par}
+\smallskip
+A supplement to Sawtooth Search IV\qquad\texttt{@domthedeveloper}\qquad November 30, 2026
+
+\textbf{Result.} For a fixed list of local prime tests, we count survivors in any prefix exactly using ranks of sorted partial Chinese-remainder lists. The query visits no candidate positions in the interval. On the 7,883 balanced semiprimes in Part IV's census, at most six selected primes certify all 309,563 nonempty prefix answers for the full cutoff 53. A lower bound accounts for the size of the lists as the balanced window grows.
+
+\sect{The count and its two-list formula}
+Let \(N=pq\) with odd primes \(q<p\le2q\). The true half-sum \(u_*=(p+q)/2\) lies in
+\[
+ I=[L,U]\cap\Z,\qquad L=\lceil\sqrt N\rceil,\qquad U=\lfloor\sqrt{9N/8}\rfloor .
+\]
+Indeed \(2\le(p+q)/\sqrt N\le3/\sqrt2\). For each selected odd prime \(\ell\nmid N\), put \(A_\ell=\{r\bmod\ell:r^2-N\text{ is a square modulo }\ell\}\), including zero as a square. For a set \(S\) of these primes, \(C_S(L,x)\) counts integers in \([L,x]\) whose residues meet all tests in \(S\). The counting formula also works for arbitrary integer endpoints and non-semiprime inputs coprime to the test primes.
+
+Set \(M=\prod_{\ell\in S}\ell\) and \(B=\prod_{\ell\in S}|A_\ell|\). Write \(e_\ell=(M/\ell)((M/\ell)^{-1}\bmod\ell)\). Split the primes into two groups. Within each group form the sorted list of all
+\(\sum r_\ell e_\ell\bmod M\), with \(r_\ell\in A_\ell\), using representatives in \([0,M)\). Denote the lists by \(X,Y\). An empty group gives \([0]\). Put
+\[
+ F(t)=\#\{(a,b)\in X\times Y:a+b<t\}.
+\]
+For integer \(z\), write \(z=hM+r\), \(0\le r<M\), using floor division. Define
+\[
+ G(z)=hB+F(r)+F(M+r)-F(M).
+\]
+Then for \(x\ge L\),
+\[
+ \boxed{C_S(L,x)=G(x+1)-G(L).}
+\]
+
+\textit{Proof.} A tuple of local residues gives exactly one passing residue per period by the Chinese remainder theorem. A pair of partial sums has unreduced sum in \([0,2M)\). Its reduced value is below \(r\) precisely when its sum lies in \([0,r)\) or \([M,M+r)\). These two ranges give the three terms involving \(F\). Every complete period adds \(B\). Taking the difference proves the formula, including negative endpoints and windows crossing a period boundary. Strict inequalities implement the inclusive midpoint via \(x+1\). \hfill\(\square\)
+
+\newpage
+\sect{Query cost and a lower-memory version}
+For each \(a\) in the shorter list, binary-search the other list for the number of entries strictly below \(t-a\), then add. With lengths \(d\le e\), one \(F\)-query costs \(O(d\log(e+1))\) comparisons. The index stores \(d+e\) integers of \(O(\log(2M))\) bits. Forming the local residue sets costs \(O(\sum\ell)\) local operations using square tables. Forming the sorted lists takes \(O((|S|+\log(e+1))(d+e))\) arithmetic or comparison operations after the CRT bases are known. Endpoint division adds work in the bit lengths of the endpoints. Query cost has no loop over \(U-L+1\). This adapts the classical meet-in-the-middle technique \cite{hs} to modular prefix ranks.
+
+Assign each next prime to the group with the smaller current product of local cardinalities. The ratio of the two group sizes stays at most \(a_{\max}=\max(1,\max_{\ell\in S}|A_\ell|)\): multiplying the smaller size by a factor at most \(a_{\max}\) either lowers the old ratio or makes the new ratio at most that factor. Thus the larger list has size at most \(\sqrt{a_{\max}B}\) for nonempty \(S\).
+
+\textbf{Four lists.} When memory is tight, form four groups instead. Let \(X_i\) consist of their reduced partial sums and let \(F_4(t)\) count tuples with ordinary sum below \(t\). Their sums lie in \([0,4M)\). The within-period rank is exactly
+\[
+ \sum_{j=0}^{3}\{F_4(jM+r)-F_4(jM)\}.
+\]
+Compute one \(F_4\) using an increasing stream from \(X_1+X_2\) and a decreasing stream from \(X_3+X_4\). Each stream merges sorted rows by a heap containing one entry per active row \cite{ss}. For increasing left value \(a\), discard the remaining right values \(b\) with \(a+b\ge t\), then add the number of right values left. Every discarded value is also too large for each later \(a\). Multiplicities are counted once per tuple, even when numerical sums tie.
+
+For group sizes \(d_i\), the two streams emit at most \(d_1d_2+d_3d_4\) values per threshold. Storage is \(O(\sum_i d_i)\), including heaps, and each emitted value costs \(O(\log(2+\max_i d_i))\) comparisons. Small base-list counts in the tables on page 4 exclude temporary heap records. This algorithm trades query work for space.
+
+\sect{Removing redundant primes by whole-window counts}
+Adding a test only removes survivors. If a proposed prime leaves the total count on \(I\) unchanged, it removes no point of \(I\) and can be discarded for all later intersections and prefixes on this window. If a subset has one survivor on \(I\) and a full survivor is known to exist, then both sets equal that singleton. On balanced inputs existence follows from \(u_*^2-N=((p-q)/2)^2\). This step does not need the value of either prime. Zero mass also certifies every prefix as zero. Without an existence guarantee, a singleton still has to meet the outstanding tests.
+
+\newpage
+\sect{How the finite certificate is constructed}
+Start with no primes. For each remaining prime, build its proposed two-list index together with the selected primes, and query the whole window. Drop primes that leave the count unchanged. Among the others choose the smallest surviving count, breaking ties by total list length and then by prime. Repeat until the singleton or redundancy criterion applies, or the available primes are exhausted. This is a deterministic choice rule and makes no optimality claim. If it stops with several survivors after discharging all tests, it still gives their exact prefix counts. A certificate is specific to its window; it can be reused for every subinterval of that window.
+
+We used all odd primes through 53 as the initial pool on every balanced pair with \(q\ge101\) and \(pq\le10^6\). The counter was passed \(N\), the pool, the public interval, and the balanced existence guarantee. The generator supplied the factors only to the verifier. For each completed index the verifier checked total mass one, prefix mass zero at \(u_*-1\), prefix mass one at \(u_*\), and the result at the arithmetic midpoint. Monotonicity certifies all nonempty prefixes from those checks. No midpoint direction was supplied to index construction.
+
+\begin{center}\begin{tabular}{lrrrrrr}\toprule
+Selected primes&1&2&3&4&5&6\\\midrule
+Inputs&7&529&2,967&4,015&361&4\\\bottomrule
+\end{tabular}\end{center}
+All 7,883 inputs passed, covering 309,563 nonempty prefixes. The largest window had 61 integers. Construction built 386,235 two-list indices with 14,404,609 entries in their final arrays in aggregate, counting rejected proposals. The largest proposal held 3,312 entries, and the largest selected index held 2,394. These figures measure stored array entries and builds, not machine instructions. On such short windows an ordinary scan is a cheap baseline.
+
+\textbf{A size obstruction.} Let \(H=U-L+1\) and suppose a fixed subset really isolates one survivor on \(I\). Necessarily \(2M>H\): two complete periods contain at least two survivors. If \(k=|S|\), then
+\[
+ |A_\ell|=(\ell+(N/\ell))/2\ge\ell/3,\quad
+ B\ge M/3^k,\qquad 3^k=M^{o(1)}\quad(M\to\infty).
+\]
+Indeed the map \(x\mapsto (x+N/x)/2\) from nonzero field elements has fibers equal to the orbits of \(x\mapsto N/x\), with \(1+(N/\ell)\) fixed points. Also \(M\ge k!\), so \(k=O(\log M/\log\log M)\). Since \(de=B\), the two explicit lists need at least \(2\sqrt B\ge H^{1/2-o(1)}\) entries. The balanced window has \(H=(3/\sqrt8-1)\sqrt N+O(1)\), giving \(N^{1/4-o(1)}\). The analogous four explicit base lists need at least \(4B^{1/4}\ge N^{1/8-o(1)}\) entries. These bounds apply even to an optimally chosen isolating prime subset in these representations. A general polynomial-bit-time count would require further compression or a different evaluation.
+
+\newpage
+\sect{A midpoint with multiple survivors}
+Take \(N=2{,}016{,}991\) and its balanced window \([1421,1506]\). Every row below uses the indicated full prime cutoff. The two-list and four-list implementations independently returned all the displayed counts. Column labels are inclusive prefix endpoints.
+\begin{center}\begin{tabular}{rrrrrrr}\toprule
+Cutoff&1463&1503&1504&1506&Two-list entries&Four-list entries\\\midrule
+7&9&18&19&19&10&10\\
+11&4&10&11&11&24&15\\
+19&1&1&2&2&540&69\\
+23&0&0&1&1&1,836&123\\\bottomrule
+\end{tabular}\end{center}
+At cutoff 19, the midpoint prefix contains one survivor while the entire window contains two. Its rank alone does not identify the factor half-sum. At cutoff 23, the full window contains one. The zero at 1463 now certifies that the half-sum lies above the midpoint. Its prefix jumps between 1503 and 1504.
+
+\textbf{An endpoint with 101 digits.} At cutoff 7 the period is 105 and has 24 survivors. Keeping the left endpoint 1421 and moving the right endpoint from 1463 to \(1463+105\cdot10^{98}\) gives exactly \(9+24\cdot10^{98}\) survivors. Both counters return this integer with the same prime lists. This check exercises large endpoints without changing the size of the local filtering problem.
+
+\textbf{Verification.} The Python reference also compares both counters against direct enumeration in 500 small cases covering empty intervals, negative endpoints, multiple periods, and empty prime sets. Direct enumeration occurs in these small reference checks. Lean verifies the carry identity for one pair, its extension to a finite list, and the singleton implication. The CRT bijection, complexity estimates, and output-size bounds are proved in this note.
+
+\textbf{Implication for Sawtooth Search.} Once the full filter isolates \(u_*\), any exact prefix rank gives the required higher/lower decision. Repeated queries reuse the same index. This settles how to make the decision without visiting every candidate. It leaves open whether both construction and queries can be made polynomial in \(\log N\) on the general factoring-equivalent family.
+
+\begin{thebibliography}{3}
+\bibitem{iv} \texttt{@domthedeveloper}. \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/sawtooth-search-iv}{Sawtooth Search IV: The first factor is the first jump}. Section on counting survivors below a midpoint.
+\bibitem{hs} E. Horowitz and S. Sahni. \href{https://www.cise.ufl.edu/~sahni/papers/computingPartitions.pdf}{Computing partitions with applications to the knapsack problem}. J. ACM 21 (1974), 277--292.
+\bibitem{ss} R. Schroeppel and A. Shamir. \href{https://doi.org/10.1137/0210033}{A \(T=O(2^{n/2}), S=O(2^{n/4})\) algorithm for certain NP-complete problems}. SIAM J. Comput. 10 (1981), 456--464.
+\end{thebibliography}
+\end{document}

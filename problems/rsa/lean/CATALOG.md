@@ -1,5 +1,17 @@
 # Formal source catalogue
 
+[The balanced half-sum bound, weighted coordinates and residues modulo eight](RSA/WindowGeometry.lean)
+
+[Boolean trade volume and the probability bounds for weighted prefix estimates](RSA/MidpointInformation.lean)
+
+[Finite prime products and failure budgets for the 1,000-bit isolation tests](RSA/Isolation1000.lean)
+
+[Opposite-side witnesses on 66- and 108-bit products, verified for every modulus through 251](RSA/FixedCutoffReach.lean)
+
+[Signed reflection, midpoint parity and list-size bounds](RSA/ImplicitRank.lean)
+
+[Modular prefix-rank carry and singleton proofs](RSA/HurwitzPrefixRank.lean)
+
 [Hurwitz cutoff arithmetic](RSA/CutoffArithmetic.lean) · [Evaluator lemmas](RSA/CutoffEvaluator.lean) · [Axiom audit](HurwitzCutoffAudit.lean)
 
 [Sawtooth regulator project, theorem register and kernel audit](projects/sawtooth-regulator/)
