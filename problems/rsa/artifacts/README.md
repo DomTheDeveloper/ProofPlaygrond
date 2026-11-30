@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[Index-map identities, character checks, exact fibers and ECM witness](index-map/) · [Paper](../papers/index-map/) · [Verifier](../code/index-map/)
+
 [Hurwitz cutoff tables and evaluator checks](hurwitz-cutoff/checks.json)
 
 [Sawtooth midpoints, regulator evaluations and structured 2048-bit recovery](sawtooth-regulator/)

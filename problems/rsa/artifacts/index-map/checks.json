@@ -1,0 +1,415 @@
+{
+  "cost_model": {
+    "ec_demo": "Three doubling attempts with b=bit_length(N); O(b^3) is a conservative schoolbook bound per gcd/inversion. Local point counts use exhaustive O(r^2) small-field point tests; the additional affine comparison scans all N^2 residue pairs, only for N=91.",
+    "first_and_amortized": "For Q inputs using fixed tables: first query includes T_build+T_setup+T_online+T_verify; average includes T_build/Q+T_setup+T_online+T_verify. Input generation and the correctness test suite are separately reported.",
+    "general_modulus_bucket_check": "For each m and every r in its phi(m) units, construct phi(m) inverse-parametrized pairs; O(sum_{m<=200} phi(m)^2) pair checks, plus inversion and arithmetic costs.",
+    "one_N_query_after_build": [
+      "shared index above",
+      "O(b*k) for N mod ell",
+      "O(k) table read; O(t*k^2) to emit t order projections",
+      "O(k^3) to verify g^L equals the residue",
+      "shared index above",
+      "index plus O(b+t*k) bits"
+    ],
+    "one_exhaustive_prime_verification": "O((ell-1)^2*tau(ell-1)*k^3) bit operations; exact field powers included.",
+    "one_supplied_root_index": [
+      "O(ell*k^2)",
+      "0",
+      "0",
+      "included in build",
+      "O(ell*k) packed bits",
+      "O(ell*k) packed bits"
+    ],
+    "parameters": "b=bit_length(N), k=bit_length(ell), t=number of requested character orders; random-access RAM with schoolbook bit-operation charges for integer arithmetic and data reads.",
+    "tuple_order": [
+      "T_build",
+      "T_setup",
+      "T_online",
+      "T_verify",
+      "S_index",
+      "S_peak"
+    ]
+  },
+  "counterexamples": {
+    "cheap_shift_mod_5": {
+      "f_product": 0,
+      "f_u": 3,
+      "f_v": 3,
+      "product_of_values_mod_5": 4,
+      "u": 2,
+      "v": 7
+    },
+    "fibonacci": {
+      "F_product": 8,
+      "F_u": 1,
+      "F_v": 2,
+      "product_of_values": 2,
+      "u": 2,
+      "v": 3
+    }
+  },
+  "elliptic_curve_witness": {
+    "N": 91,
+    "affine_points_mod_N": 28,
+    "curve_a": 2,
+    "curve_b": 1,
+    "discriminant": -944,
+    "discriminant_gcd": 1,
+    "doublings": [
+      {
+        "denominator": 2,
+        "denominator_gcd": 1,
+        "input_point": [
+          0,
+          1
+        ],
+        "output_point": [
+          1,
+          89
+        ],
+        "target_multiplier": 2
+      },
+      {
+        "denominator": 87,
+        "denominator_gcd": 1,
+        "input_point": [
+          1,
+          89
+        ],
+        "output_point": [
+          28,
+          13
+        ],
+        "target_multiplier": 4
+      },
+      {
+        "denominator": 26,
+        "denominator_gcd": 13,
+        "factor": 13,
+        "input_point": [
+          28,
+          13
+        ],
+        "target_multiplier": 8
+      }
+    ],
+    "initial_point": [
+      0,
+      1
+    ],
+    "local_checks": [
+      {
+        "group_order": 5,
+        "point_order": 5,
+        "prime": 7,
+        "scalar_8_point": [
+          1,
+          2
+        ]
+      },
+      {
+        "group_order": 8,
+        "point_order": 8,
+        "prime": 13,
+        "scalar_8_point": null
+      }
+    ],
+    "naive_affine_points_plus_one": 29,
+    "projective_group_order_by_CRT": 40,
+    "scope": "Hand-selected arithmetic illustration; not an ECM performance benchmark."
+  },
+  "environment": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "implementation": "CPython",
+    "logical_cpus_reported": 9,
+    "machine": "x86_64",
+    "os": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "workers_used": 1
+  },
+  "exhaustive_prime_cases": [
+    {
+      "character_cases_including_trivial": 144,
+      "character_cases_nontrivial": 108,
+      "orders_including_trivial": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "prime": 7,
+      "primitive_root": 3,
+      "unit_pair_cases": 36
+    },
+    {
+      "character_cases_including_trivial": 400,
+      "character_cases_nontrivial": 300,
+      "orders_including_trivial": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "prime": 11,
+      "primitive_root": 2,
+      "unit_pair_cases": 100
+    },
+    {
+      "character_cases_including_trivial": 864,
+      "character_cases_nontrivial": 720,
+      "orders_including_trivial": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        12
+      ],
+      "prime": 13,
+      "primitive_root": 2,
+      "unit_pair_cases": 144
+    },
+    {
+      "character_cases_including_trivial": 7200,
+      "character_cases_nontrivial": 6300,
+      "orders_including_trivial": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        10,
+        15,
+        30
+      ],
+      "prime": 31,
+      "primitive_root": 3,
+      "unit_pair_cases": 900
+    },
+    {
+      "character_cases_including_trivial": 90000,
+      "character_cases_nontrivial": 80000,
+      "orders_including_trivial": [
+        1,
+        2,
+        4,
+        5,
+        10,
+        20,
+        25,
+        50,
+        100
+      ],
+      "prime": 101,
+      "primitive_root": 2,
+      "unit_pair_cases": 10000
+    }
+  ],
+  "fiber_mod31_sum10": {
+    "equal_pairs": [
+      [
+        5,
+        5
+      ],
+      [
+        20,
+        20
+      ]
+    ],
+    "ordered_count": 30,
+    "ordered_pairs": [
+      [
+        0,
+        10
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        7,
+        3
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        11,
+        29
+      ],
+      [
+        12,
+        28
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        14,
+        26
+      ],
+      [
+        15,
+        25
+      ],
+      [
+        16,
+        24
+      ],
+      [
+        17,
+        23
+      ],
+      [
+        18,
+        22
+      ],
+      [
+        19,
+        21
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        21,
+        19
+      ],
+      [
+        22,
+        18
+      ],
+      [
+        23,
+        17
+      ],
+      [
+        24,
+        16
+      ],
+      [
+        25,
+        15
+      ],
+      [
+        26,
+        14
+      ],
+      [
+        27,
+        13
+      ],
+      [
+        28,
+        12
+      ],
+      [
+        29,
+        11
+      ]
+    ],
+    "unequal_ordered_count": 28,
+    "unordered_count": 16
+  },
+  "files": {
+    "checks.json": {
+      "bytes": 9447
+    },
+    "index-tables.json": {
+      "bytes": 1997,
+      "sha256": "92104e22292e1e0f89b20d3b97737d43eb19fd90068b995d9d7d238bbf7dca29"
+    },
+    "semiprimes.csv": {
+      "bytes": 62520,
+      "sha256": "092ad74c9dcb8f425968f769d8cc37e04cd48f5bbb41f02e9513c4a69dc35fd3"
+    },
+    "verify.py": {
+      "bytes": 18700,
+      "sha256": "3e1d53727ef87778690e166839e2f621a4407c93c2ddeb33d50bc3778cadb20e"
+    }
+  },
+  "general_unit_fibers": {
+    "composite_modulus_count": 153,
+    "composite_ordered_pairs_checked": 604220,
+    "moduli_inclusive": [
+      2,
+      200
+    ],
+    "modulus_count": 199,
+    "ordered_pairs_checked": 1160877,
+    "product_unit_buckets": 12231
+  },
+  "measurement_notes": [
+    "Wall time uses time.perf_counter, one run; not a statistically stable microbenchmark.",
+    "Lookup timing includes Python iteration and output-list allocation; remainder reduction is timed separately.",
+    "Tables use supplied roots; validation proves each root is primitive by exhausting its cycle.",
+    "Known factors are used only to generate and verify the finite cohort, never as inputs to an N-only lookup.",
+    "tracemalloc covers a separate table-build/remainder/lookup pass; process RSS covers this entire Python process.",
+    "RSS conversion assumes Linux ru_maxrss in KiB. Reported logical CPU count may differ from the container CPU quota; no host-RAM total is inferred.",
+    "The CSV is a verification cohort, not a precomputed factor-answer index used by the lookup."
+  ],
+  "memory_bytes": {
+    "index_reachable_python_objects": 4664,
+    "process_peak_RSS": 15204352,
+    "separate_build_and_query_tracemalloc_current": 203792,
+    "separate_build_and_query_tracemalloc_peak": 203840
+  },
+  "scope": "Fresh finite checks; not a reproduction of the draft's unprovided run, not a factoring benchmark, and not a proof by testing.",
+  "semiprime_cohort": {
+    "N_max": 519811,
+    "N_min": 11021,
+    "cases_per_modulus": 600,
+    "count": 3000,
+    "generation": "First 3000 lexicographic pairs of distinct primes in [103,4093], grouped consecutively into five blocks of 600.",
+    "max_input_bits": 19,
+    "unique_N": 3000
+  },
+  "status": "all_checks_passed",
+  "timings_seconds": {
+    "cohort_generation": 0.005950883999958023,
+    "counterexamples_and_elliptic_verification": 0.0012407480001002114,
+    "elapsed_before_receipt_serialization": 0.40983299100003023,
+    "exhaustive_prime_identity_verification": 0.042582214000049134,
+    "general_unit_fiber_verification": 0.33271074100002807,
+    "index_build_and_root_validation": 3.0977999813330825e-05,
+    "known_factor_cohort_verification": 0.0005026729998007795,
+    "online_index_lookups_3000": 6.610899981751572e-05,
+    "query_setup_remainders_3000": 0.001579244000140534
+  },
+  "totals": {
+    "character_cases_including_trivial": 98608,
+    "character_cases_nontrivial": 87428,
+    "unit_pair_cases": 11180
+  }
+}

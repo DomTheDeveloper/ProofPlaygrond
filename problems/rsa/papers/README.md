@@ -2,6 +2,7 @@
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| One Product, Many Characters | [PDF](index-map/paper.pdf) · [TeX](index-map/paper.tex) · [Markdown](index-map/paper.md) | [Exact verifier](../code/index-map/) · [Measured evidence](../artifacts/index-map/) |
 | The Missing Sum: Algebra, Residues, and the Road to RSA Factoring | [PDF](missing-sum/paper.pdf) · [TeX](missing-sum/paper.tex) | [Written proofs](missing-sum/) · [Python](../code/missing-sum/) · [Measurements](../artifacts/missing-sum/) |
 | What a product determines about its factor sum | [PDF](sum-residues/paper.pdf) · [TeX](sum-residues/paper.tex) | [All 75 rows](../artifacts/sum-residues/residues.csv) · [Checks and timings](../artifacts/sum-residues/) |
 | Residue crossings and the factor sum modulo eight | [PDF](residue-crossings/paper.pdf) · [TeX](residue-crossings/paper.tex) | [Solver](../code/atlas-maps/#residue-crossings) · [Independent checks](../code/atlas-maps/check_crossings.py) |
