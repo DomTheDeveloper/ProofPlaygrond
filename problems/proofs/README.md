@@ -4,7 +4,7 @@ by Dom the Developer
 
 [Browse the proof directory](https://domthedeveloper.com/math/problems/proofs/) · [Mathematics work](../../)
 
-[Implicit midpoint counts in Sawtooth Search](../rsa/papers/sawtooth-implicit-ranks/) · [Counting Sawtooth survivors without scanning the interval](../rsa/papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](../rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](../rsa/papers/hurwitz-cutoff/) · [Checked arithmetic](../rsa/lean/HurwitzCutoffAudit.lean)
+[Locating the Sawtooth survivor](../rsa/papers/sawtooth-midpoint-decision/) · [Implicit midpoint counts in Sawtooth Search](../rsa/papers/sawtooth-implicit-ranks/) · [Counting Sawtooth survivors without scanning the interval](../rsa/papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](../rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](../rsa/papers/hurwitz-cutoff/) · [Checked arithmetic](../rsa/lean/HurwitzCutoffAudit.lean)
 
 ## Short proofs
 

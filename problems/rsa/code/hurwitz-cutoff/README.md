@@ -70,3 +70,13 @@ python3 problems/rsa/code/hurwitz-cutoff/check_isolation_1000.py
 This replays the [1,500 denominators](../../artifacts/sawtooth-isolation-tests/jacobi-1500.hex) in draw order and prints the [committed JSON](../../artifacts/sawtooth-isolation-tests/checks.json). Each line of the denominator file is one unsigned hexadecimal integer. The first 832 lines are the original fixed-input sample. The verifier checks the fixture primes, endpoints, true survivor, disjoint panels, all first-rejection counts and the finite numerical bounds in both proofs. It regenerates the 43,389 odd primes in increasing order. The true symbol is checked at every denominator. Each false candidate needs only its first rejection.
 
 For a fresh independent list, pass `--draw-new /tmp/independent-1500.hex` and replay it with `--replay /tmp/independent-1500.hex`. Drawing uses operating-system randomness and requires a new file path. Panel counts and hashes can vary across draws. From the Lean directory, `lake build` and `lake env lean -DwarningAsError=true HurwitzCutoffAudit.lean` check the [integer certificates](../../lean/RSA/Isolation1000.lean).
+
+## Weighted midpoint estimates
+
+The [midpoint paper](../../papers/sawtooth-midpoint-decision/) bounds the total false weight in a prefix. Reproduce its [window sizes, toy-prefix tests and finite model checks](../../artifacts/sawtooth-midpoint-decision/checks.json) from the repository root.
+
+```sh
+python3 problems/rsa/code/hurwitz-cutoff/check_midpoint_information.py
+```
+
+The replay uses every candidate of two products with known factors and the archived 1,500 denominators. It reads the RSA-280 modulus to calculate the balanced window and reads the 108-bit benchmark to calculate the full-sweep projection. The [Lean companion](../../lean/RSA/MidpointInformation.lean) verifies the Boolean trade-volume bound and the two integer inequalities used for the failure probabilities.

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/sawtooth-midpoint-decision/">
+<title>Locating the Sawtooth survivor</title>
+<style>
+body{max-width:43rem;margin:2.5rem auto;padding:0 1rem;font:1.1rem/1.5 Georgia,serif;color:#19252d}
+h1,h2{line-height:1.15} a{color:#185168} nav,footer{font-size:.95rem} footer{margin-top:2rem}
+table{border-collapse:collapse}th,td{padding:.3rem .7rem;text-align:right;border-bottom:1px solid #bbb}
+th:first-child,td:first-child{text-align:left}caption{text-align:left;margin-bottom:.4rem}
+@media(max-width:34rem){th,td{padding:.2rem .3rem}}
+</style>
+</head>
+<body>
+<nav><a href="../../">RSA collection</a> · <a href="../sawtooth-search-iv/">Sawtooth Search IV</a> · <a href="../sawtooth-isolation-tests/">Half-sum isolation</a></nav>
+<main>
+<h1>Locating the Sawtooth survivor</h1>
+<p>For <i>N</i> = <i>pq</i>, the half-sum <i>u</i> = (<i>p</i> + <i>q</i>)/2 is the unique integer in the balanced window for which <i>u</i>² − <i>N</i> is a square. A midpoint decision asks whether this integer lies in the prefix ending at <i>m</i>.</p>
+<p><a href="paper.pdf">Paper (PDF)</a> · <a href="paper.tex">TeX source</a> · <a href="../../lean/RSA/MidpointInformation.lean">Lean proofs</a></p>
+<h2>A weighted prefix</h2>
+<p>Give each candidate that fails <i>r</i> tests weight 4<sup>−<i>r</i></sup>. The true half-sum has weight one. For a fixed balanced product of at most 1,000 bits, the total false weight is below 1/4 with probability greater than 1 − 2<sup>−286</sup> over 1,500 independent draws from the paper’s Jacobi test distribution. An additive estimate accurate to 3/8 would therefore decide the side. Computing this estimate quickly remains open.</p>
+<table>
+<caption>Exact weighted sums on products with known factors</caption>
+<thead><tr><th>Product</th><th>True half-sum</th><th>Correct prefix decisions</th></tr></thead>
+<tbody><tr><td>3,901</td><td>65</td><td>4 of 4</td></tr>
+<tr><td>2,016,991</td><td>1,504</td><td>86 of 86</td></tr></tbody>
+</table>
+<h2>The 280-digit window</h2>
+<p>Assuming the larger prime is at most twice the smaller one, the public RSA-280 modulus gives about 2.57 × 10<sup>138</sup> candidate integers. Bisection takes at most 460 correct midpoint decisions. The published 108-bit timing measures a fixed-cutoff count. At that same cutoff, each RSA-280 half contains more than 2.8 × 10<sup>121</sup> survivors.</p>
+<p>The paper also proves exact information bounds for individual yes/no queries and for joint pass counts in arbitrary binary test tables.</p>
+<p><a href="../../artifacts/sawtooth-midpoint-decision/checks.json">Verified data</a> · <a href="../../code/hurwitz-cutoff/check_midpoint_information.py">Python verifier</a> · <a href="../../code/hurwitz-cutoff/README.md">Reproduction commands</a></p>
+</main>
+<footer><a href="../../../../">Mathematics work</a> · <a href="https://domthedeveloper.com/">Dom the Developer</a></footer>
+</body></html>

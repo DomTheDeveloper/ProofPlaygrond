@@ -4,6 +4,7 @@ import RSA.HurwitzPrefixRank
 import RSA.ImplicitRank
 import RSA.FixedCutoffReach
 import RSA.Isolation1000
+import RSA.MidpointInformation
 
 #print axioms HurwitzCutoff.belowBoth
 #print axioms HurwitzCutoff.betweenPrimes
@@ -50,3 +51,7 @@ import RSA.Isolation1000
 #print axioms SawtoothIsolation1000.panelCutoff359
 #print axioms SawtoothIsolation1000.conductorProduct
 #print axioms SawtoothIsolation1000.conditionalCutoff
+
+#print axioms SawtoothMidpointInformation.minimumTradeVolume
+#print axioms SawtoothMidpointInformation.weightedFixed
+#print axioms SawtoothMidpointInformation.weightedSimultaneous

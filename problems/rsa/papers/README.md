@@ -3,6 +3,7 @@
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
 | Sawtooth Search III | [PDF](sawtooth-search-iii/paper.pdf) · [TeX](sawtooth-search-iii/paper.tex) | [Proofs and checks](sawtooth-search-iii/) |
+| Locating the Sawtooth survivor | [PDF](sawtooth-midpoint-decision/paper.pdf) · [TeX](sawtooth-midpoint-decision/paper.tex) | [Python](../code/hurwitz-cutoff/check_midpoint_information.py) · [Lean](../lean/RSA/MidpointInformation.lean) · [Data](../artifacts/sawtooth-midpoint-decision/checks.json) |
 | Isolating the half-sum of a 1,000-bit semiprime | [PDF](sawtooth-isolation-tests/paper.pdf) · [TeX](sawtooth-isolation-tests/paper.tex) | [Python](../code/hurwitz-cutoff/check_isolation_1000.py) · [Lean](../lean/RSA/Isolation1000.lean) · [Data](../artifacts/sawtooth-isolation-tests/checks.json) |
 | Implicit midpoint counts in Sawtooth Search | [PDF](sawtooth-implicit-ranks/paper.pdf) · [TeX](sawtooth-implicit-ranks/paper.tex) | [Python](../code/hurwitz-cutoff/implicit_rank.py) · [Lean](../lean/RSA/ImplicitRank.lean) · [Cutoff tests](../artifacts/sawtooth-implicit-ranks/cutoffs.json) |
 | Counting Sawtooth survivors without scanning the interval | [PDF](hurwitz-prefix-ranks/paper.pdf) · [TeX](hurwitz-prefix-ranks/paper.tex) | [Python](../code/hurwitz-cutoff/prefix_rank.py) · [Lean](../lean/RSA/HurwitzPrefixRank.lean) · [Census](../artifacts/hurwitz-prefix-ranks/checks.json) |
