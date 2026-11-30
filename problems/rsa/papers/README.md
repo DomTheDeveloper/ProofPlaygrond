@@ -2,6 +2,7 @@
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| What a product determines about its factor sum | [PDF](sum-residues/paper.pdf) · [TeX](sum-residues/paper.tex) | [All 75 rows](../artifacts/sum-residues/residues.csv) · [Checks and timings](../artifacts/sum-residues/) |
 | Residue crossings and the factor sum modulo eight | [PDF](residue-crossings/paper.pdf) · [TeX](residue-crossings/paper.tex) | [Solver](../code/atlas-maps/#residue-crossings) · [Independent checks](../code/atlas-maps/check_crossings.py) |
 | The fourth-root limit for Eisenstein arc certificates | [PDF](eisenstein-arcs/paper.pdf) · [TeX](eisenstein-arcs/paper.tex) · [Markdown](eisenstein-arcs/paper.md) | [Solver](../code/atlas-maps/) · [Experiments](../code/atlas-maps/eisenstein/) |
 | Sawtooth Search III | [PDF](sawtooth-search-iii/paper.pdf) · [TeX](sawtooth-search-iii/paper.tex) | [Proofs and checks](sawtooth-search-iii/) |

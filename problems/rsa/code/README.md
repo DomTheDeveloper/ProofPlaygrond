@@ -1,5 +1,7 @@
 # Reproducing the calculations
 
+[Factor-sum residue filters](atlas-maps/residues.py) · [Complete seven-prime tables and cost records](../artifacts/sum-residues/)
+
 [Semiprime atlas solver and the fixed −3 observation](atlas-maps/) · [Eisenstein arc searches and data](atlas-maps/eisenstein/)
 
 [Hurwitz cutoff and evaluator checks](hurwitz-cutoff/)

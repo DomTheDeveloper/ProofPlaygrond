@@ -27,7 +27,9 @@ DEFAULT_MAX_WORK = 250_000
 _INVALID = "Expected a product of two distinct primes in the supplied tooth interval"
 _PAGE = 32_768
 _SUM_MOD = 64 * 3 * 5 * 7
-_SQUARES = frozenset(x * x % _SUM_MOD for x in range(_SUM_MOD))
+_LOCAL_MODULI = (64, 3, 5, 7)
+_LOCAL_SQUARES = {m: frozenset(x*x % m for x in range(m // 2 + 1)) for m in _LOCAL_MODULI}
+_REPEATS = {m: ((1 << _SUM_MOD) - 1) // ((1 << m) - 1) for m in _LOCAL_MODULI}
 
 
 class SearchLimitExceeded(RuntimeError):
@@ -104,10 +106,70 @@ def hilo_slow(N, row_prime):
     return "HIGHER" if any(n % d == 0 for d in prime_rows(2, cutoff)) else "LOWER"
 
 
+@lru_cache(maxsize=sum(_LOCAL_MODULI))
+def _wheel_column(m, r):
+    squares = _LOCAL_SQUARES[m]
+    base = sum(1 << x for x in range(m) if (x*x - r) % m in squares)
+    return base * _REPEATS[m]
+
+
+def _half_sum_wheel(n_mod):
+    # The four moduli are coprime, so local square roots combine by CRT.
+    mask = _wheel_column(64, n_mod % 64)
+    for m in _LOCAL_MODULI[1:]:
+        mask &= _wheel_column(m, n_mod % m)
+    return mask
+
+
+_ORDER_AFTER = 16
+_ROW_PROBES = 16
+
+
+def _cold_offsets(mask, phase):
+    base = phase
+    bits = mask >> phase
+    next_base = _SUM_MOD
+    for _ in range(_ROW_PROBES):
+        if not bits:
+            base = next_base
+            next_base += _SUM_MOD
+            bits = mask
+        bit = bits & -bits
+        yield base + bit.bit_length() - 1
+        bits ^= bit
+
+
+class _WheelRow:
+    """Start with a bit mask. A frequently probed row gets a sorted offset array."""
+    __slots__ = ('mask', 'visits', 'ordered')
+
+    def __init__(self, mask):
+        self.mask = mask
+        self.visits = 0
+        self.ordered = None
+
+    def offsets(self, phase):
+        if self.ordered is None:
+            self.visits += 1
+            if self.visits < _ORDER_AFTER:
+                return _cold_offsets(self.mask, phase)
+            row = []
+            for i, byte in enumerate(self.mask.to_bytes((_SUM_MOD + 7) // 8, 'little')):
+                while byte:
+                    bit = byte & -byte
+                    row.append(8*i + bit.bit_length() - 1)
+                    byte ^= bit
+            # Pad by a whole probe, even when a row has fewer than 16 positions.
+            count = len(row)
+            tail = [row[j % count] + _SUM_MOD * (1 + j // count) for j in range(_ROW_PROBES)]
+            self.ordered = tuple(row + tail)
+        pos = bisect_left(self.ordered, phase, 0, len(self.ordered) - _ROW_PROBES)
+        return self.ordered[pos:pos + _ROW_PROBES]
+
+
 @lru_cache(maxsize=32)
-def _sum_residues(n_mod):
-    # A valid half-sum a must have a*a - N square modulo the whole wheel.
-    return tuple(a for a in range(_SUM_MOD) if (a * a - n_mod) % _SUM_MOD in _SQUARES)
+def _wheel_row(n_mod):
+    return _WheelRow(_half_sum_wheel(n_mod))
 
 
 @lru_cache(maxsize=4)
@@ -173,14 +235,13 @@ class _RowOracle:
         # p <= row iff its integer half-sum is at most a_stop.
         n = self.n
         a_start = max(self.a_min, a_start)
-        residues = _sum_residues(n % _SUM_MOD)
-        base = a_start - a_start % _SUM_MOD
-        i = bisect_left(residues, a_start - base)
-        for _ in range(16):
-            if i == len(residues):
-                base += _SUM_MOD
-                i = 0
-            a = base + residues[i]
+        wheel = _wheel_row(n % _SUM_MOD)
+        if not wheel.mask:
+            return "HIGHER"
+        phase = a_start % _SUM_MOD
+        base = a_start - phase
+        for offset in wheel.offsets(phase):
+            a = base + offset
             self.a_min = a
             if a > a_stop:
                 return "HIGHER"
@@ -191,7 +252,6 @@ class _RowOracle:
                 self.witness = a + b
                 return _direction(self.witness, row)
             self.a_min = a + 1
-            i += 1
         return None
 
     def compare(self, low, row):

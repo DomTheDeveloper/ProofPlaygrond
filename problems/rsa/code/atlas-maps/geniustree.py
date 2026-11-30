@@ -5,6 +5,7 @@ from functools import lru_cache
 from math import gcd, isqrt
 import json
 from crossings import COSTS as CROSSING_COSTS, DEFAULT_MODULI, DEFAULT_TWO_SQUARE_STEPS, measure_crossings
+from residues import candidate_sums, local_charts, square_table, sum_residues
 from eisenstein.observation import DEFAULT_BLOCK_LIMIT, measure as measure_minus3
 
 
@@ -166,6 +167,8 @@ def affine_candidates(n, ell, h, k):
     n0 = n % ell
     if n0 == 0:
         raise ValueError("unit chart excludes ell dividing N")
+    if ell in MODULI:
+        return {(h * s + k * n0) % ell for s in sum_residues(n0, ell)}  # PUBLIC_SUM_SET
     return {(h * (x + n0 * pow(x, -1, ell)) + k * n0) % ell
             for x in range(1, ell)}  # PUBLIC_SUM_SET
 
@@ -179,6 +182,13 @@ def affine_size(n, ell):
 
 
 def affine_accepts(n, ell, h, k, target):
+    if ell in MODULI:
+        if h % ell == 0:
+            raise ValueError("base is not invertible for the given modulus")
+        r = n % ell
+        z = (target - (k % ell) * r) % ell
+        flags, _ = square_table(ell)
+        return bool(flags[(z*z - 4*(h % ell)**2*r) % ell])  # PUBLIC_SUM_TEST
     s = ((target - k * n) * pow(h, -1, ell)) % ell
     delta = (s*s - 4*n) % ell
     return pow(delta, (ell-1)//2, ell) != ell-1  # PUBLIC_SUM_TEST
@@ -236,7 +246,7 @@ def basic_profile(n):
             continue
         chi = pow(n, (ell-1)//2, ell)
         unit[str(ell)] = {"N_mod": n % ell, "legendre_product": 1 if chi == 1 else -1,
-                          "possible_sum_residues": sorted(affine_candidates(n, ell, 1, 0)),
+                          "possible_sum_residues": list(sum_residues(n, ell)),
                           "quartic_power_sum_squared": public_quartic_moment(n, ell)}
     # This test certifies compositeness on failure; passing supplies no primality proof.
     witness = pow(2, n - 1, n)
@@ -249,7 +259,7 @@ def basic_profile(n):
                 "rank2_rank3_decimal_exact":"O(D log^2(2D)) after decoding and prime setup",
                 "rank2_5_mod_fixed":"O(D log^2(2D)) warm after decoding, with fixed rank and modulus",
                 "small_divisors":"O(46*b*log^2(199))", "fermat":"O(b^3) schoolbook bit operations",
-                "affine_sets":"O(sum_ell (b*t + ell*t^3)), t=ceil(log2 ell), including explicit sets",
+                "affine_sets":"O(sum_ell (b*t+ell*t^2)) schoolbook bit operations with a fixed chart, t=ceil(log2 ell); includes explicit lists",
                 "factor_label":"conditional on N=pq, p>q prime. Public computations accept all integers N>=2."}}
 
 
@@ -265,10 +275,33 @@ FILTER_SQUARES = {ell:{x*x%ell for x in range(ell)} for ell in FILTER_MODULI}
 
 def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           minus3_multiplicity=None, crossing_moduli=DEFAULT_MODULI,
-          lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS):
+          lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS, sum_window=None):
     from public_catalog import public_catalog
     from compile_order import compiled_order
     ans = basic_profile(n)
+    ans["sum_gap_residues"] = local_charts(n)
+    ans["costs"]["sum_gap_residues"] = {
+        "model": "word RAM for the seven primes <=19; b is the input bit length; w is word width",
+        "T_build": "O(sum ell) for square flags, plus up to O(sum ell^2) to generate all cached rows",
+        "T_setup": "O(7*ceil(b/w)) small-modulus reductions per N",
+        "T_online": "O(sum ell) to materialize the three sorted output lists",
+        "T_verify": "optional O(sum ell^2) independent local pair enumeration",
+        "S_index": "13 bytes for the packed square flags; up to O(sum ell^2) words with decoded rows cached",
+        "S_peak": "index, input and O(sum ell) output words",
+    }
+    if sum_window is not None:
+        low, high = sum_window
+        ans["sum_window"] = {"low": low, "high": high,
+                             "compatible_sums": list(candidate_sums(n, low, high))}
+        ans["costs"]["sum_window"] = {
+            "model": "seven fixed primes; W=256, J parity positions, K survivors, D=ceil((W+38)/w), a=max bit length of interval endpoints and N",
+            "T_build": "O(sum ell^2 + D*sum ell) word operations for the fixed primes",
+            "T_setup": "O(7*ceil(b/w)) to select the seven index rows, once per N",
+            "T_online": "O((1+ceil(J/W))*7*(D+ceil(a/w))+K*(D+ceil(a/w))) word operations",
+            "T_verify": "local list: scalar replay O(7*J*ceil(a/w)); optional integer square and product check O(a^2) bits per candidate",
+            "S_index": "O(D*sum ell) words of periodic masks plus O(sum ell) square data",
+            "S_peak": "index, O(D+ceil(a/w)) workspace words and O(K*ceil(a/w)) output words",
+        }
     observation = measure_minus3(n, ans["proper_small_divisors_through_199"],
                                  max_blocks=minus3_blocks, multiplicity=minus3_multiplicity)
     ans["minus3"] = observation
@@ -320,7 +353,13 @@ if __name__ == "__main__":
                          help="maximum square coordinates to test (default: %(default)s)")
     squares.add_argument("--two-square-all", dest="two_square_steps", action="store_const", const=None,
                          help="allow the entire two-square search, up to 1+floor(sqrt(N/2)) coordinates")
+    parser.add_argument("--sum-window", nargs=2, type=int, metavar=("LOW", "HIGH"),
+                        help="list locally compatible factor sums in this inclusive interval")
+    parser.add_argument("--sieve-index-limit", type=int, default=100000,
+                        help="bound the existing optional prime index")
     args = parser.parse_args()
+    if args.sum_window is not None and args.sum_window[0] > args.sum_window[1]:
+        parser.error("the sum window must satisfy LOW <= HIGH")
     if args.minus3_blocks is not None and args.minus3_blocks < 0:
         parser.error("--minus3-blocks must be nonnegative")
     if args.minus3_multiplicity is not None and args.minus3_multiplicity < 1:
@@ -334,4 +373,5 @@ if __name__ == "__main__":
     print(json.dumps(solve(args.N, minus3_blocks=args.minus3_blocks,
                            minus3_multiplicity=args.minus3_multiplicity,
                            crossing_moduli=args.crossing_moduli or DEFAULT_MODULI,
-                           lucas_probe=args.lucas, two_square_steps=args.two_square_steps), indent=2))
+                           lucas_probe=args.lucas, two_square_steps=args.two_square_steps,
+                           sieve_index_limit=args.sieve_index_limit, sum_window=args.sum_window), indent=2))

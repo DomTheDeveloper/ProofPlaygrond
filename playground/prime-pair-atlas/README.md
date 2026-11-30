@@ -10,6 +10,8 @@ The existing function-map work distinguishes recovering factors from a supplied 
 
 Use the repository's tooth $t=\pi(p)-1$. At a numerical row cut $R>\sqrt N$, first check the equality case. After a miss, $p>R$ is equivalent to $q\le\lfloor(N-1)/R\rfloor$. The supplied pseudocode instead queries $[q\le M]$ at its own smaller-factor midpoints. Record the coordinate, cut, tie rule and any cost of turning a tooth ordinal into a prime label. This makes two paths comparable. [Row definitions and cofactor-threshold identity](../../problems/rsa/sawtooth-search/FORMULAS.md)
 
+The [sum and gap residue study](../../problems/rsa/papers/sum-residues/) implements the seven-prime charts in the atlas solver. Its [per-input benchmarks and exhaustive checks](../../problems/rsa/artifacts/sum-residues/) cover scalar, tiled and frequently reused rows.
+
 ## Five records for the atlas
 
 Parent entry `factoring/public-to-private-bridge-program`. Each child has a mathematical claim and a separate evidence record. The empirical numbers below come from the supplied account. It names Python 3.13, SymPy 1.14 and one core. The two original scripts, numeric seeds and raw output were unavailable for this intake.

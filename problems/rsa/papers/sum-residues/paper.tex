@@ -1,0 +1,181 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.86in,top=0.83in,bottom=0.84in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{172F3B}\definecolor{accent}{HTML}{006B67}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={What a product determines about its factor sum},pdfauthor={Dom the Developer}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\textsf{MATHEMATICS WORK}}\rhead{\small\textsf{SEMIPRIME RESIDUE ATLAS}}\cfoot{\small\thepage}
+\setlength{\headheight}{13pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\topic}[1]{\vspace{2pt}{\color{accent}\large\bfseries\sffamily #1}\par}
+\newcommand{\pageheading}[1]{{\color{ink}\huge\bfseries\sffamily #1}\par\vspace{5pt}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\field}{\mathbb F_\ell}
+\newcommand{\QR}{\mathcal Q_\ell}
+\newcommand{\Sset}{\mathcal S_\ell}
+\newcommand{\Kset}{\mathcal K_\ell}
+\newcommand{\unit}[1]{\textsf{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+{\color{accent}\small\sffamily COMPUTATIONAL NUMBER THEORY \hfill 30 NOVEMBER 2026}\par\vspace{7pt}
+\pageheading{What a product determines about its factor sum}
+{\large\sffamily Exact local information, reusable tables and a bounded sawtooth search}\par
+{\small\sffamily @domthedeveloper}\par
+Let $N=pq$ with distinct primes $q<p$. For any odd prime $\ell$, the product residue alone determines a list of possible values of $(p+q)^2\bmod\ell$. We classify precisely when that list has one element. For $\ell=5$ and $N\equiv2,3\pmod5$ the answer is $2N\bmod5$. We give the complete seven-prime tables, implement them in \code{solve(N)}, and measure the cost of using them in a search for the larger prime row.
+
+\topic{The two local equations}
+Work in $\field$ and put $r=N\bmod\ell$, $\QR=\{a^2:a\in\field\}$, including zero. All possible local sums and directed gaps are
+\[
+ \Sset(r)=\{s:s^2-4r\in\QR\},\qquad
+ \{u-v:uv=r\}=\Sset(-r).
+\]
+Indeed $u+v=s$ and $uv=r$ imply $(u-v)^2=s^2-4r$. Conversely a square root $d$ gives $u=(s+d)/2$ and $v=(s-d)/2$. Replacing $v$ by $-v$ proves the gap identity. When $r=0$, every field element occurs as a sum and a gap. The squared-sum projection is
+\[
+ P_\ell(r)=\{s^2:s\in\Sset(r)\}=\QR\cap(4r+\QR).
+\]
+The local sum sieve and weighted linear forms on modular hyperbolas have been studied by Hittmeir [1].
+
+\topic{Classification of the singleton cases}
+Write $\chi$ for the quadratic character, with $\chi(0)=0$. For $r\ne0$,
+\[
+ |\Sset(r)|=\frac{\ell+\chi(r)}{2},\qquad
+ |P_\ell(r)|=\frac{\ell+\chi(r)+1+\chi(-r)}{4}.
+\]
+The involution $u\mapsto r/u$ on $\field^\times$ has $1+\chi(r)$ fixed points. Each orbit gives one sum, because the roots of $X^2-sX+r$ are precisely the two possible coordinates. The sum set is closed under negation. Squaring identifies opposite nonzero sums, and zero occurs exactly when $-r$ is a square. This proves both formulas.
+
+For $\ell\equiv3\bmod4$, $|P_\ell(r)|=(\ell+1)/4$. For $\ell\equiv1\bmod4$, it is $(\ell+1+2\chi(r))/4$. Thus for a unit product a singleton occurs precisely at $\ell=3$, or at $\ell=5$ with $\chi(r)=-1$. At $\ell=3$ the squared sum is $1$ for $r=1$ and $0$ for $r=2$. At $\ell=5$ with $r=2,3$, put $z=p/q$ in the field. Then $z$ is a nonsquare, so $z=2$ or $3$, and $z^{-1}=-z$. Hence
+\[
+ \boxed{(p+q)^2\equiv 2N,\quad (p-q)^2\equiv-2N \pmod5.}
+\]
+When $r=0$, $P_\ell(0)=\QR$ has $(\ell+1)/2$ elements. These lists describe the local product equation. If $r=0$ and the distinct-prime promise is imposed, exactly one factor equals $\ell$. The true squared sum belongs to $\QR\setminus\{0\}$, which is a singleton for $\ell=3$. The full input can determine the precise residue in every such divisible case.
+
+\newpage
+\pageheading{From seven square flags to 75 rows}
+For $r\ne0$, let $\varepsilon=\chi(r)$. Only two normalized squared-sum sets are needed per prime:
+\[
+ K_{\ell,\varepsilon}=\{z:\chi(z),\chi(z-4)\in\{0,\varepsilon\}\},\qquad
+ P_\ell(r)=rK_{\ell,\varepsilon}.
+\]
+Indeed $rz$ and $r(z-4)$ must both be squares or zero. The corresponding squared gaps are $r(K_{\ell,\varepsilon}-4)$. This evaluation uses a small-modulus product and requires no square root. For the unnormalized signed rows, test $0\le s\le\lfloor\ell/2\rfloor$ against the square flags and mirror the accepted nonzero residues. For an affine target $v=h(p+q)+kr$ with $h$ invertible, the test is $(v-kr)^2-4h^2r\in\QR$.
+
+\begin{center}\small
+\begin{tabular}{rlll}\toprule
+$\ell$ & Square flags (hex bytes) & $K_{\ell,-1}$ & $K_{\ell,1}$\\\midrule
+3 & \texttt{03} & 0 & 1\\
+5 & \texttt{13} & 2 & 0, 4\\
+7 & \texttt{17} & 0, 3 & 1, 4\\
+11 & \texttt{3b 02} & 0, 6, 10 & 4, 5, 9\\
+13 & \texttt{1b 16} & 2, 6, 11 & 0, 1, 3, 4\\
+17 & \texttt{17 a3 01} & 7, 10, 11, 14 & 0, 2, 4, 8, 13\\
+19 & \texttt{f3 0a 03} & 0, 3, 12, 14, 18 & 1, 4, 5, 9, 11\\\bottomrule
+\end{tabular}
+\end{center}
+Bit $j$ of each little-endian field record indicates $j\in\QR$. Concatenating the seven records occupies 13 bytes. An explicit signed-sum mask for every product class occupies $\sum_\ell\ell\lceil\ell/8\rceil=171$ bytes. The searchable CSV also prints gap, squared-sum and half-sum projections. Its 75 data rows occupy 4,953 bytes with header. Sizes here exclude interpreter objects.
+
+\topic{Precomputation and cost model}
+Charge $\mathcal C=(B,S,L,V,I,P)$ for shared build, per-product preparation, online work, verification, stored index and peak space. A $w$-bit word holds $\ell^2$ for these moduli. Put $d=\lceil b/w\rceil$, $k=\#\{\ell\}$, $H=\sum\ell$, $J=\sum\ell^2$, and $D=\lceil(W+2\max\ell)/w\rceil$. The input is resident and has $b$ bits. The following bounds are word operations and words unless marked otherwise. Independent row verification can enumerate all local pairs in $O(J)$ work. The implementation streams or caches outputs as stated.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYYY@{}}\toprule
+Index & $B,S$ & $L,V$ & $I,P$\\\midrule
+Square flags with half-squares & $O(H),O(kd)$ & $O(H),O(J)$ for one full chart & $O(H)$ decoded, $O(H+d)$ peak before row caching\\
+Every explicit sorted row & $O(J),O(kd)$ with word masks or histogram construction on these fields & $O(k)$ shared row references, $O(H)$ copying, $O(J)$ audit & $O(J)$ words expanded, $O(J+d)$ peak\\
+Two normalized shapes & $O(H),O(kd)$ & $O(H),O(J)$ for explicit squared lists & $O(H)$, $O(H+d)$ peak\\
+Tiled half-sum masks & $O(J+DH),O(kd)$ & $O(k(D+d))$ per block plus emission and verification below & $O(DH+H)$, plus input, live block and outputs\\\bottomrule
+\end{tabularx}
+\end{center}
+The program lazily retains the 75 small signed rows. Misses cost $O(\ell)$ each, paid online if the index was cold. Materializing all such rows adds $O(J)$ build work and resident words. The portable 13-byte representation regenerates the local data. The experimental full-row builder uses Python sets and sorting, with an $O(\sum\ell^2\log\ell)$ conservative bound for that implementation under ordinary expected set costs.
+
+\newpage
+\pageheading{What the stored representation buys}
+All new timings below are elapsed measurements on one pinned core of an Intel Xeon Platinum 8573C, 64-bit Linux, CPython 3.12.14. Each table reports medians from three rounds. Separate runs trace Python allocations. Sampling, prime-label construction and independent differential audits are recorded outside the timed search. The online search receives only $N$, public bounds and the built index.
+
+\topic{Materializing all 45 local sum charts through 199}
+For 256 distinct generated 39--40-bit products we compared identical sorted row values. $V$ compares with independently enumerated reference rows. The full-row implementation may return references to its immutable sorted rows. The actual JSON solver also copies, formats and computes its other fields.
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Method & Build ms & First $\mu$s & Warm $S+L+V$ $\mu$s & $\overline T_{256}$ $\mu$s & Peak bytes\\\midrule
+Inverse at each coordinate & 0 & 1,144.3 & 1,144.14 & 1,144.14 & 31,720\\
+Store coordinate inverses & 0.899 & 1,519.1 & 440.70 & 443.69 & 67,640\\
+Square flags and symmetry & 0.317 & 555.6 & 251.44 & 253.26 & 70,110\\
+Store every sorted row & 59.848 & 59,883.4 & 17.12 & 252.69 & 4,158,664\\\bottomrule
+\end{tabular}
+\end{center}
+Using median builds $B$ and mean per-input charges $t$, a dearer index first wins in this constant-rate estimate at the least positive integer $Q$ with $B_1+Qt_1<B_0+Qt_0$. Storing every sorted row breaks even at an estimated 255 distinct inputs against square flags, or 54 against repeated inversion. Check the per-round records when interpreting a near tie. For measured first answers we use $B+S_1+L_1+V_1$. Each measured amortized value uses $(B+\sum_i(S_i+L_i+V_i))/Q$ in that same round.
+
+\topic{Tiling 256 compatible-sum tests}
+For the seven fixed primes build a bit word for one period of half-sums $a$ satisfying $a^2-r\in\QR$ and repeat its bits. On sums $s_0+2j$ start at phase $s_0\,2^{-1}\bmod\ell$. Shifting seven masks and taking their intersection gives all compatible offsets $j$ at once. This follows because $(s_0+2j)^2-4r=4((s_0/2+j)^2-r)$ in each field. The row-padded, fixed-width byte representation would occupy 2,604 bytes. The Python peak includes tables, interpreter work and outputs.
+
+Hold the endpoints, the 256-position window, the order of candidates, the cap of eight accepted square tests per end and the descent rule fixed. Times charge the whole bounded attempt, including product verification on hits. The higher-precision phase ledger and first inputs are in \code{benchmark.json}.
+\begin{center}\small
+\begin{tabular}{llrrrr}\toprule
+Public factor interval & Strategy & Build $\mu$s & First $\mu$s & Warm $\mu$s & Amort. $\mu$s\\\midrule
+$[257,4093]$ & Euler, no index & 0 & 28.2 & 58.53 & 58.53\\
+4,096 distinct inputs & Scalar masks & 221.67 & 247.4 & 35.85 & 35.90\\
+ & Tiled masks & 174.17 & 198.2 & 8.09 & 8.13\\\midrule
+$[2^{19},2^{20}-1]$ & Euler, no index & 0 & 178.6 & 149.42 & 149.42\\
+1,024 distinct inputs & Scalar masks & 194.16 & 299.7 & 80.23 & 80.43\\
+ & Tiled masks & 172.49 & 198.0 & 8.20 & 8.37\\\bottomrule
+\end{tabular}
+\end{center}
+The tiled method paid for its build against Euler at an estimated four and two distinct inputs, respectively. Against scalar masks the estimates were one input in both cohorts. Traced peaks for the tiled method were 203,838 and 109,538 bytes. The new cohort benchmark took 16.83 seconds including generation, heap traces and exhaustive audits.
+
+\newpage
+\pageheading{Where a public value becomes factor information}
+Define the numeric tooth to be its larger prime $p$ in the prime-product row ordering [2]. For a numeric midpoint $x\ge\sqrt N$, the sign of $(p-x)(x-q)$ decides $p>x$, since $x>q$. A public interval $[l,u]$ containing $S=p+q$ suffices whenever both endpoints decide the comparison the same way. Rank-based bisection has a separate prime rank/select cost.
+
+\topic{C and F mandatory stops}
+\begin{verbatim}
+1  r = N mod 5
+2  if r in {2,3}: return 2*r mod 5 as (p+q)^2 mod 5
+3  get public even bounds [L,U] containing p+q
+4  screen capped windows from both ends; let s be a surviving sum
+5  h = isqrt(s*s-4*N)
+6  if h*h == s*s-4*N and parity holds: form q,p and verify q*p == N
+7  if l*x > x*x+N: HIGHER; if u*x <= x*x+N: LOWER; else undetermined
+8  if ell divides N: t = (N mod ell^2)//ell; return t as sum mod ell
+   under the distinct-prime promise
+\end{verbatim}
+Lines 1--2 form an independent local query. The state at line 2 is $(N,r)$, the modulus and the proved formula. For fixed 5 its tuple is $(0,O(d),O(1),O(d),0,O(d))$ in words including input and optional recomputation. It is uniform in $b$. With $N=77$ and $247$ the product residue is 2 for both, while the actual sums are 18 and 32. Choosing a sign from the product residue alone fails on these examples.
+
+Line 8 is a separate uniform stop. The inputs are $N$, the fixed prime $\ell$, and the product promise. Writing $N=\ell v$ proves $p+q\equiv v\equiv t\bmod\ell$. The true gap is $t$ when $N>\ell^2$ and $-t$ when $N<\ell^2$. The tuple is $(0,O(d),O(1),O(d),0,O(d))$ in words. The initial divisibility test need only succeed for this particular prime.
+
+Lines 3--7 form the bounded search. Given public $A\le q<p\le B_0$, put $q_0=\max(A,\lceil N/B_0\rceil)$. Use the least even integer at least $2\sqrt N$ and the greatest even integer at most $q_0+\lfloor N/q_0\rfloor$. The function $y+N/y$ decreases for $0<y\le\sqrt N$. The first surviving sum at either end improves the corresponding bound. An end with no survivor retains its initial bound. At line 6 we have $N,A,B_0$, the index, a public $s$, the nonnegative discriminant and its exact root candidate $h$. The crossing is $(q,p)=((s-h)/2,(s+h)/2)$ after testing $1<q<p$ and the product. At line 7 the state adds $x,l,u$ and the invariant $l\le S\le u$. The crossing is $[p>x]=[Sx>x^2+N]$ for a certified sign.
+
+For $v$ emitted survivors, each low-bit extraction costs $O(D)$ word operations and forming a full sum costs $O(d)$. An integer square and witness verification cost $O(b^2)$ bits with schoolbook arithmetic. Each bisection takes at most $b$ comparisons with $O(b^2)$ bit work each. Add the tiled build, reductions and block costs on page 2. With fixed cutoffs the algorithm returns a certified answer or an abstention in polynomial bit time. Total classical recovery first lacks a guarantee at line 4 that a capped window contains the true sum, and at line 7 that the interval decides every required midpoint.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Prime-factor interval & Correct teeth / inputs & Certified / true-path probes & Exact square tests\\\midrule
+$[257,4093]$, fresh & 3,563 / 4,096 & 38,133 / 44,180 & 8,711\\
+$[2048,4093]$, exhaustive & 32,385 / 32,385 & 306,962 / 306,962 & 38,314\\
+$[2^{19},2^{20}-1]$, fresh & 178 / 1,024 & 3,008 / 17,903 & 3,643\\\bottomrule
+\end{tabular}
+\end{center}
+Teacher decisions were used only to score the true path after an abstention. The complete-search column runs independently and stops at its first unresolved cut. The scalar and tiled versions produced the same brackets, witnesses and square counts on each input. At $N=47{,}897$, screening $[430,446]$ gives only $438$. Its discriminant is $256$ and $211\cdot227=47{,}897$.
+
+\newpage
+\pageheading{How often a row gets reused}
+The separate \code{getPairs} implementation uses the half-sum $a=(p+q)/2$ for odd $N$ and the period $M=64\cdot3\cdot5\cdot7=6720$. The factor 64 matters. A square root modulo $M$ exists precisely when one exists in each of its four coprime components. The new wheel tiles the four local predicates, intersects them, and visits set bits in increasing order with wraparound. The actual nontrivial square check, work budget and public trace retain the same meaning.
+
+The first 15 calls to a cached row iterate its bits. On visit 16, the implementation stores its sorted offsets with 16 extra wraparound entries. Different products with the same $N\bmod M$ can reuse that row. The threshold is an engineering choice. A pilot with different random seeds showed that permanent bit iteration was slower on repeatedly visited rows. The following comparison uses fresh seeds after that choice. A cache holds at most 32 full rows and 79 local columns.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Same low-row kernel & Previous scan & Packed only & Adaptive\\\midrule
+256 distinct keys, mean probe $\mu$s & 625.42 & 17.76 & 17.89\\
+First distinct input including build, $\mu$s & 1,490.64 & 99.12 & 71.08\\
+Amortized per distinct input, $\mu$s & 627.83 & 17.96 & 18.00\\
+Traced peak bytes & 269,008 & 96,040 & 96,040\\\midrule
+One product, 256 offsets, mean probe $\mu$s & 9.84 & 15.44 & 6.82\\
+Total for that one product including build, ms & 3.117 & 3.979 & 1.773\\
+Traced peak bytes & 23,908 & 17,492 & 20,544\\\bottomrule
+\end{tabular}
+\end{center}
+Each timed probe uses 16 candidate slots and compares the old and new return, budget, next half-sum and witness. For the adaptive wheel, median initial build was $27.61\,\mu$s in the distinct-key run and $26.22\,\mu$s in the one-product run. Remaining lazy build is charged when a row or column is first encountered. The distinct-key input estimate favors the adaptive wheel at one input. The repeated workload has $Q=1$.
+
+For variable period $M$ whose local moduli fit a word, put $d_M=\lceil M/w\rceil$. A new output-row intersection takes $O(kd_M)$ word work after its columns are available. A new short local column of period $m$ costs $O(m+d_M)$ for these one-word base patterns. Prebuilding all columns costs $O(\sum m^2+d_M\sum m)$ once repetition multipliers are available. The measured code builds those multipliers once by small-word division in $O(kd_M)$. Promotion expands $R$ survivors in $O(M+R)$ simple steps and adds $O(R)$ words for that row. An ordered probe costs $O(\log(R+1)+16)$ index work. Bit iteration costs $O(16d_M)$. Per-product preparation includes $O(d)$ reduction, factor verification costs $O(b^2)$ bits and the square tests are charged separately. Index and peak bounds include all resident columns and cached raw, decoded and padded rows. Full \code{getPairs} can exhaust its budget or do additional trial work.
+
+The independent check covered all 45,158,400 wheel cells, all 4,225 product rows through 199, and 2,730 historical budget/trace cases. On 48 generated products the complete \code{solve} call with the prime-index and minus-three block caps set to zero and the other crossing probes at their defaults took 32.54 ms previously and 29.12 ms with the additional fields. The external comparison hashed all inherited outputs. Most execution time in this profile is outside the residue calculation.
+
+{\small\raggedright [1] M. Hittmeir, \emph{Integer factorization as subset-sum problem}, Journal of Number Theory (2023). \href{https://doi.org/10.1016/j.jnt.2023.02.010}{doi:10.1016/j.jnt.2023.02.010}.\par
+[2] OEIS Foundation, \href{https://oeis.org/A339116}{A339116}, squarefree semiprimes grouped by larger prime.}
+\end{document}
