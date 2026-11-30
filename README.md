@@ -106,7 +106,7 @@ by Dom the Developer
 
 - [Certified sawtooth decisions for balanced semiprimes](problems/rsa/papers/sawtooth-regulator/paper.pdf) · [Proofs and certificates](problems/rsa/lean/projects/sawtooth-regulator/)
 
-[Seven-volume research series](problems/rsa/README.md) · [Lean proofs and conjectures](problems/rsa/lean/) · [Research history](problems/rsa/RESEARCH-INDEX.md) · [Sawtooth studies and evidence](problems/rsa/artifacts/sawtooth/).
+[Seven-volume research series](problems/rsa/README.md) · [Lean proofs and conjectures](problems/rsa/lean/) · [Research history](problems/rsa/RESEARCH-INDEX.md) · [Prime-pair atlas work plan](playground/prime-pair-atlas/) · [Sawtooth studies and evidence](problems/rsa/artifacts/sawtooth/).
 
 - [RSA-2048 and the Comparison Products](https://domthedeveloper.com/math/problems/rsa/rsa-2048/) · [PDF](problems/rsa/rsa-2048/paper.pdf) · [LaTeX](problems/rsa/rsa-2048/paper.tex) · [Complete source](problems/rsa/rsa-2048/source.zip)
 - [Prime Products, Linear Programming, and Missing Binary Digits](https://domthedeveloper.com/math/problems/rsa/binary-product-polytopes/) · [PDF](problems/rsa/binary-product-polytopes/paper.pdf)

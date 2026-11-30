@@ -4,6 +4,8 @@
 
 [Character moments, regulator-ratio certification, fixed-field descent and structured 2048-bit recovery](papers/sawtooth-regulator/paper.md) · [Eight source releases](artifacts/sawtooth-regulator/)
 
+The [prime-pair atlas work plan](../../playground/prime-pair-atlas/) collects the A–F brief, reported measurements and the next comparison of reusable indices.
+
 | Conversations or study family | What became precise | Where to look |
 | --- | --- | --- |
 | Prime-pair dumps, geometric inversion, tips, shards and fitted curves | Triangular indices are unique. A band in product height may cross many rows. Its best attainable exact-row accuracy is a count over those collisions. | [Sawtooth](sawtooth/paper.pdf) |
