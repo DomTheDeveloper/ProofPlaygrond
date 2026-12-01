@@ -30,12 +30,17 @@ that they are all **the same fact wearing different clothes** — and that fact 
 | `factors_from_sum` | `p,q` are the roots of `X² − (p+q)X + N` | sum + product ⟹ factors |
 | `dist_exclude` | `(c−1)² < 4abN ⟹ c ≤ aq + bp` | sound public-only exclusion certificate |
 | `dist_width` | `D = c² − 4abN < 2c` | the `N^{1/4}` covering ceiling |
+| `intersection_sound` | `(∀i, q ∈ Aᵢ) ⟹ q ∈ ⋂Aᵢ` | unification: intersect every sieve (needs **no axioms**) |
+| `singleton_recovery` | `⋂Aᵢ = {m} ⟹ q = m` | exact recovery, conditional on a singleton (**no axioms**) |
+| `isolating_q_is_factoring` | `q ∣ N ⟹ N = q·(N/q)` | the singleton IS a factor — recovery is factoring |
 
 `Audit.lean` confirms each depends only on `propext`, `Classical.choice`, `Quot.sound`.
 
 ## What it does **not** claim
 
-Nothing here factors anything, and nothing here beats GNFS.
+Nothing here factors anything, and nothing here beats GNFS. (Note: "RSA-280" is 280 **decimal
+digits** = 928 bits; a "280-**bit**" benchmark is ~84 digits, where QS beating GNFS is the
+textbook crossover, not an advance.)
 
 - The `*_decode` lemmas are the **forward** direction: observable ⟹ `p+q` ⟹ `{p,q}`. They
   show each observable is *equivalent* to the factorization — which is why computing it is hard.

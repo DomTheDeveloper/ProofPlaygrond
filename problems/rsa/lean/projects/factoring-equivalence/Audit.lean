@@ -14,3 +14,6 @@ import FactoringEquivalence
 #print axioms RSA.FactoringEquivalence.factors_from_sum
 #print axioms RSA.FactoringEquivalence.dist_exclude
 #print axioms RSA.FactoringEquivalence.dist_width
+#print axioms RSA.FactoringEquivalence.intersection_sound
+#print axioms RSA.FactoringEquivalence.singleton_recovery
+#print axioms RSA.FactoringEquivalence.isolating_q_is_factoring

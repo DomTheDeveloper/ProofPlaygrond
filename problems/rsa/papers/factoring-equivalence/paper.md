@@ -108,7 +108,7 @@ hidden.
 
 ## 4. The Lean development
 
-Library `RSA.FactoringEquivalence`, Lean 4.35.0, mathlib `56a0058`. Eleven theorems, no
+Library `RSA.FactoringEquivalence`, Lean 4.35.0, mathlib `56a0058`. Fourteen theorems, no
 `sorry`, no `native_decide`; the audit prints `[propext, Classical.choice, Quot.sound]` for
 each. The counting identities are one-line `ring` facts and their decodes are `omega` after a
 rewrite; the DIST lemmas are the only analytic content.
@@ -140,6 +140,40 @@ Decoding lemmas (`collision_decode`, `totient_decode`, `window_decode`) and
 `factors_from_sum` complete the equivalence: each returns `p+q`, from which the factor pair
 follows. `pillai_eq_collision` records that the Pillai gcd-sum of a semiprime is the same
 aggregate as the collision count.
+
+## 4a. Unification: the information-intersection framework
+
+The natural capstone is to stop treating the sieves separately and *intersect* them. Each sieve
+— HILO (direction), DIST (lower distance), UPPER (upper distance), REGION, ATLAS, RESIDUE,
+COUNT — emits a **certified admissible set** `A_i ⊆ ℕ` with `q ∈ A_i`. The framework claims that
+
+$$q \in \bigcap_i A_i,$$
+
+and that if the intersection is a singleton `{m}`, then `q = m` — exact recovery, no probability.
+
+**Both halves are true, and both are machine-checked** (`intersection_sound`,
+`singleton_recovery`). The telling fact is *how* trivial they are: the Lean audit reports that
+`intersection_sound` and `singleton_recovery` **depend on no axioms at all**. Soundness of
+"intersect everything" is pure set theory; it holds for *any* family of sets containing `q`,
+efficient or not, complete or not. It therefore certifies nothing about factoring.
+
+The content the framework needs is the two properties it does **not** supply:
+
+- **Completeness** — that the intersection actually *collapses to a singleton*. For the only
+  members computable from `N` (the DIST/ATLAS certificates of §3), each removes a `Θ(N^{1/4})`
+  slice, so the intersection stays `Θ(N^{1/2})`-wide until `Ω(N^{1/4})` of them are combined.
+  Nothing here shows a *sub*-`N^{1/4}` family that collapses it.
+- **Efficiency** — that the `A_i` are computable from `N` at all. HILO is the crux: an exact,
+  efficient HILO oracle (which side of `x` is `q` on?) collapses the intersection by binary
+  search in `O(log N)` steps and breaks RSA outright. No such general oracle is known; it is the
+  open problem, not a lemma.
+
+And the framework's own output betrays the circularity: `isolating_q_is_factoring` proves that
+*the singleton `q`, once produced, is literally a factor* — `N = q·(N/q)`. So "make the
+intersection a singleton, cheaply" is not a route to factoring; it **is** factoring, reworded as
+a set-shrinking problem. The unification is a correct and useful organizing principle for the
+*soundness* of the sieve zoo. It supplies no completeness and no efficiency, and it cannot,
+because supplying either would be the breakthrough itself.
 
 ## 5. What would actually count
 

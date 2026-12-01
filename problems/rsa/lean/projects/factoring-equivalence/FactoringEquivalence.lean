@@ -106,4 +106,30 @@ theorem dist_exclude (a b p q c : ℤ) (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (h
 theorem dist_width (a b N c : ℤ) (hc1 : (c - 1) ^ 2 < 4 * a * b * N) :
     c ^ 2 - 4 * a * b * N < 2 * c := by nlinarith [hc1]
 
+/-! ## 4. Unification: the information-intersection framework
+
+Each sieve (HILO, DIST, UPPER, REGION, ATLAS, RESIDUE, …) produces a *certified admissible set*
+`A i ⊆ ℕ` with `q ∈ A i`.  The "unified sawtooth framework" is the claim that intersecting them
+all pins down `q`.  The soundness of that claim is real and trivial; its *content* — that the
+intersection becomes a singleton, cheaply — is unproved and is exactly factoring. -/
+
+/-- **Soundness / preservation.** If every certified set contains the true factor `q`, so does
+    their intersection.  This is the *entire* mathematical content of "intersect every sieve":
+    it holds for any family whatsoever, efficient or not, complete or not. -/
+theorem intersection_sound {ι : Type*} (q : ℕ) (A : ι → Set ℕ) (h : ∀ i, q ∈ A i) :
+    q ∈ ⋂ i, A i := Set.mem_iInter.mpr h
+
+/-- **Singleton recovery.** If the combined intersection is a singleton `{m}`, then the true
+    factor equals it: `q = m`.  Exact, not probabilistic — but conditional on the intersection
+    actually being a singleton, which no efficient family is known to achieve. -/
+theorem singleton_recovery {ι : Type*} (q m : ℕ) (A : ι → Set ℕ) (h : ∀ i, q ∈ A i)
+    (hs : (⋂ i, A i) = {m}) : q = m :=
+  Set.mem_singleton_iff.mp (hs ▸ Set.mem_iInter.mpr h)
+
+/-- **Recovery is factoring.** The framework's output, once it is the singleton `q`, is literally
+    a factor of `N`: `N = q · (N / q)`.  So isolating the singleton *is* producing a
+    factorization; the intersection framework relocates no difficulty and removes no barrier. -/
+theorem isolating_q_is_factoring (N q : ℕ) (hq : q ∣ N) : N = q * (N / q) :=
+  (Nat.mul_div_cancel' hq).symm
+
 end RSA.FactoringEquivalence
