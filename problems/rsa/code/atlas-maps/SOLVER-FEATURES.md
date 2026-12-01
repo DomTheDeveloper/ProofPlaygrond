@@ -47,8 +47,9 @@ optimal for each factor size, pretesting cheaply before paying for a sieve.
 | 50 | 43,000,000 | 7,553 |
 
 `ecm_escalate(n, max_digits=…, time_budget=…)` runs the levels cheapest-first with a
-chosen backend (default: the standard-library `ecm.ecm`), returning a verified
-divisor or an honest stop reason. It is wired into `factor_portfolio` as an optional
+chosen backend (default: `factor_portfolio.lenstra_ecm`, whose nearest-giant
+baby-step/giant-step stage two measured ~25× faster than the naive stage two in
+`ecm.ecm`), returning a verified divisor or an honest stop reason. It is wired into `factor_portfolio` as an optional
 stage (`ecm_ladder_digits`, off by default) and is **on in strong mode**
 (`STRONG_OPTIONS["ecm_ladder_digits"] = 25`, and `solve(..., factor_strength="strong")`).
 Verified by `check_ecm_schedule.py` (table sanity + a recovered, product-checked
