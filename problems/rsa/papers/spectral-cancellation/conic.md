@@ -68,4 +68,4 @@ Reproduce with GCC/GMP and Python/SymPy:
     python3 conic.py
     python3 verify_torus.py
 
-The earlier spectral and paired-floor papers contain separate cost ledgers and benchmark receipts. The Lean companion addresses the finite-ring bijection and algebraic decoders; the conic counting, Fourier orthogonality, general reflected bands and C implementation are written proofs/tested code, not automatically implied by those Lean lemmas. A successful kernel receipt is required before marking any companion as Lean-verified.
+The earlier spectral and paired-floor papers contain separate cost ledgers and benchmark receipts. The Lean companion addresses the finite-ring bijection and algebraic decoders; the conic counting, Fourier orthogonality, general reflected bands and C implementation are written proofs/tested code, not automatically implied by those Lean lemmas. The eight named core theorems passed the Lean 4.35.0 kernel audit; see the [verification receipt](lean/README.md) for exact axiom reports and scope.
