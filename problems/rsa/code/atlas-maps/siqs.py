@@ -30,6 +30,8 @@ from random import Random
 import numpy as np
 
 from quadratic_sieve import tonelli_shanks, legendre
+from cfrac import _split_le2
+from large_prime_graph import LargePrimeGraph
 
 SIQS_MAX_BITS = 220
 
@@ -134,10 +136,19 @@ def siqs(N, *, B=None, M=None, extra=32, seed=0, selfcheck=True,
     # plus a small slack for prime-power/float-log underestimates.
     thresh = log(M) + 0.5 * log(N) - 2.3 * log(pmax)
 
+    # large_prime >= 2: DOUBLE large prime. Admit cofactors up to pmax^3 that split
+    # into two primes (each in (pmax, pmax^2]), and let LargePrimeGraph recombine
+    # cycles. Only this mode lowers the survivor threshold; 1 (default) is unchanged.
+    use_graph = large_prime >= 2
+    lp2_bound = lp_bound * pmax if use_graph else lp_bound
+    if use_graph:
+        thresh -= log(pmax)                      # room for a second large prime
+
     # relations collected as (root mod N, {prime: exp}, sign in {0,1})
     full = []
     partials = {}                                # large prime -> (root, exps, sign)
     combined = []
+    graph = LargePrimeGraph(N) if use_graph else None
 
     def trial(qval, afacs):
         """Factor |qval| over FB; return (exps_dict_including_A, residue, sign) or None."""
@@ -209,6 +220,14 @@ def siqs(N, *, B=None, M=None, extra=32, seed=0, selfcheck=True,
                 root = (A * x + Bc) % N
                 if v == 1:
                     full.append((root, exps, sign))
+                elif use_graph and 1 < v <= lp2_bound:
+                    # double large prime: split v into <=2 primes, feed the graph
+                    lps = _split_le2(v, pmax, lp_bound)
+                    if lps:
+                        stats["large_primes"] += 1
+                        fr = graph.add({"root": root, "exps": exps, "sign": sign}, lps)
+                        if fr is not None:
+                            combined.append((fr["root"], fr["exps"], fr["sign"]))
                 elif large_prime and v <= lp_bound:
                     # single large prime v (prime, since no FB factor and v<=B^2)
                     if v in partials:
@@ -233,9 +252,10 @@ def siqs(N, *, B=None, M=None, extra=32, seed=0, selfcheck=True,
 
     stats["polynomials"] = npoly
     stats["relations_full"] = len(full)
-    stats["relations_partial"] = len(partials)
+    stats["relations_partial"] = graph.n_edges if use_graph else len(partials)
     stats["relations_combined"] = len(combined)
-    stats["large_primes"] = len(partials)
+    if not use_graph:
+        stats["large_primes"] = len(partials)
 
     relations = full + combined
     if len(relations) <= nfb:

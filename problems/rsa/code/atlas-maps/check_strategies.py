@@ -432,6 +432,23 @@ def check():
     assert siqs_ok >= 2, siqs_ok
     stats["siqs_ok"] = siqs_ok
 
+    # --- 19b. SIQS double large prime (large_prime=2) via the union-find graph -
+    siqs2_ok = siqs2_comb = 0
+    for _ in range(3):
+        fb = rng.choice((24, 28))
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        while q == p:
+            q = _rand_prime(fb)
+        n = p * q
+        f, st = siqs(n, seed=rng.randrange(1 << 20), large_prime=2)
+        if f is not None and 1 < f < n and n % f == 0:
+            siqs2_ok += 1
+            siqs2_comb += st.get("relations_combined", 0)
+    assert siqs2_ok >= 2, siqs2_ok           # 2LP SIQS still factors
+    assert siqs2_comb > 0, siqs2_comb        # and it actually recombines cycles
+    stats["siqs_2lp_ok"] = siqs2_ok
+
     # --- 20. CFRAC: CF identity h_{i-1}^2 = (-1)^i Q_i (mod N), and it factors --
     N = 1000003 * 1000037
     g = isqrt(N)
