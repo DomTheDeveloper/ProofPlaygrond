@@ -60,3 +60,27 @@ statements are supported by written proofs.
 The examples demonstrate exact local reductions. They do not establish
 runtime improvement, global inexpensive coverage, a new factoring exponent,
 or an RSA-challenge factorization.
+
+## The empirical locator leaderboard
+
+[locator-leaderboard.json](locator-leaderboard.json) records a separate,
+empirical study of the candidate-location *bottleneck* itself — how well any
+cheap N-only ordering localizes the true factor half-sum, across fresh random
+semiprimes of increasing size with explicit budgets. It is produced by
+[`locator_benchmark.py`](../../code/atlas-maps/locator_benchmark.py) and written
+up in [STRATEGIES.md §12](../../code/atlas-maps/STRATEGIES.md).
+
+The board separates two costs that are usually conflated: **scan** (candidate
+positions a locator must visit to reach the true half-sum) and **tests** (the
+expensive square-tests among them). On balanced inputs the scan slope is
+`~1/2` for every N-only predictor. A steppable congruence (the forced residue
+class) cuts the scan by a constant factor (~4×); the necessary square sieve is
+not steppable from `N`, so it cuts only the tests (~140×) and leaves the scan
+slope at `1/2`. The forced sum-modulus stays `O(1)` bits (≈3.3) from 24 to 96
+bit `N`, which is why no cheap ordering lowers the slope. Close factors recover
+at scan ≈ 1; unbalanced half-sums are unreachable from the `√N` anchor at any
+affordable budget (route them to small-factor search).
+
+This measures the wall the exact local tools above run into; it is not a timing
+comparison of the C implementation and claims no factoring advance. Run
+`python locator_benchmark.py` to reproduce it (its own self-test runs first).
