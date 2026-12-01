@@ -66,20 +66,27 @@ or an RSA-challenge factorization.
 [locator-leaderboard.json](locator-leaderboard.json) records a separate,
 empirical study of the candidate-location *bottleneck* itself — how well any
 cheap N-only ordering localizes the true factor half-sum, across fresh random
-semiprimes of increasing size with explicit budgets. It is produced by
+semiprimes **from 64 to 512 bit** with explicit budgets. It is produced by
 [`locator_benchmark.py`](../../code/atlas-maps/locator_benchmark.py) and written
-up in [STRATEGIES.md §12](../../code/atlas-maps/STRATEGIES.md).
+up in [STRATEGIES.md §12](../../code/atlas-maps/STRATEGIES.md). Every number is
+computed **exactly**, in time independent of the size of `N`: each cost is a
+count of candidates in `[⌈√N⌉, (p+q)/2]` lying in a residue set modulo a fixed
+modulus, evaluated by closed-form division plus one binary search over a
+CRT-built allowed-set — never by walking the interval.
 
 The board separates two costs that are usually conflated: **scan** (candidate
 positions a locator must visit to reach the true half-sum) and **tests** (the
 expensive square-tests among them). On balanced inputs the scan slope is
-`~1/2` for every N-only predictor. A steppable congruence (the forced residue
-class) cuts the scan by a constant factor (~4×); the necessary square sieve is
-not steppable from `N`, so it cuts only the tests (~140×) and leaves the scan
-slope at `1/2`. The forced sum-modulus stays `O(1)` bits (≈3.3) from 24 to 96
-bit `N`, which is why no cheap ordering lowers the slope. Close factors recover
-at scan ≈ 1; unbalanced half-sums are unreachable from the `√N` anchor at any
-affordable budget (route them to small-factor search).
+`0.500` for every N-only predictor across the full 64→512-bit range. A steppable
+congruence (the forced residue class) cuts the scan by a constant factor (~3.8×);
+the necessary square sieve is not steppable from `N`, so it cuts only the tests
+(~137×) and leaves the scan slope at `1/2`. The forced sum-modulus stays `O(1)`
+bits (≈3.1–3.3) from 32 to 512 bit `N`, which is why no cheap ordering lowers the
+slope. At a fixed scan budget the constant factor is the only lever it buys —
+e.g. at 64 bit the forced class lifts the hit-rate from 0.08 to 0.23 but cannot
+change the trend. Close factors recover at scan ≈ 1; unbalanced half-sums are
+unreachable from the `√N` anchor at any affordable budget (route them to
+small-factor search).
 
 This measures the wall the exact local tools above run into; it is not a timing
 comparison of the C implementation and claims no factoring advance. Run

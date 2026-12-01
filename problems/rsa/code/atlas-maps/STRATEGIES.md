@@ -524,55 +524,66 @@ nothing in the framework moves. Run: `python candidate_extraction_demo.py`
 Sections 9–11 score N-only locators by *bits removed* (`sum_locator.py`) and by
 *extraction slope* (`candidate_extraction_demo.py`). Both conflate two costs that a
 reviewer of "candidate location" needs kept apart. `locator_benchmark.py` is the
-missing head-to-head board. For `N = p·q` it walks candidate half-sums `a` upward
-from `a0 = ⌈√N⌉` toward the true `a* = (p+q)/2` (Fermat: `a*² − N = ((p−q)/2)²` is a
-square) and records, for each N-only predictor, the work to *reach* `a*`:
+missing head-to-head board. For `N = p·q` it measures, for each N-only predictor, the
+work to *reach* the true half-sum `a* = (p+q)/2` from the anchor `a0 = ⌈√N⌉` (Fermat:
+`a*² − N = ((p−q)/2)²` is a square), split into:
 
 - **scan** — candidate positions the predictor must **visit**;
 - **tests** — positions that reach the expensive square-test on `a² − N`.
 
 Every predictor keeps `a*` (the forced class is a necessary congruence on the true
 `S`; `a*² − N` is an integer square, so it passes the square screen at every prime),
-so the board compares *work to the same answer*, never a lost answer. A one-line
-self-test enforces this and the scan/test identities on each run.
+so the board compares *work to the same answer*, never a lost answer.
 
-Measured on fresh random balanced semiprimes (seed 20261201, 60 samples/size,
-24–48 bit), sieve primes `{3,…,19}`:
+**Computed exactly, in time independent of `bits(N)`.** Each cost is the number of
+integers in `[a0, a*]` lying in a residue set modulo a fixed modulus (the forced
+class mod `M`, the sieve-survivor set mod `∏ℓ`, built once per `N` by CRT). The board
+counts them in closed form — one big-integer `divmod` plus a binary search over the
+fixed allowed-set — instead of walking the `~N^{1/2}` interval. So it runs at
+**cryptographic sizes**, 64→512 bit, not just the walkable small cases. A self-test
+checks the exact counts against a reference walk and the scan/test identities.
 
-| predictor | scan slope | tests slope | what it cuts |
-| --- | ---: | ---: | --- |
-| `fermat` (bare interval) | **0.47** | 0.47 | nothing — baseline `~N^{1/2}` |
-| `forced` (step the class `S≡s0 mod M`) | **0.46** | 0.46 | **scan ×4.3** (steppable congruence) |
-| `sieve` (square-screen each visit) | **0.47** | 0.35 | **tests ×140**, scan unchanged |
-| `forced+sieve` | 0.46 | 0.28 | both constant factors |
+Measured on fresh random balanced semiprimes (seed 20261201, 60 samples/size, ten
+sizes 64→512 bit), sieve primes `{3,…,19}`:
 
-The one conceptual point the split makes precise: **only a steppable constraint
-lowers the scan.** A congruence `S ≡ s0 (mod M)` lets you jump between class members,
-so `forced` cuts the scan by its class spacing — a constant factor (≈4×), never the
-exponent. The square screen is *necessary* but **not steppable from `N`**: you cannot
-know whether `a` survives without visiting `a`, so it leaves the scan at `N^{1/2}` and
-only thins the tests. The test-slope dip to 0.35/0.28 is the finite-size plateau —
-while the interval is shorter than the sieve period `∏ℓ ≈ 2²²` almost nothing but
-`a*` survives, so tests ≈ 1; past that length the survivor count climbs back to slope
-`~1/2` with the constant `∏(density)` factor. (You *can* make the screen steppable by
-precomputing the allowed residues mod `∏ℓ` and stepping through them — the
-streaming-CRT trade of §11 — but that pays `O(∏ℓ)` to buy the same constant factor.)
+| predictor | scan slope | tests slope | what it cuts | 512-bit median |
+| --- | ---: | ---: | --- | --- |
+| `fermat` (bare interval) | **0.500** | 0.500 | nothing — baseline `~N^{1/2}` | scan `2^247` |
+| `forced` (step `S≡s0 mod M`) | **0.499** | 0.499 | **scan ×3.8** (steppable congruence) | scan `2^245` |
+| `sieve` (square-screen each visit) | **0.500** | 0.499 | **tests ×137**, scan unchanged | tests `2^240` |
+| `forced+sieve` | 0.499 | 0.499 | both constant factors | tests `2^239` |
 
-A fixed **scan budget** `K = 2¹⁸` shows the same wall as reachability: balanced
-hit-rate falls from 1.0 at ≤40 bit to 0.30 by 56 bit; **close** factors recover at
-scan ≈ 1 at every size; **unbalanced** `a* = (p+q)/2 ≈ p/2` sits far above `a0`, so the
-√N-anchored locator hits 0.0 beyond 24 bit — the data-driven rule to route unbalanced
-`N` to small-factor search (trial/ECM), not the sum interval.
+The slopes are now dead-on `1/2` across the whole 64→512-bit range, and the predictors
+sit at **fixed vertical offsets** below `fermat` — the constant factors, which do not
+grow with `N`. The one conceptual point the scan/test split makes precise: **only a
+steppable constraint lowers the scan.** A congruence `S ≡ s0 (mod M)` lets you jump
+between class members, so `forced` cuts the scan by its class spacing — a constant
+factor (≈4×), never the exponent. The square screen is *necessary* but **not steppable
+from `N`**: you cannot know whether `a` survives without visiting it, so it leaves the
+scan at `N^{1/2}` and only thins the tests (≈137×). At crypto sizes the tests slope is
+`1/2` too; the old 24–48-bit run saw a dip only because the interval was shorter than
+the sieve period `∏ℓ ≈ 2²²` (a finite-size plateau, not a slope). You *can* make the
+screen steppable by precomputing the allowed residues mod `∏ℓ` and stepping them — the
+streaming-CRT trade of §11 — but that pays `O(∏ℓ)` to buy the same constant factor.
 
-Part B measures *why* the scan slope cannot drop: the forced `S`-modulus `M` stays
-flat at **≈3.3 bits mean (≤4.6 max)** across 24→96 bit `N` — the free N-only narrowing
-of `S` beyond the interval is `O(1)` bits, confirming §9/`sum_locator` on fresh data.
-Only `ℓ = 3` ever forces a unique sum-class (~55% of `N`); no larger prime does.
+A fixed **scan budget** `K = 2²⁰` shows the wall as reachability, and the constant
+factor as its only lever: balanced `fermat` hit-rate falls `1.0` (≤48 bit) → `0.55`
+(56) → `0.08` (64) → `0` (80), while the ×3.8 scan cut of `forced` lifts those same
+rows to `0.82` and `0.23` — real, useful, and still powerless against the slope.
+**Close** factors recover at scan ≈ 1 at every size; **unbalanced** `a* ≈ p/2` sits far
+above `a0`, so the √N-anchored locator hits `0` beyond ~32 bit — the data-driven rule
+to route unbalanced `N` to small-factor search (trial/ECM), not the sum interval.
+
+Part B measures *why* the scan slope cannot drop: the forced `S`-modulus `M` stays flat
+at **≈3.1–3.3 bits mean (≤4.6 max)** across 32→512 bit `N` — the free N-only narrowing
+of `S` beyond the interval is `O(1)` bits, confirming §9/`sum_locator` on fresh data out
+to key sizes. Only `ℓ = 3` ever forces a unique sum-class (~55% of `N`); no larger prime
+does.
 
 Run `python locator_benchmark.py` (artifact:
 `../../artifacts/candidate-location/locator-leaderboard.json`). The board gives a new
-proposal a scored ladder: to matter for balanced keys it must bend a *scan* slope
-below `1/2`, which nothing N-only here does.
+proposal a scored ladder: to matter for balanced keys it must bend a *scan* slope below
+`1/2`, which nothing N-only here does.
 
 ## References
 
