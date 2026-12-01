@@ -14,34 +14,29 @@
 {\small\sffamily\color{accent} COMPUTATIONAL NUMBER THEORY \hfill 30 NOVEMBER 2026}\par
 \vspace{13pt}
 {\Huge\bfseries\color{ink} Where the Sieve Stops}\par
-\vspace{6pt}{\Large Exact residue barriers and the one-fifth factoring search}\par
+\vspace{6pt}{\Large Exact covering searches and a one-fifth representation barrier}\par
 {\large\sffamily @domthedeveloper}\par
 \vspace{10pt}
-\textbf{Abstract.} We give complete elementary proofs of what a product determines about local factor sums, how the compatible lists grow under the Chinese remainder theorem, and why explicitly materializing those lists is expensive. We then prove a more specific obstruction to attaching square-residue flags to the Harvey--Hittmeir search: every candidate in one of its stationary residue progressions already has discriminant zero modulo the square of the progression's base modulus. Reusing those primes cannot prune that progression. Fresh primes give sound filters, but the filters depend on the weighted-sum row and cannot simply replace a shared baby-step list.
+\textbf{Abstract.} We analyze exact residue filters and the explicit search representations used in the Harvey--Hittmeir (HH) one-fifth framework. For $K=mm_0=N^{\kappa+o(1)}$, $0<\kappa<1/3$, we prove that completely constructing the specified HH source-cell records and locally accepted baby lists requires at least $N^{\max\{\kappa,1/2-3\kappa/2\}-o(1)}\ge N^{1/5-o(1)}$ record operations. A forced axis band among the actual covering rows supplies the baby-list bound. It survives exact source-cell narrowing, polynomial-size fresh moduli including prime powers, coordinate translations, partitions and sound mask unions.
 
-The accompanying implementation exposes this local attachment through optional arguments to \code{solve(N)}. Follow-up sections classify exact mask signatures and their translation and affine orbits, construct a shared collision stage, and prove a square-root-cost block-product order guard over composite rings. Complete proofs identify the cost of dense families even after coordinate normalization. The implementations check exact witnesses, record declared intervals, and supply separate build, setup, query, verification and storage costs. The document also derives the quantitative improvements that the one-fifth cost formula would need to reach one sixth.
+The positive construction instantiates the known HH lattice cover with exact integer reduction, certified intervals and axis recovery, using only $N$ and public parameters. A union hierarchy optimizes a declared list-work bound while retaining the unfiltered shared-list option. Its selected baby count is at most the common window length $J$, and candidate-plus-preparation count is at most $J+1$. Earlier sections prove local counts, mask classifications, stationary-modulus redundancy and a composite-ring block-product order guard. The executable attachment checks every returned split and distinguishes certified primality by exhaustion from resource or base-search failure. All stages carry separate build, setup, online, verification and storage charges.
 
-\textbf{Scope.} These are statements about explicit representations, residue predicates and specified algorithms. They do not prove a superpolynomial lower bound for general classical factoring or a new factoring exponent. No novelty claim is made for classical local identities or the underlying $q$-Pochhammer product algorithm. The contribution here is a checked synthesis, complete representation and correctness arguments, and executable attachments with explicit scope.
+\textbf{Scope.} The lower bound concerns complete construction of the specified explicit representation, not executions that exit early or unrestricted classical factoring. It gives no new factoring exponent. The known HH cover, classical residue identities and underlying $q$-Pochhammer product method are credited as such. The contribution is a checked synthesis, complete scoped proofs and executable attachments; no Lean certification is claimed.
 
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
 Completed result & Meaning \\\midrule
-Local counts & Exact prime and prime-power candidate counts.\\
-Full-list barrier & A complete residue list has $M^{1-o(1)}$ entries.\\
-Redundancy theorem & Primes already absorbed into the stationary modulus reject no candidates.\\
-Weighted filter & Fresh-prime tests and verified recovery on a declared window.\\
-Budget derivation & Exact algebraic targets for improving the one-fifth framework.\\\bottomrule
-\end{tabularx}
-\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
-Follow-up result & Meaning \\\midrule
-Mask orbits & Exact raw, translated and affine class counts.\\
-Batched collisions & Shared centered masks with preserved true witnesses.\\
-Order guard & Composite-ring block products replace an explicit linear scan.\\\bottomrule
+Local barriers & Exact residue counts, explicit-list growth and absorbed-prime redundancy.\\
+Mask classification & Raw, translated and affine classes with checked collisions.\\
+Public-input cover & Exact HH rows, signed/axis recovery and source-window narrowing.\\
+Union optimizer & Sound hierarchy with declared list work at most $J+1$.\\
+Actual-row barrier & Complete explicit construction requires $N^{1/5-o(1)}$ operations.\\
+Order guard and API & Block products; bounded $N$-only factor or certified-prime search.\\\bottomrule
 \end{tabularx}
 \end{center}
 
 \chapterpage{What a hardness claim must quantify}
-Let $N=pq$, with distinct primes, and let $\bits=\lfloor\log_2N\rfloor+1$. The roles of $p$ and $q$ may be swapped when discussing a weighted row; a residue class will always specify which factor it represents. A time bound $N^\gamma$ is exponential in input length when $\gamma>0$ is fixed:
+Initially let $N=pq$, with distinct primes, and let $\bits=\lfloor\log_2N\rfloor+1$. The later covering sections explicitly extend the needed statements to integer cofactors and arbitrary nonsquare inputs. The roles of $p$ and $q$ may be swapped when discussing a weighted row; a residue class will always specify which factor it represents. A time bound $N^\gamma$ is exponential in input length when $\gamma>0$ is fixed:
 \[
  N^\gamma=2^{\gamma\bits+O(1)}.
 \]
@@ -279,7 +274,7 @@ The half-open interval supplies exactly the indices $i_{\rm start}\le i<i_{\rm s
 
 \textbf{Recovery.} Every emitted candidate is sent through exact integer-square, divisibility, positivity and product checks. A successful output is a verified split. The module accepts signed weights. It does not need to assume its input is semiprime to verify a split.
 
-\textbf{Coverage.} The caller supplies a row and window. Completing that interval certifies only that interval's filtering. A global factoring algorithm must establish that its collection of rows and windows contains the true weighted sum for every permitted input. The later batch extension implements product-tree collisions for supplied rows; a full covering lattice construction remains external.
+\textbf{Coverage of this local mode.} The caller supplies a row and window. Completing that interval certifies only that interval's filtering. The later batch mode implements product-tree collisions for supplied rows. The separate automatic mode in Sections~\ref{cover-section} and~\ref{sec:cover-implementation} supplies the complete public-input lattice cover and proves its coverage; the local mode itself retains its finite-window interpretation.
 
 \textbf{Worked application.} Set
 \[
@@ -333,29 +328,43 @@ Repeated queries to one $N$ have $Q=1$ for distinct-input amortization. A build 
 \input{batch-implementation.tex}
 \input{batch-measurements.tex}
 
+\clearpage
+\input{coverage-proofs.tex}
+\input{cover-implementation.tex}
+\clearpage
+\input{union-partitions.tex}
+\clearpage
+\input{actual-row-barrier.tex}
+\clearpage
+\input{cover-measurements.tex}
+
 \section{What the completed work establishes}
-The full-list theorem identifies the cost of explicitly expanding residue constraints. The stationary-row theorem identifies logically redundant tests. The new mask classification determines exactly what can be shared on fixed, translated and affine coordinates. The weighted-sum and batch modules implement exact filtering and verify every returned split.
+The attachment now runs from $N$ alone. Exact HH lattice rows cover every eligible integer factorization; source-cell extrema safely narrow their windows; signed and axis recovery verify proper splits. The guarded collision consumer permits a prime conclusion only after complete certified exhaustion. Its finite base policy and resource caps otherwise give explicit incomplete outcomes.
 
-The conditional collision theorem now answers the attachment question: fresh-prime masks can be centered, grouped and used in a true product-tree collision stage while preserving a supplied witness. The block-product guard proves the prime-order condition without a linear scan. Its $q$-Pochhammer structure belongs to established fast-product theory; the argument here handles the composite ring and factor-extraction branches explicitly.
+The union hierarchy supplies a positive guarantee: its declared candidate-plus-preparation count is no larger than the shared unfiltered root's, while preserving every true witness. Planning and arithmetic remain charged. On the measured complete covering families the hierarchy selected that shared root, so the default avoids its unused mask and hierarchy work. Exact interval narrowing reduced the observed baby lists on the declared inputs.
 
-The remaining exponent question concerns the actual covering rows. Their mask occupancy, compiled residue lists, order-generation budget and total baby entries must jointly satisfy a smaller uniform bound. The dense-family and complete-interval affine propositions rule out particular explicit-list savings, while leaving implicit representations and other row families open. The measured predicate grouping gain is against repeated row scans, not against the original shared HH collision budget.
+The actual-row theorem answers the remaining explicit-representation question. Mandatory source-cell records cost $N^{\kappa-o(1)}$, and a forced axis cell retains $N^{1/2-3\kappa/2-o(1)}$ locally accepted indices even after exact narrowing and polynomial-size modular tests. Their maximum is at least $N^{1/5-o(1)}$. This argument uses the actual HH shortness inequalities and public grid, rather than assuming arbitrary mask families are realized by a lattice reducer.
 
-Neither large candidate counts nor unresolved signs show that general factoring is computationally hard. Conversely, finding a filter that removes many candidates does not prove that its survivors can be reached cheaply. The complete argument must connect representation, generation and verification costs.
+A faster route must therefore alter an assumption of that representation theorem: avoid constructing all cell records, represent collision sets implicitly, use a different covering construction, or prove a more efficient independent treatment of the forced axis region. A stronger filter would need information beyond the exact local weighted-product feasibility already allowed in the theorem. Early factor exits remain possible and can be fast. The general classical hardness question remains unresolved by these proofs.
 
-\textbf{Reproduction.} Run the six independent check programs:
+\textbf{Reproduction.} The independent check programs are:
 \begin{center}\small\begin{tabular}{ll}
 \code{check_hh_sieve.py} & \code{check_residue_counts.py}\\
 \code{check_hh_masks.py} & \code{check_hh_batch.py}\\
-\code{check_hh_collision.py} & \code{check_hh_guard.py}
+\code{check_hh_collision.py} & \code{check_hh_guard.py}\\
+\code{check_hh_coverage.py} & \code{check_hh_actual_rows.py}\\
+\code{check_hh_partition.py} & \code{check_hh_cover_review.py}\\
+\code{check_hh_cover.py} &
 \end{tabular}\end{center}
 They run from the atlas code directory:
 \begin{center}\code{problems/rsa/code/atlas-maps/}\end{center}
 The JSON records identify counts, input sizes, machine information and timings. They are stored in:
 \begin{center}\small
 \code{problems/rsa/artifacts/hh-sieve/}\\
-\code{problems/rsa/artifacts/hh-batch/}
+\code{problems/rsa/artifacts/hh-batch/}\\
+\code{problems/rsa/artifacts/hh-cover/}
 \end{center}
-The files are executable verification of finite cases alongside the written universal proofs; they are not a Lean formalization. The code preserves the ordinary atlas result unless an optional batch request is supplied.
+The files are executable verification of finite cases alongside the written universal proofs; they are not a Lean formalization. Each integration record names its synchronized baseline. The optional HH modes preserve that baseline's ordinary atlas behavior and expose their results in separate named fields.
 
 \begin{thebibliography}{9}\small
 \bibitem{harvey} D. Harvey. \emph{An exponent one-fifth algorithm for deterministic integer factorisation}. Math. Comp. 90 (2021), 2937--2950. \url{https://arxiv.org/abs/2010.05450}.

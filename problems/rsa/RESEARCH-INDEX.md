@@ -1,5 +1,12 @@
 # Research threads and their outcomes
 
+[From Residues to Recovery](artifacts/challenge-solver/) tests 29 genuine stored
+targets and implements bounded proper-factor recovery with exact continuation.
+No challenge factor was found. A completed sum interval, a progression budget
+abstention and an exhausted rho walk are recorded as different outcomes.
+[Direct solve(x)](code/atlas-maps/solve.py) · [Inputs](challenges.txt) ·
+[Per-target summary](artifacts/challenge-solver/summary.csv)
+
 [What Survives the Product?](papers/power-sum-fibers/) proves the sharp local power-sum modulus and the saturation of all degrees at each odd prime. The [two holdouts](artifacts/power-sum-fibers/) measure the cost of using these residues in a complete higher/lower search.
 
 [Sawtooth Binary Search comparator subseries](sawtooth-search/) · [All comparator formulas](sawtooth-search/FORMULAS.md) · [Current code](sawtooth-search/code/sawtooth_search.py) · [Historical code catalogue](sawtooth-search/code/hilo_catalog.py)

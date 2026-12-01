@@ -1,0 +1,301 @@
+{
+  "scope": "Independent audit of supplied ZIP; no repository code modified",
+  "source_zip": {
+    "filename": "missing_sum_experiments(1).zip",
+    "sha256": "35b37a172b61e44549c7baaa5ef4b1469adc4ea0fed9554822e752d6bfcf361a",
+    "bytes": 7889
+  },
+  "original_files": {
+    "README.md": {
+      "sha256": "ab97cf6f82d458eaf16cc4b9cacba8dfb6b6ca5edd2f6aac866d7810a72224ea",
+      "bytes": 1247
+    },
+    "verify.py": {
+      "sha256": "692cf9c1234e6d14b2e1c23f26d21e15485ed677500e6882db3a12b38ec7c01a",
+      "bytes": 1948
+    },
+    "extract.py": {
+      "sha256": "aa92c647db7c2ea476708cdc934763922c481e1cca0d783b80914e819e288d07",
+      "bytes": 5088
+    },
+    "wall.py": {
+      "sha256": "073a3f6a4e9ed642c124bdb29c2b2c4765ed48656369e0b719161e05aa173d02",
+      "bytes": 2054
+    },
+    "cov.py": {
+      "sha256": "c599f2e3c925c2fff04b608b04c18c0d31da9c1afc914babd89a0fcdd26e6c5a",
+      "bytes": 1464
+    },
+    "mitm2.py": {
+      "sha256": "1049841c4928fd9423c763bca32b9b297aae323cbcffbb3738bfff96e07f1eb9",
+      "bytes": 1806
+    },
+    "ceil2.py": {
+      "sha256": "c5b8e1b1bdecfaf1eb86b63cbb979ffb7a35d3d74f767eb920e3ae8c261ed8cc",
+      "bytes": 513
+    }
+  },
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "numpy": "2.3.5",
+    "sympy": "1.14.0",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "execution_model": "CPython arbitrary precision integer arithmetic; NumPy fixed int64 arrays in original code; single-process scripts",
+    "peak_rss_measured": false
+  },
+  "reproductions": {
+    "verify.py": {
+      "returncode": 0,
+      "elapsed_seconds": 0.6489340360003553,
+      "stdout": "phi = lambda*gcd(N-1,lambda) and s=N+1-phi : True\n|R_ell| = (ell+chi)/2 : True\ntrue s always in R_ell : True\ns = N+1 mod 4 : True\nN=2 mod3 => s=0 mod3 : True\nN=10403 interval [203,216], survivors after mod4,mod3: [204, 216]\n   s=204 -> p=103 q=101\n",
+      "stderr": "",
+      "note": "Time includes interpreter imports and startup. verify.py has no random seed; the other experimental generators have fixed seeds."
+    },
+    "extract.py": {
+      "returncode": 0,
+      "elapsed_seconds": 0.9231017190004422,
+      "stdout": "================================================================================================\nTASK 1 + 4: extraction strategies across bit sizes and factor geometries\n================================================================================================\n\n--- geometry: BALANCED ; filter primes 3..97 ---\nbits    W(interval)   aft mod4   aft filt  exact tests  fermat visits   ok\n  22            219                     1            1              4 True\n  27          1,090                     1            1            194 True\n  30          3,052                     1            1             15 True\n  35         18,490                     1            1          1,998 True\n  38         57,766                     1            1          4,778 True\n  42        227,518                     1            1            494 True\n  47      1,194,833                     1            1        113,676 True\n\n--- geometry: CLOSE ; filter primes 3..97 ---\nbits    W(interval)   aft mod4   aft filt  exact tests  fermat visits   ok\n  22            214                     1            1              1 True\n  30          3,221                     1            1              1 True\n  38         52,253                     1            1              1 True\n  46        924,501                     1            1              1 True\n",
+      "stderr": "",
+      "note": "Time includes interpreter imports and startup. verify.py has no random seed; the other experimental generators have fixed seeds."
+    },
+    "wall.py": {
+      "returncode": 0,
+      "elapsed_seconds": 0.5240135819994975,
+      "stdout": "====================================================================================================\nTASK 1 (the wall): primes needed so modulus M > W, and the CRT-class count |R_M| you must then enumerate\n====================================================================================================\n bits   log2 W  k primes  largest ell    log2 M  log2|R_M| (classes)  log2 MITM mem  exp.surv\n   31     12.1         5           13      13.9                  9.7            4.9  2.40e+02\n   47     20.4         7           19      22.2                 15.2            7.6  1.05e+04\n   63     28.1         9           29      31.6                 22.6           11.3  5.62e+05\n   95     44.1        12           41      47.1                 35.6           17.8  6.60e+09\n  126     59.9        15           53      63.8                 48.2           24.1  2.27e+13\n  158     75.8        18           67      81.7                 63.7           31.8  2.56e+17\n  191     92.0        20           73      94.0                 74.1           37.0  4.82e+21\n  255    124.1        25          101     126.5                100.9           50.5  4.82e+29\n\nExtrapolation of log2|R_M| (classes to enumerate at the point M just exceeds W):\n  linear fit log2|R_M| ~= 0.410*bits + -3.2\n  at bits=2048  ->  |R_M| ~= 2^836   (MITM memory ~ 2^418)\n  compare: interval width W ~ 2^1021\n",
+      "stderr": "",
+      "note": "Time includes interpreter imports and startup. verify.py has no random seed; the other experimental generators have fixed seeds."
+    },
+    "cov.py": {
+      "returncode": 0,
+      "elapsed_seconds": 11.642354156999318,
+      "stdout": "TASK 3: true s survives filters computed from N ALONE, and exact-test counts (numpy sieve)\n  36-bit: true s survived 120/120 | exact-tests among survivors: min 1, median 1, max 1\n  44-bit: true s survived 60/60 | exact-tests among survivors: min 1, median 1, max 1\n  50-bit: true s survived 30/30 | exact-tests among survivors: min 1, median 1, max 2\n",
+      "stderr": "",
+      "note": "Time includes interpreter imports and startup. verify.py has no random seed; the other experimental generators have fixed seeds."
+    },
+    "mitm2.py": {
+      "returncode": 0,
+      "elapsed_seconds": 0.5401201009999568,
+      "stdout": "MITM correctness (residue meet-in-the-middle actually returns the factors):\n  28-bit: mitm->(11251, 6389)  true (11251, 6389)  peak-table 729  correct=True\n  36-bit: mitm->(129313, 112207)  true (129313, 112207)  peak-table 2160  correct=True\n  44-bit: mitm->(2970467, 1703941)  true (2970467, 1703941)  peak-table 486  correct=True\n",
+      "stderr": "",
+      "note": "Time includes interpreter imports and startup. verify.py has no random seed; the other experimental generators have fixed seeds."
+    },
+    "ceil2.py": {
+      "returncode": 0,
+      "elapsed_seconds": 0.021998189000441926,
+      "stdout": "CEILING: best achievable cost of the 3 strategies vs real state of the art (GNFS)\n   bits   interval sieve   CRT-class enum  MITM mem/time    GNFS (SOTA)\n    256            2^125            2^102           2^51           2^47\n    512            2^253            2^207          2^103           2^64\n   1024            2^509            2^417          2^208           2^87\n   2048           2^1021            2^836          2^418          2^117\n",
+      "stderr": "",
+      "note": "Time includes interpreter imports and startup. verify.py has no random seed; the other experimental generators have fixed seeds."
+    }
+  },
+  "small_comparison": [
+    {
+      "N": "10403",
+      "p": 103,
+      "q": 101,
+      "both_prime": true,
+      "bits": 14,
+      "timings": {
+        "zip_sieve": {
+          "samples_seconds": [
+            0.0010168689996135072,
+            0.00036298000031820266,
+            0.0003096549999099807,
+            0.0003538729997671908,
+            0.0008101329995042761,
+            0.0003331439993417007,
+            0.0004100920004930231
+          ],
+          "median_seconds": 0.00036298000031820266
+        },
+        "zip_fermat": {
+          "samples_seconds": [
+            4.48300033895066e-06,
+            2.5839999580057338e-06,
+            1.3899998521083035e-06,
+            7.779999577905983e-07,
+            1.0889998520724475e-06,
+            6.609998308704235e-07,
+            6.560003384947777e-07
+          ],
+          "median_seconds": 1.0889998520724475e-06
+        }
+      },
+      "results": {
+        "zip_sieve": [
+          13,
+          1,
+          1,
+          [
+            103,
+            101
+          ]
+        ],
+        "zip_fermat": [
+          1,
+          [
+            103,
+            101
+          ]
+        ]
+      }
+    },
+    {
+      "N": "1000036000099",
+      "p": 1000033,
+      "q": 1000003,
+      "both_prime": true,
+      "bits": 40,
+      "timings": {
+        "zip_sieve": {
+          "samples_seconds": [
+            0.04879479800001718,
+            0.030329151999467285,
+            0.03941103600027418,
+            0.024209977999817056,
+            0.019477319999168685,
+            0.015724738000244542,
+            0.018140428999686264
+          ],
+          "median_seconds": 0.024209977999817056
+        },
+        "zip_fermat": {
+          "samples_seconds": [
+            6.57399959891336e-06,
+            1.5300001905416138e-06,
+            1.1190004443051293e-06,
+            9.960003808373585e-07,
+            1.3499993656296283e-06,
+            1.0000003385357559e-06,
+            1.059999704011716e-06
+          ],
+          "median_seconds": 1.1190004443051293e-06
+        }
+      },
+      "results": {
+        "zip_sieve": [
+          121323,
+          1,
+          1,
+          [
+            1000033,
+            1000003
+          ]
+        ],
+        "zip_fermat": [
+          1,
+          [
+            1000033,
+            1000003
+          ]
+        ]
+      }
+    },
+    {
+      "N": "41943177274787",
+      "p": 8388617,
+      "q": 5000011,
+      "both_prime": true,
+      "bits": 46,
+      "timings": {
+        "zip_sieve": {
+          "samples_seconds": [
+            0.1627268850006658,
+            0.11529086199971061,
+            0.1218880230007926,
+            0.13694439900064026,
+            0.12153150100039056,
+            0.10621870100021624,
+            0.11179465300028824
+          ],
+          "median_seconds": 0.12153150100039056
+        },
+        "zip_fermat": {
+          "samples_seconds": [
+            0.03213673399932304,
+            0.032410701000117115,
+            0.0382545319998826,
+            0.03539832300066337,
+            0.03181295000013051,
+            0.033942627000215,
+            0.04000401599932957
+          ],
+          "median_seconds": 0.033942627000215
+        }
+      },
+      "results": {
+        "zip_sieve": [
+          785714,
+          1,
+          1,
+          [
+            8388617,
+            5000011
+          ]
+        ],
+        "zip_fermat": [
+          108980,
+          [
+            8388617,
+            5000011
+          ]
+        ]
+      }
+    }
+  ],
+  "direct_large_local_count": {
+    "seed": 20261130,
+    "p": "110986734326345295007531790955180715814479839466374320897837771655334715184630468039417487522212067525923639207674614994991469169408488208766051993568944705712775687700880906966791052821601317312033744775345226006315470957781296526123471797714088167012288347207164530055762174703043393118335606246106629957663",
+    "q": "113107164651643964341656702450198504019057598283753504727503272617293491257823298389303479546146092447519344558889234318307061775407906324304972030848150588813072507189152259173676100745359408679076008785976100473809273920731056015216919819450823286501389628275880697196277130099600390390898875386195048087101",
+    "N": "12553394833598202348799158851894154952490689822269122471575403624655424106728717081923368876051421972874478376808307238419531202397831564150128644805374167352383674102702041983850142084835431541356765583297183745826631032923271421563147403741120726891893650509402595081752822594654786100027318593659774072427093820951459377346631530175891107685193500639046477949836202467499635296964205390777922396062689662699227739310803156279509974903363184067798153261146263704367209311196609095822713932035104350731005410732684400333243735473964217572030844638093542067697558557449380725071956833244787386163738385033828766404963",
+    "N_bits": 2047,
+    "log2_W": 1020.274785402554,
+    "prime_count": 131,
+    "largest_prime": 743,
+    "log2_M": 1027.0137112442983,
+    "log2_CRT_classes": 895.626526561906,
+    "half_table_geometric_mean_log2": 447.813263280953,
+    "elapsed_including_prime_generation_seconds": 0.7471373580001455,
+    "measured": "Only prime generation and exact product/count arithmetic were executed. No CRT classes or MITM tables at this size were materialized.",
+    "comparison": "Original wall.py extrapolates about 2^836 classes at 2048 bits; direct count at this generated 2047-bit N is about 2^895.63."
+  },
+  "large_array_failure": {
+    "N": "340282366920938463463374607431768211457",
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+  },
+  "findings": [
+    {
+      "severity": "correctness_scope",
+      "detail": "All identities are valid under their hypotheses: N=pq for distinct primes; odd primes for the mod-4 statement; ell odd prime not dividing N for residue cardinality."
+    },
+    {
+      "severity": "implementation",
+      "detail": "extract.sieve_strategy is not segmented. It allocates every s in the balanced interval with np.arange int64 and runs every filter over that original array."
+    },
+    {
+      "severity": "performance",
+      "detail": "Counts of exact square tests omit full interval array construction and every modular mask operation. This can be slower than Fermat, especially for close factors."
+    },
+    {
+      "severity": "complexity",
+      "detail": "The claimed fixed CRT exponent 0.41b is a linear fit to small samples, not an asymptotic result. With consecutive primes and M just above W, log2|R_M|=b/2-Theta(b/log b)."
+    },
+    {
+      "severity": "complexity",
+      "detail": "The implemented MITM join has at most |A|(ceil(W/M_A)+1) progression candidates, plus tables and verification; its table-size geometric mean is not its runtime."
+    },
+    {
+      "severity": "cost_labels",
+      "detail": "ceil2.py hard-codes extrapolation and presents leading GNFS L-notation exponent as a concrete cost. These must be labelled estimates, not timings or operation/security-bit measurements."
+    },
+    {
+      "severity": "reproducibility",
+      "detail": "verify.py lacks a random seed despite README saying all seeds fixed. nominal bit sizes of generators differ from actual N.bit_length; print actual sizes."
+    },
+    {
+      "severity": "completeness",
+      "detail": "Balanced interval ceil(2sqrt(N)) <= s <= floor(sqrt(9N/2)) is complete only when q<=p<=2q. No general-semiprime completeness follows without such an assumption."
+    }
+  ]
+}

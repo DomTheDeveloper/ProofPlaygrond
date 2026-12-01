@@ -11,12 +11,13 @@ def run(N, request):
     request={'rows': [(a,b,m,sigma), ...], 'window': (start,stop),
              'primes': (3,5), 'mode': 'filter'|'collision', ...}
     Filter options: strategy='aligned'|'raw'|'individual', recover=True.
-    Collision options: beta=2, align='auto'|True|False.
+    Collision options: beta=2, align='auto'|True|False,
+    partition=None|'hierarchy'|'unfiltered' (partition uses raw coordinates).
     The rows and window are caller inputs; no global coverage is inferred.
     """
     if not isinstance(request, dict):
         raise TypeError('hh_batch must be a dictionary')
-    allowed = {'rows', 'window', 'primes', 'mode', 'strategy', 'recover', 'beta', 'align'}
+    allowed = {'rows', 'window', 'primes', 'mode', 'strategy', 'recover', 'beta', 'align', 'partition'}
     unknown = set(request) - allowed
     if unknown:
         raise ValueError('unknown hh_batch options: ' + ', '.join(sorted(unknown)))
@@ -39,7 +40,8 @@ def run(N, request):
     if mode == 'collision':
         from hh_collision import collide, cost_record
         result = collide(rows, request.get('beta', 2), lo, hi,
-                         align=request.get('align', 'auto'))
+                         align=request.get('align', 'auto'),
+                         partition=request.get('partition'))
         ledger = cost_record(rows, result, build_seconds=build_time)
         ledger['T_setup']['source_row_preparation_seconds'] = prepare_time
         ledger['T_setup']['seconds'] += prepare_time
