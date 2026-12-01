@@ -102,6 +102,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](problems/rsa/papers/sieve-barriers/) · [PDF](problems/rsa/papers/sieve-barriers/paper.pdf) · [LaTeX](problems/rsa/papers/sieve-barriers/paper.tex) · [Exact checks](problems/rsa/artifacts/hh-sieve/verification.json) — Complete proofs for explicit residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, plus a verified weighted sieve over a declared finite window. No general factoring lower bound is claimed.
+
 - [One Product, Many Characters](problems/rsa/papers/index-map/) · [PDF](problems/rsa/papers/index-map/paper.pdf) · [LaTeX](problems/rsa/papers/index-map/paper.tex) · [Exact checks](problems/rsa/code/index-map/)
 
 - [The Missing Sum: Algebra, Residues, and the Road to RSA Factoring](problems/rsa/papers/missing-sum/) · [PDF](problems/rsa/papers/missing-sum/paper.pdf) · [LaTeX](problems/rsa/papers/missing-sum/paper.tex) · [Proof checks](problems/rsa/code/missing-sum/)
@@ -163,3 +165,4 @@ by Dom the Developer
 - [OEIS A387471: triangle concurrency](https://domthedeveloper.com/crl/math/a387471/)
 
 [Proof review and prior work](problems/REVIEW.md) · [domthedeveloper.com](https://domthedeveloper.com/)
+

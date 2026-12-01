@@ -275,10 +275,34 @@ FILTER_SQUARES = {ell:{x*x%ell for x in range(ell)} for ell in FILTER_MODULI}
 
 def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           minus3_multiplicity=None, crossing_moduli=DEFAULT_MODULI,
-          lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS, sum_window=None):
+          lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS, sum_window=None,
+          hh_window=None):
     from public_catalog import public_catalog
     from compile_order import compiled_order
     ans = basic_profile(n)
+    if hh_window is not None:
+        from hh_sieve import prepare, cost_record
+        if len(hh_window) != 6:
+            raise ValueError("hh_window requires a, b, m, sigma, i_start, i_stop")
+        a, b, m, sigma, i_start, i_stop = hh_window
+        row = prepare(n, a, b, m, sigma)
+        candidates = []
+        for candidate in row.candidates(i_start, i_stop):
+            pair = row.recover(candidate.u)
+            candidates.append({"i": candidate.index, "weighted_sum": candidate.u,
+                               "factor_pair": pair})
+        ans["hh_window"] = {
+            "a": a, "b": b, "m": m, "sigma": sigma,
+            "i_start": i_start, "i_stop": i_stop,
+            "tau": row.tau, "step": row.step,
+            "skipped_primes": list(row.skipped_primes),
+            "fresh_primes": [ell for ell, _ in row.masks],
+            "scope": "complete local filtering of the requested half-open index window",
+            "claim": "necessary conditions and verified proper splits; global row coverage is external",
+            "candidates": candidates,
+        }
+        ans["costs"]["hh_window"] = cost_record(row, i_start, i_stop,
+                                                     materialized_outputs=len(candidates))
     ans["sum_gap_residues"] = local_charts(n)
     ans["costs"]["sum_gap_residues"] = {
         "model": "word RAM for the seven primes <=19; b is the input bit length; w is word width",
@@ -355,11 +379,22 @@ if __name__ == "__main__":
                          help="allow the entire two-square search, up to 1+floor(sqrt(N/2)) coordinates")
     parser.add_argument("--sum-window", nargs=2, type=int, metavar=("LOW", "HIGH"),
                         help="list locally compatible factor sums in this inclusive interval")
+    parser.add_argument("--hh-window", nargs=6, type=int,
+                        metavar=("A", "B", "M", "SIGMA", "START", "STOP"),
+                        help="filter weighted sums a*q+b*p in a stationary residue row; half-open index range")
     parser.add_argument("--sieve-index-limit", type=int, default=100000,
                         help="bound the existing optional prime index")
     args = parser.parse_args()
     if args.sum_window is not None and args.sum_window[0] > args.sum_window[1]:
         parser.error("the sum window must satisfy LOW <= HIGH")
+    if args.hh_window is not None:
+        a, b, m, sigma, first, stop = args.hh_window
+        if not a or not b or m < 1 or first > stop:
+            parser.error("--hh-window needs nonzero A and B, M >= 1, and START <= STOP")
+        if gcd(sigma, m) != 1 or gcd(args.N, m) != 1:
+            parser.error("--hh-window needs SIGMA and N coprime to M")
+        if (a * args.N - b * sigma * sigma) % m:
+            parser.error("--hh-window needs A*N = B*SIGMA^2 modulo M")
     if args.minus3_blocks is not None and args.minus3_blocks < 0:
         parser.error("--minus3-blocks must be nonnegative")
     if args.minus3_multiplicity is not None and args.minus3_multiplicity < 1:
@@ -374,4 +409,6 @@ if __name__ == "__main__":
                            minus3_multiplicity=args.minus3_multiplicity,
                            crossing_moduli=args.crossing_moduli or DEFAULT_MODULI,
                            lucas_probe=args.lucas, two_square_steps=args.two_square_steps,
-                           sieve_index_limit=args.sieve_index_limit, sum_window=args.sum_window), indent=2))
+                           sieve_index_limit=args.sieve_index_limit, sum_window=args.sum_window,
+                           hh_window=args.hh_window), indent=2))
+

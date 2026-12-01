@@ -225,6 +225,7 @@ These proof files accompany the larger dossiers in the mathematics bibliography.
 
 These established problem pages provide the paper, its source, and the supporting formalization or exact certificate where available.
 
+- **Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search** — Complete proofs for explicit residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, with exact verification of a weighted sieve over a declared finite window. No general factoring lower bound is claimed. · [Complete paper](../rsa/papers/sieve-barriers/paper.pdf) · [LaTeX](../rsa/papers/sieve-barriers/paper.tex) · [Paper and sources](../rsa/papers/sieve-barriers/) · [Verification and costs](../rsa/artifacts/hh-sieve/verification.json)
 - **When One Block Contains a Shortest Vector** · [Paper](../lattice-support/paper.pdf) · [LaTeX](../lattice-support/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/lattice-support/lean) · [Problem page](../lattice-support/)
 - **Residue crossings and the factor sum modulo eight** · [Proof](../rsa/papers/residue-crossings/paper.pdf) · [TeX](../rsa/papers/residue-crossings/paper.tex) · [Independent checks](../rsa/code/atlas-maps/check_crossings.py)
 - **The fourth-root limit for Eisenstein arc certificates** · [Complete proof](../rsa/papers/eisenstein-arcs/paper.pdf) · [TeX](../rsa/papers/eisenstein-arcs/paper.tex) · [Source and checks](../rsa/code/atlas-maps/)
@@ -285,3 +286,4 @@ The main bibliography contains the longer papers, with supporting code at the pr
 At [project commit 750851a96805](https://github.com/lefttosolve2/open-math-agents/tree/750851a968059650b5355f9438abb94b0e787771), run `bash tools/oma.sh setup`, copy one file from `lean/` to the project’s `proofs/` directory with its original filename, and run `bash tools/check.sh proofs/oeis-a251328.lean`, substituting the chosen filename. The checker verifies the exact type of `OMA.solution` or `OMA.disproof` and audits its axioms.
 
 [Verification records and SHA-256 hashes](verification.json)
+

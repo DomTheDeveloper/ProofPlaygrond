@@ -77,3 +77,65 @@ print(profile["sum_window"]["compatible_sums"])  # [438]
 ~~~
 
 The CLI accepts `python geniustree.py 47897 --sieve-index-limit 0 --sum-window 430 446`. To stream a large interval without retaining its output list, import `candidate_sums` from `residues`. A candidate sum yields factors when its integer discriminant passes the square, parity and product checks. [Proof](../../papers/sum-residues/) · [Tables, six-part cost records and reproduction](../../artifacts/sum-residues/)
+
+## Optional Harvey–Hittmeir residue window
+
+`hh_window=(a, b, m, sigma, i_start, i_stop)` adds a finite weighted-sum sieve and exact factor recovery to `solve(N)`. For `u = a*q + b*p`, the declared row must satisfy `a*N = b*sigma**2 (mod m)`, with nonzero signed integer coefficients `a, b`, `m >= 1`, and both `N` and `sigma` coprime to `m`. It computes
+
+\[
+\tau=(aN\sigma^{-1}+b\sigma)\bmod m^2,\qquad
+u_i=\tau+m^2i,\qquad i_{\rm start}\le i<i_{\rm stop}.
+\]
+
+The inverse is taken modulo `m**2`; when `m=1`, `tau=0`. The window is **half open in the index `i`**, and negative indices are allowed. A true weighted sum belongs to this row when `p = sigma (mod m)`; the caller must also choose a window containing its index.
+
+This example disables the optional prime index, norm-block scan, and two-square coordinate scan, then inspects the requested weighted-sum window:
+
+```python
+from geniustree import solve
+
+profile = solve(
+    47897,
+    sieve_index_limit=0,
+    minus3_blocks=0,
+    two_square_steps=0,
+    hh_window=(1, 8, 15, 2, 0, 20),
+)
+print(profile["hh_window"]["tau"])         # 2
+print(profile["hh_window"]["candidates"])
+# [{'i': 9, 'weighted_sum': 2027, 'factor_pair': (211, 227)}]
+print(profile["hh_window"]["skipped_primes"])  # [3, 5]
+```
+
+The CLI accepts `--hh-window A B M SIGMA START STOP`. From this directory, the equivalent call is:
+
+```sh
+python geniustree.py 47897 --sieve-index-limit 0 --minus3-blocks 0 --two-square-steps 0 --hh-window 1 8 15 2 0 20
+```
+
+The default square-flag index covers the odd primes from 3 through 31. For each fresh prime, the sieve checks membership in the exact local set `{a*y + b*x : x*y = N}` modulo that prime. When both coefficients are nonzero modulo the prime, this is the discriminant-square condition; zero squares are included. Explicit branches handle vanishing coefficients, where the discriminant condition alone can admit extra residues.
+
+Primes dividing `m**2` are skipped because the stationary relation already forces `u_i**2 - 4*a*b*N = 0 (mod m**2)` for every index in the row. This skip adds no rejection. Masks for fresh primes depend on the row's coefficients and offset, so one row's mask cannot safely serve as a universal baby-step mask.
+
+For multiple rows or inputs, use the standalone API to reuse the same square-flag index and stream candidates:
+
+```python
+from hh_sieve import build_index, cost_record, prepare
+
+index = build_index()  # Reusable, input-independent square flags.
+row = prepare(47897, 1, 8, 15, 2, index=index)
+for candidate in row.candidates(0, 20):
+    print(candidate.index, candidate.u, row.recover(candidate.u))
+# 9 2027 (211, 227)
+
+ledger = cost_record(row, 0, 20)
+```
+
+Pass `index=index` to later `prepare` calls to reuse it. Each `solve` invocation currently builds its own small index. `recover(u)` supports signed coefficients and checks the integer square, parity, both root assignments, coefficient divisibility, proper positive factors, and exact product. A returned pair is a verified split; primality is not tested. `solve` retains the surviving candidate list, whereas `row.candidates` streams it.
+
+`profile["costs"]["hh_window"]` and `cost_record(row, start, stop)` provide all six cost fields: build, setup, online scan, verification, retained index, and peak storage. `cost_record()` without arguments supplies generic bounds. Elapsed times and traced peak memory remain unmeasured unless supplied explicitly; the standalone verifier records those measurements and the shared-index cost amortized over distinct inputs.
+
+Run `python check_hh_sieve.py` from this directory to reproduce the independent local-mask enumeration, stationary-row redundancy checks, signed recovery checks, and row-specific-mask counterexample. The recorded larger-integer cohort uses known factors to select its rows and short windows, so it tests witness survival and arithmetic correctness. This optional attachment does not implement the complete Harvey–Hittmeir search, establish global row coverage, demonstrate an unknown-RSA attack, or claim a new factoring exponent. An empty requested window does not establish primality or exclude factors elsewhere.
+
+[Proof and scope](../../papers/sieve-barriers/) · [PDF](../../papers/sieve-barriers/paper.pdf) · [Verification and six-part cost records](../../artifacts/hh-sieve/verification.json)
+

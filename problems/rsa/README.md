@@ -18,6 +18,10 @@ The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` de
 
 [Certified midpoint exclusions and signed measurements](papers/signed-midpoints/paper.pdf)
 
+## Selected publications
+
+- [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](papers/sieve-barriers/) by @domthedeveloper · [PDF](papers/sieve-barriers/paper.pdf) · [LaTeX](papers/sieve-barriers/paper.tex) · [Sieve code](code/atlas-maps/hh_sieve.py) · [Verification and costs](artifacts/hh-sieve/verification.json) — Complete proofs for explicit residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows. The optional weighted sieve verifies recovery over a declared finite window. No general factoring lower bound is claimed.
+
 - [Residue crossings and the factor sum modulo eight](papers/residue-crossings/) · [PDF](papers/residue-crossings/paper.pdf) · [LaTeX](papers/residue-crossings/paper.tex) · [Solver and checks](code/atlas-maps/#residue-crossings)
 
 - [What a product determines about its factor sum](papers/sum-residues/) · [PDF](papers/sum-residues/paper.pdf) · [75 residue rows](artifacts/sum-residues/residues.csv) · [Costs and measurements](artifacts/sum-residues/)
@@ -92,3 +96,4 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 [Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)
 
 [Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)
+
