@@ -1,0 +1,186 @@
+{
+  "audit": {
+    "N_range": {
+      "first": 3,
+      "last": 257,
+      "step": 2
+    },
+    "assertion": "complete ordered (A,B) witness lists are identical before and after filtering in every window",
+    "audit_seconds": 0.08884570400005032,
+    "complete_square_witnesses": 8697,
+    "emitted_candidates": 10858,
+    "identity": "A^2-4*k*N=B^2",
+    "multipliers": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      19,
+      21,
+      22,
+      23
+    ],
+    "raw_positions": 393216,
+    "raw_positions_per_window": 64,
+    "status": "passed",
+    "window_offsets": [
+      0,
+      1,
+      7
+    ],
+    "windows": 6144
+  },
+  "generated_utc": "2026-12-01T01:12:50.528352+00:00",
+  "hardware": {
+    "cpu_affinity": [
+      1
+    ],
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "input_scope": "small finite integer audits and synthetic N-only controls; no RSA challenge inputs",
+  "post_extraction_deadline": {
+    "N": 20099,
+    "first_emitted_candidate": 300,
+    "result": {
+      "counts": {
+        "candidate_next_calls": 1,
+        "candidates_emitted": 1,
+        "gcd_calls": 1,
+        "isqrt_calls": 1,
+        "multipliers_finished": 0,
+        "multipliers_started": 1,
+        "nonunit_multipliers": 0,
+        "raw_positions_covered": 16,
+        "sieve_blocks": 1,
+        "sieve_parity_positions": 16,
+        "sieve_row_selections": 7,
+        "square_tests": 0,
+        "square_witnesses": 0,
+        "trivial_square_witnesses": 0
+      },
+      "coverage": [
+        {
+          "candidates_emitted": 1,
+          "complete": false,
+          "completed_high": 299,
+          "kind": "window",
+          "low": 284,
+          "multiplier": 1,
+          "next_a": 300,
+          "raw_positions_covered": 16,
+          "requested_high": 315,
+          "scale": 4,
+          "tested": 0
+        }
+      ],
+      "factor": null,
+      "method": "multiplied_fermat",
+      "parameters": {
+        "backend": "residue_sieve",
+        "coordinate": "A with A^2-4*k*n=B^2",
+        "count": 1,
+        "multiplier_count_limit": 100000,
+        "multiplier_sequence": "first positive squarefree integers, including 1",
+        "scale": 4,
+        "steps_per_multiplier": 32
+      },
+      "preprocessing": {
+        "accounting": "logical cold build; a bounded cache may avoid it",
+        "cache_entries_limit": 2,
+        "count_limit": 100000,
+        "multiplier_count": 1,
+        "sieve_mark_writes": 1,
+        "sieve_scan_positions": 1,
+        "sieve_slots": 5,
+        "sum_window_index": {
+          "accounting": "logical cold index; one bounded shared instance is cached",
+          "cache_entries_limit": 1,
+          "moduli": [
+            3,
+            5,
+            7,
+            11,
+            13,
+            17,
+            19
+          ],
+          "packed_payload_bytes": 2595,
+          "product_rows": 75,
+          "python_object_overhead_included": false,
+          "stored_mask_bits": 20498,
+          "width": 256
+        }
+      },
+      "reason": "deadline",
+      "witness": null
+    },
+    "status": "passed"
+  },
+  "reproducer": {
+    "correction": {
+      "change": "Only the embedded output directory was changed to match the relocated records.",
+      "measured_data_changed": false,
+      "measurements_rerun": false,
+      "new_output_directory": "problems/rsa/artifacts/challenge-solver",
+      "old_output_directory": "artifacts/challenge-solver",
+      "path_base": "repository root supplied to the reproducer, or the current working directory",
+      "record_sha256_before_correction": "e7581db800c7dd9aa1f1bbb42bf816c4eea2ae5ce9cbe286d0d6aa1ccc333541"
+    },
+    "hash_scope": "sha256 identifies the corrected reproduction code; top-level source_sha256 remains the unchanged implementation hashes measured in the recorded run.",
+    "instructions": "Extract reproducer.source to a .py file and run it with the repository root as its only argument; this rewrites both JSON records.",
+    "measured_run_reproducer_sha256": "821de61e5b7bcab32ed38452e5c79d8f27c87b2c47f3470e4fe8be1847996236",
+    "sha256": "6fdc2643c37e163f0e774044bb4a8d6fbca2cf48a310dd159270de9fef4857bc",
+    "source": "\"\"\"Reproduce complete-window witness checks and synthetic multiplier benchmarks.\n\nRun from the repository root, or pass its path as the first argument.  The two\nJSON records include this source so they remain independently reproducible.\nNo RSA challenge inputs are used by this program.\n\"\"\"\nfrom datetime import datetime, timezone\nimport gc\nimport hashlib\nimport importlib.util\nimport json\nfrom math import gcd, isqrt, prod\nimport os\nfrom pathlib import Path\nimport platform\nimport statistics\nimport sys\nfrom time import perf_counter\nimport tracemalloc\n\n\nROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd()\nSOURCE = ROOT / \"problems/rsa/code/atlas-maps/conventional_factors.py\"\nRESIDUES = SOURCE.with_name(\"residues.py\")\nOUT = ROOT / \"problems/rsa/artifacts/challenge-solver\"\nOUT.mkdir(parents=True, exist_ok=True)\nserial = 0\nif hasattr(os, \"sched_getaffinity\"):\n    allowed = os.sched_getaffinity(0)\n    separate_cpus = sorted(allowed - {0})\n    if separate_cpus:\n        os.sched_setaffinity(0, {1 if 1 in allowed else separate_cpus[0]})\n\n\ndef load():\n    global serial\n    serial += 1\n    spec = importlib.util.spec_from_file_location(\"multiplier_audit_\" + str(serial), SOURCE)\n    module = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(module)\n    return module\n\n\ndef digest(path):\n    return hashlib.sha256(path.read_bytes()).hexdigest()\n\n\ndef hardware():\n    cpu_model = None\n    try:\n        for line in Path(\"/proc/cpuinfo\").read_text().splitlines():\n            if line.startswith(\"model name\"):\n                cpu_model = line.split(\":\", 1)[1].strip()\n                break\n    except OSError:\n        pass\n    return {\"python\": sys.version, \"platform\": platform.platform(),\n            \"machine\": platform.machine(), \"cpu_model\": cpu_model,\n            \"cpu_affinity\": sorted(os.sched_getaffinity(0)) if hasattr(os, \"sched_getaffinity\") else None}\n\n\nsource_hashes = {str(p.relative_to(ROOT)): digest(p) for p in (SOURCE, RESIDUES)}\nstarted = datetime.now(timezone.utc).isoformat()\nm = load()\nresidue_module, shared, _ = m._sum_windows(None)\nmultipliers, _ = m._squarefree_prefix(16, None)\nwindows = raw_positions = candidates = square_witnesses = 0\naudit_start = perf_counter()\nfor n in range(3, 258, 2):\n    for k in multipliers:\n        product = 4 * k * n\n        start = isqrt(product)\n        start += start * start < product\n        for offset in (0, 1, 7):\n            low, high = start + offset, start + offset + 63\n            expected = []\n            for a in range(low, high + 1):\n                d = a * a - product\n                b = isqrt(d)\n                if b * b == d:\n                    expected.append((a, b))\n            emitted = list(residue_module.candidate_sums(k * n, low, high, index=shared))\n            observed = []\n            for a in emitted:\n                d = a * a - product\n                b = isqrt(d)\n                if b * b == d:\n                    observed.append((a, b))\n            assert expected == observed, (n, k, low, high, expected, observed)\n            windows += 1\n            raw_positions += high - low + 1\n            candidates += len(emitted)\n            square_witnesses += len(expected)\naudit_seconds = perf_counter() - audit_start\n\n# Force a deadline to expire inside candidate extraction, after modular filtering\n# has emitted a survivor but before the exact square/gcd test starts.\ndeadline_module = load()\ndeadline_residues, deadline_index, _ = deadline_module._sum_windows(None)\noriginal_candidates = deadline_residues.candidate_sums\nclock = {\"now\": 0.0}\ndeadline_module.perf_counter = lambda: clock[\"now\"]\nn = 101 * 199\nstart = isqrt(4 * n)\nstart += start * start < 4 * n\nfirst = next(original_candidates(n, start, start + 31, index=deadline_index))\n\n\ndef delayed_candidates(*args, **kwargs):\n    for value in original_candidates(*args, **kwargs):\n        clock[\"now\"] = 2.0\n        yield value\n\n\ndeadline_residues.candidate_sums = delayed_candidates\ndeadline_result = deadline_module.multiplied_fermat(n, 1, 32, deadline=1.0)\nassert deadline_result[\"reason\"] == \"deadline\"\nassert deadline_result[\"factor\"] is None\nassert deadline_result[\"counts\"][\"square_tests\"] == 0\nassert deadline_result[\"counts\"][\"candidates_emitted\"] == 1\nassert deadline_result[\"coverage\"][0][\"next_a\"] == first\nassert deadline_result[\"coverage\"][0][\"raw_positions_covered\"] == first - start\nassert deadline_result[\"coverage\"][0][\"completed_high\"] == first - 1\n\nzero_module = load()\nzero = zero_module.multiplied_fermat(101 * 199, 0, 1024)\nassert zero[\"reason\"] == \"zero_budget\" and not any(zero[\"counts\"].values())\nassert zero_module._sum_window_index is None and not zero_module._squarefree_cache\n\n# All controls are generated from N alone by a public hash recipe.  Screening\n# only removes gcd hits from the chosen small multiplier prefix, so benchmark\n# calls complete their declared windows rather than stop on a setup gcd.\nprefix64, _ = m._squarefree_prefix(64, None)\nscreen_product = prod(prefix64)\ncontrols = []\nfor bits in (928, 2048):\n    label = \"residue-multiplier-synthetic-control-\" + str(bits)\n    raw = int.from_bytes(hashlib.shake_256(label.encode()).digest((bits + 7) // 8), \"big\")\n    n0 = (raw & ((1 << (bits - 1)) - 1)) | (1 << (bits - 1)) | 1\n    n = n0\n    while gcd(n, screen_product) != 1:\n        n += 2\n    assert n.bit_length() == bits\n    controls.append({\"bit_length\": bits, \"N\": str(n), \"seed_label\": label,\n                     \"odd_increment_from_hash\": n - n0,\n                     \"screened_multiplier_prefix\": list(prefix64),\n                     \"classification\": \"synthetic N-only control; not an RSA challenge\"})\n\n\ndef run(method, n):\n    # The cold clock includes loading a fresh helper module and all method setup.\n    t0 = perf_counter()\n    module = load()\n    result = getattr(module, method)(n, 64, 1024)\n    cold = perf_counter() - t0\n    assert result[\"factor\"] is None and result[\"reason\"] == \"multiplier_windows_exhausted\"\n    assert result[\"counts\"][\"raw_positions_covered\"] == 64 * 1024\n    warm = []\n    for _ in range(3):\n        t0 = perf_counter()\n        again = getattr(module, method)(n, 64, 1024)\n        warm.append(perf_counter() - t0)\n        assert result == again\n\n    # Allocation measurement is separate: tracemalloc overhead is not included\n    # in reported timings.  It cannot measure all native or interpreter memory.\n    gc.collect()\n    tracemalloc.start()\n    memory_module = load()\n    measured = getattr(memory_module, method)(n, 64, 1024)\n    current, peak = tracemalloc.get_traced_memory()\n    del measured\n    gc.collect()\n    retained, _ = tracemalloc.get_traced_memory()\n    tracemalloc.stop()\n\n    gc.collect()\n    tracemalloc.start()\n    measured = getattr(memory_module, method)(n, 64, 1024)\n    warm_current, warm_peak = tracemalloc.get_traced_memory()\n    del measured\n    gc.collect()\n    warm_retained, _ = tracemalloc.get_traced_memory()\n    tracemalloc.stop()\n    return {\n        \"method\": method, \"cold_full_call_seconds\": cold,\n        \"warm_full_call_seconds\": warm, \"warm_median_seconds\": statistics.median(warm),\n        \"counts\": result[\"counts\"], \"parameters\": result[\"parameters\"],\n        \"preprocessing\": result.get(\"preprocessing\"), \"reason\": result[\"reason\"],\n        \"coverage_complete\": all(row[\"complete\"] for row in result[\"coverage\"]),\n        \"memory\": {\"tool\": \"tracemalloc; separate untimed calls\",\n                   \"cold_peak_traced_bytes\": peak,\n                   \"cold_retained_with_result_bytes\": current,\n                   \"cold_retained_after_result_discard_bytes\": retained,\n                   \"warm_peak_new_traced_bytes\": warm_peak,\n                   \"warm_retained_new_with_result_bytes\": warm_current,\n                   \"warm_retained_new_after_result_discard_bytes\": warm_retained,\n                   \"scope\": \"cold includes fresh module, indexes, temporaries and result; warm reports new tracked allocations only, excluding preexisting caches; Python allocations, not process RSS\"},\n    }\n\n\nbenchmark_rows = []\nfor control in controls:\n    n = int(control[\"N\"])\n    scalar = run(\"multiplied_fermat_scalar\", n)\n    sieved = run(\"multiplied_fermat\", n)\n    benchmark_rows.append({\n        \"input\": control, \"scalar\": scalar, \"sieved\": sieved,\n        \"square_test_reduction_factor\": scalar[\"counts\"][\"square_tests\"] / sieved[\"counts\"][\"square_tests\"],\n        \"cold_speedup\": scalar[\"cold_full_call_seconds\"] / sieved[\"cold_full_call_seconds\"],\n        \"warm_median_speedup\": scalar[\"warm_median_seconds\"] / sieved[\"warm_median_seconds\"],\n    })\n\nassert source_hashes == {str(p.relative_to(ROOT)): digest(p) for p in (SOURCE, RESIDUES)}\nrunner_source = Path(__file__).read_text()\nrunner_hash = hashlib.sha256(runner_source.encode()).hexdigest()\ncommon = {\"schema_version\": 1, \"generated_utc\": started, \"hardware\": hardware(),\n          \"source_sha256\": source_hashes,\n          \"input_scope\": \"small finite integer audits and synthetic N-only controls; no RSA challenge inputs\"}\nchecks = {**common,\n          \"audit\": {\"status\": \"passed\", \"N_range\": {\"first\": 3, \"last\": 257, \"step\": 2},\n                    \"multipliers\": list(multipliers), \"window_offsets\": [0, 1, 7],\n                    \"raw_positions_per_window\": 64, \"windows\": windows,\n                    \"raw_positions\": raw_positions, \"emitted_candidates\": candidates,\n                    \"complete_square_witnesses\": square_witnesses,\n                    \"identity\": \"A^2-4*k*N=B^2\",\n                    \"assertion\": \"complete ordered (A,B) witness lists are identical before and after filtering in every window\",\n                    \"audit_seconds\": audit_seconds},\n          \"post_extraction_deadline\": {\"status\": \"passed\", \"N\": 101 * 199,\n                                       \"first_emitted_candidate\": first, \"result\": deadline_result},\n          \"zero_budget_no_index_build\": {\"status\": \"passed\", \"result\": zero},\n          \"reproducer\": {\"sha256\": runner_hash, \"source\": runner_source,\n                         \"instructions\": \"Extract reproducer.source to a .py file and run it with the repository root as its only argument; this rewrites both JSON records.\"}}\ncomparison = {**common, \"count\": 64, \"raw_steps_per_multiplier\": 1024,\n              \"cache_clear_scope\": \"Each cold call loads a fresh uniquely named conventional_factors module; its prime, squarefree and sum-window caches are empty. The adjacent residues module is freshly loaded by the sieved call. OS caches, interpreter infrastructure, and bytecode files are not cleared. Warm calls reuse the same module and inputs.\",\n              \"timing_scope\": \"Complete callable plus fresh helper-module import for cold runs; all prefix/index construction, row selection, extraction, square tests, gcds, counters and result construction included. Warm timings exclude import and reuse indexes. Three warm samples; no tracemalloc during timing.\",\n              \"records\": benchmark_rows,\n              \"reproducer\": {\"source_record\": \"multiplier-checks.json\", \"field\": \"reproducer.source\", \"sha256\": runner_hash}}\n(OUT / \"multiplier-checks.json\").write_text(json.dumps(checks, indent=2, sort_keys=True) + \"\\n\")\n(OUT / \"multiplier-comparison.json\").write_text(json.dumps(comparison, indent=2, sort_keys=True) + \"\\n\")\nprint(json.dumps({\"windows\": windows, \"raw_positions\": raw_positions,\n                  \"complete_square_witnesses\": square_witnesses,\n                  \"emitted_candidates\": candidates,\n                  \"benchmarks\": [{\"bits\": r[\"input\"][\"bit_length\"],\n                                  \"scalar_tests\": r[\"scalar\"][\"counts\"][\"square_tests\"],\n                                  \"sieved_tests\": r[\"sieved\"][\"counts\"][\"square_tests\"],\n                                  \"cold_seconds\": [r[\"scalar\"][\"cold_full_call_seconds\"], r[\"sieved\"][\"cold_full_call_seconds\"]],\n                                  \"warm_median_seconds\": [r[\"scalar\"][\"warm_median_seconds\"], r[\"sieved\"][\"warm_median_seconds\"]],\n                                  \"cold_speedup\": r[\"cold_speedup\"],\n                                  \"warm_speedup\": r[\"warm_median_speedup\"]}\n                                 for r in benchmark_rows]}, indent=2))\n"
+  },
+  "schema_version": 1,
+  "source_sha256": {
+    "problems/rsa/code/atlas-maps/conventional_factors.py": "1fcb3411fdef21efe3cd1d4a6f15fbc03dafb5d8eede8b5eda934ff64b0afec0",
+    "problems/rsa/code/atlas-maps/residues.py": "174cf225b18db6a362fb1d30deac973177564892f4d03e75ff321599e622c8e2"
+  },
+  "zero_budget_no_index_build": {
+    "result": {
+      "counts": {
+        "candidate_next_calls": 0,
+        "candidates_emitted": 0,
+        "gcd_calls": 0,
+        "isqrt_calls": 0,
+        "multipliers_finished": 0,
+        "multipliers_started": 0,
+        "nonunit_multipliers": 0,
+        "raw_positions_covered": 0,
+        "sieve_blocks": 0,
+        "sieve_parity_positions": 0,
+        "sieve_row_selections": 0,
+        "square_tests": 0,
+        "square_witnesses": 0,
+        "trivial_square_witnesses": 0
+      },
+      "coverage": [],
+      "factor": null,
+      "method": "multiplied_fermat",
+      "parameters": {
+        "backend": "residue_sieve",
+        "coordinate": "A with A^2-4*k*n=B^2",
+        "count": 0,
+        "multiplier_count_limit": 100000,
+        "multiplier_sequence": "first positive squarefree integers, including 1",
+        "scale": 4,
+        "steps_per_multiplier": 1024
+      },
+      "reason": "zero_budget",
+      "witness": null
+    },
+    "status": "passed"
+  }
+}

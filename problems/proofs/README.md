@@ -14,6 +14,7 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **Large prime–Lucas–Catalan representation counts** — Every sufficiently large interval [X, 2X] contains an integer with at least c log X · log log log X representations for an absolute c > 0. · [Read proof](short/lucas-catalan-peaks.html) · [PDF](short/lucas-catalan-peaks.pdf) · [Arithmetic checks](checks/lucas-catalan-peaks.py)
 - **Even powers between two powers of a fixed base** — For fixed b ≥ 2, even d ≥ 2 and A,C,D > 0, the equation xᵈ + A + Cbᵐ = Dbⁿ has finitely many nonnegative integer solutions with m ≤ n. · [Read proof](short/two-exponents.html) · [PDF](short/two-exponents.pdf) · [Arithmetic checks](checks/two-exponents.py)
 - **Residues with a prescribed decimal length and digit sum** — Two complementary blocks realize every residue compatible with the digit sum and the modulus, with an explicit logarithmic margin. · [Read proof](short/decimal-residues.html) · [PDF](short/decimal-residues.pdf) · [Lean proof](lean/DecimalResidues.lean)
 - **Which moduli equidistribute the Lerch quotients?** — Every residue has the same limiting frequency among prime inputs exactly for moduli of the form 2ᵃ3ᵇ. · [Read proof](short/lerch-distribution.html) · [PDF](short/lerch-distribution.pdf) · [Exact checker](short/lerch-distribution.py)
@@ -225,6 +226,7 @@ These proof files accompany the larger dossiers in the mathematics bibliography.
 
 These established problem pages provide the paper, its source, and the supporting formalization or exact certificate where available.
 
+- **Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search** — Complete proofs of residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, with a verified weighted sieve over finite windows. Includes exact mask orbits, an N-only HH cover generator, a certified union hierarchy, aligned batched collisions, and an order guard using block products. The $N^{1/5-o(1)}$ lower bound applies to complete explicit construction of the specified HH cell records and baby lists. No general factoring lower bound or factoring exponent improvement is claimed. · [Complete paper](../rsa/papers/sieve-barriers/paper.pdf) · [LaTeX](../rsa/papers/sieve-barriers/paper.tex) · [Paper and sources](../rsa/papers/sieve-barriers/) · [Verification and costs](../rsa/artifacts/hh-sieve/verification.json) · [Batch code](../rsa/code/atlas-maps/hh_collision.py) · [Batch checks](../rsa/artifacts/hh-batch/collision-verification.json)
 - **The Residue Engine** — complete written proofs of prime-power lifting, compressed residue counts and selection, CRT reporting, and conditional rounded-hint recovery. · [Paper](../rsa/papers/residue-lifts/paper.pdf) · [LaTeX](../rsa/papers/residue-lifts/paper.tex) · [Exact checks](../rsa/code/residue-lifts/) · [Sources and evidence](../rsa/papers/residue-lifts/)
 - **When One Block Contains a Shortest Vector** · [Paper](../lattice-support/paper.pdf) · [LaTeX](../lattice-support/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/lattice-support/lean) · [Problem page](../lattice-support/)
 - **Residue crossings and the factor sum modulo eight** · [Proof](../rsa/papers/residue-crossings/paper.pdf) · [TeX](../rsa/papers/residue-crossings/paper.tex) · [Independent checks](../rsa/code/atlas-maps/check_crossings.py)
@@ -286,3 +288,4 @@ The main bibliography contains the longer papers, with supporting code at the pr
 At [project commit 750851a96805](https://github.com/lefttosolve2/open-math-agents/tree/750851a968059650b5355f9438abb94b0e787771), run `bash tools/oma.sh setup`, copy one file from `lean/` to the project’s `proofs/` directory with its original filename, and run `bash tools/check.sh proofs/oeis-a251328.lean`, substituting the chosen filename. The checker verifies the exact type of `OMA.solution` or `OMA.disproof` and audits its axioms.
 
 [Verification records and SHA-256 hashes](verification.json)
+

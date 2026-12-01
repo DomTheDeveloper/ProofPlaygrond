@@ -1,0 +1,69 @@
+{
+  "schema": "rsa-candidate-location-correctness-v1",
+  "repository_base_commit": "928cbfb2a504ccbd3bff7aa58e59f9ac1e87296c",
+  "build_command": "make CFLAGS='-O2 -std=c11 -Wall -Wextra -Wpedantic -Werror' candidate_location check",
+  "build_status": "passed",
+  "candidate_location": {
+    "status": "passed",
+    "assertions": 445499,
+    "exact_lift_images": 4000,
+    "enumerated_ap_envelopes": 3872,
+    "complete_window_checks": 1980,
+    "semiprime_cut_checks": 1387,
+    "maximum_modulus_and_32_bit_stride_boundary": "passed",
+    "candidate_count_above_uint64_boundary": "passed",
+    "arbitrary_precision_singleton_window": "passed",
+    "budget_interruption_and_empty_distinction": "passed",
+    "safe_candidate_cap": "9223372036854775806",
+    "safe_candidate_cap_api_boundary": "passed",
+    "performance_measured": false
+  },
+  "cli_candidate_cap_boundaries": [
+    {
+      "candidate_cap": "9223372036854775806",
+      "exit_code": 0,
+      "status": "factor"
+    },
+    {
+      "candidate_cap": "9223372036854775807",
+      "exit_code": 2,
+      "status": "rejected_unsafe_counter_cap"
+    },
+    {
+      "candidate_cap": "18446744073709551615",
+      "exit_code": 2,
+      "status": "rejected_unsafe_counter_cap"
+    },
+    {
+      "candidate_cap": "18446744073709551616",
+      "exit_code": 2,
+      "status": "rejected_uint64_overflow"
+    }
+  ],
+  "budget_window": {
+    "schema": "rsa-budget-window-v1",
+    "status": "ok",
+    "exact_window_cases": 8,
+    "invalid_input_cases": 7,
+    "large_budget_check": true,
+    "decimal_parser_check": true
+  },
+  "limits": {
+    "schema": "rsa-candidate-location-limit-check-v1",
+    "status": "ok",
+    "truncated_window_cases": 15120,
+    "truncated_hilo_cases": 20160,
+    "checked_after_safe_counter_cap_fix": true
+  },
+  "performance_measured": false,
+  "scope": "Exact arithmetic and finite exhaustive correctness checks. The large supplied singleton window is not an unknown-factor location experiment. No timing, scaling benchmark, RSA challenge factorization, or general performance conclusion is recorded.",
+  "source_sha256": {
+    "Makefile": "ee0a2dfbbafb1c5edaf5f87fa352062a4dd346113fd02de100d8cbed12c1502c",
+    "budget_window.c": "fd2a59bb6db7cc7ffa14d11d00e7ad1e65d79fc560b7121dcd1b77add1b7aae4",
+    "candidate_location.c": "b21b99d09de5536f2bad36bc9abc549c0c60ac6e7c15f6892f094450cb0a3a84",
+    "candidate_location.h": "b09f4da42487a4b3c9f115f6ea8603df21f05581fb4ccdb85f75b42b90811e8a",
+    "check.c": "4597584634e26641f9c74bf9782697bc40345bb21f68ae3866da24e96d5d82f5",
+    "check_limits.c": "a45f4063d02c7667365c77b494268f46fa12230757e10eb61803bb3918ddc114",
+    "main.c": "dab7ac2514236c9229d68d301c85bb1cbe25f3108571f5db5b630cc409ef7b41"
+  }
+}

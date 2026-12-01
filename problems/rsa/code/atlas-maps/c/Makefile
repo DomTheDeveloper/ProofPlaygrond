@@ -1,18 +1,28 @@
-# C factoring engine. Requires GMP (libgmp-dev: provides gmp.h and -lgmp).
+# C factoring engines. Two live here:
+#   factor      -- this session's GMP port (ECM/rho/p-1/p+1/Fermat); needs libgmp-dev.
+#   atlasfactor -- the parallel session's self-contained (non-GMP) factorizer.
+# A third, GMP-based engine from that session is in c/gmp/ (its own Makefile).
 CC      ?= cc
-CFLAGS  ?= -O2 -Wall -Wextra -std=c11
-LDLIBS  ?= -lgmp
+CFLAGS  ?= -O2 -Wall -Wextra
 
-all: factor
+all: factor atlasfactor
 
 factor: main.c factor.c factor.h
-	$(CC) $(CFLAGS) -o $@ main.c factor.c $(LDLIBS)
+	$(CC) $(CFLAGS) -std=c11 -o $@ main.c factor.c -lgmp
 
-# Cross-validate against the known-factor bank and report a C-vs-Python speedup.
 check: factor
 	python3 crosscheck.py
 
-clean:
-	rm -f factor
+atlasfactor: atlasfactor.c
+	$(CC) $(CFLAGS) -o $@ $< -lm
 
-.PHONY: all check clean
+bench: atlasfactor
+	./atlasfactor --bench --samples 200
+
+challenges: atlasfactor
+	./atlasfactor --challenges ../challenges.txt
+
+clean:
+	rm -f factor atlasfactor
+
+.PHONY: all check bench challenges clean

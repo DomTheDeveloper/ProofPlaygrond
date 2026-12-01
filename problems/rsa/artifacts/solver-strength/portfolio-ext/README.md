@@ -2,11 +2,11 @@
 
 Measured effect of the complementary factoring stages added to `factor_portfolio.py`
 on top of the missing-sum/progression default. Five studies, produced by
-[`../../../code/atlas-maps/bench_challenges.py`](../../../code/atlas-maps/bench_challenges.py):
+[`../../../code/atlas-maps/bench_portfolio_ext.py`](../../../code/atlas-maps/bench_portfolio_ext.py):
 
 ```sh
 cd ../../../code/atlas-maps
-python bench_challenges.py all --count 16 --sizes 32 48 64 80 96
+python bench_portfolio_ext.py all --count 16 --sizes 32 48 64 80 96
 ```
 
 Cohorts are reproducible from the seed. Every reported split is verified by exact
@@ -84,7 +84,7 @@ needed beyond that. See study 5's recommendation below.
 
 ## 5. Challenge sweep — the real RSA numbers
 
-`bench_challenges.py challenges` runs `solve()` on every entry of
+`bench_portfolio_ext.py challenges` runs `solve()` on every entry of
 [`../../../code/atlas-maps/codes/challenge_codes.json`](../../../code/atlas-maps/codes/challenge_codes.json):
 the public profile (diagnostic observations) and a bounded default factor attempt.
 

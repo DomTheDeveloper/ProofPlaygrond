@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N-only HH covering search | Mathematics work</title>
+<meta name="description" content="Complete N-only Harvey–Hittmeir coverage, exact source-window narrowing, a bounded hierarchy planner, actual-row representation proofs, and reproducible measured costs.">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/artifacts/hh-cover/">
+<style>body{max-width:58rem;margin:2rem auto;padding:0 1.2rem;font:1.05rem/1.6 Georgia,serif;color:#20242b;background:#fff}a{color:#173f72}h1,h2,h3{line-height:1.2}h1{font-size:2.5rem;color:#73374b}nav,.meta,footer,small{font-family:Arial,sans-serif;font-size:.88rem}nav,.links{line-height:1.8}code{overflow-wrap:anywhere}pre{padding:1rem;background:#f5f6f8;border:1px solid #d7dbe0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #c8cbd0}thead th{font-family:Arial,sans-serif;font-size:.82rem}table.numeric td{text-align:right;font-variant-numeric:tabular-nums}table.numeric th[scope=row]{font-weight:normal;white-space:nowrap}small{display:block;color:#4d535d}.table-wrap{overflow-x:auto;margin:1rem 0}.callout{padding:.8rem 1rem;border-left:3px solid #73374b;background:#faf7f8}.formula{text-align:center;padding:.75rem;overflow-x:auto;font-size:1.08rem}footer{margin-top:2rem;border-top:1px solid #c8cbd0;padding-top:1rem}img{max-width:100%;height:auto}@media(max-width:38rem){body{margin:1rem auto;padding:0 1rem}h1{font-size:2rem}th,td{padding:.45rem}table{font-size:.86rem}}</style></head>
+<body><nav><a href="../../../../">Mathematics work</a> / <a href="../../">RSA</a> / <a href="../../papers/sieve-barriers/">Where the Sieve Stops</a></nav>
+<main>
+<h1>N-only HH covering search</h1>
+<p>Complete public-parameter coverage, exact source-window narrowing, and measured collision costs.</p>
+<p class="meta">By <a href="https://github.com/domthedeveloper">@domthedeveloper</a> · <a href="https://domthedeveloper.com">Dom the Developer</a></p>
+<p>The solver constructs its Harvey–Hittmeir rows and source cells from <code>N</code> and public options, then runs a guarded modular collision search. It returns a verified factor pair, a certified prime result, or an explicit inconclusive status. No factor, factor window, or supplied row is an input.</p>
+<p class="links"><a href="README.md">Full technical report</a> · <a href="../../papers/sieve-barriers/paper.pdf">Paper (PDF)</a> · <a href="../../papers/sieve-barriers/paper.tex">LaTeX</a> · <a href="#verification">Verification records</a> · <a href="#measurements">Measurements</a> · <a href="#reproduce">Reproduce</a></p>
+<div class="callout"><strong>Proved scope.</strong> The actual-row theorem gives an N<sup>1/5−o(1)</sup> lower bound for completely constructing a specified explicit cell-and-baby representation. It does not lower-bound factor-finding executions that exit early or general classical factoring.</div>
+
+<h2>Use the solver</h2>
+<p>From the repository root:</p>
+<pre><code>python problems/rsa/code/atlas-maps/geniustree.py 47897 --hh-cover</code></pre>
+<p>With the atlas-maps directory on the Python import path, the focused API is:</p>
+<pre><code>from hh_cover_solver import run
+
+result, costs = run(47897, {})
+print(result["status"], result["factor_pair"])
+# factor (211, 227)</code></pre>
+<p><code>geniustree.solve(N, hh_cover={})</code> exposes the same result and cost ledger. A factor pair is a verified proper split; its members need not be prime. See the <a href="../../code/atlas-maps/hh_cover_solver.py">solver source</a> and <a href="../../code/atlas-maps/README.md">API documentation</a>.</p>
+<p>The default is <code>partition="unfiltered", narrow=True</code>. Every measured actual-cover hierarchy run selected one unfiltered group, so the default avoids that extra planning work and unused per-row masks. The hierarchy is available explicitly with <code>{"partition": "hierarchy"}</code>.</p>
+<p>Defaults use <code>m=1</code>, an integer fifth-root choice for <code>m0</code>, primes <code>(3,5,7,11)</code>, and bases <code>(2,3,5,7,11)</code>. Budgets cap rows, source intervals, and the common baby window at 50,000 each, the modulus at 100,000, and flag cells at 65,536. Individual caps can explicitly be set to <code>None</code>. The finite base list does not constitute a general efficient order-construction algorithm.</p>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>Conclusion</th></tr></thead><tbody>
+<tr><td><code>factor</code></td><td>A proper factor pair passes exact multiplication checks.</td></tr>
+<tr><td><code>prime</code></td><td>A direct exact case, empty complete cover, or certified exhaustive collision search establishes primality.</td></tr>
+<tr><td><code>resource_limit</code></td><td>A declared cap stopped completion; the result is inconclusive.</td></tr>
+<tr><td><code>order_search_incomplete</code></td><td>The attempted bases supplied no factor or certified complete search; the result is inconclusive.</td></tr>
+<tr><td><code>parameter_not_coprime</code></td><td>N divides the chosen m; use a suitable public modulus, such as m = 1.</td></tr>
+</tbody></table></div>
+
+<h2>Coverage and exact narrowing</h2>
+<p>The geometric grid <code>s′ = s + ceil(s/m0)</code>, the unit residues modulo m, and exact two-dimensional Gauss reduction generate a complete row family. With K = mm0, the common index interval has length J = 2λ + 1, where λ = ceil(4√N/K<sup>3/2</sup>). Lattice certificates and public congruence-cell endpoints make the cover independently checkable. Empty cells are discarded by those public conditions; axis rows with a = 0 remain supported.</p>
+<p>For each row, the code bounds <code>f(x)=aN/x+bx</code> at its first and last eligible source integers and checks the critical point x² = aN/b when ab &gt; 0. Signed floors, ceilings, comparisons, and square roots are exact. This yields a certified containing index interval; it need not equal the discrete weighted image. Its endpoints do not depend on known factors. The <a href="../../papers/sieve-barriers/coverage-proofs.tex">coverage proof</a> includes complete search and axis narrowing; the <a href="../../papers/sieve-barriers/cover-implementation.tex">implementation proof</a> gives the full signed critical-point argument.</p>
+<p>After square handling, any composite has a prime divisor p &lt; √N and integer cofactor q. The covered witness obeys <code>(aN+b)−(aq+bp)=(p−1)(aq−b)</code>, which supplies a collision even when q is composite. Complete exhaustion with the required order certificate therefore establishes primality for arbitrary nonsquare inputs. Caps and unsuccessful base attempts never yield that conclusion.</p>
+
+<h2>The hierarchy’s declared work cap</h2>
+<p>A group may use the union of its row intervals and the union of its local masks at each fresh prime. Such unions admit false positives but preserve every true row witness. The original index coordinate is retained, so the guard span remains at most J − 1.</p>
+<p>Let S be the number of accepted CRT residues in a group, W its interval-union size, and L its period. For each disjoint component of length qL + r, the candidate bound is qS + min(r,S). The preparation count is min(S,W), choosing between CRT-residue compilation and direct scanning. No complete period of L entries is required.</p>
+<p>The dynamic program compares a filtered group, an unfiltered group, and its two optimized children. If D is the actual baby count, D̄ its certified bound, and E the preparation bound, the available unfiltered root gives:</p>
+<p class="formula"><strong>D ≤ D̄ ≤ J, &nbsp; E ≤ D̄, &nbsp; D̄ + E ≤ J + 1.</strong></p>
+<p>This optimizes the declared list-work objective over cuts of a fixed hierarchy. It is not an optimum over all partitions or a runtime guarantee. Compilation, planning, sorting, operand bit lengths, polynomial arithmetic, and memory remain charged. The <a href="../../papers/sieve-barriers/union-partitions.tex">proof</a> includes sound collision handling and whole-period exactness; the <a href="partition-verification.json">250-case report</a> compares the code with exhaustive legal cuts and brute-force supports.</p>
+
+<h2>A lower bound on the actual explicit representation</h2>
+<p>For K = N<sup>κ+o(1)</sup>, 0 &lt; κ &lt; 1/3, and a polynomially bounded fresh modulus with the stated coprimality conditions, complete explicit construction needs at least N<sup>κ−o(1)</sup> source-cell records. A forced axis band retains at least N<sup>1/2−3κ/2−o(1)</sup> explicit baby indices after exact source narrowing and local tests. Therefore:</p>
+<p class="formula">N<sup>max{κ, 1/2−3κ/2}−o(1)</sup> ≥ <strong>N<sup>1/5−o(1)</sup></strong> record operations.</p>
+<p>The model constructs every nonempty cell in N<sup>1/3</sup> &lt; x &lt; √N and complete explicit baby lists retaining the exact local candidates. It permits sharing, translations, row partitions, and sound mask unions. This output-size argument concerns actual covering rows, without assuming that they occupy every abstract mask class. The same proof gives an O(K) upper bound on centered-signature occupancy.</p>
+<p>Early exits, a different treatment of the axis region, compressed or deduplicated row generation, and implicit collision representations fall outside the lower bound. Read the <a href="../../papers/sieve-barriers/actual-row-barrier.tex">full theorem and prime-power extension</a> for the exact assumptions. No general factoring lower bound or improved factoring exponent is claimed.</p>
+
+<h2 id="verification">Final verification records</h2>
+<div class="table-wrap"><table><thead><tr><th>Report</th><th>Checks</th><th>Recorded time</th></tr></thead><tbody>
+<tr><td><a href="coverage-verification.json">Coverage</a></td><td>3,888 complete covers; 1,128 pruned covers; 64,167 lattice certificates; 6,239 factor witnesses, including 3,944 with composite cofactors.</td><td>1.521621 s<small>Independent finite checks only</small></td></tr>
+<tr><td><a href="actual-row-verification.json">Actual rows</a></td><td>9,677 row identities and product envelopes; 5,941 axis rows; 37 forced cells; 337 progression counts.</td><td>0.206496 s</td></tr>
+<tr><td><a href="partition-verification.json">Partition</a></td><td>250 cases; 14,763 emitted babies; exhaustive legal-cut costs and brute-force supports.</td><td>1.299692 s</td></tr>
+<tr><td><a href="solver-review.json">Independent solver review</a></td><td>All 499 inputs from 2 through 500: 95 primes, 404 splits, no unresolved default cases; 36 special status cases; 7,560 signed synthetic rows.</td><td>0.160542 s</td></tr>
+<tr><td><a href="solver-verification.json">Solver checks and measurements</a></td><td>1,200 signed-extremum cases; 906 independent integer points; 8 resource/order cases; 28 measured calls.</td><td>3.774315 s<small>Whole checker</small></td></tr>
+</tbody></table></div>
+<p>All reports passed. The independent 2-through-500 oracle comparison uses <code>primes=()</code> to exercise the engine without prime-flag trial checks. The coverage report’s 92-, 188-, and 512-bit controls check row and witness arithmetic only; they do not enumerate baby windows or benchmark factor discovery.</p>
+
+<h2 id="measurements">Controlled solver measurements</h2>
+<p><strong>Protocol:</strong> seven public or synthetic inputs, four public configurations each, one untraced timed call per configuration. Factors are oracle labels only. Memory tracing runs separately. There is no empirical exponent fit or repetition-based uncertainty estimate. The four configurations use the same options across the entire cohort:</p>
+<ul><li><strong>Full shared:</strong> unfiltered, no narrowing, m = 1.</li><li><strong>Narrow shared:</strong> unfiltered, exact narrowing, m = 1; the default.</li><li><strong>Narrow hierarchy:</strong> hierarchy planning, exact narrowing, m = 1.</li><li><strong>Narrow shared, m = 30:</strong> unfiltered, exact narrowing, m = 30.</li></ul>
+<h3>Total elapsed milliseconds</h3>
+<div class="table-wrap"><table class="numeric"><thead><tr><th>N</th><th>Full shared</th><th>Narrow shared</th><th>Narrow hierarchy</th><th>Narrow shared<br>m = 30</th></tr></thead><tbody><tr><th scope="row">47,897<small>16 bits</small></th><td>0.907</td><td>0.937</td><td>2.102</td><td>1.192</td></tr>
+<tr><th scope="row">100,160,063<small>27 bits</small></th><td>5.530</td><td>5.238</td><td>17.195</td><td>4.609</td></tr>
+<tr><th scope="row">1,030,301<small>20 bits · 101³</small></th><td>1.543</td><td>3.799</td><td>13.618</td><td>1.367</td></tr>
+<tr><th scope="row">1,000,000,007<small>30 bits · prime</small></th><td>41.806</td><td>19.975</td><td>39.122</td><td>7.395</td></tr>
+<tr><th scope="row">3,312,127,099<small>32 bits</small></th><td>51.632</td><td>31.446</td><td>40.429</td><td>12.871</td></tr>
+<tr><th scope="row">741,270,151,339<small>40 bits</small></th><td>240.962</td><td>124.901</td><td>172.255</td><td>11.694</td></tr>
+<tr><th scope="row">175,160,479,300,297<small>48 bits</small></th><td>1,169.833</td><td>545.443</td><td>739.860</td><td>37.188</td></tr></tbody></table></div>
+<h3>Actual baby entries constructed</h3>
+<div class="table-wrap"><table class="numeric"><thead><tr><th>N</th><th>Full shared</th><th>Narrow shared</th><th>Narrow hierarchy</th><th>Narrow shared<br>m = 30</th></tr></thead><tbody><tr><th scope="row">47,897</th><td>67</td><td>12</td><td>12</td><td>2</td></tr>
+<tr><th scope="row">100,160,063</th><td>319</td><td>86</td><td>86</td><td>27</td></tr>
+<tr><th scope="row">1,030,301</th><td>0</td><td>31</td><td>31</td><td>0</td></tr>
+<tr><th scope="row">1,000,000,007</th><td>497</td><td>134</td><td>134</td><td>56</td></tr>
+<tr><th scope="row">3,312,127,099</th><td>633</td><td>179</td><td>179</td><td>118</td></tr>
+<tr><th scope="row">741,270,151,339</th><td>1,889</td><td>550</td><td>550</td><td>469</td></tr>
+<tr><th scope="row">175,160,479,300,297</th><td>5,647</td><td>1,705</td><td>1,705</td><td>1,538</td></tr></tbody></table></div>
+<p>The two zero counts for 101³ are factors found during the order guard, before the planned baby lists were built. Every hierarchy run selected one unfiltered group, with the same babies as narrow shared. These results show source-window narrowing and the effect of the declared modulus choice, without demonstrating a filtered hierarchy speedup. Small workloads can be dominated by setup or find a factor sooner with a larger guard.</p>
+<p>At 48 bits, m = 1 narrowing reduces 5,647 babies to 1,705 and the guard bound from 5,646 to 1,704, with 7,357 rows in both calls. The m = 30 configuration constructs 2,113 rows and 1,538 babies. The <a href="solver-verification.json">raw report</a> retains all 28 calls and separate build, setup, online, verification, and storage ledgers.</p>
+<h3>Separate allocation-traced memory pass</h3>
+<p>These are traced Python allocation bytes for N = 100160063. Timings from these calls are excluded from the table above. Tracing does not include all interpreter or native allocations.</p>
+<div class="table-wrap"><table class="numeric"><thead><tr><th>Configuration</th><th>Retained bytes</th><th>Peak bytes</th></tr></thead><tbody><tr><th scope="row">Full shared</th><td>10,088</td><td>242,866</td></tr>
+<tr><th scope="row">Narrow shared</th><td>7,996</td><td>229,826</td></tr>
+<tr><th scope="row">Narrow hierarchy</th><td>154,212</td><td>668,852</td></tr>
+<tr><th scope="row">Narrow shared, m = 30</th><td>11,204</td><td>173,716</td></tr></tbody></table></div>
+<p>The reusable prime-flag payload is 26 bytes, excluding row masks, objects, and collision data. The complete solver checker recorded 40,088 KiB peak process RSS, a separate measure from each traced call. Reusable build work can be amortized over distinct inputs; per-input setup and searches remain charged.</p>
+<p class="meta">Recorded platform: Intel Xeon Platinum 8573C · Python 3.12.14 · Linux 6.18.57 · x86_64 · glibc 2.41. JSON reports include exact measurements and source hashes.</p>
+
+<h2 id="reproduce">Reproduce</h2>
+<p>Run these standard-library Python scripts from the repository root. They write the five corresponding JSON records. Runtime and memory values depend on the environment.</p>
+<pre><code>python problems/rsa/code/atlas-maps/check_hh_coverage.py   --atlas problems/rsa/code/atlas-maps   --output problems/rsa/artifacts/hh-cover/coverage-verification.json
+python problems/rsa/code/atlas-maps/check_hh_actual_rows.py   --output problems/rsa/artifacts/hh-cover/actual-row-verification.json
+python problems/rsa/code/atlas-maps/check_hh_partition.py   --output problems/rsa/artifacts/hh-cover/partition-verification.json
+python problems/rsa/code/atlas-maps/check_hh_cover_review.py   --output problems/rsa/artifacts/hh-cover/solver-review.json
+python problems/rsa/code/atlas-maps/check_hh_cover.py   --output problems/rsa/artifacts/hh-cover/solver-verification.json</code></pre>
+<p class="links">Source: <a href="../../code/atlas-maps/hh_coverage.py">Coverage generator</a> · <a href="../../code/atlas-maps/hh_cover_solver.py">Solver</a> · <a href="../../code/atlas-maps/hh_partition.py">Hierarchy</a> · <a href="../../code/atlas-maps/hh_collision.py">Collisions</a>.</p>
+<p class="links">Checkers: <a href="../../code/atlas-maps/check_hh_coverage.py">Coverage</a> · <a href="../../code/atlas-maps/check_hh_actual_rows.py">Actual rows</a> · <a href="../../code/atlas-maps/check_hh_partition.py">Partition</a> · <a href="../../code/atlas-maps/check_hh_cover_review.py">Independent review</a> · <a href="../../code/atlas-maps/check_hh_cover.py">Solver measurements</a>.</p>
+<p>The covering lattice construction follows <a href="https://arxiv.org/abs/2105.11105">Harvey–Hittmeir, arXiv:2105.11105</a>. The <a href="../../papers/sieve-barriers/">paper</a> gives mathematical attribution and full scope. Earlier supplied-row experiments remain available in <a href="../hh-batch/">hh-batch</a>.</p>
+</main>
+<footer><a href="https://domthedeveloper.com">Dom the Developer</a> · <a href="https://github.com/domthedeveloper">@domthedeveloper</a> · <a href="../../../proofs/">Proof catalogue</a></footer></body></html>

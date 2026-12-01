@@ -1,0 +1,99 @@
+\section{Batch verification and measured costs}
+
+All runs used one Python 3.12.14 process on Linux with the exposed Intel Xeon Platinum 8573C CPU. These are finite correctness checks and one-pass measurements. The predicate cohort timings enable Python allocation tracing; the guard timings disable tracing and measure memory in separate calls. The two timing protocols are not directly comparable.
+
+\subsection{Exact mask and arithmetic checks}
+
+The independent mask verifier checks the moment identities, affine template maps, incidence correlations, and stationary-row realization without using factors to construct the rows. The optimized polynomial routines are checked against independent dense multiplication, monic long division, formal-series recurrence and Horner evaluation over 18 moduli, including composite rings and zero divisors.
+
+\begin{center}\small\begin{tabular}{lr}\toprule Check & Count\\\midrule
+
+Raw mask identities & 64,734\\
+
+Affine-template identities & 64,734\\
+
+Centered incidence correlations & 8,221\\
+
+Stationary realizations & 950\\
+
+Independent polynomial products & 432\\
+
+Independent monic remainders & 648\\
+
+Independent series inverses & 216\\
+
+Horner evaluation points & 10,723\\
+
+Optimized guard product/status cases & 2,016\\
+
+Candidate-index enumeration cases & 600\\
+
+Independent block-product guard cases & 38,502\\
+
+\bottomrule\end{tabular}\end{center}
+
+All assertions passed. The mask suite took 3.592 seconds; the independent guard suite took 0.235 seconds. The latter used no retained index and reported a process peak RSS of 9,728 KiB. The complete JSON records identify the remaining suite timings, finite input ranges and memory scopes.
+
+\subsection{The complete 120-signature cohort}
+
+For $N=47897$, $m=7$, $\sigma=1$ and $L=15$, the public CRT construction creates all $15\varphi(15)=120$ raw signatures. Its coefficients use only $N$ and the declared modular parameters. The window is $0\le i<7680$; known factors are used separately to check witness retention. Translation leaves $\varphi(15)=8$ centered classes.
+
+\begin{center}\small\begin{tabular}{lrr}\toprule Quantity & Raw & Aligned\\\midrule
+
+Groups & 120 & 8\\
+
+Positions scanned & 921,600 & 61,552\\
+
+Local predicate checks & 1,382,400 & 92,328\\
+
+Shared candidate entries & 230,400 & 15,388\\
+
+Expanded recovery incidences & 230,400 & 230,400\\
+
+Setup (seconds) & 0.022193 & 0.021621\\
+
+Scan (seconds) & 1.564248 & 0.102563\\
+
+Recovery (seconds) & 1.463544 & 1.454543\\
+
+\bottomrule\end{tabular}\end{center}
+
+The shared scan was 15.25 times faster in this controlled run. Including setup and every exact recovery attempt, the ratio was 1.93. All 120 true row witnesses survived, with 127 proper-split hits because additional valid orientations also occurred. The expanded incidence count did not change.
+
+\textbf{Comparison with the HH baseline.} This timing compares two finite predicate scanners. The unfiltered HH collision routine already shares a baby list. For this complete centered family, the full-period formula gives $J\varphi(15)/4=2J$ baby entries, before shifted-window boundaries. Thus the 120-to-8 grouping improvement does not establish a gain over the original HH collision budget.
+
+Traced peaks were 18,298,672 bytes for raw grouping and 9,911,368 for alignment. They include the retained independent oracle and earlier report metadata, and exclude native/interpreter process memory. They are not isolated engine memory measurements. The shared $(3,5)$ square flags occupy eight payload bytes; build time was 0.000101489 seconds, amortized over three distinct input products as 0.000033830 seconds each. Repeated rows are not counted as distinct inputs.
+
+Other cohorts include equal masks, degenerate stationary rows, and a 648-bit known-witness control. The equal-mask and large-integer fixtures use known factors to choose cancelling coefficients or windows. No unknown-RSA discovery performance is claimed.
+
+\subsection{Blocked order-guard product}
+
+The benchmark computes the exact product at modulus $N=1000000007$ and $\alpha=5$. Every optimized product equals an independent streaming product; every resulting gcd is one. These are order-certificate computations, not factoring trials.
+
+\begin{center}\small\begin{tabular}{rrrr}\toprule $H$ & Blocked seconds & Linear seconds & Linear / blocked\\\midrule
+
+1,024 & 0.001558 & 0.000095 & 0.061\\
+
+16,384 & 0.009111 & 0.001924 & 0.211\\
+
+262,144 & 0.032664 & 0.028490 & 0.872\\
+
+1,048,576 & 0.075735 & 0.122617 & 1.619\\
+
+\bottomrule\end{tabular}\end{center}
+
+The blocked implementation is faster only at the largest size in this final single-pass run. At $H=1048576$, the separate traced-memory calls report 970,418 bytes for the blocked guard and 200 bytes for the streaming product. The faster asymptotic arithmetic construction trades additional workspace for fewer operations; these four timings do not fit or prove an empirical exponent.
+
+\begin{center}\includegraphics[width=\linewidth]{batch-comparison.pdf}\end{center}
+
+\textbf{Figure.} Observed wall times in the declared controlled workloads. The left panel uses allocation tracing; the right panel does not. All values come from the accompanying JSON records.
+
+\subsection{Actual modular collisions and API preservation}
+
+With $N=100160063$, rows $(a,b,m,\sigma)=(1,2,3,1)$ and $(2,1,3,1)$, primes $5,7$, $\beta=2$, and window $3300\le i<3400$, the implementation constructs one centered batch with 33 baby entries and two giants. The order guard certifies $H=127$. A degree-two giant polynomial yields a proper gcd and recovers $10007\cdot10009$. The measured call took 0.001022090 seconds without tracing; a separate memory call peaked at 26,590 bytes.
+
+The single-row $N=47897$ fixture also reaches the polynomial-gcd branch, using eight babies, one giant and $H=29$; it recovers $211\cdot227$ in 0.000369277 seconds. These examples establish actual collision execution rather than merely testing candidate masks. Their rows and windows are supplied finite fixtures.
+
+Fourteen edge fixtures cover true and spurious whole-modulus matches, guard factors, low-order witnesses, nonunit bases, negative windows, signed weights, degenerate masks, square inputs, prime inputs and empty windows. Candidate enumeration is independently checked on 600 signed or disjoint interval cases. A large-CRT case selects the raw plan instead of an aligned order span above $10^{10}$. The shared predicate engine separately scans 27 positions across three distant intervals rather than filling its more-than-$7\cdot10^{10}$-position envelope.
+
+Eight default atlas outputs match the synchronized main-branch baseline exactly. The earlier single-row output agrees after excluding its runtime-dependent Python object-size measurement; the factor data and other fields agree. The new filter and collision requests serialize as JSON and include the six-part ledger. These comparisons are recorded in \code{integration.json}.

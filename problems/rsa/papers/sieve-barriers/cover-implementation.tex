@@ -1,0 +1,173 @@
+\section{Exact source-cell narrowing and the automatic API}
+\label{sec:cover-implementation}
+
+The public cover can be tightened before any baby indices are enumerated.
+This uses the endpoints of each declared residue cell, not a supplied
+factor or a guessed factor interval. The distinction between an exact
+arithmetic bound and the exact discrete image is useful: the implementation
+computes a containing interval using continuous extrema; the later
+representation theorem even permits the stronger exact discrete image.
+
+\begin{lemma}[A certified interval from public source endpoints]
+\label{lem:cover-narrowing}
+Let a nonempty row have first and last eligible source integers
+$x_-,x_+>0$, coefficients $a,b$, offset $j$, and step $m^2$.
+Set $f(x)=aN/x+bx$. Let
+\[
+ U_- = \left\lceil\min_{x\in[x_-,x_+]}f(x)\right\rceil,
+ \qquad
+ U_+ = \left\lfloor\max_{x\in[x_-,x_+]}f(x)\right\rfloor.
+\]
+Every true weighted witness from this source cell has its index in
+\begin{equation}\label{eq:cover-narrowing}
+ I_h=[0,J)\cap\left[
+  \left\lceil\frac{U_--j}{m^2}\right\rceil,
+  \left\lfloor\frac{U_+-j}{m^2}\right\rfloor+1
+ \right)\cap\ZZ.
+\end{equation}
+The endpoints can be computed exactly with integer arithmetic, divisions
+and one integer square root, including signed and zero coefficients.
+An empty source cell yields an empty interval.
+\end{lemma}
+
+\begin{proof}
+The extrema occur at the endpoints or where
+$f'(x)=b-aN/x^2=0$. There is an interior positive critical point only
+when $ab>0$, and it belongs to the interval precisely when
+\[
+ x_-^2|b|\le |a|N\le x_+^2|b|.
+\]
+The endpoint values are the exact fractions
+$(aN+bx_-^2)/x_-$ and $(aN+bx_+^2)/x_+$.
+When $a,b>0$, the critical value is the minimum
+$\sqrt{4abN}$, whose ceiling gives the integral lower bound.
+When $a,b<0$, the critical value is the maximum
+$-\sqrt{4abN}$, whose floor is
+$-\lceil\sqrt{4abN}\rceil$. Opposite signs and axis cases are monotone,
+so the endpoints suffice. All comparisons and rounded values therefore
+have exact integer evaluations. A true integer weighted sum $u=f(p)$
+lies between $U_-$ and $U_+$. Substituting $u=j+m^2i$ gives the second
+interval in \eqref{eq:cover-narrowing}; intersecting with the already
+proved common window preserves the witness.
+\end{proof}
+
+\subsection{An input-only bounded search}
+The entry point is the optional \code{hh_cover} request to the atlas:
+\begin{verbatim}
+from geniustree import solve
+result = solve(100160063, hh_cover={})["hh_cover"]
+assert result["status"] == "factor"
+assert result["factor_pair"] == (10007, 10009)
+\end{verbatim}
+The direct component \code{hh_cover_solver.run(N, request)} returns this
+result and its six-part ledger. The command-line switch
+\code{--hh-cover} enables the same defaults. No factor, coefficient row,
+or factor window is an input to this mode. The synchronized atlas also
+has a default bounded factoring portfolio: its results occupy the
+top-level fields, while this component occupies \code{hh_cover}.
+The portfolio and other atlas analyses are outside the component timings
+below. They supply no factors or rows to the HH component.
+
+The default modulus is $m=1$, with
+\[
+ m_0=\max\left(1,\left\lceil\frac{\lceil N^{1/5}\rceil}{m}\right\rceil\right)
+\]
+when $m_0$ is omitted. The fifth root is evaluated exactly. Empty public
+cells are pruned and Lemma~\ref{lem:cover-narrowing} is applied by default.
+The shared unfiltered union of narrowed intervals is the default baby
+plan. It avoids building per-row local masks that it will not use.
+The optional \code{partition="hierarchy"} selects the certified union
+optimizer of Theorem~\ref{thm:union-optimizer}. Its default fresh primes
+are $3,5,7,11$, omitting those already absorbed into $m$; proper gcds
+with configured primes are checked before row generation. The common
+prime flags remain a separately charged reusable index.
+
+The default attempted bases are $2,3,5,7,11$. Each is subjected to the
+proved block-product order guard. This is a finite attempt policy, not
+an implementation of the complete asymptotically efficient large-order
+constructor of \cite{hh2026}. If every attempted base is unsuitable,
+the result states that the order search is incomplete.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Status & Exact interpretation\\\midrule
+\code{factor} & A proper integer split, with both factors greater than one and their product checked against $N$. Either cofactor may itself be composite.\\
+\code{prime} & A proved special case, an empty complete cover, or exhaustion of the complete cover under a certified guard. Corollary~\ref{cover-primality} applies to arbitrary nonsquare inputs.\\
+\code{resource_limit} & A declared work cap was reached or rejected in advance; no primality conclusion.\\
+\code{order_search_incomplete} & The finite base list supplied neither a factor nor the required successful search; no primality conclusion.\\
+\code{parameter_not_coprime} & The supplied $m$ is divisible by $N$; a different modulus is required for this invocation.\\\bottomrule
+\end{tabularx}
+\end{center}
+Malformed parameters raise an exception. Even integers and perfect squares
+are handled before coverage, and a proper $\gcd(N,m)$ immediately gives
+a split. The perfect-square branch is needed because the source range is
+strictly below $\sqrt N$.
+
+Default caps are $50{,}000$ emitted rows, $50{,}000$ source intervals,
+$50{,}000$ positions in the common baby window, $m\le100{,}000$, and
+$65{,}536$ square-flag cells. An individual cap can be explicitly removed
+with \code{None}. The baby cap is deliberately conservative: it checks
+$J$ before generation, even if later narrowing would make the union much
+smaller. A failed cap never returns a partial batch as a complete cover.
+When a cap interrupts generation, unavailable partial row and cell counts
+are recorded as null rather than zero.
+
+\subsection{The complete cost ledger}
+Write $T$ for the constructed geometric interval count,
+$C=\varphi(m)T$ for inspected source cells, $R$ for emitted rows,
+$P=\sum\ell$ over all configured square-flag primes, and $A$ for the
+number of attempted bases. Thus $P$ is the index payload length and an
+upper bound on each row's fresh-mask length; some configured primes
+can be skipped, and the unfiltered mode builds no per-row masks.
+Let $b$ bound the bit lengths of the input, row
+certificates, endpoints, counts and CRT modulus. The charged generation
+bound in Proposition~\ref{cover-cost} includes all $C$ inspections,
+including cells subsequently discarded as empty. A ledger depending
+only on $R$ would miss this work.
+
+For compact conservative notation, put
+\[
+ \mathsf P(d,b)=O\!\left(
+ M_{\rm int}(d(2b+\log(2d)))+d(b+\log(2d))^2\right),
+\]
+the polynomial-multiplication bound retained by the implementation.
+The collision costs use this function rather than treating arbitrary
+Python integer multiplication as constant time. The following table
+describes the complete invocation; each stage also records elapsed time.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Field & Charged work or storage\\\midrule
+$T_{\rm build}$ & Validation and reusable square flags, conservatively $O(\sum\ell(\log\ell)^2)$ bit operations.\\
+$T_{\rm setup}$ & Prechecks; all $C$ cell inspections; exact Gauss reductions and certificates; adapters; source-window extrema; optional mask compilation and hierarchy; interval merges; one order guard per attempted base.\\
+$T_{\rm online}$ & The selected CRT or direct enumeration and product/remainder-tree collisions. The hierarchy has $D\le J$ baby entries and declared candidate-plus-preparation bound at most $J+1$. Polynomial arithmetic is charged through $\mathsf P$.\\
+$T_{\rm verify}$ & At most $R$ whole-modulus weighted recoveries per base, plus exact returned-factor checks, conservatively $O((AR+1)b^2\log(2b))$.\\
+$S_{\rm index}$ & $P$ bytes of reusable square-flag payload; no table of factorization answers.\\
+$S_{\rm peak}$ & Retained rows and certificates, interval lists, optional masks and hierarchy, the current CRT list, the guard workspace and collision trees. Python object overhead is additional to mathematical integer storage.\\\bottomrule
+\end{tabularx}
+\end{center}
+For example, setup is conservatively bounded by the sum of
+$O((m+C)b^2+(R+T+1)b^3)$ for generation and related arithmetic,
+$O((A+1)R(P+1)b^2\log(2+R))$ for compilation and repeated planning,
+and the separately stated guard cost. The $P+1$ term retains interval
+and row work even when no masks are configured. For selected groups
+$G$, a conservative per-base collision bound is
+\[
+ \sum_G O\!\left(
+ \mathsf P(R_G+D_G,b)\log^2(2+R_G+D_G)
+ +(R_G+D_G)b^3\right),
+\]
+in addition to the enumeration charge. The direct unfiltered default
+does not construct the optional hierarchy.
+
+The memory calls in the verification record are separate from timed
+calls, and distinguish retained traced allocation from traced peak.
+They do not measure total native-process memory. Reusing flags on $Q$
+distinct input integers amortizes their build time as $T_{\rm build}/Q$;
+repeated rows and repeated trials on one $N$ do not increase $Q$.
+
+These bounds describe the published executable attachment, including its
+finite base policy. They do not assert that the Python component realizes
+the optimized logarithmic factors of the original HH algorithm. The next
+sections prove what grouping can guarantee and what this explicit
+representation still necessarily contains.

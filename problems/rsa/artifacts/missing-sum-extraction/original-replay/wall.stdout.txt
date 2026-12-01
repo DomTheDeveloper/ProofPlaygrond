@@ -1,0 +1,17 @@
+====================================================================================================
+TASK 1 (the wall): primes needed so modulus M > W, and the CRT-class count |R_M| you must then enumerate
+====================================================================================================
+ bits   log2 W  k primes  largest ell    log2 M  log2|R_M| (classes)  log2 MITM mem  exp.surv
+   31     12.1         5           13      13.9                  9.7            4.9  2.40e+02
+   47     20.4         7           19      22.2                 15.2            7.6  1.05e+04
+   63     28.1         9           29      31.6                 22.6           11.3  5.62e+05
+   95     44.1        12           41      47.1                 35.6           17.8  6.60e+09
+  126     59.9        15           53      63.8                 48.2           24.1  2.27e+13
+  158     75.8        18           67      81.7                 63.7           31.8  2.56e+17
+  191     92.0        20           73      94.0                 74.1           37.0  4.82e+21
+  255    124.1        25          101     126.5                100.9           50.5  4.82e+29
+
+Extrapolation of log2|R_M| (classes to enumerate at the point M just exceeds W):
+  linear fit log2|R_M| ~= 0.410*bits + -3.2
+  at bits=2048  ->  |R_M| ~= 2^836   (MITM memory ~ 2^418)
+  compare: interval width W ~ 2^1021

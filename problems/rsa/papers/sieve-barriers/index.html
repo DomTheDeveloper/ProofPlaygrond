@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the Sieve Stops | Mathematics work</title>
+<meta name="description" content="Exact residue and actual-row representation barriers, complete N-only Harvey–Hittmeir coverage, certified source-window narrowing, union collision groups, and reproducible measured costs.">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/sieve-barriers/">
+<style>body{max-width:58rem;margin:2rem auto;padding:0 1.2rem;font:1.05rem/1.6 Georgia,serif;color:#20242b;background:#fff}a{color:#173f72}h1,h2,h3{line-height:1.2}h1{font-size:2.5rem;color:#73374b}nav,.meta,footer,small{font-family:Arial,sans-serif;font-size:.88rem}nav,.links{line-height:1.8}code{overflow-wrap:anywhere}pre{padding:1rem;background:#f5f6f8;border:1px solid #d7dbe0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #c8cbd0}thead th{font-family:Arial,sans-serif;font-size:.82rem}table.numeric td{text-align:right;font-variant-numeric:tabular-nums}table.numeric th[scope=row]{font-weight:normal;white-space:nowrap}small{display:block;color:#4d535d}.table-wrap{overflow-x:auto;margin:1rem 0}.callout{padding:.8rem 1rem;border-left:3px solid #73374b;background:#faf7f8}.formula{text-align:center;padding:.75rem;overflow-x:auto;font-size:1.08rem}footer{margin-top:2rem;border-top:1px solid #c8cbd0;padding-top:1rem}img{max-width:100%;height:auto}@media(max-width:38rem){body{margin:1rem auto;padding:0 1rem}h1{font-size:2rem}th,td{padding:.45rem}table{font-size:.86rem}}</style></head>
+<body><nav><a href="../../../../">Mathematics work</a> / <a href="../../">RSA and integer factorization</a></nav>
+<main>
+<h1>Where the Sieve Stops</h1>
+<p>Exact residue barriers and the one-fifth factoring search</p>
+<p class="meta">By <a href="https://github.com/domthedeveloper">@domthedeveloper</a> · <a href="https://domthedeveloper.com">Dom the Developer</a> · November 30, 2026</p>
+<p>The paper develops exact local residue counts, explicit-list barriers, and shared modular collisions. The completed attachment now generates a full Harvey–Hittmeir cover from N and public parameters, narrows its source windows with exact arithmetic, and returns verified factors or certified primality when the search completes.</p>
+<p class="links"><a href="paper.pdf">Paper (PDF)</a> · <a href="paper.tex">LaTeX source</a> · <a href="../../artifacts/hh-cover/">New covering-search report</a> · <a href="../../artifacts/hh-cover/README.md">Technical README</a> · <a href="../../code/atlas-maps/README.md">API documentation</a></p>
+<div class="callout"><strong>What the lower bound proves.</strong> Completely constructing the specified explicit representation of the actual HH covering rows costs at least N<sup>1/5−o(1)</sup> record operations. The theorem does not lower-bound executions that find a factor early, compressed or implicit alternatives, or general classical factoring. No improved factoring exponent is claimed.</div>
+
+<h2>Completed arguments</h2>
+<div class="table-wrap"><table><thead><tr><th>Result</th><th>Meaning and proof</th></tr></thead><tbody>
+<tr><td>Exact local images</td><td>Prime and prime-power factor-sum counts, squared sums, and weighted sums. <a href="residue-proofs.tex">Residue proofs</a>.</td></tr>
+<tr><td>Complete residue-list barrier</td><td>For every modulus M coprime to N, the complete sum-residue list has M<sup>1−o(1)</sup> entries. The bound concerns explicit output.</td></tr>
+<tr><td>Stationary-row redundancy</td><td>Candidates already have discriminant zero modulo m²; its prime divisors cannot provide additional square-flag pruning. Fresh-prime masks depend on the row.</td></tr>
+<tr><td>Mask coordinate classes</td><td>For squarefree odd L, nondegenerate masks have Lφ(L) raw classes, φ(L) translation classes, and 2<sup>ω(L)</sup> affine classes. <a href="batch-masks.tex">Mask proofs</a>.</td></tr>
+<tr><td>Guarded modular collisions</td><td>Shared lists preserve true witnesses; block products certify the order condition with a polynomial of degree about √H. <a href="batch-collisions.tex">Collision and guard proofs</a>.</td></tr>
+<tr><td>Complete N-only coverage</td><td>Exact Gauss reduction, geometric source cells, and checked offsets cover every possible smaller factor. Signed source-window narrowing and axis recovery preserve the witnesses. <a href="coverage-proofs.tex">Coverage proof</a>.</td></tr>
+<tr><td>Union hierarchy</td><td>A fixed-hierarchy optimizer bounds actual babies by J and declared baby-plus-preparation work by J + 1, using an unfiltered root as a fallback. <a href="union-partitions.tex">Hierarchy proof</a>.</td></tr>
+<tr><td>Actual-row representation barrier</td><td>Mandatory cell records and a forced axis band give the N<sup>1/5−o(1)</sup> bound for complete explicit representation construction, even after source narrowing and sound mask unions. <a href="actual-row-barrier.tex">Actual-row proof</a>.</td></tr>
+</tbody></table></div>
+
+<h2>Apply the complete covering search</h2>
+<pre><code>from geniustree import solve
+
+profile = solve(47897, hh_cover={})
+print(profile["hh_cover"]["status"])
+print(profile["hh_cover"]["factor_pair"])
+# factor
+# (211, 227)</code></pre>
+<p>The optional <code>hh_cover</code> call supplies N and public parameters. The generator supplies every row and source interval. The focused <a href="../../code/atlas-maps/hh_cover_solver.py">solver API</a> returns the same result and a separate cost ledger without the surrounding profile.</p>
+<p>The default is <code>partition="unfiltered", narrow=True</code>. The optional hierarchy remains useful as a proved batching construction, but all seven measured actual covers selected one unfiltered group. The default therefore avoids the extra planner and unused row-mask allocation. Public resource caps and a finite base list bound the attempt; <code>resource_limit</code> and <code>order_search_incomplete</code> are inconclusive.</p>
+<p>Exact source narrowing evaluates the continuous extrema of <code>aN/x+bx</code> on the public congruence-cell endpoints, including interior critical points and signed coefficients. It constructs a containing interval for every true witness. A nonsquare composite has a covered prime divisor with an integer cofactor, so a completely exhausted collision search with a certified order guard proves primality without requiring a semiprime promise.</p>
+
+<h2>Why the hierarchy cannot exceed its declared baseline</h2>
+<p>A group uses unions of row masks and source intervals, retaining every witness while allowing false positives. The planner compares one filtered group, one unfiltered group, and the best two child plans. With D actual babies, D̄ their bound, and E the preparation bound:</p>
+<p class="formula"><strong>D ≤ D̄ ≤ J &nbsp; and &nbsp; D̄ + E ≤ J + 1.</strong></p>
+<p>This is a declared list-work guarantee over cuts of the fixed hierarchy. Compilation, interval merging, planning, arithmetic, and memory remain charged; the inequality does not promise faster wall time. The coordinate is unchanged, so the guard span stays at most J − 1. The <a href="union-partitions.tex">proof</a> and <a href="../../artifacts/hh-cover/partition-verification.json">250-case exhaustive comparison</a> state the precise objective.</p>
+
+<h2>The actual-row one-fifth obstruction</h2>
+<p>For K = mm0 = N<sup>κ+o(1)</sup>, 0 &lt; κ &lt; 1/3, complete explicit cell records contribute N<sup>κ−o(1)</sup> entries. A source band forced onto a = 0 contributes N<sup>1/2−3κ/2−o(1)</sup> locally accepted baby indices, even after exact source-cell narrowing. With a polynomially bounded fresh modulus, their maximum is at least N<sup>1/5−o(1)</sup>.</p>
+<p>The <a href="actual-row-barrier.tex">theorem</a> concerns fully materializing the declared cell and candidate representation. It permits shared lists, translations, partitions, and sound mask unions. Early termination, alternate axis processing, compressed or deduplicated row generation, and implicit collision representations lie outside its scope. The argument uses actual covering rows and does not assume they occupy every abstract mask class.</p>
+
+<h2>Verified finite results and measurements</h2>
+<p>The final <a href="../../artifacts/hh-cover/">covering-search report</a> links five passing JSON records: 3,888 complete covers and 64,167 lattice certificates; 9,677 actual-row identities; 250 hierarchy cases; and an independent check of every N from 2 through 500, yielding 95 prime results and 404 verified splits with no unresolved default cases. Signed-window and cap tests accompany these checks.</p>
+<p>The solver workload has <strong>28 cases: seven inputs × four configurations</strong>, with one untraced timed call per configuration and a separate allocation-traced memory pass. No empirical exponent is fitted. On the 48-bit input 175160479300297, the recorded totals are 1,169.833 ms for full shared, 545.443 ms for narrow shared, 739.860 ms for narrow hierarchy, and 37.188 ms for narrow shared with m = 30. These are individual finite measurements, not a runtime guarantee or a new exponent.</p>
+<p>For that input, m = 1 narrowing reduces babies from 5,647 to 1,705 while retaining 7,357 rows; the m = 30 run uses 2,113 rows and 1,538 babies. All seven hierarchy runs select unfiltered groups. The separate memory pass, source hashes, exact times, CPU/Python details, and portable reproduction commands are in the <a href="../../artifacts/hh-cover/README.md">technical report</a> and <a href="../../artifacts/hh-cover/solver-verification.json">raw solver record</a>.</p>
+
+<h2>The budget to improve</h2>
+<img src="budget-envelope.png" alt="Algebraic work-budget curves comparing the one-fifth minimum with two conditional routes to one sixth.">
+<p>This graph displays mathematical cost expressions, not measured factoring runtimes. The representation theorem identifies a specific construction cost that a faster approach would need to avoid. It leaves implicit representations and other algorithms open.</p>
+<p>Earlier supplied-window and supplied-row APIs remain available. Their <a href="../../artifacts/hh-batch/">batch experiment report</a> distinguishes traced predicate scans, untraced order-product experiments, and known-witness replay windows from the new N-only solver measurements. Mathematical attribution, including the underlying Harvey–Hittmeir construction, appears in the paper.</p>
+</main>
+<footer><a href="https://domthedeveloper.com">Dom the Developer</a> · <a href="https://github.com/domthedeveloper">@domthedeveloper</a> · <a href="../../../proofs/">Proof catalogue</a></footer></body></html>

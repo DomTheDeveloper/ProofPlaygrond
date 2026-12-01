@@ -1,8 +1,9 @@
 """Bounded, N-only proper-factor search with an exact final verifier.
 
-The progression and sum stages reuse the published atlas sieves.  Pollard p-1
-and Brent's variant of Pollard rho are classical fallback methods, not new
-factoring results.  An exhausted budget means unknown, never prime or unfactorable.
+The progression and sum stages reuse the published atlas sieves.  Pollard p-1,
+Brent's variant of Pollard rho, and the optional Lehman and Williams p+1 stages
+are classical fallback methods, not new factoring results.  An exhausted budget
+means unknown, never prime or unfactorable.
 """
 from functools import lru_cache
 from math import gcd, isqrt
@@ -16,13 +17,15 @@ DEFAULT_OPTIONS = {
     "progression_squares": 16,
     "sum_blocks": 64,
     "sum_candidates": 256,
+    "lehman_multipliers": 0,
+    "lehman_squares": 0,
     "pminus1_bound": 1000,
+    "pplus1_bound": 0,
     "rho_steps": 50000,
     "rho_restarts": 4,
     # Complementary stages added later (0 disables a stage):
     "pminus1_b2": 0,        # p-1 stage-two bound; stage one only when <= pminus1_bound
-    "pplus1_bound": 0,      # Williams p+1 stage-one bound
-    "pplus1_b2": 0,         # Williams p+1 stage-two bound
+    "pplus1_b2": 0,         # Williams p+1 stage-two bound (reserved; their p+1 is stage-one)
     "ecm_curves": 30,       # Lenstra ECM curves; the main medium-factor addition
     "ecm_b1": 11000,        # ECM stage-one smoothness bound
     "ecm_b2": 0,            # ECM stage-two bound; stage one only when 0
@@ -98,6 +101,74 @@ def fermat_prefix(n, steps=16):
                 break
         delta += 2 * a + 1
         a += 1
+    out["elapsed_seconds"] = perf_counter() - start
+    return out
+
+
+def _integer_cube_root(n):
+    """Floor of the real cube root of a nonnegative integer, by integer Newton."""
+    if type(n) is not int or n < 0:
+        raise ValueError("expected a nonnegative integer")
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 2) // 3)
+    while True:
+        y = (2 * x + n // (x * x)) // 3
+        if y >= x:
+            return x
+        x = y
+
+
+def lehman(n, max_multipliers=0, max_squares=0):
+    """Lehman's deterministic difference-of-squares search over multipliers k.
+
+    For k = 1..max_multipliers it screens a near-sqrt window of a against
+    b*b = a*a - 4*k*n; a perfect square gives a factor through gcd(a +- b, N).
+    This reaches factors in roughly the middle range N**(1/3)..N**(2/3),
+    including the unbalanced pairs that the Fermat prefix (too far from the
+    root) and the ratio-at-most-two progression sieve both miss. A multiplier
+    or square-test budget stop means unknown; it never certifies that N has no
+    such factor, and a returned split is checked by exact multiplication.
+
+    Reference: R. S. Lehman, "Factoring large integers", Math. Comp. 28 (1974).
+    This is a classical bounded fallback, not a new factoring exponent.
+    """
+    if type(n) is not int or n < 2:
+        raise ValueError("expected an integer N >= 2")
+    for key, value in (("max_multipliers", max_multipliers),
+                       ("max_squares", max_squares)):
+        if type(value) is not int or value < 0:
+            raise ValueError(key + " must be a nonnegative integer")
+    start = perf_counter()
+    out = {"method": "lehman", "factors": None, "multipliers_tried": 0,
+           "square_tests": 0, "window_positions": 0,
+           "multiplier_limit": max_multipliers, "square_limit": max_squares,
+           "sixth_root": isqrt(_integer_cube_root(n)), "reason": "multiplier_budget"}
+    r6 = out["sixth_root"]
+    for k in range(1, max_multipliers + 1):
+        out["multipliers_tried"] += 1
+        four_kn = 4 * k * n
+        a = isqrt(four_kn)
+        a += a * a < four_kn                 # ceil(sqrt(4kN)); delta stays >= 0
+        width = r6 // (4 * isqrt(k)) + 1     # integer-safe upper bound on Lehman's window
+        for _ in range(width + 1):
+            if out["square_tests"] >= max_squares:
+                out["reason"] = "square_budget"
+                out["elapsed_seconds"] = perf_counter() - start
+                return out
+            delta = a * a - four_kn
+            b = isqrt(delta)
+            out["square_tests"] += 1
+            out["window_positions"] += 1
+            if b * b == delta:
+                for divisor in (gcd(a + b, n), gcd(a - b, n)):
+                    pair = verified_pair(n, divisor)
+                    if pair:
+                        out["factors"] = pair
+                        out["reason"] = "found"
+                        out["elapsed_seconds"] = perf_counter() - start
+                        return out
+            a += 1
     out["elapsed_seconds"] = perf_counter() - start
     return out
 
@@ -182,6 +253,106 @@ def pollard_pminus1(n, bound=1000, bases=(2, 3)):
     return out
 
 
+def _lucas_v(seed, k, n):
+    """V_k(seed, 1) mod n by a Montgomery ladder; V_0 = 2, V_1 = seed.
+
+    Returns the value and the modular-multiplication count for the cost record.
+    Because V_{a*b}(P,1) = V_a(V_b(P,1),1), iterating this over a prime-power
+    plan with the running value as the next seed computes V_M for the product M.
+    """
+    if k == 0:
+        return 2 % n, 0
+    v0, v1 = 2 % n, seed % n
+    mults = 0
+    for bit in bin(k)[2:]:
+        if bit == "0":
+            v1 = (v0 * v1 - seed) % n
+            v0 = (v0 * v0 - 2) % n
+        else:
+            v0 = (v0 * v1 - seed) % n
+            v1 = (v1 * v1 - 2) % n
+        mults += 2
+    return v0, mults
+
+
+def williams_pplus1(n, bound=0, seeds=(5, 7, 9)):
+    """Williams' p+1 stage one over Lucas V-sequences with Q = 1.
+
+    Shares the cached prime-power plan with Pollard p-1. Let M=lcm(1,...,bound).
+    For an odd prime factor p and a seed P whose discriminant P*P-4 is a
+    quadratic non-residue modulo p, a root of X*X-P*X+1 has multiplicative order
+    r dividing p+1. If r divides M, then V_M(P,1) == 2 (mod p). It is sufficient
+    that every prime-power component of p+1 is <= bound; merely having all its
+    prime divisors <= bound is not sufficient. The relevant order can be a
+    proper divisor of p+1, so p+1 dividing M is not necessary.
+
+    A gcd exposes a proper split only when 1 < gcd(V_M-2,N) < N: collapse modulo
+    every component of N instead gives gcd N. Intermediate gcds and bounded
+    replay may recover a split before full saturation. Trying several seeds
+    varies the discriminant and relevant order. The success regimes of p+1
+    and p-1 can overlap; a prime can have both p-1 and p+1 composed of small
+    prime powers. These methods offer complementary attempts, not disjoint
+    classes of factorable integers.
+
+    Reference: H. C. Williams, "A p+1 method of factoring", Math. Comp. 39
+    (1982). A classical bounded fallback; an exhausted bound means unknown, and
+    any split is checked by exact multiplication.
+    """
+    if type(n) is not int or n < 2:
+        raise ValueError("expected an integer N >= 2")
+    if type(bound) is not int or bound < 0:
+        raise ValueError("bound must be a nonnegative integer")
+    seeds = tuple(seeds)
+    if any(type(seed) is not int or seed < 3 for seed in seeds):
+        raise ValueError("p+1 seeds must be integers >= 3")
+    start = perf_counter()
+    before = _prime_power_plan.cache_info().misses
+    plan = _prime_power_plan(bound)
+    setup = perf_counter() - start
+    out = {"method": "williams_pplus1", "factors": None, "bound": bound,
+           "seeds": list(seeds), "seeds_tried": 0, "lucas_calls": 0,
+           "gcd_calls": 0, "ladder_multiplications": 0,
+           "plan_entries": len(plan),
+           "plan_cold": _prime_power_plan.cache_info().misses > before,
+           "plan_seconds": setup}
+    for seed in seeds if plan else ():
+        out["seeds_tried"] += 1
+        x = seed % n
+        for prime, exponent in plan:
+            previous = x
+            x, mults = _lucas_v(x, exponent, n)
+            out["lucas_calls"] += 1
+            out["ladder_multiplications"] += mults
+            d = gcd(x - 2, n)
+            out["gcd_calls"] += 1
+            pair = verified_pair(n, d)
+            if pair:
+                out["factors"] = pair
+                break
+            if d == n:
+                # One prime power collapsed both orders at once. Replay that
+                # power one prime at a time, inside the same finite plan.
+                x, remaining = previous, exponent
+                while remaining > 1:
+                    x, mults = _lucas_v(x, prime, n)
+                    remaining //= prime
+                    out["lucas_calls"] += 1
+                    out["ladder_multiplications"] += mults
+                    d = gcd(x - 2, n)
+                    out["gcd_calls"] += 1
+                    pair = verified_pair(n, d)
+                    if pair:
+                        out["factors"] = pair
+                        break
+                    if d == n:
+                        break
+                break  # saturated seed; a fresh seed may have a usable discriminant
+        if out["factors"]:
+            break
+    out["elapsed_seconds"] = perf_counter() - start
+    return out
+
+
 def brent_rho(n, max_steps=50000, max_restarts=4, batch_size=64):
     """Reproducible Brent rho; ALL polynomial evaluations share max_steps.
 
@@ -257,70 +428,6 @@ def brent_rho(n, max_steps=50000, max_restarts=4, batch_size=64):
 # Williams p+1, a p-1 stage two, Lenstra ECM, and a quadratic-sieve backend.
 # Each returns the same stage dict shape and splits are checked by verified_pair.
 # --------------------------------------------------------------------------- #
-
-def _lucas_v(seed, e, n):
-    """V_e of the Lucas sequence V_1 = seed, Q = 1, by binary doubling (for p+1)."""
-    if e == 0:
-        return 2 % n
-    v0, v1 = seed % n, (seed * seed - 2) % n
-    for bit in bin(e)[3:]:
-        if bit == "0":
-            v1 = (v0 * v1 - seed) % n
-            v0 = (v0 * v0 - 2) % n
-        else:
-            v0 = (v0 * v1 - seed) % n
-            v1 = (v1 * v1 - 2) % n
-    return v0
-
-
-def williams_pplus1(n, bound=1000, b2=0, seeds=(5, 8, 23)):
-    """Williams p+1. A seed succeeds when p+1 is bound-smooth (stage one) or has one
-    extra prime in (bound, b2] (stage two). Complements p-1: a different prime shape."""
-    if type(n) is not int or n < 2:
-        raise ValueError("expected an integer N >= 2")
-    for key, value in (("bound", bound), ("b2", b2)):
-        if type(value) is not int or value < 0:
-            raise ValueError(key + " must be a nonnegative integer")
-    start = perf_counter()
-    plan = _prime_power_plan(bound)
-    out = {"method": "williams_pplus1", "factors": None, "bound": bound, "b2": b2,
-           "seeds": list(seeds), "seeds_tried": 0, "lucas_calls": 0, "gcd_calls": 0}
-    stage2_primes = _primes_in(bound, b2) if b2 > bound else ()
-    for seed in seeds if plan else ():
-        out["seeds_tried"] += 1
-        v = seed % n
-        for prime, exponent in plan:
-            # Raise the Lucas index by `exponent` = prime^a, applying V_prime a times
-            # (V_{mn} = V_m o V_n for Q=1), so V becomes V_E of the seed overall.
-            k = exponent
-            while k > 1:
-                v = _lucas_v(v, prime, n)
-                out["lucas_calls"] += 1
-                k //= prime
-            d = gcd(v - 2, n)
-            out["gcd_calls"] += 1
-            pair = verified_pair(n, d)
-            if pair:
-                out["factors"] = pair
-                break
-            if d == n:
-                break
-        if out["factors"]:
-            break
-        if stage2_primes and not out["factors"]:
-            acc = 1
-            for q in stage2_primes:
-                acc = acc * (_lucas_v(v, q, n) - 2) % n
-                out["lucas_calls"] += 1
-            d = gcd(acc, n)
-            out["gcd_calls"] += 1
-            pair = verified_pair(n, d)
-            if pair:
-                out["factors"] = pair
-                break
-    out["elapsed_seconds"] = perf_counter() - start
-    return out
-
 
 @lru_cache(maxsize=8)
 def _primes_in(low, high):
@@ -486,6 +593,14 @@ def lenstra_ecm(n, b1=11000, b2=0, curves=40, *, time_limit=None, seed=None):
     if b2 and b2 < b1:
         raise ValueError("b2 must be 0 or at least b1")
     stage_b2 = b2 if b2 else b1
+    # ECM needs an odd composite large enough to draw a Suyama sigma; otherwise abstain.
+    if n % 2 == 0:
+        out["factors"] = verified_pair(n, 2)
+        out["elapsed_seconds"] = perf_counter() - start
+        return out
+    if n < 9 or is_probable_prime(n):
+        out["elapsed_seconds"] = perf_counter() - start
+        return out
     rng = Random(n ^ 0xEC5A) if seed is None else Random(seed)
     primes = _prime_power_plan(b1)  # reuse the sieve; we only need the primes
     primes = tuple(p for p, _ in primes)
@@ -691,13 +806,13 @@ def _prime_sieve_list(limit):
 
 
 COSTS = {
-    "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-    "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-    "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-    "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+    "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+    "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+    "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+    "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
     "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-    "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-    "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded",
+    "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+    "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded",
 }
 
 
@@ -788,6 +903,12 @@ def factor_integer(n, *, options=None, known_divisors=(), known_pairs=(),
         if stage["factors"]:
             return finish(stage["factors"], "missing_sum")
 
+    if config["lehman_multipliers"] and config["lehman_squares"]:
+        stage = lehman(n, config["lehman_multipliers"], config["lehman_squares"])
+        out["stages"].append(stage)
+        if stage["factors"]:
+            return finish(stage["factors"], stage["method"])
+
     if config["pminus1_bound"] >= 2:
         stage = pollard_pminus1(n, config["pminus1_bound"])
         out["stages"].append(stage)
@@ -800,7 +921,7 @@ def factor_integer(n, *, options=None, known_divisors=(), known_pairs=(),
                 return finish(stage["factors"], stage["method"])
 
     if config["pplus1_bound"] >= 2:
-        stage = williams_pplus1(n, config["pplus1_bound"], config["pplus1_b2"])
+        stage = williams_pplus1(n, config["pplus1_bound"])
         out["stages"].append(stage)
         if stage["factors"]:
             return finish(stage["factors"], stage["method"])

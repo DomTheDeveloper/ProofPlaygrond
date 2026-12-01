@@ -1,5 +1,18 @@
 # RSA, factorization and cryptography
 
+## Exact candidate location
+
+[Locating the Sawtooth](papers/candidate-location/) proves the sharp partial-stationarity lift, exact progression geometry, complete quadratic recovery, inverse budget windows, and a geometric weight selector. The C/GMP interval and Hilo routines distinguish complete exclusion from exhausted work. [PDF](papers/candidate-location/paper.pdf) · [LaTeX](papers/candidate-location/paper.tex) · [C/GMP commands](code/candidate-location/) · [Correctness evidence](artifacts/candidate-location/). Performance benchmarking is deferred; no new global factoring exponent or challenge factor is claimed.
+
+## Challenge trials and bounded recovery
+
+[From Residues to Recovery](artifacts/challenge-solver/) records actual attempts
+on 29 stored challenge targets, a verified and resumable `solve(x)`, and measured
+multiplier filtering. No challenge factor was found. The two completed sum
+windows exclude 33,554,432 consecutive positions per target; that finite
+coverage does not settle global factoring. [Code](code/atlas-maps/) ·
+[Targets](challenges.txt) · [Results](artifacts/challenge-solver/summary.csv)
+
 ## Prime-power lifts and compressed constraints
 
 [The Residue Engine](papers/residue-lifts/) gives complete lifting and compression proofs, exact interval counts and ranked selection, measured adaptive CRT extraction, and certified recovery from supplied rounded hints. [PDF](papers/residue-lifts/paper.pdf) · [LaTeX](papers/residue-lifts/paper.tex) · [Code and exact checks](code/residue-lifts/) · [Measured evidence](artifacts/residue-lifts/)
@@ -8,7 +21,7 @@
 
 [One Product, Many Characters](papers/index-map/) proves how discrete-log coordinates generate finite multiplicative characters, gives the exact residue-pair ambiguity, and explains the CRT mechanism behind elliptic-curve factoring. The results synthesize classical theory and include fresh exact checks; they do not establish a general factoring lower bound. [PDF](papers/index-map/paper.pdf) · [LaTeX](papers/index-map/paper.tex) · [Markdown](papers/index-map/paper.md) · [Verifier](code/index-map/) · [Measured evidence](artifacts/index-map/)
 
-[The Missing Sum: Algebra, Residues, and the Road to RSA Factoring](papers/missing-sum/) · [PDF](papers/missing-sum/paper.pdf) · [LaTeX](papers/missing-sum/paper.tex) · [Proof checks](code/missing-sum/)
+[The Missing Sum: Algebra, Residues, and the Road to RSA Factoring](papers/missing-sum/) · [PDF](papers/missing-sum/paper.pdf) · [LaTeX](papers/missing-sum/paper.tex) · [Proof checks](code/missing-sum/) · [Bounded factor solver and completed extraction results](artifacts/missing-sum-extraction/)
 
 ## Sawtooth Binary Search comparator subseries
 
@@ -21,6 +34,10 @@ The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` de
 [Certified sawtooth decisions for balanced semiprimes](papers/sawtooth-regulator/paper.pdf) · [TeX](papers/sawtooth-regulator/paper.tex) · [Markdown](papers/sawtooth-regulator/paper.md) · [Lean](lean/projects/sawtooth-regulator/) · [Evidence](artifacts/sawtooth-regulator/) · [Python](code/sawtooth-regulator/)
 
 [Certified midpoint exclusions and signed measurements](papers/signed-midpoints/paper.pdf)
+
+## Selected publications
+
+- [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](papers/sieve-barriers/) by @domthedeveloper · [PDF](papers/sieve-barriers/paper.pdf) · [LaTeX](papers/sieve-barriers/paper.tex) · [Sieve code](code/atlas-maps/hh_sieve.py) · [Batch code](code/atlas-maps/hh_collision.py) · [Verification and costs](artifacts/hh-sieve/verification.json) · [Batch checks](artifacts/hh-batch/collision-verification.json) — Complete proofs of residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, with a verified weighted sieve over finite windows. Includes exact mask orbits, an N-only HH cover generator, a certified union hierarchy, aligned batched collisions, and an order guard using block products. The $N^{1/5-o(1)}$ lower bound applies to complete explicit construction of the specified HH cell records and baby lists. No general factoring lower bound or factoring exponent improvement is claimed.
 
 - [Residue crossings and the factor sum modulo eight](papers/residue-crossings/) · [PDF](papers/residue-crossings/paper.pdf) · [LaTeX](papers/residue-crossings/paper.tex) · [Solver and checks](code/atlas-maps/#residue-crossings)
 
@@ -97,3 +114,4 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 [Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)
 
 [Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)
+

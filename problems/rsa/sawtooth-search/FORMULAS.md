@@ -173,14 +173,15 @@ Thus
 s=p+q=A(N)-A(N-1)-N-1.
 \]
 
-For \(q<R<p\),
+For any cut \(R>\sqrt N\),
 
 \[
 Rs-(R^2+N)=(p-R)(R-q),
 \]
 
-so its sign is exactly the `hilo` direction.  Equal floor quotients group the
-sum into \(O(\sqrt N)\) blocks.
+Since \(R-q>0\), a positive, zero or negative sign gives `HIGHER`, `FOUND`
+or `LOWER`, respectively.  Equal floor quotients group the sum into
+\(O(\sqrt N)\) blocks.
 
 **Status.** Exact in \(O(\sqrt N)\) quotient blocks.
 
@@ -209,7 +210,7 @@ h=\frac{p+q}{2},\qquad y=\frac{p-q}{2}.
 Then
 
 \[
-h^2-N=y^2,qquad p=h+y,qquad q=h-y.
+h^2-N=y^2,\qquad p=h+y,\qquad q=h-y.
 \]
 
 The function \((x+N/x)/2\) increases for \(x>\sqrt N\).  Therefore testing
@@ -378,7 +379,7 @@ The following exact values expose \(p+q\).
 
 \[
 J_2(N)=(p^2-1)(q^2-1)
-=N^2-N(p^2+q^2)+1.
+=N^2-(p^2+q^2)+1.
 \]
 
 Since
@@ -544,4 +545,46 @@ Their names follow the sections above: `hilo_cofactor_product`,
 `hiary_window`, `hilo_pascal_*`, `hilo_from_totient`,
 `hilo_from_jordan2`, `hilo_measurements`, the geometric predictors and
 `HybridComparator`.
+
+## 25. Partial lifts and budget-derived source windows
+
+[Locating the Sawtooth](../papers/candidate-location/) gives complete
+written proofs and a [C/GMP implementation](../code/candidate-location/).
+For public \(N,a,b,m,r\), with positive weights and unit residue, set
+
+\[
+F(x)=aN/x+bx,\qquad
+g=\gcd(br^2-aN,m),\qquad D=mg,\qquad
+\tau=(br+aNr^{-1})\bmod D.
+\]
+
+Every divisor in the branch \(x\equiv r\pmod m\) has integer
+\(F(x)\equiv\tau\pmod D\). This is the sharp projected image of the
+local product solutions modulo \(m^2\). Intermediate lifts can leave
+fewer targets than full stationarity after coefficient sizes and geometry
+are included.
+
+Exact source-AP extrema require only its endpoints and the two eligible
+neighbors of \(\sqrt{aN/b}\). The remaining targets decode through
+\(bx^2-ux+aN=0\), followed by exact division of \(N\) by each candidate.
+
+Alternatively, let \(u_0\) be the first integer in the class
+\(\tau\bmod D\) at least \(2\sqrt{abN}\). For a target budget \(K\ge0\),
+the strict region
+
+\[
+bx^2-(u_0+KD)x+aN<0
+\]
+
+is completely covered by the \(K\) targets \(u_0+jD\), \(0\le j<K\).
+Its exact integer endpoints can be computed before testing candidates.
+For fixed \(a\), the geometric range on a source AP with endpoints
+\(L,U\) is minimized at the real slope \(b=aN/(LU)\); exact target-count
+minimization also depends on \(D,\tau\).
+
+**Status.** Complete local certificates and finite-family optimization.
+The C interval search covers all unit branches under shared planning and
+candidate caps. Hilo returns a direction only after a verified factor,
+a domain deduction, or complete side exclusion. Interrupted work returns
+`UNKNOWN`. These results do not provide a new global factoring exponent.
 

@@ -12,7 +12,7 @@ two prime factors of roughly equal size and no small, close, or smooth structure
 by construction, since RSA keys are generated to resist exactly the methods this
 repository implements. So:
 
-- The **challenge sweep abstains on all 54** (`bench_challenges.py challenges`): no
+- The **challenge sweep abstains on all 54** (`bench_portfolio_ext.py challenges`): no
   split, and never a false factor.
 - The **weakness screen finds nothing** (`screen_challenges.py`, which runs
   `weakness_scan` on every code): no small factor below 10^6, no Fermat-close pair,
