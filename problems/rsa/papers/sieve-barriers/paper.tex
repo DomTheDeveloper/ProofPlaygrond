@@ -19,9 +19,9 @@
 \vspace{10pt}
 \textbf{Abstract.} We give complete elementary proofs of what a product determines about local factor sums, how the compatible lists grow under the Chinese remainder theorem, and why explicitly materializing those lists is expensive. We then prove a more specific obstruction to attaching square-residue flags to the Harvey--Hittmeir search: every candidate in one of its stationary residue progressions already has discriminant zero modulo the square of the progression's base modulus. Reusing those primes cannot prune that progression. Fresh primes give sound filters, but the filters depend on the weighted-sum row and cannot simply replace a shared baby-step list.
 
-The accompanying implementation exposes this local attachment through an optional argument to \code{solve(N)}. It checks exact witnesses, records the declared interval, and supplies separate build, setup, query, verification and storage costs. The document also derives the quantitative improvements that the one-fifth cost formula would need to reach one sixth.
+The accompanying implementation exposes this local attachment through optional arguments to \code{solve(N)}. Follow-up sections classify exact mask signatures and their translation and affine orbits, construct a shared collision stage, and prove a square-root-cost block-product order guard over composite rings. Complete proofs identify the cost of dense families even after coordinate normalization. The implementations check exact witnesses, record declared intervals, and supply separate build, setup, query, verification and storage costs. The document also derives the quantitative improvements that the one-fifth cost formula would need to reach one sixth.
 
-\textbf{Scope.} These are statements about explicit representations, residue predicates and a specified cost formula. They do not prove a superpolynomial lower bound for general classical factoring. No novelty claim is made for the classical local identities. Our contribution here is a checked synthesis, the exact redundancy argument, and an executable attachment with explicit scope.
+\textbf{Scope.} These are statements about explicit representations, residue predicates and specified algorithms. They do not prove a superpolynomial lower bound for general classical factoring or a new factoring exponent. No novelty claim is made for classical local identities or the underlying $q$-Pochhammer product algorithm. The contribution here is a checked synthesis, complete representation and correctness arguments, and executable attachments with explicit scope.
 
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
@@ -31,6 +31,12 @@ Full-list barrier & A complete residue list has $M^{1-o(1)}$ entries.\\
 Redundancy theorem & Primes already absorbed into the stationary modulus reject no candidates.\\
 Weighted filter & Fresh-prime tests and verified recovery on a declared window.\\
 Budget derivation & Exact algebraic targets for improving the one-fifth framework.\\\bottomrule
+\end{tabularx}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Follow-up result & Meaning \\\midrule
+Mask orbits & Exact raw, translated and affine class counts.\\
+Batched collisions & Shared centered masks with preserved true witnesses.\\
+Order guard & Composite-ring block products replace an explicit linear scan.\\\bottomrule
 \end{tabularx}
 \end{center}
 
@@ -273,7 +279,7 @@ The half-open interval supplies exactly the indices $i_{\rm start}\le i<i_{\rm s
 
 \textbf{Recovery.} Every emitted candidate is sent through exact integer-square, divisibility, positivity and product checks. A successful output is a verified split. The module accepts signed weights. It does not need to assume its input is semiprime to verify a split.
 
-\textbf{Coverage.} The caller supplies a row and window. Completing that interval certifies only that interval's filtering. A global factoring algorithm must establish that its collection of rows and windows contains the true weighted sum for every permitted input. This implementation does not claim to implement the full lattice construction and product-tree collision algorithm.
+\textbf{Coverage.} The caller supplies a row and window. Completing that interval certifies only that interval's filtering. A global factoring algorithm must establish that its collection of rows and windows contains the true weighted sum for every permitted input. The later batch extension implements product-tree collisions for supplied rows; a full covering lattice construction remains external.
 
 \textbf{Worked application.} Set
 \[
@@ -320,21 +326,42 @@ Repeated queries to one $N$ have $Q=1$ for distinct-input amortization. A build 
 \clearpage
 \input{measurements.tex}
 
-\chapterpage{What the completed work establishes}
-The full-list theorem identifies the cost of explicitly expanding the residue constraints. The stationary-row theorem identifies tests that are logically redundant. The weighted-sum code implements the sound fresh-prime attachment and checks every recovered split. The exponent calculation gives a concrete target for a future algorithm, under explicit assumptions about where its savings occur.
+\clearpage
+\input{batch-masks.tex}
+\clearpage
+\input{batch-collisions.tex}
+\input{batch-implementation.tex}
+\input{batch-measurements.tex}
 
-The remaining research question is precise: can the fresh-prime constraints be incorporated into a batched collision algorithm so that they reduce actual constructed work while preserving the global witness guarantee? A positive answer would require a construction and proof, including setup, order selection and memory. A negative answer would need to specify which classes of batch representations or coverage rules are being ruled out.
+\section{What the completed work establishes}
+The full-list theorem identifies the cost of explicitly expanding residue constraints. The stationary-row theorem identifies logically redundant tests. The new mask classification determines exactly what can be shared on fixed, translated and affine coordinates. The weighted-sum and batch modules implement exact filtering and verify every returned split.
+
+The conditional collision theorem now answers the attachment question: fresh-prime masks can be centered, grouped and used in a true product-tree collision stage while preserving a supplied witness. The block-product guard proves the prime-order condition without a linear scan. Its $q$-Pochhammer structure belongs to established fast-product theory; the argument here handles the composite ring and factor-extraction branches explicitly.
+
+The remaining exponent question concerns the actual covering rows. Their mask occupancy, compiled residue lists, order-generation budget and total baby entries must jointly satisfy a smaller uniform bound. The dense-family and complete-interval affine propositions rule out particular explicit-list savings, while leaving implicit representations and other row families open. The measured predicate grouping gain is against repeated row scans, not against the original shared HH collision budget.
 
 Neither large candidate counts nor unresolved signs show that general factoring is computationally hard. Conversely, finding a filter that removes many candidates does not prove that its survivors can be reached cheaply. The complete argument must connect representation, generation and verification costs.
 
-\textbf{Reproduction.} Run \code{check_hh_sieve.py} and \code{check_residue_counts.py} from the atlas code directory:
+\textbf{Reproduction.} Run the six independent check programs:
+\begin{center}\small\begin{tabular}{ll}
+\code{check_hh_sieve.py} & \code{check_residue_counts.py}\\
+\code{check_hh_masks.py} & \code{check_hh_batch.py}\\
+\code{check_hh_collision.py} & \code{check_hh_guard.py}
+\end{tabular}\end{center}
+They run from the atlas code directory:
 \begin{center}\code{problems/rsa/code/atlas-maps/}\end{center}
-The JSON records under \code{problems/rsa/artifacts/hh-sieve/} identify counts, input sizes, machine information and timings. The files are executable verification of finite cases alongside the written universal proofs; they are not a Lean formalization.
+The JSON records identify counts, input sizes, machine information and timings. They are stored in:
+\begin{center}\small
+\code{problems/rsa/artifacts/hh-sieve/}\\
+\code{problems/rsa/artifacts/hh-batch/}
+\end{center}
+The files are executable verification of finite cases alongside the written universal proofs; they are not a Lean formalization. The code preserves the ordinary atlas result unless an optional batch request is supplied.
 
 \begin{thebibliography}{9}\small
 \bibitem{harvey} D. Harvey. \emph{An exponent one-fifth algorithm for deterministic integer factorisation}. Math. Comp. 90 (2021), 2937--2950. \url{https://arxiv.org/abs/2010.05450}.
 \bibitem{hh2021} D. Harvey and M. Hittmeir. \emph{A log-log speedup for exponent one-fifth deterministic integer factorisation}. Math. Comp. 91 (2022), 1367--1379. \url{https://arxiv.org/abs/2105.11105}.
 \bibitem{hh2026} D. Harvey and M. Hittmeir. \emph{Deterministic methods for finding elements of large multiplicative order}. Version 2, 5 June 2026. \url{https://arxiv.org/abs/2601.11131v2}.
+\bibitem{by2023} A. Bostan and S. Yurkevich. \emph{Fast Computation of the $N$-th Term of a $q$-Holonomic Sequence and Applications}. Preprint, 2020; Journal of Symbolic Computation, 2023. \url{https://arxiv.org/abs/2012.08656}.
 \bibitem{hesahai} X. He and A. Sahai. \emph{Refuting a Conjecture of Umans and Wang on Arithmetic-Progression Divisor Covers}. 2026. \url{https://arxiv.org/abs/2608.06681}.
 \bibitem{uw} C. Umans and S. Wang. \emph{A number-theoretic conjecture implying faster algorithms for polynomial factorization and integer factorization}. 2025. \url{https://arxiv.org/abs/2511.10851}.
 \bibitem{rr} I. Rudich and L.-M. Rousseau. \emph{Deterministic Factoring in Time $N^{o(1)}$}. Preprint claim, October 2026; proof not replayed here. \url{https://hexagonmath.org/2610.00600v1}.

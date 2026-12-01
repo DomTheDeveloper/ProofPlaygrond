@@ -5,6 +5,8 @@ from functools import lru_cache
 from math import gcd, isqrt
 import json
 from crossings import COSTS as CROSSING_COSTS, DEFAULT_MODULI, DEFAULT_TWO_SQUARE_STEPS, measure_crossings
+from power_congruences import power_charts
+from progression_fibers import search_progressions
 from residues import candidate_sums, local_charts, square_table, sum_residues
 from eisenstein.observation import DEFAULT_BLOCK_LIMIT, measure as measure_minus3
 
@@ -276,10 +278,14 @@ FILTER_SQUARES = {ell:{x*x%ell for x in range(ell)} for ell in FILTER_MODULI}
 def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           minus3_multiplicity=None, crossing_moduli=DEFAULT_MODULI,
           lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS, sum_window=None,
-          hh_window=None):
+          power_degrees=(1, 2), tooth_bounds=None, tooth_max_blocks=256, tooth_max_squares=16,
+          tooth_trace=False, hh_window=None, hh_batch=None):
     from public_catalog import public_catalog
     from compile_order import compiled_order
     ans = basic_profile(n)
+    if hh_batch is not None:
+        from hh_batch_api import run as run_hh_batch
+        ans["hh_batch"], ans["costs"]["hh_batch"] = run_hh_batch(n, hh_batch)
     if hh_window is not None:
         from hh_sieve import prepare, cost_record
         if len(hh_window) != 6:
@@ -303,6 +309,29 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
         }
         ans["costs"]["hh_window"] = cost_record(row, i_start, i_stop,
                                                      materialized_outputs=len(candidates))
+    ans["power_sum_congruences"] = power_charts(n, power_degrees)
+    ans["costs"]["power_sum_congruences"] = {
+        "model": "schoolbook bit operations per positive degree k, b=N.bit_length(), t=bit length of the returned modulus, d=number of divisors of 2k, h=bit length of 2k",
+        "T_build": "0 for k=1,2; other degrees use a cached O(sqrt(k+1)*(1+d)*h^3) divisor and primality trial plan",
+        "T_setup": "O(b) for the shared default reduction modulo 2880; O(d*(b*h+h^3)) for each general degree",
+        "T_online": "O((d+1)*h*t^2+b*t) for assembling the modulus and modular powers, O(b) at fixed degree",
+        "T_verify": "optional with labels: two modular powers in O(b*t+h*t^2) bits; the proof justifies the unlabelled return",
+        "S_index": "O(d*h) bits per cached plan, up to 64 distinct degrees",
+        "S_peak": "resident index and O(b+t+d*h) bits of arithmetic and output per degree",
+    }
+    if tooth_bounds is not None:
+        lower, upper = tooth_bounds
+        ans["tooth_search"] = search_progressions(n, lower, upper, max_blocks=tooth_max_blocks,
+                                                  max_squares=tooth_max_squares, trace=tooth_trace)
+        ans["costs"]["tooth_search"] = {
+            "model": "fixed prime chart through 97, fixed 4096-bit masks and 256-lane limit, b=max bit length of N and factor bounds, h processed blocks, K survivors, z candidate square tests",
+            "T_build": "constant in b for the fixed index; dense small CRT rows through 11 and sparse square tables through 97; see paper for variable-chart costs",
+            "T_setup": "O((1+h)*b^2 + K*(b^2+b*log(K+2))) bit operations, including public bounds, layout, filtering and sorting survivors",
+            "T_online": "O((1+b+z)*b^2*log(b+2) + (b+z)*b*log(K+2)) for bisection, rank queries and full square tests at fixed chart, including block skips in the at-most-two-block layout",
+            "T_verify": "O(b^2) for final exact division, order, bounds and product under the distinct-prime promise",
+            "S_index": "constant in b for this fixed reusable chart; retained bytes are measured in progression-benchmark.json",
+            "S_peak": "index plus O((1+K)*b) bits for the progressions layout, and optional O(b^2) bits for the trace",
+        }
     ans["sum_gap_residues"] = local_charts(n)
     ans["costs"]["sum_gap_residues"] = {
         "model": "word RAM for the seven primes <=19; b is the input bit length; w is word width",
@@ -382,9 +411,24 @@ if __name__ == "__main__":
     parser.add_argument("--hh-window", nargs=6, type=int,
                         metavar=("A", "B", "M", "SIGMA", "START", "STOP"),
                         help="filter weighted sums a*q+b*p in a stationary residue row; half-open index range")
+    parser.add_argument("--power-degree", dest="power_degrees", action="append", type=int,
+                        help="positive power-sum degree (repeatable, default 1 and 2)")
+    parser.add_argument("--tooth-bounds", nargs=2, type=int, metavar=("LOW", "HIGH"),
+                        help="search under the promise LOW <= q < p <= HIGH")
+    parser.add_argument("--tooth-max-blocks", type=int, default=256,
+                        help="maximum number of 4096-position blocks per tooth search")
+    parser.add_argument("--tooth-max-squares", type=int, default=16,
+                        help="global number of candidate integer-square tests allowed")
+    parser.add_argument("--tooth-trace", action="store_true", help="return all visited numeric midpoints")
     parser.add_argument("--sieve-index-limit", type=int, default=100000,
                         help="bound the existing optional prime index")
     args = parser.parse_args()
+    if args.power_degrees and min(args.power_degrees) < 1:
+        parser.error("--power-degree must be positive")
+    if args.tooth_bounds and not 2 <= args.tooth_bounds[0] < args.tooth_bounds[1]:
+        parser.error("--tooth-bounds must satisfy 2 <= LOW < HIGH")
+    if min(args.tooth_max_blocks, args.tooth_max_squares) < 0:
+        parser.error("tooth search budgets must be nonnegative")
     if args.sum_window is not None and args.sum_window[0] > args.sum_window[1]:
         parser.error("the sum window must satisfy LOW <= HIGH")
     if args.hh_window is not None:
@@ -410,5 +454,8 @@ if __name__ == "__main__":
                            crossing_moduli=args.crossing_moduli or DEFAULT_MODULI,
                            lucas_probe=args.lucas, two_square_steps=args.two_square_steps,
                            sieve_index_limit=args.sieve_index_limit, sum_window=args.sum_window,
-                           hh_window=args.hh_window), indent=2))
+                           hh_window=args.hh_window,
+                           power_degrees=args.power_degrees or (1, 2), tooth_bounds=args.tooth_bounds,
+                           tooth_max_blocks=args.tooth_max_blocks, tooth_max_squares=args.tooth_max_squares,
+                           tooth_trace=args.tooth_trace), indent=2))
 

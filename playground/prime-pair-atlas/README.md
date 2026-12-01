@@ -10,7 +10,7 @@ The existing function-map work distinguishes recovering factors from a supplied 
 
 Use the repository's tooth $t=\pi(p)-1$. At a numerical row cut $R>\sqrt N$, first check the equality case. After a miss, $p>R$ is equivalent to $q\le\lfloor(N-1)/R\rfloor$. The supplied pseudocode instead queries $[q\le M]$ at its own smaller-factor midpoints. Record the coordinate, cut, tie rule and any cost of turning a tooth ordinal into a prime label. This makes two paths comparable. [Row definitions and cofactor-threshold identity](../../problems/rsa/sawtooth-search/FORMULAS.md)
 
-The [sum and gap residue study](../../problems/rsa/papers/sum-residues/) implements the seven-prime charts in the atlas solver. Its [per-input benchmarks and exhaustive checks](../../problems/rsa/artifacts/sum-residues/) cover scalar, tiled and frequently reused rows.
+The [sum and gap residue study](../../problems/rsa/papers/sum-residues/) implements the seven-prime charts in the atlas solver. Its [per-input benchmarks and exhaustive checks](../../problems/rsa/artifacts/sum-residues/) cover scalar, tiled and frequently reused rows. The [power-sum extension](../../problems/rsa/papers/power-sum-fibers/) proves sharp prime-power moduli, publishes [480 quadratic residue rows](../../problems/rsa/artifacts/power-sum-fibers/quadratic-residues.csv), and compares two index layouts on held-out complete searches.
 
 ## Five records for the atlas
 

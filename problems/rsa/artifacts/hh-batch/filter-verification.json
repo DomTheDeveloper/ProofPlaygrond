@@ -1,0 +1,1011 @@
+{
+  "status": "all assertions passed",
+  "scope": "finite shared-predicate prototype; no HH collision implementation or exponent claim",
+  "hardware": {
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpus": 9,
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "clock": "perf_counter wall seconds",
+    "tracemalloc_enabled_for_benchmarks": true
+  },
+  "shared_index": {
+    "primes": [
+      3,
+      5
+    ],
+    "CRT_modulus": 15,
+    "square_flag_payload_bytes": 8,
+    "build_seconds": 0.00010148900037165731,
+    "Q_distinct_benchmark_inputs": 3,
+    "build_seconds_per_distinct_input": 3.382966679055244e-05
+  },
+  "fixture_primality_seconds": 0.0010256670002490864,
+  "normalization_pair_oracle_checks": 288,
+  "extra_checks": {
+    "cross_step_group": {
+      "rows": 2,
+      "groups": 1,
+      "window_length": 96,
+      "individual_scan_positions": 192,
+      "union_scan_positions": 96,
+      "envelope_scan_positions": 96,
+      "merged_intervals": 1,
+      "predicate_checks": 128,
+      "shared_group_candidates": 13,
+      "row_candidate_incidences": 26,
+      "phase_min": 0,
+      "phase_max": 0
+    },
+    "large_CRT_union_guard": {
+      "rows": 3,
+      "groups": 1,
+      "window_length": 9,
+      "individual_scan_positions": 27,
+      "union_scan_positions": 27,
+      "envelope_scan_positions": 71044022023,
+      "merged_intervals": 3,
+      "predicate_checks": 48,
+      "shared_group_candidates": 0,
+      "row_candidate_incidences": 0,
+      "phase_min": 0,
+      "phase_max": 71044022014
+    },
+    "large_CRT_modulus": 100280245065
+  },
+  "cohorts": [
+    {
+      "name": "engineered_same_signature",
+      "selection": {
+        "selection": "Known factors construct distinct signed weights with identical masks and identical true sum.",
+        "formula": "a=1+15*k*p, b=1-15*k*q, m=1, 0<=k<32"
+      },
+      "N_bits": 7,
+      "row_count": 32,
+      "i_start": "0",
+      "i_stop": "256",
+      "independent_oracle_seconds": 0.02399221399991802,
+      "witness_rows_in_declared_window": 32,
+      "methods": {
+        "individual": {
+          "statistics": {
+            "rows": 32,
+            "groups": 32,
+            "window_length": 256,
+            "individual_scan_positions": 8192,
+            "union_scan_positions": 8192,
+            "envelope_scan_positions": 8192,
+            "merged_intervals": 32,
+            "predicate_checks": 10944,
+            "shared_group_candidates": 1088,
+            "row_candidate_incidences": 1088,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 32,
+              "groups": 32,
+              "window_length": 256,
+              "individual_scan_positions": 8192,
+              "union_scan_positions": 8192,
+              "envelope_scan_positions": 8192,
+              "merged_intervals": 32,
+              "predicate_checks": 10944,
+              "shared_group_candidates": 1088,
+              "row_candidate_incidences": 1088,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 33,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.003391103999092593
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.009302356999796757
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 0.006765922999875329
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 71114
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 0.019560872999136336
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.0010252619995299028,
+          "normalization_group_setup_seconds": 0.00236584199956269,
+          "recoveries": 32,
+          "true_witness_rows_retained": 32,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        },
+        "raw": {
+          "statistics": {
+            "rows": 32,
+            "groups": 1,
+            "window_length": 256,
+            "individual_scan_positions": 8192,
+            "union_scan_positions": 256,
+            "envelope_scan_positions": 256,
+            "merged_intervals": 1,
+            "predicate_checks": 342,
+            "shared_group_candidates": 34,
+            "row_candidate_incidences": 1088,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 32,
+              "groups": 1,
+              "window_length": 256,
+              "individual_scan_positions": 8192,
+              "union_scan_positions": 256,
+              "envelope_scan_positions": 256,
+              "merged_intervals": 1,
+              "predicate_checks": 342,
+              "shared_group_candidates": 34,
+              "row_candidate_incidences": 1088,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 33,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.003449876999184198
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.00019597899972723098
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 0.005701549999685085
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 60242
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 0.009448894998968171
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.0010252619995299028,
+          "normalization_group_setup_seconds": 0.0024246149996542954,
+          "recoveries": 32,
+          "true_witness_rows_retained": 32,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        },
+        "aligned": {
+          "statistics": {
+            "rows": 32,
+            "groups": 1,
+            "window_length": 256,
+            "individual_scan_positions": 8192,
+            "union_scan_positions": 256,
+            "envelope_scan_positions": 256,
+            "merged_intervals": 1,
+            "predicate_checks": 342,
+            "shared_group_candidates": 34,
+            "row_candidate_incidences": 1088,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 32,
+              "groups": 1,
+              "window_length": 256,
+              "individual_scan_positions": 8192,
+              "union_scan_positions": 256,
+              "envelope_scan_positions": 256,
+              "merged_intervals": 1,
+              "predicate_checks": 342,
+              "shared_group_candidates": 34,
+              "row_candidate_incidences": 1088,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 33,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.0029731139993600664
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.00019171700023434823
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 0.005687197000042943
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 64444
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 0.008953517000009015
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.0010252619995299028,
+          "normalization_group_setup_seconds": 0.0019478519998301635,
+          "recoveries": 32,
+          "true_witness_rows_retained": 32,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        }
+      }
+    },
+    {
+      "name": "complete_generic_classes",
+      "selection": {
+        "selection": "Rows use N and public CRT formulas only; the window [0,7680) is declared. Factors verify retained witnesses.",
+        "formula": "All t mod15 and c in units mod15; a,b positive representatives modulo735.",
+        "expected_raw_groups": 120,
+        "expected_aligned_groups": 8
+      },
+      "N_bits": 16,
+      "row_count": 120,
+      "i_start": "0",
+      "i_stop": "7680",
+      "independent_oracle_seconds": 3.859938018000321,
+      "witness_rows_in_declared_window": 120,
+      "methods": {
+        "individual": {
+          "statistics": {
+            "rows": 120,
+            "groups": 120,
+            "window_length": 7680,
+            "individual_scan_positions": 921600,
+            "union_scan_positions": 921600,
+            "envelope_scan_positions": 921600,
+            "merged_intervals": 120,
+            "predicate_checks": 1382400,
+            "shared_group_candidates": 230400,
+            "row_candidate_incidences": 230400,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 120,
+              "groups": 120,
+              "window_length": 7680,
+              "individual_scan_positions": 921600,
+              "union_scan_positions": 921600,
+              "envelope_scan_positions": 921600,
+              "merged_intervals": 120,
+              "predicate_checks": 1382400,
+              "shared_group_candidates": 230400,
+              "row_candidate_incidences": 230400,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 38,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.02018825899995136
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 1.6724816989999454
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 1.5066394619998391
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 18270776
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 3.1994109090001075
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.0057566939995012945,
+          "normalization_group_setup_seconds": 0.014431565000450064,
+          "recoveries": 127,
+          "true_witness_rows_retained": 120,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        },
+        "raw": {
+          "statistics": {
+            "rows": 120,
+            "groups": 120,
+            "window_length": 7680,
+            "individual_scan_positions": 921600,
+            "union_scan_positions": 921600,
+            "envelope_scan_positions": 921600,
+            "merged_intervals": 120,
+            "predicate_checks": 1382400,
+            "shared_group_candidates": 230400,
+            "row_candidate_incidences": 230400,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 120,
+              "groups": 120,
+              "window_length": 7680,
+              "individual_scan_positions": 921600,
+              "union_scan_positions": 921600,
+              "envelope_scan_positions": 921600,
+              "merged_intervals": 120,
+              "predicate_checks": 1382400,
+              "shared_group_candidates": 230400,
+              "row_candidate_incidences": 230400,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 38,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.022192773999449855
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 1.5642478980007581
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 1.463543787999697
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 18298672
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 3.0500859490002767
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.0057566939995012945,
+          "normalization_group_setup_seconds": 0.01643607999994856,
+          "recoveries": 127,
+          "true_witness_rows_retained": 120,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        },
+        "aligned": {
+          "statistics": {
+            "rows": 120,
+            "groups": 8,
+            "window_length": 7680,
+            "individual_scan_positions": 921600,
+            "union_scan_positions": 61552,
+            "envelope_scan_positions": 61552,
+            "merged_intervals": 8,
+            "predicate_checks": 92328,
+            "shared_group_candidates": 15388,
+            "row_candidate_incidences": 230400,
+            "phase_min": 0,
+            "phase_max": 14
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 120,
+              "groups": 8,
+              "window_length": 7680,
+              "individual_scan_positions": 921600,
+              "union_scan_positions": 61552,
+              "envelope_scan_positions": 61552,
+              "merged_intervals": 8,
+              "predicate_checks": 92328,
+              "shared_group_candidates": 15388,
+              "row_candidate_incidences": 230400,
+              "phase_min": 0,
+              "phase_max": 14,
+              "L_operand_bits": 38,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.02162092199887411
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.102563000000373
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 1.454543109000042
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 9911368
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 1.5788285199996608
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.0057566939995012945,
+          "normalization_group_setup_seconds": 0.015864227999372815,
+          "recoveries": 127,
+          "true_witness_rows_retained": 120,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        }
+      }
+    },
+    {
+      "name": "mixed_degenerate_stationary",
+      "selection": {
+        "selection": "Signed public coefficients, including divisibility by3 or5; fixed common window.",
+        "formula": "a=-16..16 except0, b=a+2*(enumeration_index+1), m=2"
+      },
+      "N_bits": 7,
+      "row_count": 32,
+      "i_start": "-512",
+      "i_stop": "513",
+      "independent_oracle_seconds": 0.12578012999983912,
+      "witness_rows_in_declared_window": 32,
+      "methods": {
+        "individual": {
+          "statistics": {
+            "rows": 32,
+            "groups": 32,
+            "window_length": 1025,
+            "individual_scan_positions": 32800,
+            "union_scan_positions": 32800,
+            "envelope_scan_positions": 32800,
+            "merged_intervals": 32,
+            "predicate_checks": 50905,
+            "shared_group_candidates": 10718,
+            "row_candidate_incidences": 10718,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 32,
+              "groups": 32,
+              "window_length": 1025,
+              "individual_scan_positions": 32800,
+              "union_scan_positions": 32800,
+              "envelope_scan_positions": 32800,
+              "merged_intervals": 32,
+              "predicate_checks": 50905,
+              "shared_group_candidates": 10718,
+              "row_candidate_incidences": 10718,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 23,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.004107411999939359
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.05107758000031026
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 0.0687291300000652
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 908043
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 0.12401561100068648
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.001910699999825738,
+          "normalization_group_setup_seconds": 0.002196712000113621,
+          "recoveries": 64,
+          "true_witness_rows_retained": 32,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        },
+        "raw": {
+          "statistics": {
+            "rows": 32,
+            "groups": 6,
+            "window_length": 1025,
+            "individual_scan_positions": 32800,
+            "union_scan_positions": 6150,
+            "envelope_scan_positions": 6150,
+            "merged_intervals": 6,
+            "predicate_checks": 9225,
+            "shared_group_candidates": 1845,
+            "row_candidate_incidences": 10718,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 32,
+              "groups": 6,
+              "window_length": 1025,
+              "individual_scan_positions": 32800,
+              "union_scan_positions": 6150,
+              "envelope_scan_positions": 6150,
+              "merged_intervals": 6,
+              "predicate_checks": 9225,
+              "shared_group_candidates": 1845,
+              "row_candidate_incidences": 10718,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 23,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.0036138879995633033
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.010308896000424284
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 0.06549624299987045
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 618207
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 0.07952051600022969
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.001910699999825738,
+          "normalization_group_setup_seconds": 0.0017031879997375654,
+          "recoveries": 64,
+          "true_witness_rows_retained": 32,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        },
+        "aligned": {
+          "statistics": {
+            "rows": 32,
+            "groups": 6,
+            "window_length": 1025,
+            "individual_scan_positions": 32800,
+            "union_scan_positions": 6150,
+            "envelope_scan_positions": 6150,
+            "merged_intervals": 6,
+            "predicate_checks": 9225,
+            "shared_group_candidates": 1845,
+            "row_candidate_incidences": 10718,
+            "phase_min": 8,
+            "phase_max": 8
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 32,
+              "groups": 6,
+              "window_length": 1025,
+              "individual_scan_positions": 32800,
+              "union_scan_positions": 6150,
+              "envelope_scan_positions": 6150,
+              "merged_intervals": 6,
+              "predicate_checks": 9225,
+              "shared_group_candidates": 1845,
+              "row_candidate_incidences": 10718,
+              "phase_min": 8,
+              "phase_max": 8,
+              "L_operand_bits": 23,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.0039499300000898074
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.009244310000212863
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 0.06501624200063816
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 624111
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 0.07831197100131249
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.001910699999825738,
+          "normalization_group_setup_seconds": 0.0020392300002640695,
+          "recoveries": 64,
+          "true_witness_rows_retained": 32,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        }
+      }
+    },
+    {
+      "name": "large_known_witness_control",
+      "selection": {
+        "selection": "Known Mersenne factors select the common short witness window and cancelling signed coefficients.",
+        "formula": "p=2^127-1, q=2^521-1; a=1+15*k*p, b=1-15*k*q, m=1"
+      },
+      "N_bits": 648,
+      "row_count": 24,
+      "i_start": "6864797660130609714981900799081393217269435300143305409394463459185543183397656052122559640661454554977296311391480858207263171460185875544261332006999162750",
+      "i_stop": "6864797660130609714981900799081393217269435300143305409394463459185543183397656052122559640661454554977296311391480858207263171460185875544261332006999163007",
+      "independent_oracle_seconds": 0.028393653000421182,
+      "witness_rows_in_declared_window": 24,
+      "methods": {
+        "individual": {
+          "statistics": {
+            "rows": 24,
+            "groups": 24,
+            "window_length": 257,
+            "individual_scan_positions": 6168,
+            "union_scan_positions": 6168,
+            "envelope_scan_positions": 6168,
+            "merged_intervals": 24,
+            "predicate_checks": 10272,
+            "shared_group_candidates": 1632,
+            "row_candidate_incidences": 1632,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 24,
+              "groups": 24,
+              "window_length": 257,
+              "individual_scan_positions": 6168,
+              "union_scan_positions": 6168,
+              "envelope_scan_positions": 6168,
+              "merged_intervals": 24,
+              "predicate_checks": 10272,
+              "shared_group_candidates": 1632,
+              "row_candidate_incidences": 1632,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 1315,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.0027441009997346555
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.012325605000114592
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 0.03981149999981426
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 590940
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 0.054982695000035164
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.0009135119998973096,
+          "normalization_group_setup_seconds": 0.001830588999837346,
+          "recoveries": 24,
+          "true_witness_rows_retained": 24,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        },
+        "raw": {
+          "statistics": {
+            "rows": 24,
+            "groups": 1,
+            "window_length": 257,
+            "individual_scan_positions": 6168,
+            "union_scan_positions": 257,
+            "envelope_scan_positions": 257,
+            "merged_intervals": 1,
+            "predicate_checks": 428,
+            "shared_group_candidates": 68,
+            "row_candidate_incidences": 1632,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 24,
+              "groups": 1,
+              "window_length": 257,
+              "individual_scan_positions": 6168,
+              "union_scan_positions": 257,
+              "envelope_scan_positions": 257,
+              "merged_intervals": 1,
+              "predicate_checks": 428,
+              "shared_group_candidates": 68,
+              "row_candidate_incidences": 1632,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 1315,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.0022623599998041755
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.000484754999888537
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 0.03798843200002011
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 417526
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 0.04083703600008448
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.0009135119998973096,
+          "normalization_group_setup_seconds": 0.0013488479999068659,
+          "recoveries": 24,
+          "true_witness_rows_retained": 24,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        },
+        "aligned": {
+          "statistics": {
+            "rows": 24,
+            "groups": 1,
+            "window_length": 257,
+            "individual_scan_positions": 6168,
+            "union_scan_positions": 257,
+            "envelope_scan_positions": 257,
+            "merged_intervals": 1,
+            "predicate_checks": 428,
+            "shared_group_candidates": 68,
+            "row_candidate_incidences": 1632,
+            "phase_min": 0,
+            "phase_max": 0
+          },
+          "cost": {
+            "model": "classical bit operations with conservative schoolbook bounds; deterministic sorting",
+            "parameters": {
+              "rows": 24,
+              "groups": 1,
+              "window_length": 257,
+              "individual_scan_positions": 6168,
+              "union_scan_positions": 257,
+              "envelope_scan_positions": 257,
+              "merged_intervals": 1,
+              "predicate_checks": 428,
+              "shared_group_candidates": 68,
+              "row_candidate_incidences": 1632,
+              "phase_min": 0,
+              "phase_max": 0,
+              "L_operand_bits": 1315,
+              "F_primes": 2,
+              "P_total_mask_length": 8,
+              "CRT_modulus": 15,
+              "Q_distinct_inputs": 1
+            },
+            "T_build": {
+              "bound": "O(sum_ell ell*(log ell)^2 + F*L^3) for reusable flags and CRT coefficients",
+              "seconds": 0.00010148900037165731
+            },
+            "T_setup": {
+              "bound": "O(R*(F+1)*L^3 + R*P*(L^2+log(2R))) including row preparation and sorting (conservative)",
+              "seconds": 0.0029736059996139375
+            },
+            "T_online": {
+              "bound": "O((F+1)*W*L^2 + R*L*log(2+W)); W is union scan positions",
+              "seconds": 0.000513359000251512
+            },
+            "T_verify": {
+              "bound": "O(C*L^2*log(2L)); C is expanded row-candidate incidences",
+              "seconds": 0.03746830900036002
+            },
+            "S_index": {
+              "bound": "O(P+F*L) bytes; retained square flags and CRT coefficients",
+              "square_flag_payload_bytes": 8,
+              "CRT_coefficients_count": 2
+            },
+            "S_peak": {
+              "bound": "O(R*(L+P)+G*P+K*L) bytes; K shared group candidates; add C*L if expanded outputs retained",
+              "python_traced_peak_bytes": 420802
+            },
+            "amortization": {
+              "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+              "seconds_per_distinct_input": 0.04105676300059713
+            },
+            "scope": "shared finite predicate evaluation; C recovery work remains; no modular collision tree or factoring exponent claim"
+          },
+          "row_setup_seconds_shared": 0.0009135119998973096,
+          "normalization_group_setup_seconds": 0.002060093999716628,
+          "recoveries": 24,
+          "true_witness_rows_retained": 24,
+          "timing_scope": "one measured pass under tracemalloc; input rows reused between strategies",
+          "peak_scope": "Python traced live allocations include independent oracle and earlier report metadata; excludes native/RSS"
+        }
+      }
+    }
+  ],
+  "reproduce": "python problems/rsa/code/atlas-maps/check_hh_batch.py",
+  "source_bytes": 22952,
+  "verification_note": "Full cohort pass followed by a strengthened same-group CRT-gap guard check; measured cohort code was unchanged."
+}

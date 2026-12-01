@@ -1,5 +1,7 @@
 # Research threads and their outcomes
 
+[What Survives the Product?](papers/power-sum-fibers/) proves the sharp local power-sum modulus and the saturation of all degrees at each odd prime. The [two holdouts](artifacts/power-sum-fibers/) measure the cost of using these residues in a complete higher/lower search.
+
 [Sawtooth Binary Search comparator subseries](sawtooth-search/) · [All comparator formulas](sawtooth-search/FORMULAS.md) · [Current code](sawtooth-search/code/sawtooth_search.py) · [Historical code catalogue](sawtooth-search/code/hilo_catalog.py)
 
 [Character moments, regulator-ratio certification, fixed-field descent and structured 2048-bit recovery](papers/sawtooth-regulator/paper.md) · [Eight source releases](artifacts/sawtooth-regulator/)

@@ -1,5 +1,9 @@
 # RSA, factorization and cryptography
 
+## Prime-power lifts and compressed constraints
+
+[The Residue Engine](papers/residue-lifts/) gives complete lifting and compression proofs, exact interval counts and ranked selection, measured adaptive CRT extraction, and certified recovery from supplied rounded hints. [PDF](papers/residue-lifts/paper.pdf) · [LaTeX](papers/residue-lifts/paper.tex) · [Code and exact checks](code/residue-lifts/) · [Measured evidence](artifacts/residue-lifts/)
+
 ## Index maps and multiplicative characters
 
 [One Product, Many Characters](papers/index-map/) proves how discrete-log coordinates generate finite multiplicative characters, gives the exact residue-pair ambiguity, and explains the CRT mechanism behind elliptic-curve factoring. The results synthesize classical theory and include fresh exact checks; they do not establish a general factoring lower bound. [PDF](papers/index-map/paper.pdf) · [LaTeX](papers/index-map/paper.tex) · [Markdown](papers/index-map/paper.md) · [Verifier](code/index-map/) · [Measured evidence](artifacts/index-map/)
@@ -20,11 +24,12 @@ The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` de
 
 ## Selected publications
 
-- [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](papers/sieve-barriers/) by @domthedeveloper · [PDF](papers/sieve-barriers/paper.pdf) · [LaTeX](papers/sieve-barriers/paper.tex) · [Sieve code](code/atlas-maps/hh_sieve.py) · [Verification and costs](artifacts/hh-sieve/verification.json) — Complete proofs for explicit residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows. The optional weighted sieve verifies recovery over a declared finite window. No general factoring lower bound is claimed.
+- [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](papers/sieve-barriers/) by @domthedeveloper · [PDF](papers/sieve-barriers/paper.pdf) · [LaTeX](papers/sieve-barriers/paper.tex) · [Sieve code](code/atlas-maps/hh_sieve.py) · [Batch code](code/atlas-maps/hh_collision.py) · [Verification and costs](artifacts/hh-sieve/verification.json) · [Batch checks](artifacts/hh-batch/collision-verification.json) — Complete proofs of residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, with a verified weighted sieve over finite windows. Includes exact mask orbits, batched collisions aligned by shifts, an order guard using block products, and restricted barriers for explicit lists. No general factoring lower bound or new factoring exponent is claimed.
 
 - [Residue crossings and the factor sum modulo eight](papers/residue-crossings/) · [PDF](papers/residue-crossings/paper.pdf) · [LaTeX](papers/residue-crossings/paper.tex) · [Solver and checks](code/atlas-maps/#residue-crossings)
 
 - [What a product determines about its factor sum](papers/sum-residues/) · [PDF](papers/sum-residues/paper.pdf) · [75 residue rows](artifacts/sum-residues/residues.csv) · [Costs and measurements](artifacts/sum-residues/)
+- [What Survives the Product?](papers/power-sum-fibers/) · [PDF](papers/power-sum-fibers/paper.pdf) · [LaTeX](papers/power-sum-fibers/paper.tex) · [480 residue rows](artifacts/power-sum-fibers/quadratic-residues.csv) · [Costed holdouts](artifacts/power-sum-fibers/)
 - [The fourth-root limit for Eisenstein arc certificates](papers/eisenstein-arcs/) · [PDF](papers/eisenstein-arcs/paper.pdf) · [TeX](papers/eisenstein-arcs/paper.tex) · [Atlas solver](code/atlas-maps/)
 - [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
 - [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)

@@ -1,0 +1,122 @@
+\section{Executable shared filters and modular collisions}
+\label{sec:batch-implementation}
+The batch implementation has two layers.  The module \code{hh_batch.py}
+shares local predicate evaluation and stores a group list plus a slice for
+each row.  The module \code{hh_collision.py} performs actual modular
+collisions using exact polynomial products, a prime-order guard and gcds.
+The first layer can combine different inputs or progression steps; the
+collision layer requires a common $N$, common $m^2$ and common configured
+prime index so that its group base is shared.
+
+\subsection{A public atlas request}
+The original single-row argument remains available.  The new optional
+batch request is a dictionary:
+\begin{verbatim}
+from geniustree import solve
+profile = solve(
+    100160063,
+    sieve_index_limit=0,
+    minus3_blocks=0,
+    two_square_steps=0,
+    hh_batch={
+        "mode": "collision",
+        "rows": [(1, 2, 3, 1), (2, 1, 3, 1)],
+        "window": (3300, 3400),
+        "primes": (5, 7),
+        "beta": 2,
+    },
+)
+print(profile["hh_batch"]["factor_pair"])
+# (10007, 10009)
+print(profile["hh_batch"]["via"])
+# batch_gcd
+\end{verbatim}
+Each row record is $(a,b,m,\sigma)$.  The window is half open in the
+original index.  The collision result distinguishes a verified split,
+exhaustion of the supplied batch, a low-order witness, a nonunit base and
+an empty window.  Exhaustion does not certify primality.  A low-order
+witness means that another base is needed; the call does not claim to
+implement the general large-order construction.
+
+Set \code{mode="filter"} to obtain the shared local filter instead.
+Its strategies are \code{individual}, \code{raw} and \code{aligned}.
+The output retains shared lists, row slices and verified factor hits,
+without copying each shared candidate into every row.  The default
+\code{recover=True} still verifies every row-candidate incidence;
+\code{recover=False} explicitly omits that recovery pass.  This distinction
+is recorded in the cost ledger rather than hidden in a timing comparison.
+
+\subsection{General supplied-row offsets}
+The standalone collision routine accepts prepared row objects.  A general
+HH offset $j_h$ can be represented by replacing the canonical offset
+after checking that it belongs to the same progression:
+\begin{verbatim}
+from dataclasses import replace
+from hh_sieve import prepare
+row = prepare(N, a, b, m, sigma, index=index)
+assert (j - row.tau) % row.step == 0
+row = replace(row, tau=j)
+\end{verbatim}
+All rows then use the common original interval from the caller's coverage
+argument.  The collision routine uses the supplied offset consistently in
+the mask phase, giant exponent, transformed window and recovery formula.
+This interface does not generate short lattice vectors or prove that a
+given collection covers every semiprime.
+
+\subsection{Exact arithmetic and adaptive enumeration}
+Polynomial coefficients are canonical residues modulo $N$.
+\code{hh_collision.py} packs coefficients into integer digits wider than
+the largest unreduced convolution coefficient, multiplies the packed
+integers, unpacks and reduces the result.  The digit width is chosen from
+\[
+ \min(\deg f+1,\deg g+1)(N-1)^2.
+\]
+The base is strictly larger than this bound, so no carry crosses a
+coefficient boundary.  Reversed monic polynomials have constant coefficient
+one.  Newton series inversion therefore supports exact polynomial
+remainders even when $N$ is composite.  Product and remainder trees accept
+repeated evaluation points and never divide by differences of points.
+
+Mask grouping and whole-modulus matching use deterministic sorting and
+binary searches.  The automatic alignment choice compares a declared
+enumeration-and-order-span work proxy for raw and centered plans; it does
+not promise the fastest wall-clock method.  Forced raw or aligned modes
+are also available.  Within each group the code merges shifted windows.
+It compiles a CRT residue list only when that list has no more entries
+than the direct union scan has positions.  Otherwise it scans the union.
+Thus a large CRT modulus cannot silently force construction of its entire
+residue product, and distant windows do not force an explicit gap scan.
+The order guard still depends on the largest group span, which is why
+automatic planning also charges that span.
+
+\subsection{What the implementation's ledger claims}
+The mathematical collision theorem uses fast integer and polynomial
+subroutines.  The Python implementation reports its kernel in terms of
+$M_{\rm int}(s)$, the cost of multiplying $s$-bit integers, and supplies
+conservative schoolbook bounds as well.  It does not assert that Python
+arithmetic is unit cost or that this interpreter attains a particular
+quasi-linear multiplication bound.
+
+Let $b$ bound every integer operand, including window endpoints,
+coefficients, modular exponents, proposed sums and discriminants.  One
+degree-$d$ packed polynomial product is charged by
+\[
+ P(d,b)=O\!\left(M_{\rm int}\bigl(d(2b+\log(2d))\bigr)
+                    +d(b+\log(2d))^2\right).
+\]
+The guard uses product/remainder trees of degree $O(\sqrt H)$;
+collisions use the actual row and baby counts in each occupied class.
+The ledger includes mask compilation, deterministic sorting, selected
+exponentiation, gcd refinement, exact recovery and retained output.
+Reusable square flags are charged to $T_{\rm build}$ and $S_{\rm index}$.
+Source-row preparation is charged separately by standalone calls and is
+included by the atlas wrapper.  No factor-answer index is used.
+
+\textbf{Reproduction files.} \code{check_hh_batch.py} compares the three
+filter strategies with independent local-pair enumeration.
+\code{check_hh_collision.py} compares the arithmetic kernels with
+independent polynomial oracles and checks complete collision fixtures.
+\code{check_hh_guard.py} is a separate direct-polynomial implementation of
+the guard proof.  \code{check_hh_masks.py} verifies the mask identities and
+stationary-row constructions.  The raw records and their exact workload
+definitions are under \code{problems/rsa/artifacts/hh-batch/}.

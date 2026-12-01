@@ -14,6 +14,8 @@ by Dom the Developer
 
 [What a product determines about its factor sum](problems/rsa/papers/sum-residues/) · [Residue tables](problems/rsa/artifacts/sum-residues/residues.csv)
 
+[What Survives the Product?](problems/rsa/papers/power-sum-fibers/) · [Power-sum proof (PDF)](problems/rsa/papers/power-sum-fibers/paper.pdf) · [480 exact residues](problems/rsa/artifacts/power-sum-fibers/quadratic-residues.csv)
+
 [RSA and cryptography collection](problems/rsa/) · [Factoring research artifacts](problems/rsa/artifacts/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
 
 [Why nine eighths? The geometry of the Sawtooth window](problems/rsa/papers/sawtooth-window-geometry/) · [Locating the Sawtooth survivor](problems/rsa/papers/sawtooth-midpoint-decision/) · [Isolating the half-sum of a 1,000-bit semiprime](problems/rsa/papers/sawtooth-isolation-tests/) · [Implicit midpoint counts in Sawtooth Search](problems/rsa/papers/sawtooth-implicit-ranks/) · [Counting Sawtooth survivors without scanning the interval](problems/rsa/papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](problems/rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](problems/rsa/papers/hurwitz-cutoff/)
@@ -102,7 +104,9 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
-- [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](problems/rsa/papers/sieve-barriers/) · [PDF](problems/rsa/papers/sieve-barriers/paper.pdf) · [LaTeX](problems/rsa/papers/sieve-barriers/paper.tex) · [Exact checks](problems/rsa/artifacts/hh-sieve/verification.json) — Complete proofs for explicit residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, plus a verified weighted sieve over a declared finite window. No general factoring lower bound is claimed.
+- [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](problems/rsa/papers/sieve-barriers/) · [PDF](problems/rsa/papers/sieve-barriers/paper.pdf) · [LaTeX](problems/rsa/papers/sieve-barriers/paper.tex) · [Exact checks](problems/rsa/artifacts/hh-sieve/verification.json) · [Batch code](problems/rsa/code/atlas-maps/hh_collision.py) · [Batch checks](problems/rsa/artifacts/hh-batch/collision-verification.json) — Complete proofs of residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, with a verified weighted sieve over finite windows. Includes exact mask orbits, batched collisions aligned by shifts, an order guard using block products, and restricted barriers for explicit lists. No general factoring lower bound or new factoring exponent is claimed.
+
+- [The Residue Engine: Prime-Power Lifts, Compressed Sieves, and Rounded Factor Hints](problems/rsa/papers/residue-lifts/) · [PDF](problems/rsa/papers/residue-lifts/paper.pdf) · [LaTeX](problems/rsa/papers/residue-lifts/paper.tex) · [Exact checks and code](problems/rsa/code/residue-lifts/)
 
 - [One Product, Many Characters](problems/rsa/papers/index-map/) · [PDF](problems/rsa/papers/index-map/paper.pdf) · [LaTeX](problems/rsa/papers/index-map/paper.tex) · [Exact checks](problems/rsa/code/index-map/)
 

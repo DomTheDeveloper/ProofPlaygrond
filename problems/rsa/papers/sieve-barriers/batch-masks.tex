@@ -1,0 +1,378 @@
+% Standalone input sections, no preamble. These are elementary observations;
+% no novelty claim or general factoring lower bound is intended.
+\section{Exact signatures and coordinate changes for fresh-prime masks}
+For an odd prime $\ell$, write $\chi_\ell$ for its quadratic character,
+with $\chi_\ell(0)=0$.  For $t\in\mathbb F_\ell$ and
+$c\in\mathbb F_\ell^\times$, define
+\[
+ A_{t,c}=\{i\in\mathbb F_\ell:\chi_\ell((i+t)^2-c)\geq0\}.
+\]
+These are necessary local predicates, not certificates that an integer
+factorization exists.  A stationary row $u=\tau+m^2i$ with
+$\ell\nmid 2abNm$ has this form with
+\[
+ t=\tau(m^2)^{-1},\qquad c=4abN(m^4)^{-1}\pmod\ell.
+\]
+Indeed, division of $u^2-4abN$ by the nonzero square $m^4$ preserves
+whether the discriminant is a square.
+
+\begin{theorem}[Exact signatures on a fixed index coordinate]
+\label{thm:batch-signatures}
+For every odd prime $\ell$, all $\ell(\ell-1)$ sets $A_{t,c}$ are distinct.
+Equivalently, $A_{t,c}=A_{u,d}$ if and only if $t=u$ and $c=d$.
+\end{theorem}
+\begin{proof}
+The image of $x\mapsto(x+c/x)/2$ on $\mathbb F_\ell^\times$ is
+$A_{0,c}$.  Its fibers are the orbits of $x\mapsto c/x$, with
+$1+\chi_\ell(c)$ fixed points.  Therefore
+\[
+ k:=|A_{t,c}|=\frac{\ell+\chi_\ell(c)}2.
+\]
+This cardinality determines $\chi_\ell(c)$ and is nonzero modulo $\ell$.
+The set is symmetric about $-t$, so
+\[
+ \sum_{i\in A_{t,c}}i=-tk\pmod\ell.
+\]
+Thus the set determines $t$.  For $\ell\geq5$, summing squares in the
+same parametrization gives
+\[
+ 2\sum_{y\in A_{0,c}}y^2
+ =\sum_{x\ne0}\frac{(x+c/x)^2}{4}+(1+\chi_\ell(c))c
+ =-\frac c2+(1+\chi_\ell(c))c.
+\]
+Here $\sum x^{\pm2}=0$ and $\sum1=-1$ in the field.  Consequently
+\[
+ \boxed{\quad\sum_{i\in A_{t,c}}(i+t)^2
+ =\frac{c(1+2\chi_\ell(c))}{4}.\quad}
+\]
+The coefficient is nonzero for $\ell\geq5$, so this recovers $c$.
+For $\ell=3$, the two nonzero choices of $c$ already have different
+characters and cardinalities.
+\end{proof}
+
+\begin{corollary}[Translation and affine orbits]
+\label{cor:batch-orbits}
+On a fixed index coordinate there are $\ell(\ell-1)$ exact masks.
+Under arbitrary translations of the index there are exactly $\ell-1$
+orbits, indexed by $c$.  Under arbitrary invertible affine changes of
+the index there are exactly two orbits, indexed by $\chi_\ell(c)$.
+\end{corollary}
+\begin{proof}
+Under $i=rj+h$ with $r\ne0$, the pullback of $A_{t,c}$ is
+\[
+ A_{(t+h)/r,\,c/r^2}.
+\]
+Translations change $t$ arbitrarily and leave $c$ fixed.  More general
+affine changes preserve the square class of $c$.  Conversely, two
+nonzero field elements have the same square class exactly when their
+ratio is a square, so a suitable $r$ and $h$ connect any two masks in
+the same class.  The two classes have different cardinalities.
+\end{proof}
+
+For a squarefree product $L=\prod_{j=1}^k\ell_j$ of distinct odd primes,
+interpret $A_{t,c}^{(L)}$ as the set satisfying all corresponding local
+predicates, with $c$ a unit modulo $L$.  CRT identifies this set with the
+Cartesian product of its nonempty local sets.  Equality of products
+implies equality of their projections.  Therefore the exact counts are
+\[
+ \begin{array}{c|c}
+ \text{permitted identification}&\text{number of classes}\\ \hline
+ \text{identical predicates on the same index}&L\varphi(L)\\
+ \text{row-dependent translations}&\varphi(L)\\
+ \text{row-dependent invertible affine changes}&2^k.
+ \end{array}
+\]
+These are orbit counts, not lower bounds against algorithms allowed
+additional representations.  In particular, recentering by $j=i+t$
+removes $t$ from the local predicate.  In an integer baby-step search,
+the accompanying interval shift and exponent shift must also be
+performed.  A dilation can reduce the number of mask templates further,
+but changes strides, bases, or the geometry of the integer interval;
+the finite-field orbit count alone does not account for those costs.
+
+\paragraph{Two reusable templates.}
+Choose one quadratic nonresidue $\nu\pmod\ell$ and store only
+$A_{0,1}$ and $A_{0,\nu}$.  Given $c$, choose
+$\kappa=1$ or $\nu$ according to its square class and find
+$r^2=c/\kappa$.  Then
+\[
+ i\in A_{t,c}\quad\Longleftrightarrow\quad
+ r^{-1}(i+t)\in A_{0,\kappa}.
+\]
+Thus exact signatures being distinct does not force all masks to be
+stored.  With two bitsets, storage is $O(\ell)$ bits plus arithmetic
+metadata.  A reusable table of inverse square roots can instead use
+$O(\ell\log\ell)$ bits and make the local row compilation take a
+constant number of field operations and lookups.
+
+\section{Incidence counts, complete families, and union filters}
+\begin{theorem}[Exact centered incidence]
+\label{thm:batch-incidence}
+For every fixed $t,i\in\mathbb F_\ell$, exactly $(\ell-1)/2$ values
+$c\in\mathbb F_\ell^\times$ satisfy $i\in A_{t,c}$.  Consequently,
+\[
+ \sum_{c\ne0}|A_{0,c}|=\frac{\ell(\ell-1)}2.
+\]
+For a squarefree odd $L$ with $k$ prime factors,
+\[
+ \#\{c\in(\mathbb Z/L\mathbb Z)^\times:i\in A_{0,c}^{(L)}\}
+ =\frac{\varphi(L)}{2^k},\qquad
+ \sum_{c\in(\mathbb Z/L\mathbb Z)^\times}|A_{0,c}^{(L)}|
+ =\frac{L\varphi(L)}{2^k}.
+\]
+\end{theorem}
+\begin{proof}
+Let $a=(i+t)^2$, which is a square including possibly zero.  As $c$
+ranges over all field elements, $a-c$ ranges over all field elements,
+of which $(\ell+1)/2$ are squares including zero.  Excluding $c=0$
+removes exactly one acceptable value, leaving $(\ell-1)/2$.
+Summing over $i$ gives the first total.  CRT multiplies the local
+incidence counts and then summation over $i\bmod L$ gives the second.
+\end{proof}
+
+\begin{corollary}[An explicit complete-centered-family cost]
+\label{cor:batch-complete-centered}
+Suppose an implementation explicitly creates a separate list of passing
+indices for every centered class $c\in(\mathbb Z/L\mathbb Z)^\times$
+in an interval containing $J=qL$ consecutive integers.  Counting
+entries with their class multiplicities, it creates exactly
+\[
+ \frac{J\varphi(L)}{2^k}
+ =J\prod_{\ell\mid L}\frac{\ell-1}{2}
+\]
+entries.  This is at least $J$, and is strictly greater than $J$ whenever
+$L$ has a prime divisor at least $5$.
+\end{corollary}
+This comparison applies to separate explicit lists for the complete
+centered family on a full-period interval.  It excludes sharing,
+clustering, dilation, implicit lists, and restrictions to a smaller set
+of occupied classes.  It does not establish which classes are visited
+by the short lattice vectors in Harvey--Hittmeir's algorithm.  For a
+particular occupied set $G$ of classes the exact corresponding count is
+$q\sum_{c\in G}|A_{0,c}^{(L)}|$; the complete-family bound cannot be
+substituted for that quantity without proving occupancy.
+
+\begin{corollary}[When unions lose all selectivity]
+\label{cor:batch-unions}
+For a fixed $t$, the union of all nonzero-$c$ masks is the whole field.
+More precisely, any collection of more than $(\ell-1)/2$ distinct $c$
+values has full union; the threshold is sharp.  There is also a
+collection of at most $\lfloor\log_2\ell\rfloor+1$ centered masks whose
+union is the whole field.
+\end{corollary}
+\begin{proof}
+Exactly $(\ell-1)/2$ masks reject any specified point, so a larger
+collection cannot reject that point unanimously.  Sharpness follows by
+taking all masks that reject one chosen point.  To obtain the logarithmic
+cover, observe that the incidence theorem guarantees that some mask
+covers at least half of any currently uncovered set.  Repeatedly choose
+such a mask.  After $r$ steps at most $\ell/2^r$ points remain; for
+$r=\lfloor\log_2\ell\rfloor+1$ this is less than one.
+\end{proof}
+For fixed $c$, the corresponding sharp full-union threshold is more than
+$(\ell-\chi_\ell(c))/2$ distinct translations.  Across the entire raw
+family, exactly half of its $\ell(\ell-1)$ masks accept each point, so
+more than half of all distinct raw signatures also force full union.
+For CRT centered masks, the analogous sharp threshold is more than
+$(1-2^{-k})\varphi(L)$ classes.  These are statements about arbitrary
+collections from the abstract family, not claims about a specific
+algorithm's row distribution.
+
+\section{Small-prime exceptions for unions of two masks}
+The following sharper fact requires no character-sum estimate.
+\begin{theorem}[Two-mask covers]
+\label{thm:batch-two-mask-cover}
+For every prime $\ell\geq17$, the union of any two generic masks
+$A_{t,c}$ and $A_{u,d}$ is a proper subset of $\mathbb F_\ell$.
+For centered masks $t=u=0$, a full union of two distinct masks occurs
+only for $\ell\in\{3,5,7,13\}$, with these unordered pairs:
+\[
+\begin{array}{c|l}
+\ell&\{c,d\}\\\hline
+3&\{1,2\}\\
+5&\{1,3\},\{2,4\},\{1,4\}\\
+7&\{1,3\},\{2,6\},\{4,5\}\\
+13&\{1,12\},\{3,10\},\{4,9\}.
+\end{array}
+\]
+Allowing different centers produces additional full covers at $\ell=11$.
+\end{theorem}
+\begin{proof}
+Two nonresidue-$c$ masks have total cardinality $\ell-1$ and cannot cover
+the field.  A residue-$c$ mask and a nonresidue-$d$ mask have total
+cardinality $\ell$, so a full cover makes them complements.  Their
+centers then agree, by the first-moment identity.  For $\ell\geq5$, the
+second moments imply $d=3c$.  For $\ell\geq7$, the same parametrization
+used above gives
+\[
+ \sum_{y\in A_{0,c}}y^4=\frac{c^2(5+8\chi_\ell(c))}{16}.
+\]
+Indeed, among the terms of $(x+c/x)^4$, only the constant term survives
+summation over the nonzero field elements.  Complementarity therefore
+implies $13c^2-3d^2=-14c^2=0$, forcing $\ell=7$.  Direct checks for
+$\ell=3,5$ give the listed complementary pairs, and at $\ell=7$
+complementarity occurs exactly for $d=3c$ with $c$ a quadratic residue.
+
+It remains to consider two residue-$c$ masks.  Their cardinalities sum
+to $\ell+1$, so a full union has a singleton intersection, say $\{z\}$.
+Translate $z$ to zero, and let $a,b$ be the two centers after translation.
+For $\ell\geq5$, moments of degrees one, two, and three give
+\[
+ b=-a,\qquad 4a^2+3(c+d)=0,\qquad a(c-d)=0.
+\]
+If $a=0$, then $d=-c$.  For $\ell\geq7$, the fourth moment then gives
+$13c^2/8=0$, forcing $\ell=13$.  If $a\ne0$, then $c=d=-2a^2/3$,
+and the fourth moment gives $-77a^4/18=0$, forcing $\ell=7$ or $11$.
+Thus no such cover exists for $\ell\geq17$.  The small primes are
+checked directly.  At $\ell=13$, centered residue masks with $d=-c$
+cover the field.  For centered masks the nonzero-center case is
+impossible, removing the $\ell=11$ possibility.
+
+For explicit sufficiency checks, at $\ell=5$ the centered masks with
+$c=1,4$ are $\{0,\pm1\}$ and $\{0,\pm2\}$; at $\ell=7$, the masks
+with $c=1,3$ are $\{\pm1,\pm3\}$ and $\{0,\pm2\}$; at $\ell=13$,
+the masks with $c=1,12$ are $\{0,\pm1,\pm2,\pm6\}$ and
+$\{0,\pm3,\pm4,\pm5\}$.  Scaling gives their other listed pairs.
+At $\ell=11$, $A_{0,3}=\{\pm1,\pm2,\pm5\}$, and its translations
+with centers $1$ and $-1$ cover the field with intersection $\{0\}$.
+\end{proof}
+
+\section{Exact correlations across centered classes}
+\begin{lemma}[Centered coordinate-incidence correlations]
+\label{lem:batch-correlations}
+Let $a,b$ be distinct squares, including possibly zero, in
+$\mathbb F_\ell$.  The number of nonzero $c$ for which both $a-c$ and
+$b-c$ are squares including zero is
+\[
+ \frac{\ell-3+(1+\chi_\ell(-1))\chi_\ell(b-a)}4.
+\]
+In particular, for $\ell\equiv3\pmod4$ this number is exactly
+$(\ell-3)/4$, independent of $a,b$.
+\end{lemma}
+\begin{proof}
+The indicator of a square including zero is
+$Q(x)=(1+\chi_\ell(x)+1_{x=0})/2$.  For $h\ne0$,
+\[
+ \sum_x\chi_\ell(x(x+h))=-1.
+\]
+To see this without an estimate, count solutions of $y^2=x(x+h)$.
+The equation $(2x+h)^2-(2y)^2=h^2$ has $\ell-1$ solutions, one for each
+nonzero choice of the first factor in the difference of squares.
+Expanding $\sum_x Q(x)Q(x+h)$ therefore gives
+$[\ell+1+\chi_\ell(h)+\chi_\ell(-h)]/4$.
+Set $h=b-a$ and exclude $c=0$, which removes one solution because
+$a,b$ themselves are squares.
+\end{proof}
+For $\ell\equiv3\pmod4$, the incidence rows indexed by the
+$(\ell+1)/2$ different squared coordinates have Gram matrix
+\[
+ \frac{\ell+1}{4}I+\frac{\ell-3}{4}J.
+\]
+It has full row rank.  This is an exact linear-algebra property of the
+incidence matrix, not an algorithmic factoring lower bound.
+
+\section{Algebraic realization by stationary rows}
+\begin{lemma}[Every abstract signature has a stationary-row realization]
+\label{lem:batch-realizability}
+Let $m$ be odd, let $L$ be squarefree and odd, and suppose
+$\gcd(N,mL)=\gcd(m,L)=1$ and $m^2\geq L$.
+For every $t\bmod L$ and unit $c\bmod L$, there exist positive
+$a,b<m^2L$ defining a stationary row with $\sigma=1$ whose normalized
+signature is $(t,c)$.
+\end{lemma}
+\begin{proof}
+Choose the integer $\tau=m^2t\bmod L$ in $[0,L)$, and let
+$b_0=\tau\,2^{-1}\bmod m$.  Prescribe
+\[
+ b\equiv b_0\pmod{m^2},\qquad
+ a\equiv N^{-1}(\tau-b_0)\pmod{m^2}.
+\]
+Then $aN\equiv b\pmod m$ and $aN+b\equiv\tau\pmod{m^2}$.
+Independently prescribe
+\[
+ a\equiv1\pmod L,\qquad
+ b\equiv c m^4(4N)^{-1}\pmod L.
+\]
+CRT solves both pairs of congruences.  Their residues modulo $L$ are
+nonzero units, so the positive representatives modulo $m^2L$ are
+strictly between zero and $m^2L$.  Since $\tau<L\leq m^2$, it is the
+canonical row offset, and the normalized parameters are exactly
+$\tau/m^2=t$ and $4abN/m^4=c\pmod L$.
+\end{proof}
+These rows satisfy the algebraic stationary-row conditions.  The lemma
+does not say they are the short vectors selected by the Harvey--Hittmeir
+lattice step, or that the unknown factor occupies $\sigma=1$.
+
+\section{A reusable compilation index and its cost ledger}
+A concrete index can remove modular square-root work from individual row
+compilation.  Let $h=(\ell-1)/2$ and store
+\[
+ R[r^2\bmod\ell]=r^{-1}\pmod\ell\qquad(1\leq r\leq h),
+\]
+with zero markers on the other residues.  The squares in this range are
+all distinct, so $R$ covers exactly the nonzero quadratic residues.
+Build the inverses of $1,\ldots,h$ using prefix products, one inverse of
+$h!$, and a reverse pass.  Thus constructing $R$ takes $O(\ell)$ field
+operations and one field inverse.  Choose a nonzero residue $\nu$ with
+$R[\nu]=0$ and precompute its inverse.  Store the two template bitsets.
+For a nonzero $c$, compilation is
+\[
+ (\kappa,s)=
+ \begin{cases}
+ (1,R[c]),&R[c]\ne0,\\
+ (\nu,R[c\nu^{-1}]),&R[c]=0.
+ \end{cases}
+\]
+The resulting predicate is the lookup
+$1_{A_{0,\kappa}}[s(i+t)\bmod\ell]$.
+There is no online search for a square root in this construction.
+
+The same index gives inverses of arbitrary nonzero residues with a
+constant number of field operations:
+\[
+ v^{-1}=v\,R[v^2]^2\pmod\ell.
+\]
+In particular, the normalized stationary-row parameters can be compiled
+from $\tau,m,a,b,N\bmod\ell$ without an online extended-gcd call, since
+$R[m^2]^2=m^{-2}$ and $R[m^2]^4=m^{-4}$.
+
+To state a conservative bit cost, write $B=\lceil\log_2\ell\rceil$ and
+let $H$ bound the bit lengths of the integer row and candidate operands.
+Using schoolbook arithmetic, the reusable local index has the cost
+record
+\[
+\begin{split}
+ T_{\rm build}&=O(\ell B^2),\\
+ T_{\rm setup}&=O(H^2+B^2)\text{ per row, including residue reductions},\\
+ T_{\rm online}&=O(B^2)\text{ per already-reduced local index test},\\
+ T_{\rm verify}&=O(H^2\log H)\text{ per attempted exact integer recovery},\\
+ S_{\rm index}&=O(\ell B)\text{ bits},\\
+ S_{\rm peak}&=O(\ell B+H)\text{ bits when streaming one row}.
+\end{split}
+\]
+Reducing an arbitrary new $H$-bit index for every lookup adds its
+reduction cost; sequential scans can maintain the index residue with
+one small modular increment.  Multiple primes add their index costs
+and their local query costs.  The inverse used in the build can be
+computed by Fermat exponentiation in $O(B^3)$ bit operations, absorbed
+by $O(\ell B^2)$.  The exact-recovery cost remains necessary after a
+candidate passes local tests.  Shared use on $Q$ distinct inputs charges
+$T_{\rm build}/Q$ to each input without reducing $S_{\rm index}$.
+
+This is a membership-compilation improvement.  Its two templates do not
+make the distinct row-dependent affine substitutions disappear from a
+baby-step/giant-step collision search.  Any gain there still needs an
+algorithm accounting for shifted intervals, strides, group bases,
+occupied classes, collision handling, and exact verification.
+
+\paragraph{Degenerate rows are separate.}
+All signature and orbit counts above require $c\ne0$.  If $N$ is a unit
+and exactly one coefficient $a,b$ vanishes modulo a fresh prime, the
+actual weighted image is all nonzero $u$ values, giving the normalized
+mask $\mathbb F_\ell\setminus\{-t\}$.  If both coefficients vanish,
+the mask is the singleton $\{-t\}$.  Substituting $c=0$ into the
+discriminant-square test alone would instead give an all-pass predicate,
+which is incorrect for those weighted-image problems.  At $\ell=3$,
+these degenerate singleton and singleton-complement masks coincide with
+generic nonresidue and residue masks, respectively.  Canonicalization
+across generic and degenerate cases must respect these coincidences.

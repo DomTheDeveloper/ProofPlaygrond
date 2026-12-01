@@ -78,6 +78,28 @@ print(profile["sum_window"]["compatible_sums"])  # [438]
 
 The CLI accepts `python geniustree.py 47897 --sieve-index-limit 0 --sum-window 430 446`. To stream a large interval without retaining its output list, import `candidate_sums` from `residues`. A candidate sum yields factors when its integer discriminant passes the square, parity and product checks. [Proof](../../papers/sum-residues/) · [Tables, six-part cost records and reproduction](../../artifacts/sum-residues/)
 
+## Sharp power-sum residues and higher/lower search
+
+For any positive degree, `solve(N)["power_sum_congruences"]` gives the largest modulus coprime to N on whose local product equation the sum of the two kth powers is constant. Degree one and degree two are computed by default. The degree-two row also yields the squared sum and gap. The public formula, the 480-row table, its minimal period, and the saturation proof for all degrees at a fixed prime are in the [paper](../../papers/power-sum-fibers/paper.pdf). Per-input evidence and [reproduction commands](../../artifacts/power-sum-fibers/) accompany the implementation.
+
+```python
+from geniustree import solve
+
+profile = solve(77, power_degrees=(1, 2, 6))
+print(profile["power_sum_congruences"]["squared_factor_coordinates"])
+# {'modulus': 5760, 'sum_squared': 324, 'gap_squared': 16}
+
+profile = solve(577208518057, tooth_bounds=(2**19, 2**20 - 1), tooth_trace=True,
+                sieve_index_limit=0, minus3_blocks=0, two_square_steps=0)
+search = profile["tooth_search"]
+print(search["pair"], search["certified_steps"], search["square_tests"])
+# (687473, 839609) 18 0
+```
+
+The CLI accepts repeatable `--power-degree K` and optional `--tooth-bounds LOW HIGH`, `--tooth-max-blocks H`, `--tooth-max-squares Z`, and `--tooth-trace`. The tooth call receives N and the public promise LOW ≤ q < p ≤ HIGH. A factor result verifies order, bounds and multiplication. A block or square budget can yield an abstention. The block budget covers the entire input and the square budget covers the entire binary search. `half_sum_positions` counts the original integer interval, `projected_cells` counts positions after the chosen progression prefix, and `blocks` counts the blocks actually screened. Public-bound square roots, modular work and the final product check are outside the candidate-square counter and included in elapsed time.
+
+For the residue measurement alone, `from power_congruences import quadratic_residues` and `quadratic_residues(N)` return the triple (modulus, squared sum, squared gap). For the search alone, `from progression_fibers import search_progressions` and `search_progressions(N, LOW, HIGH)` use the same implementation invoked by the profile.
+
 ## Optional Harvey–Hittmeir residue window
 
 `hh_window=(a, b, m, sigma, i_start, i_stop)` adds a finite weighted-sum sieve and exact factor recovery to `solve(N)`. For `u = a*q + b*p`, the declared row must satisfy `a*N = b*sigma**2 (mod m)`, with nonzero signed integer coefficients `a, b`, `m >= 1`, and both `N` and `sigma` coprime to `m`. It computes
@@ -138,4 +160,77 @@ Pass `index=index` to later `prepare` calls to reuse it. Each `solve` invocation
 Run `python check_hh_sieve.py` from this directory to reproduce the independent local-mask enumeration, stationary-row redundancy checks, signed recovery checks, and row-specific-mask counterexample. The recorded larger-integer cohort uses known factors to select its rows and short windows, so it tests witness survival and arithmetic correctness. This optional attachment does not implement the complete Harvey–Hittmeir search, establish global row coverage, demonstrate an unknown-RSA attack, or claim a new factoring exponent. An empty requested window does not establish primality or exclude factors elsewhere.
 
 [Proof and scope](../../papers/sieve-barriers/) · [PDF](../../papers/sieve-barriers/paper.pdf) · [Verification and six-part cost records](../../artifacts/hh-sieve/verification.json)
+
+## Shared filters and batched collisions
+
+`solve(N, hh_batch=request)` accepts multiple supplied stationary rows and one half-open index window. Every row is an `(a, b, m, sigma)` tuple satisfying the conditions above. `mode="filter"` shares local predicate evaluation; `mode="collision"` uses exact modular product/remainder trees to find collisions and extract factors by gcd.
+
+```python
+from geniustree import solve
+
+request = {
+    "rows": [(1, 2, 3, 1), (2, 1, 3, 1)],
+    "window": (3300, 3400),
+    "primes": (5, 7),
+    "mode": "collision",
+    "beta": 2,
+    "align": "auto",
+}
+profile = solve(
+    100160063,
+    sieve_index_limit=0,
+    minus3_blocks=0,
+    two_square_steps=0,
+    hh_batch=request,
+)
+print(profile["hh_batch"]["factor_pair"])  # (10007, 10009)
+print(profile["hh_batch"]["via"])          # batch_gcd
+ledger = profile["costs"]["hh_batch"]
+```
+
+The request requires `rows` and `window`. Primes default to `(3, 5)`, and the default mode is `filter`. Filter options are `strategy="aligned"`, `"raw"`, or `"individual"`, and `recover=True` or `False`. With recovery disabled, the result retains shared group indices and row slices without expanding all candidate incidences. Collision options are `beta=2` and `align="auto"`, `True`, or `False`; collision rows must share `N`, `m`, and the configured prime index.
+
+### Standalone shared filtering
+
+```python
+from hh_sieve import prepare
+from hh_batch import build_batch_index, prepare_batch
+
+index = build_batch_index((5, 7))
+rows = [prepare(100160063, *spec, index=index.residue_index)
+        for spec in [(1, 2, 3, 1), (2, 1, 3, 1)]]
+batch = prepare_batch(rows, 3300, 3400, index=index, strategy="aligned").scan()
+stats = batch.statistics()
+print(stats["shared_group_candidates"], stats["row_candidate_incidences"])
+```
+
+| Filter strategy | Work shared |
+| --- | --- |
+| `individual` | The same exact mask scanner runs separately for every row. |
+| `raw` | Rows with identical index masks share one scan, including rows with different progression steps. |
+| `aligned` | CRT phases center the masks; matching centered masks share scans of the union of shifted row intervals. |
+
+Aligned filtering skips gaps between shifted intervals and clips each row back to its original window. `batch.row_indices(row_id)` returns original indices. `batch.recover()` expands row-candidate incidences and applies exact per-row recovery. Shared group candidates and expanded incidences are different quantities: sharing predicates does not eliminate the latter verification work.
+
+### Standalone collision and order guard
+
+```python
+from hh_collision import collide, order_guard
+
+result = collide(rows, 2, 3300, 3400, align="auto")
+print(result["factor_pair"], result["via"])  # (10007, 10009) batch_gcd
+
+guard = order_guard(1_000_000_007, 5, 1_048_576)
+print(guard["status"])  # certified
+```
+
+The guard computes the exact product `prod(alpha**i - 1, i=1..H) mod N` in rectangular polynomial blocks. An invertible product certifies that the order exceeds `H` modulo every prime factor of `N`; otherwise the routine can return a proper factor, a nonunit base, or a period at most `H`. The collision stage uses this guard before removing global matches. `small_order` requires another base; `exhausted` describes only the supplied rows and window and does not certify primality.
+
+Automatic collision planning compares a declared candidate-enumeration and order-span proxy for raw and aligned grouping. This proxy is a planning heuristic, not a runtime guarantee. Candidate generation compiles a CRT residue list only when its size does not exceed the direct union scan; otherwise it scans that union. A large CRT phase span remains relevant to the order guard even when the intervening gaps contain no candidate work.
+
+Both modes return six-part cost ledgers, including external row preparation in the `solve` wrapper. The filter ledger uses conservative schoolbook bounds. The collision ledger retains the integer multiplication cost `M_int` and distinguishes abstract fast-arithmetic bounds from executed Python measurements. The implementation uses exact Kronecker packing and monic polynomial division over `Z/NZ`; it uses generic multipoint evaluation rather than the specialized geometric evaluation from the published HH bound.
+
+In the controlled 120-row residue-class cohort, phase alignment reduced the recorded predicate-query time by about **15.25×** and setup/query/recovery time by **1.93×**; the 230,400 expanded incidences were unchanged. Those measurements included tracing overhead. In the final separate untraced guard run, the blocked method was **1.619×** faster at `H=1,048,576` and slower at the three smaller tested sizes. The largest separate memory pass used 970,418 traced bytes for the blocked guard versus 200 for the linear product. These are measurements of the declared finite workloads, with a time–memory tradeoff.
+
+`check_hh_batch.py` and `check_hh_collision.py` reproduce the independent oracles and recorded workloads. These attachments do not generate a covering family of HH lattice rows, select a globally sufficient window, or establish a new factoring exponent. [Proofs and algorithm scope](../../papers/sieve-barriers/) · [Batch reproduction, hardware, and cost records](../../artifacts/hh-batch/)
 

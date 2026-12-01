@@ -159,7 +159,9 @@ def outcome(mod, n, prime_cuts, budget):
 def profile_hash(v):
     v.pop('sum_gap_residues',None)
     v.pop('sum_window',None)
-    for k in ('affine_sets','sum_gap_residues','sum_window'):
+    v.pop('power_sum_congruences',None)
+    v.pop('tooth_search',None)
+    for k in ('affine_sets','sum_gap_residues','sum_window','power_sum_congruences','tooth_search'):
         v['costs'].pop(k,None)
     return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
