@@ -464,6 +464,37 @@ digit/feature residues*, not for a recovery relation. So: higher **degree** →
 NFS (real, hard, worth it); higher **rank/hyperoperation** → a genuine dead end,
 for a concrete structural reason, not a lack of effort.
 
+## 8b. Toy SNFS — the number-field mechanism, demonstrated (`toy_snfs.py`)
+
+The bottom row of §8's table, made concrete. For a **special-form** modulus
+`N = b^k − c` (`c = b^k − N` small), polynomial selection is free: with
+`m = b^(k/d)`, `f(x) = x^d − c` has `f(m) = b^k − c = N ≡ 0 (mod N)` and tiny
+coefficients — that *is* what "special" means. `toy_snfs.py` runs the full NFS
+congruence of squares on this, exercising every part:
+
+- **two norms** per coprime `(a,b)` — rational `a − b·m`, algebraic
+  `a^d − c·b^d = Res(f, a − b·x)` — and a relation is a pair with **both** smooth;
+- **prime ideals, not integer primes**, on the algebraic side (`(p,r)` with
+  `f(r)≡0`, dividing `a − bα` iff `a ≡ r·b (mod p)`) — a split prime to even
+  order in the integer norm is still `𝔭¹𝔭̄¹ = (p)`, *not* a square, so ideal
+  tracking is mandatory (the first wrong version factored nothing);
+- **quadratic characters** `χ_q` (Adleman) to pin the unit/sign so the GF(2)
+  dependency gives a true **element** square, not just a square norm;
+- the ring map `φ: α ↦ m`, so `φ(β)² = ∏(a−bm) = v² (mod N)` → `gcd(φ(β)−v, N)`.
+
+Verified (`python toy_snfs.py`): it factors `10^8+3`, `10^6+1`, `7^8+6`, `6^8+31`
+end to end via a real algebraic square root in `ℤ[√c]`, and the degree-3 driver
+collects hundreds of double-smooth relations in a genuine cubic field `ℚ(∛c)`
+(`x³+5`, irreducible) with square-norm dependencies.
+
+**Honest scope.** Degree 2 over an **imaginary** field (`c<0`, `N` just above
+`b^k`) keeps the unit group finite, which is why the algebraic square root has the
+exact closed form used here; a real field needs Schirokauer maps, and a cubic+
+field needs Montgomery's square-root algorithm — the toy **stops** exactly there,
+by design. And the special form is the whole point: GNFS on a *general* `N` must
+first find a good polynomial with no `b^k` to exploit, then pay the §11 `L[1/3]`
+cost. RSA moduli have no special form; nothing here touches them.
+
 ## 9. Factoring with a hint: the rounded-hint decoder and the lattice stage
 
 A different kind of result lives in `../residue-lifts/`: **conditional** recovery
