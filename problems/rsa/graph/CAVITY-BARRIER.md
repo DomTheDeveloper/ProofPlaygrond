@@ -130,3 +130,54 @@ factor in polylog — impossible. Some degree must stay hard; the question is *w
 transition lives. That is the honest frontier: a precise, famous, checkable problem — not a
 solved speed-up. If a sub-`√` counter for these polynomials is ever built, that breaks
 `N^{1/4}`, and it must be halted on and audited against the record the moment it appears.
+
+## 8. Parallel attack on the five remaining routes
+
+Five independent investigations, each a verifier in [`code/`](code/). **All confirm the
+same wall; none produced a sub-`N^{1/4}` claim, so none fired the HALT.**
+
+- **Second-difference criterion** ([`modular_lift_difference.py`](code/modular_lift_difference.py)).
+  Your relaxation `Δ²_H P ≡ 0 (mod D)` (replacing `D|H²`) is **correct and strictly more
+  general** — verified `2000/2000`, with valid cases outside `D|H²`, `d−1` consecutive
+  checks sufficing (Newton forward differences). But it does **not** lower the branch cost:
+  the binding Newton coefficient `a_{d-2}=c_d·d!·H²` with `D=L^{d+1}` forces `H ≥ √D`, and
+  `H` drops below `√D` only when `L` shares a factor with `N` — i.e. when the factor is
+  already known (circularity demo).
+
+- **Nonlinear floor-sum cancellation** ([`nonlinear_cancellation.py`](code/nonlinear_cancellation.py))
+  — the crux. Degree-2 is **provably stuck at `√D`**, with a *named classical* obstruction,
+  not a cleverness gap: (1) the second difference of `ai²+bi+c` is the constant `2aH²`, so
+  `D|2aH²` forces `H ≥ √D` (`minimal_H==√D` on `162/162` eligible cases); (2) the Euclidean
+  descent does **not** fire — a parabola's lattice-dual is a `√`-curve that re-expands to a
+  parabola of the same range (`Kmax/n ≈ 0.99`, no `(a mod m, m)` shrink); (3) the full-period
+  value **is a class number**: `Σ_{i<p}(i² mod p) = p(p−1)/2 + Σ_a (a|p)·a`, where the
+  character term vanishes for `p≡1 (mod 4)` and equals `−p·h(−p)` for `p≡3 (mod 4)` —
+  verified against independently-computed class numbers (`h(−83)=3`, `h(−1607)=27`,
+  `h(−2399)=59`, ratio `1.0` throughout). **An `o(√D)` counter would compute imaginary-
+  quadratic class numbers faster than BSGS/subexponential** — a major result in its own right.
+
+- **Direct crossing counts** ([`crossing_counts.py`](code/crossing_counts.py)). The smooth
+  hyperbola count `Σ⌊M/x⌋` is **blind** to crossings (a divisor perturbs one column by `O(1)`
+  under `~N/x`); divisibility appears only as `#divisors[L,U]=C_N−C_{N−1}` (verified `300/300`),
+  which collapses the strip onto the hyperbola = factoring (factor found by prefix search).
+  Blocking gives no help in a balanced window (`blocks/W ≈ 1.0`); cost is `Θ(W)` scan or
+  `O(√W)` ring ops → `N^{1/4}` at the balanced scale.
+
+- **Adaptive cavity ranks** ([`adaptive_ranks.py`](code/adaptive_ranks.py)). Candidate-
+  density / residue rank has **zero** signal for the true factor location — the window
+  containing `p` sits at the `~50th` percentile, density ratio `~1.0` (exactly what
+  `a* ⟺ factoring` demands). The only predictor with signal is Fermat-proximity, which *is*
+  Fermat: it beats `N^{1/4}` only when the gap is already `< N^{1/4}`. Constant-factor
+  scheduling win, not an exponent win.
+
+- **Complementary classical methods** ([`classical_methods.py`](code/classical_methods.py)).
+  All six implemented and verified. ECM keys on the *smallest* factor (irrelevant for
+  balanced `N`); Pollard `p−1` / Williams `p+1` need `p∓1` smooth (strong RSA primes avoid
+  this — the user's null `p−1` run is **expected**); Fermat needs `|p−q|` tiny and *is* the
+  `a*` midpoint; SQUFOF is a clean `O(N^{1/4})` — the same fourth-root wall; CFRAC/QS are
+  `L[1/2]`, beaten by GNFS `L[1/3]` past ~100–120 digits. None beat GNFS on RSA-280.
+
+**Net:** every remaining route lands on the identical wall, and the sharpest of them names
+it precisely — the degree-2 cavity floor-sum *is* a class-number computation, so the curved
+counting problem sits in deep, century-old analytic number theory, exactly where a genuine
+factoring speed-up would have to break through.
