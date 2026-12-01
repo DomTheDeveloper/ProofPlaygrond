@@ -220,6 +220,11 @@ PATTERNS = [
     {"name": "Coppersmith threshold", "formula": "~N^{1/4} leading factor bits suffice", "kind": "threshold", "cost": "N^{1/4} lattice", "exposes_if_known": "p given the prefix"},
     {"name": "weighted (a,b) square", "formula": "(a p+b q)^2-4abN=(a p-b q)^2", "kind": "identity", "cost": "O(b^2)", "exposes_if_known": "factors near ratio a/b"},
     {"name": "two-square obstruction", "formula": "N=x^2+y^2 iff no prime 3 mod4 to odd power", "kind": "predicate", "cost": "needs factorization", "exposes_if_known": "a congruence bit"},
+    {"name": "Found-2 squared-distance", "formula": "(q-s)^2+(M-u)^2=p^2+q^2; floor(.../N)=r+1/r in (2,5/2) -> 2 for 1<p/q<2", "kind": "identity", "cost": "O(b^2)", "exposes_if_known": "nothing (constant floor)"},
+    {"name": "constant-floor search", "formula": "squared-distance of linear coords = A r+B+C/r (r=p/q); floor constant iff range in one band", "kind": "certifier", "cost": "O(1) one-variable", "exposes_if_known": "which catalogue rows are constant (26/45; 3 give 2)"},
+    {"name": "gap vs N mod 576", "formula": "(p-q)^2 == (N-1)^2 (mod 576); remainder p^2+q^2-2N=(p-q)^2; 576 maximal", "kind": "congruence", "cost": "O(b)", "exposes_if_known": "gap-square mod 576"},
+    {"name": "midpoint mod 144 (sharp)", "formula": "M^2 == ((N+1)/2)^2 (mod 144); strict SUBSET of the M^2-N square wheel (8-12 of 144 classes)", "kind": "congruence", "cost": "O(b)", "exposes_if_known": "midpoint class (stronger than generic wheel)"},
+    {"name": "power-sum residue count", "formula": "#{p^2+q^2 mod l}=(|Q|+[N in Q]+[-N in Q])/2, Q=nonzero squares; T=y+N^2/y", "kind": "count", "cost": "O(b^2)", "exposes_if_known": "nothing; ranks sieve primes (no l>=7 forces 1)"},
 ]
 HEURISTICS = [
     {"name": "copy-first-tip-sign", "single_turn": "65.25%", "note": "predictor; exact row 0.14%"},
