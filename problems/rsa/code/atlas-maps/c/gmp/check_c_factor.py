@@ -59,9 +59,19 @@ def check():
     assert lehman["method"] == "lehman" and tuple(lehman["factors"]) == (211, 10007), lehman
     pp1 = c_factor(839 * 1000003, ("--fermat", 0, "--pm1", 0, "--rho-steps", 0, "--pp1", 64))
     assert pp1["method"] == "williams_pplus1" and tuple(pp1["factors"]) == (839, 1000003), pp1
+    # ECM (no Python counterpart): verify it extracts a correct, exact split when
+    # it succeeds. Factors are checked by multiplication; method must be "ecm".
+    ecm_checks = 0
+    for n, pair in ((211 * 10007, (211, 10007)), (709 * 1410437245416079, (709, 1410437245416079))):
+        e = c_factor(n, ("--fermat", 0, "--pm1", 0, "--rho-steps", 0,
+                         "--ecm-curves", 300, "--ecm-b1", 5000))
+        assert e["status"] == "factored" and e["method"] == "ecm", (n, e)
+        assert tuple(e["factors"]) == pair and prod(e["factors"]) == n, (n, e)
+        ecm_checks += 1
     return {"status": "C and Python agree on every input",
             "compared": compared, "factored": factored, "unknown": unknown,
-            "isolated_stage_checks": ["lehman", "williams_pplus1"]}
+            "isolated_stage_checks": ["lehman", "williams_pplus1"],
+            "ecm_correctness_checks": ecm_checks}
 
 
 if __name__ == "__main__":

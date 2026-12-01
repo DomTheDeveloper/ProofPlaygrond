@@ -24,6 +24,8 @@ typedef struct {
     unsigned long pplus1_bound;
     unsigned long rho_steps;
     unsigned long rho_restarts;
+    unsigned long ecm_curves;
+    unsigned long ecm_b1;
 } budgets_t;
 
 /* Return 1 and set lo<=hi to a proper split of n iff 1<d<n and d|n, n/d>1. */
@@ -279,6 +281,94 @@ static int brent_rho(const mpz_t n, unsigned long max_steps, unsigned long max_r
     return found;
 }
 
+/* --- Lenstra ECM, stage 1, Montgomery curves (Suyama parametrization) ---
+ * A classical sub-exponential-flavoured method that finds a factor p when some
+ * curve's group order mod p is B1-smooth; its reach is set by the smaller
+ * factor, not the balance. No new factoring exponent is claimed. All point
+ * arithmetic is XZ-projective mod N, so a non-invertible denominator is itself
+ * a factor (checked by gcd). */
+
+static void mont_double(mpz_t X2, mpz_t Z2, const mpz_t X, const mpz_t Z,
+                        const mpz_t a24, const mpz_t n,
+                        mpz_t t1, mpz_t t2, mpz_t t3) {
+    mpz_add(t1, X, Z); mpz_mul(t1, t1, t1); mpz_mod(t1, t1, n);   /* (X+Z)^2 */
+    mpz_sub(t2, X, Z); mpz_mul(t2, t2, t2); mpz_mod(t2, t2, n);   /* (X-Z)^2 */
+    mpz_mul(X2, t1, t2); mpz_mod(X2, X2, n);
+    mpz_sub(t3, t1, t2);                                          /* 4XZ */
+    mpz_mul(Z2, a24, t3); mpz_add(Z2, Z2, t2);
+    mpz_mul(Z2, Z2, t3); mpz_mod(Z2, Z2, n);
+}
+
+static void mont_add(mpz_t Xo, mpz_t Zo, const mpz_t Xm, const mpz_t Zm,
+                     const mpz_t Xn, const mpz_t Zn, const mpz_t Xd, const mpz_t Zd,
+                     const mpz_t n, mpz_t u, mpz_t v, mpz_t t) {
+    mpz_sub(u, Xm, Zm); mpz_add(t, Xn, Zn); mpz_mul(u, u, t); mpz_mod(u, u, n);
+    mpz_add(v, Xm, Zm); mpz_sub(t, Xn, Zn); mpz_mul(v, v, t); mpz_mod(v, v, n);
+    mpz_add(t, u, v); mpz_mul(t, t, t); mpz_mul(Xo, Zd, t); mpz_mod(Xo, Xo, n);
+    mpz_sub(t, u, v); mpz_mul(t, t, t); mpz_mul(Zo, Xd, t); mpz_mod(Zo, Zo, n);
+}
+
+static void mont_ladder(mpz_t Xr, mpz_t Zr, const mpz_t k,
+                        const mpz_t X1, const mpz_t Z1,
+                        const mpz_t a24, const mpz_t n) {
+    if (mpz_sgn(k) == 0) { mpz_set_ui(Xr, 0); mpz_set_ui(Zr, 0); return; }
+    mpz_t aX, aZ, bX, bZ, t1, t2, t3, u, v, t;
+    mpz_inits(aX, aZ, bX, bZ, t1, t2, t3, u, v, t, NULL);
+    mpz_set(aX, X1); mpz_set(aZ, Z1);                    /* a = 1*P */
+    mont_double(bX, bZ, X1, Z1, a24, n, t1, t2, t3);     /* b = 2*P */
+    size_t bits = mpz_sizeinbase(k, 2);
+    for (size_t i = bits - 1; i-- > 0; ) {               /* bits below the leading 1 */
+        if (mpz_tstbit(k, i)) {
+            mont_add(aX, aZ, aX, aZ, bX, bZ, X1, Z1, n, u, v, t);
+            mont_double(bX, bZ, bX, bZ, a24, n, t1, t2, t3);
+        } else {
+            mont_add(bX, bZ, aX, aZ, bX, bZ, X1, Z1, n, u, v, t);
+            mont_double(aX, aZ, aX, aZ, a24, n, t1, t2, t3);
+        }
+    }
+    mpz_set(Xr, aX); mpz_set(Zr, aZ);
+    mpz_clears(aX, aZ, bX, bZ, t1, t2, t3, u, v, t, NULL);
+}
+
+static int ecm_stage1(const mpz_t n, unsigned long B1, unsigned long curves,
+                      mpz_t lo, mpz_t hi) {
+    if (B1 < 2 || !curves) return 0;
+    unsigned long *pr, *pw, cnt = prime_power_plan(B1, &pr, &pw);
+    mpz_t k; mpz_init_set_ui(k, 1);
+    for (unsigned long i = 0; i < cnt; i++) mpz_mul_ui(k, k, pw[i]);
+    free(pr); free(pw);
+    gmp_randstate_t rs; gmp_randinit_default(rs);
+    gmp_randseed_ui(rs, (unsigned long)mpz_fdiv_ui(n, 4294967291UL) ^ 0x0EC3UL);
+    mpz_t sigma, u, v, t, num, den, a24, X0, Z0, Xk, Zk, g;
+    mpz_inits(sigma, u, v, t, num, den, a24, X0, Z0, Xk, Zk, g, NULL);
+    int found = 0;
+    for (unsigned long c = 0; c < curves && !found; c++) {
+        mpz_sub_ui(t, n, 6);
+        if (mpz_sgn(t) <= 0) break;
+        mpz_urandomm(sigma, rs, t); mpz_add_ui(sigma, sigma, 6);   /* sigma in [6,n-1] */
+        mpz_mul(u, sigma, sigma); mpz_sub_ui(u, u, 5); mpz_mod(u, u, n);  /* sigma^2-5 */
+        mpz_mul_ui(v, sigma, 4); mpz_mod(v, v, n);                        /* 4 sigma */
+        mpz_sub(t, v, u); mpz_powm_ui(num, t, 3, n);                      /* (v-u)^3 */
+        mpz_mul_ui(t, u, 3); mpz_add(t, t, v);
+        mpz_mul(num, num, t); mpz_mod(num, num, n);                       /* *(3u+v) */
+        mpz_powm_ui(den, u, 3, n); mpz_mul(den, den, v);
+        mpz_mul_ui(den, den, 16); mpz_mod(den, den, n);                   /* 16 u^3 v */
+        if (!mpz_invert(t, den, n)) {        /* non-invertible denominator is a factor */
+            mpz_gcd(g, den, n);
+            if (verified_pair(n, g, lo, hi)) { found = 1; break; }
+            continue;
+        }
+        mpz_mul(a24, num, t); mpz_mod(a24, a24, n);      /* a24 = (A+2)/4 */
+        mpz_powm_ui(X0, u, 3, n); mpz_powm_ui(Z0, v, 3, n);
+        mont_ladder(Xk, Zk, k, X0, Z0, a24, n);
+        mpz_gcd(g, Zk, n);
+        if (verified_pair(n, g, lo, hi)) { found = 1; break; }
+    }
+    mpz_clears(sigma, u, v, t, num, den, a24, X0, Z0, Xk, Zk, g, NULL);
+    mpz_clear(k); gmp_randclear(rs);
+    return found;
+}
+
 /* Returns method name; sets lo,hi. status "factored" or "unknown". */
 static const char *factor_integer(const mpz_t n, const budgets_t *b,
                                   mpz_t lo, mpz_t hi) {
@@ -297,18 +387,21 @@ static const char *factor_integer(const mpz_t n, const budgets_t *b,
     if (pollard_pm1(n, b->pminus1_bound, lo, hi)) return "pollard_pminus1";
     if (williams_pp1(n, b->pplus1_bound, lo, hi)) return "williams_pplus1";
     if (brent_rho(n, b->rho_steps, b->rho_restarts, lo, hi)) return "brent_rho";
+    if (b->ecm_curves && b->ecm_b1
+        && ecm_stage1(n, b->ecm_b1, b->ecm_curves, lo, hi)) return "ecm";
     return NULL;
 }
 
 static void usage(const char *prog) {
     fprintf(stderr,
         "usage: %s N [--fermat S] [--lehman-mult M] [--lehman-sq Z]\n"
-        "          [--pm1 B] [--pp1 B] [--rho-steps R] [--rho-restarts K]\n", prog);
+        "          [--pm1 B] [--pp1 B] [--rho-steps R] [--rho-restarts K]\n"
+        "          [--ecm-curves C] [--ecm-b1 B1]\n", prog);
 }
 
 int main(int argc, char **argv) {
     if (argc < 2) { usage(argv[0]); return 2; }
-    budgets_t b = {16, 0, 0, 1000, 0, 50000, 4};  /* defaults mirror factor_portfolio */
+    budgets_t b = {16, 0, 0, 1000, 0, 50000, 4, 0, 0};  /* defaults mirror factor_portfolio; ECM off */
     mpz_t n; mpz_init(n);
     if (mpz_set_str(n, argv[1], 10) != 0 || mpz_cmp_ui(n, 2) < 0) {
         fprintf(stderr, "error: N must be an integer >= 2\n"); mpz_clear(n); return 2;
@@ -322,6 +415,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--pp1")) b.pplus1_bound = v;
         else if (!strcmp(argv[i], "--rho-steps")) b.rho_steps = v;
         else if (!strcmp(argv[i], "--rho-restarts")) b.rho_restarts = v;
+        else if (!strcmp(argv[i], "--ecm-curves")) b.ecm_curves = v;
+        else if (!strcmp(argv[i], "--ecm-b1")) b.ecm_b1 = v;
         else { usage(argv[0]); mpz_clear(n); return 2; }
     }
     mpz_t lo, hi; mpz_init(lo); mpz_init(hi);

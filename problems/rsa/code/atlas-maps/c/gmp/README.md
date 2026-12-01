@@ -11,13 +11,23 @@ It implements the deterministic classical stages of the Python
 `verified_pair` discipline:
 
     trial division (to 199) → even → perfect square → Fermat prefix →
-    Lehman → Pollard p-1 → Williams p+1 → Brent's rho
+    Lehman → Pollard p-1 → Williams p+1 → Brent's rho → ECM (off by default)
+
+The final stage is **Lenstra ECM** (stage 1, Montgomery curves, Suyama
+parametrization) — the "different factor-discovery backend" flagged in the
+From-Residues-to-Recovery report. It finds a factor `p` when some curve's group
+order mod `p` is `B1`-smooth; its reach is governed by the smaller factor, not
+the balance, so it is extra probes for unexpected moderate factors, **not** a
+balanced-RSA breakthrough. It is off by default (`--ecm-curves 0`); set
+`--ecm-curves C --ecm-b1 B1` to enable it. Point arithmetic is XZ-projective
+mod N, so a non-invertible denominator is itself a factor.
 
 Every returned pair is a proper integer split checked by exact multiplication;
 an exhausted budget prints `unknown`, never a primality claim. The residue,
 progression, missing-sum and HH/cover sieves remain in the Python reference;
-porting those (they need the atlas residue index) is a later increment. No ECM,
-quadratic sieve, NFS, or new factoring exponent is added.
+porting those (they need the atlas residue index) is a later increment. ECM is
+a classical bounded method (above); no quadratic sieve, NFS, or new factoring
+exponent is added.
 
 ## Build
 
@@ -41,8 +51,14 @@ make                # cc -O2 -Wall -Wextra -o atlasfactor_gmp factor.c -lgmp
 ```
 
 Flags: `--fermat S`, `--lehman-mult M`, `--lehman-sq Z`, `--pm1 B`, `--pp1 B`,
-`--rho-steps R`, `--rho-restarts K`. Defaults mirror `factor_portfolio.py`
-(Fermat 16, Lehman off, p-1 bound 1000, p+1 off, rho 50000 steps / 4 restarts).
+`--rho-steps R`, `--rho-restarts K`, `--ecm-curves C`, `--ecm-b1 B1`. Defaults
+mirror `factor_portfolio.py` plus ECM off (Fermat 16, Lehman off, p-1 bound
+1000, p+1 off, rho 50000 steps / 4 restarts, ECM 0 curves).
+
+```sh
+./atlasfactor_gmp 1000000007000000011 --ecm-curves 300 --ecm-b1 5000
+# {"status":"factored","method":"ecm","factors":[709,1410437245416079]}
+```
 
 ## Equivalence to the Python reference
 
