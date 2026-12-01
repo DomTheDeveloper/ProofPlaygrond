@@ -27,3 +27,4 @@ import RSA.FixedCutoffReach
 import RSA.Isolation1000
 import RSA.MidpointInformation
 import RSA.WindowGeometry
+import RSA.CoverageCore
