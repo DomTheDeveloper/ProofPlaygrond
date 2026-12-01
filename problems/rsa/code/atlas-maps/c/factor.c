@@ -5,6 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 /* ----------------------------------------------------------------------- */
 /* Defaults (mirror factor_portfolio.DEFAULT_OPTIONS / STRONG_OPTIONS).     */
@@ -409,15 +412,45 @@ int fe_ecm(const mpz_t n, unsigned long b1, unsigned long b2, int curves,
     unsigned long *primes = prime_sieve(b2, &np);
     if (!primes) return 0;
     int found = 0;
-    mpz_t sigma, nm6;
-    mpz_inits(sigma, nm6, NULL);
+    mpz_t nm6;
+    mpz_init(nm6);
     mpz_sub_ui(nm6, n, 6);
-    for (int k = 0; k < curves; ++k) {
-        if (deadline > 0 && now_sec() > deadline) break;
-        mpz_urandomm(sigma, rs, nm6); mpz_add_ui(sigma, sigma, 6);  /* sigma in [6, n-1) */
-        if (ecm_one_curve(n, b1, b2, sigma, primes, np, out)) { found = 1; break; }
+    /* Curves are independent, so run them across cores (OpenMP). Each thread owns
+       its RNG and scratch; the first to split copies the factor to `out` under a
+       critical section and sets the shared early-exit flag. Serial if no OpenMP. */
+    unsigned long base_seed;
+    { mpz_t s; mpz_init(s); mpz_urandomb(s, rs, 32); base_seed = mpz_get_ui(s); mpz_clear(s); }
+#ifdef _OPENMP
+    #pragma omp parallel
+#endif
+    {
+        gmp_randstate_t trs;
+        gmp_randinit_default(trs);
+        int tid = 0;
+#ifdef _OPENMP
+        tid = omp_get_thread_num();
+#endif
+        gmp_randseed_ui(trs, base_seed + 0x9e3779b9UL * (unsigned long)(tid + 1));
+        mpz_t sigma, lout;
+        mpz_inits(sigma, lout, NULL);
+#ifdef _OPENMP
+        #pragma omp for schedule(dynamic, 1)
+#endif
+        for (int k = 0; k < curves; ++k) {
+            if (found) continue;                       /* benign racy read: early exit */
+            if (deadline > 0 && now_sec() > deadline) continue;
+            mpz_urandomm(sigma, trs, nm6); mpz_add_ui(sigma, sigma, 6);  /* [6, n-1) */
+            if (ecm_one_curve(n, b1, b2, sigma, primes, np, lout)) {
+#ifdef _OPENMP
+                #pragma omp critical
+#endif
+                { if (!found) { mpz_set(out, lout); found = 1; } }
+            }
+        }
+        mpz_clears(sigma, lout, NULL);
+        gmp_randclear(trs);
     }
-    mpz_clears(sigma, nm6, NULL);
+    mpz_clear(nm6);
     free(primes);
     return found;
 }
