@@ -534,6 +534,33 @@ ramified test). This says *exactly* when another million degrees are redundant
 and where new information (the `ℓ³` level) can enter — but it is still a
 constant-factor residue filter, subject to §11's wall.
 
+## 10c. Sawtooth-A: the certified-exclusion frontier comparator (verified)
+
+`sawtooth_frontier.py` turns the locator (§10) into a planning primitive. Work on
+the **factor-sum axis**: for `N=pq` the only productive sum is `S*=p+q`, and one
+test settles any candidate `S` — `disc=S²−4N` a perfect square ⇒ **FIND** (recover
+`p,q`), else `S` is a **certified exclusion**. A public *row* `(a,b,m,r,K)` is a
+budget window: its `K` targets are the sums `S≡τ (mod D)` it tests, each a find or
+a certified exclusion. The comparator ranks rows by **exclusion-per-cost**
+`|new sums|/K`, greedily lays the most efficient, and advances the cut (smallest
+uncovered `S`), stopping the instant a laid row hits `S*`.
+
+Self-verified (`python sawtooth_frontier.py`): **soundness** — the true sum is
+never certified-excluded (250/250; it always classifies FIND, and no `S≠p+q` ever
+yields a false witness); **completeness** — the frontier recovers the factor
+(150/150); the greedy order is **efficiency-monotone** (150/150); and **no free
+lunch** — every exclusion costs one test, so cover cost ≥ sums covered (150/150).
+
+The honest wall is explicit and measured here. Branch rows only *partition* the
+axis by residue class, so settling it costs exactly the axis width. For a balanced
+semiprime (`|p−q|~√N`, the RSA regime) that width is `Θ(√N)`: the verified curve
+has `log₂(width)` slope **0.500** in the bit length (40-bit → 2¹⁷·⁴, 200-bit →
+2⁹⁷·⁴). So even this best-case local frontier costs `~2^(bits/2)=√N` — *worse* than
+the `N^{1/4}` Pollard–Strassen MITM bound of §11. The comparator chooses which
+published rows to buy first and finds a factor the moment a row covers `S*`; it
+does **not** shrink the exponential total. Nothing here factors a balanced RSA
+modulus.
+
 ## 11. The wall, measured (candidate-location cost curves)
 
 `candidate_extraction_demo.py` runs the three candidate-extraction strategies on
