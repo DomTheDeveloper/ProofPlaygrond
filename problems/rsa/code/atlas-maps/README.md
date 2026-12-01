@@ -147,6 +147,79 @@ and [Pollard p-1 as described in the SymPy reference](https://docs.sympy.org/lat
 The CRT reporter's prior art and costs are documented in the
 [existing residue-lifts companion](../residue-lifts/README.md#split-crt-correctness-and-costs).
 No ECM, quadratic sieve, NFS, or new general factoring exponent is added here.
+## Actual bounded factor recovery
+
+`solve.py` is the direct recovery entry point. It returns a verified proper
+factor pair, a prime only when the divisor range has been exhausted, or an
+explicit bounded-search outcome. It does not build the feature catalogue.
+
+```python
+from solve import solve, SolverBudget
+
+result = solve(47897)
+assert result["status"] == "factored"
+assert (result["p"], result["q"]) == (227, 211)
+assert result["p"] * result["q"] == 47897
+```
+
+From the repository root:
+
+```sh
+python3 problems/rsa/code/atlas-maps/solve.py 47897 --measure
+python3 problems/rsa/code/atlas-maps/run_challenges.py --cpu 0
+python3 problems/rsa/code/atlas-maps/check_factor_solver.py
+```
+
+Choose an allowed CPU or omit `--cpu`. The challenge runner reads the exact
+integers in [challenges.txt](../../challenges.txt), verifies every returned
+proper split, and stops at the first success. The [input provenance, completed
+runs, validation, and costs](../../artifacts/challenge-solver/) are archived
+separately from the generated controls.
+
+The recovery portfolio checks trivial and supplied divisor candidates, a
+bounded adaptive CRT sum window, multiplied Fermat windows, Pollard p−1, and
+Brent rho. The multiplier path applies the existing residue masks to
+`A*A - 4*k*N`, including even squarefree multipliers; exact square and gcd checks
+decide actual factors. No rounded hint or factor label is generated from an
+answer table. A caller may explicitly supply a `hint` object to use the proved
+rounded-hint decoder.
+
+`SolverBudget` declares trial, raw sum-position, survivor, p−1, global rho,
+multiplier, and hint-candidate limits. The default is finite and deterministic.
+`measure=True` adds actual timing and residue-index memory measurements;
+`deadline` is an optional absolute `time.perf_counter()` deadline, checked
+cooperatively between operations. Helper preprocessing has additional explicit
+size limits. A budget limits its named work, not every machine instruction.
+
+For a sum continuation, retain the same `N`, declared interval, and returned
+`next_sum`. Its inclusive position has not yet been ruled out. The accompanying
+`coverage` states the exact contiguous prefix checked during that call.
+`run_challenges.py --resume-sums previous.json` resumes these sum cursors and
+disables the already-run trial, multiplier, p−1, and rho searches. A completed
+finite window excludes that window; an unsuccessful rho or p−1 attempt supplies
+no comparable interval exclusion.
+
+`geniustree.solve(N)` retains the canonical atlas API above. After its original
+portfolio returns `unknown`, an ordinary default call adds the adaptive sum
+and multiplier searches. This supplemental default disables duplicate trial,
+p−1 and rho work. A caller supplying `factor_options` or `sum_window` retains
+the explicitly selected search budgets unless new recovery controls are also
+supplied. `factor_search=False` disables the portfolio and this fallback.
+
+`geniustree.solve(N, factor_only=True)` is the direct core mode, equivalent to
+`solve.py`; it omits the catalogue and the legacy portfolio. `recovery_budget`,
+`next_sum`, `rounded_hint`, `recovery_measure`, and `recovery_deadline` expose
+its controls. In a full profile these controls request an additional recovery
+stage, after the existing portfolio. The detailed outcome is retained under
+`factorization.residue_recovery`. The two budget objects are separate, and a direct-core call
+rejects legacy `factor_options` rather than ignoring them.
+
+The direct core returns descending `[p, q]` with `p*q == N` and both factors
+proper. The canonical full profile preserves its ascending factor order.
+Both describe exact splits; primality of the two entries is not implied.
+The direct core is deterministic when both timing measurements and deadlines
+are disabled; the canonical profile retains its existing timing and cache
+telemetry.
 
 ## Residue crossings
 

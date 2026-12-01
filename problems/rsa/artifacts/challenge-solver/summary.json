@@ -1,0 +1,3201 @@
+{
+  "schema": "challenge-summary-v1",
+  "status": "no_factor_within_recorded_work",
+  "target_count": 29,
+  "scope": "Summary of completed recorded attempts only. No solver was run to build this summary.",
+  "mathematics": "For any proper factor pair p*q=N, s=p+q >= ceil(sqrt(4N)). A verified contiguous prefix excludes every s below next_sum, so |p-q|^2=s^2-4N >= next_sum^2-4N. Therefore |p-q| >= ceil(sqrt(next_sum^2-4N)). This excludes only the recorded near-diagonal factor-sum interval and makes no failure claim outside it.",
+  "counting": "The baseline repeats an initial prefix of attempts and is excluded from unique sum totals. Attempts and resumed are exactly adjacent and use the same predicate. Multiplier coordinates are counted separately by (k,A); k=1 repeats part of the sum prefix and is excluded from additional k>1 positions. Rho and p-1 counts are executed operations, not distinct states. Top-level and nested helper counters are cross-checked, never added to each other.",
+  "inputs": {
+    "path": "../../challenges.txt",
+    "sha256": "4cbadb3b43dd8225d7cf89ced058473bd72673580b3a626c433cf0c464de63d8"
+  },
+  "source_manifest": {
+    "baseline": {
+      "path": "baseline.json",
+      "sha256": "2664c423233493984db2c669ec39f07dcc387aae834ed2be1d389377418c5f4c",
+      "historical_source_commit": "0898d739b88e1b24ea79ff47da311d4887a6a4e1",
+      "source_validation": "Historical baseline has a commit identifier, not per-file digests."
+    },
+    "attempts": {
+      "path": "attempts.json",
+      "sha256": "8ad975b2014a73e93e37adaf139560f4a7768f1d672b17e9750bf8b8c6db0440",
+      "source_validation": {
+        "verified": {
+          "../../code/atlas-maps/factor_solver.py": "07202e490f7f39db118bbf1e1128f16424e0e269dcbd63bd7b6ec1fb9d44aaf1",
+          "../../code/atlas-maps/conventional_factors.py": "1fcb3411fdef21efe3cd1d4a6f15fbc03dafb5d8eede8b5eda934ff64b0afec0",
+          "../../code/atlas-maps/run_challenges.py": "4a45bdad417f3d5fe25a4fce3d15453fcaa346d6bd2ddf4e314050c586a3e7de",
+          "../../code/atlas-maps/residues.py": "174cf225b18db6a362fb1d30deac973177564892f4d03e75ff321599e622c8e2",
+          "../../code/residue-lifts/engine.py": "2aa0e5ae7cb54319d8ad4fe86eb20debad466446a7322fcc5c5e9e455a93bb47",
+          "../../code/residue-lifts/rounded_hints.py": "2c8498cfcda04b7aedfe25f586be76315f7ea72f19b10dd29d4b50fffc85fc0d"
+        },
+        "intentionally_excluded": {}
+      }
+    },
+    "resumed": {
+      "path": "resumed.json",
+      "sha256": "c51f61a3b8ad7d5c468650ff9c6d2b73fd3d66f5afe8f6c5d4e26b0318660dc8",
+      "source_validation": {
+        "verified": {
+          "../../code/atlas-maps/factor_solver.py": "07202e490f7f39db118bbf1e1128f16424e0e269dcbd63bd7b6ec1fb9d44aaf1",
+          "../../code/atlas-maps/conventional_factors.py": "1fcb3411fdef21efe3cd1d4a6f15fbc03dafb5d8eede8b5eda934ff64b0afec0",
+          "../../code/atlas-maps/run_challenges.py": "4a45bdad417f3d5fe25a4fce3d15453fcaa346d6bd2ddf4e314050c586a3e7de",
+          "../../code/atlas-maps/residues.py": "174cf225b18db6a362fb1d30deac973177564892f4d03e75ff321599e622c8e2",
+          "../../code/residue-lifts/engine.py": "2aa0e5ae7cb54319d8ad4fe86eb20debad466446a7322fcc5c5e9e455a93bb47",
+          "../../code/residue-lifts/rounded_hints.py": "2c8498cfcda04b7aedfe25f586be76315f7ea72f19b10dd29d4b50fffc85fc0d"
+        },
+        "intentionally_excluded": {}
+      }
+    },
+    "main-portfolio": {
+      "path": "main-portfolio.json",
+      "sha256": "2b555a0c8738c77a310449f9d81f45562a39b43cac7c002439c38adc42a2d1fc",
+      "source_validation": {
+        "verified": {
+          "../../code/atlas-maps/run_portfolio_challenges.py": "076ecbfd583b85f5be0778aa9ce5fc177b274fad12a59334e9bcf87419f628eb",
+          "../../code/atlas-maps/run_challenges.py": "4a45bdad417f3d5fe25a4fce3d15453fcaa346d6bd2ddf4e314050c586a3e7de",
+          "../../code/atlas-maps/factor_portfolio.py": "c890dc51f21957c84ea31e758d9bc53db0951ecd2ccbc80be7d69ea434b08504",
+          "../../code/atlas-maps/progression_fibers.py": "08524aad581d40d9f1689b6f27f960d6c86c34a6e2b9d6a510b9e36402b92690",
+          "../../code/atlas-maps/power_fiber_search.py": "c724adc01fcccd0c36052b1cb569b8ef005844c157fc132dffaf4fe73ae3ea4a",
+          "../../code/atlas-maps/power_congruences.py": "873e156644ef959a61f913a4147c3a9e744911b6efc4f30b41e6fde41b9781db",
+          "../../code/atlas-maps/residues.py": "174cf225b18db6a362fb1d30deac973177564892f4d03e75ff321599e622c8e2"
+        },
+        "intentionally_excluded": {}
+      }
+    },
+    "checks": {
+      "path": "checks.json",
+      "sha256": "5e3b7ba4fb57fc976e0120189b67f195cf45af1ae12fe349eff168c6e8b91d42",
+      "source_validation": {
+        "verified": {
+          "../../code/atlas-maps/check_factor_solver.py": "0c2a3b68e39b20ac38c624abeba69a75d8028269359fc85a19e24947a125310b",
+          "../../code/atlas-maps/conventional_factors.py": "1fcb3411fdef21efe3cd1d4a6f15fbc03dafb5d8eede8b5eda934ff64b0afec0",
+          "../../code/atlas-maps/factor_solver.py": "07202e490f7f39db118bbf1e1128f16424e0e269dcbd63bd7b6ec1fb9d44aaf1",
+          "../../code/atlas-maps/residues.py": "174cf225b18db6a362fb1d30deac973177564892f4d03e75ff321599e622c8e2",
+          "../../code/residue-lifts/compressed.py": "5523d9557536da28b8166695e604f75f6adc192fdc4e7a6c60e6d6425df13c4e",
+          "../../code/residue-lifts/engine.py": "2aa0e5ae7cb54319d8ad4fe86eb20debad466446a7322fcc5c5e9e455a93bb47",
+          "../../code/residue-lifts/rounded_hints.py": "2c8498cfcda04b7aedfe25f586be76315f7ea72f19b10dd29d4b50fffc85fc0d"
+        },
+        "intentionally_excluded": {}
+      }
+    },
+    "multiplier-comparison": {
+      "path": "multiplier-comparison.json",
+      "sha256": "39a1e8e320160ba82ce71760c4c0ced2946295d72171079702e4924c97030f6e",
+      "source_validation": {
+        "verified": {
+          "../../code/atlas-maps/conventional_factors.py": "1fcb3411fdef21efe3cd1d4a6f15fbc03dafb5d8eede8b5eda934ff64b0afec0",
+          "../../code/atlas-maps/residues.py": "174cf225b18db6a362fb1d30deac973177564892f4d03e75ff321599e622c8e2"
+        },
+        "intentionally_excluded": {}
+      }
+    }
+  },
+  "current_source_sha256": {
+    "../../code/atlas-maps/check_factor_solver.py": "0c2a3b68e39b20ac38c624abeba69a75d8028269359fc85a19e24947a125310b",
+    "../../code/atlas-maps/conventional_factors.py": "1fcb3411fdef21efe3cd1d4a6f15fbc03dafb5d8eede8b5eda934ff64b0afec0",
+    "../../code/atlas-maps/factor_portfolio.py": "c890dc51f21957c84ea31e758d9bc53db0951ecd2ccbc80be7d69ea434b08504",
+    "../../code/atlas-maps/factor_solver.py": "07202e490f7f39db118bbf1e1128f16424e0e269dcbd63bd7b6ec1fb9d44aaf1",
+    "../../code/atlas-maps/power_congruences.py": "873e156644ef959a61f913a4147c3a9e744911b6efc4f30b41e6fde41b9781db",
+    "../../code/atlas-maps/power_fiber_search.py": "c724adc01fcccd0c36052b1cb569b8ef005844c157fc132dffaf4fe73ae3ea4a",
+    "../../code/atlas-maps/progression_fibers.py": "08524aad581d40d9f1689b6f27f960d6c86c34a6e2b9d6a510b9e36402b92690",
+    "../../code/atlas-maps/residues.py": "174cf225b18db6a362fb1d30deac973177564892f4d03e75ff321599e622c8e2",
+    "../../code/atlas-maps/run_challenges.py": "4a45bdad417f3d5fe25a4fce3d15453fcaa346d6bd2ddf4e314050c586a3e7de",
+    "../../code/atlas-maps/run_portfolio_challenges.py": "076ecbfd583b85f5be0778aa9ce5fc177b274fad12a59334e9bcf87419f628eb",
+    "../../code/atlas-maps/summarize_challenges.py": "73d3792a48a20836097f347c152d8fb8fb24a1a02214cc04909c7d4facdef653",
+    "../../code/residue-lifts/compressed.py": "5523d9557536da28b8166695e604f75f6adc192fdc4e7a6c60e6d6425df13c4e",
+    "../../code/residue-lifts/engine.py": "2aa0e5ae7cb54319d8ad4fe86eb20debad466446a7322fcc5c5e9e455a93bb47",
+    "../../code/residue-lifts/rounded_hints.py": "2c8498cfcda04b7aedfe25f586be76315f7ea72f19b10dd29d4b50fffc85fc0d"
+  },
+  "totals": {
+    "unique_sum_positions": 973078528,
+    "unique_sum_candidates_tested": 403009,
+    "executed_sum_positions": 1003487232,
+    "executed_sum_candidates_tested": 415622,
+    "repeated_baseline_positions": 30408704,
+    "repeated_baseline_candidates": 12613,
+    "baseline_trial_prime_tests": 278168,
+    "core_trial_odd_divisions": 1449971,
+    "multiplier_windows": 1856,
+    "multiplier_raw_coordinate_positions": 1900544,
+    "multiplier_k1_positions_already_in_sum_prefix": 29696,
+    "additional_multiplier_k_gt_1_positions": 1870848,
+    "multiplier_square_tests": 15931,
+    "core_rho_evaluations": 3801088,
+    "portfolio_rho_evaluations": 1450000,
+    "pm1_pow_calls": 556336,
+    "pm1_pow_exponent_bits": 8661778,
+    "pm1_prime_powers_applied": 556336,
+    "pm1_bases_started": 58,
+    "portfolio_progression_blocks": 0,
+    "portfolio_progression_square_tests": 0,
+    "rho_evaluations_executed": 5251088
+  },
+  "batch_gcd": {
+    "unique_target_pairs": 406,
+    "recorded_pair_tests": 1218
+  },
+  "run_timings_ns": {
+    "baseline": 21541716134,
+    "attempts": 124027941205,
+    "resumed": 1130291837,
+    "main-portfolio": 12830287456
+  },
+  "timing_scope": "Recorded complete process durations and per-target rows. Inclusive verification subtimings are not added again. Shared host, one recorded pass per final run.",
+  "measured_stage_timings": {
+    "attempts": {
+      "sum_target_wall_ns": 123022576968,
+      "process_wall_ns": 124027941205,
+      "inclusive_stage_ns": {
+        "known_divisors": 138662,
+        "trivial_checks": 130493,
+        "base_prime_gcds": 370645,
+        "trial_division": 761721497,
+        "rounded_hint": 75081,
+        "residue_window": 969099133,
+        "multiplied_fermat": 129793460,
+        "pollard_pm1": 81815559604,
+        "pollard_brent": 39333847269
+      },
+      "fraction_of_target_call_time": {
+        "known_divisors": 1.1271264463600697e-06,
+        "trivial_checks": 1.0607240005543304e-06,
+        "base_prime_gcds": 3.012820972661061e-06,
+        "trial_division": 0.006191721192754197,
+        "rounded_hint": 6.103026115241407e-07,
+        "residue_window": 0.007877408821082305,
+        "multiplied_fermat": 0.001055037727211333,
+        "pollard_pm1": 0.6650450805081204,
+        "pollard_brent": 0.31972868914322383
+      },
+      "fraction_of_process_time": {
+        "known_divisors": 1.1179900162239415e-06,
+        "trivial_checks": 1.0521258252954002e-06,
+        "base_prime_gcds": 2.988399197785426e-06,
+        "trial_division": 0.006141531412998189,
+        "rounded_hint": 6.053555293311055e-07,
+        "residue_window": 0.007813554942415929,
+        "multiplied_fermat": 0.001046485644597377,
+        "pollard_pm1": 0.659654258622022,
+        "pollard_brent": 0.31713698451211825
+      },
+      "pminus1_plus_rho_ns": 121149406873,
+      "pminus1_plus_rho_fraction_of_process_time": 0.9767912431341402,
+      "scope": "Only disjoint inclusive top-level stage intervals are summed; nested residue/verification subtimings are excluded."
+    },
+    "resumed": {
+      "sum_target_wall_ns": 947306873,
+      "process_wall_ns": 1130291837,
+      "inclusive_stage_ns": {
+        "known_divisors": 106578,
+        "trivial_checks": 110691,
+        "base_prime_gcds": 247936,
+        "trial_division": 88510,
+        "rounded_hint": 71653,
+        "residue_window": 934023875,
+        "multiplied_fermat": 5979635,
+        "pollard_pm1": 2030558,
+        "pollard_brent": 2012939
+      },
+      "fraction_of_target_call_time": {
+        "known_divisors": 0.00011250630924114492,
+        "trivial_checks": 0.00011684809131538942,
+        "base_prime_gcds": 0.00026172722595669374,
+        "trial_division": 9.34332923392608e-05,
+        "rounded_hint": 7.56386362669196e-05,
+        "residue_window": 0.9859781467034706,
+        "multiplied_fermat": 0.006312247034652307,
+        "pollard_pm1": 0.002143506035767989,
+        "pollard_brent": 0.002124906994103483
+      },
+      "fraction_of_process_time": {
+        "known_divisors": 9.429246192105341e-05,
+        "trivial_checks": 9.793134514161762e-05,
+        "base_prime_gcds": 0.00021935573794646453,
+        "trial_division": 7.830720978656417e-05,
+        "rounded_hint": 6.339336236398919e-05,
+        "residue_window": 0.8263563837451654,
+        "multiplied_fermat": 0.005290346089617915,
+        "pollard_pm1": 0.0017964900157020243,
+        "pollard_brent": 0.0017809020061072952
+      },
+      "pminus1_plus_rho_ns": 4043497,
+      "pminus1_plus_rho_fraction_of_process_time": 0.0035773920218093195,
+      "scope": "Only disjoint inclusive top-level stage intervals are summed; nested residue/verification subtimings are excluded."
+    },
+    "main-portfolio": {
+      "reported_stage_seconds": {
+        "progression": 0.03456378299961216,
+        "brent_rho": 12.685503369997605
+      },
+      "fraction_of_process_time": {
+        "progression": 0.0026939211703669685,
+        "brent_rho": 0.9887154448800218
+      },
+      "scope": "Sum of recorded top-level per-stage float seconds; no nested counters or times added."
+    }
+  },
+  "core_stage_reason_frequencies": {
+    "attempts:base_prime_gcds:unit": 29,
+    "attempts:known_divisors:not_supplied": 29,
+    "attempts:multiplied_fermat:multiplier_windows_exhausted": 29,
+    "attempts:pollard_brent:rho_step_budget": 29,
+    "attempts:pollard_pm1:pminus1_no_split": 29,
+    "attempts:residue_window:position_budget": 29,
+    "attempts:rounded_hint:not_supplied": 29,
+    "attempts:trial_division:trial_limit": 29,
+    "attempts:trivial_checks:not_even_or_square": 29,
+    "resumed:base_prime_gcds:unit": 29,
+    "resumed:known_divisors:not_supplied": 29,
+    "resumed:multiplied_fermat:zero_budget": 29,
+    "resumed:pollard_brent:zero_budget": 29,
+    "resumed:pollard_pm1:zero_budget": 29,
+    "resumed:residue_window:position_budget": 29,
+    "resumed:rounded_hint:not_supplied": 29,
+    "resumed:trial_division:trial_limit": 29,
+    "resumed:trivial_checks:not_even_or_square": 29
+  },
+  "portfolio": {
+    "route_calls": {
+      "progression": 58,
+      "brent_rho": 29
+    },
+    "status_frequencies": {
+      "progression:span_budget": 58
+    },
+    "reason_frequencies": {},
+    "note": "Progression status is read from stage.status. Unsearched heuristic domains do not enlarge the certified sum prefix."
+  },
+  "controls": {
+    "checks_path": "checks.json",
+    "functional_checks": 15,
+    "heldout_statuses": {
+      "factored": 56,
+      "unknown": 2
+    },
+    "heldout_scope": "SymPy isprime/nextprime; large generated factors are probable primes, not accompanied by primality certificates. Every product, requested bit length, and recovered proper split is checked exactly.",
+    "multiplier_comparison_path": "multiplier-comparison.json",
+    "multiplier_comparisons": [
+      {
+        "bits": 928,
+        "scalar_square_tests": 65536,
+        "sieved_square_tests": 581,
+        "cold_speedup": 33.006160149570434,
+        "warm_median_speedup": 50.14810034728196
+      },
+      {
+        "bits": 2048,
+        "scalar_square_tests": 65536,
+        "sieved_square_tests": 555,
+        "cold_speedup": 30.43362086324332,
+        "warm_median_speedup": 52.56778548779795
+      }
+    ],
+    "note": "Constructed tests and synthetic benchmarks are separate from actual challenge results."
+  },
+  "results": [
+    {
+      "label": "RSA-280",
+      "N": "1790707753365795418841729699379193276395981524363782327873718589639655966058578374254964039644910359346857311359948708984278578450069871685344678652553655035251602806563637363071753327728754995053415389279785107516999221971781597724733184279534477239566789173532366357270583106789",
+      "bits": 928,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-280"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-280"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-280"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-280"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 5961,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 6153,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 192,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 584,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2241609878,
+        "resumed_wall_ns": 20353794,
+        "main-portfolio_wall_ns": 240510881,
+        "baseline_observed_components_ns": 769098137
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "84633509991392780916760007809967248280138840839801353604574581079450273734053547251842880180206108815822949010345774468837592925686354582712",
+        "last_checked_sum": "84633509991392780916760007809967248280138840839801353604574581079450273734053547251842880180206108815822949010345774468837592925686388137143",
+        "next_sum": "84633509991392780916760007809967248280138840839801353604574581079450273734053547251842880180206108815822949010345774468837592925686388137144",
+        "gap_lower_bound": "75363511391565457534146839556000325371380466371286630467027598333603102153",
+        "gap_lower_bound_bits": 246,
+        "remaining_safe_sum_interval": [
+          "84633509991392780916760007809967248280138840839801353604574581079450273734053547251842880180206108815822949010345774468837592925686388137144",
+          "596902584455265139613909899793064425465327174787927442624572863213218655352859458084988013214970119782285770453316236328092859483356623895114892884184551678417200935521212454357251109242918331684471796426595035838999740657260532574911061426511492413188929724510788785756861035599"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "84633509991392780916760007809967248280138840839801353604574581079450273734053547251842880180206108815822949010345774468837592925686354582712",
+            "high": "84633509991392780916760007809967248280138840839801353604574581079450273734053547251842880180206108815822949010345774468837592925686371359927",
+            "candidates": 2989
+          },
+          {
+            "source": "resumed.json",
+            "low": "84633509991392780916760007809967248280138840839801353604574581079450273734053547251842880180206108815822949010345774468837592925686371359928",
+            "high": "84633509991392780916760007809967248280138840839801353604574581079450273734053547251842880180206108815822949010345774468837592925686388137143",
+            "candidates": 2972
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-290",
+      "N": "30502351862940031577691995198949664002982179597487683486715266186733160876943419156362946151249328917515864630224371171221716993844781534383325603218163254920110064990807393285889718524383600251199650576597076902947432221039432760575157628357292075495937664206199565578681309135044121854119",
+      "bits": 962,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-290"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-290"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-290"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-290"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 21905,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 22595,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 690,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 537,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2195339008,
+        "resumed_wall_ns": 41155612,
+        "main-portfolio_wall_ns": 311528430,
+        "baseline_observed_components_ns": 446154838
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "11045786864309854422276673173765225980698060616905103156399622126503545993893895582575743929622903171928105058939239387604578463244718520839928866",
+        "last_checked_sum": "11045786864309854422276673173765225980698060616905103156399622126503545993893895582575743929622903171928105058939239387604578463244718520873483297",
+        "next_sum": "11045786864309854422276673173765225980698060616905103156399622126503545993893895582575743929622903171928105058939239387604578463244718520873483298",
+        "gap_lower_bound": "27226278216639634661897799621608328736210576997750295538971170475184811591412",
+        "gap_lower_bound_bits": 254,
+        "remaining_safe_sum_interval": [
+          "11045786864309854422276673173765225980698060616905103156399622126503545993893895582575743929622903171928105058939239387604578463244718520873483298",
+          "10167450620980010525897331732983221334327393199162561162238422062244386958981139718787648717083109639171954876741457057073905664614927178127775201072721084973370021663602464428629906174794533417066550192199025634315810740346477586858385876119097358498645888068733188526227103045014707284709"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "11045786864309854422276673173765225980698060616905103156399622126503545993893895582575743929622903171928105058939239387604578463244718520839928866",
+            "high": "11045786864309854422276673173765225980698060616905103156399622126503545993893895582575743929622903171928105058939239387604578463244718520856706081",
+            "candidates": 10948
+          },
+          {
+            "source": "resumed.json",
+            "low": "11045786864309854422276673173765225980698060616905103156399622126503545993893895582575743929622903171928105058939239387604578463244718520856706082",
+            "high": "11045786864309854422276673173765225980698060616905103156399622126503545993893895582575743929622903171928105058939239387604578463244718520873483297",
+            "candidates": 10957
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-300",
+      "N": "276931556780344213902868906164723309223760836398395325400503672280937582471494739461900602187562551243171865731050750745462388288171212746300721613469564396741836389979086904304472476001839015983033451909174663464663867829125664459895575157178816900228792711267471958357574416714366499722090015674047",
+      "bits": 995,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-300"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-300"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-300"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-300"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 26821,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 27662,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 841,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 547,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2314437248,
+        "resumed_wall_ns": 49622393,
+        "main-portfolio_wall_ns": 245359132,
+        "baseline_observed_components_ns": 438594471
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "1052485737253183329622344243825242745610910679085728598048882944633591040662268084837140016684633304003725740764715409405033639017252560272897499603660",
+        "last_checked_sum": "1052485737253183329622344243825242745610910679085728598048882944633591040662268084837140016684633304003725740764715409405033639017252560272897533158091",
+        "next_sum": "1052485737253183329622344243825242745610910679085728598048882944633591040662268084837140016684633304003725740764715409405033639017252560272897533158092",
+        "gap_lower_bound": "8404232438574212987117969156342158409228504703632277085904223417586314004142662",
+        "gap_lower_bound_bits": 263,
+        "remaining_safe_sum_interval": [
+          "1052485737253183329622344243825242745610910679085728598048882944633591040662268084837140016684633304003725740764715409405033639017252560272897533158092",
+          "92310518926781404634289635388241103074586945466131775133501224093645860823831579820633534062520850414390621910350250248487462762723737582100240537823188132247278796659695634768157492000613005327677817303058221154887955943041888153298525052392938966742930903755823986119191472238122166574030005224685"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "1052485737253183329622344243825242745610910679085728598048882944633591040662268084837140016684633304003725740764715409405033639017252560272897499603660",
+            "high": "1052485737253183329622344243825242745610910679085728598048882944633591040662268084837140016684633304003725740764715409405033639017252560272897516380875",
+            "candidates": 13410
+          },
+          {
+            "source": "resumed.json",
+            "low": "1052485737253183329622344243825242745610910679085728598048882944633591040662268084837140016684633304003725740764715409405033639017252560272897516380876",
+            "high": "1052485737253183329622344243825242745610910679085728598048882944633591040662268084837140016684633304003725740764715409405033639017252560272897533158091",
+            "candidates": 13411
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-1024",
+      "N": "135066410865995223349603216278805969938881475605667027524485143851526510604859533833940287150571909441798207282164471551373680419703964191743046496589274256239341020864383202110372958725762358509643110564073501508187510676594629205563685529475213500852879416377328533906109750544334999811150056977236890927563",
+      "bits": 1024,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-1024"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-1024"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-1024"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-1024"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 22345,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 23043,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 698,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 515,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2620763871,
+        "resumed_wall_ns": 38826775,
+        "main-portfolio_wall_ns": 273718158,
+        "baseline_observed_components_ns": 454150720
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "23243615111767379577283174917987751555332506758205424106707203769820450594605190298913712942974123351593423177359430563289833734304258305548275412371276535",
+        "last_checked_sum": "23243615111767379577283174917987751555332506758205424106707203769820450594605190298913712942974123351593423177359430563289833734304258305548275412404830966",
+        "next_sum": "23243615111767379577283174917987751555332506758205424106707203769820450594605190298913712942974123351593423177359430563289833734304258305548275412404830967",
+        "gap_lower_bound": "1248940596021317348983261936667329717053106969260845608456321989015447997865287885",
+        "gap_lower_bound_bits": 270,
+        "remaining_safe_sum_interval": [
+          "23243615111767379577283174917987751555332506758205424106707203769820450594605190298913712942974123351593423177359430563289833734304258305548275412404830967",
+          "45022136955331741116534405426268656646293825201889009174828381283842170201619844611313429050190636480599402427388157183791226806567988063914348832196424752079780340288127734036790986241920786169881036854691167169395836892198209735187895176491737833617626472125776177968703250181444999937050018992412296975857"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "23243615111767379577283174917987751555332506758205424106707203769820450594605190298913712942974123351593423177359430563289833734304258305548275412371276535",
+            "high": "23243615111767379577283174917987751555332506758205424106707203769820450594605190298913712942974123351593423177359430563289833734304258305548275412388053750",
+            "candidates": 11173
+          },
+          {
+            "source": "resumed.json",
+            "low": "23243615111767379577283174917987751555332506758205424106707203769820450594605190298913712942974123351593423177359430563289833734304258305548275412388053751",
+            "high": "23243615111767379577283174917987751555332506758205424106707203769820450594605190298913712942974123351593423177359430563289833734304258305548275412404830966",
+            "candidates": 11172
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-309",
+      "N": "133294399882575758380143779458803658621711224322668460285458826191727627667054255404674269333491950155273493343140718228407463573528003686665212740575911870128339157499072351179666739658503429931021985160714113146720277365006623692721807916355914275519065334791400296725853788916042959771420436564784273910949",
+      "bits": 1024,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-309"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-309"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-309"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-309"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 9122,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 9399,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 277,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 566,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2367665014,
+        "resumed_wall_ns": 24270887,
+        "main-portfolio_wall_ns": 249254636,
+        "baseline_observed_components_ns": 477729616
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "23090638785670331331743747896944490873034053084477886836010224454171595164959780195813681060951395792679146500862682350494405108485365983995122373674841693",
+        "last_checked_sum": "23090638785670331331743747896944490873034053084477886836010224454171595164959780195813681060951395792679146500862682350494405108485365983995122373708396124",
+        "next_sum": "23090638785670331331743747896944490873034053084477886836010224454171595164959780195813681060951395792679146500862682350494405108485365983995122373708396125",
+        "gap_lower_bound": "1244823915886427304990814407540610201171428338576683783138421581538256033409875659",
+        "gap_lower_bound_bits": 270,
+        "remaining_safe_sum_interval": [
+          "23090638785670331331743747896944490873034053084477886836010224454171595164959780195813681060951395792679146500862682350494405108485365983995122373708396125",
+          "44431466627525252793381259819601219540570408107556153428486275397242542555684751801558089777830650051757831114380239409469154524509334562221737580191970623376113052499690783726555579886167809977007328386904704382240092455002207897573935972118638091839688444930466765575284596305347653257140145521594757970319"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "23090638785670331331743747896944490873034053084477886836010224454171595164959780195813681060951395792679146500862682350494405108485365983995122373674841693",
+            "high": "23090638785670331331743747896944490873034053084477886836010224454171595164959780195813681060951395792679146500862682350494405108485365983995122373691618908",
+            "candidates": 4565
+          },
+          {
+            "source": "resumed.json",
+            "low": "23090638785670331331743747896944490873034053084477886836010224454171595164959780195813681060951395792679146500862682350494405108485365983995122373691618909",
+            "high": "23090638785670331331743747896944490873034053084477886836010224454171595164959780195813681060951395792679146500862682350494405108485365983995122373708396124",
+            "candidates": 4557
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-310",
+      "N": "1848210397825850670380148517702559371400899745254512521925707445580334710601412527675708297932857843901388104766898429433126419139462696524583464983724651631481888473364151368736236317783587518465017087145416734026424615690611620116380982484120857688483676576094865930188367141388795454378671343386258291687641",
+      "bits": 1028,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-310"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-310"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-310"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-310"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 4095,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 4216,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 121,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 545,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2336615686,
+        "resumed_wall_ns": 12236573,
+        "main-portfolio_wall_ns": 258600842,
+        "baseline_observed_components_ns": 477718267
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "85981635197892129187583483824278326947196547036394288146363385743274880086747125165613265292688090261767184691777518349088308530936318860056831664765108608",
+        "last_checked_sum": "85981635197892129187583483824278326947196547036394288146363385743274880086747125165613265292688090261767184691777518349088308530936318860056831664798663039",
+        "next_sum": "85981635197892129187583483824278326947196547036394288146363385743274880086747125165613265292688090261767184691777518349088308530936318860056831664798663040",
+        "gap_lower_bound": "2402109480014932939389372009074267413668801654651225125008162396891513808045252339",
+        "gap_lower_bound_bits": 271,
+        "remaining_safe_sum_interval": [
+          "85981635197892129187583483824278326947196547036394288146363385743274880086747125165613265292688090261767184691777518349088308530936318860056831664798663040",
+          "616070132608616890126716172567519790466966581751504173975235815193444903533804175891902765977619281300462701588966143144375473046487565508194488327908217210493962824454717122912078772594529172821672362381805578008808205230203873372126994161373619229494558858698288643396122380462931818126223781128752763895883"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "85981635197892129187583483824278326947196547036394288146363385743274880086747125165613265292688090261767184691777518349088308530936318860056831664765108608",
+            "high": "85981635197892129187583483824278326947196547036394288146363385743274880086747125165613265292688090261767184691777518349088308530936318860056831664781885823",
+            "candidates": 2034
+          },
+          {
+            "source": "resumed.json",
+            "low": "85981635197892129187583483824278326947196547036394288146363385743274880086747125165613265292688090261767184691777518349088308530936318860056831664781885824",
+            "high": "85981635197892129187583483824278326947196547036394288146363385743274880086747125165613265292688090261767184691777518349088308530936318860056831664798663039",
+            "candidates": 2061
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-320",
+      "N": "21368106964100717960120874145003772958637679383727933523150686203631965523578837094085435000951700943373838321997220564166302488321590128061531285010636857163897899811712284013921068534616772684717323224436400485097837112174432182703436548357540610175031371364893034379963672249152120447044722997996160892591129924218437",
+      "bits": 1061,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-320"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-320"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-320"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-320"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 13032,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 13436,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 404,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 548,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2526559950,
+        "resumed_wall_ns": 23724211,
+        "main-portfolio_wall_ns": 274706165,
+        "baseline_observed_components_ns": 532219321
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "9245129953462140049664584912434010586866394029654312225675836065288633455514546788125306173997036092868440821445511569173941910983088820147250590272313628326694",
+        "last_checked_sum": "9245129953462140049664584912434010586866394029654312225675836065288633455514546788125306173997036092868440821445511569173941910983088820147250590272313661881125",
+        "next_sum": "9245129953462140049664584912434010586866394029654312225675836065288633455514546788125306173997036092868440821445511569173941910983088820147250590272313661881126",
+        "gap_lower_bound": "787673908193101257133412592749956677017650740526593822602987652415701562665019920644",
+        "gap_lower_bound_bits": 279,
+        "remaining_safe_sum_interval": [
+          "9245129953462140049664584912434010586866394029654312225675836065288633455514546788125306173997036092868440821445511569173941910983088820147250590272313661881126",
+          "7122702321366905986706958048334590986212559794575977841050228734543988507859612364695145000317233647791279440665740188055434162773863376020510428336878952387965966603904094671307022844872257561572441074812133495032612370724810727567812182785846870058343790454964344793321224083050706815681574332665386964197043308072815"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "9245129953462140049664584912434010586866394029654312225675836065288633455514546788125306173997036092868440821445511569173941910983088820147250590272313628326694",
+            "high": "9245129953462140049664584912434010586866394029654312225675836065288633455514546788125306173997036092868440821445511569173941910983088820147250590272313645103909",
+            "candidates": 6517
+          },
+          {
+            "source": "resumed.json",
+            "low": "9245129953462140049664584912434010586866394029654312225675836065288633455514546788125306173997036092868440821445511569173941910983088820147250590272313645103910",
+            "high": "9245129953462140049664584912434010586866394029654312225675836065288633455514546788125306173997036092868440821445511569173941910983088820147250590272313661881125",
+            "candidates": 6515
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-330",
+      "N": "121870863310605869313817398014332524915771068622605522040866660001748138323813524568024259035558807228052611110790898823037176326388561409009333778630890634828167900405006112727432172179976427017137792606951424995281839383708354636468483926114931976844939654102090966520978986231260960498370992377930421701862444655244698696759267",
+      "bits": 1094,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-330"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-330"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-330"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-330"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 17030,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 17556,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 526,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 574,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2651893182,
+        "resumed_wall_ns": 31543058,
+        "main-portfolio_wall_ns": 279534064,
+        "baseline_observed_components_ns": 591383565
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "698200152708679574129513261169371543004611559998081069362679608792978199497272632636431209773694840782910102576458997048399406602875512988736384878322146145115061314",
+        "last_checked_sum": "698200152708679574129513261169371543004611559998081069362679608792978199497272632636431209773694840782910102576458997048399406602875512988736384878322146145148615745",
+        "next_sum": "698200152708679574129513261169371543004611559998081069362679608792978199497272632636431209773694840782910102576458997048399406602875512988736384878322146145148615746",
+        "gap_lower_bound": "216461128527843203851081847321520116642738419210809453901828369204786290867372552250375",
+        "gap_lower_bound_bits": 287,
+        "remaining_safe_sum_interval": [
+          "698200152708679574129513261169371543004611559998081069362679608792978199497272632636431209773694840782910102576458997048399406602875512988736384878322146145148615746",
+          "40623621103535289771272466004777508305257022874201840680288886667249379441271174856008086345186269076017537036930299607679058775462853803003111259543630211609389300135002037575810724059992142339045930868983808331760613127902784878822827975371643992281646551367363655506992995410420320166123664125976807233954148218414899565586425"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "698200152708679574129513261169371543004611559998081069362679608792978199497272632636431209773694840782910102576458997048399406602875512988736384878322146145115061314",
+            "high": "698200152708679574129513261169371543004611559998081069362679608792978199497272632636431209773694840782910102576458997048399406602875512988736384878322146145131838529",
+            "candidates": 8506
+          },
+          {
+            "source": "resumed.json",
+            "low": "698200152708679574129513261169371543004611559998081069362679608792978199497272632636431209773694840782910102576458997048399406602875512988736384878322146145131838530",
+            "high": "698200152708679574129513261169371543004611559998081069362679608792978199497272632636431209773694840782910102576458997048399406602875512988736384878322146145148615745",
+            "candidates": 8524
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-340",
+      "N": "2690987062294695111996484658008361875931308730357496490239672429933215694995275858877122326330883664971511275673199794677960841323240693443353204889858591766765807522315638843948076220761775866259739752361275228111366001104150630004691128152106812042872285697735145105026966830649540003659922618399694276990464815739966698956947129133275233",
+      "bits": 1128,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-340"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-340"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-340"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-340"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 4468,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 4611,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 143,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 553,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2850566198,
+        "resumed_wall_ns": 12097894,
+        "main-portfolio_wall_ns": 304175057,
+        "baseline_observed_components_ns": 525238990
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "103749449392171621529225460750019947527775542242897733693991280231637464930884271476194959984267351888177468091129341143158609895371465717345499300102301548087133553649395",
+        "last_checked_sum": "103749449392171621529225460750019947527775542242897733693991280231637464930884271476194959984267351888177468091129341143158609895371465717345499300102301548087133587203826",
+        "next_sum": "103749449392171621529225460750019947527775542242897733693991280231637464930884271476194959984267351888177468091129341143158609895371465717345499300102301548087133587203827",
+        "gap_lower_bound": "83441643082019899917279570133625358282338427098895840776768998319420117098785075564188620",
+        "gap_lower_bound_bits": 296,
+        "remaining_safe_sum_interval": [
+          "103749449392171621529225460750019947527775542242897733693991280231637464930884271476194959984267351888177468091129341143158609895371465717345499300102301548087133587203827",
+          "896995687431565037332161552669453958643769576785832163413224143311071898331758619625707442110294554990503758557733264892653613774413564481117734963286197255588602507438546281316025406920591955419913250787091742703788667034716876668230376050702270680957428565911715035008988943549846667886640872799898092330154938579988899652315709711091747"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "103749449392171621529225460750019947527775542242897733693991280231637464930884271476194959984267351888177468091129341143158609895371465717345499300102301548087133553649395",
+            "high": "103749449392171621529225460750019947527775542242897733693991280231637464930884271476194959984267351888177468091129341143158609895371465717345499300102301548087133570426610",
+            "candidates": 2225
+          },
+          {
+            "source": "resumed.json",
+            "low": "103749449392171621529225460750019947527775542242897733693991280231637464930884271476194959984267351888177468091129341143158609895371465717345499300102301548087133570426611",
+            "high": "103749449392171621529225460750019947527775542242897733693991280231637464930884271476194959984267351888177468091129341143158609895371465717345499300102301548087133587203826",
+            "candidates": 2243
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-350",
+      "N": "26507199951735394734498120973736811015297864642115831624674545482293445855043495841191504413349124560193160478146528433707807716865391982823061751419151606849655575049676468644737917071142487312863146816801954812702917123189212728868259282632393834443989482096498000219878377420094983472636679089765013603382322972552204068806061829535529820731640151",
+      "bits": 1161,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-350"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-350"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-350"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-350"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 14299,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 14745,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 446,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 538,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 2968543557,
+        "resumed_wall_ns": 31161512,
+        "main-portfolio_wall_ns": 311122431,
+        "baseline_observed_components_ns": 593142659
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "10297028688264473265004587981150094715531125143056451350679876611962564904372181663692207385828761316485806475559342659159160187120640359084144867468288510277432302527636497426",
+        "last_checked_sum": "10297028688264473265004587981150094715531125143056451350679876611962564904372181663692207385828761316485806475559342659159160187120640359084144867468288510277432302527670051857",
+        "next_sum": "10297028688264473265004587981150094715531125143056451350679876611962564904372181663692207385828761316485806475559342659159160187120640359084144867468288510277432302527670051858",
+        "gap_lower_bound": "26287295374812117440602262964126060858741333765447389856593927886708724449284441267711457430",
+        "gap_lower_bound_bits": 304,
+        "remaining_safe_sum_interval": [
+          "10297028688264473265004587981150094715531125143056451350679876611962564904372181663692207385828761316485806475559342659159160187120640359084144867468288510277432302527670051858",
+          "8835733317245131578166040324578937005099288214038610541558181827431148618347831947063834804449708186731053492715509477902602572288463994274353917139717202283218525016558822881579305690380829104287715605600651604234305707729737576289419760877464611481329827365499333406626125806698327824212226363255004534460774324184068022935353943178509940243880053"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "10297028688264473265004587981150094715531125143056451350679876611962564904372181663692207385828761316485806475559342659159160187120640359084144867468288510277432302527636497426",
+            "high": "10297028688264473265004587981150094715531125143056451350679876611962564904372181663692207385828761316485806475559342659159160187120640359084144867468288510277432302527653274641",
+            "candidates": 7154
+          },
+          {
+            "source": "resumed.json",
+            "low": "10297028688264473265004587981150094715531125143056451350679876611962564904372181663692207385828761316485806475559342659159160187120640359084144867468288510277432302527653274642",
+            "high": "10297028688264473265004587981150094715531125143056451350679876611962564904372181663692207385828761316485806475559342659159160187120640359084144867468288510277432302527670051857",
+            "candidates": 7145
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-360",
+      "N": "218682020234317263146640637228579265464915856482838406521712186637422774544877649638896808173342116436377521579949695169845394824866781413047516721975240052350576247238785129338002757406892629970748212734663781952170745916609168935837235996278783280225742175701130252626518426356562342682345652253987471761591019113926725623095606566457918240614767013806590649",
+      "bits": 1194,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-360"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-360"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-360"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-360"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 2625,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 2709,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 84,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 542,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 3036257480,
+        "resumed_wall_ns": 8782080,
+        "main-portfolio_wall_ns": 330124189,
+        "baseline_observed_components_ns": 600474791
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "935268988546754421139655146931140243709304324879868730840165842226434438593613985050127291140815559020612492424595010683973118825142992865758776575211693422825885254817244926161202",
+        "last_checked_sum": "935268988546754421139655146931140243709304324879868730840165842226434438593613985050127291140815559020612492424595010683973118825142992865758776575211693422825885254817244959715633",
+        "next_sum": "935268988546754421139655146931140243709304324879868730840165842226434438593613985050127291140815559020612492424595010683973118825142992865758776575211693422825885254817244959715634",
+        "gap_lower_bound": "7922426380345807908311350458966076938220589427951638395726502678970005790379805766763982541971",
+        "gap_lower_bound_bits": 312,
+        "remaining_safe_sum_interval": [
+          "935268988546754421139655146931140243709304324879868730840165842226434438593613985050127291140815559020612492424595010683973118825142992865758776575211693422825885254817244959715634",
+          "72894006744772421048880212409526421821638618827612802173904062212474258181625883212965602724447372145459173859983231723281798274955593804349172240658413350783525415746261709779334252468964209990249404244887927317390248638869722978612411998759594426741914058567043417542172808785520780894115217417995823920530339704642241874365202188819306080204922337935530219"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "935268988546754421139655146931140243709304324879868730840165842226434438593613985050127291140815559020612492424595010683973118825142992865758776575211693422825885254817244926161202",
+            "high": "935268988546754421139655146931140243709304324879868730840165842226434438593613985050127291140815559020612492424595010683973118825142992865758776575211693422825885254817244942938417",
+            "candidates": 1324
+          },
+          {
+            "source": "resumed.json",
+            "low": "935268988546754421139655146931140243709304324879868730840165842226434438593613985050127291140815559020612492424595010683973118825142992865758776575211693422825885254817244942938418",
+            "high": "935268988546754421139655146931140243709304324879868730840165842226434438593613985050127291140815559020612492424595010683973118825142992865758776575211693422825885254817244959715633",
+            "candidates": 1301
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-370",
+      "N": "1888287707234383972842703127997127272470910519387718062380985523004987076701721281993726195254903980001896112258671262466144228850274568145436317048469073794495250347974943216943521462713202965796237266310948224934556725414915442700993152879235272779266578292207161032746297546080025793864030543617862620878802244305286292772467355603044265985905970622730682658082529621",
+      "bits": 1227,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-370"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-370"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-370"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-370"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 6944,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 7160,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 216,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 576,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 3187837658,
+        "resumed_wall_ns": 13215617,
+        "main-portfolio_wall_ns": 336595778,
+        "baseline_observed_components_ns": 571295180
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "86908865076800628367845305506478677492075361324730994074842618453894926454861025773553644163908249636763134759676928857728125531690843865690240428291089514901957981283779990703108465998",
+        "last_checked_sum": "86908865076800628367845305506478677492075361324730994074842618453894926454861025773553644163908249636763134759676928857728125531690843865690240428291089514901957981283779990703142020429",
+        "next_sum": "86908865076800628367845305506478677492075361324730994074842618453894926454861025773553644163908249636763134759676928857728125531690843865690240428291089514901957981283779990703142020430",
+        "gap_lower_bound": "2415026971054864539772139572028762394144668813284396892155851863781121543028370489050441051767030",
+        "gap_lower_bound_bits": 321,
+        "remaining_safe_sum_interval": [
+          "86908865076800628367845305506478677492075361324730994074842618453894926454861025773553644163908249636763134759676928857728125531690843865690240428291089514901957981283779990703142020430",
+          "629429235744794657614234375999042424156970173129239354126995174334995692233907093997908731751634660000632037419557087488714742950091522715145439016156357931498416782658314405647840487571067655265412422103649408311518908471638480900331050959745090926422192764069053677582099182026675264621343514539287540292934081435095430924155785201014755328635323540910227552694176543"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "86908865076800628367845305506478677492075361324730994074842618453894926454861025773553644163908249636763134759676928857728125531690843865690240428291089514901957981283779990703108465998",
+            "high": "86908865076800628367845305506478677492075361324730994074842618453894926454861025773553644163908249636763134759676928857728125531690843865690240428291089514901957981283779990703125243213",
+            "candidates": 3479
+          },
+          {
+            "source": "resumed.json",
+            "low": "86908865076800628367845305506478677492075361324730994074842618453894926454861025773553644163908249636763134759676928857728125531690843865690240428291089514901957981283779990703125243214",
+            "high": "86908865076800628367845305506478677492075361324730994074842618453894926454861025773553644163908249636763134759676928857728125531690843865690240428291089514901957981283779990703142020429",
+            "candidates": 3465
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-380",
+      "N": "30135004431202116003565860241012769924921679977958392035283632366105785657918270750937407901898070219843622821090980641477056850056514799336625349678549218794180711634478735831265177285887805862071748980072533360656419736316535822377792634235019526468475796787118257207337327341698664061454252865816657556977260763553328252421574633011335112031733393397168350585519524478541747311",
+      "bits": 1261,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-380"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-380"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-380"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-380"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 11919,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 12297,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 378,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 564,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 3428028732,
+        "resumed_wall_ns": 24158472,
+        "main-portfolio_wall_ns": 381410311,
+        "baseline_observed_components_ns": 631158659
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "10979071806159592834447209693895875099926661914451844851170671573005816498014733125890805027594700754804311525206805087155504066571027513955414434100162276647062461329754675445603807192488568",
+        "last_checked_sum": "10979071806159592834447209693895875099926661914451844851170671573005816498014733125890805027594700754804311525206805087155504066571027513955414434100162276647062461329754675445603807226042999",
+        "next_sum": "10979071806159592834447209693895875099926661914451844851170671573005816498014733125890805027594700754804311525206805087155504066571027513955414434100162276647062461329754675445603807226043000",
+        "gap_lower_bound": "858366496868847997859614545965483649930877872842679747309321887083065966868988399742833327817189486",
+        "gap_lower_bound_bits": 329,
+        "remaining_safe_sum_interval": [
+          "10979071806159592834447209693895875099926661914451844851170671573005816498014733125890805027594700754804311525206805087155504066571027513955414434100162276647062461329754675445603807226043000",
+          "10045001477067372001188620080337589974973893325986130678427877455368595219306090250312469300632690073281207607030326880492352283352171599778875116559516406264726903878159578610421725761962601954023916326690844453552139912105511940792597544745006508822825265595706085735779109113899554687151417621938885852325753587851109417473858211003778370677244464465722783528506508159513915773"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "10979071806159592834447209693895875099926661914451844851170671573005816498014733125890805027594700754804311525206805087155504066571027513955414434100162276647062461329754675445603807192488568",
+            "high": "10979071806159592834447209693895875099926661914451844851170671573005816498014733125890805027594700754804311525206805087155504066571027513955414434100162276647062461329754675445603807209265783",
+            "candidates": 5961
+          },
+          {
+            "source": "resumed.json",
+            "low": "10979071806159592834447209693895875099926661914451844851170671573005816498014733125890805027594700754804311525206805087155504066571027513955414434100162276647062461329754675445603807209265784",
+            "high": "10979071806159592834447209693895875099926661914451844851170671573005816498014733125890805027594700754804311525206805087155504066571027513955414434100162276647062461329754675445603807226042999",
+            "candidates": 5958
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-390",
+      "N": "268040194118238845450103707934665606536694174908285267872982242439770917825046230024728489676042825623316763136454136724676849961188128997344512282129891630084759485063423604911639099585186833094019957687550377834977803400653628695534490436743728187025341405841406315236881249848600505622302828534189804007954474358650330462487514752974123986970880843210371763922883127855444022091083492089",
+      "bits": 1294,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-390"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-390"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-390"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-390"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 4097,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 4224,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 127,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 545,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 3802618500,
+        "resumed_wall_ns": 9621878,
+        "main-portfolio_wall_ns": 399482190,
+        "baseline_observed_components_ns": 779211884
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "1035451967245683193887860275791876728053800236917514605876866666401659218969451282451687598926503913616120940191054734260043487458352351077029065684372113484690195554112801648955619982632219860918",
+        "last_checked_sum": "1035451967245683193887860275791876728053800236917514605876866666401659218969451282451687598926503913616120940191054734260043487458352351077029065684372113484690195554112801648955619982632253415349",
+        "next_sum": "1035451967245683193887860275791876728053800236917514605876866666401659218969451282451687598926503913616120940191054734260043487458352351077029065684372113484690195554112801648955619982632253415350",
+        "gap_lower_bound": "263605776923907294284291827244078905938643603758822077494388473571879537311161146806818216451553712697",
+        "gap_lower_bound_bits": 337,
+        "remaining_safe_sum_interval": [
+          "1035451967245683193887860275791876728053800236917514605876866666401659218969451282451687598926503913616120940191054734260043487458352351077029065684372113484690195554112801648955619982632253415350",
+          "89346731372746281816701235978221868845564724969428422624327414146590305941682076674909496558680941874438921045484712241558949987062709665781504094043297210028253161687807868303879699861728944364673319229183459278325934466884542898511496812247909395675113801947135438412293749949533501874100942844729934669318158119550110154162504917658041328990293614403457254640961042618481340697027830699"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "1035451967245683193887860275791876728053800236917514605876866666401659218969451282451687598926503913616120940191054734260043487458352351077029065684372113484690195554112801648955619982632219860918",
+            "high": "1035451967245683193887860275791876728053800236917514605876866666401659218969451282451687598926503913616120940191054734260043487458352351077029065684372113484690195554112801648955619982632236638133",
+            "candidates": 2059
+          },
+          {
+            "source": "resumed.json",
+            "low": "1035451967245683193887860275791876728053800236917514605876866666401659218969451282451687598926503913616120940191054734260043487458352351077029065684372113484690195554112801648955619982632236638134",
+            "high": "1035451967245683193887860275791876728053800236917514605876866666401659218969451282451687598926503913616120940191054734260043487458352351077029065684372113484690195554112801648955619982632253415349",
+            "candidates": 2038
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-400",
+      "N": "2014096878945207511726700485783442547915321782072704356103039129009966793396141985086509455102260403208695558793091390340438867513766123418942845301603261911930567685648626153212566300102683464717478365971313989431406854640516317519403149294308737302321684840956395183222117468443578509847947119995373645360710979599471328761075043464682551112058642299370598078702810603300890715874500584758146849481",
+      "bits": 1327,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-400"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-400"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-400"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-400"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 3537,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 3651,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 114,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 538,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 3961482401,
+        "resumed_wall_ns": 9962650,
+        "main-portfolio_wall_ns": 412017055,
+        "baseline_observed_components_ns": 765359027
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "89757381399976403539034180125606917940903118177926681143075026363532918814018653770758328657071231645343421172176601364313912652878594709597266350008393561149539517947939509385183364377960531940984781",
+        "last_checked_sum": "89757381399976403539034180125606917940903118177926681143075026363532918814018653770758328657071231645343421172176601364313912652878594709597266350008393561149539517947939509385183364377960531974539212",
+        "next_sum": "89757381399976403539034180125606917940903118177926681143075026363532918814018653770758328657071231645343421172176601364313912652878594709597266350008393561149539517947939509385183364377960531974539213",
+        "gap_lower_bound": "77611313429737574164809966260450769846423222346235442867558569131655515032816811997455604048804683359812",
+        "gap_lower_bound_bits": 346,
+        "remaining_safe_sum_interval": [
+          "89757381399976403539034180125606917940903118177926681143075026363532918814018653770758328657071231645343421172176601364313912652878594709597266350008393561149539517947939509385183364377960531974539213",
+          "671365626315069170575566828594480849305107260690901452034346376336655597798713995028836485034086801069565186264363796780146289171255374472980948433867753970643522561882875384404188766700894488239159455323771329810468951546838772506467716431436245767440561613652131727740705822814526169949315706665124548453570326533157109587025014488227517037352880766456866026234270201100296905291500194919382283163"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "89757381399976403539034180125606917940903118177926681143075026363532918814018653770758328657071231645343421172176601364313912652878594709597266350008393561149539517947939509385183364377960531940984781",
+            "high": "89757381399976403539034180125606917940903118177926681143075026363532918814018653770758328657071231645343421172176601364313912652878594709597266350008393561149539517947939509385183364377960531957761996",
+            "candidates": 1777
+          },
+          {
+            "source": "resumed.json",
+            "low": "89757381399976403539034180125606917940903118177926681143075026363532918814018653770758328657071231645343421172176601364313912652878594709597266350008393561149539517947939509385183364377960531957761997",
+            "high": "89757381399976403539034180125606917940903118177926681143075026363532918814018653770758328657071231645343421172176601364313912652878594709597266350008393561149539517947939509385183364377960531974539212",
+            "candidates": 1760
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-410",
+      "N": "19653601479938761414239452741787457079262692944398807468279711209925174217701079138139324539033381077755540830342989643633394137538983355218902490897764441296847433275460853182355059915490590169155909870689251647778520385568812706350693720915645943335281565012939241331867051414851378568457417661501594376063244163040088180887087028771717321932252992567756075264441680858665410918431223215368025334985424358839",
+      "bits": 1360,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-410"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-410"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-410"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-410"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 16682,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 17206,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 524,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 525,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 4304347115,
+        "resumed_wall_ns": 34291819,
+        "main-portfolio_wall_ns": 427006189,
+        "baseline_observed_components_ns": 827485825
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "8866476522258153797708277943595428934391763029905966136762756887359964190362973299114401080486492812745842221218301953954208760799284371744706667045080986157194253464176266028607126218204009450228983668270",
+        "last_checked_sum": "8866476522258153797708277943595428934391763029905966136762756887359964190362973299114401080486492812745842221218301953954208760799284371744706667045080986157194253464176266028607126218204009450229017222701",
+        "next_sum": "8866476522258153797708277943595428934391763029905966136762756887359964190362973299114401080486492812745842221218301953954208760799284371744706667045080986157194253464176266028607126218204009450229017222702",
+        "gap_lower_bound": "24393015051290721966695451566662158837730896588480270296258111692654092536207567704904870387738288033301096",
+        "gap_lower_bound_bits": 354,
+        "remaining_safe_sum_interval": [
+          "8866476522258153797708277943595428934391763029905966136762756887359964190362973299114401080486492812745842221218301953954208760799284371744706667045080986157194253464176266028607126218204009450229017222702",
+          "6551200493312920471413150913929152359754230981466269156093237069975058072567026379379774846344460359251846943447663214544464712512994451739634163632588147098949144425153617727451686638496863389718636623563083882592840128522937568783564573638548647778427188337646413777289017138283792856152472553833864792021081387680029393629029009590572440644084330855918691754813893619555136972810407738456008444995141452949"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "8866476522258153797708277943595428934391763029905966136762756887359964190362973299114401080486492812745842221218301953954208760799284371744706667045080986157194253464176266028607126218204009450228983668270",
+            "high": "8866476522258153797708277943595428934391763029905966136762756887359964190362973299114401080486492812745842221218301953954208760799284371744706667045080986157194253464176266028607126218204009450229000445485",
+            "candidates": 8342
+          },
+          {
+            "source": "resumed.json",
+            "low": "8866476522258153797708277943595428934391763029905966136762756887359964190362973299114401080486492812745842221218301953954208760799284371744706667045080986157194253464176266028607126218204009450229000445486",
+            "high": "8866476522258153797708277943595428934391763029905966136762756887359964190362973299114401080486492812745842221218301953954208760799284371744706667045080986157194253464176266028607126218204009450229017222701",
+            "candidates": 8340
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-420",
+      "N": "209136630247651073165255642316333073700965362660524505479852295994129273025818983735700761887526097496489535254849254663948005091692193449062731454136342427186266197097846022969248579454916155633686388106962365337549155747268356466658384680996435419155013602317010591744105651749369012554532024258150373034059528878269258139126839427564311148202923131937053527161657901326732705143817744164107601735413785886836578207979",
+      "bits": 1393,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-420"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-420"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-420"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-420"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 11917,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 12285,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 368,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 574,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 4205884757,
+        "resumed_wall_ns": 25249098,
+        "main-portfolio_wall_ns": 437509519,
+        "baseline_observed_components_ns": 830651292
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "914629171298731479870863462870842653511059651059071510926599252939729560921058056668278446518552677877257833549728428388001047564585337238408823037269457550832376352689758776027574158895719060354342699717722397",
+        "last_checked_sum": "914629171298731479870863462870842653511059651059071510926599252939729560921058056668278446518552677877257833549728428388001047564585337238408823037269457550832376352689758776027574158895719060354342699751276828",
+        "next_sum": "914629171298731479870863462870842653511059651059071510926599252939729560921058056668278446518552677877257833549728428388001047564585337238408823037269457550832376352689758776027574158895719060354342699751276829",
+        "gap_lower_bound": "7834521409773236237373218232172657816661464980604150015936608166603597176494382315556528594231977295460415695",
+        "gap_lower_bound_bits": 362,
+        "remaining_safe_sum_interval": [
+          "914629171298731479870863462870842653511059651059071510926599252939729560921058056668278446518552677877257833549728428388001047564585337238408823037269457550832376352689758776027574158895719060354342699751276829",
+          "69712210082550357721751880772111024566988454220174835159950765331376424341939661245233587295842032498829845084949751554649335030564064483020910484712114142395422065699282007656416193151638718544562129368987455112516385249089452155552794893665478473051671200772336863914701883916456337518177341419383457678019842959423086046375613142521437049400974377312351175720552633775577568381272581388035867245137928628945526069329"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "914629171298731479870863462870842653511059651059071510926599252939729560921058056668278446518552677877257833549728428388001047564585337238408823037269457550832376352689758776027574158895719060354342699717722397",
+            "high": "914629171298731479870863462870842653511059651059071510926599252939729560921058056668278446518552677877257833549728428388001047564585337238408823037269457550832376352689758776027574158895719060354342699734499612",
+            "candidates": 5962
+          },
+          {
+            "source": "resumed.json",
+            "low": "914629171298731479870863462870842653511059651059071510926599252939729560921058056668278446518552677877257833549728428388001047564585337238408823037269457550832376352689758776027574158895719060354342699734499613",
+            "high": "914629171298731479870863462870842653511059651059071510926599252939729560921058056668278446518552677877257833549728428388001047564585337238408823037269457550832376352689758776027574158895719060354342699751276828",
+            "candidates": 5955
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-430",
+      "N": "3534635645620271361541209209607897224734887106182307093292005188843884213420695035531516325888970426873310130582000012467805106432116010499008974138677724241907444538851271730464985654882214412422106879451855659755824580313513382070785777831859308900851761495284515874808406228585310317964648830289141496328996622685469256041007506727884038380871660866837794704723632316890465023570092246473915442026549955865931709542468648109541",
+      "bits": 1427,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-430"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-430"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-430"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-430"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 10958,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 11318,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 360,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 536,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 4502211665,
+        "resumed_wall_ns": 27072383,
+        "main-portfolio_wall_ns": 440696584,
+        "baseline_observed_components_ns": 808980995
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "118905603663078408535936952322930830864166161759764459099021724543542849391626453770894335425073194602265394618210338805218053481661574723283854514695599506003472844660875190167982589286648887754552425500052526127507",
+        "last_checked_sum": "118905603663078408535936952322930830864166161759764459099021724543542849391626453770894335425073194602265394618210338805218053481661574723283854514695599506003472844660875190167982589286648887754552425500052559681938",
+        "next_sum": "118905603663078408535936952322930830864166161759764459099021724543542849391626453770894335425073194602265394618210338805218053481661574723283854514695599506003472844660875190167982589286648887754552425500052559681939",
+        "gap_lower_bound": "2824822135918057886567195209687452758212182230199423874249956052860126298603453863474046634254609663412288524976",
+        "gap_lower_bound_bits": 371,
+        "remaining_safe_sum_interval": [
+          "118905603663078408535936952322930830864166161759764459099021724543542849391626453770894335425073194602265394618210338805218053481661574723283854514695599506003472844660875190167982589286648887754552425500052559681939",
+          "1178211881873423787180403069869299074911629035394102364430668396281294737806898345177172108629656808957770043527333337489268368810705336833002991379559241413969148179617090576821661884960738137474035626483951886585274860104504460690261925943953102966950587165094838624936135409528436772654882943429713832109665540895156418680335835575961346126957220288945931568241210772296821674523364082157971814008849985288643903180822882703183"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "118905603663078408535936952322930830864166161759764459099021724543542849391626453770894335425073194602265394618210338805218053481661574723283854514695599506003472844660875190167982589286648887754552425500052526127507",
+            "high": "118905603663078408535936952322930830864166161759764459099021724543542849391626453770894335425073194602265394618210338805218053481661574723283854514695599506003472844660875190167982589286648887754552425500052542904722",
+            "candidates": 5488
+          },
+          {
+            "source": "resumed.json",
+            "low": "118905603663078408535936952322930830864166161759764459099021724543542849391626453770894335425073194602265394618210338805218053481661574723283854514695599506003472844660875190167982589286648887754552425500052542904723",
+            "high": "118905603663078408535936952322930830864166161759764459099021724543542849391626453770894335425073194602265394618210338805218053481661574723283854514695599506003472844660875190167982589286648887754552425500052559681938",
+            "candidates": 5470
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-440",
+      "N": "26014282119556025900707884873713205505398108045952352894235085896633912708374310252674800592426746319007978890065337573160541942868114065643853327229484502994233222617112392660635752325773689366745234119224790516838789368452481803077294973049597108473379738051456732631199164835297036074054327529666307812234597766390750441445314408171802070904072739275930410299359006059619305590701939627725296116299946059898442103959412221518213407370491",
+      "bits": 1460,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-440"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-440"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-440"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-440"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 16697,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 17222,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 525,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 545,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 5000905666,
+        "resumed_wall_ns": 38613009,
+        "main-portfolio_wall_ns": 461209963,
+        "baseline_observed_components_ns": 843149192
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "10200839596730462441157376087266887207842321318192288528786400532108268338401786843283008718578013189076311914044429536745171169965405750828988488127159049231306018897364043229944653609619163826213715521356088844117189696",
+        "last_checked_sum": "10200839596730462441157376087266887207842321318192288528786400532108268338401786843283008718578013189076311914044429536745171169965405750828988488127159049231306018897364043229944653609619163826213715521356088844150744127",
+        "next_sum": "10200839596730462441157376087266887207842321318192288528786400532108268338401786843283008718578013189076311914044429536745171169965405750828988488127159049231306018897364043229944653609619163826213715521356088844150744128",
+        "gap_lower_bound": "827385499579582556654823992141990521305966324902869576528513901163736637946744925605020609832127608060809128538351",
+        "gap_lower_bound_bits": 379,
+        "remaining_safe_sum_interval": [
+          "10200839596730462441157376087266887207842321318192288528786400532108268338401786843283008718578013189076311914044429536745171169965405750828988488127159049231306018897364043229944653609619163826213715521356088844150744128",
+          "8671427373185341966902628291237735168466036015317450964745028632211304236124770084224933530808915439669326296688445857720180647622704688547951109076494834331411074205704130886878584108591229788915078039741596838946263122817493934359098324349865702824459912683818910877066388278432345358018109176555435937411532588796916813815104802723934023634690913091976803433119668686539768530233979875908432038766648686632814034653137407172737802456833"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "10200839596730462441157376087266887207842321318192288528786400532108268338401786843283008718578013189076311914044429536745171169965405750828988488127159049231306018897364043229944653609619163826213715521356088844117189696",
+            "high": "10200839596730462441157376087266887207842321318192288528786400532108268338401786843283008718578013189076311914044429536745171169965405750828988488127159049231306018897364043229944653609619163826213715521356088844133966911",
+            "candidates": 8362
+          },
+          {
+            "source": "resumed.json",
+            "low": "10200839596730462441157376087266887207842321318192288528786400532108268338401786843283008718578013189076311914044429536745171169965405750828988488127159049231306018897364043229944653609619163826213715521356088844133966912",
+            "high": "10200839596730462441157376087266887207842321318192288528786400532108268338401786843283008718578013189076311914044429536745171169965405750828988488127159049231306018897364043229944653609619163826213715521356088844150744127",
+            "candidates": 8335
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-450",
+      "N": "198463423714283662349723072186113142778946286925886208987853800987159869256900787915916842423672625297046526736867114939854460034942655873583931553781158032447061155145160770580926824366573211993981662614635734812647448360573856313224749171552699727811551490561895325344395743588150359341484236709604618276434347948498243152515106628556992696242074513657383842554978233909962839183287667419172988072221996532403300258906083211160744508191024837057033",
+      "bits": 1493,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-450"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-450"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-450"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-450"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 4887,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 5043,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 156,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 539,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 4579845362,
+        "resumed_wall_ns": 13237433,
+        "main-portfolio_wall_ns": 468727290,
+        "baseline_observed_components_ns": 876269366
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "890984677116915770699176115744956993660552237428614145588020427637751806209929863881393087190102211903872991760488922762213706920339384934837379613385913136098441496536683180715182506997301658793540199674483015275876082718961",
+        "last_checked_sum": "890984677116915770699176115744956993660552237428614145588020427637751806209929863881393087190102211903872991760488922762213706920339384934837379613385913136098441496536683180715182506997301658793540199674483015275876116273392",
+        "next_sum": "890984677116915770699176115744956993660552237428614145588020427637751806209929863881393087190102211903872991760488922762213706920339384934837379613385913136098441496536683180715182506997301658793540199674483015275876116273393",
+        "gap_lower_bound": "244526013122129652477541512234393846604593852100288293715732258899221524137151500010538048557858328365988323749520932",
+        "gap_lower_bound_bits": 387,
+        "remaining_safe_sum_interval": [
+          "890984677116915770699176115744956993660552237428614145588020427637751806209929863881393087190102211903872991760488922762213706920339384934837379613385913136098441496536683180715182506997301658793540199674483015275876116273393",
+          "66154474571427887449907690728704380926315428975295402995951266995719956418966929305305614141224208432348842245622371646618153344980885291194643851260386010815687051715053590193642274788857737331327220871545244937549149453524618771074916390517566575937183830187298441781465247862716786447161412236534872758811449316166081050838368876185664232080691504552461280851659411303320946394429222473057662690740665510801100086302027737053581502730341612352347"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "890984677116915770699176115744956993660552237428614145588020427637751806209929863881393087190102211903872991760488922762213706920339384934837379613385913136098441496536683180715182506997301658793540199674483015275876082718961",
+            "high": "890984677116915770699176115744956993660552237428614145588020427637751806209929863881393087190102211903872991760488922762213706920339384934837379613385913136098441496536683180715182506997301658793540199674483015275876099496176",
+            "candidates": 2435
+          },
+          {
+            "source": "resumed.json",
+            "low": "890984677116915770699176115744956993660552237428614145588020427637751806209929863881393087190102211903872991760488922762213706920339384934837379613385913136098441496536683180715182506997301658793540199674483015275876099496177",
+            "high": "890984677116915770699176115744956993660552237428614145588020427637751806209929863881393087190102211903872991760488922762213706920339384934837379613385913136098441496536683180715182506997301658793540199674483015275876116273392",
+            "candidates": 2452
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-460",
+      "N": "1786856020404004433262103789212844585886400086993882955081051578507634807524146407881981216968139444577147633460848868774625431829282860339614956262303635645546753552581286559710032014178315212224644686666427660441466419337888368932452217321354860484353296131403821175862890998598653858373835628654351880480636223164308238684873105235011577671552114945370886842810830301698313339004163655154668570049008475016448080768256389182668489641536264864604484300734909",
+      "bits": 1526,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-460"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-460"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-460"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-460"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 5975,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 6168,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 193,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 565,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 4974017067,
+        "resumed_wall_ns": 13600892,
+        "main-portfolio_wall_ns": 501527297,
+        "baseline_observed_components_ns": 918323106
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "84542439529599675096744010982901497463919094285332915077638033484663247730326590779712617469806400777830454713292751489398047960818229137119192143175215643122490872657224689894885592146877025101120149106344085552720124208107375264",
+        "last_checked_sum": "84542439529599675096744010982901497463919094285332915077638033484663247730326590779712617469806400777830454713292751489398047960818229137119192143175215643122490872657224689894885592146877025101120149106344085552720124208140929695",
+        "next_sum": "84542439529599675096744010982901497463919094285332915077638033484663247730326590779712617469806400777830454713292751489398047960818229137119192143175215643122490872657224689894885592146877025101120149106344085552720124208140929696",
+        "gap_lower_bound": "75322951929974038760015052113881321002573847532955529045958262169451739495061594823828193292065691675767344007556136384",
+        "gap_lower_bound_bits": 395,
+        "remaining_safe_sum_interval": [
+          "84542439529599675096744010982901497463919094285332915077638033484663247730326590779712617469806400777830454713292751489398047960818229137119192143175215643122490872657224689894885592146877025101120149106344085552720124208140929696",
+          "595618673468001477754034596404281528628800028997960985027017192835878269174715469293993738989379814859049211153616289591541810609760953446538318754101211881848917850860428853236677338059438404074881562222142553480488806445962789644150739107118286828117765377134607058620963666199551286124611876218117293493545407721436079561624368411670525890517371648456962280936943433899437779668054551718222856683002825005482693589418796394222829880512088288201494766911639"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "84542439529599675096744010982901497463919094285332915077638033484663247730326590779712617469806400777830454713292751489398047960818229137119192143175215643122490872657224689894885592146877025101120149106344085552720124208107375264",
+            "high": "84542439529599675096744010982901497463919094285332915077638033484663247730326590779712617469806400777830454713292751489398047960818229137119192143175215643122490872657224689894885592146877025101120149106344085552720124208124152479",
+            "candidates": 2985
+          },
+          {
+            "source": "resumed.json",
+            "low": "84542439529599675096744010982901497463919094285332915077638033484663247730326590779712617469806400777830454713292751489398047960818229137119192143175215643122490872657224689894885592146877025101120149106344085552720124208124152480",
+            "high": "84542439529599675096744010982901497463919094285332915077638033484663247730326590779712617469806400777830454713292751489398047960818229137119192143175215643122490872657224689894885592146877025101120149106344085552720124208140929695",
+            "candidates": 2990
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-1536",
+      "N": "1847699703211741474306835620200164403018549338663410171471785774910651696711161249859337684305435744585616061544571794052229717732524660960646946071249623720442022269756756687378427562389508764678440933285157496578843415088475528298186726451339863364931908084671990431874381283363502795470282653297802934916155811881049844908319545009848393775227257052578591944993870073695755688436933812779613089230392569695253261620823676490316036551371447913932347169566988069",
+      "bits": 1536,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-1536"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-1536"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-1536"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-1536"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 24636,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 25400,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 764,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 555,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 5446343855,
+        "resumed_wall_ns": 54752641,
+        "main-portfolio_wall_ns": 521274049,
+        "baseline_observed_components_ns": 630215957
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "2718602363871363571213828891894136148328798407527359233197841642376274054539406418561115845414036056327105951335666525431218478898960723016534212482168736749643709547123883801348746886311347398713892799866210786208690099391272979766",
+        "last_checked_sum": "2718602363871363571213828891894136148328798407527359233197841642376274054539406418561115845414036056327105951335666525431218478898960723016534212482168736749643709547123883801348746886311347398713892799866210786208690099391306534197",
+        "next_sum": "2718602363871363571213828891894136148328798407527359233197841642376274054539406418561115845414036056327105951335666525431218478898960723016534212482168736749643709547123883801348746886311347398713892799866210786208690099391306534198",
+        "gap_lower_bound": "427132671650834005441950419358089745264235205566573008322972063446997499976946888753041675769957616683346287345801743639",
+        "gap_lower_bound_bits": 398,
+        "remaining_safe_sum_interval": [
+          "2718602363871363571213828891894136148328798407527359233197841642376274054539406418561115845414036056327105951335666525431218478898960723016534212482168736749643709547123883801348746886311347398713892799866210786208690099391306534198",
+          "615899901070580491435611873400054801006183112887803390490595258303550565570387083286445894768478581528538687181523931350743239244174886986882315357083207906814007423252252229126142520796502921559480311095052498859614471696158509432728908817113287788310636028223996810624793761121167598490094217765934311638718603960349948302773181669949464591742419017526197314997956691231918562812311270926537696410130856565084420540274558830105345517123815971310782389855662692"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "2718602363871363571213828891894136148328798407527359233197841642376274054539406418561115845414036056327105951335666525431218478898960723016534212482168736749643709547123883801348746886311347398713892799866210786208690099391272979766",
+            "high": "2718602363871363571213828891894136148328798407527359233197841642376274054539406418561115845414036056327105951335666525431218478898960723016534212482168736749643709547123883801348746886311347398713892799866210786208690099391289756981",
+            "candidates": 12318
+          },
+          {
+            "source": "resumed.json",
+            "low": "2718602363871363571213828891894136148328798407527359233197841642376274054539406418561115845414036056327105951335666525431218478898960723016534212482168736749643709547123883801348746886311347398713892799866210786208690099391289756982",
+            "high": "2718602363871363571213828891894136148328798407527359233197841642376274054539406418561115845414036056327105951335666525431218478898960723016534212482168736749643709547123883801348746886311347398713892799866210786208690099391306534197",
+            "candidates": 12318
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-470",
+      "N": "17051473784681185209081599238887028025183255852149159683588918369809675398036897711442383602526314519192366612270595815510311970886116763177669964411814095748660238871306469830461919135901638237924444074122866545522954536883748558744552128950445218096208188788876324395049362376806579941053305386217595984047709603954312447692725276887594590658792939924609261264788572032212334726855302571883565912645432522077138010357669555555071044090857089539320564963576770285413369",
+      "bits": 1559,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-470"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-470"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-470"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-470"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 3435,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 3552,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 117,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 543,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 5072426501,
+        "resumed_wall_ns": 9212708,
+        "main-portfolio_wall_ns": 506307883,
+        "baseline_observed_components_ns": 942343662
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "8258686041903078714971025122064837799710596852518923284137506783322717104011297490314469713994481172707435085485386066320879102988210368387235322923473482527864426355881690469819720704776371734220522880713148524661558402570134441431373",
+        "last_checked_sum": "8258686041903078714971025122064837799710596852518923284137506783322717104011297490314469713994481172707435085485386066320879102988210368387235322923473482527864426355881690469819720704776371734220522880713148524661558402570134474985804",
+        "next_sum": "8258686041903078714971025122064837799710596852518923284137506783322717104011297490314469713994481172707435085485386066320879102988210368387235322923473482527864426355881690469819720704776371734220522880713148524661558402570134474985805",
+        "gap_lower_bound": "23542112315733194289716663726196005024599568051502033249059257576924019302549586738837388392131948657978882252354778876915",
+        "gap_lower_bound_bits": 404,
+        "remaining_safe_sum_interval": [
+          "8258686041903078714971025122064837799710596852518923284137506783322717104011297490314469713994481172707435085485386066320879102988210368387235322923473482527864426355881690469819720704776371734220522880713148524661558402570134474985805",
+          "5683824594893728403027199746295676008394418617383053227862972789936558466012299237147461200842104839730788870756865271836770656962038921059223321470604698582886746290435489943487306378633879412641481358040955515174318178961249519581517376316815072698736062929625441465016454125602193313684435128739198661349236534651437482564241758962531530219597646641536420421596190677404111575618434190627855304215144174025712670119223185185023681363619029846440188321192256761804459"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "8258686041903078714971025122064837799710596852518923284137506783322717104011297490314469713994481172707435085485386066320879102988210368387235322923473482527864426355881690469819720704776371734220522880713148524661558402570134441431373",
+            "high": "8258686041903078714971025122064837799710596852518923284137506783322717104011297490314469713994481172707435085485386066320879102988210368387235322923473482527864426355881690469819720704776371734220522880713148524661558402570134458208588",
+            "candidates": 1728
+          },
+          {
+            "source": "resumed.json",
+            "low": "8258686041903078714971025122064837799710596852518923284137506783322717104011297490314469713994481172707435085485386066320879102988210368387235322923473482527864426355881690469819720704776371734220522880713148524661558402570134458208589",
+            "high": "8258686041903078714971025122064837799710596852518923284137506783322717104011297490314469713994481172707435085485386066320879102988210368387235322923473482527864426355881690469819720704776371734220522880713148524661558402570134474985804",
+            "candidates": 1707
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-480",
+      "N": "302657075295090869739730250315591803589112283576939858395529632634305976144571441696598170401251852159138533455982172343712313383247732107268535247763784105186549246199888070331088462855743520880671299302895546822695492968577380706795842802200829411198422297326020823369315258921162990168697393348736236081296604185145690639952829781767901497605213955485328141965346769742597479306858645849268328985687423881853632604706175564461719396117318298679820785491875674946700413680932103",
+      "bits": 1593,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-480"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-480"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-480"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-480"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 19866,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 20489,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 623,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 554,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 5442786861,
+        "resumed_wall_ns": 41641237,
+        "main-portfolio_wall_ns": 569452043,
+        "baseline_observed_components_ns": 939808263
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "1100285554381390339881469719772156629666694973227467545000448021960261256186470791525466577494353101765489026336181225928852818038697873428348459486984750877781813008806920072176612641697024484560951278096502391653520648351090229124799683931",
+        "last_checked_sum": "1100285554381390339881469719772156629666694973227467545000448021960261256186470791525466577494353101765489026336181225928852818038697873428348459486984750877781813008806920072176612641697024484560951278096502391653520648351090229124833238362",
+        "next_sum": "1100285554381390339881469719772156629666694973227467545000448021960261256186470791525466577494353101765489026336181225928852818038697873428348459486984750877781813008806920072176612641697024484560951278096502391653520648351090229124833238363",
+        "gap_lower_bound": "8592957271262490402129189904494033703884523099405671473076148803622680815653746733827000104059522208167137101487018345693489",
+        "gap_lower_bound_bits": 412,
+        "remaining_safe_sum_interval": [
+          "1100285554381390339881469719772156629666694973227467545000448021960261256186470791525466577494353101765489026336181225928852818038697873428348459486984750877781813008806920072176612641697024484560951278096502391653520648351090229124833238363",
+          "100885691765030289913243416771863934529704094525646619465176544211435325381523813898866056800417284053046177818660724114570771127749244035756178415921261368395516415399962690110362820951914506960223766434298515607565164322859126902265280934066943137066140765775340274456438419640387663389565797782912078693765534728381896879984276593922633832535071318495109380655115589914199159768952881949756109661895807960617877534902058521487239798705772766226606928497291891648900137893644037"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "1100285554381390339881469719772156629666694973227467545000448021960261256186470791525466577494353101765489026336181225928852818038697873428348459486984750877781813008806920072176612641697024484560951278096502391653520648351090229124799683931",
+            "high": "1100285554381390339881469719772156629666694973227467545000448021960261256186470791525466577494353101765489026336181225928852818038697873428348459486984750877781813008806920072176612641697024484560951278096502391653520648351090229124816461146",
+            "candidates": 9929
+          },
+          {
+            "source": "resumed.json",
+            "low": "1100285554381390339881469719772156629666694973227467545000448021960261256186470791525466577494353101765489026336181225928852818038697873428348459486984750877781813008806920072176612641697024484560951278096502391653520648351090229124816461147",
+            "high": "1100285554381390339881469719772156629666694973227467545000448021960261256186470791525466577494353101765489026336181225928852818038697873428348459486984750877781813008806920072176612641697024484560951278096502391653520648351090229124833238362",
+            "candidates": 9937
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-490",
+      "N": "1860239127076846517198369354026076875269515930592839150201028353837031025971373852216474332794920643399906822553185507255460678213880084116286603739332465781718042017172224499540303152935478714013629615010650024865526886634157459758925793594165651020789220067311416926076949777767604906107061937873540601594274731617619377537419071307115490065850326946551649682856865437718319058695376406980449326388934924579147508558589808491904883853150769224537555274811376719096144119390052199027715691",
+      "bits": 1626,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-490"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-490"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-490"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-490"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 18249,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 18819,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 570,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 538,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 5806456837,
+        "resumed_wall_ns": 40784193,
+        "main-portfolio_wall_ns": 573956578,
+        "baseline_observed_components_ns": 963293595
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "86260979059522539532333296980817522118666994398015430515215826850519961338501651149292175661509933612054913778111940927213611085963664743731003204095028905773382507141181715205263789666911119883338103360931411351254915412083158000783976829175570",
+        "last_checked_sum": "86260979059522539532333296980817522118666994398015430515215826850519961338501651149292175661509933612054913778111940927213611085963664743731003204095028905773382507141181715205263789666911119883338103360931411351254915412083158000783976862730001",
+        "next_sum": "86260979059522539532333296980817522118666994398015430515215826850519961338501651149292175661509933612054913778111940927213611085963664743731003204095028905773382507141181715205263789666911119883338103360931411351254915412083158000783976862730002",
+        "gap_lower_bound": "2406008408188568097783933404150887527499469588339360799631294595302950591692059103844064659337681844198897125519858469555672833",
+        "gap_lower_bound_bits": 420,
+        "remaining_safe_sum_interval": [
+          "86260979059522539532333296980817522118666994398015430515215826850519961338501651149292175661509933612054913778111940927213611085963664743731003204095028905773382507141181715205263789666911119883338103360931411351254915412083158000783976862730002",
+          "620079709025615505732789784675358958423171976864279716733676117945677008657124617405491444264973547799968940851061835751820226071293361372095534579777488593906014005724074833180101050978492904671209871670216674955175628878052486586308597864721883673596406689103805642025649925922534968702353979291180200531424910539206459179139690435705163355283442315517216560952288479239439686231792135660149775462978308193049169519529936163968294617716923074845851758270458906365381373130017399675905233"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "86260979059522539532333296980817522118666994398015430515215826850519961338501651149292175661509933612054913778111940927213611085963664743731003204095028905773382507141181715205263789666911119883338103360931411351254915412083158000783976829175570",
+            "high": "86260979059522539532333296980817522118666994398015430515215826850519961338501651149292175661509933612054913778111940927213611085963664743731003204095028905773382507141181715205263789666911119883338103360931411351254915412083158000783976845952785",
+            "candidates": 9120
+          },
+          {
+            "source": "resumed.json",
+            "low": "86260979059522539532333296980817522118666994398015430515215826850519961338501651149292175661509933612054913778111940927213611085963664743731003204095028905773382507141181715205263789666911119883338103360931411351254915412083158000783976845952786",
+            "high": "86260979059522539532333296980817522118666994398015430515215826850519961338501651149292175661509933612054913778111940927213611085963664743731003204095028905773382507141181715205263789666911119883338103360931411351254915412083158000783976862730001",
+            "candidates": 9129
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-500",
+      "N": "18971941337486266563305347433172025272371835919534283031845811230624504588707687605943212347625766427494554764419515427586743205659317254669946604982419730160103812521528540068803151640161162396312837062979326593940508107758169447860417214110246410380402787011098086642148000255604546876251377453934182215494821277335671735153472656328448001134940926442438440198910908603252678814785060113207728717281994244511323201949222955423789860663107489107472242561739680319169243814676235712934292299974411361",
+      "bits": 1659,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-500"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-500"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-500"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-500"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 4117,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 4238,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 121,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 539,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 5607283327,
+        "resumed_wall_ns": 11489182,
+        "main-portfolio_wall_ns": 562409390,
+        "baseline_observed_components_ns": 1005957461
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "8711358410141616154282494651573768605925413080062627682618972595233474566772892598727092949851303937373733138486756843724972083776845965515968755635372124544107636250806163896894272861961167345183271729917247609192403870833106211492905393863136123815",
+        "last_checked_sum": "8711358410141616154282494651573768605925413080062627682618972595233474566772892598727092949851303937373733138486756843724972083776845965515968755635372124544107636250806163896894272861961167345183271729917247609192403870833106211492905393863169678246",
+        "next_sum": "8711358410141616154282494651573768605925413080062627682618972595233474566772892598727092949851303937373733138486756843724972083776845965515968755635372124544107636250806163896894272861961167345183271729917247609192403870833106211492905393863169678247",
+        "gap_lower_bound": "764597526629801245215604737169020913706904416801131458283232230628942735802861226640239965169695615548121003531740409497963027755",
+        "gap_lower_bound_bits": 429,
+        "remaining_safe_sum_interval": [
+          "8711358410141616154282494651573768605925413080062627682618972595233474566772892598727092949851303937373733138486756843724972083776845965515968755635372124544107636250806163896894272861961167345183271729917247609192403870833106211492905393863169678247",
+          "6323980445828755521101782477724008424123945306511427677281937076874834862902562535314404115875255475831518254806505142528914401886439084889982201660806576720034604173842846689601050546720387465437612354326442197980169369252723149286805738036748803460134262337032695547382666751868182292083792484644727405164940425778557245051157552109482667044980308814146146732970302867750892938261686704402576239093998081503774400649740985141263286887702496369157414187246560106389747938225411904311430766658137123"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "8711358410141616154282494651573768605925413080062627682618972595233474566772892598727092949851303937373733138486756843724972083776845965515968755635372124544107636250806163896894272861961167345183271729917247609192403870833106211492905393863136123815",
+            "high": "8711358410141616154282494651573768605925413080062627682618972595233474566772892598727092949851303937373733138486756843724972083776845965515968755635372124544107636250806163896894272861961167345183271729917247609192403870833106211492905393863152901030",
+            "candidates": 2053
+          },
+          {
+            "source": "resumed.json",
+            "low": "8711358410141616154282494651573768605925413080062627682618972595233474566772892598727092949851303937373733138486756843724972083776845965515968755635372124544107636250806163896894272861961167345183271729917247609192403870833106211492905393863152901031",
+            "high": "8711358410141616154282494651573768605925413080062627682618972595233474566772892598727092949851303937373733138486756843724972083776845965515968755635372124544107636250806163896894272861961167345183271729917247609192403870833106211492905393863169678246",
+            "candidates": 2064
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-2048",
+      "N": "25195908475657893494027183240048398571429282126204032027777137836043662020707595556264018525880784406918290641249515082189298559149176184502808489120072844992687392807287776735971418347270261896375014971824691165077613379859095700097330459748808428401797429100642458691817195118746121515172654632282216869987549182422433637259085141865462043576798423387184774447920739934236584823824281198163815010674810451660377306056201619676256133844143603833904414952634432190114657544454178424020924616515723350778707749817125772467962926386356373289912154831438167899885040445364023527381951378636564391212010397122822120720357",
+      "bits": 2048,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-2048"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-2048"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-2048"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-2048"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 25137,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 25920,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 783,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 534,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 8395566080,
+        "resumed_wall_ns": 70411993,
+        "main-portfolio_wall_ns": 901433678,
+        "baseline_observed_components_ns": 796124770
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "317464382100782408348965017322126015158716926889619431591453255507159940161499896808557286519136202265342804112380042929506838960945633681292337150445257869342811478426954879067740979582077946333668137472468040723329640533975453838906713648276014763971592987242466070225698746094968296678190574284195669615689",
+        "last_checked_sum": "317464382100782408348965017322126015158716926889619431591453255507159940161499896808557286519136202265342804112380042929506838960945633681292337150445257869342811478426954879067740979582077946333668137472468040723329640533975453838906713648276014763971592987242466070225698746094968296678190574284195703170120",
+        "next_sum": "317464382100782408348965017322126015158716926889619431591453255507159940161499896808557286519136202265342804112380042929506838960945633681292337150445257869342811478426954879067740979582077946333668137472468040723329640533975453838906713648276014763971592987242466070225698746094968296678190574284195703170121",
+        "gap_lower_bound": "145961207446536617059112653730363144784613933213151817403717838611137343647386589464725377285149709991071288561764459631662742897415687607828443013790551187595",
+        "gap_lower_bound_bits": 526,
+        "remaining_safe_sum_interval": [
+          "317464382100782408348965017322126015158716926889619431591453255507159940161499896808557286519136202265342804112380042929506838960945633681292337150445257869342811478426954879067740979582077946333668137472468040723329640533975453838906713648276014763971592987242466070225698746094968296678190574284195703170121",
+          "8398636158552631164675727746682799523809760708734677342592379278681220673569198518754672841960261468972763547083171694063099519716392061500936163040024281664229130935762592245323806115756753965458338323941563721692537793286365233365776819916269476133932476366880819563939065039582040505057551544094072289995849727474144545753028380621820681192266141129061591482640246644745528274608093732721271670224936817220125768685400539892085377948047867944634804984211477396704885848151392808006974872171907783592902583272375257489320975462118791096637384943812722633295013481788007842460650459545521463737336799040940706906788"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "317464382100782408348965017322126015158716926889619431591453255507159940161499896808557286519136202265342804112380042929506838960945633681292337150445257869342811478426954879067740979582077946333668137472468040723329640533975453838906713648276014763971592987242466070225698746094968296678190574284195669615689",
+            "high": "317464382100782408348965017322126015158716926889619431591453255507159940161499896808557286519136202265342804112380042929506838960945633681292337150445257869342811478426954879067740979582077946333668137472468040723329640533975453838906713648276014763971592987242466070225698746094968296678190574284195686392904",
+            "candidates": 12566
+          },
+          {
+            "source": "resumed.json",
+            "low": "317464382100782408348965017322126015158716926889619431591453255507159940161499896808557286519136202265342804112380042929506838960945633681292337150445257869342811478426954879067740979582077946333668137472468040723329640533975453838906713648276014763971592987242466070225698746094968296678190574284195686392905",
+            "high": "317464382100782408348965017322126015158716926889619431591453255507159940161499896808557286519136202265342804112380042929506838960945633681292337150445257869342811478426954879067740979582077946333668137472468040723329640533975453838906713648276014763971592987242466070225698746094968296678190574284195703170120",
+            "candidates": 12571
+          }
+        ]
+      }
+    },
+    {
+      "label": "RSA-617",
+      "N": "22701801293785014193580405120204586741061235962766583907094021879215171483119139894870133091111044901683400949483846818299518041763507948922590774925466088171879259465921026597046700449819899096862039460017743094473811056991294128542891880855362707407670722593737772666973440977361243336397308051763091506836310795312607239520365290032105848839507981452307299417185715796297454995023505316040919859193718023307414880446217922800831766040938656344571034778553457121080530736394535923932651866030515041060966437313323672831539323500067937107541955437362433248361242525945868802353916766181532375855504886901432221349733",
+      "bits": 2048,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "RSA-617"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "RSA-617"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "RSA-617"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "RSA-617"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 11917,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 12280,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 363,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 577,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 8447813526,
+        "resumed_wall_ns": 30067494,
+        "main-portfolio_wall_ns": 861585311,
+        "baseline_observed_components_ns": 1518798802
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "301342338835982450092119089516714313578888343207490511703353488600274214385881205319391542926833789486662269554873129708890483863531167312614623665718938585490170838074110017174197841764919168599390071850818740638284920197279638603011504578310198469535869368952628502766112811872969591576312703530018892948160",
+        "last_checked_sum": "301342338835982450092119089516714313578888343207490511703353488600274214385881205319391542926833789486662269554873129708890483863531167312614623665718938585490170838074110017174197841764919168599390071850818740638284920197279638603011504578310198469535869368952628502766112811872969591576312703530018926502591",
+        "next_sum": "301342338835982450092119089516714313578888343207490511703353488600274214385881205319391542926833789486662269554873129708890483863531167312614623665718938585490170838074110017174197841764919168599390071850818740638284920197279638603011504578310198469535869368952628502766112811872969591576312703530018926502592",
+        "gap_lower_bound": "142206688546574989279507084059276323089999177983196174698308049586395101428568173225197674835476200130757836567832860496092346359332809122024772483364343534187",
+        "gap_lower_bound_bits": 526,
+        "remaining_safe_sum_interval": [
+          "301342338835982450092119089516714313578888343207490511703353488600274214385881205319391542926833789486662269554873129708890483863531167312614623665718938585490170838074110017174197841764919168599390071850818740638284920197279638603011504578310198469535869368952628502766112811872969591576312703530018926502592",
+          "7567267097928338064526801706734862247020411987588861302364673959738390494373046631623377697037014967227800316494615606099839347254502649640863591641822029390626419821973675532348900149939966365620679820005914364824603685663764709514297293618454235802556907531245924222324480325787081112132436017254363835612103598437535746506788430010701949613169327150769099805728571932099151665007835105346973286397906007769138293482072640933610588680312885448190344926184485707026843578798178641310883955343505013686988812437774557610513107833355979035847318479120811082787080841981956267451305588727177458618501628967144073783247"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "301342338835982450092119089516714313578888343207490511703353488600274214385881205319391542926833789486662269554873129708890483863531167312614623665718938585490170838074110017174197841764919168599390071850818740638284920197279638603011504578310198469535869368952628502766112811872969591576312703530018892948160",
+            "high": "301342338835982450092119089516714313578888343207490511703353488600274214385881205319391542926833789486662269554873129708890483863531167312614623665718938585490170838074110017174197841764919168599390071850818740638284920197279638603011504578310198469535869368952628502766112811872969591576312703530018909725375",
+            "candidates": 5953
+          },
+          {
+            "source": "resumed.json",
+            "low": "301342338835982450092119089516714313578888343207490511703353488600274214385881205319391542926833789486662269554873129708890483863531167312614623665718938585490170838074110017174197841764919168599390071850818740638284920197279638603011504578310198469535869368952628502766112811872969591576312703530018909725376",
+            "high": "301342338835982450092119089516714313578888343207490511703353488600274214385881205319391542926833789486662269554873129708890483863531167312614623665718938585490170838074110017174197841764919168599390071850818740638284920197279638603011504578310198469535869368952628502766112811872969591576312703530018926502591",
+            "candidates": 5964
+          }
+        ]
+      }
+    },
+    {
+      "label": "number15",
+      "N": "22988759435218277170121997392216783957311450735897131831603169087874069064610733331435766523808263890148792869665446914380554895121357270615755696771725389328633661896706862525257995261022443209337139946031156219710627038380175612153771534195173040872282413909377423804645423531772688741510485604258106264809037525963976948016162791192977147207333625246951604097633582967624878952513079015813389946900519852388818889215414347384594527425310486895252047825058951057766455419695719631136618316547824192053458098781983432197039930276921024315911670035327262268798117341773321276675453739629999478011899764956941784564267",
+      "bits": 2048,
+      "status": "unknown",
+      "records": {
+        "baseline": {
+          "path": "baseline.json",
+          "label": "number15"
+        },
+        "attempts": {
+          "path": "attempts.json",
+          "label": "number15"
+        },
+        "resumed": {
+          "path": "resumed.json",
+          "label": "number15"
+        },
+        "main-portfolio": {
+          "path": "main-portfolio.json",
+          "label": "number15"
+        }
+      },
+      "counts": {
+        "unique_sum_positions": 33554432,
+        "unique_sum_candidates_tested": 60336,
+        "executed_sum_positions": 34603008,
+        "executed_sum_candidates_tested": 62225,
+        "repeated_baseline_positions": 1048576,
+        "repeated_baseline_candidates": 1889,
+        "baseline_trial_prime_tests": 9592,
+        "core_trial_odd_divisions": 49999,
+        "multiplier_windows": 64,
+        "multiplier_raw_coordinate_positions": 65536,
+        "multiplier_k1_positions_already_in_sum_prefix": 1024,
+        "additional_multiplier_k_gt_1_positions": 64512,
+        "multiplier_square_tests": 535,
+        "core_rho_evaluations": 131072,
+        "portfolio_rho_evaluations": 50000,
+        "pm1_pow_calls": 19184,
+        "pm1_pow_exponent_bits": 298682,
+        "pm1_prime_powers_applied": 19184,
+        "pm1_bases_started": 2,
+        "portfolio_progression_blocks": 0,
+        "portfolio_progression_square_tests": 0,
+        "rho_evaluations_executed": 181072
+      },
+      "timings": {
+        "attempts_wall_ns": 8746469986,
+        "resumed_wall_ns": 186149385,
+        "main-portfolio_wall_ns": 887194102,
+        "baseline_observed_components_ns": 834471599
+      },
+      "portfolio": {
+        "route_calls": {
+          "progression": 2,
+          "brent_rho": 1
+        },
+        "status_frequencies": {
+          "progression:span_budget": 2
+        },
+        "reason_frequencies": {},
+        "counts": {
+          "progression_blocks": 0,
+          "progression_square_tests": 0,
+          "progression_certified_steps": 0,
+          "progression_attempted_steps": 0,
+          "rho_steps": 50000,
+          "rho_product_multiplications": 17236,
+          "rho_gcd_calls": 292,
+          "rho_restarts": 4
+        }
+      },
+      "sum_prefix": {
+        "verified_contiguous": true,
+        "first_sum": "303240890614826398086479184559960499937544199899416213326796235550053281374500579974504523970046822187363485969573961956882725723601717115130927260366470008036571064374045702650018344095229753219670106007905385215126106012160735806967329600295130428340515278043944971147348702500733974362028707234903926597406",
+        "last_checked_sum": "303240890614826398086479184559960499937544199899416213326796235550053281374500579974504523970046822187363485969573961956882725723601717115130927260366470008036571064374045702650018344095229753219670106007905385215126106012160735806967329600295130428340515278043944971147348702500733974362028707234903960151837",
+        "next_sum": "303240890614826398086479184559960499937544199899416213326796235550053281374500579974504523970046822187363485969573961956882725723601717115130927260366470008036571064374045702650018344095229753219670106007905385215126106012160735806967329600295130428340515278043944971147348702500733974362028707234903960151838",
+        "gap_lower_bound": "142653959539465891999895089305434506206877735766803859431678140426682032442830344464902096857866306942337835409020422224721653278104021244255094933115303467436",
+        "gap_lower_bound_bits": 526,
+        "remaining_safe_sum_interval": [
+          "303240890614826398086479184559960499937544199899416213326796235550053281374500579974504523970046822187363485969573961956882725723601717115130927260366470008036571064374045702650018344095229753219670106007905385215126106012160735806967329600295130428340515278043944971147348702500733974362028707234903960151838",
+          "7662919811739425723373999130738927985770483578632377277201056362624689688203577777145255507936087963382930956555148971460184965040452423538585232257241796442877887298902287508419331753674147736445713315343718739903542346126725204051257178065057680290760804636459141268215141177257562913836828534752702088269679175321325649338720930397659049069111208415650534699211194322541626317504359671937796648966839950796272963071804782461531509141770162298417349275019650352588818473231906543712206105515941397351152699593994477399013310092307008105303890011775754089599372447257773758891817913209999826003966588318980594854758"
+        ],
+        "segments": [
+          {
+            "source": "attempts.json",
+            "low": "303240890614826398086479184559960499937544199899416213326796235550053281374500579974504523970046822187363485969573961956882725723601717115130927260366470008036571064374045702650018344095229753219670106007905385215126106012160735806967329600295130428340515278043944971147348702500733974362028707234903926597406",
+            "high": "303240890614826398086479184559960499937544199899416213326796235550053281374500579974504523970046822187363485969573961956882725723601717115130927260366470008036571064374045702650018344095229753219670106007905385215126106012160735806967329600295130428340515278043944971147348702500733974362028707234903943374621",
+            "candidates": 30171
+          },
+          {
+            "source": "resumed.json",
+            "low": "303240890614826398086479184559960499937544199899416213326796235550053281374500579974504523970046822187363485969573961956882725723601717115130927260366470008036571064374045702650018344095229753219670106007905385215126106012160735806967329600295130428340515278043944971147348702500733974362028707234903943374622",
+            "high": "303240890614826398086479184559960499937544199899416213326796235550053281374500579974504523970046822187363485969573961956882725723601717115130927260366470008036571064374045702650018344095229753219670106007905385215126106012160735806967329600295130428340515278043944971147348702500733974362028707234903960151837",
+            "candidates": 30165
+          }
+        ]
+      }
+    }
+  ],
+  "csv": {
+    "path": "summary.csv",
+    "sha256": "5520f894178ddd6a33a020de4243985ba1293cb9921cdbc6e29e453be6153274"
+  }
+}

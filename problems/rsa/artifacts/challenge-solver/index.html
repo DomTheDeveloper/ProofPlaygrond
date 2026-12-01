@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Residues to Recovery — Challenge trials</title>
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/artifacts/challenge-solver/">
+<style>
+:root{color-scheme:light;--ink:#172640;--blue:#195ba6;--line:#d7e0eb;--soft:#f1f6fb}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:17px/1.65 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:2.5rem 1.5rem 5rem}a{color:var(--blue)}nav{font-size:.9rem}
+header{padding:3rem 0 2rem;border-bottom:1px solid var(--line)}.eyebrow{letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;font-weight:700;color:var(--blue)}h1{font-size:clamp(2.4rem,6vw,4.7rem);line-height:1.08;letter-spacing:-.04em;max-width:850px;margin:.7rem 0 1.3rem}h2{line-height:1.25;margin-top:2.7rem}.lead{font-size:1.25rem;max-width:850px}.note{background:var(--soft);padding:1.3rem 1.5rem;border-left:4px solid var(--blue);margin:2rem 0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2rem 0}.metric{border:1px solid var(--line);padding:1.2rem}.metric strong{font-size:2rem;display:block}.metric span{font-size:.9rem}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;padding:.8rem;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft)}pre{overflow:auto;background:#142238;color:#edf5ff;padding:1.2rem;font-size:.9rem;border-radius:4px}code{font-family:ui-monospace,monospace}.links{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem}li{margin:.5rem 0}footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-size:.9rem}@media(max-width:650px){.metrics{grid-template-columns:1fr}main{padding:1.5rem 1rem 3rem}}
+</style>
+</head>
+<body><main>
+<nav><a href="../../">RSA collection</a> / <a href="../">Research evidence</a></nav>
+<header><p class="eyebrow">Verified computation · completed experiments</p>
+<h1>From Residues<br>to Recovery</h1>
+<p class="lead">A bounded <code>solve(x)</code>, exact continuation, and measured attempts on the repository’s actual challenge integers.</p>
+<p class="links"><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/challenge-solver/README.md">Full report</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/code/atlas-maps">Solver code</a><a href="../../challenges.txt">Exact targets</a><a href="summary.csv">Results CSV</a><a href="summary.json">Summary JSON</a></p></header>
+<div class="note"><strong>No challenge factor was found.</strong> The searches completed their declared work. A finite exclusion, a budget abstention, and an exhausted probabilistic-style walk have different meanings; the records preserve those differences.</div>
+<div class="metrics"><div class="metric"><strong>29</strong><span>actual stored challenge targets</span></div><div class="metric"><strong>33,554,432</strong><span>contiguous sum positions checked per target</span></div><div class="metric"><strong>0</strong><span>verified challenge factorizations</span></div></div>
+<h2>What the run covered</h2>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Declared work</th><th>Observed result</th></tr></thead><tbody>
+<tr><td>Shared factors and trial divisors</td><td>406 target pairs; trial bound 100,000</td><td>No proper divisor</td></tr>
+<tr><td>Adaptive sum search</td><td>Two adjoining windows of 16,777,216 raw positions per target</td><td>Complete prefixes; every surviving candidate exactly checked</td></tr>
+<tr><td>Multiplier windows</td><td>64 squarefree multipliers, 1,024 positions each</td><td>No proper divisor</td></tr>
+<tr><td>Pollard p−1</td><td>Bound 100,000, bases 2 and 3</td><td>No proper GCD</td></tr>
+<tr><td>Brent rho</td><td>131,072 evaluations plus 50,000 on distinct N-seeded walks per target</td><td>No proper divisor</td></tr>
+<tr><td>Progression domains</td><td>Two automatic domains per target</td><td>All 58 declined at the span budget; no domain excluded</td></tr>
+</tbody></table></div>
+<p>The 973,078,528 sum positions across the cohort include modularly rejected values. The surviving sums required 403,009 exact candidate checks. They are not 973 million integer square-root tests. The earlier baseline prefix overlaps these intervals and is not added again.</p>
+<p class="links"><a href="baseline.json">Historical baseline</a><a href="attempts.json">Expanded run</a><a href="resumed.json">Resumed windows</a><a href="main-portfolio.json">Additional routes</a><a href="inputs.json">Provenance</a></p>
+<h2>The useful improvement</h2>
+<p>The multiplier stage screens <code>A² − 4kN</code> with exact residue masks before taking an integer square root. On two synthetic large inputs, complete cold calls were about 30–33 times faster at the same raw coverage. This measures one search component, not full RSA factorization.</p>
+<div class="table-wrap"><table><thead><tr><th>Input bits</th><th>Scalar square tests</th><th>Filtered tests</th><th>Cold scalar</th><th>Cold filtered</th></tr></thead><tbody><tr><td>928</td><td>65,536</td><td>581</td><td>159.60 ms</td><td>4.84 ms</td></tr><tr><td>2,048</td><td>65,536</td><td>555</td><td>245.76 ms</td><td>8.08 ms</td></tr></tbody></table></div>
+<p><a href="multiplier-comparison.json">Exact measurements and reproducer</a> · <a href="multiplier-checks.json">Independent square-witness checks</a></p>
+<h2>A real recovery interface</h2>
+<pre>from solve import solve
+
+answer = solve(47897)
+assert answer["status"] == "factored"
+assert answer["factors"] == [227, 211]
+assert answer["p"] * answer["q"] == 47897</pre>
+<p>Use this example from <code>problems/rsa/code/atlas-maps</code>. The direct core returns a verified split, a prime only after exhaustive divisor coverage, or <code>unknown</code> with its exact search limits and next sum cursor. The existing atlas API retains its prior features and factor ordering.</p>
+<h2>Validation and limits</h2>
+<p>All integers from 2 through 4,096 passed independent checks. Fifteen validation groups cover budget boundaries, square cases, saturation recovery, multipliers, supplied hints and exact continuation. The 58 prespecified controls yielded 56 splits. Every large control was deliberately structured; those successes are not evidence of generic RSA recovery.</p>
+<p><a href="checks.json">Core verification</a> · <a href="integration-checks.json">API compatibility checks</a> · <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/challenge-solver/README.md#reproduction">Reproduction commands</a></p>
+<p>The outstanding research problem is candidate location: obtaining, from N alone, a useful interval or ranking that reaches the true factor sum at a competitive total cost. Faster local rejection helps search; it does not supply that missing global information.</p>
+<footer><a href="../../papers/residue-lifts/">The Residue Engine</a> · <a href="../solver-strength/">Earlier solver capability audit</a> · <a href="../../RESEARCH-INDEX.md">Research index</a></footer>
+</main></body></html>
