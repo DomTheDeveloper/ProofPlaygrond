@@ -1,0 +1,216 @@
+# The curved floor-sum reduction for integer factorization, and its class-number barrier
+
+**An honest open-problem note.** This write-up states, as precisely as we can, a reduction
+that the sawtooth/cavity program keeps rediscovering from different directions — *factoring
+reduces to fast exact counting of lattice points in a thin strip under a polynomial
+approximation of the hyperbola `y = N/x`* — and then explains, with proofs and citations,
+why every realization we have tried hits the **same** wall. The wall has a name:
+**computing the relevant counts is as hard as computing imaginary-quadratic class numbers**,
+which is believed strictly harder than factoring itself.
+
+**Nothing here factors RSA-280 or beats any factoring record.** Every "public" quantity we
+reach is *factoring-equivalent*: you can only evaluate it quickly if you can already factor.
+The value of the note is a clean, verified map of why that is, and a sharply posed open
+problem at the end.
+
+All claims below are checked by code in [`../../graph/code/`](../../graph/code/)
+(`cavity_curved_envelope.py`, `poly_floor_sum.py`, `nonlinear_cancellation.py`,
+`cavity_cancellation.py`, `dedekind_fourier_oracles.py`, `curved_counter_problem.py`).
+
+---
+
+## 1. The reduction
+
+Fix `N = pq` balanced (`p, q ≈ √N`). On a window `[L, L+Δ]` the hyperbola branch `y = N/x`
+is convex, and its truncated Taylor/geometric series gives integer-polynomial envelopes
+that **bracket** it: for `x = L+u`,
+
+```
+T_{d+1}(u) ≤ N/(L+u) ≤ T_d(u),   T_d(u) = (N/L) Σ_{j=0}^d (−u/L)^j,
+gap = T_d − T_{d+1} = N u^{d+1} / L^{d+2}.
+```
+
+(The same geometry — line, parabola, higher Taylor polynomials around `√N` — was published
+by *A Geometric Approach to Integer Factorization*, arXiv:1802.03658; that work **detects**
+an integer point by a perfect-square test and claims no sub-`√N` bound. Our reformulation is
+to **count** lattice points in the strip, which is the part that connects to floor-sums and
+to class numbers.)
+
+Writing `T_d = P_d(u)/D` with `D = L^{d+1}`, the number of candidate factor pairs in the
+cavity over the window is the **floor-sum difference**
+
+```
+C_d(window) = Σ_u ( ⌊P_d(u)/D⌋ − ⌊P_{d+1}(u)/D⌋ ).
+```
+
+A factor `p ∈ [L,L+Δ]` forces a lattice point in the strip, so `C_d = 0` is an exact
+*empty-window certificate*, and a prefix-count binary search over the window **recovers the
+factor** once a counter exists. Hence:
+
+> **Reduction.** An exact counter for `C_d` running in time `T(Δ)` yields deterministic
+> factoring in time `(#windows) · T(Δ)`. With the constant-volume window
+> `Δ = N^{1/2 − 1/(d+2)}` (where the strip holds `O(1)` points), `#windows = N^{1/(d+2)}`,
+> so a counter of cost `Δ^α` gives total `N^{α/2 + (1−α)/(d+2)} → N^{α/2}` as `d → ∞`.
+
+The payoff ledger (verified symbolically in `curved_counter_problem.py`):
+
+| counter cost `Δ^α` | factoring cost (`d→∞`) | vs. the walls |
+|---|---|---|
+| `α = 1` (scan) | `N^{1/2}` | trial division |
+| `α = 1/2` (hyperbola method) | `N^{1/4}` | ties the *classical* Pollard–Strassen threshold |
+| `α < 1/2` (**any**) | `N^{α/2} < N^{1/4}` | would beat it |
+| polylog, `d ≥ 4` | `N^{1/6}` | below `N^{1/4}` |
+| polylog, `d ∼ log N/log log N` | `poly(log N)` | polynomial factoring |
+
+So **the entire prize is the exponent `α` of an exact counter** for the degree-`d` polynomial
+floor-sum. The divisor-summatory tradition already supplies the folklore endpoints: the
+difference `D(N) − D(N−1) = d(N)` detects divisors (Dirichlet's hyperbola method sums `d(n)`
+*without* factoring each `n`), and the best known *single-value* `D(N)` is `O(N^{1/3})`
+(Sladkey, arXiv:1206.3369; `N^{1/3+o(1)}` Polymath). We found **no** prior source framing
+"difference the divisor sum / count a thin hyperbolic strip" as a *factoring primitive* — it
+is true by definition but, as far as the literature search went, unwritten as a reduction.
+
+---
+
+## 2. What is actually known about the counter (the complexity ledger)
+
+- **Linear floor-sum `Σ ⌊(ai+b)/m⌋` is genuinely polylog** — `O(log m)` by the
+  Euclidean/Stern–Brocot recursion (AtCoder Library `floor_sum`), which *is* a Dedekind-sum
+  computation via Rademacher reciprocity. Even `Σ i·⌊·⌋` and `Σ⌊·⌋²` stay polylog (Binner,
+  arXiv:2107.08308) — because the floor **argument** is still linear. This is `d = 0`.
+- **Degree `≥ 2` (parabola and up): no polylog algorithm is known.** Counting lattice points
+  under a parabola is in the divisor/Gauss-circle tier; the best known *exact* methods are
+  polynomial-sublinear (`n^{1/3}`–`n^{2/3}`, convex-hull + Stern–Brocot hull walk). The
+  structural reason: the partial sawtooth sum of a quadratic is an **incomplete quadratic
+  Gauss/Weyl sum with no finite reciprocity**. (The *complete*/full-period sum is polylog via
+  Gauss reciprocity — see §3, which is exactly where the hardness surfaces.) There is no
+  proven lower bound ruling out a future polylog algorithm — the honest status is "none
+  known," not "impossible."
+- **The factoring walls, stated precisely.** `N^{1/4}` (Pollard 1974 / Strassen 1977;
+  Bostan–Gaudry–Schost 2007; Costa–Harvey 2014) is the **classical, structural** wall — it is
+  simultaneously Pollard–Strassen's FFT sweep length and Coppersmith's largest LLL-resolvable
+  window (meet-in-the-middle of "search the interval" vs. "shrink the interval"). But it is
+  **no longer the record**: Hittmeir 2020 (`N^{2/9}`) and **Harvey 2021 (`N^{1/5}`,
+  Math. Comp. 90, arXiv:2010.05450)** broke it; `N^{1/5}` is the current unconditional
+  deterministic frontier for general `N` (still so in 2025–26). GNFS is heuristic `L[1/3]`.
+  So a counter with `α < 2/5` would be needed even to touch the *record*, and `α` polylog at
+  growing `d` to threaten GNFS.
+
+---
+
+## 3. The barrier: the degree-2 count is a class number
+
+This is the decisive, verified finding (`nonlinear_cancellation.py`,
+`dedekind_fourier_oracles.py`). For the branch/lift evaluator, computing the quadratic
+floor-sum reduces to the full-period value `Σ_{i<p}(i² mod p)`, and
+
+```
+Σ_{i=0}^{p-1} (i² mod p) = p(p−1)/2 + Σ_{a=1}^{p-1} (a/p)·a,
+```
+
+where the character term is **Dirichlet's class number** (Dirichlet 1839): for prime
+`p ≡ 3 (mod 4)`, `p > 3`,
+
+```
+Σ_{a=1}^{p-1} (a/p)·a = − p · h(−p).
+```
+
+We verified this against independently computed class numbers — `h(−83)=3`, `h(−283)=3`,
+`h(−1607)=27`, `h(−2399)=59` — exactly. And:
+
+- **`h(−D)` has no known classical polylog algorithm.** Best unconditional is Shanks
+  baby-step/giant-step `O(D^{1/4})`; best asymptotic is subexponential `L[1/2]`
+  (Hafner–McCurley 1989, GRH). The only polynomial algorithm is quantum (Hallgren 2002).
+- **Class groups are believed *strictly harder* than factoring** — `L[1/2]` vs. GNFS
+  `L[1/3]` — which is precisely why imaginary-quadratic class groups are used as
+  hidden-order groups in time-lock crypto / VDFs. Conversely, factoring `≤` class-group
+  computation is classical (genus theory / ambiguous forms: Šimerka; Schoof 1982;
+  Schnorr–Lenstra 1984; Mosunov arXiv:1502.07953). No reduction the other way is known.
+
+So the quadratic counter is not merely "hard": a sub-`√` version would compute class numbers
+faster than any known method. The analytic coincidence "lattice points under a parabola ↔
+class numbers of imaginary quadratic fields" is itself known (Córdoba; Chamizo–Pastor
+arXiv:1611.04498; Chamizo–Iwaniec) — but only as an **error-term / mean-value** identity.
+**Fusing it into a statement about the *computational* cost of the exact count appears to be
+new**, and it is the honest crux of this program.
+
+Independently, a limiting argument closes the door on *all* degrees at once: as `d → ∞` the
+envelopes converge to the hyperbola, the strip collapses onto the divisors, and the prefix
+count becomes the divisor count — so a counter that stayed polylog for every `d` would factor
+in polylog. Some degree must be hard; §3 says the hardness is already class-number-grade at
+`d = 2`.
+
+---
+
+## 4. Why every "public" shortcut is a restatement, not a reduction
+
+The program has produced several beautiful identities that *look* like they move the hidden
+factor sum `s = p+q` into public view. Each is **correct** and each is **factoring-equivalent**
+(verified in `dedekind_fourier_oracles.py`, `cavity_cancellation.py`):
+
+- **Dedekind reciprocity oracle.** `s² = 12N(s(p,q)+s(q,p)) + 5N − 1` is exact (Rademacher
+  reciprocity). But `D = s(p,q)+s(q,p)` lives on the **secret** pair; `s(a,N)` for *known* `a`
+  is `O(log)` (depth ≈ 11, in P) and leaks nothing. An exact oracle, not a route from `N`.
+- **Collision count = Pillai's gcd-sum.** `C(N) = #{(x,y) mod N : x² ≡ y²} = (2p−1)(2q−1) =
+  4N − 2s + 1` has a *public* definition, but via the quadratic Gauss sum `|G_N(a)|² = N·gcd(a,N)`
+  it equals `Σ_{a<N} gcd(a,N)` = **Pillai's function** `= ∏_i (2p_i − 1)` — a function of the
+  **factorization**. Evaluating it *is* factoring; direct evaluation is `Θ(N)`.
+- **"Sparse anomaly" = a factor.** The Fourier energies are `gcd(a,N)`: flat `1` except at
+  multiples of `p` or `q`. "Find the first frequency with energy `> 1`" is finding a
+  factor — the anomalies have density `∼ 2/√N`, so locating one costs `∼ √N` (measured: the
+  first anomaly sits at `a = min(p,q)`). You can *query* any single energy in polylog; you
+  cannot *locate* the rare anomaly without a factor. The Fourier route is a perfect circle.
+- **Exact sieve density.** `R_ℓ(N) = (ℓ + (N|ℓ))/2` residues of `s` survive mod `ℓ`
+  (verified) — a clean ≈1-bit-per-prime theorem replacing the earlier empirical one. It
+  **narrows** the candidate set but never isolates `s`: reaching `O(1)` needs `∼ bits(N)/2`
+  primes and an exponential interval scan.
+
+And the two **cancellation** methods (counting a floor-sum difference without either sum):
+Claim 1 (`C = Σ_j #{x : P(x) ≡ −j, E(x) ≥ j}`) is an exact reindexing, cost `O(E_max)`;
+Claim 2 (for `D = ℓ^k`, `ℓ ≡ 3 mod 4`, under `2(b²−4ac) ≡ 4a(E+1)`) uses the symmetry
+`δ_{E+1−j} ≡ −δ_j` and the `−1`-QNR pairing to count a **constant-offset symmetric band** in
+`O(k)` — a genuine new tool (verified 288/288). **But neither reaches the cavity:** the cavity
+offset `E(u) = N u^{d+1}/L` is **variable and curved**, with `E_max ∼ D^{5/6}…D ≫ √D`
+(verified). So Claim 1 on the cavity costs more than the `√D` affine method, and Claim 2's
+constant-offset regime is not the cavity at all — and, tellingly, Claim 2 is fast *precisely
+because* the quadratic-residue / class-number content **cancels** under the `−1` pairing. The
+cavity count is the quantity that *carries* that content; it cannot shed it.
+
+---
+
+## 5. The open problem
+
+> **Problem.** Give an exact algorithm for `Σ_{i<n} ⌊P(i)/D⌋`, for the cavity-envelope
+> polynomials `P` of degree `d ≥ 2` and `D = L^{d+1}`, running in time `Δ^α` with `α < 1/2`
+> in the window width (ideally `polylog`).
+
+By §1 this is equivalent to deterministic factoring below the classical `N^{1/4}` threshold
+(and, at growing `d`, below the `N^{1/5}` record and toward polynomial time). By §3 it is at
+least as hard as computing imaginary-quadratic class numbers, for which the best known
+classical bound is subexponential `L[1/2]` — so a positive answer would be a major result in
+computational number theory in its own right, not merely a factoring record. By the limiting
+argument it cannot hold for all `d` simultaneously. **Where, as a function of `d`, the counter
+transitions from the polylog linear base case to class-number hardness is the real question,
+and it is open.**
+
+If such a counter is ever constructed and checked against brute force, it must be treated as a
+**halt-and-verify** event: emit the exact cost-claim line `(method, input bit-length, measured
+exponent)` and audit it against the `N^{1/5}` record before any public claim.
+
+---
+
+## 6. Novelty and credit
+
+- The **reduction** (fast curved-strip counting ⟹ factoring) belongs to the
+  divisor-summatory / Dirichlet-hyperbola tradition; it is folklore-by-definition and should
+  not be claimed as wholly new. The polynomial-envelope-of-`N/x` *geometry* is published
+  (arXiv:1802.03658, as detection not counting).
+- The **class-number ingredients** are all prior art and must be cited: the first-moment
+  identity (Dirichlet 1839); `h(−D)` complexity (Shanks; Hafner–McCurley 1989); factoring ≤
+  class-group (Schoof 1982; Schnorr–Lenstra 1984; Mosunov); the analytic parabola ↔
+  class-number link (Córdoba; Chamizo–Pastor; Chamizo–Iwaniec).
+- The piece that appears **unpublished** is the fusion: stating the *computational* hardness
+  of exactly counting lattice points under the factoring cavity's parabola as a class-number
+  barrier, and using it to explain why this whole family of sawtooth/cavity methods sits on
+  the `N^{1/4}` structural wall. That is the contribution this note records — a barrier, not a
+  break.
