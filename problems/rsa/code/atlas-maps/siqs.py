@@ -26,6 +26,7 @@ from math import gcd, isqrt, log, exp, sqrt
 from random import Random
 
 from quadratic_sieve import tonelli_shanks, legendre
+from cfrac import _is_prime
 
 
 def _auto_params(N):
@@ -79,10 +80,16 @@ def _choose_a_primes(primes, sqrt_mod, target_a, rng, N):
     return sorted(chosen), A
 
 
-def siqs(N, *, B=None, M=None, extra=24, max_polys=60000, seed=0, selfcheck=True):
-    """Factor N by SIQS. Returns (factor, stats)."""
+def siqs(N, *, B=None, M=None, extra=24, max_polys=60000, seed=0, selfcheck=True,
+         large_prime=True):
+    """Factor N by SIQS. Returns (factor, stats).
+
+    With ``large_prime`` (Tier A #3 on the dominant sieve), a sieve value smooth
+    but for one leftover prime P (base < P <= bound^2) is kept as a partial; two
+    partials sharing P combine into a full relation (its P^2 is an even power).
+    """
     stats = {"method": "siqs", "fb_size": 0, "interval_M": 0, "relations": 0,
-             "polynomials": 0, "a_values": 0}
+             "polynomials": 0, "a_values": 0, "partials": 0, "combined": 0}
     if N % 2 == 0:
         return 2, stats
     r = isqrt(N)
@@ -108,6 +115,8 @@ def siqs(N, *, B=None, M=None, extra=24, max_polys=60000, seed=0, selfcheck=True
     target_a = max(3, isqrt(2 * N) // max(1, M))
     size = 2 * M
     relations = []
+    partials = {}
+    lp_bound = min(B * B, 1 << 26) if large_prime else 1
     seen = set()
     target = nprimes + extra
     npoly = 0
@@ -212,6 +221,19 @@ def siqs(N, *, B=None, M=None, extra=24, max_polys=60000, seed=0, selfcheck=True
                     if root not in seen:
                         seen.add(root)
                         relations.append((root, exps, sign))
+                elif large_prime and B < v <= lp_bound and _is_prime(v):
+                    root = (A * x + Bcur) % N
+                    if v in partials:
+                        r2, exps2, sign2 = partials[v]
+                        merged = dict(exps)
+                        for p, e in exps2.items():
+                            merged[p] = merged.get(p, 0) + e
+                        merged[v] = 2          # even power -> invisible to GF(2) parity
+                        relations.append((root * r2 % N, merged, sign ^ sign2))
+                        stats["combined"] += 1
+                    else:
+                        partials[v] = (root, exps, sign)
+                        stats["partials"] += 1
             npoly += 1
             stats["polynomials"] = npoly
             stats["relations"] = len(relations)

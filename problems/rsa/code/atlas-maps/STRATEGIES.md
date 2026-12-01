@@ -343,8 +343,9 @@ priority / payoff order:
    as partials; two partials sharing `P` multiply into a full relation (its `P²`
    is even, invisible to the GF(2) parity). Measured ~2× fewer CF steps and it
    extends CFRAC's reach (110-bit where plain CFRAC fails the step budget).
-   Still open: 2LP/3LP with union-find cycle-finding, and porting 1LP to
-   SIQS/MPQS (same idea, bigger payoff on the dominant sieve).
+   **1LP is now also in SIQS** (`siqs.py`, `large_prime=True`, default), where
+   the payoff is larger: measured **2.5–3.4× faster** (128-bit 21 s → 8.4 s,
+   96-bit 1.86 s → 0.54 s). Still open: 2LP/3LP with union-find cycle-finding.
 4. **Native code + parallelism.** Sieving and per-polynomial work are
    embarrassingly parallel; the existing C/GMP infra is the lever. Multi-core +
    SIMD bucket sieving is how SIQS reaches its ceiling in wall-clock.
