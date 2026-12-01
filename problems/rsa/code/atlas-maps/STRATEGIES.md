@@ -427,6 +427,32 @@ file: deriving it from `N` is factoring. The arithmetic was exercised on RSA-280
 and RSA-2048 endpoints, but no challenge candidate was decoded and no region was
 shown to contain a factor.
 
+## 11. The wall, measured (candidate-location cost curves)
+
+`candidate_extraction_demo.py` runs the three candidate-extraction strategies on
+balanced / close / unbalanced semiprimes (20–40 bit) and logs full cost, to show
+the exponential wall as data rather than argument. Balanced-input log-log slopes
+(`cost ~ N^slope`), 6-sample means:
+
+| strategy | metric | measured slope | meaning |
+| --- | --- | ---: | --- |
+| sieve the sum interval | positions scanned | **0.46** | `~N^{1/2}` |
+| streaming CRT | positions scanned | **0.46** | identical scan |
+| streaming CRT | disc-tests | — | scan `/ ~2^k` (constant-factor filter) |
+| MITM (Pollard–Strassen) | giant steps | **0.26** | **`~N^{1/4}`, the √-of-search** |
+| MITM (Pollard–Strassen) | multiplications | **0.50** | `~N^{1/2}` naive (FFT → `Õ(N^{1/4})`) |
+
+So the residue filter is a constant-factor win (same `N^{1/2}` scan, ~`2^k`×
+fewer exact tests), and meet-in-the-middle buys exactly the square root —
+`N^{1/4}` giant steps, the 1976 Pollard–Strassen / BSGS bound, beaten by Harvey's
+`N^{1/5}`. **Close factors are trivial** (the sieve finds them at candidate ~1 at
+every size); **unbalanced** sums overshoot the interval so the sum-sieve caps out,
+while MITM finds the small factor in ~1 block. Every path is exponential in the
+bit length. This is the empirical form of the boxed central question — producing
+`≤ b^c` candidate sums from `N` in `≤ b^d` work would be factoring in P — which
+nothing in the framework moves. Run: `python candidate_extraction_demo.py`
+(record in `challenges-extraction-demo.json`).
+
 ## References
 
 - R. S. Lehman, *Factoring large integers*, Math. Comp. 28 (1974).
