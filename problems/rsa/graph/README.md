@@ -52,8 +52,25 @@ sub-exponential; it does not.
 |---|---|
 | [`code/mult_graph.py`](code/mult_graph.py) | build the forward DAG; critical path; bit routes; interaction graph / treewidth |
 | [`code/graph_factor.py`](code/graph_factor.py) | graph algorithms on the inverse graph; measured exponential search |
+| [`code/fast_factor.py`](code/fast_factor.py) | **combine** the multiplication / 2-adic / lattice / sieve graphs to kill nodes; measure the plateau |
+| [`code/bit_transform_correlation.py`](code/bit_transform_correlation.py) | does the min number of bit transformations predict factoring difficulty? (scale-controlled) |
 | [`code/export_graph_data.py`](code/export_graph_data.py) | emit `data.json` for the explorer |
 | `index.html`, `data.json` | the static, no-backend visualizer |
+
+## How fast can we make it? (node-killing vs the wall)
+
+See [`FAST-FACTOR.md`](FAST-FACTOR.md). Combining the graphs **kills nodes hard**
+per instance (median ~90× fewer than the basic search: the 2-adic lift forces `q`,
+the Fermat residue wheel collapses small-gap cases) — but the **exponent does not
+improve** (`~N^{0.9..1.0}`, *worse* than classical rho `N^{1/4}` / HH `N^{1/5}`,
+which use number-theoretic structure the bit circuit doesn't expose). The
+treewidth `Θ(k)` of `K(k,k)` is invariant under simplification, compression and
+"graph time compression" (= AND/OR node caching, which *matches* `2^{treewidth}`
+but provably can't beat it). And no N-only *minimum-bit-transformation* count
+predicts difficulty once bit-size scale is controlled for — the only predictor is
+the hidden factors' own structure. Literature-grounded (treewidth: Bodlaender 1998,
+Dechter 1999, Markov–Shi 2008; BDD blow-up: Bryant 1991; SAT-factoring: Mosca–
+Verschoor 2022; resolution lower bound: Liew 2026).
 
 ## Roadmap
 
