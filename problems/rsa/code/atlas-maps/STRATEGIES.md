@@ -343,8 +343,9 @@ priority / payoff order:
    as partials; two partials sharing `P` multiply into a full relation (its `P²`
    is even, invisible to the GF(2) parity). Measured ~2× fewer CF steps and it
    extends CFRAC's reach (110-bit where plain CFRAC fails the step budget).
-   Still open: 2LP/3LP with union-find cycle-finding, and porting 1LP to
-   SIQS/MPQS (same idea, bigger payoff on the dominant sieve).
+   **1LP is now also in SIQS** (`siqs.py`, `large_prime=True`, default), where
+   the payoff is larger: measured **2.5–3.4× faster** (128-bit 21 s → 8.4 s,
+   96-bit 1.86 s → 0.54 s). Still open: 2LP/3LP with union-find cycle-finding.
 4. **Native code + parallelism.** Sieving and per-polynomial work are
    embarrassingly parallel; the existing C/GMP infra is the lever. Multi-core +
    SIMD bucket sieving is how SIQS reaches its ceiling in wall-clock.
@@ -514,6 +515,24 @@ witness, at a cost below the saving, is the same wall as everywhere else in this
 file: deriving it from `N` is factoring. The arithmetic was exercised on RSA-280
 and RSA-2048 endpoints, but no challenge candidate was decoded and no region was
 shown to contain a factor.
+
+## 10b. The power-sum collapse theorem, as a sieve (verified)
+
+The strongest sieve-specific result in the sawtooth line, independently
+reproduced in `powersum_collapse.py`. For an odd prime `ℓ∤N` and a proposed
+factor sum `s=p+q`: the power sums `T_k=p^k+q^k` obey `T_0=2, T_1=s,
+T_k=s·T_{k-1}−N·T_{k-2}`, so **passing the entire infinite family of degree
+filters ⟺ `s²−4N` is a square mod `ℓ²`** (⟺ `z²−sz+N` splits mod `ℓ²` ⟺ a real
+pair `(p,q)` exists mod `ℓ²`, which realizes every `T_k` at once). So the family
+collapses to one QR-mod-`ℓ²` test — more degrees buy nothing. A direct `ℓ³` test
+is **strictly stronger**, rejecting some family-passers, exactly in the ramified
+case `ℓ | s²−4N`. Brute-force verification: family == disc-square set mod `ℓ²`
+(50/50), degrees 1–6 already collapse to it (50/50), and `ℓ³` strictly stronger
+in 21/50 trials — every such `s` ramified, as predicted. `allowed_sums(N, ℓ, e)`
+/ `passes(...)` expose the collapsed filter (`e=2` family, `e=3` the stronger
+ramified test). This says *exactly* when another million degrees are redundant
+and where new information (the `ℓ³` level) can enter — but it is still a
+constant-factor residue filter, subject to §11's wall.
 
 ## 11. The wall, measured (candidate-location cost curves)
 
