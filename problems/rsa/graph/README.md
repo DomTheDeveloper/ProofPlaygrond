@@ -76,6 +76,28 @@ It is **never slower than its best member** (it *contains* them), and
 vs the exponential bit search. Still exponential (best deterministic path `N^{1/5}`
 HH; GNFS `L[1/3]` and Shor `poly(b)` are faster subgraphs).
 
+## The theoretical complexity, derived first (then verified)
+
+See [`COMPLEXITY-DERIVATION.md`](COMPLEXITY-DERIVATION.md). Working the math before
+coding: each move gets a cost and a shrinkage factor. **Move I** (interval product
+test) costs `Õ(√W)`; **Move II** (path-killing / directional binary search) sums to
+`Õ(√D)` — the *same*, comparator-bound; **Move III** (residue sieve) reduces the
+*midpoint* domain by `~½` per prime but the **divisor domain is irreducible**
+(density exactly 1 — N mod ℓ excludes no residue of `p`); **Move IV** (smooth-
+relation intersection) gives QS `L[1/2]` → GNFS `L[1/3]`. The **combination theorem**
+(a cheap published constraint pins `O(1)` factor-location bits, by `a*⟺factoring`)
+forces `combined-exponent = min member`. Result:
+
+```
+deterministic combined exponent = N^{1/5} (HH);   general = L_N[1/3] (GNFS).
+```
+
+`domain_reduction.py` **verifies the load-bearing steps numerically**: divisor
+density `= 1.0` (irreducible), midpoint `= 0.497` (~½), resolve cost exponent
+`= 0.50` (`√W`). No domain reduction / collapse / path-killing / backchannel is
+lower; the one thing that would change it is a poly-time N-only factor locator,
+which `a*⟺factoring` rules out.
+
 ## Intersecting domains, the backchannel, GNFS, matrix-mult
 
 See [`INTERSECTION.md`](INTERSECTION.md). Intersecting algorithm *domains* is the
