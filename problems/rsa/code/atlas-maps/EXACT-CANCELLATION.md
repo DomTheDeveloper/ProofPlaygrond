@@ -48,9 +48,12 @@ joins the repository's [ORACLE] equivalence class alongside `sigma(N)`, `p+q`,
 The catch is the one that class always carries. Evaluating `D` needs the **secret
 pair** `(p,q)`. The Dedekind sum `s(a,N)` with a **known** first argument is
 computable in `O(log N)` by the same Euclid recursion (measured depth 11–18 for
-32–512-bit `N`) — it needs no factoring, so, being in `P`, it **cannot** leak the
-factorization. The oracle is specifically `s(secret, secret)`. That is the exact
-cancellation, and exactly why it does not break anything.
+32–512-bit `N`) — it needs no factoring. **Correction (per review).** Being in `P`
+does *not prove* that the public values `{s(a,N)}` hide the factorization; it only
+means that an efficient decoder from them to `p+q` would itself be a
+polynomial-time factoring algorithm — which is not known, and which we do not
+rule out by assumption. What is certain is that the identity `(*)` requires
+`s(p,q)+s(q,p)` on the **secret** pair; finding a cheap public surrogate is open.
 
 ## Keep going: the modular lift / crossing count (free bits of s)
 
