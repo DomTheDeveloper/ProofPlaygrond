@@ -395,6 +395,17 @@ p = recover_factor_near(N, p0, X)                 # returns a factor, or None
 result = recover_from_rounded_hint(N, estimate, error, alpha=1, beta=-1, degree=2)
 ```
 
+`lattice_on_challenges.py` runs this stage against a challenge file using the
+only anchor derivable from `N` alone, `p0 = floor(sqrt(N))`. It recovers `p`
+exactly when `|p - sqrt(N)| ~ (p-q)/2 <= N**(1/4)`, i.e. when the factors are
+very close. Measured: **0 of 29** public RSA challenges (RSA-280 … RSA-2048,
+all balanced, gap `~ sqrt(N) >> N**(1/4)`), and **12 of 38** atlas challenges —
+precisely the very-close pairs (every consecutive-prime semiprime through
+257 bits, plus the even/perfect-power cases), and none with a real factor gap.
+The per-target tables are in `../../artifacts/residue-lifts/lattice-on-*.json`.
+This is the same set Fermat reaches in one step; the lattice adds no factoring
+power, it validates the stage end-to-end on real entries and marks the wall.
+
 The scope is unchanged and stated plainly: the lattice **consumes** a reading, it
 does not obtain one from `N`. A hint such as `floor(sqrt(p*p - q*q))` is a
 function of the secret factors, and producing it from `N` is equivalent to

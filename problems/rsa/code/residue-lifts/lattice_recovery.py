@@ -195,20 +195,73 @@ def recover_factor_near(N, p0, X, *, m=4, t=None):
 def _integer_root(polys, X):
     """Find an integer root x0 with |x0| <= X common to the reduced polynomials.
 
-    Uses the polynomial gcd of the two shortest (exact over Q); a simple linear
-    gcd gives x0 directly. Falls back to the single shortest polynomial's gcd.
+    The reduced short vectors all vanish at x0 (Howgrave-Graham), so x0 is a root
+    of their polynomial gcd. The gcd need not be linear, so we read a linear gcd
+    directly and otherwise isolate the integer roots of a candidate polynomial.
     """
     tries = []
     if len(polys) >= 2:
-        tries.append(_poly_gcd(polys[0], polys[1]))
-    tries.extend(polys[:2])
-    for g in tries:
-        g = _poly_trim([Fraction(c) for c in g])
-        if len(g) == 2 and g[1] != 0:
-            x0 = -g[0] / g[1]
+        g = polys[0]
+        for h in polys[1:]:
+            g = _poly_gcd(g, h)
+            if len(g) <= 1:
+                break
+        if len(g) >= 2:
+            tries.append(g)
+    tries.extend(polys)
+    for poly in tries:
+        poly = _poly_trim([Fraction(c) for c in poly])
+        if len(poly) < 2:
+            continue
+        if len(poly) == 2 and poly[1] != 0:         # linear: read x0 exactly
+            x0 = -poly[0] / poly[1]
             if x0.denominator == 1 and abs(x0) <= X:
                 return int(x0)
+        root = _int_roots_of(poly, X)
+        if root is not None:
+            return root
     return None
+
+
+def _int_roots_of(poly, X):
+    """Integer root of a rational polynomial with |root| <= X, exactly verified."""
+    # clear denominators -> integer coefficients, then strip the content
+    denom = 1
+    for c in poly:
+        denom = denom * c.denominator // _igcd(denom, c.denominator)
+    ic = [int(c * denom) for c in poly]
+    content = 0
+    for c in ic:
+        content = _igcd(content, abs(c))
+    if content:
+        ic = [c // content for c in ic]
+    # approximate real roots (coefficients fit float for the sizes the lattice
+    # handles); round to integers and verify exactly against the integer poly.
+    try:
+        import numpy as np
+        hi = max(abs(c) for c in ic)
+        if hi == 0 or hi > (1 << 1000):
+            return None
+        rts = np.roots(list(reversed([float(c) for c in ic])))
+    except Exception:
+        return None
+    seen = set()
+    for r in rts:
+        if abs(r.imag) > 1e-6:
+            continue
+        for cand in {int(round(r.real)), int(r.real), int(r.real) + 1, int(r.real) - 1}:
+            if cand in seen or abs(cand) > X:
+                continue
+            seen.add(cand)
+            if sum(c * cand ** i for i, c in enumerate(ic)) == 0:
+                return cand
+    return None
+
+
+def _igcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
 
 
 def _poly_pow(p, e):
