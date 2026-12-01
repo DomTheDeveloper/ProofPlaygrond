@@ -1,5 +1,9 @@
 # RSA, factorization and cryptography
 
+## Exact candidate location
+
+[Locating the Sawtooth](papers/candidate-location/) proves the sharp partial-stationarity lift, exact progression geometry, complete quadratic recovery, inverse budget windows, and a geometric weight selector. The C/GMP interval and Hilo routines distinguish complete exclusion from exhausted work. [PDF](papers/candidate-location/paper.pdf) · [LaTeX](papers/candidate-location/paper.tex) · [C/GMP commands](code/candidate-location/) · [Correctness evidence](artifacts/candidate-location/). Performance benchmarking is deferred; no new global factoring exponent or challenge factor is claimed.
+
 ## Challenge trials and bounded recovery
 
 [From Residues to Recovery](artifacts/challenge-solver/) records actual attempts

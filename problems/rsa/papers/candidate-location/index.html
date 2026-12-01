@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Exact partial residue lifts, progression geometry, and budget-derived divisor windows for Sawtooth Hilo. Complete proofs and C/GMP correctness checks.">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/candidate-location/">
+<title>Locating the Sawtooth — @domthedeveloper</title>
+<style>
+:root{color-scheme:light;--ink:#20262e;--muted:#5b626c;--blue:#173f72;--line:#dce1e7}
+*{box-sizing:border-box}body{margin:0;background:#fcfbf8;color:var(--ink);font:18px/1.65 Georgia,serif}
+main,footer,nav{max-width:920px;margin:auto;padding:0 28px}nav{padding-top:32px;font:14px/1.6 system-ui,sans-serif}
+a{color:var(--blue);text-underline-offset:3px}h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.12;letter-spacing:-.025em;margin:32px 0 12px}
+h2{font-size:1.55rem;line-height:1.3;margin-top:36px}h3{font-size:1.1rem}p{margin:14px 0}.subtitle{font-size:1.35rem;color:var(--muted)}
+.meta{font:14px/1.6 system-ui,sans-serif;color:var(--muted)}.files{display:flex;flex-wrap:wrap;gap:10px 22px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:16px/1.5 system-ui,sans-serif;margin:26px 0}
+.equation{font-size:1.25rem;text-align:center;padding:18px;background:#f0f3f7;border-radius:4px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{font-family:system-ui,sans-serif}
+code,pre{font:14px/1.6 ui-monospace,monospace}pre{padding:18px;background:#f0f3f7;overflow:auto}footer{margin-top:50px;padding-bottom:32px;color:var(--muted);font-size:14px}
+@media(max-width:560px){main,footer,nav{padding-left:18px;padding-right:18px}th,td{padding:8px 5px;font-size:14px}}
+</style>
+</head>
+<body>
+<nav><a href="../../../../">Mathematics work</a> / <a href="../../">RSA and factorization</a></nav>
+<main>
+<h1>Locating the Sawtooth</h1>
+<p class="subtitle">Exact congruence lifts, discrete envelopes, and factor windows chosen from a work budget</p>
+<p class="meta">By @domthedeveloper · November 30, 2026 · Complete written proofs and C/GMP implementation</p>
+<div class="files"><a href="paper.pdf">Read the paper</a><a href="paper.tex">LaTeX source</a><a href="verification.tex">Verification section</a><a href="../../code/candidate-location/">C/GMP code and commands</a><a href="../../artifacts/candidate-location/">Correctness evidence</a></div>
+<p>Candidate location asks which possible factor values can be covered by a small, complete computation. This paper studies the weighted sum <em>F(x)=aN/x+bx</em> on a public residue branch <em>x≡r (mod m)</em>.</p>
+<p class="equation">D = m gcd(br² − aN, m)</p>
+<p>This is the sharp step of the local image modulo <em>m²</em>. It permits intermediate lifts as well as full stationary lifts. Exact extrema over the source arithmetic progression give a tighter enclosure than continuous geometry alone.</p>
+<h2>Four completed results</h2>
+<ol>
+<li>A sharp partial-stationarity lift, with an exact count of the local image residues.</li>
+<li>An exact progression range hull, computed from a constant number of rational evaluations, followed by complete quadratic recovery.</li>
+<li>An inverse budget construction: choose <em>K</em> scalar targets first, then compute every source integer covered by the strict sublevel interval.</li>
+<li>A geometric minimax theorem: for a fixed <em>a</em> and source endpoints <em>L,U</em>, the slope <em>b=aN/(LU)</em> minimizes the progression’s weighted range.</li>
+</ol>
+<h2>A smaller lift can leave fewer targets</h2>
+<p>For <em>N=1,022,117</em>, the interval [900,1010], modulus 12, and residue 1, these exact plans result:</p>
+<table><thead><tr><th>Weights (a,b)</th><th>Lift step D</th><th>Scalar targets</th></tr></thead><tbody>
+<tr><td>(1,1), partial lift</td><td>48</td><td>1</td></tr>
+<tr><td>(1,5), full lift</td><td>144</td><td>3</td></tr>
+<tr><td>(5,1), full lift</td><td>144</td><td>4</td></tr>
+</tbody></table>
+<p>The sole target in the first row is 2022. Its discriminant is 16, recovering 1009 × 1013. This is an exact count comparison; performance benchmarking is deferred.</p>
+<h2>Executable contracts</h2>
+<pre>make
+make check
+./candidate_location plan 1022117 900 1010 12 1 1 1
+./budget_window 143 1 1 8 1 0</pre>
+<p>The interval engine distinguishes a verified factor, a completed empty interval, exhausted work, and invalid input. The Hilo comparator returns a direction only after factor recovery, a domain argument, or complete exclusion of one side under its stated semiprime promise.</p>
+<h2>Scope</h2>
+<p>The paper includes proofs and reproducible finite correctness checks. Weighted sums and local quadratic methods have classical antecedents. No historical priority, new general factoring exponent, RSA challenge factorization, or new Lean formalization is claimed. The number and construction cost of a useful global cover remain separate obligations.</p>
+<p><a href="../../sawtooth-search/FORMULAS.md">Historical Hilo formula catalogue</a> · <a href="../sieve-barriers/">Where the Sieve Stops</a> · <a href="../residue-lifts/">The Residue Engine</a></p>
+</main>
+<footer><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/candidate-location">Repository source</a> · <a href="../../">RSA collection</a></footer>
+</body>
+</html>

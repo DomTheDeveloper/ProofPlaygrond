@@ -1,0 +1,43 @@
+The final strict C11/GMP build passed with
+\texttt{-Wall -Wextra -Wpedantic -Werror}. The retained core suite reports
+\textbf{445,499 successful assertions}. These assertions include the
+following independent finite comparisons.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Correctness obligation & Checked cases\\
+\midrule
+Exact first-lift images & 4,000\\
+AP envelopes versus rational enumeration & 3,872\\
+Complete windows versus trial division & 1,980\\
+Small distinct-odd-semiprime cuts & 1,387\\
+Independent interrupted window queries & 15,120\\
+Independent interrupted Hilo queries & 20,160\\
+Reverse-budget exact windows & 8\\
+Reverse-budget invalid domains & 7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent interrupted-query harness is included in \texttt{make check}.
+It compares directions and exclusions with brute-force outer oracles at
+multiple planning and candidate caps. An earlier audit also passed address
+and undefined-behavior sanitizers; leak detection was unavailable on that
+host. The final ordinary strict gate includes the subsequent counter-safety
+fix and all three retained C check programs.
+
+Boundary cases include \(m=65,536\), a stride \(D=2^{32}\), exact candidate
+counts above 64 bits, and the accepted and rejected sides of the search
+candidate-cap ceiling \(9,223,372,036,854,775,806\).
+The reverse planner separately checks an arbitrary-precision budget.
+
+For the repository's RSA-280 and RSA-2048 integers, respectively 928 and
+2,048 bits, the fixed-row planner's reported endpoints were checked against
+the strict quadratic inequality at both endpoints and their outer
+neighbors. Those checks did not decode challenge targets or locate their
+unknown factors. No timings were measured.
+
+The retained JSON records contain the exact worked examples, source
+SHA-256 fingerprints, commands, counts, and scope:
+\texttt{problems/rsa/artifacts/candidate-location/}.

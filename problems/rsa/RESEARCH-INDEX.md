@@ -1,5 +1,7 @@
 # Research threads and their outcomes
 
+[Locating the Sawtooth](papers/candidate-location/) connects the earlier high-edge rounding rule with a sharp partial lift, exact AP range bounds, complete scalar decoding, and windows derived from an explicit candidate budget. Its [C/GMP implementation](code/candidate-location/) includes a complete-side Hilo contract and [retained correctness checks](artifacts/candidate-location/). The finite-family optimum concerns target count; global coverage and total selection cost remain explicit obligations.
+
 [From Residues to Recovery](artifacts/challenge-solver/) tests 29 genuine stored
 targets and implements bounded proper-factor recovery with exact continuation.
 No challenge factor was found. A completed sum interval, a progression budget
