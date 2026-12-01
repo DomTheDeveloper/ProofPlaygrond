@@ -75,3 +75,21 @@ cube, and primes, and asserts they agree on status and on the exact split (a
 semiprime's factorization is unique, so any correct stage yields the same pair);
 it also confirms the Lehman and p+1 stages fire on tuned inputs. A correctness
 cross-check against the audited reference, not a factoring benchmark.
+
+## Backend stage-cost comparison
+
+```sh
+python3 bench_backends.py
+```
+
+Times p-1, Brent rho, ECM stage 1, and ECM stage 1+2 **in isolation** (all other
+stages off) at fixed budgets, addressing the From-Residues-to-Recovery runtime
+question (where p-1 + rho were 98.48% of the Python solver's time). Recorded run:
+on 48–60-bit synthetic semiprimes every stage splits in ~2–6 ms; on a **928-bit**
+challenge (cost-only — nothing factors a balanced 928-bit N) the basic p-1/rho
+ops are cheap (~6–7 ms at tiny budgets) while **ECM stage 2 costs ~0.4 s for only
+2 curves**, because each ECM point operation is several big-integer
+multiplications and stage 2 runs many per-prime ladders. Honest takeaway: ECM is
+worth enabling when a *moderate* factor is plausible (few curves suffice); it is
+not a blanket speed-up over p-1/rho at large N, and it does not change the
+balanced-RSA picture. This is a cost measurement, not a factoring result.
