@@ -21,7 +21,10 @@ assert answer["factorization"]["verified"]
 The default schedule reuses existing small divisors and norm/progression
 witnesses, handles even inputs and exact squares, tries a short Fermat prefix,
 activates the existing progression sieve automatically, then tries the bounded
-missing-sum sieve, Pollard p-1 stage one, and Brent's Pollard-rho variant.
+missing-sum sieve, Pollard p-1 stage one, and Brent's Pollard-rho variant. It
+then runs the complementary stages added later: a bounded Lenstra ECM round in
+the default, with Williams p+1, a p-1 stage two, and a quadratic-sieve backend
+available on request (see *Complementary stages* below).
 Progression search tries equal factor bit lengths and then a factor ratio at
 most two, using endpoints calculated from N. These are search choices, not
 certified information about the hidden factors. Their block and square-test
@@ -95,6 +98,13 @@ measure total time.
 | `pplus1_bound` | 0 | Williams p+1 stage-one plan, sharing the p-1 plan (off by default) |
 | `rho_steps` | 50,000 | All rho polynomial evaluations, including replay |
 | `rho_restarts` | 4 | Reproducible walks sharing the evaluation budget |
+| `pminus1_b2` | 0 | p-1 stage-two prime bound; stage one only when ≤ `pminus1_bound` |
+| `pplus1_bound` | 0 | Williams p+1 stage-one bound; 0 disables p+1 |
+| `pplus1_b2` | 0 | Williams p+1 stage-two bound |
+| `ecm_curves` | 30 | Lenstra ECM curves; the main medium-factor addition |
+| `ecm_b1` | 11,000 | ECM stage-one smoothness bound |
+| `ecm_b2` | 0 | ECM stage-two bound; stage one only when 0 |
+| `qs_max_bits` | 0 | Quadratic-sieve backend when `2 < bit_length(N) ≤` this |
 
 Each option accepts a nonnegative integer; zero disables that budgeted stage.
 Even/square and already available factor witnesses remain usable with zero
@@ -132,6 +142,52 @@ python geniustree.py 47897 --no-factor-search
 python geniustree.py 47897 --factor-rho-steps 200000 --factor-pminus1-bound 10000
 ```
 
+### Complementary stages, weak/strong, and the code bank
+
+Four classical stages extend the portfolio beyond the original small/close/smooth
+coverage, each returning a split verified by exact division or abstaining:
+
+- **Lenstra ECM** (`lenstra_ecm`, Montgomery curves, Suyama parametrization, two
+  stages) — the main addition. It finds a *medium* prime factor that trial
+  division, Fermat and rho all miss, in time governed by the smaller factor rather
+  than by `log N`, so a balanced RSA modulus stays out of reach. On the default
+  (`ecm_curves=30, ecm_b1=11000`) it is what lets `solve` split balanced 80–96-bit
+  products that the pre-ECM default could not.
+- **Williams p+1** (`williams_pplus1`, Lucas chains, two stages) — complements
+  p-1 by succeeding when `p+1` is smooth for a seed with `(seed²-4 | p) = -1`.
+- **Pollard p-1 stage two** (`pollard_pminus1_stage_two`) — extends stage one to
+  one extra prime in `(B1, B2]`.
+- **Quadratic-sieve backend** (`quadratic_sieve_stage`) — calls the classroom
+  sieve in [`../tooth-midpoint/quadratic_sieve.py`](../tooth-midpoint/quadratic_sieve.py)
+  for a balanced product when `qs_max_bits` is set and NumPy is present.
+
+The measured marginal gain of these stages, a schedule study, a QS demonstration
+and a `sympy.factorint` baseline are in
+[`../../artifacts/solver-strength/portfolio-ext/`](../../artifacts/solver-strength/portfolio-ext/).
+Headline: on fixed balanced cohorts the pre-extension default split 0/16 at both
+80 and 96 bits, while the new default splits 16/16 at 80 bits and 10/16 at 96 bits,
+every one via ECM. None of this factors an ordinary RSA challenge number.
+
+**Weak and strong indicators.** `solve(N, factor_strength=...)` (CLI `--weak` /
+`--strong`) selects effort. `"weak"` runs `factor_portfolio.weakness_scan`, a fast
+screen for red flags a securely generated RSA modulus does not have — a small,
+close, smooth-`p±1`, or medium factor, or a perfect power — and reports any factor
+it recovers; a clean scan is evidence of absence of *those* weaknesses only.
+`"strong"` runs the maximum-effort bounded preset (`STRONG_OPTIONS`: large ECM,
+p+1, p-1 stage two and the QS backend) and still abstains on a balanced modulus
+rather than guessing. The default (`None`) is unchanged.
+
+```python
+solve(N, factor_strength="weak")    # ans["weakness_scan"], ans["status"]
+solve(N, factor_strength="strong")  # maximum-effort bounded portfolio
+```
+
+**The code bank.** [`codes/`](codes/) holds the data: `challenge_codes.json` (the
+unmodified RSA numbers, verified), matched known-factor `mirror_codes.json`, a large
+`test_codes.json`, and a `*_notes.json` beside each. `codes/README.md` states the
+rules; `codes/build_codes.py` regenerates the derived files. `challenges.txt` is a
+human-readable export of the challenge codes, and `techniques.txt` lists one RSA
+per technique (regenerate with `check_factor_techniques.py --emit`).
 ### Optional Lehman and p+1 sieves
 
 Two additional classical sieves extend the portfolio's reach without changing
@@ -202,6 +258,7 @@ adds a new general factoring exponent.
 python check_factor_portfolio.py
 python check_missing_sum.py
 python check_split_sum.py
+python check_factor_techniques.py     # one RSA per technique: isolated stage, default/strong, weak scan
 python check_crossings.py
 python check_residues.py
 python check_progression_fibers.py
@@ -224,6 +281,13 @@ budget-cap, Lucas-ladder, integer-sixth-root and public-API regressions are
 in `check_factor_portfolio.py` alongside the existing backends.
 The CRT reporter's prior art and costs are documented in the
 [existing residue-lifts companion](../residue-lifts/README.md#split-crt-correctness-and-costs).
+The complementary stages are the textbook [Lenstra elliptic-curve method](https://doi.org/10.2307/1971363)
+(Montgomery-form curves and the [Suyama parametrization](https://doi.org/10.1090/S0025-5718-1987-0866113-7)),
+[Williams' p+1 method](https://doi.org/10.1090/S0025-5718-1982-0669004-2), and the
+classroom quadratic sieve already in `../tooth-midpoint/`. They are standard
+classical algorithms, not new factoring results, and nothing here adds a
+number-field sieve or claims a new general factoring exponent: a balanced RSA
+modulus remains out of reach of this bounded portfolio.
 No ECM, quadratic sieve, NFS, or new general factoring exponent is added here.
 ## Actual bounded factor recovery
 
@@ -312,9 +376,13 @@ repository's challenge trials find no such factors.
   trial division, auto-bounded Fermat on the atlas square sieve, **SQUFOF**
   (`squfof.py`, Shanks' square forms — walks the form cycle of `k·N`), Pollard
   rho (Brent), Pollard `p−1`, **ECM** (`ecm.py`, Lenstra — varying elliptic-curve
-  group orders, the medium-factor backend), **Hart's one-line**, and Lehman, with
-  a perfect-power test and Miller–Rabin recording per-factor certainty.
-  `bench_ecm.py` benchmarks ECM against rho and `p−1` on medium factors.
+  group orders, the medium-factor backend), **Hart's one-line**, Lehman, and the
+  **Quadratic Sieve** (`quadratic_sieve.py` single-polynomial, `mpqs.py`
+  multiple-polynomial — the sub-exponential tier, factoring balanced semiprimes
+  to ~128–140 bit that no other method here reaches), with a perfect-power test
+  and Miller–Rabin recording per-factor certainty.
+  `bench_ecm.py` benchmarks ECM; `bench_methods.py` shows QS as the sole solver on
+  balanced inputs where rho/SQUFOF fall out of reach.
 - **`generalized.py`** — **the general method**: a congruence of squares from a
   *screened quadratic relation* `R(t)=A·t²+B·t+C` (`screened_square_scan`), with
   Fermat (difference `t²−N`), Lehman (`t²−kN`), **Euler** (sum `N−t²`, the ℤ[i]

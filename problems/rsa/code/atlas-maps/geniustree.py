@@ -4,7 +4,8 @@ from collections import Counter
 from functools import lru_cache
 from math import gcd, isfinite, isqrt
 import json
-from factor_portfolio import factor_integer, validate_options, verified_pair
+from factor_portfolio import (STRONG_OPTIONS, factor_integer, validate_options,
+                              verified_pair, weakness_scan)
 from crossings import COSTS as CROSSING_COSTS, DEFAULT_MODULI, DEFAULT_TWO_SQUARE_STEPS, measure_crossings
 from power_congruences import power_charts
 from progression_fibers import search_progressions
@@ -314,7 +315,7 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS, sum_window=None,
           power_degrees=(1, 2), tooth_bounds=None, tooth_max_blocks=256, tooth_max_squares=16,
           tooth_trace=False, factor_search=True, factor_options=None, include_catalog=True,
-          sum_strategy="segmented", split_sum_options=None,
+          sum_strategy="segmented", split_sum_options=None, factor_strength=None,
           factor_only=False, recovery_budget=None, next_sum=None, rounded_hint=None,
           recovery_measure=False, recovery_deadline=None,
           hh_window=None, hh_batch=None, hh_cover=None,
@@ -326,6 +327,13 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     about unknown factor sizes. Every successful stage must supply an exact
     proper split. Set factor_search=False for the diagnostic-only behavior.
     Explicit sum_window reporting is now bounded; inspect its complete flag.
+
+    factor_strength selects the factoring effort:
+      None     the default bounded portfolio (unchanged behaviour);
+      "weak"   a fast screen for weaknesses a secure RSA key lacks (weakness_scan),
+               reporting any factor it happens to recover;
+      "strong" the maximum-effort bounded preset (STRONG_OPTIONS), still abstaining
+               on a balanced RSA modulus rather than guessing.
 
     Full-profile calls run the established factor_integer portfolio first and
     retain its ascending factor order. If it returns unknown, a bounded residue
@@ -351,6 +359,8 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     if any(type(value) is not bool for value in
            (factor_search, include_catalog, factor_only, recovery_measure)):
         raise ValueError("factor_search, include_catalog, factor_only and recovery_measure must be booleans")
+    if factor_strength not in (None, "weak", "strong"):
+        raise ValueError("factor_strength must be None, 'weak', or 'strong'")
     if sum_search_window is not None and sum_window is not None:
         raise ValueError("choose sum_search_window or sum_window, not both")
     if factor_plan is not None or factor_windows is not None or factor_index is not None:
@@ -531,18 +541,36 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     if include_catalog:
         ans["A_catalog"] = public_catalog(n, sieve_index_limit, minus3=observation, crossings=crossings)
     ans["catalog_included"] = include_catalog
-    if factor_search:
+    ans["factor_strength"] = factor_strength
+    if factor_search and factor_strength == "weak":
+        # Weak indicator: a fast red-flag screen; report any factor it recovers.
+        scan = weakness_scan(n)
+        ans["weakness_scan"] = scan
+        ans["costs"]["weakness_scan"] = {
+            "model": "b=bit_length(N); bounded checks, each reported factor divides N exactly",
+            "note": "a securely generated RSA modulus fires no check; this is not a full factorization",
+        }
+        recovered = next((f["factor"] for f in scan["findings"] if "factor" in f), None)
+        pair = verified_pair(n, recovered) if recovered else None
+        ans["factorization"] = {"status": "factored" if pair else "weak_scan",
+                                "factors": pair, "method": "weakness_scan" if pair else None,
+                                "verified": bool(pair), "appears_weak": scan["appears_weak"]}
+        ans["status"] = ans["factorization"]["status"]
+        ans["factors"] = pair
+    elif factor_search:
         known = [("minus3", observation["factor_pair"]),
                  ("tooth_search", ans.get("tooth_search", {}).get("pair")),
                  ("sum_search", ans.get("sum_search", {}).get("factors"))]
         portfolio_options = dict(config)
+        if factor_strength == "strong":
+            portfolio_options.update(STRONG_OPTIONS)
         # A supplied sum interval has already consumed its global sum budget.
         if sum_window is not None:
             portfolio_options["sum_blocks"] = 0
         ans["factorization"] = factor_integer(n, options=portfolio_options,
             known_divisors=ans["proper_small_divisors_through_199"], known_pairs=known,
             sum_bounds=sum_window, factor_bounds=tooth_bounds, progression_done=tooth_bounds is not None)
-        ans["factorization"]["requested_options"] = config
+        ans["factorization"]["requested_options"] = portfolio_options
         ans["costs"]["factorization"] = ans["factorization"]["costs"]
         explicit_recovery = (recovery_budget is not None or next_sum is not None or
                              rounded_hint is not None or recovery_measure or
@@ -663,6 +691,12 @@ if __name__ == "__main__":
                         help="omit the large expression catalogue; retain factor searches and observations")
     parser.add_argument("--sum-strategy", choices=("segmented", "split_crt"), default="segmented",
                         help="split_crt requires --sum-window; both strategies have explicit work caps")
+    strength = parser.add_mutually_exclusive_group()
+    strength.add_argument("--weak", action="store_const", dest="factor_strength", const="weak",
+                          help="weak indicator: fast scan for weaknesses a secure RSA key lacks")
+    strength.add_argument("--strong", action="store_const", dest="factor_strength", const="strong",
+                          help="strong indicator: maximum-effort bounded factoring preset")
+    parser.set_defaults(factor_strength=None)
     for name, default in validate_options().items():
         parser.add_argument("--factor-" + name.replace("_", "-"), type=int, default=None,
                             help=f"explicit main portfolio budget (default when omitted: {default})")
@@ -744,11 +778,11 @@ if __name__ == "__main__":
                            tooth_max_blocks=args.tooth_max_blocks, tooth_max_squares=args.tooth_max_squares,
                            tooth_trace=args.tooth_trace, factor_search=not args.no_factor_search,
                            factor_options=factor_options, include_catalog=not args.no_catalog,
-                           sum_strategy=args.sum_strategy, factor_only=args.factor_only,
+                           sum_strategy=args.sum_strategy, factor_strength=args.factor_strength,
+                           factor_only=args.factor_only,
                            recovery_budget=args.recovery_budget, next_sum=args.next_sum,
                            rounded_hint=args.rounded_hint, recovery_measure=args.recovery_measure,
                            recovery_deadline=recovery_deadline, factor_plan=factor_plan,
                            sum_search_window=args.sum_search_window,
                            sum_search_max_blocks=args.sum_search_max_blocks,
                            sum_search_max_squares=args.sum_search_max_squares), indent=2))
-

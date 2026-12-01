@@ -150,6 +150,36 @@ Representations come from the general scan on `R(a) = 4N − 3a²` (since
 `(2b+a)² = 4N − 3a²`). This connects directly to the atlas's existing `−3`
 Eisenstein observation. Verified on 200/200 products of two primes `≡ 1 mod 3`.
 
+### Quadratic Sieve (`quadratic_sieve.py`) — *the sub-exponential tier*
+The capstone, and the first method here whose cost is sub-exponential in `N`
+(`L_N[1/2,1]`) rather than exponential in a factor size or tied to a factor
+shape. It builds a congruence of squares from **many** smooth relations:
+sieve `Q(x) = (x+⌈√(kN)⌉)² − kN` over an interval, keep the `x` where `Q(x)` is
+smooth over a factor base (primes with `(kN|p)=1`, roots by Tonelli–Shanks, found
+by log-threshold sieving then exact trial division), collect more relations than
+factor-base primes, and take a GF(2) null-space dependency so a *product* of the
+`Q(x)` is a perfect square — giving `x² ≡ y² (mod N)` and `gcd(x−y,N)`. Includes
+a Knuth–Schroeppel multiplier. **It factors balanced semiprimes nothing else here
+can**: measured in pure Python, ~1.4 s at 96-bit, ~5 s at 112-bit, ~21 s at
+128-bit (balanced, random gap — where rho/SQUFOF/ECM are all out of reach). Honest
+ceiling: single-polynomial QS in pure Python is impractical past ~145 bit (it
+guards and declines there); SIQS/MPQS and native code go to ~100 digits, and the
+Number Field Sieve beyond — RSA-280 and up remain untouched.
+
+### MPQS, multiple-polynomial QS (`mpqs.py`) — *keeps the sieved values small*
+Single-polynomial QS pays for one polynomial whose values grow with `|x|`, so it
+cannot widen the interval cheaply. MPQS switches among many polynomials
+`g(x)=(Ax+B)²−N` with `A≈√(2N)/M` and `B²≡N (mod A)`, so `|g(x)/A| ≈ M√(N/2)`
+stays small across the whole interval and each polynomial yields relations
+densely ([Silverman 1987]). Since `A` is a product of factor-base primes,
+`(Ax+B)² ≡ A·q(x) (mod N)` is smooth when `q(x)=Ax²+2Bx+C` is, and the
+discriminant of `q` is a constant `4N` so every polynomial reuses the same
+`√N mod p` roots. It extends the reach to ~140-bit balanced in pure Python
+(~49 s) and is the dispatcher's final sub-exponential rung. In pure Python the
+per-polynomial overhead makes it only comparable to single-poly QS at these
+sizes; its advantage widens with `N` and in native code (and further with the
+self-initializing variant, SIQS — see the roadmap).
+
 ## 3b. The general method behind all of them
 
 Fermat, Lehman, Hart and Euler are one template — a **congruence of squares from
@@ -176,7 +206,10 @@ a screened quadratic relation** (`generalized.py`):
 The production `HalfSumIndex` is the heavily optimized specialization of this
 template to `R(t)=t²−N`, with the admissible residues precompiled into periodic
 bitmasks. "Different equations" are just different `(A,B,C)` — or the form-cycle
-walk, which escapes the scan structure entirely.
+walk, which escapes the scan structure entirely. The **Quadratic Sieve** is the
+template's conclusion: rather than demand that one `R(x)` be a square, it collects
+many *smooth* `R(x)` and multiplies a GF(2)-chosen subset into a square — the step
+that turns a `√N`-exponential search into a sub-exponential one.
 
 ## 4. The dispatcher, and what measuring it taught us
 
@@ -256,9 +289,15 @@ Done since the first draft: **SQUFOF** (`squfof.py`), **Hart's one-line** and
   show its asymptotic edge. Still open: a GMP build (blocked here only by missing
   `libgmp-dev` headers) and stage-2 improvements (Montgomery's PRAC, FFT
   continuation).
-- **Self-initializing quadratic sieve (SIQS).** The asymptotically right method
-  for genuinely hard balanced semiprimes past the Fermat regime; a major
-  addition, listed for completeness.
+- **Quadratic Sieve and MPQS — done** (`quadratic_sieve.py` single-polynomial,
+  `mpqs.py` multiple-polynomial, both in the ladder and benchmarked). Factor
+  balanced semiprimes to ~128 bit (QS) / ~140 bit (MPQS) in pure Python. Still
+  open: **SIQS** (self-initializing — share one expensive `A` across `2^{k-1}`
+  cheap `B` values via Gray-code root updates, the standard further speedup
+  toward ~100 digits), **block-Lanczos** linear algebra for large factor bases,
+  and a **large-prime** (partial-relation) variation. Beyond that is the
+  **Number Field Sieve** (the only method that reaches RSA-sized balanced moduli,
+  and a major project of its own).
 
 ## 7. Native-code port (C), and "is anything faster than C?"
 
@@ -375,6 +414,10 @@ they need — and closing the loop `N → hint` remains the factoring problem it
 - H. W. Lenstra Jr., *Factoring integers with elliptic curves*, Ann. of Math.
   126 (1987); P. L. Montgomery, *Speeding the Pollard and elliptic curve methods
   of factorization*, Math. Comp. 48 (1987) — the Montgomery-curve form.
+- C. Pomerance, *The quadratic sieve factoring algorithm* (1985); R. D.
+  Silverman, *The multiple polynomial quadratic sieve*, Math. Comp. 48 (1987) —
+  the Knuth–Schroeppel multiplier scoring; FLINT `qsieve` docs; Wikipedia,
+  *Quadratic sieve*. Recent: *Smooth Subsum Search*, arXiv:2301.10529.
 - D. Shanks, *SQUFOF* (Square Forms Factorization); J. Gower & S. Wagstaff,
   *Square form factorization*, Math. Comp. 77 (2008) — the multiplier race.
 - W. Hart, *A one line factoring algorithm*, J. Aust. Math. Soc. 92 (2012).
