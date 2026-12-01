@@ -104,7 +104,9 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0,
     partials = {}        # leftover prime P -> (h, exps over fb, sign)
     lp_bound = min(bound * bound, 1 << 24) if large_prime else 1
     i = 0
-    while i < max_steps and len(relations) < target:
+    next_check = target               # re-run the linear algebra each time the
+    gap = max(16, nprimes // 4)       # pool grows by this much past the last try
+    while i < max_steps:
         i += 1
         P = a * Q - P                 # P_i
         Q = (kN - P * P) // Q         # Q_i  (0 < Q_i < 2 sqrt(kN))
@@ -137,11 +139,32 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0,
                 stats["partials"] += 1
         h = (a * h_prev1 + h_prev2) % N   # h_i = a_i h_{i-1} + h_{i-2}
         h_prev2, h_prev1 = h_prev1, h
+        # A single GF(2) pass often yields only trivial dependencies (x == +-y
+        # mod N), especially at small N where the base is tiny; rather than give
+        # up one-shot, accumulate surplus relations and re-solve as the pool grows.
+        if len(relations) >= next_check and len(relations) > nprimes:
+            stats["relations"] = len(relations)
+            f, dsz = _solve(N, relations, fb, pidx)
+            if f is not None:
+                stats["dependency_size"] = dsz
+                return f, stats
+            next_check = len(relations) + gap
     stats["relations"] = len(relations)
-    if len(relations) <= nprimes:
-        return None, stats
+    if len(relations) > nprimes:
+        f, dsz = _solve(N, relations, fb, pidx)
+        if f is not None:
+            stats["dependency_size"] = dsz
+            return f, stats
+    return None, stats
 
-    # GF(2): columns = sign + fb primes
+
+def _solve(N, relations, fb, pidx):
+    """GF(2) null space over (sign, factor-base primes); (factor|None, dep size).
+
+    Columns are the sign bit plus the odd-exponent base primes; each cleared row
+    of the identity-tracked elimination is a product with all-even exponents, so
+    x = prod h  and  y = prod p^(e/2)  give x^2 == y^2 (mod N) and gcd(x-y, N)."""
+    nprimes = len(fb)
     ncols = nprimes + 1
     rows = []
     for (A, exps, sign) in relations:
@@ -184,6 +207,5 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0,
                 y = y * pow(p, e // 2, N) % N
         f = gcd((x - y) % N, N)
         if 1 < f < N:
-            stats["dependency_size"] = len(dep)
-            return f, stats
-    return None, stats
+            return f, len(dep)
+    return None, 0
