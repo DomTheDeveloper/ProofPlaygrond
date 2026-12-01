@@ -178,6 +178,36 @@ cavity count is the quantity that *carries* that content; it cannot shed it.
 
 ---
 
+## 4′. An *executable* realization at the wall: the signed-gap crossing
+
+Unlike the oracles above (exact but uncomputable from `N`), one construction is a genuine,
+runnable factorer — it just lands exactly on the classical wall. Pick public `d` with
+`Jacobi(d,N) = −1`; in the norm-one torus of `R_d = (Z/N)[t]/(t²−d)` the order is
+`|T_d| = N−1 ± (p−q)`, so for `g ∈ T_d`,
+
+```
+g^{N-1} = g^{±(p−q)}  (mod N)      [computable publicly by ring exponentiation].
+```
+
+A bounded discrete log recovers `δ = p−q`, then `p,q = (√(δ²+4N) ± δ)/2`. **Verified: it
+factors (8/8 at each size up to 48-bit).** Its cost is baby-step/giant-step over the gap
+width `W`: `O(√W)` ring ops. For balanced `N`, `W ≈ √N`, so this is `O(N^{1/4})` — measured
+BSGS steps track `N^{1/4}` (≈91/367/1650/5972 vs `N^{1/4}`=64/256/1024/4096). It is a lovely
+realization — a sibling of SQUFOF and Pollard–Strassen — **of** the wall, not through it; for
+RSA-280 it is `≈ 2^{232.5}` ops, slower than Harvey–Hittmeir `N^{1/5}` and far slower than
+GNFS. (`code/signed_gap_crossing.py`.)
+
+Two follow-ups confirm the wall holds. **(A)** The algebraic constraint `δ²+4N = S²` (Fermat's
+condition, `S=p+q`) verifies a matched `δ` in `O(1)` but does not prune the meet-in-the-middle
+below `√W`: the multiplicative DLP structure and the additive square constraint do not combine
+to sub-`N^{1/4}` here. Whether they ever can is an instance of the open problem. **(B)** A
+`DIST`/`HILO`/`REGION` trio can be *defined* — e.g. the weighted-sum squared-distance identity
+`F_{a,b}(q) − 2√(abN) = a(q−x*)²/q` (Lawrence–Lehman, `x* = √(bN/a)`) is exact — but every one
+of them is **secret-gated**: evaluating `F` at the secret `q`, or the crossing value `g^{±δ}`,
+is what costs. A `DIST` computable from `N` alone with sub-`√N` resolution would localize the
+factor, which is the `a* ⟺ factoring` wall; `adaptive_ranks.py` measured *zero* `N`-only
+location signal. The weighted compression helps only **after** a narrow region is supplied.
+
 ## 5. The open problem
 
 > **Problem.** Give an exact algorithm for `Σ_{i<n} ⌊P(i)/D⌋`, for the cavity-envelope
