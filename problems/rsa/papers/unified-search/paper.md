@@ -188,8 +188,14 @@ There are three — and only three — ways to move it, so we state each sharply
    degree-optimized norms with the same coverage. The $\mathrm{collect+combine}$
    Lagrange optimum already balances norm size against degree; tower and multiple
    NFS improve only the **constant** $(64/9)^{1/3}$, not the exponent $1/3$, which
-   is the conjectured wall for sieve methods. No classical structure is known to
-   break it (Shor’s polynomial-time algorithm is quantum and orthogonal).
+   is the conjectured wall for sieve methods. We verify this floor explicitly in
+   [`BEAT-L13.md`](../../code/atlas-maps/BEAT-L13.md) / `l13_barrier.py`: the
+   two-sided-smoothness optimum is a *unique* degree-minimum landing on the known
+   $(64/9)^{1/3},\,3^{1/3},\,(8/9)^{1/3}$, so no $(d,E,B)$ beats $1/3$; the only
+   escape is a Frobenius-like low-size relation generator (which collapsed
+   small-characteristic DLP to quasi-polynomial) with no analogue for $N=pq$. No
+   classical structure is known to break it (Shor’s polynomial-time algorithm is
+   quantum and orthogonal).
 
 So for a single balanced modulus the honest frontier is unchanged: GNFS
 $L[1/3]\approx2^{83}$ at $928$ bits is the only feasible route; the geometric
