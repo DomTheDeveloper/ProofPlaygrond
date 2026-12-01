@@ -466,6 +466,23 @@ def check():
     stats["cfrac_identity_steps"] = 39
     stats["cfrac_ok"] = cfrac_ok
 
+    # --- 20b. CFRAC with the DOUBLE large-prime variation (large_prime=2) ------
+    lp2_ok = lp2_two = 0
+    for _ in range(4):
+        fb = rng.choice((20, 22, 24))
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        while q == p:
+            q = _rand_prime(fb)
+        n = p * q
+        f, st = cfrac(n, large_prime=2)
+        if f is not None and 1 < f < n and n % f == 0:
+            lp2_ok += 1
+            lp2_two += st.get("two_lp", 0)
+    assert lp2_ok >= 3, lp2_ok               # 2LP must still factor reliably
+    assert lp2_two > 0, lp2_two              # and it must actually use 2-prime partials
+    stats["cfrac_2lp_ok"] = lp2_ok
+
     return stats
 
 
