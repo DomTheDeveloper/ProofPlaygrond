@@ -22,6 +22,15 @@ once. Verified: a blind scan at a single `M` recovers the factor with no `(a,b)`
 input; a highly composite `M` carries more centers (`d(M)` of them) per scan
 (e.g. `M=2520` covers 48).
 
+**Correction (distinct witnesses, `shared_tooth_test.py`).** Sharing the *curve*
+is not sharing the *evaluation*. When `gcd(M,N)=1`, distinct coprime pairs of one
+`M` have distinct `S` (if `S` and the product `MN` agree they are the same
+unordered pair; the swap forces `p|q`). So a single `S`-value hits one tooth; a
+scan covers the teeth whose `S` falls in its window. The real computational reuse
+is only the *overlap* of `S`-windows: measured reduction `4x / 1.43x / 1x` for
+complete / partial / disjoint windows. (A squarefree `M` with `k` prime factors
+has exactly `2^{k-1}` coprime pairs: `M=3570=2·3·5·7·17` → 16, verified.)
+
 ## What the shared allocation buys (measured)
 
 - **Correctness:** 32/32 balanced semiprimes factored, 24–48 bits.
