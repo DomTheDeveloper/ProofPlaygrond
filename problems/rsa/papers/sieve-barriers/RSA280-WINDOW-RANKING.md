@@ -82,7 +82,8 @@ status `unknown`** (zero factors) — figures that match the assessment exactly
 ([`artifacts/challenge-solver/summary.csv`](../../artifacts/challenge-solver/summary.csv)).
 The sieve pruned 2²⁵ positions to ~6·10³ checks (density ~1.8·10⁻⁴, consistent with
 the table). It found nothing because for a 928-bit `N` the productive half-sum
-`a* = (p+q)/2` lies a distance `≈ (p−q)/2 ~ 2⁴⁶³` above √N, whereas the budgeted
+`a* = (p+q)/2` lies a distance `a*−√N ≈ (p−q)²/(8√N) = Θ(√N) ~ 2⁴⁵⁷` above √N (the
+Fermat offset; see [`ASTAR-DEEP-DIVE.md`](ASTAR-DEEP-DIVE.md)), whereas the budgeted
 window spans only 2²⁵ positions near √N — an **exponentially tiny slice** of where
 `a*` lives. The Fermat √N-bias is real but places `a*` at a constant *fraction* of a
 window that is itself astronomically far from containing it; no public ranking of a
@@ -102,7 +103,8 @@ binary missing-digits NP/#P-completeness, the explicit-HH `N^{1/5−o(1)}` lower
 bound, the power-sum-fiber square-test equivalence, and the exact spacing formula —
 but it closes the specific "rank windows from N" lead as an asymptotic route.
 **For literally factoring RSA-280, GNFS remains the only method with demonstrated
-nearby-scale success** (RSA-270 fell in 2023; RSA-250 at 829 bits is the largest RSA
-number factored). The original research's best remaining frontier is the one still
+nearby-scale success** (RSA-250, 829-bit, 2020, was the long-standing GNFS record;
+larger GPU-GNFS results have since been reported in 2026 — all classical GNFS, none
+using any half-sum shortcut; RSA-280 remains unfactored). The original research's best remaining frontier is the one still
 genuinely open: the **compressed / poly-size covering-row coverage proof**, not a
 public window-ranking rule.
