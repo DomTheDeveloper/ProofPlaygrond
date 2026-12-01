@@ -320,7 +320,8 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           recovery_measure=False, recovery_deadline=None,
           hh_window=None, hh_batch=None, hh_cover=None,
           sum_search_window=None, sum_search_max_blocks=4096, sum_search_max_squares=10000,
-          factor_plan=None, factor_windows=None, factor_index=None):
+          factor_plan=None, factor_windows=None, factor_index=None,
+          cavity_window=None, cavity_options=None):
     """Return the atlas observations and a separately verified factorization.
 
     The automatic progression interval is a search heuristic, never a claim
@@ -359,6 +360,22 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     if any(type(value) is not bool for value in
            (factor_search, include_catalog, factor_only, recovery_measure)):
         raise ValueError("factor_search, include_catalog, factor_only and recovery_measure must be booleans")
+    if cavity_options is not None and cavity_window is None:
+        raise ValueError("cavity_options requires cavity_window")
+    if cavity_window is not None:
+        if not factor_search:
+            raise ValueError("cavity_window requires factor_search=True")
+        if (factor_only or factor_plan is not None or factor_windows is not None
+                or factor_index is not None or factor_options is not None
+                or sum_window is not None or sum_search_window is not None
+                or hh_window is not None or hh_batch is not None or hh_cover is not None
+                or tooth_bounds is not None or factor_strength is not None
+                or recovery_budget is not None or next_sum is not None
+                or rounded_hint is not None or recovery_measure or recovery_deadline is not None
+                or sum_strategy != "segmented" or split_sum_options is not None):
+            raise ValueError("cavity_window is a standalone bounded factor-search mode")
+        from cavity_rank import solve_cavity
+        return solve_cavity(n, cavity_window, **(cavity_options or {}))
     if factor_strength not in (None, "weak", "strong"):
         raise ValueError("factor_strength must be None, 'weak', or 'strong'")
     if sum_search_window is not None and sum_window is not None:
