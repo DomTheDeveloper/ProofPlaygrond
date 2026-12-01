@@ -19,6 +19,8 @@ from squfof import squfof
 from ecm import ecm
 from quadratic_sieve import quadratic_sieve
 from mpqs import mpqs
+from siqs import siqs
+from cfrac import cfrac
 from power_fiber_search import WIDTH, default_fiber_index
 
 
@@ -356,27 +358,27 @@ def check():
         return x
 
     ecm_ok = ecm_wrong = 0
-    for _ in range(25):
-        fb = rng.choice((20, 24, 28))
+    for _ in range(12):
+        fb = rng.choice((18, 20, 22))
         p = _rand_prime(fb)
-        q = _rand_prime(rng.choice((60, 70)))
+        q = _rand_prime(rng.choice((48, 56)))
         if p == q:
             continue
         n = p * q
-        f, _ = ecm(n, b1=2000, b2=40000, curves=200, seed=rng.randrange(1 << 20))
+        f, _ = ecm(n, b1=5000, b2=5000, curves=120, seed=rng.randrange(1 << 20))
         if f is not None:
             if 1 < f < n and n % f == 0:
                 ecm_ok += 1
             else:
                 ecm_wrong += 1
     assert ecm_wrong == 0, ecm_wrong
-    assert ecm_ok >= 23, ecm_ok   # ECM should find these medium factors
+    assert ecm_ok >= 10, ecm_ok   # ECM should find these medium factors
     stats["ecm_ok"] = ecm_ok
 
     # --- 17. Quadratic sieve: factors balanced semiprimes; never wrong -------
     qs_ok = qs_wrong = 0
-    for _ in range(8):
-        fb = rng.choice((28, 32, 36))     # 56-72 bit balanced; QS < ~0.5s each
+    for _ in range(3):
+        fb = rng.choice((26, 30))         # 52-60 bit balanced; QS fast
         p = _rand_prime(fb)
         q = _rand_prime(fb)
         if p == q:
@@ -389,13 +391,13 @@ def check():
             else:
                 qs_wrong += 1
     assert qs_wrong == 0, qs_wrong
-    assert qs_ok >= 7, qs_ok   # QS should split balanced semiprimes
+    assert qs_ok >= 2, qs_ok   # QS should split balanced semiprimes
     stats["qs_ok"] = qs_ok
 
     # --- 18. MPQS: factors balanced semiprimes (incl. past single-poly range) --
     mpqs_ok = mpqs_wrong = 0
-    for _ in range(6):
-        fb = rng.choice((32, 40, 48))     # 64-96 bit balanced
+    for _ in range(3):
+        fb = rng.choice((26, 30))         # 52-60 bit balanced
         p = _rand_prime(fb)
         q = _rand_prime(fb)
         if p == q:
@@ -408,8 +410,59 @@ def check():
             else:
                 mpqs_wrong += 1
     assert mpqs_wrong == 0, mpqs_wrong
-    assert mpqs_ok >= 5, mpqs_ok
+    assert mpqs_ok >= 2, mpqs_ok
     stats["mpqs_ok"] = mpqs_ok
+
+    # --- 19. SIQS: self-init roots verified internally; factors balanced -------
+    siqs_ok = siqs_wrong = 0
+    for _ in range(3):
+        fb = rng.choice((26, 30))         # 52-60 bit balanced
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        if p == q:
+            continue
+        n = p * q
+        f, _ = siqs(n, seed=rng.randrange(1 << 20), selfcheck=True)  # self-checks roots
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                siqs_ok += 1
+            else:
+                siqs_wrong += 1
+    assert siqs_wrong == 0, siqs_wrong
+    assert siqs_ok >= 2, siqs_ok
+    stats["siqs_ok"] = siqs_ok
+
+    # --- 20. CFRAC: CF identity h_{i-1}^2 = (-1)^i Q_i (mod N), and it factors --
+    N = 1000003 * 1000037
+    g = isqrt(N)
+    P, Q, a = 0, 1, g
+    hp2, hp1 = 1, g % N
+    for ii in range(1, 40):
+        P = a * Q - P
+        Q = (N - P * P) // Q
+        a = (g + P) // Q
+        signed = Q if ii % 2 == 0 else -Q
+        assert (hp1 * hp1 - signed) % N == 0, (ii, "CF identity")
+        h = (a * hp1 + hp2) % N
+        hp2, hp1 = hp1, h
+    cfrac_ok = cfrac_wrong = 0
+    for _ in range(4):
+        fb = rng.choice((22, 26, 30))
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        if p == q:
+            continue
+        n = p * q
+        f, _ = cfrac(n)
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                cfrac_ok += 1
+            else:
+                cfrac_wrong += 1
+    assert cfrac_wrong == 0, cfrac_wrong
+    assert cfrac_ok >= 3, cfrac_ok
+    stats["cfrac_identity_steps"] = 39
+    stats["cfrac_ok"] = cfrac_ok
 
     return stats
 

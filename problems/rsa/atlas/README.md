@@ -7,24 +7,34 @@ and the patterns, heuristics and algorithm families around them. Open
 
 ## What it does
 
-- **Two dropdowns, `x` and `f(x)`.** Pick any two catalog quantities and the
-  page scatter-plots `(x(N), f(x)(N))` across ~60 sample semiprimes, so you can
-  *see* how two atlas quantities relate (e.g. `p+q` vs `2·isqrt(N)` hugs a line;
-  a residue vs the factor gap shows no structure — matching the measured
-  "no N-only gap signal" result).
+**Map · x vs f(x).** Pick any two of **1000+** catalog quantities (filter boxes
+help — the dropdowns group by class: residue, character, power-residue, digit,
+oeis, continued-fraction, lucas, geometry, combination, target) and the page
+scatter-plots `(x(N), f(x)(N))` across sample semiprimes, so you can *see* how two
+atlas quantities relate.
+
+- **Overlay guide curves** (Part C — *functions on top of the graph*): pick a
+  curve (`y=x`, `y=2·√x` the Fermat line, `y=x²`, `y=log₂x`, …) and it is drawn
+  over the data, so you can tell whether the points follow a function.
+- **Find an N on the graph:** pick a sample N and its point is circled.
 - **Cost on everything.** Each selected quantity shows its cost badge
-  (`O(b^k)` polynomial, green; super-polynomial, orange) and whether it is
-  N-derived or factor-derived.
-- **The factor gate.** By rule, `x` and `f(x)` must be **N or information
-  derived from N**. Quantities that use the hidden factors `p, q` (marked ⚑,
-  e.g. `p+q`, `p`, `σ(N)`, `φ(N)`) are **disabled by default** and only appear
-  when you tick *"allow factor-derived quantities (p, q) as controls"*. They are
-  controls for exploration — never a legitimate N-only input.
-- **Patterns, heuristics, algorithm families, exponent progression** are listed
-  below the plot, straight from the catalog: the identities/predicates (with
-  formulas and costs), the single-turn heuristic accuracies (and how they decay),
-  the algorithm equivalence classes (trial … GNFS … Shor), and the classical
-  exponent progression `1/2 → 1/3 → 1/4 → 1/5` with its honest caveat.
+  (`O(b^k)` polynomial = green; super-polynomial = orange) and its class.
+- **The factor gate.** By rule `x` and `f(x)` must be **N or information derived
+  from N**. Quantities that use the hidden factors `p, q` (marked ⚑ — `p+q`, `p`,
+  `σ(N)`, …) are **disabled by default** and only appear when you tick *"allow
+  factor-derived quantities (p, q) as controls"*. They are controls, never a
+  legitimate N-only input.
+
+**Algorithms.** Pick an algorithm (trial division, Fermat, sawtooth binary
+search, Pollard rho) and a demo semiprime, and the page draws its **search
+trajectory** — a line of how the method moves toward the factor (green mark).
+
+**Cheat sheets** (collapsible, collapsed by default): the patterns
+(identities/predicates/counts with formulas and costs), the heuristic accuracies
+and how they decay, the algorithm equivalence classes (trial … GNFS … Shor) with
+the exponent progression `1/2 → 1/3 → 1/4 → 1/5`, and the **OEIS / N-only leakage
+search** — a multiple-testing-aware correlation of every N-only quantity with the
+scale-free factor gap (verdict: none leaks).
 
 ## Data and the "no code here" rule
 

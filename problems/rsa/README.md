@@ -1,5 +1,7 @@
 # RSA, factorization and cryptography
 
+[Harvey–Hittmeir full-family coverage in Lean](lean/RSA/CoverageCore.lean) proves that each proper split with unequal factors has a row whose finite window contains the true weighted sum. The decoder recovers the split at that index. [A Window for Every Factor Pair](papers/coverage-core/) · [PDF](papers/coverage-core/paper.pdf) · [LaTeX](papers/coverage-core/paper.tex)
+
 ## Exact candidate location
 
 [Locating the Sawtooth](papers/candidate-location/) proves the sharp partial-stationarity lift, exact progression geometry, complete quadratic recovery, inverse budget windows, and a geometric weight selector. The C/GMP interval and Hilo routines distinguish complete exclusion from exhausted work. [PDF](papers/candidate-location/paper.pdf) · [LaTeX](papers/candidate-location/paper.tex) · [C/GMP commands](code/candidate-location/) · [Correctness evidence](artifacts/candidate-location/). Performance benchmarking is deferred; no new global factoring exponent or challenge factor is claimed.

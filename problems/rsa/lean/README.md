@@ -22,6 +22,7 @@ The default library pins Lean 4.35.0 and uses only its standard library. The ori
 
 | Module | Examples of its coverage |
 | --- | --- |
+| [CoverageCore](RSA/CoverageCore.lean) | Exact Gauss reduction, full-family row-window coverage and recovery of the original factor pair. [Axiom report](receipts/coverage-core.txt) |
 | [Restoration](RSA/Restoration.lean) | Target-digit identity and uniqueness in the two-selector instance. |
 | [MiddleBits](RSA/MiddleBits.lean) | Selected counts and the exact inequality corresponding to the central information bound. |
 | [PrefixScores](RSA/PrefixScores.lean) | Inclusion–exclusion, named and either-factor hits, and exact recorded score differences. |
