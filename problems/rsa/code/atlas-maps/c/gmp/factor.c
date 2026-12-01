@@ -26,6 +26,7 @@ typedef struct {
     unsigned long rho_restarts;
     unsigned long ecm_curves;
     unsigned long ecm_b1;
+    unsigned long ecm_b2;
 } budgets_t;
 
 /* Return 1 and set lo<=hi to a proper split of n iff 1<d<n and d|n, n/d>1. */
@@ -330,17 +331,24 @@ static void mont_ladder(mpz_t Xr, mpz_t Zr, const mpz_t k,
     mpz_clears(aX, aZ, bX, bZ, t1, t2, t3, u, v, t, NULL);
 }
 
-static int ecm_stage1(const mpz_t n, unsigned long B1, unsigned long curves,
-                      mpz_t lo, mpz_t hi) {
+static int ecm(const mpz_t n, unsigned long B1, unsigned long B2,
+               unsigned long curves, mpz_t lo, mpz_t hi) {
     if (B1 < 2 || !curves) return 0;
     unsigned long *pr, *pw, cnt = prime_power_plan(B1, &pr, &pw);
     mpz_t k; mpz_init_set_ui(k, 1);
     for (unsigned long i = 0; i < cnt; i++) mpz_mul_ui(k, k, pw[i]);
     free(pr); free(pw);
+    /* Primes in (B1, B2] for the simple (non-amortized) stage-2 continuation. */
+    char *sieve = NULL;
+    if (B2 > B1) {
+        sieve = calloc(B2 + 1, 1);
+        for (unsigned long i = 2; i * i <= B2; i++)
+            if (!sieve[i]) for (unsigned long j = i * i; j <= B2; j += i) sieve[j] = 1;
+    }
     gmp_randstate_t rs; gmp_randinit_default(rs);
     gmp_randseed_ui(rs, (unsigned long)mpz_fdiv_ui(n, 4294967291UL) ^ 0x0EC3UL);
-    mpz_t sigma, u, v, t, num, den, a24, X0, Z0, Xk, Zk, g;
-    mpz_inits(sigma, u, v, t, num, den, a24, X0, Z0, Xk, Zk, g, NULL);
+    mpz_t sigma, u, v, t, num, den, a24, X0, Z0, Xk, Zk, Xl, Zl, acc, ell, g;
+    mpz_inits(sigma, u, v, t, num, den, a24, X0, Z0, Xk, Zk, Xl, Zl, acc, ell, g, NULL);
     int found = 0;
     for (unsigned long c = 0; c < curves && !found; c++) {
         mpz_sub_ui(t, n, 6);
@@ -360,12 +368,34 @@ static int ecm_stage1(const mpz_t n, unsigned long B1, unsigned long curves,
         }
         mpz_mul(a24, num, t); mpz_mod(a24, a24, n);      /* a24 = (A+2)/4 */
         mpz_powm_ui(X0, u, 3, n); mpz_powm_ui(Z0, v, 3, n);
-        mont_ladder(Xk, Zk, k, X0, Z0, a24, n);
+        mont_ladder(Xk, Zk, k, X0, Z0, a24, n);          /* Q = k*P (stage 1) */
         mpz_gcd(g, Zk, n);
         if (verified_pair(n, g, lo, hi)) { found = 1; break; }
+        if (!sieve) continue;
+        /* Stage 2: a B1-smooth order with one extra prime ell in (B1,B2] makes
+         * ell*Q the point at infinity mod that factor; accumulate Z-coords. */
+        mpz_set_ui(acc, 1);
+        unsigned long since_gcd = 0;
+        for (unsigned long l = B1 + 1; l <= B2 && !found; l++) {
+            if (sieve[l]) continue;                      /* composite */
+            mpz_set_ui(ell, l);
+            mont_ladder(Xl, Zl, ell, Xk, Zk, a24, n);    /* ell*Q */
+            if (mpz_sgn(Zl) == 0) continue;
+            mpz_mul(acc, acc, Zl); mpz_mod(acc, acc, n);
+            if (++since_gcd >= 128) {
+                since_gcd = 0;
+                mpz_gcd(g, acc, n);
+                if (verified_pair(n, g, lo, hi)) { found = 1; break; }
+                if (mpz_sgn(acc) == 0) break;            /* wrapped to 0 mod n */
+            }
+        }
+        if (!found) {
+            mpz_gcd(g, acc, n);
+            if (verified_pair(n, g, lo, hi)) { found = 1; break; }
+        }
     }
-    mpz_clears(sigma, u, v, t, num, den, a24, X0, Z0, Xk, Zk, g, NULL);
-    mpz_clear(k); gmp_randclear(rs);
+    mpz_clears(sigma, u, v, t, num, den, a24, X0, Z0, Xk, Zk, Xl, Zl, acc, ell, g, NULL);
+    mpz_clear(k); gmp_randclear(rs); free(sieve);
     return found;
 }
 
@@ -388,7 +418,7 @@ static const char *factor_integer(const mpz_t n, const budgets_t *b,
     if (williams_pp1(n, b->pplus1_bound, lo, hi)) return "williams_pplus1";
     if (brent_rho(n, b->rho_steps, b->rho_restarts, lo, hi)) return "brent_rho";
     if (b->ecm_curves && b->ecm_b1
-        && ecm_stage1(n, b->ecm_b1, b->ecm_curves, lo, hi)) return "ecm";
+        && ecm(n, b->ecm_b1, b->ecm_b2, b->ecm_curves, lo, hi)) return "ecm";
     return NULL;
 }
 
@@ -396,12 +426,12 @@ static void usage(const char *prog) {
     fprintf(stderr,
         "usage: %s N [--fermat S] [--lehman-mult M] [--lehman-sq Z]\n"
         "          [--pm1 B] [--pp1 B] [--rho-steps R] [--rho-restarts K]\n"
-        "          [--ecm-curves C] [--ecm-b1 B1]\n", prog);
+        "          [--ecm-curves C] [--ecm-b1 B1] [--ecm-b2 B2]\n", prog);
 }
 
 int main(int argc, char **argv) {
     if (argc < 2) { usage(argv[0]); return 2; }
-    budgets_t b = {16, 0, 0, 1000, 0, 50000, 4, 0, 0};  /* defaults mirror factor_portfolio; ECM off */
+    budgets_t b = {16, 0, 0, 1000, 0, 50000, 4, 0, 0, 0};  /* defaults mirror factor_portfolio; ECM off */
     mpz_t n; mpz_init(n);
     if (mpz_set_str(n, argv[1], 10) != 0 || mpz_cmp_ui(n, 2) < 0) {
         fprintf(stderr, "error: N must be an integer >= 2\n"); mpz_clear(n); return 2;
@@ -417,6 +447,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--rho-restarts")) b.rho_restarts = v;
         else if (!strcmp(argv[i], "--ecm-curves")) b.ecm_curves = v;
         else if (!strcmp(argv[i], "--ecm-b1")) b.ecm_b1 = v;
+        else if (!strcmp(argv[i], "--ecm-b2")) b.ecm_b2 = v;
         else { usage(argv[0]); mpz_clear(n); return 2; }
     }
     mpz_t lo, hi; mpz_init(lo); mpz_init(hi);

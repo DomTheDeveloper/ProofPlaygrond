@@ -68,6 +68,12 @@ def check():
         assert e["status"] == "factored" and e["method"] == "ecm", (n, e)
         assert tuple(e["factors"]) == pair and prod(e["factors"]) == n, (n, e)
         ecm_checks += 1
+    # Stage 2 (--ecm-b2 > --ecm-b1) must run and still return a verified split.
+    e2 = c_factor(1000000007000000011, ("--fermat", 0, "--pm1", 0, "--rho-steps", 0,
+                                        "--ecm-curves", 300, "--ecm-b1", 2000, "--ecm-b2", 50000))
+    assert e2["status"] == "factored" and e2["method"] == "ecm", e2
+    assert prod(e2["factors"]) == 1000000007000000011, e2
+    ecm_checks += 1
     return {"status": "C and Python agree on every input",
             "compared": compared, "factored": factored, "unknown": unknown,
             "isolated_stage_checks": ["lehman", "williams_pplus1"],

@@ -97,6 +97,29 @@ cylinder representation via multipoint evaluation, never materializing a
 reach `1/6` **only if** paired with a compressed cell generator that provably
 beats the `N^κ` cell floor. Both pieces need coverage proofs we do not have.
 
+A first step of this target is prototyped in
+[`../../code/atlas-maps/hh_axis.py`](../../code/atlas-maps/hh_axis.py): it reads
+`generate_cover`'s forced-axis classification and routes the axis source range
+`[N^{1/3}, T]` to a small-factor search instead of materializing the
+`axis_useful_index_positions` baby list. On an unbalanced input with a factor in
+the axis band it recovers the factor while avoiding ~10^5 explicit baby entries
+(`√T` exponent well below the baby-list exponent); on the balanced paper example
+the factors sit above `T`, so — honestly — it does not reach them. This moves
+the axis handling out of the explicit regime but does not implement the implicit
+compressed-cylinder evaluation of the off-axis rows, nor the compressed cell
+generator; both still need coverage proofs we do not have.
+
+A second step is prototyped in
+[`../../code/atlas-maps/hh_compressed.py`](../../code/atlas-maps/hh_compressed.py):
+it counts a row's accepted index set from its CRT residues *without scanning the
+window*, and streams the collision accumulation in blocks so peak memory is
+`O(block)` not `O(C)` (verified against explicit enumeration — same count, same
+collision product, no index dropped; e.g. peak `1715 → 110`). This is the
+compression/memory half of the implicit route. It does **not** yet achieve the
+`o(C)` element-work *time* (that needs multipoint evaluation of the collision
+over the compressed form), and carries no coverage proof — so on its own it does
+not escape the barrier, which charges element work, not just memory.
+
 **Bottom line.** The `N^{1/5}` barrier is robust even to the known axis
 fallback; the conditional `1/6` needs compressed cell generation *and* implicit
 forced-set handling, neither constructed. And `2^{b/6}` is still exponential —
