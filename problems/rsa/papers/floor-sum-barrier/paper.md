@@ -208,6 +208,23 @@ is what costs. A `DIST` computable from `N` alone with sub-`√N` resolution wou
 factor, which is the `a* ⟺ factoring` wall; `adaptive_ranks.py` measured *zero* `N`-only
 location signal. The weighted compression helps only **after** a narrow region is supplied.
 
+**(C) A genuinely public, efficient `DIST` — capped at `N^{1/4}`.** There is one `DIST` that
+*is* public and `O(log)`: the convex tangent/secant lattice-strip count
+`J_N(L,U,x) = Σ_t (⌊B(t)⌋ − ⌈T(t)⌉ + 1)` (`T` = tangent at `x`, `B` = secant through `L,U`;
+both linear, so Euclidean floor-sums). `J = 0` certifies **no factor within the window** —
+from `N` alone, verified sound (`divisor present ⟹ J ≥ 1`, 400/400). Its reach is real and
+better than one might expect: at favorable **rational** positions `x = (4/5)√N` the empty
+radius reaches `≈ N^{1/4}` (verified at 160- and 320-bit scale; the published RSA-280 radius
+`≈ 2^{228} ≈ N^{0.245}` sits right there), versus `≈ N^{1/6}` at a generic position. **But the
+radius is hard-capped at `Θ(N^{1/4})`**: the strip's center height is `≈ r²/√N`, so for
+`r > N^{1/4}` it exceeds 1 and the strip *must* contain a lattice point (`J > 0`) — no larger
+region is certifiable. This cap is exactly the Coppersmith threshold. Hence each certificate
+excludes `< 2N^{1/4}` integers; covering the width-`N^{1/2}` factor range needs `Ω(N^{1/4})`
+certificates; and `DIST`-scan (localize to one `N^{1/4}` window) + lattice finish is
+`Θ(N^{1/4})` — the classical wall once more, above Harvey–Hittmeir `N^{1/5}`. An exclusion
+atlas, however cleverly its tangents overlap, excludes only a vanishing fraction of the range
+below `Ω(N^{1/4})` work. (`code/dist_certificate.py`.)
+
 ## 5. The open problem
 
 > **Problem.** Give an exact algorithm for `Σ_{i<n} ⌊P(i)/D⌋`, for the cavity-envelope
