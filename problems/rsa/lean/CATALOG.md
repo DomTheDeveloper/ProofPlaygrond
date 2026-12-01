@@ -1,5 +1,7 @@
 # Formal source catalogue
 
+[Harvey–Hittmeir full-family coverage in Lean](RSA/CoverageCore.lean) · [Kernel axiom report](receipts/coverage-core.txt)
+
 [The balanced half-sum bound, weighted coordinates and residues modulo eight](RSA/WindowGeometry.lean)
 
 [Boolean trade volume and the probability bounds for weighted prefix estimates](RSA/MidpointInformation.lean)

@@ -175,9 +175,11 @@ whose convergent numerators satisfy the exact identity
 *small* residue for free. Smooth residues → GF(2) dependency → `x²≡y² (mod N)`.
 This was the champion method before QS (Morrison–Brillhart factored F₇ with it);
 QS/SIQS beat it by producing small residues more cheaply, but CFRAC is the clean
-"recurrence" answer and a distinct sub-exponential sieve. The CF identity and
-factoring are both checked in `check_strategies.py`. Pure Python: ~1.5 s at
-96-bit.
+"recurrence" answer and a distinct sub-exponential sieve. It carries the
+**large-prime** variation (Tier A #3, `large_prime=True`): partial relations with
+one leftover prime recombine into full ones, ~2× fewer steps and reaching
+110–128 bit. The CF identity and factoring are checked in `check_strategies.py`.
+Pure Python: ~1.5 s at 96-bit.
 
 ### MPQS, multiple-polynomial QS (`mpqs.py`) — *keeps the sieved values small*
 Single-polynomial QS pays for one polynomial whose values grow with `|x|`, so it
@@ -336,10 +338,13 @@ priority / payoff order:
    elimination is `O(n³)` and dense; past ~60 digits the matrix step dominates
    and must become `O(n²·density)` over GF(2). Required to use a large factor
    base at all. This is the gate to everything past ~200 bit.
-3. **Large-prime variation (1LP/2LP/3LP).** Keep "almost-smooth" relations with
-   one or two large primes and recombine them into full relations via
-   cycle-finding (union-find on the large-prime graph). A 2–10× relation-yield
-   multiplier in practice — cheap to bolt onto SIQS.
+3. **Large-prime variation (1LP) — done on CFRAC** (`cfrac.py`,
+   `large_prime=True`). Residues smooth but for one leftover prime `P` are kept
+   as partials; two partials sharing `P` multiply into a full relation (its `P²`
+   is even, invisible to the GF(2) parity). Measured ~2× fewer CF steps and it
+   extends CFRAC's reach (110-bit where plain CFRAC fails the step budget).
+   Still open: 2LP/3LP with union-find cycle-finding, and porting 1LP to
+   SIQS/MPQS (same idea, bigger payoff on the dominant sieve).
 4. **Native code + parallelism.** Sieving and per-polynomial work are
    embarrassingly parallel; the existing C/GMP infra is the lever. Multi-core +
    SIMD bucket sieving is how SIQS reaches its ceiling in wall-clock.

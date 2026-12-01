@@ -27,3 +27,18 @@ import RSA
 #print axioms RSA.FiniteEvidence.public_prime_and
 #print axioms RSA.FiniteEvidence.different_heads
 #print axioms RSA.FiniteEvidence.exponent_collision
+#print axioms RSA.CoverageCore.basis
+#print axioms RSA.CoverageCore.radius_spec
+#print axioms RSA.CoverageCore.full_family_coverage
+#print axioms RSA.CoverageCore.true_witness_decodes
+#print axioms RSA.CoverageCore.full_family_recovery
+
+-- One public row has a negative offset. Its third step gives 25 = 11 + 2·7.
+open RSA.CoverageCore in
+#guard
+    let g := gamma 77 3 1
+    let u := (basis 77 2 5 3 g).val.1
+    let L := radius 77 3 2
+    let j := rowOffset 77 3 5 1 L u
+    (u.a, u.b 3 g, L, j) = (1, 2, 3, -2) ∧
+      (7, 11) ∈ decode 77 u.a (u.b 3 g) (j + 3^2*3)

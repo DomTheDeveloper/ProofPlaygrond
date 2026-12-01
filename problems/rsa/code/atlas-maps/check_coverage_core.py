@@ -1,12 +1,7 @@
-"""Numeric verification of the coverage-core identities formalised in
-lean/RSA/CoverageCore.lean (which this container cannot machine-check -- no Lean
-toolchain). Checks the two ring identities on random integers and the full
-decoder on every distinct-prime semiprime below a bound, so there is runnable,
-checked evidence that a true weighted-sum witness decodes to the factors.
+"""Numerical regression checks for the weighted-sum identities and decoder.
 
-This is the FULL-FAMILY decoder core only. It does NOT verify that a compressed
-or poly-size covering family reaches every witness -- that is open and would
-break the one-fifth barrier; see ROUTE-PAST-ONE-FIFTH.md. Pure standard library.
+The general row-window and recovery theorems are checked in
+lean/RSA/CoverageCore.lean by the RSA project's default Lean build.
 """
 import itertools
 import json
@@ -65,8 +60,8 @@ def check():
             "weighted_discriminant_checks": disc_checks,
             "weighted_factorisation_checks": root_checks,
             "decoder_recovery_checks": decoder_checks,
-            "scope": "full-family decoder core only; compressed/poly-size coverage NOT verified (open)",
-            "lean_file": "lean/RSA/CoverageCore.lean (not machine-checked in this container)"}
+            "scope": "finite checks of weighted-sum identities and decoder",
+            "lean_file": "lean/RSA/CoverageCore.lean"}
 
 
 if __name__ == "__main__":

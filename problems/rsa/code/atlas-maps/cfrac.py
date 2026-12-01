@@ -27,6 +27,30 @@ from math import gcd, isqrt, exp, log, sqrt
 from quadratic_sieve import legendre
 
 
+def _is_prime(n):
+    """Deterministic Miller-Rabin for n < 3.2e9 (covers the large-prime bound)."""
+    if n < 2:
+        return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % p == 0:
+            return n == p
+    d, s = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for a in (2, 7, 61):
+        x = pow(a, d, n)
+        if x == 1 or x == n - 1:
+            continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
 def _auto_bound(N):
     L = log(N)
     LL = log(L)
@@ -46,10 +70,18 @@ def _factor_base(N, bound):
     return fb, False
 
 
-def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0):
-    """Factor N by the continued-fraction method. Returns (factor, stats)."""
+def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0,
+          large_prime=True):
+    """Factor N by the continued-fraction method. Returns (factor, stats).
+
+    With ``large_prime`` (Tier A #3), residues that are smooth except for one
+    leftover prime `P` (base < P <= bound^2) are kept as *partial* relations;
+    two partials sharing the same `P` multiply into a full relation (its `P^2`
+    is an even power, invisible to the GF(2) parity, contributed to `y`). This
+    recombination typically multiplies the usable relation yield severalfold.
+    """
     stats = {"method": "cfrac", "fb_size": 0, "steps": 0, "relations": 0,
-             "multiplier": multiplier}
+             "partials": 0, "combined": 0, "multiplier": multiplier}
     if N % 2 == 0:
         return 2, stats
     g0 = isqrt(N)
@@ -68,7 +100,9 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0):
     g = isqrt(kN)
     P, Q, a = 0, 1, g                 # P_0, Q_0, a_0
     h_prev2, h_prev1 = 1, g % N       # h_{-1}=1, h_0 = a_0
-    relations = []       # (h_{i-1} mod N, exps dict over fb, sign)
+    relations = []       # (h_{i-1} mod N, exps dict, sign)  -- exps may include a P^2
+    partials = {}        # leftover prime P -> (h, exps over fb, sign)
+    lp_bound = min(bound * bound, 1 << 24) if large_prime else 1
     i = 0
     while i < max_steps and len(relations) < target:
         i += 1
@@ -87,8 +121,20 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0):
                     v //= p
                     e += 1
                 exps[p] = e
-        if v == 1:                    # Q_i is smooth over the base
+        if v == 1:                    # Q_i fully smooth over the base
             relations.append((h_prev1, exps, sign))
+        elif large_prime and bound < v <= lp_bound and _is_prime(v):
+            if v in partials:         # combine two partials sharing leftover prime v
+                h2, exps2, sign2 = partials[v]
+                merged = dict(exps)
+                for p, e in exps2.items():
+                    merged[p] = merged.get(p, 0) + e
+                merged[v] = 2         # v appears once in each -> even power
+                relations.append(((h_prev1 * h2) % N, merged, sign ^ sign2))
+                stats["combined"] += 1
+            else:
+                partials[v] = (h_prev1, exps, sign)
+                stats["partials"] += 1
         h = (a * h_prev1 + h_prev2) % N   # h_i = a_i h_{i-1} + h_{i-2}
         h_prev2, h_prev1 = h_prev1, h
     stats["relations"] = len(relations)
