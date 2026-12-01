@@ -1,0 +1,172 @@
+{
+  "N": "3556229853746151256859",
+  "bits": 72,
+  "status": "factor",
+  "pair": [
+    42455648311,
+    83763409469
+  ],
+  "method": "streaming_sum",
+  "plan": {
+    "window_bits": 24,
+    "window_count": 0,
+    "max_blocks": 4096,
+    "max_squares": 100000,
+    "direct_squares": 0,
+    "multipliers": [],
+    "multiplier_half_sum_steps": 65536,
+    "blocks_per_multiplier": 256,
+    "smoothness_seconds": 0,
+    "dyadic_bits": 0,
+    "triadic_power": 0
+  },
+  "attempts": [
+    {
+      "stage": "sum_window",
+      "result": {
+        "status": "factor",
+        "pair": [
+          42455648311,
+          83763409469
+        ],
+        "N": "3556229853746151256859",
+        "bits": 72,
+        "sum_interval": [
+          "119268266589",
+          "126503100127"
+        ],
+        "half_sum_interval": [
+          "59634133295",
+          "63251550063"
+        ],
+        "blocks": 4090,
+        "projected_positions": 16752640,
+        "local_survivors": 2,
+        "square_tests": 2,
+        "direct_square_tests": 0,
+        "covered_sum_through": "125945573981",
+        "layout": "progression_slabs",
+        "planned_blocks": 4410,
+        "lanes": 210,
+        "stride": 42900,
+        "build_ns": 22682624,
+        "diagnostics_ns": 5854439,
+        "constructor_ns": 28537063,
+        "optimized": true,
+        "index_serialized_bytes": 590993,
+        "index_python_graph_bytes": 745231,
+        "max_blocks": 4096,
+        "max_squares": 100000,
+        "block_width": 4096,
+        "direct_squares": 0,
+        "setup_ns": 860884,
+        "online_ns": 37013479,
+        "verify_ns": 28122,
+        "projected_total": 17707615,
+        "prefix_primes": [
+          3,
+          5,
+          11,
+          13
+        ],
+        "total_ns": 37903439,
+        "peak_rss_kib": 13312
+      }
+    }
+  ],
+  "blocks": 4090,
+  "square_tests": 2,
+  "direct_square_tests": 0,
+  "small_division_tests": 25,
+  "factor_labels_used": false,
+  "index_serialized_bytes": 590993,
+  "index_python_graph_bytes": 745231,
+  "scope": "Proper factor search under finite public work budgets; misses do not certify primality or complete factoring.",
+  "requested_sum_windows": [
+    [
+      "119268266589",
+      "126503100127"
+    ]
+  ],
+  "window_selection": "caller-supplied public intervals",
+  "shared_index_reused": false,
+  "active_streaming_index": {
+    "width": 4096,
+    "dyadic_bits": 0,
+    "triadic_power": 0,
+    "max_lanes": 256,
+    "primes": [
+      3,
+      5,
+      7,
+      11,
+      13,
+      17,
+      19,
+      23,
+      29,
+      31,
+      37,
+      41,
+      43,
+      47,
+      53,
+      59,
+      61,
+      67,
+      71,
+      73,
+      79,
+      83,
+      89,
+      97
+    ],
+    "optimize": true,
+    "prefix_min_blocks": 256
+  },
+  "build_ns": 28543616,
+  "setup_ns": 867836,
+  "online_ns": 37149906,
+  "verify_ns": 48769,
+  "total_ns": 66610127,
+  "remaining_block_budget": 6,
+  "remaining_square_budget": 99998,
+  "peak_rss_kib": 13312,
+  "costs": {
+    "model": "Python arbitrary-precision arithmetic and fixed-width packed masks. Each phase retains its public bounds; no unit-cost assumption for N.",
+    "T_build": {
+      "ns": 28543616,
+      "scope": "actual new shared-index construction and its automatic diagnostics; zero for caller-supplied indices"
+    },
+    "T_setup": {
+      "ns": 867836,
+      "scope": "public preflight, local row/layout selection, and component-specific setup"
+    },
+    "T_online": {
+      "ns": 37149906,
+      "scope": "remaining traversal, modular search and orchestration through final verification; output serialization excluded"
+    },
+    "T_verify": {
+      "ns": 48769,
+      "scope": "exact candidate square/product checks and final independent returned-pair verification"
+    },
+    "S_index": {
+      "serialized_bytes": 590993,
+      "python_graph_bytes": 745231,
+      "scope": "retained active index payloads; imported modules excluded"
+    },
+    "S_peak": {
+      "process_rss_kib": 13312,
+      "scope": "process high-water mark; child curve-process memory, when used, remains in its attempt record"
+    },
+    "bounds": {
+      "parameters": "h processed packed blocks, w block width, j progression lanes, z exact tests, k local primes, b maximum bit length of N, multiplied targets and endpoints; A(b)=O(b^2 log(b+2)) is a conservative schoolbook arithmetic bound",
+      "index": "fixed in b for the declared finite prime chart, lift exponents and block width; constructor cost and retained bytes are measured",
+      "sum_and_multiplier_setup": "polynomial in b at a fixed chart/lane cap; explicit prefix enumeration and any higher local row construction are charged",
+      "sum_and_multiplier_online": "O((1+h)*k*(w+A(b))+(1+h)*j*A(b)+(1+z)*(w+A(b))) conservative bit bound, including survivor extraction; h may grow exponentially with b for a complete search",
+      "exact_verification": "O(z*A(b)), plus O(A(b)) for final independent pair verification",
+      "working_storage": "index plus O(j*b+w) streaming bits, configured temporary higher-power rows and prefix-proposal workspace; those additional local sizes are fixed in b at the declared configuration. Retained attempt records add their explicitly reported output size",
+      "smoothness_curves": "component-specific exponentiation/curve bounds and process memory are retained in the smoothness_curves attempt; no sum-window coverage follows from a miss"
+    }
+  }
+}

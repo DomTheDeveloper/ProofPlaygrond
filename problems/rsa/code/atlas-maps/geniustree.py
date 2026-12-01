@@ -317,7 +317,9 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           sum_strategy="segmented", split_sum_options=None,
           factor_only=False, recovery_budget=None, next_sum=None, rounded_hint=None,
           recovery_measure=False, recovery_deadline=None,
-          hh_window=None, hh_batch=None, hh_cover=None):
+          hh_window=None, hh_batch=None, hh_cover=None,
+          sum_search_window=None, sum_search_max_blocks=4096, sum_search_max_squares=10000,
+          factor_plan=None, factor_windows=None, factor_index=None):
     """Return the atlas observations and a separately verified factorization.
 
     The automatic progression interval is a search heuristic, never a claim
@@ -349,7 +351,25 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     if any(type(value) is not bool for value in
            (factor_search, include_catalog, factor_only, recovery_measure)):
         raise ValueError("factor_search, include_catalog, factor_only and recovery_measure must be booleans")
+    if sum_search_window is not None and sum_window is not None:
+        raise ValueError("choose sum_search_window or sum_window, not both")
+    if factor_plan is not None or factor_windows is not None or factor_index is not None:
+        if not factor_search:
+            raise ValueError("factor plan, windows and index require factor_search=True")
+        if (factor_only or factor_options is not None or hh_window is not None or
+                hh_batch is not None or hh_cover is not None or recovery_budget is not None or
+                rounded_hint is not None or next_sum is not None or sum_window is not None or
+                recovery_measure or recovery_deadline is not None or
+                sum_strategy != "segmented" or split_sum_options is not None or tooth_bounds is not None):
+            raise ValueError("the explicit streaming FactorPlan cannot be combined with other recovery/profile search requests")
+        from solve_factor import factor
+        if factor_windows is not None and sum_search_window is not None:
+            raise ValueError("choose factor_windows or sum_search_window, not both")
+        windows = [sum_search_window] if sum_search_window is not None else factor_windows
+        return factor(n, plan=factor_plan, sum_windows=windows, shared=factor_index)
     if factor_only:
+        if sum_search_window is not None:
+            raise ValueError("factor_only uses sum_window, not sum_search_window")
         if hh_window is not None:
             raise ValueError("factor_only cannot be combined with hh_window")
         if hh_batch is not None:
@@ -462,6 +482,24 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
                 from missing_sum import search_missing_sum
                 ans["sum_search"] = search_missing_sum(n, sum_bounds=(low, high),
                     max_blocks=config["sum_blocks"], max_candidates=config["sum_candidates"])
+    if sum_search_window is not None:
+        from sum_extraction import default_index, extract_sum
+        low, high = sum_search_window
+        shared_sum_index = default_index()
+        ans["sum_search"] = extract_sum(n, low, high, shared=shared_sum_index,
+                                         max_blocks=sum_search_max_blocks,
+                                         max_squares=sum_search_max_squares)
+        ans["sum_search"]["index_diagnostics_ns"] = shared_sum_index.diagnostics_ns
+        ans["sum_search"]["constructor_ns"] = shared_sum_index.build_ns + shared_sum_index.diagnostics_ns
+        ans["costs"]["sum_search"] = {
+            "model": "bounded-word RAM with multiword arithmetic; b=max bit length of N and endpoints, k=24 fixed odd primes through 97, B=4096-bit blocks, h processed blocks, z exact tests, L<=256 progression lanes",
+            "T_build": "reusable sparse prime-square and dyadic index; fixed in b, measured as build_ns, with serialization and object-size diagnostics separately charged",
+            "T_setup": "O((k+L+1)*b^2*log(b+2)) conservative schoolbook bound at the fixed chart, including the initial square root, residues and progression layout; measured setup_ns",
+            "T_online": "O((1+h+L)*k*(b+B)^2) conservative bit bound for packed screens and traversal at the fixed lane cap; measured online_ns; the permitted h may be exponential for a full interval",
+            "T_verify": "O(z*b^2*log(b+2)) conservative exact square-root, parity and product checks; measured verify_ns",
+            "S_index": "measured index_serialized_bytes and index_python_graph_bytes in the returned result; recipe and block width determine the retained size",
+            "S_peak": "index plus O(L*b+B) working bits, fixed per-block masks and a scalar result; process RSS is a high-water mark",
+        }
     observation = measure_minus3(n, ans["proper_small_divisors_through_199"],
                                  max_blocks=minus3_blocks, multiplicity=minus3_multiplicity)
     ans["minus3"] = observation
@@ -551,6 +589,22 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("N", type=int)
+    parser.add_argument("--factor-search", action="store_true",
+                        help="run a bounded factor portfolio and stop on the first verified proper pair")
+    parser.add_argument("--factor-window-bits", type=int, default=24,
+                        help="half-sum positions per automatically selected window, as a power of two")
+    parser.add_argument("--factor-window-count", type=int, default=4)
+    parser.add_argument("--factor-max-blocks", type=int, default=16384,
+                        help="global packed-block budget across sum and multiplier searches")
+    parser.add_argument("--factor-max-squares", type=int, default=10000,
+                        help="global exact-square budget across preliminary, sum and multiplier searches")
+    parser.add_argument("--factor-direct-squares", type=int, default=4)
+    parser.add_argument("--factor-multiplier-max", type=int, default=63,
+                        help="try public odd multipliers from 3 through this bound; below 3 disables them")
+    parser.add_argument("--factor-multiplier-steps", type=int, default=65536,
+                        help="half-sum window size for each public multiplier")
+    parser.add_argument("--factor-smoothness-seconds", type=float, default=1.0,
+                        help="separate wall-time allowance for the smoothness/curve portfolio")
     parser.add_argument("--factor-only", action="store_true",
                         help="run the specialized direct recovery core, returning descending factors")
     parser.add_argument("--recovery-budget", type=json.loads,
@@ -581,6 +635,12 @@ if __name__ == "__main__":
                          help="allow the entire two-square search, up to 1+floor(sqrt(N/2)) coordinates")
     parser.add_argument("--sum-window", nargs=2, type=int, metavar=("LOW", "HIGH"),
                         help="list locally compatible factor sums in this inclusive interval")
+    parser.add_argument("--sum-search-window", nargs=2, type=int, metavar=("LOW", "HIGH"),
+                        help="search this inclusive factor-sum interval with bounded streaming screens")
+    parser.add_argument("--sum-search-max-blocks", type=int, default=4096,
+                        help="maximum packed blocks in the streaming sum search")
+    parser.add_argument("--sum-search-max-squares", type=int, default=10000,
+                        help="maximum exact square checks in the streaming sum search")
     parser.add_argument("--hh-window", nargs=6, type=int,
                         metavar=("A", "B", "M", "SIGMA", "START", "STOP"),
                         help="filter weighted sums a*q+b*p in a stationary residue row; half-open index range")
@@ -607,6 +667,27 @@ if __name__ == "__main__":
         parser.add_argument("--factor-" + name.replace("_", "-"), type=int, default=None,
                             help=f"explicit main portfolio budget (default when omitted: {default})")
     args = parser.parse_args()
+    factor_plan = None
+    if args.factor_search:
+        from solve_factor import FactorPlan
+        factor_plan = FactorPlan(window_bits=args.factor_window_bits,
+                         window_count=args.factor_window_count,
+                         max_blocks=args.factor_max_blocks,
+                         max_squares=args.factor_max_squares,
+                         direct_squares=args.factor_direct_squares,
+                         multipliers=tuple(range(3,args.factor_multiplier_max+1,2)),
+                         multiplier_half_sum_steps=args.factor_multiplier_steps,
+                         smoothness_seconds=args.factor_smoothness_seconds)
+        try:
+            factor_plan.validate()
+        except ValueError as error:
+            parser.error(str(error))
+    if args.factor_search and args.no_factor_search:
+        parser.error("--factor-search and --no-factor-search are mutually exclusive")
+    if args.sum_search_window is not None and (args.N < 4 or args.sum_search_window[0] > args.sum_search_window[1]):
+        parser.error("sum search requires N >= 4 and LOW <= HIGH")
+    if min(args.sum_search_max_blocks,args.sum_search_max_squares) < 0:
+        parser.error("sum search budgets must be nonnegative")
     if args.power_degrees and min(args.power_degrees) < 1:
         parser.error("--power-degree must be positive")
     if args.tooth_bounds and not 2 <= args.tooth_bounds[0] < args.tooth_bounds[1]:
@@ -666,5 +747,8 @@ if __name__ == "__main__":
                            sum_strategy=args.sum_strategy, factor_only=args.factor_only,
                            recovery_budget=args.recovery_budget, next_sum=args.next_sum,
                            rounded_hint=args.rounded_hint, recovery_measure=args.recovery_measure,
-                           recovery_deadline=recovery_deadline), indent=2))
+                           recovery_deadline=recovery_deadline, factor_plan=factor_plan,
+                           sum_search_window=args.sum_search_window,
+                           sum_search_max_blocks=args.sum_search_max_blocks,
+                           sum_search_max_squares=args.sum_search_max_squares), indent=2))
 

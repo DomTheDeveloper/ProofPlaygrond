@@ -110,7 +110,7 @@ by Dom the Developer
 
 - [One Product, Many Characters](problems/rsa/papers/index-map/) · [PDF](problems/rsa/papers/index-map/paper.pdf) · [LaTeX](problems/rsa/papers/index-map/paper.tex) · [Exact checks](problems/rsa/code/index-map/)
 
-- [The Missing Sum: Algebra, Residues, and the Road to RSA Factoring](problems/rsa/papers/missing-sum/) · [PDF](problems/rsa/papers/missing-sum/paper.pdf) · [LaTeX](problems/rsa/papers/missing-sum/paper.tex) · [Proof checks](problems/rsa/code/missing-sum/)
+- [The Missing Sum: Algebra, Residues, and the Road to RSA Factoring](problems/rsa/papers/missing-sum/) · [PDF](problems/rsa/papers/missing-sum/paper.pdf) · [LaTeX](problems/rsa/papers/missing-sum/paper.tex) · [Proof checks](problems/rsa/code/missing-sum/) · [Bounded factor solver, experiments and complete proofs](problems/rsa/artifacts/missing-sum-extraction/)
 
 - [Residue crossings and the factor sum modulo eight](problems/rsa/papers/residue-crossings/) · [PDF](problems/rsa/papers/residue-crossings/paper.pdf) · [LaTeX](problems/rsa/papers/residue-crossings/paper.tex) · [Solver and checks](problems/rsa/code/atlas-maps/#residue-crossings)
 
