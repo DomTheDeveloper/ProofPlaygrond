@@ -18,6 +18,7 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **Powers of two in cubic-lattice sphere counts** — Gives the exact power of two dividing each sphere count for all positive dimensions and radii. · [One-page proof](short/lattice-sphere-valuation.html) · [PDF](short/lattice-sphere-valuation.pdf) · [Lean proof](lean/LatticeSphere.lean)
 - **Which functions satisfy Yanev’s gcd identity?** — Classifies every abelian-group-valued solution for all positive powers in the two gcd terms. · [One-page proof](short/gcd-weights.html) · [PDF](short/gcd-weights.pdf) · [Lean proof](lean/GcdWeights.lean)
 - **Prime squares between perfect powers** — A power-saving counting bound and the relative density of A225389. Includes the Lean proof that two distinct positive cubes cannot have a prime square as their midpoint. · [Read proof](short/perfect-power-midpoints.html) · [PDF](short/perfect-power-midpoints.pdf) · [Lean cube lemma](lean/CubeMidpoints.lean) · [Arithmetic checks](checks/perfect-power-midpoints.py)
 - **Square-root peaks in Van Eck’s sequence** — The limsup of a(n)/√n is at least √2, with a stronger bound at indices following zeros. · [Read proof](short/van-eck-peaks.html) · [PDF](short/van-eck-peaks.pdf) · [Lean proof](lean/VanEck.lean)
