@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[From Residues to Recovery: 29 actual challenge attempts, bounded solve(x), exact continuation and multiplier measurements](challenge-solver/) · [Per-target results](challenge-solver/summary.csv)
+
 [Verified solve(x) integration, missing-sum audit, and paired capability benchmarks](solver-strength/)
 
 [Index-map identities, character checks, exact fibers and ECM witness](index-map/) · [Paper](../papers/index-map/) · [Verifier](../code/index-map/)

@@ -2,9 +2,9 @@
 import argparse
 from collections import Counter
 from functools import lru_cache
-from math import gcd, isqrt
+from math import gcd, isfinite, isqrt
 import json
-from factor_portfolio import factor_integer, validate_options
+from factor_portfolio import factor_integer, validate_options, verified_pair
 from crossings import COSTS as CROSSING_COSTS, DEFAULT_MODULI, DEFAULT_TWO_SQUARE_STEPS, measure_crossings
 from power_congruences import power_charts
 from progression_fibers import search_progressions
@@ -314,20 +314,53 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS, sum_window=None,
           power_degrees=(1, 2), tooth_bounds=None, tooth_max_blocks=256, tooth_max_squares=16,
           tooth_trace=False, factor_search=True, factor_options=None, include_catalog=True,
-          sum_strategy="segmented", split_sum_options=None, hh_window=None, hh_batch=None):
+          sum_strategy="segmented", split_sum_options=None,
+          factor_only=False, recovery_budget=None, next_sum=None, rounded_hint=None,
+          recovery_measure=False, recovery_deadline=None, hh_window=None, hh_batch=None):
     """Return the atlas observations and a separately verified factorization.
 
     The automatic progression interval is a search heuristic, never a claim
     about unknown factor sizes. Every successful stage must supply an exact
     proper split. Set factor_search=False for the diagnostic-only behavior.
     Explicit sum_window reporting is now bounded; inspect its complete flag.
+
+    Full-profile calls run the established factor_integer portfolio first and
+    retain its ascending factor order. If it returns unknown, a bounded residue
+    recovery supplement runs by default only when factor_options and sum_window
+    are both omitted. That supplement disables duplicate trial, p-1 and rho
+    stages; its ordinary sum and multiplied-Fermat limits remain enabled.
+    Explicit recovery_budget, next_sum, rounded_hint, recovery_measure=True or
+    recovery_deadline enables the supplement even with legacy options/windows.
+    An explicit recovery_budget uses SolverBudget semantics, including its
+    defaults for omitted fields. factor_search=False disables the supplement.
+    Main portfolio options and its measured costs retain their own scope.
+
+    ``factor_only=True`` is a specialized direct-core mode: it calls the
+    deterministic solve_factor API, omits the profile and main portfolio, and
+    returns descending factors. Legacy factor_options, split-sum strategy, and
+    tooth bounds cannot be combined with that mode. recovery_deadline is an
+    absolute perf_counter value applying only to the recovery core, not to the
+    preceding main portfolio. Full-profile results retain their legacy timing
+    fields; the core adds timing only when recovery_measure=True.
     """
-    from public_catalog import public_catalog
-    from compile_order import compiled_order
     if type(n) is not int or n < 2:
         raise ValueError("expected an integer N >= 2")
-    if type(factor_search) is not bool or type(include_catalog) is not bool:
-        raise ValueError("factor_search and include_catalog must be booleans")
+    if any(type(value) is not bool for value in
+           (factor_search, include_catalog, factor_only, recovery_measure)):
+        raise ValueError("factor_search, include_catalog, factor_only and recovery_measure must be booleans")
+    if factor_only:
+        if not factor_search:
+            raise ValueError("factor_only cannot be combined with factor_search=False")
+        if factor_options is not None:
+            raise ValueError("factor_only uses recovery_budget, not legacy factor_options")
+        if sum_strategy != "segmented" or split_sum_options is not None or tooth_bounds is not None:
+            raise ValueError("factor_only does not accept legacy sum strategies or tooth bounds")
+        from factor_solver import solve_factor
+        return solve_factor(n, budget=recovery_budget, sum_interval=sum_window,
+                            next_sum=next_sum, hint=rounded_hint,
+                            deadline=recovery_deadline, measure=recovery_measure)
+    from public_catalog import public_catalog
+    from compile_order import compiled_order
     config = validate_options(factor_options)
     if sum_strategy not in ("segmented", "split_crt"):
         raise ValueError("sum_strategy must be segmented or split_crt")
@@ -463,6 +496,41 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
             sum_bounds=sum_window, factor_bounds=tooth_bounds, progression_done=tooth_bounds is not None)
         ans["factorization"]["requested_options"] = config
         ans["costs"]["factorization"] = ans["factorization"]["costs"]
+        explicit_recovery = (recovery_budget is not None or next_sum is not None or
+                             rounded_hint is not None or recovery_measure or
+                             recovery_deadline is not None)
+        default_supplement = factor_options is None and sum_window is None
+        if ans["factorization"]["status"] == "unknown" and (default_supplement or explicit_recovery):
+            from factor_solver import COSTS as RECOVERY_COSTS, SolverBudget, solve_factor
+            selected_budget = recovery_budget if recovery_budget is not None else SolverBudget(
+                trial_limit=0, pm1_bound=0, rho_steps=0)
+            recovery = solve_factor(
+                n, budget=selected_budget, sum_interval=sum_window, next_sum=next_sum,
+                hint=rounded_hint, deadline=recovery_deadline, measure=recovery_measure)
+            portfolio = ans["factorization"]
+            portfolio["residue_recovery"] = recovery
+            portfolio["residue_recovery_enabled_by"] = (
+                "explicit_recovery_options" if explicit_recovery else "default_supplement")
+            portfolio["elapsed_seconds_scope"] = "main factor portfolio only; excludes residue_recovery"
+            portfolio["costs_scope"] = "main factor portfolio only; supplement is in profile.costs.residue_recovery"
+            ans["costs"]["residue_recovery"] = dict(RECOVERY_COSTS)
+            normalized = None
+            if recovery["status"] == "factored":
+                normalized = verified_pair(n, recovery["factors"][0])
+                if normalized is None or normalized != tuple(sorted(recovery["factors"])):
+                    raise ArithmeticError("residue recovery returned an invalid proper split")
+                portfolio.update(status="factored", factors=normalized, method="residue_recovery",
+                                 verified=True, primality_proven=False,
+                                 reason="proper integer factors multiply exactly to N")
+            elif recovery["status"] == "prime":
+                portfolio.update(status="prime", factors=None, method="residue_recovery",
+                                 verified=False, primality_proven=True,
+                                 reason="exhaustive trial division proves primality")
+            portfolio["stages"].append({
+                "method": "residue_recovery", "status": recovery["status"],
+                "factors": normalized, "reason": recovery["reason"],
+                "details_field": "factorization.residue_recovery",
+            })
         ans["status"] = ans["factorization"]["status"]
         ans["factors"] = ans["factorization"]["factors"]
     else:
@@ -473,6 +541,18 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("N", type=int)
+    parser.add_argument("--factor-only", action="store_true",
+                        help="run the specialized direct recovery core, returning descending factors")
+    parser.add_argument("--recovery-budget", type=json.loads,
+                        help="JSON object overriding SolverBudget fields")
+    parser.add_argument("--next-sum", type=int,
+                        help="resume the bounded sum search at this inclusive integer")
+    parser.add_argument("--rounded-hint", type=json.loads,
+                        help="explicit supplied rounded-hint JSON; never inferred from N")
+    parser.add_argument("--recovery-measure", action="store_true",
+                        help="include core timing measurements; full profiles retain legacy timings")
+    parser.add_argument("--recovery-seconds", type=float,
+                        help="cooperative recovery-core deadline from call start; does not cap the main portfolio")
     work = parser.add_mutually_exclusive_group()
     work.add_argument("--minus3-blocks", type=int, default=DEFAULT_BLOCK_LIMIT,
                       help="maximum number of top-level norm blocks (default: %(default)s)")
@@ -512,8 +592,8 @@ if __name__ == "__main__":
     parser.add_argument("--sum-strategy", choices=("segmented", "split_crt"), default="segmented",
                         help="split_crt requires --sum-window; both strategies have explicit work caps")
     for name, default in validate_options().items():
-        parser.add_argument("--factor-" + name.replace("_", "-"), type=int, default=default,
-                            help="factor portfolio budget (default: %(default)s)")
+        parser.add_argument("--factor-" + name.replace("_", "-"), type=int, default=None,
+                            help=f"explicit main portfolio budget (default when omitted: {default})")
     args = parser.parse_args()
     if args.power_degrees and min(args.power_degrees) < 1:
         parser.error("--power-degree must be positive")
@@ -541,9 +621,23 @@ if __name__ == "__main__":
         parser.error("the Lucas index must be nonnegative")
     if args.two_square_steps is not None and args.two_square_steps < 0:
         parser.error("--two-square-steps must be nonnegative")
-    factor_options = {name: getattr(args, "factor_" + name) for name in validate_options()}
-    if min(factor_options.values()) < 0:
+    factor_options = {name: getattr(args, "factor_" + name) for name in validate_options()
+                      if getattr(args, "factor_" + name) is not None}
+    if any(value < 0 for value in factor_options.values()):
         parser.error("factor portfolio budgets must be nonnegative")
+    factor_options = factor_options or None
+    if args.factor_only and factor_options is not None:
+        parser.error("--factor-only uses --recovery-budget, not --factor-* options")
+    if args.factor_only and args.no_factor_search:
+        parser.error("--factor-only cannot be combined with --no-factor-search")
+    if args.factor_only and (args.sum_strategy != "segmented" or args.tooth_bounds is not None):
+        parser.error("--factor-only does not accept legacy sum strategies or tooth bounds")
+    if args.recovery_seconds is not None and (
+            not isfinite(args.recovery_seconds) or args.recovery_seconds < 0):
+        parser.error("--recovery-seconds must be finite and nonnegative")
+    from time import perf_counter
+    recovery_deadline = (None if args.recovery_seconds is None else
+                         perf_counter() + args.recovery_seconds)
     if args.sum_strategy == "split_crt" and args.sum_window is None:
         parser.error("--sum-strategy split_crt requires --sum-window")
     print(json.dumps(solve(args.N, minus3_blocks=args.minus3_blocks,
@@ -555,4 +649,7 @@ if __name__ == "__main__":
                            tooth_max_blocks=args.tooth_max_blocks, tooth_max_squares=args.tooth_max_squares,
                            tooth_trace=args.tooth_trace, factor_search=not args.no_factor_search,
                            factor_options=factor_options, include_catalog=not args.no_catalog,
-                           sum_strategy=args.sum_strategy, hh_window=args.hh_window), indent=2))
+                           sum_strategy=args.sum_strategy, factor_only=args.factor_only,
+                           recovery_budget=args.recovery_budget, next_sum=args.next_sum,
+                           rounded_hint=args.rounded_hint, recovery_measure=args.recovery_measure,
+                           recovery_deadline=recovery_deadline, hh_window=args.hh_window), indent=2))
