@@ -299,6 +299,72 @@ Done since the first draft: **SQUFOF** (`squfof.py`), **Hart's one-line** and
   **Number Field Sieve** (the only method that reaches RSA-sized balanced moduli,
   and a major project of its own).
 
+## 6a. The path to higher bits — what a "breakthrough" can and cannot mean
+
+Where we are: pure-Python MPQS factors balanced semiprimes to ~140 bit (~42
+digits); the C/GMP port extends the medium-factor/ECM range. The honest ways to
+go meaningfully higher split into reachable engineering, one asymptotically
+better algorithm, and a hard barrier. Expected ceilings are stated so "higher
+bits" is not open-ended.
+
+**Tier A — reachable now, no new mathematics (extends the ceiling).** In rough
+priority / payoff order:
+
+1. **SIQS (self-initializing QS).** The #1 step. Share one expensive leading
+   coefficient `A` across `2^{k-1}` polynomials, generating each `B` and updating
+   all factor-base roots in `O(1)` by a Gray-code walk, so polynomial switching
+   stops dominating. ~5–20× over MPQS. Ceiling: a good SIQS reaches **~100
+   digits (~330 bit)**; even in pure Python it should clear ~180–230 bit.
+2. **Sparse linear algebra: block Lanczos / block Wiedemann.** Gaussian
+   elimination is `O(n³)` and dense; past ~60 digits the matrix step dominates
+   and must become `O(n²·density)` over GF(2). Required to use a large factor
+   base at all. This is the gate to everything past ~200 bit.
+3. **Large-prime variation (1LP/2LP/3LP).** Keep "almost-smooth" relations with
+   one or two large primes and recombine them into full relations via
+   cycle-finding (union-find on the large-prime graph). A 2–10× relation-yield
+   multiplier in practice — cheap to bolt onto SIQS.
+4. **Native code + parallelism.** Sieving and per-polynomial work are
+   embarrassingly parallel; the existing C/GMP infra is the lever. Multi-core +
+   SIMD bucket sieving is how SIQS reaches its ceiling in wall-clock.
+5. **ECM as a pre-stage + stage-2 (PRAC chains, Brent–Suyama FFT continuation).**
+   Always run ECM first to pull medium factors before the sieve; this is the
+   standard pipeline and makes unbalanced/partially-smooth inputs cheap.
+
+**Tier B — the asymptotically better algorithm (the real high-bit method).**
+
+6. **The (General) Number Field Sieve.** `L_N[1/3]` vs the sieve family's
+   `L_N[1/2]` — the only classical method that scales to the RSA-challenge range.
+   A major multi-component project (polynomial selection, rational + algebraic
+   factor bases, lattice sieving, sparse linear algebra, the number-field square
+   root). Honest ceiling: a from-scratch GNFS reaching **~120–150 digits** is a
+   serious but finite goal; the **public record is RSA-250 (829 bit, ~2700 CPU
+   core-years, 2020)** with cluster tools (CADO-NFS). Reaching records needs
+   that compute, not just the code.
+
+**Tier C — the barrier (what "breakthrough" cannot mean here).** Beyond ~830 bit
+no one has factored a balanced RSA modulus classically; **RSA-280 (928 bit) is
+already past the record**, and RSA-1024/2048 are far beyond. Beating GNFS's
+`L[1/3]`, or polynomial-time factoring, is a famous open problem with no known
+classical route. This repository's residue/localization machinery (the atlas
+sieve, the sawtooth locator, rounded hints) is — as §9, §10, §11 establish — a
+constant-factor filter or a conditional-on-a-hint decoder that bottoms at the
+same wall; it cannot become the breakthrough without an independent structural
+result it does not supply. The only known polynomial algorithm is **Shor's on a
+fault-tolerant quantum computer** (thousands of logical qubits for RSA-2048),
+which is not a classical next step.
+
+**Where this repo's assets plug in.** The atlas residue/progression sieve is a
+sound, cheap **pre-filter** on sieve candidates (a constant-factor win, now
+measured); ECM is the **pre-stage**; the C/GMP port is the **native backend** for
+SIQS. The two methodological filters from the candidate-location review are the
+research hygiene for any new idea: (2) it must improve a *measurable* property,
+not merely be factoring-equivalent, and (3) any ranking/localization must compute
+its constraints from `N` alone — a claim that silently uses the factors is dead.
+
+**Concrete next build:** SIQS (item 1) on top of `mpqs.py`, then block Lanczos
+(item 2) and a large-prime variation (item 3); porting SIQS into the C/GMP
+backend (item 4) is what turns the ~330-bit ceiling into wall-clock reality.
+
 ## 7. Native-code port (C), and "is anything faster than C?"
 
 `c/atlasfactor.c` ports the hot kernels (Pollard rho, SQUFOF) to C for word-size
