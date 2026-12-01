@@ -67,6 +67,14 @@ Measured on this host (CPython 3.13, GMP 6.3, shared Xeon; `make check`):
   More curves in the same budget means a larger ECM-reachable factor: the C engine
   factors a 128-bit balanced product (two 64-bit primes) via ECM in ~3 s.
 
+- **Parallel ECM (OpenMP over the curve loop).** `fe_ecm`'s independent curves now
+  run across cores; build with `-fopenmp` (default in the Makefile; `make OPENMP=`
+  for serial). Measured with `make bench-ecm` on this 4-core host (B1=50000,
+  B2=5M, 64 curves, hard 160-bit composite): **6.8 → 13.5 → 25.0 curves/s** at
+  **1 / 2 / 4 threads (3.67× on 4 cores)** — near-linear. Stacked on the 3.6×
+  C-over-Python, that is ~13× the pure-Python ECM pretest rate. Still-open ECM
+  speedups (not yet built): PRAC addition chains and an FFT / Brent–Suyama stage 2.
+
 **Honest caveat — C is not a blanket speedup.** For *balanced* semiprimes in the
 ~40–96-bit range the Python default is often faster, because it leads with the
 atlas progression / missing-sum **sieve**, which is a better algorithm for that

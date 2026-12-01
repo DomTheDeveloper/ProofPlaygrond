@@ -9,10 +9,17 @@ and the patterns, heuristics and algorithm families around them. Open
 
 **Map · x vs f(x).** Pick any two of **1000+** catalog quantities (filter boxes
 help — the dropdowns group by class: residue, character, power-residue, digit,
-oeis, continued-fraction, lucas, geometry, combination, target) and the page
+oeis, continued-fraction, lucas, geometry, combination, composite-constant,
+target) and the page
 scatter-plots `(x(N), f(x)(N))` across sample semiprimes, so you can *see* how two
 atlas quantities relate.
 
+- **Best-fit line — the slope/function between x and f(x)** (on by default): a
+  least-squares line is drawn over the points with its **slope, intercept and
+  R²**. Tick **log–log axes** to read a **power-law exponent** `k` instead
+  (`f(x) ≈ C·x^k`). This is the direct way to ask *"is there a function or slope
+  between these two quantities?"* — e.g. `isqrt(N)` vs `p+q` fits `slope≈2,
+  R²=1` (that is `p+q ≈ 2√N`), and in log–log `k≈1`.
 - **Overlay guide curves** (Part C — *functions on top of the graph*): pick a
   curve (`y=x`, `y=2·√x` the Fermat line, `y=x²`, `y=log₂x`, …) and it is drawn
   over the data, so you can tell whether the points follow a function.
@@ -32,9 +39,23 @@ trajectory** — a line of how the method moves toward the factor (green mark).
 **Cheat sheets** (collapsible, collapsed by default): the patterns
 (identities/predicates/counts with formulas and costs), the heuristic accuracies
 and how they decay, the algorithm equivalence classes (trial … GNFS … Shor) with
-the exponent progression `1/2 → 1/3 → 1/4 → 1/5`, and the **OEIS / N-only leakage
+the exponent progression `1/2 → 1/3 → 1/4 → 1/5`, the **OEIS / N-only leakage
 search** — a multiple-testing-aware correlation of every N-only quantity with the
-scale-free factor gap (verdict: none leaks).
+scale-free factor gap (verdict: none leaks) — and the **relationship / slope
+miner**.
+
+The **slope miner** answers the sharper question: *treat each factor constant
+(`p`, `q`, `p+q`, `(p+q)²`, `p·q·(p+q)`, … ; note `p·q·N = N²` is itself N-only)
+as a point and look for a function/slope from N-only quantities to it.* For each
+constant it reports the best linear predictor (slope + R²), the best **power-law**
+predictor (exponent `k` + R²), the pure **N-scale** exponent, and — after
+dividing out that N-scale — whether any **scale-free** N-only quantity predicts
+the residual above a multiple-testing bar. The honest finding: the **scale** of
+every factor constant is a tight power law in N (so a trivial slope always
+exists — the `√N` estimate, `R²≈1`), but the **scale-free residual** that would
+actually separate `p` from `q` has **no** N-only predictor above the bar
+(**0 structural signals**). Detector-sanity pairs recover exact exponents
+(`k = 2, 1, 1.5` at `R²=1`), so the null is real, not a dead detector.
 
 ## Data and the "no code here" rule
 

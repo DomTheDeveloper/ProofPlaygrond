@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSA Atlas Explorer</title>
-<meta name="description" content="Explore 1000+ N-derived quantities and maps of the RSA factoring atlas: pick x and f(x), overlay guide curves, watch algorithms search, find an N on the graph — every quantity cost-annotated.">
+<link rel="icon" href="data:,">
+<meta name="description" content="Explore 1000+ N-derived quantities and maps of the RSA factoring atlas: pick x and f(x), fit the slope/function between them (linear or log-log power law), overlay guide curves, watch algorithms search, mine for a slope to the factor constants — every quantity cost-annotated.">
 <style>
 :root{--bg:#fbfbfd;--fg:#1b1f27;--muted:#5a6473;--card:#fff;--line:#d7dbe3;--accent:#173f72;--accent2:#73374b;--warn:#9a3b1b;--ok:#1f6f43;--dot:#2b6cb0;--path:#9a3b1b;--mark:#1f6f43;}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--fg:#e7eaf0;--muted:#9aa4b2;--card:#1a1f27;--line:#2a313c;--accent:#7fb0ef;--accent2:#e58aa6;--warn:#f0a26a;--ok:#6fd49a;--dot:#5aa0e8;--path:#f0a26a;--mark:#6fd49a;}}
@@ -71,10 +72,15 @@ a{color:var(--accent)}
       <div style="flex:1;min-width:180px"><label>overlay a guide function</label><select id="ovsel"></select></div>
       <div style="flex:1;min-width:180px"><label>find an N on the graph</label><select id="hlsel"></select></div>
     </div>
+    <div class="row" style="margin-top:.4rem">
+      <label class="gate" style="margin:0"><input type="checkbox" id="fitck" checked><span>best-fit line (slope + R²)</span></label>
+      <label class="gate" style="margin:0"><input type="checkbox" id="llck"><span>log–log axes (power-law slope k)</span></label>
+    </div>
     <div class="gate"><input type="checkbox" id="allow"><span>allow factor-derived quantities (p, q) as controls — <b>not</b> N-only</span></div>
   </div>
   <canvas id="plot" width="940" height="540" aria-label="scatter of f(x) versus x"></canvas>
-  <div class="tip" id="tip">Hover a point for its semiprime. Pick an overlay curve to see if the data follows it; pick an N to circle it.</div>
+  <div class="tip" id="fitinfo"></div>
+  <div class="tip" id="tip">Hover a point for its semiprime. The best-fit line shows the slope/function between x and f(x); switch to log–log to read a power-law exponent. A tight slope between an N-only x and a factor constant is the trivial √N scale, not factor recovery — see the slope-miner sheet.</div>
 </section>
 
 <!-- ALGORITHMS PANEL -->
@@ -97,6 +103,7 @@ a{color:var(--accent)}
 <details><summary>Heuristics (predict a turn, no proof; decay over turns)</summary><table id="heuristics"><thead><tr><th>Heuristic</th><th>Single turn</th><th>Note</th></tr></thead><tbody></tbody></table></details>
 <details><summary>Algorithm families (E) and the exponent progression</summary><div id="exppattern" class="tip"></div><table id="algos"><thead><tr><th>Family</th><th>Algorithms</th></tr></thead><tbody></tbody></table></details>
 <details><summary>OEIS / N-only leakage search</summary><div id="leak" class="tip"></div><table id="leaktab"><thead><tr><th>|r| vs normalized gap</th><th>quantity</th></tr></thead><tbody></tbody></table></details>
+<details><summary>Relationship / slope miner — a function between N-only x and a factor constant (p, q, p+q, p·q·N=N², …)?</summary><div id="miner" class="tip"></div><table id="minertab"><thead><tr><th>factor constant</th><th>N-scale (power law)</th><th>best power-law k (R²)</th><th>scale-free |r|</th><th>reading</th></tr></thead><tbody></tbody></table><div id="minersanity" class="tip"></div></details>
 
 <footer>Data: <code>atlas_framework.py --export</code>. Static page, no backend. Invariant: every quantity/map carries an explicit cost; no polynomial N→(p,q) crossing survives the audit. See <a href="../papers/sieve-barriers/ROUTE-PAST-ONE-FIFTH.md">the one-fifth route analysis</a>, <a href="README.md">README</a>.</footer>
 </main>
@@ -126,31 +133,49 @@ function badge(el,q){const cc=costClass(q.cost);el.innerHTML=`<span class="badge
 function fmt(v){const a=Math.abs(v);if(a>=1e6||(a>0&&a<1e-3))return v.toExponential(1);return(Math.round(v*100)/100).toString();}
 
 let MP=[];
+function linreg(xs,ys){ // least squares y = a*x + b, with R^2
+  const n=xs.length;if(n<2)return{a:0,b:0,r2:0};
+  let sx=0,sy=0,sxx=0,sxy=0;for(let i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i];}
+  const den=n*sxx-sx*sx;if(den===0)return{a:0,b:sy/n,r2:0};
+  const a=(n*sxy-sx*sy)/den,b=(sy-a*sx)/n,my=sy/n;let sst=0,ssr=0;
+  for(let i=0;i<n;i++){sst+=(ys[i]-my)**2;ssr+=(ys[i]-(a*xs[i]+b))**2;}
+  return{a,b,r2:sst>0?1-ssr/sst:0};
+}
 function drawMap(){
   const xi=+$("xsel").value,yi=+$("ysel").value;
   if(isNaN(xi)||isNaN(yi))return;
   const X=D.quantities[xi],Y=D.quantities[yi];badge($("xbadge"),X);badge($("ybadge"),Y);
+  const ll=$("llck").checked,fit=$("fitck").checked;
   const c=$("plot"),g=c.getContext("2d"),W=c.width,H=c.height,m=62;g.clearRect(0,0,W,H);
-  const xs=X.values,ys=Y.values;
-  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const rawx=X.values,rawy=Y.values,pts=[];
+  for(let i=0;i<rawx.length;i++){let xv=rawx[i],yv=rawy[i];if(ll){if(xv<=0||yv<=0)continue;xv=Math.log10(xv);yv=Math.log10(yv);}pts.push({xv,yv,i});}
+  if(!pts.length){$("fitinfo").textContent="no positive points to plot in log–log for this pair.";MP=[];return;}
+  let x0=Math.min(...pts.map(p=>p.xv)),x1=Math.max(...pts.map(p=>p.xv)),y0=Math.min(...pts.map(p=>p.yv)),y1=Math.max(...pts.map(p=>p.yv));
   if(x0===x1){x0-=1;x1+=1;}if(y0===y1){y0-=1;y1+=1;}
   const sx=v=>m+(v-x0)/(x1-x0)*(W-2*m),sy=v=>H-m-(v-y0)/(y1-y0)*(H-2*m);
-  const cs=getComputedStyle(document.documentElement),line=cs.getPropertyValue('--line'),mut=cs.getPropertyValue('--muted'),dot=cs.getPropertyValue('--dot'),fg=cs.getPropertyValue('--fg'),acc=cs.getPropertyValue('--accent2');
+  const cs=getComputedStyle(document.documentElement),line=cs.getPropertyValue('--line'),mut=cs.getPropertyValue('--muted'),dot=cs.getPropertyValue('--dot'),fg=cs.getPropertyValue('--fg'),acc=cs.getPropertyValue('--accent2'),ok=cs.getPropertyValue('--ok');
   g.strokeStyle=line;g.lineWidth=1;g.beginPath();g.moveTo(m,m);g.lineTo(m,H-m);g.lineTo(W-m,H-m);g.stroke();
   g.fillStyle=mut;g.font="12px sans-serif";
   for(let t=0;t<=4;t++){g.fillText(fmt(x0+(x1-x0)*t/4),m+(W-2*m)*t/4-12,H-m+16);g.fillText(fmt(y0+(y1-y0)*t/4),6,sy(y0+(y1-y0)*t/4)+4);}
-  g.fillStyle=fg;g.font="13px sans-serif";g.fillText(X.name.slice(0,60),W/2-90,H-12);
-  g.save();g.translate(16,H/2+70);g.rotate(-Math.PI/2);g.fillText(Y.name.slice(0,60),0,0);g.restore();
-  // overlay guide curve
+  g.fillStyle=fg;g.font="13px sans-serif";g.fillText(X.name.slice(0,58)+(ll?" (log₁₀)":""),W/2-90,H-12);
+  g.save();g.translate(16,H/2+70);g.rotate(-Math.PI/2);g.fillText(Y.name.slice(0,58)+(ll?" (log₁₀)":""),0,0);g.restore();
+  // overlay guide curve (defined on raw x->raw y; mapped into display space)
   const ov=D.overlay_guides[+$("ovsel").value];
   if(ov&&$("ovsel").value!==""){try{const f=new Function("x","return "+ov.js);g.strokeStyle=acc;g.lineWidth=2;g.globalAlpha=.8;g.beginPath();let first=true;
-    for(let px=m;px<=W-m;px+=2){const xv=x0+(px-m)/(W-2*m)*(x1-x0);const yv=f(xv);if(!isFinite(yv))continue;const py=sy(yv);if(py<0||py>H)continue;first?(g.moveTo(px,py),first=false):g.lineTo(px,py);}
+    for(let px=m;px<=W-m;px+=2){const xd=x0+(px-m)/(W-2*m)*(x1-x0),xraw=ll?Math.pow(10,xd):xd;let yraw=f(xraw);if(!isFinite(yraw))continue;let yd=ll?(yraw>0?Math.log10(yraw):NaN):yraw;if(!isFinite(yd))continue;const py=sy(yd);if(py<0||py>H)continue;first?(g.moveTo(px,py),first=false):g.lineTo(px,py);}
     g.stroke();g.globalAlpha=1;}catch(e){}}
+  // best-fit line + slope/R^2 (the function/slope between x and f(x))
+  if(fit&&pts.length>=2){const fr=linreg(pts.map(p=>p.xv),pts.map(p=>p.yv));
+    g.strokeStyle=ok;g.lineWidth=2;g.setLineDash([7,4]);g.beginPath();g.moveTo(sx(x0),sy(fr.a*x0+fr.b));g.lineTo(sx(x1),sy(fr.a*x1+fr.b));g.stroke();g.setLineDash([]);
+    const slopeTxt=ll?`power-law slope k=${fr.a.toFixed(3)} ⇒ f(x) ≈ C·x^${fr.a.toFixed(2)}`:`slope=${fr.a.toPrecision(3)}, intercept=${fmt(fr.b)}`;
+    const note=(X.factor_required||Y.factor_required)?` · ⚑ a factor constant is involved — a tight R² here is the √N <b>scale</b>, not factor recovery`:` · both N-only`;
+    $("fitinfo").innerHTML=`<b>best fit:</b> ${slopeTxt} · <b>R²=${fr.r2.toFixed(3)}</b>${note}`;
+  }else{$("fitinfo").textContent="";}
   // points
-  MP=[];for(let i=0;i<xs.length;i++){const px=sx(xs[i]),py=sy(ys[i]);MP.push({px,py,i});g.fillStyle=dot;g.globalAlpha=.72;g.beginPath();g.arc(px,py,4,0,7);g.fill();}g.globalAlpha=1;
+  MP=[];for(const p of pts){const px=sx(p.xv),py=sy(p.yv);MP.push({px,py,i:p.i});g.fillStyle=dot;g.globalAlpha=.72;g.beginPath();g.arc(px,py,4,0,7);g.fill();}g.globalAlpha=1;
   // highlight N
   const hi=$("hlsel").value;
-  if(hi!==""){const i=+hi,px=sx(xs[i]),py=sy(ys[i]);g.strokeStyle=acc;g.lineWidth=2.5;g.beginPath();g.arc(px,py,11,0,7);g.stroke();}
+  if(hi!==""){const mp=MP.find(p=>p.i===+hi);if(mp){g.strokeStyle=acc;g.lineWidth=2.5;g.beginPath();g.arc(mp.px,mp.py,11,0,7);g.stroke();}}
 }
 function hover(ev){if(!MP.length)return;const c=$("plot"),r=c.getBoundingClientRect(),mx=(ev.clientX-r.left)*(c.width/r.width),my=(ev.clientY-r.top)*(c.height/r.height);let b=null,bd=1e9;for(const p of MP){const d=(p.px-mx)**2+(p.py-my)**2;if(d<bd){bd=d;b=p;}}if(b&&bd<400){const s=D.samples[b.i],al=$("allow").checked;$("tip").innerHTML=`N = ${s.N} (${s.bits} bits)`+(al?` · p=${s.p}, q=${s.q}`:"")+` · x=${fmt(D.quantities[+$("xsel").value].values[b.i])}, f(x)=${fmt(D.quantities[+$("ysel").value].values[b.i])}`;}}
 
@@ -183,6 +208,16 @@ function renderSheets(){
   const at=$("algos").querySelector("tbody");Object.entries(D.equivalence_classes).forEach(([f,l])=>{const tr=document.createElement("tr");tr.innerHTML=`<td><span class="pill">${f}</span></td><td>${l.join(", ")}</td>`;at.appendChild(tr);});
   const L=D.leakage_search;$("leak").innerHTML=`<b>${L.verdict}</b> (tested ${L.quantities_tested} quantities, n=${L.n_samples}; null max |r|≈${L.null_expected_max_abs_r}, bar ${L.leakage_bar}, flagged ${L.flagged_as_leakage.length}).`;
   const lt=$("leaktab").querySelector("tbody");L.top_abs_correlation_with_normalized_gap.forEach(e=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${e.abs_r}</td><td>${e.quantity}</td>`;lt.appendChild(tr);});
+  const RM=D.relationship_miner;
+  if(RM){
+    $("miner").innerHTML=`<b>${RM.verdict}</b>`;
+    const mt=$("minertab").querySelector("tbody");
+    RM.targets.forEach(t=>{const flag=t.scale_free_residual.abs_r>RM.multiple_testing_bar;const tr=document.createElement("tr");
+      const reading=t.scale_vs_N.r2>0.95?"scale only — √N magnitude, not the factors":(flag?"⚠ audit — structural signal":"no tight function");
+      tr.innerHTML=`<td>⚑ ${t.target}</td><td>N^${t.scale_vs_N.exponent_k} (R²=${t.scale_vs_N.r2})</td><td>k=${t.powerlaw_best.exponent_k} (R²=${t.powerlaw_best.r2})</td><td>${t.scale_free_residual.abs_r}${flag?" ⚠":""}</td><td>${reading}</td>`;
+      mt.appendChild(tr);});
+    $("minersanity").innerHTML=`<b>Detector sanity</b> (true functions recovered exactly): `+RM.sanity_known_functions.map(s=>`${s.y} vs ${s.x} → k=${s.fitted_exponent_k} (R²=${s.r2})`).join(" · ")+`. Multiple-testing bar ${RM.multiple_testing_bar} (null max |r|≈${RM.null_expected_max_abs_r}); structural signals found: <b>${RM.structural_signals_found}</b>.`;
+  }
 }
 function boot(){
   const al=$("allow").checked;
@@ -203,7 +238,7 @@ fetch("data.json").then(r=>r.json()).then(d=>{
   const as=$("algosel");Object.keys(d.algorithm_trajectories[0].paths).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;as.appendChild(o);});
   const ds=$("demosel");d.algorithm_trajectories.forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=`N=${t.N} = ${t.p}·${t.q}`;ds.appendChild(o);});
   renderSheets();boot();
-  ["xsel","ysel","ovsel","hlsel"].forEach(id=>$(id).onchange=drawMap);
+  ["xsel","ysel","ovsel","hlsel","fitck","llck"].forEach(id=>$(id).onchange=drawMap);
   $("xfilter").oninput=()=>buildSelect($("xsel"),$("xfilter").value.toLowerCase(),$("allow").checked);
   $("yfilter").oninput=()=>buildSelect($("ysel"),$("yfilter").value.toLowerCase(),$("allow").checked);
   $("allow").onchange=boot;
