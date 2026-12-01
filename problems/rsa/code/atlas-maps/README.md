@@ -430,6 +430,47 @@ The CLI accepts repeatable `--power-degree K` and optional `--tooth-bounds LOW H
 
 For the residue measurement alone, `from power_congruences import quadratic_residues` and `quadratic_residues(N)` return the triple (modulus, squared sum, squared gap). For the search alone, `from progression_fibers import search_progressions` and `search_progressions(N, LOW, HIGH)` use the same implementation invoked by the profile.
 
+## Bounded streaming sum extraction
+
+The optional `sum_search_window` uses the existing prime-square, dyadic and
+progression screens in a bounded-memory search. It verifies every returned pair
+and returns `unknown` when a block or exact-square budget interrupts the search.
+
+```python
+profile = solve(47897, sieve_index_limit=0, minus3_blocks=0,
+                two_square_steps=0, sum_search_window=(430, 446))
+assert profile["sum_search"]["pair"] == (211, 227)
+```
+
+The CLI flags are `--sum-search-window LOW HIGH`,
+`--sum-search-max-blocks` and `--sum-search-max-squares`. The API budgets are
+`sum_search_max_blocks` (default 4096) and `sum_search_max_squares` (default 10000).
+An explicit window triggers this new optional search. Existing `sum_window`
+continues to return its local residue list.
+
+The output records setup, online and exact-verification time, shared index
+construction and diagnostics, and a conservative excluded prefix when no factor
+is returned. The caller must supply an interval; an exhausted interval excludes
+only factor sums inside it. A factor-size or ratio promise is needed to conclude
+that an interval contains every possible sum.
+
+[Complete API and six-part costs](../missing-sum-extraction/) ·
+[Replay, improvements and challenge records](../../artifacts/missing-sum-extraction/) ·
+[Full proofs](../../artifacts/missing-sum-extraction/proofs.md)
+
+
+## Bounded factor-search portfolio
+
+`solve(N, factor_search=True, factor_plan=FactorPlan())` selects this streaming
+portfolio and stops at a verified proper pair. `solve(N)` retains the current
+upstream profile, its default portfolio and optional HH/recovery attachments.
+The portfolio combines explicit sum windows, adaptive residue prefixes, public
+odd multipliers and bounded p−1/p+1/ECM attempts. Its result records actual work,
+budgets, index configuration and all six cost fields; unknown is not a primality
+certificate. See [the API](../missing-sum-extraction/#integrated-factor-search),
+[completed measurements](../../artifacts/missing-sum-extraction/solver-progress.md),
+and [complete proofs](../../artifacts/missing-sum-extraction/solver-proofs.md).
+
 ## Optional Harvey–Hittmeir residue window
 
 `hh_window=(a, b, m, sigma, i_start, i_stop)` adds a finite weighted-sum sieve and exact factor recovery to `solve(N)`. For `u = a*q + b*p`, the declared row must satisfy `a*N = b*sigma**2 (mod m)`, with nonzero signed integer coefficients `a, b`, `m >= 1`, and both `N` and `sigma` coprime to `m`. It computes

@@ -17,3 +17,7 @@ The shared index contains 279 bytes of quadratic-residue flags. Its documented P
 The mathematical theorems are proved in the paper. These executable checks validate a finite domain and implementation; they are not a Lean proof or a proof of a complexity lower bound. All three numerical residue witnesses in the supplied draft are valid. The paper corrects the composite-ring root argument, the universal exception list, and the unsupported broader conclusions.
 
 To reproduce the exact checks, run `python3 problems/rsa/code/missing-sum/verify.py` from the repository root. Timing values vary across runs. The archived record is the measured run cited in the PDF.
+
+## Extraction follow-up
+
+[Completed six-script replay and streaming extraction study](../missing-sum-extraction/) uses the existing residue machinery, gives complete local proofs, and records bounded public challenge windows with explicit costs.

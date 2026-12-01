@@ -1,0 +1,395 @@
+{
+  "source_sha256": "584569dd17910ffff624a698113b61bc5858a467c39cf6e6fff228499d6cb86f",
+  "validation_source_sha256": "bc8ac4c2412f947987f70d62eb8f8c832ad3d6d20d69b81a647ecac9fbd18e31",
+  "lucas_and_ring_triples_checked": 21280,
+  "independent_complete_stage2_state_checks": 12,
+  "stage2_positive_controls": [
+    {
+      "N": "107000321",
+      "expected_phase": "stage2",
+      "result": {
+        "status": "factor",
+        "pair": [
+          107,
+          1000003
+        ],
+        "N": "107000321",
+        "bits": 27,
+        "attempts": [
+          {
+            "method": "pollard_p_minus_1",
+            "parameter": 2,
+            "B1": 32,
+            "B2": 100,
+            "status": "factor",
+            "stage1_prime_powers": 11,
+            "stage1_exponentiation_calls": 1,
+            "stage1_exponent_bit_work": 48,
+            "stage2_primes": 14,
+            "stage2_gap_powers": 5,
+            "gcd_calls": 4,
+            "last_stage2_prime": 97,
+            "last_stage1_prime": 31,
+            "stage1_residue": "82453847",
+            "stage1_gcd": "1",
+            "phase": "stage2",
+            "elapsed_ns": 32367
+          }
+        ],
+        "deadline_reached": false,
+        "seconds_budget": 2.0,
+        "total_ns": 473701,
+        "build_ns": 155992,
+        "setup_ns": 3948,
+        "online_ns": 311207,
+        "verify_ns": 2554,
+        "index_serialized_bytes": 155,
+        "index_python_graph_bytes": 1968,
+        "index_sha256": "03fe3c33960ae76b3bbff7ef0ad6f205e7d5a64d6a4ea01bd6998ada390042ef",
+        "index_reused": false,
+        "index_original_build_ns": 149646,
+        "source_sha256": "584569dd17910ffff624a698113b61bc5858a467c39cf6e6fff228499d6cb86f",
+        "costs": {
+          "model": "bit arithmetic; b=N.bit_length(), M(b)=integer multiplication cost, G(b)=gcd cost; scalar Python arithmetic",
+          "T_build": {
+            "actual_seconds": 0.000155992,
+            "original_index_seconds": 0.000149646,
+            "bound": "O(B2 log log B2) sieve word operations plus prime-power/product setup; measured serialization diagnostics included"
+          },
+          "T_setup": {
+            "actual_seconds": 3.948e-06,
+            "scope": "per-N argument/seed and optional installed ECM dependency preparation"
+          },
+          "T_online": {
+            "actual_seconds": 0.000311207,
+            "bound": "Per p-1 or Lucas run O((B1 + pi(B2)*log(B2))*M(b) + (pi(B1)+pi(B2))*G(b)); C ECM curves conservatively O(C*(ecm_B1+ecm_B2)*log(ecm_B2)*M(b)) excluding small-prime setup",
+            "scope": "all attempted modular search, GCD checks, and ECM process launch/communication/cleanup; stops are not complete exclusions"
+          },
+          "T_verify": {
+            "actual_seconds": 2.554e-06,
+            "bound": "O(M(b)) per returned divisor check; no primality claim"
+          },
+          "S_index": {
+            "serialized_bytes": 155,
+            "python_graph_bytes": 1968,
+            "bound": "O(B2 + pi(B2)*log(B2) + B1) bits, excluding Python object overhead"
+          },
+          "S_peak": {
+            "parent_process_rss_kib": 46488,
+            "children_process_rss_high_water_kib": 896,
+            "conservative_sum_high_waters_bytes": 48521216,
+            "scope": "process high-water marks may include earlier calls; their sum is a conservative bound for this sequential parent/one-child implementation, not isolated incremental memory"
+          }
+        }
+      }
+    },
+    {
+      "N": "17869",
+      "expected_phase": "stage2_replay",
+      "result": {
+        "status": "factor",
+        "pair": [
+          107,
+          167
+        ],
+        "N": "17869",
+        "bits": 15,
+        "attempts": [
+          {
+            "method": "pollard_p_minus_1",
+            "parameter": 2,
+            "B1": 32,
+            "B2": 100,
+            "status": "factor",
+            "stage1_prime_powers": 11,
+            "stage1_exponentiation_calls": 1,
+            "stage1_exponent_bit_work": 48,
+            "stage2_primes": 14,
+            "stage2_gap_powers": 5,
+            "gcd_calls": 9,
+            "last_stage2_prime": 97,
+            "last_stage1_prime": 31,
+            "stage1_residue": "14948",
+            "stage1_gcd": "1",
+            "phase": "stage2_replay",
+            "elapsed_ns": 21989
+          }
+        ],
+        "deadline_reached": false,
+        "seconds_budget": 2.0,
+        "total_ns": 85915,
+        "build_ns": 0,
+        "setup_ns": 948,
+        "online_ns": 82593,
+        "verify_ns": 2374,
+        "index_serialized_bytes": 155,
+        "index_python_graph_bytes": 1968,
+        "index_sha256": "03fe3c33960ae76b3bbff7ef0ad6f205e7d5a64d6a4ea01bd6998ada390042ef",
+        "index_reused": true,
+        "index_original_build_ns": 149646,
+        "source_sha256": "584569dd17910ffff624a698113b61bc5858a467c39cf6e6fff228499d6cb86f",
+        "costs": {
+          "model": "bit arithmetic; b=N.bit_length(), M(b)=integer multiplication cost, G(b)=gcd cost; scalar Python arithmetic",
+          "T_build": {
+            "actual_seconds": 0.0,
+            "original_index_seconds": 0.000149646,
+            "bound": "O(B2 log log B2) sieve word operations plus prime-power/product setup; measured serialization diagnostics included"
+          },
+          "T_setup": {
+            "actual_seconds": 9.48e-07,
+            "scope": "per-N argument/seed and optional installed ECM dependency preparation"
+          },
+          "T_online": {
+            "actual_seconds": 8.2593e-05,
+            "bound": "Per p-1 or Lucas run O((B1 + pi(B2)*log(B2))*M(b) + (pi(B1)+pi(B2))*G(b)); C ECM curves conservatively O(C*(ecm_B1+ecm_B2)*log(ecm_B2)*M(b)) excluding small-prime setup",
+            "scope": "all attempted modular search, GCD checks, and ECM process launch/communication/cleanup; stops are not complete exclusions"
+          },
+          "T_verify": {
+            "actual_seconds": 2.374e-06,
+            "bound": "O(M(b)) per returned divisor check; no primality claim"
+          },
+          "S_index": {
+            "serialized_bytes": 155,
+            "python_graph_bytes": 1968,
+            "bound": "O(B2 + pi(B2)*log(B2) + B1) bits, excluding Python object overhead"
+          },
+          "S_peak": {
+            "parent_process_rss_kib": 46616,
+            "children_process_rss_high_water_kib": 896,
+            "conservative_sum_high_waters_bytes": 48652288,
+            "scope": "process high-water marks may include earlier calls; their sum is a conservative bound for this sequential parent/one-child implementation, not isolated incremental memory"
+          }
+        }
+      }
+    },
+    {
+      "N": "103000309",
+      "expected_phase": "stage2",
+      "result": {
+        "status": "factor",
+        "pair": [
+          103,
+          1000003
+        ],
+        "N": "103000309",
+        "bits": 27,
+        "attempts": [
+          {
+            "method": "lucas_p_plus_1",
+            "parameter": 3,
+            "B1": 8,
+            "B2": 30,
+            "status": "factor",
+            "stage1_prime_powers": 4,
+            "stage1_exponentiation_calls": 1,
+            "stage1_exponent_bit_work": 10,
+            "stage2_primes": 6,
+            "stage2_gap_powers": 4,
+            "gcd_calls": 4,
+            "last_stage2_prime": 29,
+            "last_stage1_prime": 7,
+            "stage1_residue": "43628269",
+            "stage1_gcd": "1",
+            "phase": "stage2",
+            "elapsed_ns": 29912
+          }
+        ],
+        "deadline_reached": false,
+        "seconds_budget": 2.0,
+        "total_ns": 125248,
+        "build_ns": 52880,
+        "setup_ns": 600,
+        "online_ns": 70352,
+        "verify_ns": 1416,
+        "index_serialized_bytes": 93,
+        "index_python_graph_bytes": 920,
+        "index_sha256": "2e179c46baf604c8e480d8d6c66ea4eb864632f1f26045266075848576cbbd43",
+        "index_reused": false,
+        "index_original_build_ns": 49621,
+        "source_sha256": "584569dd17910ffff624a698113b61bc5858a467c39cf6e6fff228499d6cb86f",
+        "costs": {
+          "model": "bit arithmetic; b=N.bit_length(), M(b)=integer multiplication cost, G(b)=gcd cost; scalar Python arithmetic",
+          "T_build": {
+            "actual_seconds": 5.288e-05,
+            "original_index_seconds": 4.9621e-05,
+            "bound": "O(B2 log log B2) sieve word operations plus prime-power/product setup; measured serialization diagnostics included"
+          },
+          "T_setup": {
+            "actual_seconds": 6e-07,
+            "scope": "per-N argument/seed and optional installed ECM dependency preparation"
+          },
+          "T_online": {
+            "actual_seconds": 7.0352e-05,
+            "bound": "Per p-1 or Lucas run O((B1 + pi(B2)*log(B2))*M(b) + (pi(B1)+pi(B2))*G(b)); C ECM curves conservatively O(C*(ecm_B1+ecm_B2)*log(ecm_B2)*M(b)) excluding small-prime setup",
+            "scope": "all attempted modular search, GCD checks, and ECM process launch/communication/cleanup; stops are not complete exclusions"
+          },
+          "T_verify": {
+            "actual_seconds": 1.416e-06,
+            "bound": "O(M(b)) per returned divisor check; no primality claim"
+          },
+          "S_index": {
+            "serialized_bytes": 93,
+            "python_graph_bytes": 920,
+            "bound": "O(B2 + pi(B2)*log(B2) + B1) bits, excluding Python object overhead"
+          },
+          "S_peak": {
+            "parent_process_rss_kib": 46616,
+            "children_process_rss_high_water_kib": 896,
+            "conservative_sum_high_waters_bytes": 48652288,
+            "scope": "process high-water marks may include earlier calls; their sum is a conservative bound for this sequential parent/one-child implementation, not isolated incremental memory"
+          }
+        }
+      }
+    },
+    {
+      "N": "23381",
+      "expected_phase": "stage2_replay",
+      "result": {
+        "status": "factor",
+        "pair": [
+          103,
+          227
+        ],
+        "N": "23381",
+        "bits": 15,
+        "attempts": [
+          {
+            "method": "lucas_p_plus_1",
+            "parameter": 3,
+            "B1": 8,
+            "B2": 30,
+            "status": "factor",
+            "stage1_prime_powers": 4,
+            "stage1_exponentiation_calls": 1,
+            "stage1_exponent_bit_work": 10,
+            "stage2_primes": 6,
+            "stage2_gap_powers": 4,
+            "gcd_calls": 6,
+            "last_stage2_prime": 29,
+            "last_stage1_prime": 7,
+            "stage1_residue": "14361",
+            "stage1_gcd": "1",
+            "phase": "stage2_replay",
+            "elapsed_ns": 24840
+          }
+        ],
+        "deadline_reached": false,
+        "seconds_budget": 2.0,
+        "total_ns": 89991,
+        "build_ns": 0,
+        "setup_ns": 628,
+        "online_ns": 87643,
+        "verify_ns": 1720,
+        "index_serialized_bytes": 93,
+        "index_python_graph_bytes": 920,
+        "index_sha256": "2e179c46baf604c8e480d8d6c66ea4eb864632f1f26045266075848576cbbd43",
+        "index_reused": true,
+        "index_original_build_ns": 49621,
+        "source_sha256": "584569dd17910ffff624a698113b61bc5858a467c39cf6e6fff228499d6cb86f",
+        "costs": {
+          "model": "bit arithmetic; b=N.bit_length(), M(b)=integer multiplication cost, G(b)=gcd cost; scalar Python arithmetic",
+          "T_build": {
+            "actual_seconds": 0.0,
+            "original_index_seconds": 4.9621e-05,
+            "bound": "O(B2 log log B2) sieve word operations plus prime-power/product setup; measured serialization diagnostics included"
+          },
+          "T_setup": {
+            "actual_seconds": 6.28e-07,
+            "scope": "per-N argument/seed and optional installed ECM dependency preparation"
+          },
+          "T_online": {
+            "actual_seconds": 8.7643e-05,
+            "bound": "Per p-1 or Lucas run O((B1 + pi(B2)*log(B2))*M(b) + (pi(B1)+pi(B2))*G(b)); C ECM curves conservatively O(C*(ecm_B1+ecm_B2)*log(ecm_B2)*M(b)) excluding small-prime setup",
+            "scope": "all attempted modular search, GCD checks, and ECM process launch/communication/cleanup; stops are not complete exclusions"
+          },
+          "T_verify": {
+            "actual_seconds": 1.72e-06,
+            "bound": "O(M(b)) per returned divisor check; no primality claim"
+          },
+          "S_index": {
+            "serialized_bytes": 93,
+            "python_graph_bytes": 920,
+            "bound": "O(B2 + pi(B2)*log(B2) + B1) bits, excluding Python object overhead"
+          },
+          "S_peak": {
+            "parent_process_rss_kib": 46616,
+            "children_process_rss_high_water_kib": 896,
+            "conservative_sum_high_waters_bytes": 48652288,
+            "scope": "process high-water marks may include earlier calls; their sum is a conservative bound for this sequential parent/one-child implementation, not isolated incremental memory"
+          }
+        }
+      }
+    }
+  ],
+  "deadline_ecm": {
+    "status": "unknown",
+    "pair": null,
+    "N": "392318858461667547569595655490009919272404068553904357377",
+    "bits": 188,
+    "attempts": [
+      {
+        "method": "sympy_ecm",
+        "B1": 100000,
+        "B2": 1000000,
+        "curve_index": 0,
+        "seed": 2995589658622595319,
+        "curves_requested": 1,
+        "curves_completed": 0,
+        "sympy_version": "1.14.0",
+        "implementation_sha256": "ce0fc684bd174b21b965549d1afdd871e0a0b8f66b15a4be842faf5ea3953864",
+        "status": "deadline",
+        "elapsed_ns": 13436683
+      }
+    ],
+    "deadline_reached": true,
+    "seconds_budget": 0.01,
+    "total_ns": 13571664,
+    "build_ns": 0,
+    "setup_ns": 53376,
+    "online_ns": 13518288,
+    "verify_ns": 0,
+    "index_serialized_bytes": 729,
+    "index_python_graph_bytes": 8052,
+    "index_sha256": "a8b37a2928562977f2760f6513909f088f0ba0869121e5a2d04235461684ef54",
+    "index_reused": true,
+    "index_original_build_ns": 221824,
+    "source_sha256": "584569dd17910ffff624a698113b61bc5858a467c39cf6e6fff228499d6cb86f",
+    "costs": {
+      "model": "bit arithmetic; b=N.bit_length(), M(b)=integer multiplication cost, G(b)=gcd cost; scalar Python arithmetic",
+      "T_build": {
+        "actual_seconds": 0.0,
+        "original_index_seconds": 0.000221824,
+        "bound": "O(B2 log log B2) sieve word operations plus prime-power/product setup; measured serialization diagnostics included"
+      },
+      "T_setup": {
+        "actual_seconds": 5.3376e-05,
+        "scope": "per-N argument/seed and optional installed ECM dependency preparation"
+      },
+      "T_online": {
+        "actual_seconds": 0.013518288,
+        "bound": "Per p-1 or Lucas run O((B1 + pi(B2)*log(B2))*M(b) + (pi(B1)+pi(B2))*G(b)); C ECM curves conservatively O(C*(ecm_B1+ecm_B2)*log(ecm_B2)*M(b)) excluding small-prime setup",
+        "scope": "all attempted modular search, GCD checks, and ECM process launch/communication/cleanup; stops are not complete exclusions"
+      },
+      "T_verify": {
+        "actual_seconds": 0.0,
+        "bound": "O(M(b)) per returned divisor check; no primality claim"
+      },
+      "S_index": {
+        "serialized_bytes": 729,
+        "python_graph_bytes": 8052,
+        "bound": "O(B2 + pi(B2)*log(B2) + B1) bits, excluding Python object overhead"
+      },
+      "S_peak": {
+        "parent_process_rss_kib": 47256,
+        "children_process_rss_high_water_kib": 42680,
+        "conservative_sum_high_waters_bytes": 92094464,
+        "scope": "process high-water marks may include earlier calls; their sum is a conservative bound for this sequential parent/one-child implementation, not isolated incremental memory"
+      }
+    }
+  },
+  "cache_build_charged_ns_first": 200517,
+  "cache_build_charged_ns_second": 0,
+  "active_children_after_timeout": 0,
+  "status": "passed",
+  "scope": "Correctness/cancellation checks only; known composite controls do not provide a large-prime performance claim."
+}

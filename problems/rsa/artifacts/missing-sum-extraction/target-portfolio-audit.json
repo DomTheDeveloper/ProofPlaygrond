@@ -1,0 +1,29 @@
+{
+  "engine_source_sha256": "584569dd17910ffff624a698113b61bc5858a467c39cf6e6fff228499d6cb86f",
+  "audit_status": "passed with the qualifications below",
+  "mathematical_audit": {
+    "stage1": "Each chunk is a product of maximal prime powers <=B1, and their product is E=lcm(1,...,B1). Modular exponent composition gives a^E. Lucas composition V_m(V_k(P),1)=V_(mk)(P,1) gives V_E(P).",
+    "p_minus_1_stage2": "After consecutive checked primes l, the maintained scalar equals (a^E)^l modulo N: first gap starts from exponent0, later gap powers advance to the next prime. The batched product contains these scalars minus1.",
+    "p_plus_1_stage2": "In the ring (Z/NZ)[z]/(z^2-T*z+1), T=V_E(P), pairs represent x+y*z. The implemented multiplication uses z^2=T*z-1. Trace(z^l)=V_l(T)=V_(E*l)(P), so the product differences are the intended traces minus2.",
+    "batch_gcd_N": "When the product GCD is N, individual stored differences are replayed. Separate deterministic controls exercise proper factors recovered through this path for both methods.",
+    "false_positive_limit": "Every accepted d satisfies1<d<N, N%d==0 and d*(N//d)==N before a pair is returned. A proper pair need not be a pair of primes for a general input; no primality claim is made.",
+    "false_negative_limit": "Unknown means only no factor was returned by these bounded parameter choices. Parameter orders can be unsuitable, both components can vanish together, or a deadline can interrupt a run. No impossibility certificate or general factor-size lower bound follows.",
+    "ECM_counter_scope": "curves_completed counts completed calls of installed SymPy with max_curve=1. A call may abandon a singular/degenerate curve internally; an interrupted call is not counted as completed. The engine records library version and source hash."
+  },
+  "cost_model": {
+    "parameters": "b=bitlength(N); constant-sized public bases/Lucas parameters as in the API defaults and campaign; B1,B2=shared smoothness bounds; E1,E2=ECM bounds; R=number of smoothness runs; C=number of attempted ECM calls; w=ceil(log2(max(B2,E2)+1)); M(b),G(b)=integer multiplication/GCD bit costs.",
+    "computational_model": "Bit arithmetic for N-sized integers and word-RAM operations with w-bit words for the small-prime sieve. Conservative schoolbook upper bounds may replace M(b) byO(b^2). Fixed interpreter/library import overhead is measured separately in setup.",
+    "T_build": "O(B2*log(log(B2))) sieve word operations plusO(B1^2+pi(B2)*w) conservative bit operations for integer products, schedule, serialization and hashing. New builds are charged; cached or explicitly supplied indexes charge0 in the current query and disclose original build cost.",
+    "T_setup": "O((C+1)*b^2) conservative N-dependent preflight/seed preparation, plus measured fixed dependency/source-loading overhead. ECM-internal setup is included in that call online time because the installed implementation does not expose separate phase timing.",
+    "T_online": "O(R*((B1+pi(B2)*log(B2))*M(b)+(pi(B1)+pi(B2))*G(b)) + C*((E1+E2)*log(E2)*M(b)+G(b))) conservative complete-budget large-integer arithmetic bound, plus small-prime preparation internal to ECM. The latter is charged in measured online time; a deliberately loose O(C*E2^2*w^2) bit bound also covers that small-integer preparation. Actual deadline-stopped work is recorded by counters and elapsed time. This is a configured-operation bound, not a success-time guarantee.",
+    "T_verify": "O(V*b^2) conservative for V candidate-divisor checks; successful pairs are independently division/product checked. No primality proof is attempted.",
+    "S_index": "O(pi(B2)*w+B1) bits for a compact reusable prime list and regenerable exponent schedule, apart from Python object overhead. Exact serialized and object-graph byte estimates are recorded for each index.",
+    "S_peak": "A conservative per-call working bound isO(B2*w+B1+E2*(b+w)+E1+(R+C)*b) bits plus interpreter/object overhead and all previously cached indexes. Measured parent and child process high-water marks include earlier work; their sum is explicitly conservative, not an isolated incremental-memory measurement.",
+    "deadline_qualification": "The wall budget is cooperative between stage1 chunks of <=32 prime powers and stage2 batches of <=64 primes. One modular operation, library import, process launch or cleanup can overshoot. ECM child computation is terminated at the deadline; the cancellation test confirms no surviving child. This is not a hard realtime guarantee."
+  },
+  "validation_artifact": "target-portfolio-validation.json",
+  "validation_command": "python problems/rsa/code/missing-sum-extraction/check_target_portfolio.py",
+  "extension_command": "python problems/rsa/code/missing-sum-extraction/run_target_extension.py --seconds 60",
+  "initial_campaign_command": "python problems/rsa/code/missing-sum-extraction/target_portfolio.py --seconds 120",
+  "no_full_campaign_rerun_during_audit": true
+}
