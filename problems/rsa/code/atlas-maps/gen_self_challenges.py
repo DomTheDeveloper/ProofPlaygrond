@@ -159,6 +159,29 @@ def gen_lehman_ratio(bits, rng):
     return p, q
 
 
+def gen_fermat_near_square(bits, rng):
+    """N = p*q with p, q CONSECUTIVE primes, so N sits within the first Fermat step
+    of a perfect square: a = ceil(sqrt N) and a^2 - N = ((q-p)/2)^2 is a square at
+    step 0. The extreme close-prime case -- one Fermat step at any size."""
+    hb = bits // 2
+    p = rand_prime(hb, rng)
+    q = next_prime(p + 2)
+    p, q = (p, q) if p < q else (q, p)
+    return p, q
+
+
+def gen_ecm_smooth_order(bits, rng, mbits=48):
+    """One medium (~48-bit) prime factor: above Pollard rho's budget but caught by
+    ECM, which succeeds once a curve's group order over F_p is smooth. The large
+    cofactor makes N any size; ECM finds the medium factor regardless."""
+    mp = rand_prime(mbits, rng)
+    lp = rand_prime(bits - mbits, rng)
+    while lp == mp:
+        lp = rand_prime(bits - mbits, rng)
+    p, q = (mp, lp) if mp < lp else (lp, mp)
+    return p, q
+
+
 def verify(p, q):
     assert is_probable_prime(p) and is_probable_prime(q) and p != q
     return p * q
@@ -195,6 +218,12 @@ def build():
     for b in (96, 128, 160, 256, 512):
         p, q = gen_lehman_ratio(b, rng)
         nonstd.append(entry(f"lehman-ratio-{b}b", "lehman_ratio", "lehman/hart", p, q))
+    for b in (128, 256, 512, 1024, 2048, 4096, 8192):
+        p, q = gen_fermat_near_square(b, rng)
+        nonstd.append(entry(f"fermat-near-square-{b}b", "fermat_near_square", "fermat", p, q))
+    for b in (160, 192, 224):
+        p, q = gen_ecm_smooth_order(b, rng)
+        nonstd.append(entry(f"ecm-smooth-order-{b}b", "ecm_smooth_order", "ecm", p, q))
 
     doc = {
         "schema": "self_challenges/v1",
