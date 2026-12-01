@@ -8,8 +8,12 @@ S upward from ceil(2 sqrt(MN)) and testing whether S^2 - 4MN is a perfect square
 D^2 finds the true S = aq+bp for the best (a,b) with ab=M (where a/b approx p/q,
 so D is small and S approx 2 sqrt(MN)). The decode needs no knowledge of a,b:
         aq = (S+D)/2  =>  gcd((S+D)/2, N) = q   (a coprime to the primes),
-so ONE S-scan at a given M resolves EVERY factorization (a,b) of M at once -- the
-"shared tooth". A highly composite M carries more centers per scan.
+so ONE S-scan over the window resolves whichever tooth (a,b) of M has its S in
+that window -- the "shared tooth". NOTE (verified in shared_tooth_test.py): for
+gcd(M,N)=1 the teeth of one M have DISTINCT S, so a scan does not merge them into
+one evaluation; it covers the teeth whose S lands in its window. A highly
+composite M helps because its denser ratios a/b make a good (small-D, small-S)
+tooth more likely -- not because witnesses collapse.
 
 HONEST PLACEMENT. This is Lehman (1974) / Hart's one-line factoring (2012),
 deterministic O(N^{1/3}) -- WORSE than the N^{1/4} box / signed-gap torus and the
@@ -70,10 +74,11 @@ def shared_tooth_factor(N, *, M_max=20000, window=64, order="composite"):
     Ms = list(range(1, M_max + 1))
     if order == "composite":
         Ms.sort(key=lambda m: (-num_divisors(m), m))
-    stats = {"multipliers_tried": 0, "S_tests": 0, "centers_covered": 0}
+    stats = {"multipliers_tried": 0, "S_tests": 0, "coprime_pairs_on_curves": 0}
     for M in Ms:
         stats["multipliers_tried"] += 1
-        stats["centers_covered"] += num_divisors(M)      # (a,b) pairs this scan covers
+        stats["coprime_pairs_on_curves"] += num_divisors(M)   # teeth on this M-curve
+        # (teeth have DISTINCT S when gcd(M,N)=1; the scan catches those in-window)
         g, t = scan_multiplier(N, M, window)
         stats["S_tests"] += t
         if g:
