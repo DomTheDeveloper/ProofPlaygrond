@@ -310,11 +310,15 @@ bits" is not open-ended.
 **Tier A — reachable now, no new mathematics (extends the ceiling).** In rough
 priority / payoff order:
 
-1. **SIQS (self-initializing QS).** The #1 step. Share one expensive leading
-   coefficient `A` across `2^{k-1}` polynomials, generating each `B` and updating
-   all factor-base roots in `O(1)` by a Gray-code walk, so polynomial switching
-   stops dominating. ~5–20× over MPQS. Ceiling: a good SIQS reaches **~100
-   digits (~330 bit)**; even in pure Python it should clear ~180–230 bit.
+1. **SIQS (self-initializing QS) — done** (`siqs.py`, now the dispatcher's final
+   sub-exponential rung). Shares one leading coefficient `A` across the
+   `2^{s-1}` sign-choices of `B = Σ ε_l B_l`, walked in Gray-code order so each
+   switch is `B → B ± 2 B_j` and every factor-base root updates in `O(1)`
+   (`soln −= a_inv_p·Δ (mod p)`); the incremental roots are self-checked against
+   a from-scratch recompute. Correct and verified; factors balanced semiprimes
+   through 128-bit (~17 s) in pure Python, tracking MPQS here because the Python
+   sieve loop dominates — the `O(1)`-vs-`O(|FB|)` switch win is a native-code
+   effect. Ceiling in a strong C build: **~100 digits (~330 bit)**.
 2. **Sparse linear algebra: block Lanczos / block Wiedemann.** Gaussian
    elimination is `O(n³)` and dense; past ~60 digits the matrix step dominates
    and must become `O(n²·density)` over GF(2). Required to use a large factor

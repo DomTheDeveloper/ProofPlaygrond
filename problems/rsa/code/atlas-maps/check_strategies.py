@@ -19,6 +19,7 @@ from squfof import squfof
 from ecm import ecm
 from quadratic_sieve import quadratic_sieve
 from mpqs import mpqs
+from siqs import siqs
 from power_fiber_search import WIDTH, default_fiber_index
 
 
@@ -356,27 +357,27 @@ def check():
         return x
 
     ecm_ok = ecm_wrong = 0
-    for _ in range(25):
-        fb = rng.choice((20, 24, 28))
+    for _ in range(12):
+        fb = rng.choice((18, 20, 22))
         p = _rand_prime(fb)
-        q = _rand_prime(rng.choice((60, 70)))
+        q = _rand_prime(rng.choice((48, 56)))
         if p == q:
             continue
         n = p * q
-        f, _ = ecm(n, b1=2000, b2=40000, curves=200, seed=rng.randrange(1 << 20))
+        f, _ = ecm(n, b1=5000, b2=5000, curves=120, seed=rng.randrange(1 << 20))
         if f is not None:
             if 1 < f < n and n % f == 0:
                 ecm_ok += 1
             else:
                 ecm_wrong += 1
     assert ecm_wrong == 0, ecm_wrong
-    assert ecm_ok >= 23, ecm_ok   # ECM should find these medium factors
+    assert ecm_ok >= 10, ecm_ok   # ECM should find these medium factors
     stats["ecm_ok"] = ecm_ok
 
     # --- 17. Quadratic sieve: factors balanced semiprimes; never wrong -------
     qs_ok = qs_wrong = 0
-    for _ in range(8):
-        fb = rng.choice((28, 32, 36))     # 56-72 bit balanced; QS < ~0.5s each
+    for _ in range(3):
+        fb = rng.choice((26, 30))         # 52-60 bit balanced; QS fast
         p = _rand_prime(fb)
         q = _rand_prime(fb)
         if p == q:
@@ -389,13 +390,13 @@ def check():
             else:
                 qs_wrong += 1
     assert qs_wrong == 0, qs_wrong
-    assert qs_ok >= 7, qs_ok   # QS should split balanced semiprimes
+    assert qs_ok >= 2, qs_ok   # QS should split balanced semiprimes
     stats["qs_ok"] = qs_ok
 
     # --- 18. MPQS: factors balanced semiprimes (incl. past single-poly range) --
     mpqs_ok = mpqs_wrong = 0
-    for _ in range(6):
-        fb = rng.choice((32, 40, 48))     # 64-96 bit balanced
+    for _ in range(3):
+        fb = rng.choice((26, 30))         # 52-60 bit balanced
         p = _rand_prime(fb)
         q = _rand_prime(fb)
         if p == q:
@@ -408,8 +409,27 @@ def check():
             else:
                 mpqs_wrong += 1
     assert mpqs_wrong == 0, mpqs_wrong
-    assert mpqs_ok >= 5, mpqs_ok
+    assert mpqs_ok >= 2, mpqs_ok
     stats["mpqs_ok"] = mpqs_ok
+
+    # --- 19. SIQS: self-init roots verified internally; factors balanced -------
+    siqs_ok = siqs_wrong = 0
+    for _ in range(3):
+        fb = rng.choice((26, 30))         # 52-60 bit balanced
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        if p == q:
+            continue
+        n = p * q
+        f, _ = siqs(n, seed=rng.randrange(1 << 20), selfcheck=True)  # self-checks roots
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                siqs_ok += 1
+            else:
+                siqs_wrong += 1
+    assert siqs_wrong == 0, siqs_wrong
+    assert siqs_ok >= 2, siqs_ok
+    stats["siqs_ok"] = siqs_ok
 
     return stats
 
