@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Checks for siqs.py (self-initializing QS + single large primes).
+"""Checks for siqs.py (self-initializing QS + single large primes + numpy sieve).
 
-Correctness only (not a timing benchmark): every returned factor must be a proper
-divisor, the self-initialization must produce valid B (B^2 = N mod A) and valid
-polynomial roots, the single-large-prime combining must actually fire and its
-combined relations must be genuine congruences, and edge inputs must be handled.
+Correctness only (not a timing benchmark): every returned factor is a proper
+divisor; self-initialization produces valid B (B^2 = N mod A) and valid polynomial
+roots; single-large-prime combining fires and every relation (full or combined) is
+a genuine congruence root^2 = +-prod (mod N); edge inputs give no false split.
+Includes the mildly-unbalanced (36,40)-bit regression that an earlier merge broke.
 """
 from __future__ import annotations
 
 import random
-from math import gcd, isqrt
+from math import gcd, isqrt, prod
 
 import siqs
 
@@ -55,37 +56,33 @@ def _np(rng, bits):
 def check_correctness():
     rng = random.Random(2024)
     ok = True
-    sizes = [(30, 30), (32, 34), (36, 40), (44, 46), (50, 52), (56, 58)]  # up to ~114-bit
-    for pb, qb in sizes:
+    # balanced and mildly-unbalanced (incl. the 36/40 regression)
+    for pb, qb in [(30, 30), (32, 34), (36, 40), (30, 44), (44, 46), (50, 52), (56, 58)]:
         p, q = _np(rng, pb), _np(rng, qb)
         N = p * q
         f, st = siqs.siqs(N, seed=3)
         good = f is not None and 1 < f < N and N % f == 0
         ok &= good
         if not good:
-            check("siqs factors %d-bit (p=%db q=%db)" % (N.bit_length(), pb, qb), False, "got %s" % f)
-    check("siqs factors a spread of balanced semiprimes (60-114 bit)", ok)
+            check("siqs factors %d-bit (%d/%d)" % (N.bit_length(), pb, qb), False, "got %s" % f)
+    check("siqs factors balanced and unbalanced semiprimes (60-114 bit)", ok)
 
 
 def check_self_init():
-    # Reconstruct the SIQS inner construction and verify B^2 = N mod A and that the
-    # two polynomial roots are genuine roots mod p, for several A's.
-    from quadratic_sieve import tonelli_shanks, legendre
     rng = random.Random(5)
     p, q = _np(rng, 34), _np(rng, 36)
     N = p * q
-    fb = siqs._factor_base(N, 4000)
+    fb = siqs._factor_base(N, 6000)
     primes = [pp for pp, _ in fb]
     tmem = {pp: s for pp, s in fb}
+    target_A = max(isqrt(2 * N) // 60000, 3)
     B_ok = root_ok = True
     for _ in range(12):
-        a_idx = siqs._choose_A_primes(primes, isqrt(2 * N) // 20000, rng)
+        a_idx = siqs._choose_A_primes(primes, target_A, rng)
         if a_idx is None:
             continue
         afacs = [primes[i] for i in a_idx]
-        A = 1
-        for pp in afacs:
-            A *= pp
+        A = prod(afacs)
         Bl = []
         for ql in afacs:
             al = A // ql
@@ -99,59 +96,45 @@ def check_self_init():
             for l in range(1, k):
                 Bc += Bl[l] if (mask >> (l - 1)) & 1 else -Bl[l]
             Bc %= A
-            B_ok &= (Bc * Bc - N) % A == 0            # B^2 = N (mod A)
-            # roots for a sample prime not dividing A
+            B_ok &= (Bc * Bc - N) % A == 0
+            C = (Bc * Bc - N) // A
             for pp in primes[3:8]:
                 if A % pp == 0:
                     continue
-                sp = tmem[pp]
                 ai = pow(A % pp, -1, pp)
-                for r in ((ai * (sp - Bc)) % pp, (ai * (-sp - Bc)) % pp):
-                    root_ok &= (A * r * r + 2 * Bc * r + (Bc * Bc - N) // A) % pp == 0
-    check("self-init: every B satisfies B^2 = N (mod A)", B_ok)
+                for r in ((ai * (tmem[pp] - Bc)) % pp, (ai * (-tmem[pp] - Bc)) % pp):
+                    root_ok &= (A * r * r + 2 * Bc * r + C) % pp == 0
+    check("self-init: every sign-combination B satisfies B^2 = N (mod A)", B_ok)
     check("self-init: polynomial roots satisfy A r^2+2B r+C = 0 (mod p)", root_ok)
 
 
 def check_large_primes():
-    # On a size where partials matter, combined relations must appear AND every
-    # combined relation must be a genuine congruence (root^2 = product of its
-    # recorded prime powers, mod N).
     rng = random.Random(9)
     p, q = _np(rng, 48), _np(rng, 50)
     N = p * q
-    f, st = siqs.siqs(N, seed=1)
-    check("large primes: combining fires (combined relations > 0)",
-          st["relations_combined"] > 0, "comb=%d" % st["relations_combined"])
-    check("large primes: factor still correct with combining on",
-          f is not None and N % f == 0)
-
-    # Independently verify a batch of combined relations are valid congruences by
-    # re-deriving them: re-run collection and audit each stored relation.
-    # (White-box: reach into a short run and check congruences.)
-    import importlib
-    importlib.reload(siqs)
-    # monkeypatch _linear_algebra to capture relations
     captured = {}
     orig = siqs._linear_algebra
 
     def spy(N_, relations, fb_primes, solver=None):
-        captured["rel"] = relations
-        captured["N"] = N_
+        captured["rel"], captured["N"] = relations, N_
         return orig(N_, relations, fb_primes, solver)
     siqs._linear_algebra = spy
-    siqs.siqs(N, seed=1)
+    f, st = siqs.siqs(N, seed=1)
     siqs._linear_algebra = orig
-    rels = captured.get("rel", [])
-    cong_ok = True
-    tested = 0
+
+    check("large primes: combining fires (combined relations > 0)",
+          st.get("relations_combined", 0) > 0, "comb=%d" % st.get("relations_combined", 0))
+    check("large primes: factor still correct with combining on", f is not None and N % f == 0)
+
+    rels, Nc = captured.get("rel", []), captured.get("N", N)
+    cong_ok, tested = True, 0
     for (root, exps, sign) in rels:
-        rhs = (-1) ** 0  # sign handled separately; build product of prime powers
-        prod = 1
-        for pr, e in exps.items():
-            prod = prod * pow(pr, e, captured["N"]) % captured["N"]
+        pr = 1
+        for pp, e in exps.items():
+            pr = pr * pow(pp, e, Nc) % Nc
         if sign & 1:
-            prod = (-prod) % captured["N"]
-        if (root * root - prod) % captured["N"] != 0:
+            pr = (-pr) % Nc
+        if (root * root - pr) % Nc != 0:
             cong_ok = False
             break
         tested += 1
@@ -161,9 +144,7 @@ def check_large_primes():
 
 def check_edges():
     check("even N -> 2", siqs.siqs(2 * 7919)[0] == 2)
-    r = siqs.siqs(1009 ** 2)[0]
-    check("perfect square -> root", r == 1009)
-    # a prime: SIQS should not fabricate a split (returns None or a trivial miss)
+    check("perfect square -> root", siqs.siqs(1009 ** 2)[0] == 1009)
     pr = _np(random.Random(1), 40)
     f, _ = siqs.siqs(pr, seed=1)
     check("prime input: no false split", f is None or f == pr or pr % f == 0)
