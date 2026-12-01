@@ -119,6 +119,30 @@ def gen_smooth_pm1(bits, rng, B=5000):
     return p, q
 
 
+def gen_smooth_pp1(bits, rng, B=5000):
+    """p + 1 is B-smooth and squarefree: Williams p+1 recovers p once the stage-1
+    bound >= B, independent of N's size. q is an ordinary random prime."""
+    sp = [x for x in primes_below(B) if x > 2]
+    hb = bits // 2
+    while True:
+        m = 2
+        used = set()
+        while m.bit_length() < hb - 1:
+            x = rng.choice(sp)
+            if x in used:
+                continue
+            used.add(x)
+            m *= x
+        p = m - 1                             # p + 1 = m is B-smooth
+        if p.bit_length() == hb and is_probable_prime(p):
+            break
+    q = rand_prime(bits - hb, rng)
+    while q == p:
+        q = rand_prime(bits - hb, rng)
+    p, q = (p, q) if p < q else (q, p)
+    return p, q
+
+
 def gen_lehman_ratio(bits, rng):
     """q ~ k*p for a small integer k: the factors sit at a near-rational ratio, so
     Lehman's method (and Hart's one-line) land on the split quickly."""
@@ -149,22 +173,25 @@ def entry(label, family, technique, p, q):
 def build():
     rng = Random(SEED)
     std_bits = [8, 16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 192, 256, 384,
-                512, 768, 1024, 1536, 2048, 3072, 4096]
+                512, 768, 1024, 1536, 2048, 3072, 4096, 8192]
     standard = []
     for b in std_bits:
         p, q = gen_standard(b, rng)
         standard.append(entry(f"std-{b}b", "balanced", "wall (SIQS/NFS)", p, q))
 
     nonstd = []
-    for b in (128, 256, 512, 1024, 2048, 4096):
+    for b in (128, 256, 512, 1024, 2048, 4096, 8192):
         p, q = gen_fermat_close(b, rng)
         nonstd.append(entry(f"fermat-close-{b}b", "fermat_close", "fermat", p, q))
-    for b in (128, 256, 512, 1024, 2048, 4096):
+    for b in (128, 256, 512, 1024, 2048, 4096, 8192):
         p, q = gen_small_factor(b, rng)
         nonstd.append(entry(f"small-factor-{b}b", "small_factor", "rho", p, q))
     for b in (128, 256, 512, 1024):
         p, q = gen_smooth_pm1(b, rng)
         nonstd.append(entry(f"smooth-pm1-{b}b", "smooth_p_minus_1", "pm1", p, q))
+    for b in (128, 256, 512, 1024):
+        p, q = gen_smooth_pp1(b, rng)
+        nonstd.append(entry(f"smooth-pp1-{b}b", "smooth_p_plus_1", "pp1", p, q))
     for b in (96, 128, 160, 256, 512):
         p, q = gen_lehman_ratio(b, rng)
         nonstd.append(entry(f"lehman-ratio-{b}b", "lehman_ratio", "lehman/hart", p, q))

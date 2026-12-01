@@ -19,7 +19,7 @@ non-standard modulus is attempted regardless of size.
 | section | largest cracked | how |
 | --- | --- | --- |
 | **Standard** (balanced, no structure) | **159-bit** in ~165 s | SIQS (self-initializing quadratic sieve) |
-| **Non-standard** (one planted weakness) | **4096-bit** in ~1.4 s | Fermat (close primes) |
+| **Non-standard** (one planted weakness) | **8192-bit** in ~9.7 s | Fermat (close primes) |
 
 The honest ceiling for *balanced* factoring in this pure-Python toolkit is ~150–160
 bits within a minute or two (128-bit 33 s, 159-bit 165 s, both SIQS). That is the
@@ -56,35 +56,39 @@ cost takes over from there.
 
 ## Section B — NON-STANDARD (one planted weakness each)
 
-Same `N = p·q`, but each family has a single classic flaw. **21/21 cracked, every
-answer verified, up to 4096 bits.**
+Same `N = p·q`, but each family has a single classic flaw. **27/27 cracked, every
+answer verified, up to 8192 bits.**
 
 | family | weakness | method | sizes cracked | time at the top |
 | --- | --- | --- | --- | ---: |
-| `fermat_close` | `|p−q|` tiny | Fermat | 128 … **4096** | 1.4 s @ 4096b |
-| `small_factor` | one ~24-bit factor | Pollard rho | 128 … **4096** | 4.5 s @ 4096b |
-| `smooth_p_minus_1` | `p−1` is 5000-smooth | Pollard p−1 | 128 … 1024 | 29.8 s @ 1024b |
-| `lehman_ratio` | `q ≈ k·p`, small `k` | Lehman / Hart | 96 … 512 | 10.5 s @ 512b |
+| `fermat_close` | `|p−q|` tiny | Fermat | 128 … **8192** | 9.7 s @ 8192b |
+| `small_factor` | one ~24-bit factor | Pollard rho | 128 … **8192** | 29.2 s @ 8192b |
+| `smooth_p_minus_1` | `p−1` is 5000-smooth | Pollard p−1 | 128 … 1024 | 27.8 s @ 1024b |
+| `smooth_p_plus_1` | `p+1` is 5000-smooth | Williams p+1 | 128 … 1024 | 28.8 s @ 1024b |
+| `lehman_ratio` | `q ≈ k·p`, small `k` | Lehman / Hart | 96 … 512 | 11.8 s @ 512b |
 
 Representative rows (full table in the results JSON):
 
 | challenge | bits | time | method | correct |
 | --- | ---: | ---: | --- | --- |
-| fermat-close-2048b | 2047 | 0.21 s | fermat | ✓ |
-| fermat-close-4096b | 4095 | 1.43 s | fermat | ✓ |
-| small-factor-2048b | 2048 | 0.67 s | rho | ✓ |
-| small-factor-4096b | 4096 | 4.45 s | rho | ✓ |
-| smooth-pm1-1024b | 1023 | 29.76 s | p−1 | ✓ |
-| lehman-ratio-512b | 509 | 10.46 s | hart | ✓ |
+| fermat-close-4096b | 4096 | 1.31 s | fermat | ✓ |
+| fermat-close-8192b | 8192 | 9.67 s | fermat | ✓ |
+| small-factor-4096b | 4096 | 4.25 s | rho | ✓ |
+| small-factor-8192b | 8192 | 29.24 s | rho | ✓ |
+| smooth-pm1-1024b | 1023 | 27.81 s | p−1 | ✓ |
+| smooth-pp1-1024b | 1024 | 28.76 s | p+1 (Williams) | ✓ |
+| lehman-ratio-512b | 509 | 11.78 s | hart | ✓ |
 
 ## The takeaway
 
-A 4096-bit `fermat_close` modulus (`|p−q|` small) dies in **1.4 seconds**; a
+An 8192-bit `fermat_close` modulus (`|p−q|` small) dies in **~10 seconds**; a
 159-bit *standard* one takes **165 seconds** and 160-bit-plus standard moduli are
-simply out of reach. Four-thousand-ninety-six is ~26× the bit length and ~2⁶⁰× the
-magnitude of the largest standard modulus we cracked — and it is *easier*, because
-`|p−q|` being small means `a = (p+q)/2 ≈ ⌈√N⌉` and Fermat finds it in a handful of
-steps no matter how big `N` is.
+simply out of reach. Eight-thousand-one-hundred-ninety-two is ~51× the bit length
+of the largest standard modulus we cracked — and it is *easier*, because `|p−q|`
+being small means `a = (p+q)/2 ≈ ⌈√N⌉` and Fermat finds it in a handful of steps no
+matter how big `N` is. The `smooth_p±1` families are the same lesson from the other
+side: Pollard p−1 and Williams p+1 crack a 1024-bit modulus in ~28 s when `p−1` (or
+`p+1`) is smooth, regardless of size.
 
 This is exactly why RSA key generation mandates independent random primes of equal
 size with `|p−q|` not small, `p±1` not smooth, and no small factors. Defeating a
