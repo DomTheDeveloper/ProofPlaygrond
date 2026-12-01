@@ -90,6 +90,62 @@ def _choose_A_primes(primes, target_A, rng, kmin=3):
     return idxs if len(idxs) >= 2 else None
 
 
+def _batch_2lp(cand, M, A, Bc, N, afacs, starts, pmax, lp_bound, lp2_bound,
+               graph, full, combined, stats):
+    """Factor all survivors at once by resieving (int64 index tests), then route
+    <=2-large-prime cofactors to the double-large-prime graph. Replaces the
+    per-survivor big-int trial division that dominates mode-2 at the lowered
+    threshold."""
+    if cand.size == 0:
+        return
+    C = (Bc * Bc - N) // A
+    xs = [int(i) - M for i in cand.tolist()]
+    qvs = [A * x * x + 2 * Bc * x + C for x in xs]
+    n = len(qvs)
+    exps = [dict.fromkeys(afacs, 1) for _ in range(n)]      # A's primes, once each
+    sign = [1 if q < 0 else 0 for q in qvs]
+    v = [abs(q) for q in qvs]
+    # 2 and the A-primes are not in `starts`; divide them out directly (few).
+    for j in range(n):
+        val = v[j]
+        if val == 0:
+            continue
+        while val % 2 == 0:
+            val //= 2
+            exps[j][2] = exps[j].get(2, 0) + 1
+        for p in afacs:
+            while val % p == 0:
+                val //= p
+                exps[j][p] += 1
+        v[j] = val
+    # odd non-A primes: survivor i is divisible by p iff i % p in {start1, start2}.
+    for (p, s1, s2) in starts:
+        r = cand % p
+        for j in np.nonzero((r == s1) | (r == s2))[0].tolist():
+            val = v[j]
+            if val % p == 0:
+                e = 0
+                while val % p == 0:
+                    val //= p
+                    e += 1
+                exps[j][p] = exps[j].get(p, 0) + e
+                v[j] = val
+    for j in range(n):
+        if qvs[j] == 0:
+            continue
+        val = v[j]
+        root = (A * xs[j] + Bc) % N
+        if val == 1:
+            full.append((root, exps[j], sign[j]))
+        elif 1 < val <= lp2_bound:
+            lps = _split_le2(val, pmax, lp_bound)
+            if lps:
+                stats["large_primes"] += 1
+                fr = graph.add({"root": root, "exps": exps[j], "sign": sign[j]}, lps)
+                if fr is not None:
+                    combined.append((fr["root"], fr["exps"], fr["sign"]))
+
+
 def siqs(N, *, B=None, M=None, extra=32, seed=0, selfcheck=True,
          max_polys=None, max_time_polys=400_000, large_prime=1, verbose=False):
     """Factor N by SIQS with single large primes.  Returns (factor, stats).
@@ -199,6 +255,7 @@ def siqs(N, *, B=None, M=None, extra=32, seed=0, selfcheck=True,
             Bc %= A
             npoly += 1
             acc = np.zeros(size, dtype=np.float32)
+            starts = [] if use_graph else None
             for p, sp in sieve_primes:
                 ai = ainv[p]
                 lpv = logp[p]
@@ -210,40 +267,43 @@ def siqs(N, *, B=None, M=None, extra=32, seed=0, selfcheck=True,
                 acc[start1::p] += lpv
                 if r2 != r1:
                     acc[start2::p] += lpv
+                if use_graph:
+                    starts.append((p, start1, start2))
             cand = np.nonzero(acc >= thresh)[0]
-            for i in cand.tolist():
-                x = i - M
-                qv = A * x * x + 2 * Bc * x + ((Bc * Bc - N) // A)
-                if qv == 0:
-                    continue
-                exps, v, sign = trial(qv, afacs)
-                root = (A * x + Bc) % N
-                if v == 1:
-                    full.append((root, exps, sign))
-                elif use_graph and 1 < v <= lp2_bound:
-                    # double large prime: split v into <=2 primes, feed the graph
-                    lps = _split_le2(v, pmax, lp_bound)
-                    if lps:
-                        stats["large_primes"] += 1
-                        fr = graph.add({"root": root, "exps": exps, "sign": sign}, lps)
-                        if fr is not None:
-                            combined.append((fr["root"], fr["exps"], fr["sign"]))
-                elif large_prime and v <= lp_bound:
-                    # single large prime v (prime, since no FB factor and v<=B^2)
-                    if v in partials:
-                        r0, e0, s0 = partials[v]
-                        g = gcd(v, N)
-                        if 1 < g < N:
-                            stats["note"] = "large prime divided N"
-                            return g, stats
-                        vinv = pow(v, -1, N)
-                        croot = (root * r0 * vinv) % N
-                        cexps = dict(e0)
-                        for p, e in exps.items():
-                            cexps[p] = cexps.get(p, 0) + e
-                        combined.append((croot, cexps, sign ^ s0))
-                    else:
-                        partials[v] = (root, exps, sign)
+            if use_graph:
+                # DOUBLE large prime, batched: a survivor at index i is divisible by
+                # prime p iff i ≡ start (mod p), so we read each survivor's factor
+                # primes off cheap int64 index arithmetic instead of big-int dividing
+                # every survivor by every prime (the flood that made per-survivor
+                # trial division dominate). Then split <=2-prime cofactors to the graph.
+                _batch_2lp(cand, M, A, Bc, N, afacs, starts, pmax, lp_bound,
+                           lp2_bound, graph, full, combined, stats)
+            else:
+                for i in cand.tolist():
+                    x = i - M
+                    qv = A * x * x + 2 * Bc * x + ((Bc * Bc - N) // A)
+                    if qv == 0:
+                        continue
+                    exps, v, sign = trial(qv, afacs)
+                    root = (A * x + Bc) % N
+                    if v == 1:
+                        full.append((root, exps, sign))
+                    elif large_prime and v <= lp_bound:
+                        # single large prime v (prime, since no FB factor and v<=B^2)
+                        if v in partials:
+                            r0, e0, s0 = partials[v]
+                            g = gcd(v, N)
+                            if 1 < g < N:
+                                stats["note"] = "large prime divided N"
+                                return g, stats
+                            vinv = pow(v, -1, N)
+                            croot = (root * r0 * vinv) % N
+                            cexps = dict(e0)
+                            for p, e in exps.items():
+                                cexps[p] = cexps.get(p, 0) + e
+                            combined.append((croot, cexps, sign ^ s0))
+                        else:
+                            partials[v] = (root, exps, sign)
             if (len(full) + len(combined)) >= target or npoly >= max_time_polys:
                 break
         if verbose:
