@@ -53,6 +53,8 @@ sub-exponential; it does not.
 | [`code/mult_graph.py`](code/mult_graph.py) | build the forward DAG; critical path; bit routes; interaction graph / treewidth |
 | [`code/graph_factor.py`](code/graph_factor.py) | graph algorithms on the inverse graph; measured exponential search |
 | [`code/supergraph.py`](code/supergraph.py) | **the supergraph** — one root, one leaf; engines as paths; path/family-killing reaches `N^{1/4}` |
+| [`code/backchannel.py`](code/backchannel.py) | blackboard where engines publish/consume constraints (measured ~6.7× sieve speedup; floor = best member) |
+| [`code/intersection.py`](code/intersection.py) | intersecting domains (Dixon `L[1/2]` → GNFS `L[1/3]`); GNFS + matrix-mult paths on the graph |
 | [`code/fast_factor.py`](code/fast_factor.py) | **combine** the multiplication / 2-adic / lattice / sieve graphs to kill nodes; measure the plateau |
 | [`code/bit_transform_correlation.py`](code/bit_transform_correlation.py) | does the min number of bit transformations predict factoring difficulty? (scale-controlled) |
 | [`code/export_graph_data.py`](code/export_graph_data.py) | emit `data.json` for the explorer |
@@ -73,6 +75,20 @@ It is **never slower than its best member** (it *contains* them), and
 **`2^{0.25 b} = N^{1/4}`** ring operations — the classic deterministic exponent,
 vs the exponential bit search. Still exponential (best deterministic path `N^{1/5}`
 HH; GNFS `L[1/3]` and Shor `poly(b)` are faster subgraphs).
+
+## Intersecting domains, the backchannel, GNFS, matrix-mult
+
+See [`INTERSECTION.md`](INTERSECTION.md). Intersecting algorithm *domains* is the
+real source of factoring's best complexity — Dixon/QS intersect smooth relations
+(`L[1/2]`); **GNFS intersects two number fields (`L[1/3]`, the record route)**,
+both now on the graph (`intersection.py` implements Dixon end to end). A
+**backchannel** (`backchannel.py`) where engines publish/consume constraints gives
+a measured **~6.7× sieve speedup** and best-case dispatch — but balanced RSA falls
+through to the best member (Pollard–Strassen `N^{1/4}`); sharing does not lower the
+exponent, and the intersection floor is `L[1/3]` (unbeaten since 1993). The
+**matrix-mult path** (AlphaEvolve 4×4:48; `ω≤2.371552`) is registered where it
+honestly applies — the deterministic Pollard–Strassen engine (Bostan–Gaudry–
+Schost) — **not** as a GNFS speedup (GNFS uses *sparse* Block Wiedemann/Lanczos).
 
 ## How fast can we make it? (node-killing vs the wall)
 
