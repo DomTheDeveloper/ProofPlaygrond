@@ -58,13 +58,16 @@ backend. Nothing in this repository implements the number field sieve.
 
 ## Next steps, in priority order
 
-1. **A scored S-narrowing evaluation (research, highest value).** With the decoder
-   ready, judge any candidate N-only observation by the *search-cost reduction* it
-   yields on fresh mirrors, counting the cost of computing the observation itself. The
-   target metric: additional verified recoveries per unit work on mirrors of a fixed
-   size. This turns the sawtooth / residue / power-sum work into a measurable lever on
-   factoring, and keeps each observation honestly scored. This is the route that could,
-   in principle, reach a balanced challenge; it is open.
+1. **A scored S-narrowing evaluation (research, highest value).** This is now built
+   and measured — see [`S-NARROWING.md`](S-NARROWING.md), `../sum_locator.py` and
+   `../bench_s_narrowing.py`. The finding: free N-only narrowing of `S = p+q` beyond
+   the `[2√N, 2.5√N]` interval is O(1) bits (a fixed forced-residue modulus, ~2–4
+   bits, constant in N), while the interval is ~bits(N)/2 wide; the residue sieve pins
+   `S` but only by screening ~2^(bits(N)/2) candidates (the quadratic-sieve wall). The
+   true `S` is retained in 108/108 mirrors, so the narrowers are sound. The instrument
+   now *scores* any new N-only observation by the bits of `S` it removes for its cost;
+   the open problem is finding one that removes bits scaling with N at sub-screen cost.
+   This is the route that could, in principle, reach a balanced challenge; it is open.
 2. **An optional NFS backend for tiers A–B (engineering).** Integrate CADO-NFS behind
    an explicit `nfs` option / `factor_strength="strong"` extension, clearly separated
    from the atlas methods, and benchmark the combined program against CADO alone to see
