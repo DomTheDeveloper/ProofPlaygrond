@@ -56,16 +56,25 @@ cost takes over from there.
 
 ## Section B — NON-STANDARD (one planted weakness each)
 
-Same `N = p·q`, but each family has a single classic flaw. **27/27 cracked, every
-answer verified, up to 8192 bits.**
+Same `N = p·q`, but each family has a single classic flaw. **35/37 cracked, every
+answer verified, up to 8192 bits** (the 2 misses are pure-Python ECM *budget*
+timeouts, below — not mechanism failures).
 
 | family | weakness | method | sizes cracked | time at the top |
 | --- | --- | --- | --- | ---: |
 | `fermat_close` | `|p−q|` tiny | Fermat | 128 … **8192** | 9.7 s @ 8192b |
+| `fermat_near_square` | `p`, `q` consecutive primes (N≈a²) | Fermat | 128 … **8192** | 9.5 s @ 8192b |
 | `small_factor` | one ~24-bit factor | Pollard rho | 128 … **8192** | 29.2 s @ 8192b |
 | `smooth_p_minus_1` | `p−1` is 5000-smooth | Pollard p−1 | 128 … 1024 | 27.8 s @ 1024b |
 | `smooth_p_plus_1` | `p+1` is 5000-smooth | Williams p+1 | 128 … 1024 | 28.8 s @ 1024b |
 | `lehman_ratio` | `q ≈ k·p`, small `k` | Lehman / Hart | 96 … 512 | 11.8 s @ 512b |
+| `ecm_smooth_order` | one ~48-bit factor | ECM | 160 (3.7 s) | 192/224 exceed the 200 s budget |
+
+`ecm_smooth_order` is the honest boundary of this toolkit: ECM finds the 48-bit
+factor at 160 bit in 3.7 s, but at 192/224 bit it exceeds the 200 s wall-clock cap
+— pure-Python ECM's modular arithmetic grows with the modulus, so the
+medium-factor tier is the slowest (the same tier that bounds the balanced ceiling).
+The factor is findable; the budget, not the method, is what runs out.
 
 Representative rows (full table in the results JSON):
 
@@ -75,9 +84,11 @@ Representative rows (full table in the results JSON):
 | fermat-close-8192b | 8192 | 9.67 s | fermat | ✓ |
 | small-factor-4096b | 4096 | 4.25 s | rho | ✓ |
 | small-factor-8192b | 8192 | 29.24 s | rho | ✓ |
+| fermat-near-square-8192b | 8192 | 9.46 s | fermat | ✓ |
 | smooth-pm1-1024b | 1023 | 27.81 s | p−1 | ✓ |
 | smooth-pp1-1024b | 1024 | 28.76 s | p+1 (Williams) | ✓ |
 | lehman-ratio-512b | 509 | 11.78 s | hart | ✓ |
+| ecm-smooth-order-160b | 160 | 3.67 s | ecm | ✓ |
 
 ## Section C — structured / side-information weaknesses
 
