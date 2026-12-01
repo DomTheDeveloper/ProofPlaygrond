@@ -403,6 +403,56 @@
           "sha256": "dc688b0a7ad45156acb105fc6224ea2e66f1f5242759c149b3b824be578488cd"
         }
       ]
+    },
+    {
+      "title": "Prime squares between perfect powers",
+      "author": "@DomTheDeveloper",
+      "kind": "Written counting theorem with a Lean-checked cube lemma",
+      "source_commit": "079546ab760715637584f09dd7c1162963d757a7",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/079546ab760715637584f09dd7c1162963d757a7/problems/proofs/short/perfect-power-midpoints.html",
+      "source_definition": "Alex Ratushnyak, OEIS A225389 (2013), using A025475.",
+      "prior_work": "@perturbedmuffin recorded the uniqueness of the square pair on the A225389 project desk.",
+      "verified_claim": "For every ε > 0, at most Oε(X^(11/30+ε)) prime squares up to X are midpoints of two positive perfect powers with a nonsquare endpoint. A225389 has relative density zero among the prime powers of exponent at least two, with 1 included.",
+      "dependencies": [
+        "Bombieri–Pila uniform bound, as in Bloom–Lichtman, Essential Number Theory 4 (2025), Theorem 1, DOI 10.2140/ent.2025.4.327",
+        "Jacobi two-square formula",
+        "prime number theorem"
+      ],
+      "lean_claim": "For all naturals 0 < u < v and every prime p, u^3 + v^3 ≠ 2*p^2.",
+      "lean_formalizer": "@DomTheDeveloper",
+      "lean_toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "lean_replay": "lake env lean problems/proofs/lean/CubeMidpoints.lean in a mathlib project at the recorded revision. Append #print axioms CubeMidpoints.distinct_positive_cubes to audit.",
+      "lean_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "arithmetic_replay": "python3 -I problems/proofs/checks/perfect-power-midpoints.py",
+      "arithmetic_scope": "Exact enumeration through the first A225389 term and finite checks of the structural arguments with composite bases.",
+      "arithmetic_output": [
+        "First A225389 term and both unordered midpoint pairs verified.",
+        "Square-pair uniqueness, cube obstruction and Pell quotients verified in the test range."
+      ],
+      "project_status": "Independent density theorem. The Left to Solve target asks for infinitude.",
+      "files": [
+        {
+          "path": "short/perfect-power-midpoints.html",
+          "sha256": "2db4238ae8c9dcd0531111c06a0dfb52f28cc6fa15f5d8c7a5024a00c92def51"
+        },
+        {
+          "path": "short/perfect-power-midpoints.pdf",
+          "sha256": "9c2eaea1ae14ce805b4978f774e8496b445378d832404629618026a8a1bec46b"
+        },
+        {
+          "path": "lean/CubeMidpoints.lean",
+          "sha256": "22ad41961804890400aabdce514a4446bcfeb6572adc90f36e49b61cfbd1babc"
+        },
+        {
+          "path": "checks/perfect-power-midpoints.py",
+          "sha256": "43ad47152e1ecbc04c27a110cc80a601ef07ae38a5ffaa4d850eec2341d001c6"
+        }
+      ]
     }
   ],
   "independent_formalizations": [

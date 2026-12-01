@@ -96,22 +96,20 @@ def budget_window(N, a, b, m, r, K):
     u0 = tau + D * _ceil_div(c - tau, D)
     T = u0 + K * D
     targets = [u0 + j * D for j in range(K)]
-    # strict region b x^2 - T x + aN < 0
+    # strict region b x^2 - T x + aN < 0, exact integer endpoints by paper (10.1):
+    #   L_K = floor((T - h - e)/2b) + 1,  U_K = floor((T + h - 1 + e)/2b),
+    #   h = isqrt(disc), e = 0 if disc is a perfect square else 1.
+    # (A prior ceil-based form dropped a valid interior integer when disc is
+    # non-square and T+h is divisible by 2b, e.g. N=36900320651,a=1,b=3,m=7,r=1,
+    # K=15817 gave 195947 for the true U_K=195948; the floor form matches the proof.)
     disc = T * T - 4 * a * b * N
     region = None
     if disc > 0:
-        sq = isqrt(disc)
-        perfect = (sq * sq == disc)
-        # roots (T +- sqrt(disc)) / (2b); strict inequality
-        lo_num, hi_num = T - sq, T + sq
+        h = isqrt(disc)
+        e = 0 if h * h == disc else 1
         den = 2 * b
-        lo = lo_num // den + 1                           # smallest int strictly > low root
-        hi = _ceil_div(hi_num, den) - 1                  # largest int strictly < high root
-        if perfect:                                      # exact roots are excluded (strict)
-            if lo_num % den == 0:
-                lo = lo_num // den + 1
-            if hi_num % den == 0:
-                hi = hi_num // den - 1
+        lo = (T - h - e) // den + 1
+        hi = (T + h - 1 + e) // den
         if lo <= hi:
             region = (lo, hi)
     return {"g": g, "D": D, "tau": tau, "c": c, "u0": u0, "T": T,

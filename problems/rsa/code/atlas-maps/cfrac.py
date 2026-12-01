@@ -1,0 +1,143 @@
+"""CFRAC -- the continued-fraction factorization method (Morrison-Brillhart).
+
+A genuinely different sieve from QS: it does not scan an interval of a quadratic.
+It walks the continued-fraction expansion of sqrt(N) by the recurrence
+
+    P_{i+1} = a_i Q_i - P_i,
+    Q_{i+1} = (N - P_{i+1}^2) / Q_i,     (exact integer division)
+    a_{i+1} = floor((floor(sqrt N) + P_{i+1}) / Q_{i+1}),
+    A_{i}   = (a_i A_{i-1} + A_{i-2}) mod N,
+
+whose convergent numerators satisfy the identity
+
+    A_i^2  ==  (-1)^{i+1} Q_{i+1}   (mod N),
+
+and the right side is SMALL: |Q_{i+1}| < 2 sqrt(N). So every CF step hands you a
+residue of guaranteed small size for free -- no interval, no polynomial. Factor
+the small signed residues over a base, take a GF(2) dependency, and a product of
+A_i gives x^2 == y^2 (mod N). This was the champion factoring method before QS
+(which keeps its residues small more cheaply); it is included here as the
+"recurrence" sieve and a distinct member of the congruence-of-squares family.
+
+Pure standard library; reuses legendre from quadratic_sieve. Honest scope: like
+QS it is sub-exponential and does not threaten RSA-sized moduli.
+"""
+from math import gcd, isqrt, exp, log, sqrt
+
+from quadratic_sieve import legendre
+
+
+def _auto_bound(N):
+    L = log(N)
+    LL = log(L)
+    B = int(exp(0.5 * sqrt(L * LL)))
+    return max(60, min(B, 40000))
+
+
+def _factor_base(N, bound):
+    """Primes p <= bound with (N|p)=1, plus 2 (the primes that can divide Q_i)."""
+    fb = [2]
+    for p in range(3, bound + 1):
+        if all(p % d for d in range(2, isqrt(p) + 1)):
+            if N % p == 0:
+                return [p], True
+            if legendre(N, p) == 1:
+                fb.append(p)
+    return fb, False
+
+
+def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0):
+    """Factor N by the continued-fraction method. Returns (factor, stats)."""
+    stats = {"method": "cfrac", "fb_size": 0, "steps": 0, "relations": 0,
+             "multiplier": multiplier}
+    if N % 2 == 0:
+        return 2, stats
+    g0 = isqrt(N)
+    if g0 * g0 == N:
+        return g0, stats
+    kN = multiplier * N
+    bound = _auto_bound(N) if bound is None else bound
+    fb, hit = _factor_base(N, bound)
+    if hit:
+        return fb[0], stats
+    pidx = {p: i for i, p in enumerate(fb)}
+    nprimes = len(fb)
+    stats["fb_size"] = nprimes
+    target = nprimes + extra
+
+    g = isqrt(kN)
+    P, Q, a = 0, 1, g                 # P_0, Q_0, a_0
+    h_prev2, h_prev1 = 1, g % N       # h_{-1}=1, h_0 = a_0
+    relations = []       # (h_{i-1} mod N, exps dict over fb, sign)
+    i = 0
+    while i < max_steps and len(relations) < target:
+        i += 1
+        P = a * Q - P                 # P_i
+        Q = (kN - P * P) // Q         # Q_i  (0 < Q_i < 2 sqrt(kN))
+        a = (g + P) // Q              # a_i
+        stats["steps"] = i
+        # identity: h_{i-1}^2 == (-1)^i Q_i (mod N); residue magnitude Q_i, sign (-1)^i
+        v = Q
+        sign = 0 if i % 2 == 0 else 1
+        exps = {}
+        for p in fb:
+            if v % p == 0:
+                e = 0
+                while v % p == 0:
+                    v //= p
+                    e += 1
+                exps[p] = e
+        if v == 1:                    # Q_i is smooth over the base
+            relations.append((h_prev1, exps, sign))
+        h = (a * h_prev1 + h_prev2) % N   # h_i = a_i h_{i-1} + h_{i-2}
+        h_prev2, h_prev1 = h_prev1, h
+    stats["relations"] = len(relations)
+    if len(relations) <= nprimes:
+        return None, stats
+
+    # GF(2): columns = sign + fb primes
+    ncols = nprimes + 1
+    rows = []
+    for (A, exps, sign) in relations:
+        mask = sign
+        for p, e in exps.items():
+            if e & 1:
+                mask ^= 1 << (1 + pidx[p])
+        rows.append(mask)
+    nrows = len(rows)
+    ident = [1 << j for j in range(nrows)]
+    used = [False] * nrows
+    for col in range(ncols):
+        bit = 1 << col
+        piv = next((r for r in range(nrows) if not used[r] and rows[r] & bit), None)
+        if piv is None:
+            continue
+        used[piv] = True
+        for r in range(nrows):
+            if r != piv and rows[r] & bit:
+                rows[r] ^= rows[piv]
+                ident[r] ^= ident[piv]
+    for r in range(nrows):
+        if rows[r] != 0:
+            continue
+        dep = [j for j in range(nrows) if (ident[r] >> j) & 1]
+        if not dep:
+            continue
+        x, total, neg = 1, {}, 0
+        for j in dep:
+            A, exps, sign = relations[j]
+            x = x * A % N
+            neg ^= sign
+            for p, e in exps.items():
+                total[p] = total.get(p, 0) + e
+        if neg or any(e & 1 for e in total.values()):
+            continue
+        y = 1
+        for p, e in total.items():
+            if e:
+                y = y * pow(p, e // 2, N) % N
+        f = gcd((x - y) % N, N)
+        if 1 < f < N:
+            stats["dependency_size"] = len(dep)
+            return f, stats
+    return None, stats
