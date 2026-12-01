@@ -429,3 +429,71 @@ print(search["pair"], search["certified_steps"], search["square_tests"])
 The CLI accepts repeatable `--power-degree K` and optional `--tooth-bounds LOW HIGH`, `--tooth-max-blocks H`, `--tooth-max-squares Z`, and `--tooth-trace`. The tooth call receives N and the public promise LOW ≤ q < p ≤ HIGH. A factor result verifies order, bounds and multiplication. A block or square budget can yield an abstention. The block budget covers the entire input and the square budget covers the entire binary search. `half_sum_positions` counts the original integer interval, `projected_cells` counts positions after the chosen progression prefix, and `blocks` counts the blocks actually screened. Public-bound square roots, modular work and the final product check are outside the candidate-square counter and included in elapsed time.
 
 For the residue measurement alone, `from power_congruences import quadratic_residues` and `quadratic_residues(N)` return the triple (modulus, squared sum, squared gap). For the search alone, `from progression_fibers import search_progressions` and `search_progressions(N, LOW, HIGH)` use the same implementation invoked by the profile.
+
+## The weighted-sum sieve (stationary HH rows)
+
+`solve(N)` accepts two optional, off-by-default paths that filter *weighted*
+factor sums `u = a*q + b*p` rather than only the symmetric `p + q`. They
+generalize the missing-sum sieve (the `a = b = 1`, `m = 1` case is exactly
+`p + q`) and are the implementation behind the paper
+[*Where the Sieve Stops*](../../papers/sieve-barriers/). Both are bounded,
+return explicit survivors, and verify every proposed split by exact
+multiplication; neither changes any default-schedule result, because they run
+only when their parameter is supplied.
+
+For a stationary row (nonzero integers `a, b`; modulus `m ≥ 1`; `gcd(N, m) =
+gcd(σ, m) = 1`; and `a·N ≡ b·σ² (mod m)`), every `u` lies in one progression
+modulo `m²`, and each fresh prime `ℓ` contributes the exact local image
+`{a·y + b·x : x·y ≡ N (mod ℓ)}` as a necessary condition. A supplied half-open
+index window is filtered completely; the search makes **no** claim that the
+true index is in range, and global row coverage is external.
+
+```python
+from geniustree import solve
+
+# a=1, b=8, m=15, σ=2: scan indices [0, 20) of the stationary row.
+row = solve(47897, hh_window=(1, 8, 15, 2, 0, 20))["hh_window"]
+print(row["candidates"])
+# [... {'i': 9, 'weighted_sum': 2027, 'factor_pair': (211, 227)} ...]
+```
+
+The equivalent CLI is `python geniustree.py 47897 --hh-window 1 8 15 2 0 20`.
+A single declared row and window is a decoder demonstration, not evidence that
+such a window is available from `N`. The batched `hh_batch` request shares
+residue masks across several rows and runs an exact finite-window collision
+stage with a block-product order guard (`hh_batch.py`, `hh_collision.py`):
+
+```python
+answer = solve(100160063, hh_batch={"mode": "collision",
+    "rows": [(1, 2, 3, 1), (2, 1, 3, 1)], "window": (3300, 3400),
+    "primes": (5, 7), "beta": 2})
+print(answer["hh_batch"]["factor_pair"])   # (10007, 10009)
+```
+
+`hh_batch` is a Python-API option (no CLI flag). A `small_order` result asks
+for a different base; `exhausted` means only that the supplied rows and window
+were exhausted. The caller supplies the rows and window; no covering row family
+is generated and no new factoring exponent is claimed.
+
+### Verification and the candidate-count cross-check
+
+```sh
+python check_hh_sieve.py        # exhaustive local masks, a non-reusable-mask
+                                # counterexample, and known-factor witness replay
+python check_hh_masks.py        # mask orbit/coordinate-class theorems
+python check_residue_counts.py  # exact residue-image cardinality formulas
+python check_hh_batch.py        # batch==sieve agreement, collision recovery, order guard
+python check_hh_counts.py       # candidate-count cross-check (below)
+```
+
+`check_hh_counts.py` is an independent candidate-count cross-check. For each
+row it confirms the shipped discriminant-mask sieve's survivor count over a
+window equals a from-scratch enumeration of the defining image, and that each
+fresh prime's accepting-residue cardinality equals the Residue Engine's proved
+`(ℓ + legendre(a·b·N, ℓ)) / 2`. It covers small inputs and the public
+RSA-100/280/2048 moduli (read from the published
+[solver-strength fixtures](../../artifacts/solver-strength/)) over bounded index
+windows — **counting only**, with no factorization of those inputs attempted or
+implied. The recorded run matched all 408 window comparisons and 1,126
+cardinality checks; results are written to
+[`artifacts/hh-sieve/count-crosscheck.json`](../../artifacts/hh-sieve/).

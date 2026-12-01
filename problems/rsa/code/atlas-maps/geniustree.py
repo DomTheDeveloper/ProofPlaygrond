@@ -316,7 +316,7 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           tooth_trace=False, factor_search=True, factor_options=None, include_catalog=True,
           sum_strategy="segmented", split_sum_options=None,
           factor_only=False, recovery_budget=None, next_sum=None, rounded_hint=None,
-          recovery_measure=False, recovery_deadline=None):
+          recovery_measure=False, recovery_deadline=None, hh_window=None, hh_batch=None):
     """Return the atlas observations and a separately verified factorization.
 
     The automatic progression interval is a search heuristic, never a claim
@@ -369,6 +369,32 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     if split_sum_options is not None and sum_strategy != "split_crt":
         raise ValueError("split_sum_options requires sum_strategy='split_crt'")
     ans = basic_profile(n)
+    if hh_batch is not None:
+        from hh_batch_api import run as run_hh_batch
+        ans["hh_batch"], ans["costs"]["hh_batch"] = run_hh_batch(n, hh_batch)
+    if hh_window is not None:
+        from hh_sieve import prepare as prepare_hh_row, cost_record as hh_cost_record
+        if len(hh_window) != 6:
+            raise ValueError("hh_window requires a, b, m, sigma, i_start, i_stop")
+        a, b, m, sigma, i_start, i_stop = hh_window
+        row = prepare_hh_row(n, a, b, m, sigma)
+        candidates = []
+        for candidate in row.candidates(i_start, i_stop):
+            pair = row.recover(candidate.u)
+            candidates.append({"i": candidate.index, "weighted_sum": candidate.u,
+                               "factor_pair": pair})
+        ans["hh_window"] = {
+            "a": a, "b": b, "m": m, "sigma": sigma,
+            "i_start": i_start, "i_stop": i_stop,
+            "tau": row.tau, "step": row.step,
+            "skipped_primes": list(row.skipped_primes),
+            "fresh_primes": [ell for ell, _ in row.masks],
+            "scope": "complete local filtering of the requested half-open index window",
+            "claim": "necessary conditions and verified proper splits; global row coverage is external",
+            "candidates": candidates,
+        }
+        ans["costs"]["hh_window"] = hh_cost_record(row, i_start, i_stop,
+                                                   materialized_outputs=len(candidates))
     ans["power_sum_congruences"] = power_charts(n, power_degrees)
     ans["costs"]["power_sum_congruences"] = {
         "model": "schoolbook bit operations per positive degree k, b=N.bit_length(), t=bit length of the returned modulus, d=number of divisors of 2k, h=bit length of 2k",
@@ -545,6 +571,9 @@ if __name__ == "__main__":
                          help="allow the entire two-square search, up to 1+floor(sqrt(N/2)) coordinates")
     parser.add_argument("--sum-window", nargs=2, type=int, metavar=("LOW", "HIGH"),
                         help="list locally compatible factor sums in this inclusive interval")
+    parser.add_argument("--hh-window", nargs=6, type=int,
+                        metavar=("A", "B", "M", "SIGMA", "START", "STOP"),
+                        help="filter weighted sums a*q+b*p in a stationary residue row; half-open index range")
     parser.add_argument("--power-degree", dest="power_degrees", action="append", type=int,
                         help="positive power-sum degree (repeatable, default 1 and 2)")
     parser.add_argument("--tooth-bounds", nargs=2, type=int, metavar=("LOW", "HIGH"),
@@ -574,6 +603,14 @@ if __name__ == "__main__":
         parser.error("tooth search budgets must be nonnegative")
     if args.sum_window is not None and args.sum_window[0] > args.sum_window[1]:
         parser.error("the sum window must satisfy LOW <= HIGH")
+    if args.hh_window is not None:
+        a, b, m, sigma, first, stop = args.hh_window
+        if not a or not b or m < 1 or first > stop:
+            parser.error("--hh-window needs nonzero A and B, M >= 1, and START <= STOP")
+        if gcd(sigma, m) != 1 or gcd(args.N, m) != 1:
+            parser.error("--hh-window needs SIGMA and N coprime to M")
+        if (a * args.N - b * sigma * sigma) % m:
+            parser.error("--hh-window needs A*N = B*SIGMA^2 modulo M")
     if args.minus3_blocks is not None and args.minus3_blocks < 0:
         parser.error("--minus3-blocks must be nonnegative")
     if args.minus3_multiplicity is not None and args.minus3_multiplicity < 1:
@@ -615,4 +652,4 @@ if __name__ == "__main__":
                            sum_strategy=args.sum_strategy, factor_only=args.factor_only,
                            recovery_budget=args.recovery_budget, next_sum=args.next_sum,
                            rounded_hint=args.rounded_hint, recovery_measure=args.recovery_measure,
-                           recovery_deadline=recovery_deadline), indent=2))
+                           recovery_deadline=recovery_deadline, hh_window=args.hh_window), indent=2))

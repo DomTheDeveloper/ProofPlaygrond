@@ -1,0 +1,266 @@
+\section{Exact information supplied by the residue sieve}
+\label{sec:residue-exact}
+For a modulus $m\geq 2$ and an integer $n$ coprime to $m$, define
+\[
+ S_m(n)=\{x+n x^{-1}\pmod m:x\in(\mathbb Z/m\mathbb Z)^\times\}.
+\]
+If $N=pq$ and $\gcd(N,m)=1$, then $p+q\bmod m\in S_m(N)$.
+This set describes all \emph{local unit factorizations} of $N\bmod m$.
+It does not assert that every local pair is realized by a factorization of
+the particular integer $N$.  The results in this section are elementary
+properties of this sieve; no claim of novelty is needed for their use.
+
+\begin{theorem}[Exact prime-modulus image counts]
+\label{thm:prime-count}
+Let $\ell$ be an odd prime, $n\not\equiv0\pmod\ell$, and let $\chi_\ell$
+be the quadratic character modulo $\ell$.  Then
+\[
+ |S_\ell(n)|=\frac{\ell+\chi_\ell(n)}{2}.
+\]
+For the squared image $U_\ell(n)=\{s^2\pmod\ell:s\in S_\ell(n)\}$,
+\[
+ |U_\ell(n)|
+ =\frac{\ell+1+\chi_\ell(n)(1+\chi_\ell(-1))}{4}.
+\]
+Consequently, the squared sum is constant on all local unit
+factorizations precisely when $\ell=3$, or when $\ell=5$ and
+$\chi_5(n)=-1$.
+\end{theorem}
+
+\begin{proof}
+Write $f(x)=x+n/x$ in $\mathbb F_\ell$.  For nonzero $x,y$,
+\[
+ f(x)=f(y)\quad\Longleftrightarrow\quad (x-y)(xy-n)=0.
+\]
+Thus the fibers of $f$ are exactly the orbits of the involution
+$x\mapsto n/x$.  Its fixed points are the $1+\chi_\ell(n)$ solutions of
+$x^2=n$.  Counting orbits gives
+\[
+ |S_\ell(n)|
+ =\frac{\ell-1+(1+\chi_\ell(n))}{2}.
+\]
+The image is closed under negation.  Moreover, $0$ belongs to the image
+if and only if $x^2=-n$ is solvable, so the indicator of this event is
+$\delta=(1+\chi_\ell(-n))/2$.  Squaring identifies each nonzero pair
+$\{s,-s\}$, while zero, if present, is a singleton.  Hence
+\[
+ |U_\ell(n)|=\frac{|S_\ell(n)|+\delta}{2}
+ =\frac{\ell+1+\chi_\ell(n)+\chi_\ell(-n)}{4}.
+\]
+If $\ell\equiv3\pmod4$, this is $(\ell+1)/4$, which is one only for
+$\ell=3$.  If $\ell\equiv1\pmod4$, it is
+$(\ell+1+2\chi_\ell(n))/4$, which is one only for $\ell=5$ and
+$\chi_5(n)=-1$.
+\end{proof}
+
+For $\ell=5$ and $\chi_5(n)=-1$, the two factor residues have squares
+$1$ and $-1$, giving $(p+q)^2\equiv2N$ and
+$(p-q)^2\equiv-2N\pmod5$.  The exceptional classification does not mean
+that other primes provide no restriction.  For example,
+\[
+ S_7(1)=\{1,2,5,6\},\qquad U_7(1)=\{1,4\}.
+\]
+A typical odd prime removes approximately half of the possible sum
+residues even when it does not determine a single squared-sum residue.
+The prime $2$, excluded from the theorem, gives the elementary parity
+condition $p+q\equiv0\pmod2$ when $N$ is odd.
+
+\begin{lemma}[Weighted sums use the same table]
+\label{lem:weighted-sum}
+If $\gcd(abn,m)=1$, then
+\[
+ \{b x+a n x^{-1}\pmod m:x\in(\mathbb Z/m\mathbb Z)^\times\}
+ =S_m(abn).
+\]
+In particular, the necessary local condition for $t=aq+bp$ is
+$t\bmod m\in S_m(abN)$; for an odd prime $\ell\nmid abN$ this set has
+$(\ell+\chi_\ell(abN))/2$ elements.
+\end{lemma}
+\begin{proof}
+The substitution $y=bx$ is a permutation of the units modulo $m$, and
+$bx+an/x=y+abn/y$.
+\end{proof}
+If $\ell$ divides exactly one of $a,b$ but not $N$, the weighted image
+is all nonzero residues; if it divides both coefficients, the image is
+$\{0\}$.  These cases must be treated separately in an implementation.
+
+\section{Complete residue lists are large for every modulus}
+\label{sec:all-moduli}
+Prime powers do not invalidate a complete-list size bound.  The following
+exact count makes their role explicit.
+
+\begin{lemma}[Images modulo an odd prime power]
+\label{lem:prime-powers}
+For an odd prime $\ell$, set $R_j(\ell)$ equal to the number of distinct
+square residues modulo $\ell^j$, including zero, for $j\geq1$, and set
+$R_0(\ell)=R_{-1}(\ell)=1$.  Then
+\[
+ R_j(\ell)=\frac{(\ell-1)\ell^{j-1}}2+R_{j-2}(\ell)\qquad(j\geq1).
+\]
+For $e\geq1$ and $\ell\nmid n$,
+\[
+ |S_{\ell^e}(n)|=
+ \begin{cases}
+  \dfrac{(\ell-1)\ell^{e-1}}2,&\chi_\ell(n)=-1,\\[4pt]
+  \dfrac{(\ell-3)\ell^{e-1}}2+2R_{e-2}(\ell),&\chi_\ell(n)=1.
+ \end{cases}
+\]
+In every case, $|S_{\ell^e}(n)|\geq\ell^e/12$.
+\end{lemma}
+
+\begin{proof}
+An element $s$ belongs to $S_{\ell^e}(n)$ if and only if
+$s^2-4n$ has a square root modulo $\ell^e$: use
+$x=(s+d)/2$ for a root $d$ of this discriminant.  The resulting $x$ is a
+unit because $x(s-x)=n$ is a unit.
+A nonzero square discriminant modulo $\ell$ remains a square for every
+lift of $s$, by lifting a nonzero square root one digit at a time.
+If $n$ is a quadratic nonresidue, the discriminant cannot vanish modulo
+$\ell$, and all $(\ell-1)/2$ allowed residues have $\ell^{e-1}$ lifts.
+
+If $n$ is a quadratic residue, choose a unit square root $r$ modulo
+$\ell^e$, again by digit-by-digit lifting.  There are $(\ell-3)/2$
+ordinary allowed residue classes and two exceptional classes
+$s\equiv\pm2r\pmod\ell$.  On each exceptional class the map
+$s\mapsto s^2-4n$ is a bijection onto the multiples of $\ell$ modulo
+$\ell^e$, because its derivative $2s$ is a unit modulo $\ell$.
+The square residues among those multiples are precisely zero together
+with the residues obtained by multiplying a square modulo $\ell^{e-2}$
+by $\ell^2$; their number is $R_{e-2}(\ell)$, with the stated convention
+when $e=1$.  Counting ordinary and exceptional classes gives the formula.
+Finally, the unit square residues number $(\ell-1)\ell^{j-1}/2$,
+and the nonunit square residues number $R_{j-2}(\ell)$, proving the
+recurrence.
+
+For $\ell\geq5$ the ordinary term alone is at least $\ell^e/5$ in the
+quadratic-residue case; the nonresidue case is larger.  For $\ell=3$ and
+$\chi_3(n)=-1$ the density is $1/3$.  For $\ell=3$ and
+$\chi_3(n)=1$, induction in the recurrence gives
+$R_j(3)\geq(3/8)3^j$ for $j\geq0$.  For $e\geq2$ this yields
+$2R_{e-2}(3)\geq3^e/12$, and $e=1$ is immediate.
+\end{proof}
+
+\begin{lemma}[A uniform bound for powers of two]
+\label{lem:two-powers}
+For odd $n$ and $e\geq1$, $|S_{2^e}(n)|\geq2^e/128$.
+\end{lemma}
+\begin{proof}
+For $e\leq6$, the existence of one value suffices.  Suppose $e\geq7$.
+Choose $x_0=1$ if $n\not\equiv1\pmod{16}$, and $x_0=3$ otherwise.
+Then $t=v_2(x_0^2-n)$ belongs to $\{1,2,3\}$.  Consider the odd integers
+\[
+ x_u=x_0+2^{t+1}u,
+ \qquad 0\leq u<2^{e-2t-1}.
+\]
+For distinct $u,v$, the quantity $x_ux_v-n$ has exact $2$-adic
+valuation $t$.  Therefore
+\[
+ (x_u+n/x_u)-(x_v+n/x_v)
+ =\frac{(x_u-x_v)(x_ux_v-n)}{x_ux_v}
+\]
+has valuation $2t+1+v_2(u-v)<e$, where the divisions are by odd units.
+Its residue modulo $2^e$ is nonzero, so these inputs give distinct
+outputs.  There are $2^{e-2t-1}\geq2^{e-7}$ of them.
+\end{proof}
+
+\begin{theorem}[Uniform complete-list size bound]
+\label{thm:complete-list}
+Let $\omega(m)$ denote the number of distinct prime divisors of $m$.
+For every $m\geq2$ and $\gcd(n,m)=1$,
+\[
+ \boxed{\quad |S_m(n)|\geq\frac{m}{128\,12^{\omega(m)}}.\quad}
+\]
+In particular, uniformly over such $n$,
+\[
+ |S_m(n)|=m^{1-o(1)}\qquad(m\longrightarrow\infty).
+\]
+More explicitly, for every fixed $\varepsilon>0$ there is a constant
+$c_\varepsilon>0$, independent of $m,n$, such that
+$|S_m(n)|\geq c_\varepsilon m^{1-\varepsilon}$.
+\end{theorem}
+\begin{proof}
+For pairwise coprime moduli, the Chinese remainder theorem identifies
+the set of units and the map $x\mapsto x+n/x$ componentwise.  Thus
+\[
+ |S_m(n)|=\prod_{\ell^e\parallel m}|S_{\ell^e}(n)|.
+\]
+The preceding lemmas give a factor at least $1/12$ for each odd prime
+power and, if present, a factor at least $1/128$ for the power of two.
+The displayed bound is a slightly weaker bound valid in both cases.
+
+For completeness, the needed estimate
+$\omega(m)=o(\log m)$ is elementary.  If $k=\omega(m)$, the distinct
+prime factors imply $m\geq k!$, and
+$\log(k!)\geq k\log k-k+1$ by comparison with the integral of $\log x$.
+It follows that $k=O(\log m/\log\log m)$; indeed
+$k\leq(1+o(1))\log m/\log\log m$.  Hence
+$128\,12^k=m^{o(1)}$.  Combining this lower bound with $|S_m(n)|\leq m$
+proves the assertion and its fixed-$\varepsilon$ form.
+\end{proof}
+
+For a squarefree odd modulus $m=\prod_{\ell\mid m}\ell$, the exact
+formula is sharper:
+\[
+ |S_m(n)|=\frac{m}{2^{\omega(m)}}
+       \prod_{\ell\mid m}\left(1+\frac{\chi_\ell(n)}\ell\right).
+\]
+This follows directly from Theorem~\ref{thm:prime-count} and CRT.  It
+counts complete residue classes modulo $m$, not survivors in an
+arbitrary short interval.
+
+\begin{corollary}[Explicit materialization and full enumeration]
+\label{cor:enumeration-barrier}
+Consider a procedure that first explicitly constructs every entry of
+$S_m(n)$ and then emits every integer in an interval of $L$ consecutive
+integers whose residue belongs to this set.  Charge at least one unit
+for writing an entry or emitting an integer.  For every
+$\varepsilon>0$ its total work is at least
+$c'_\varepsilon L^{1-\varepsilon}$, uniformly in the choice of $m,n$
+and interval.  In particular, optimizing the modulus does not turn this
+specified full-list/full-enumeration procedure into one with a smaller
+fixed power of $L$.
+\end{corollary}
+\begin{proof}
+If $m>L$, constructing the list costs at least
+$c_\varepsilon m^{1-\varepsilon}\geq c_\varepsilon L^{1-\varepsilon}$
+(take $0<\varepsilon<1$).  If $m\leq L$, the interval contains at least
+$\lfloor L/m\rfloor$ complete blocks of $m$ consecutive integers, each
+with exactly $|S_m(n)|$ admissible residues.  Since
+$\lfloor L/m\rfloor\geq L/(2m)$, the number emitted is at least
+\[
+ \frac{L}{2m}|S_m(n)|
+ \geq\frac{c_\varepsilon}{2}L m^{-\varepsilon}
+ \geq\frac{c_\varepsilon}{2}L^{1-\varepsilon}.
+\]
+\end{proof}
+
+\paragraph{Scope of the bound.}
+The corollary concerns constructing a complete list and emitting all
+survivors.  It is not a lower bound for finding the first successful
+candidate, for implicitly intersecting local constraints, or for
+factoring.  When $m>L$, a short interval can contain very few complete
+CRT combinations even though the entire list is large.  Polynomially
+many small local tables can also describe a much larger CRT product
+without materializing it.  Thus a count of CRT combinations alone does
+not prove that every algorithm must inspect them.
+
+\paragraph{Precomputation and amortization.}
+If a complete list was built earlier, its construction cost belongs in
+$T_{\rm build}$ rather than disappearing from the cost record; a table
+built for the particular input belongs in $T_{\rm setup}$.  Reusing a
+shared index on $Q$ inputs changes the charged build term to
+$T_{\rm build}/Q$, while its storage remains $S_{\rm index}$.  A separate
+explicit row for every unit $n\bmod m$ requires at least
+\[
+ \sum_{n\in(\mathbb Z/m\mathbb Z)^\times}|S_m(n)|
+ \geq \frac{m\varphi(m)}{128\,12^{\omega(m)}}
+ \geq \frac{m^2}{128\,24^{\omega(m)}}
+ =m^{2-o(1)}
+\]
+entries, using $\varphi(m)\geq m/2^{\omega(m)}$.  This is a bound on that
+explicit representation, not on every possible compressed index.
+An explicit complete list of polynomial size in the input bit length
+$b$ can only support $m=b^{O(1)}$, by
+Theorem~\ref{thm:complete-list}.  None of these statements rules out a
+better implicit algorithm or grants a general complexity lower bound
+for integer factorization.

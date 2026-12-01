@@ -1,0 +1,516 @@
+% Self-contained input for the sieve-barriers manuscript.  Existing macros and
+% theorem environments are used.  Bibliography keys: hh2021, hh2026, by2023.
+
+\section{A batched collision attachment with an explicit cost ledger}
+\label{sec:batched-attachment}
+
+The construction below attaches a fresh-prime sieve to an actual batched
+collision search.  It does not supply a new family of covering lattice rows,
+and it does not prove a smaller factoring exponent.  Its useful output is a
+correct algorithm whose cost is expressed in terms of the lists it really
+constructs.  We also replace a potentially linear order check by a
+square-root-cost product calculation.
+
+\subsection{Rows, translations and exact centered masks}
+
+Write $s=m^2$, let $\beta\in(\ZZ/N\ZZ)^\times$, and put
+$\alpha=\beta^s$.  A supplied row $h$ consists of nonzero integers
+$a_h,b_h$ and an integer $j_h$.  Its candidate weighted sums and giant value
+are
+\begin{equation}
+ u_h(i)=s i+j_h,\qquad
+ v_h=\beta^{a_hN+b_h-j_h}\pmod N.                 \label{eq:batch-row}
+\end{equation}
+The caller supplies a common integer interval
+$I=[i_0,i_1)\cap\ZZ$ of length $J=i_1-i_0>0$.  A \emph{true witness} means
+that $N=pq$ for distinct primes and, for some supplied row and $i\in I$,
+$u_h(i)=a_hq+b_hp$.  The Harvey--Hittmeir coverage argument supplies such a
+witness for its particular covering family; the conditional attachment here
+does not replace that argument.  In their Algorithm~4.3,
+$j_h=m^2(\tau_{0,h}-\lambda)+\tau_h$ and $J=2\lambda+1$
+\cite{hh2021}.  A finite-window implementation using the canonical
+$\tau_h\in[0,m^2)$ is another valid convention, provided its declared
+indices and coverage statement use that convention consistently.
+
+Let $L$ be an odd squarefree product of fresh primes, with
+$\gcd(L,mN)=1$.  Empty products, giving $L=1$, are allowed.  Choose
+\begin{equation}
+ t_h\equiv j_hs^{-1}\pmod L,\quad 0\le t_h<L,
+ \qquad j'_h=j_h-st_h,\qquad w_h=\alpha^{t_h}v_h\pmod N.
+                                                        \label{eq:batch-shift}
+\end{equation}
+With $k=i+t_h$, one has $u_h(i)=sk+j'_h$ and
+\begin{equation}
+ \alpha^i\equiv v_h\pmod p
+ \quad\Longleftrightarrow\quad
+ \alpha^k\equiv w_h\pmod p.                         \label{eq:batch-collision}
+\end{equation}
+Thus translating the index is accompanied by an explicit multiplication of
+the giant value; a relabeling of a residue table alone would not establish
+\eqref{eq:batch-collision}.
+
+For a fresh prime $\ell$, first suppose $a_hb_h\not\equiv0\pmod\ell$.
+Define
+\begin{equation}
+ c_{h,\ell}=4a_hb_hNs^{-2}\pmod\ell,\qquad
+ A_{c,\ell}=\{k\in\FF_\ell:k^2-c\text{ is a square in }\FF_\ell\},
+                                                        \label{eq:centered-mask}
+\end{equation}
+where zero counts as a square.  The discriminant identity
+\[
+ (si+j_h)^2-4a_hb_hN
+       \equiv s^2\bigl((i+t_h)^2-c_{h,\ell}\bigr)\pmod\ell
+\]
+shows that the translated mask depends on $c_{h,\ell}$ alone.  This test is
+also the exact local weighted-sum condition: if the discriminant is a square,
+the two roots of $X^2-uX+a_hb_hN$ can be assigned to $a_hy,b_hx$ to give
+$xy=N$ and $a_hy+b_hx=u$; conversely such $x,y$ give the roots.
+
+The exact masks at degenerate coefficients must be kept separately.  Since
+$\ell\nmid N$, if both coefficients vanish modulo $\ell$ the centered
+mask is $\{0\}$; if exactly one vanishes it is $\FF_\ell^\times$.
+Indeed the original weighted sum is respectively zero, or a nonzero
+multiple of a unit factor.  These are \emph{not} the all-pass mask furnished
+by the weaker discriminant-only condition with $c=0$.  In what follows rows
+are grouped by their complete tuple of exact centered masks, including
+these cases.  The density and affine-count statements later in this section
+explicitly restrict to nondegenerate coefficients.
+
+For a mask class $C$, write $A_C\subseteq\ZZ/L\ZZ$ for its CRT product
+mask, $s_C=|A_C|$, and define the union of the shifted windows
+\begin{equation}
+ I_C=\bigcup_{h\in C}(I+t_h),\qquad
+ B_C=\{k\in I_C:k\bmod L\in A_C\},\qquad
+ d_C=|B_C|,\quad D_B=\sum_C d_C.                   \label{eq:batch-lists}
+\end{equation}
+Intervals in a union are merged before enumeration.  The larger single
+envelope $[i_0+\min_{h\in C}t_h,i_1+\max_{h\in C}t_h)$ is also correct,
+but can construct extra entries across gaps.  Set
+\begin{equation}
+ H=\max_C\bigl(\max I_C-\min I_C\bigr).
+                                                        \label{eq:batch-span}
+\end{equation}
+Every $I_C$ is nonempty, and $0\le H\le J+L-2$.  A certificate that
+$\ord_p(\alpha)>H$ for every prime $p\mid N$ makes the baby values
+$\alpha^k$ distinct modulo each such prime within each class.  The relevant
+quantity is the span, not the number of retained baby values.
+
+\subsection{A square-root-cost order guard over a composite ring}
+
+\begin{lemma}[Block-product order guard]\label{lem:batch-order-guard}
+Let $N\ge2$, $\alpha\in(\ZZ/N\ZZ)^\times$, and $0\le H\le N$.  There is
+a deterministic algorithm that returns one of the following:
+\begin{enumerate}
+\item a certificate that $\ord_p(\alpha)>H$ for every prime $p\mid N$;
+\item a proper divisor of $N$;
+\item an integer $e$ with $1\le e\le H$ and $\alpha^e=1\pmod N$.
+\end{enumerate}
+Its bit cost is $O((\sqrt H+1)\bits^3)$ for
+$\bits=\lceil\log_2N\rceil$.  In particular, if $\ord_N(\alpha)>H$ is
+promised, only the first two outcomes occur.  Neither a factorization of
+$N$ nor inverses of differences of evaluation points are used.
+\end{lemma}
+
+\begin{proof}
+If $H=0$, the empty product is one and the first outcome holds.  Otherwise
+put $B=\lceil\sqrt H\rceil$, $Q=\lfloor H/B\rfloor$ and $r=H-QB<B$.
+Construct
+\[
+ f(X)=\prod_{j=1}^B(\alpha^jX-1),\qquad \gamma=\alpha^B.
+\]
+For $0\le z<Q$,
+\[
+ f(\gamma^z)=\prod_{j=1}^B(\alpha^{Bz+j}-1).
+\]
+Multiplying these $Q$ block values and the $r$ remaining factors gives
+\begin{equation}
+ P=\prod_{i=1}^H(\alpha^i-1)\pmod N.              \label{eq:guard-product}
+\end{equation}
+All computations are in $\ZZ/N\ZZ$.  To construct $f$, compute
+$\alpha^{-1}$ by an extended gcd and write
+\[
+ f(X)=\alpha^{B(B+1)/2}\prod_{j=1}^B(X-\alpha^{-j}).
+\]
+A product tree constructs this polynomial.  Evaluation at
+$1,\gamma,\ldots,\gamma^{Q-1}$ can use the geometric evaluation algorithm
+of \cite[Lemmas 2.1 and 2.3]{hh2021}, whose hypotheses require that
+$\gamma$ be a unit, not that these points have invertible differences.
+Alternatively an ordinary product/remainder tree works: its divisors are
+monic, so polynomial division only inverts a power series with constant
+coefficient one.  This is valid over every commutative ring.  There are
+$O(B)$ coefficients and evaluation points.  The cited product-tree bound
+and either evaluation method give $O(B\bits^3)$ bit operations.  Computing
+the tail and multiplying the block values also fit that bound.
+
+Let $g=\gcd(P,N)$.  If $g=1$, each $\alpha^i-1$ is a unit modulo $N$;
+thus no prime divisor $p$ of $N$ has an order at most $H$, proving the
+certificate.  If $1<g<N$, return $g$.  If $g=N$, find a block whose value
+is not a unit, treating the tail as one block.  This can be done by scanning
+the $Q+1$ block gcds, or by a product-tree descent.  A block with a proper
+gcd immediately gives a factor.  Otherwise scan its at most $B$ individual
+factors $\alpha^i-1$.  A product of units is a unit, so at least one of
+these factors has gcd greater than one with $N$.  A proper gcd gives a
+factor; gcd equal to $N$ gives the stated exponent $e=i$.  The scan requires
+$O(B)$ modular multiplications and gcds.  Under the promised lower bound
+on $\ord_N(\alpha)$, the last outcome is impossible.  This proves all
+claims, including for nonsquarefree $N$.
+\end{proof}
+
+The product \eqref{eq:guard-product} is
+$(-1)^H(\alpha;\alpha)_H$, a $q$-Pochhammer symbol.  Square-root algorithms
+for this product belong to the existing $q$-holonomic literature:
+\cite[Theorem 1]{by2023} computes the $q$-factorial and $q$-Pochhammer symbol
+in $O(M(\sqrt H))$ field operations.  We use the explicit ring-valid proof
+above so that the field hypothesis is not silently transferred to
+$\ZZ/N\ZZ$.  No novelty claim for the underlying product algorithm is
+needed.
+
+\subsection{Batched collision correctness, including whole-modulus matches}
+
+\begin{theorem}[Conditional collision attachment]\label{thm:batch-collision}
+Use the supplied rows, windows and exact masks above.  Suppose the order
+guard has certified $\ord_p(\alpha)>H$ for every prime $p\mid N$.
+There is a deterministic batched algorithm with the following property:
+if $N=pq$ is a product of distinct primes and the supplied rows contain a
+true witness, the algorithm returns a proper factor of $N$.
+It constructs $D_B$ baby entries and at most $R$ giant entries, where $R$
+is the number of supplied rows, and uses
+$O((D_B+R)\bits^3)$ bit operations after mask setup when all counts and
+integer operands are bounded by $N^{O(1)}$.  It preserves every true
+weighted-sum witness needed for this guarantee; it need not preserve
+incidental collisions that fail the exact mask.
+\end{theorem}
+
+\begin{proof}
+For each class $C$, construct only the pairs $(k,\alpha^k\bmod N)$ with
+$k\in B_C$, and the shifted giant $w_h$ for each row in $C$.  A power with
+negative exponent is well-defined because $\alpha$ is a unit.  Construct
+selected powers by binary exponentiation, or by repeatedly multiplying by
+$\alpha^L$ along an accepted residue progression.  In particular, do not
+first generate every power up to the largest endpoint.
+
+First handle all equalities $w_h=\alpha^k\pmod N$ within a class, by
+sorting and matching the two lists.  There is at most one matching $k$
+for each row: equality of two baby values would imply
+$\alpha^{k-k'}=1$ modulo every prime divisor, while
+$0<|k-k'|\le H$.  There may be several rows matching the same baby value,
+so the number of matches is bounded by $R$, not necessarily by $D_B$.
+For each matched row, set $i=k-t_h$.  If $i\in I$, test the candidate
+$u=si+j_h$ by computing the discriminant $u^2-4a_hb_hN$, taking an integer
+square root, and checking both assignments of the two quadratic roots to
+$a_hq$ and $b_hp$.  Accept only positive proper factors whose product is
+$N$ and whose weighted sum equals $u$.  Signed nonzero coefficients cause
+no change in this verification.  Return if a factor is found; otherwise
+remove that giant row from the subsequent collision step, including if
+the matching index was outside its own original window.
+
+This removal cannot destroy the guarantee.  If a removed row had a true
+witness $i_*\in I$, put $k_*=i_*+t_h$.  Its exact local factor residues
+place $k_*$ in every centered mask, hence $k_*\in B_C$.  Fermat's theorem
+gives
+\[
+ \beta^{a_hq+b_hp}\equiv\beta^{a_hN+b_h}\pmod p,
+\]
+so \eqref{eq:batch-collision} yields $\alpha^{k_*}\equiv w_h\pmod p$.
+The whole-modulus equality at $k$ therefore implies
+$\alpha^{k-k_*}=1\pmod p$.  Both indices lie in $I_C$, and the guard
+forces $k=k_*$.  Consequently $i=i_*\in I$ and the exact recovery would
+already have succeeded, a contradiction.  Extra baby indices introduced
+by a shared window are therefore harmless.
+
+For the remaining giants of a class form
+\[
+ F_C(X)=\prod_{h\in C\ {
+m remaining}}(X-w_h)\in(\ZZ/N\ZZ)[X]
+\]
+by a product tree, and evaluate it at all selected baby values
+$\alpha^k$, $k\in B_C$, by a monic product/remainder tree.  If a value
+has a proper gcd with $N$, return that gcd.  If its gcd is $N$, scan the
+individual differences $\alpha^k-w_h$ for that one evaluation.  The
+product is a nonunit, so some difference is a nonunit.  No difference is
+zero modulo $N$, because all whole-modulus matches were removed.
+Thus a nonunit difference has a proper gcd and yields a factor.  The
+algorithm stops after this single scan.  If a true witness remains, its
+row and baby value occur in this batch and the corresponding evaluation
+is divisible by $p$, so one of these cases must occur.
+
+For completeness, the polynomial arithmetic bound uses no field division.
+Multiplication of degree-$d$ polynomials modulo $N$ can be reduced by
+Kronecker packing to multiplication of integers with
+$O(d(\bits+\log d))$ bits, followed by coefficient reductions.  With
+$d=N^{O(1)}$, this costs $O(d\bits^2)$ using quasi-linear integer
+multiplication.  Balanced product trees add at most $O(\bits)$ levels.
+Division by a monic polynomial uses the inverse of its reversed
+polynomial, whose constant coefficient is one; Newton doubling constructs
+this inverse by multiplication and subtraction alone.  The same bounds
+therefore apply to the remainder tree.  Per class, construction and
+evaluation cost $O((d_C+|C|)\bits^3)$; summing gives the assertion.
+Sorting, selected exponentiation and the at most $R$ exact recoveries
+also fit this bound.  The single refinement scan costs at most $R$ gcds.
+\end{proof}
+
+The orientation can be reversed: form
+$\prod_{k\in B_C}(X-\alpha^k)$ and evaluate it at the remaining giants.
+Then the sum of polynomial degrees is $D_B$ rather than at most $R$.
+Both orientations have the same soft $D_B+R$ cost.  The implementation
+\code{hh_collision.py} uses giant polynomials and selected baby evaluation
+points.  Its reported polynomial degrees must therefore not be confused
+with the total number of constructed baby entries.
+
+\subsection{Mask compilation, enumeration, order selection and memory}
+
+The cost of compiling a common mask is not free.  The following explicit
+implementation gives one sufficient setup bound.  Put $r=\omega(L)$,
+let $n_\ell$ be the number of distinct occupied local centered masks at
+$\ell$, and put $S=\sum_C s_C$.  Precompute quadratic-residue flags at
+each prime, compute local row signatures and phases, and construct the
+centered masks.  The current implementation constructs the local mask
+bytes for every row; this costs $O(R\sum_{\ell\mid L}\ell)$ residue
+operations.  A cache keyed by the normalized parameter and exact
+degeneracy type could instead compile each occupied local mask once,
+at cost $O(\sum_\ell\ell n_\ell)$ after the $O(Rr)$ keys are computed.
+That cache is an optional algorithmic improvement, not an uncharged
+assumption about the present implementation.  CRT enumeration of a
+class's global allowed residues costs $O(r s_C)$ elementary arithmetic
+operations on $O(\bits)$-bit numbers.  Thus a conservative setup charge
+for the direct implementation is
+\begin{equation}
+ E_{\rm mask}=\widetilde O\left(
+ \left(Rr+(R+1)\sum_{\ell\mid L}\ell+rS\right)\bits\right).
+                                                        \label{eq:batch-mask-setup}
+\end{equation}
+With the local cache, $(R+1)\sum_\ell\ell$ may be replaced by
+$\sum_\ell\ell(1+n_\ell)$.  For $L=1$, use its single residue and omit
+the local-table terms.
+Sorting the shifted interval endpoints and merging them costs
+$\widetilde O(R\bits)$.  Once a sorted CRT residue list is available,
+enumerate its hits in the disjoint intervals.  Empty full periods do not
+occur because $s_C\ge1$, and traversal of full periods is charged to
+their output; each interval has only two boundary pieces.  Binary searches
+in the sorted list handle these pieces.  The resulting cost is
+$\widetilde O((R+S+D_B)\bits)$, already covered by
+\eqref{eq:batch-mask-setup} and the collision bound.
+
+An adaptive implementation may scan a union of total length $W_C$ instead
+of compiling $s_C$ CRT residues when the former is cheaper.  The scan
+itself costs $O(rW_C)$ residue tests and must be charged.  This improves
+finite-window behavior but does not justify omitting setup from an
+asymptotic bound.  Enumeration of only the retained modular powers is
+equally necessary: constructing a complete length-$H$ table first would
+reintroduce linear work that the block-product guard avoids.
+
+To choose the order without knowing the factorization, put
+$H_+=\max(1,H)$ and suppose
+$D_o=m^2H_+<N-1$.  The 2026 large-order theorem
+\cite[Theorem 1.1]{hh2026} returns a proper factor or a unit $\beta$ with
+$\ord_N(\beta)>D_o$.  Since
+\[
+ \ord_N(\beta^{m^2})
+ =\frac{\ord_N(\beta)}{\gcd(\ord_N(\beta),m^2)}
+ \ge\frac{\ord_N(\beta)}{m^2}>H,
+\]
+Lemma~\ref{lem:batch-order-guard} then returns a factor or the required
+prime-order certificate.  For growing $D_o$, the cited order-generation
+time is
+\begin{equation}
+ T_{\rm order}(N,D_o)
+ =O\left(\frac{\sqrt{D_o}\log D_o\log N}
+                   {\sqrt{\log\log D_o}}\right)
+ =\widetilde O(m\sqrt{H_+}\,\bits).                \label{eq:batch-order-cost}
+\end{equation}
+Bounded parameters are handled separately.  The guard itself costs only
+$O(\sqrt{H_+}\,\bits^3)$.  One must not retain the older fixed choice
+$D_o=N^{2/5}$ in an alleged improvement and omit its cost.
+
+Writing $T_{\rm rows}$ for the cost of supplying the covering rows, the
+complete conditional budget is
+\begin{equation}
+ T_{\rm rows}+E_{\rm mask}+T_{\rm order}(N,m^2H_+)
+       +O\bigl((R+D_B+\sqrt{H_+})\bits^3\bigr).
+                                                        \label{eq:batch-full-budget}
+\end{equation}
+This bound includes whole-modulus match recovery and the one possible
+gcd refinement.  It assumes all relevant endpoints, coefficients and
+counts have polynomial magnitude in $N$; otherwise their actual bit
+lengths must replace $\bits$.  The construction can store its masks,
+lists and polynomial trees in
+$\widetilde O((R+D_B+\sqrt{H_+}+S+
+(R+1)\sum_\ell\ell)\bits)$ bits, excluding the separately charged
+large-order generator.  This is an implementation upper bound, not a
+space lower bound.
+
+For the published HH row family, put $K=mm_0$.  Its coverage proof has
+$J=2\lceil4\sqrt N/K^{3/2}\rceil+1$ and
+$R=O(\varphi(m)m_0\log N)$, and its row construction is bounded by
+$O(m\bits(\log\bits)^2+\varphi(m)m_0\bits^4)$
+\cite[proof of Proposition 4.4]{hh2021}.  Obtaining a new exponent from
+\eqref{eq:batch-full-budget} requires uniform bounds on the \emph{actual}
+occupied masks, their setup, and $D_B$, in addition to the old coverage
+proof.  At $K=N^{1/6+o(1)}$ one has $J=N^{1/4+o(1)}$.  If $L\le J$,
+the order-generation term is at most $N^{1/6+o(1)}$ when
+$m\le N^{1/24+o(1)}$.  This is only a parameter check: it does not supply
+the required baby-list saving or a one-sixth factoring theorem.
+
+\subsection{Exact costs for dense mask families}
+
+\begin{lemma}[Centered-mask counts]\label{lem:batch-mask-density}
+For an odd prime $\ell$ and $c\ne0$,
+\[
+ |A_{c,\ell}|=\frac{\ell+\chi_\ell(c)}2.
+\]
+For squarefree $L$ with $r=\omega(L)$ and $c\in(\ZZ/L\ZZ)^\times$,
+write $s_c=|A_c|$ and $\rho_c=s_c/L$.  Then
+\begin{equation}
+ s_c=\prod_{\ell\mid L}\frac{\ell+\chi_\ell(c)}2,
+ \qquad
+ \sum_{c\in(\ZZ/L\ZZ)^\times}\rho_c
+    =\frac{\varphi(L)}{2^r}=:\nu.                  \label{eq:batch-density-sum}
+\end{equation}
+Distinct nonzero local parameters give distinct centered masks, and
+there are consequently exactly $\varphi(L)$ nondegenerate centered
+CRT masks.
+\end{lemma}
+
+\begin{proof}
+The local image count and injectivity were proved in
+Theorem~\ref{thm:batch-signatures}.  CRT multiplies the local counts.
+Theorem~\ref{thm:batch-incidence} gives
+$\sum_c s_c=L\varphi(L)/2^r$; division by $L$ gives the displayed
+sum of densities.  Nonempty local masks have recoverable projections,
+so the local injectivity gives exactly $\varphi(L)$ CRT masks.
+\end{proof}
+
+\begin{proposition}[Dense-family cost in the explicit-list model]
+\label{prop:batch-dense}
+Restrict to nondegenerate centered masks, and suppose every
+$c\in(\ZZ/L\ZZ)^\times$ is occupied.  Suppose the representation uses
+a separate explicit list of selected baby indices for each such class
+at a fixed common base $\alpha$.  If each class contains a window of
+length $J$, then
+\begin{equation}
+ D_B\ge L\left\lfloor\frac JL\right\rfloor\nu
+       \ge(J-L)\nu,
+ \qquad \nu=\prod_{\ell\mid L}\frac{\ell-1}{2}.   \label{eq:batch-dense-lower}
+\end{equation}
+For a common interval of length $J$ divisible by $L$, equality holds in
+the first expression.  If $L=o(J)$, the required list output is
+$(1-o(1))J\nu$ or larger.  Every odd prime contributes a factor at least
+one to $\nu$; the prime $3$ contributes one, and every prime at least
+$5$ contributes more than one.
+\end{proposition}
+
+\begin{proof}
+Any interval of $L$ consecutive integers contains exactly $s_c$ accepted
+indices for the class $c$.  A length-$J$ interval contains
+$\lfloor J/L\rfloor$ disjoint such blocks, independently of its starting
+point.  Sum the resulting bound over $c$ and use
+$\sum_cs_c=L\nu$.  If a common interval has a whole number of periods,
+there are exactly $(J/L)s_c$ entries in each class, giving equality.
+Writing the separate lists costs at least their total number of entries
+in this representation model, even if identical modular powers are
+cached elsewhere.  The remaining statements follow directly from the
+product for $\nu$.
+\end{proof}
+
+This is a statement about a declared dense family and explicit lists.
+It does not assert that the lattice algorithm always occupies every
+class.  With only a few occupied classes, $\sum_C\rho_C$ can be below
+one and the attachment can save real work.  In any interval of length
+$W$, the exact count for a class lies between
+$\lfloor W/L\rfloor s_C$ and $\lceil W/L\rceil s_C$; summing over the
+disjoint components of $I_C$ gives a direct finite-window ledger.
+Fixed fresh primes yield constant density changes, and squarefree
+$L=N^{o(1)}$ yields only subpower full-period density changes in this
+nondegenerate setting: every nonempty density lies between $1/L$ and
+one, and there are at most $L$ such classes.  These statements leave short windows with
+nonuniform residue placement and more compressed batch representations
+outside the lower-bound claim.
+
+\subsection{Why affine orbit counts do not by themselves remove the cost}
+
+Local masks satisfy
+$A_{z^2c,\ell}=zA_{c,\ell}$ for $z\ne0$.  Thus there are only two
+nondegenerate affine-scaling orbits per prime, and $2^r$ character-pattern
+orbits modulo $L$.  Consequently the number of centered masks is not an
+absolute lower bound on every possible batching scheme.  The following
+more limited obstruction records the integer-exponent cost of a
+particular attempted collapse.
+
+\begin{proposition}[Affine collapse with complete interval lists]
+\label{prop:batch-affine}
+For each character-pattern orbit of $(\ZZ/L\ZZ)^\times$, choose a
+canonical parameter $c$.  Suppose every parameter $d$ in that orbit is
+represented by an integer multiplier $z_d\ne0$ satisfying
+$z_d^2d\equiv c\pmod L$.  The transformed exponent is $z_dk+b_d$,
+where, within this orbit, all $b_d$ have one common residue $b_0$
+modulo $L$.  Thus the common canonical mask is $b_0+A_c$;
+the row translations may differ by arbitrary integer multiples of $L$.
+Suppose the common baby list for that orbit explicitly contains every
+integer allowed by this common mask in one interval containing the
+images of all original length-$J$ index windows.  Across all $2^r$
+orbits this representation
+constructs at least
+\begin{equation}
+ L\left\lfloor\frac{\nu(J-1)+1}{L}\right\rfloor
+       \ge \nu(J-1)+1-L                              \label{eq:batch-affine-bound}
+\end{equation}
+baby entries.  If it is only required to contain the images of the
+\emph{accepted} indices, and $J\ge2L$, the same conclusion holds with
+$J-1$ replaced by $J-2L+1$.
+\end{proposition}
+
+\begin{proof}
+Each character-pattern orbit contains
+$\nu=\varphi(L)/2^r$ parameters.  Distinct $d$ in a fixed orbit require
+distinct absolute integers $|z_d|$: equality of absolute values would
+give $z_d^2=z_{d'}^2$ and hence $c/d=c/d'\pmod L$, forcing $d=d'$.
+The largest $|z_d|$ is therefore at least $\nu$.  The image of a full
+length-$J$ window has endpoints separated by
+$|z_d|(J-1)$, independently of $b_d$.  A common containing integer
+interval consequently has length at least $W=\nu(J-1)+1$.
+
+For a canonical parameter $c$, a containing interval of this length
+has at least $\lfloor W/L\rfloor s_c$ entries allowed by $b_0+A_c$;
+translation does not change the number per full period.  Summing $s_c$
+over one canonical representative of each character pattern gives
+\[
+ \sum_{\text{character patterns}}s_c
+   =\prod_{\ell\mid L}
+       \left(\frac{\ell+1}{2}+\frac{\ell-1}{2}\right)=L.
+\]
+This proves \eqref{eq:batch-affine-bound}.
+
+For the accepted-indices variant, every block of $L$ consecutive
+integers contains an accepted index, since every local centered mask
+is nonempty.  The first and last accepted indices in a length-$J$
+window are therefore separated by at least $J-2L+1$.  Their images
+under the row with $|z_d|\ge\nu$ force a containing interval of length
+at least $\nu(J-2L+1)+1$.  Apply the same counting argument.
+\end{proof}
+
+The proposition assumes complete interval lists after integer exponent
+scaling and translations compatible with one common mask in each
+orbit.  Different row translations modulo $L$ can produce different
+masks and require a separate analysis.  The proposition also does not
+cover sparse unions of progressions, implicit
+polynomial products, shared representations across classes, or algorithms
+that use different group bases with a separately proved cost.  Replacing
+$\alpha$ by a row-dependent base $\alpha^{z_d}$ is an actual algorithmic
+change, not a free permutation of a common baby table.  Thus neither
+Proposition~\ref{prop:batch-dense} nor Proposition~\ref{prop:batch-affine}
+is a general lower bound for factoring or for all collision algorithms.
+
+\subsection{Independent verification note}
+
+An independent direct-polynomial implementation of
+Lemma~\ref{lem:batch-order-guard} was checked on all units modulo
+$3\le N\le80$ and $1\le H\le\min(20,N)$, for $38{,}502$ cases.
+Every block product was compared with the direct product
+\eqref{eq:guard-product}; every certificate was checked against all prime
+divisors of $N$; every factor and low-order witness was verified exactly.
+There were $12{,}087$ certificates, $21{,}464$ proper-factor outputs and
+$4{,}951$ low-global-order witnesses, with no failures.  This is a finite
+correctness check, not an asymptotic benchmark.  The independent script
+and machine-readable result are
+\code{check_hh_guard.py} in the atlas code directory and
+\code{guard-verification.json} in the accompanying batch artifacts directory.
