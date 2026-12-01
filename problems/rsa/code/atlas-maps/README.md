@@ -1,58 +1,303 @@
 # The semiprime atlas solver
 
-## End-to-end factorization: strategies, challenges, and benchmarks
+## Verified factoring and the missing-sum integration
 
-The charts below are *public* projections and *promise-bounded* certificates.
-`strategies.py` adds an opt-in end-to-end factorizer that actually factors an
-arbitrary `N >= 2` with no bounds promise, built on and extending the atlas
-half-sum sieve. Research notes, the mathematics, and a further-work roadmap are
-in [STRATEGIES.md](STRATEGIES.md).
+`solve(N)` now returns `status`, `factors`, and a detailed `factorization` result
+in addition to its existing observations. A `factored` result is a proper
+integer split verified by exact division and multiplication. It does not assert
+that either factor is prime. Under the semiprime promise, it is the desired
+prime pair. An inconclusive bounded search returns `unknown`; a decided residue
+class is never counted as a factorization.
 
 ```python
 from geniustree import solve
-from strategies import factor
 
-# Opt-in field on the profile (absent unless requested, so the published
-# profile is byte-for-byte unchanged by default):
-profile = solve(1000003 * 1000037, factor=True)
-print(profile["factorization"]["factors"])      # ['1000003', '1000037']
-
-# Or call the factorizer directly:
-report = factor(10142789312725007)
-print(report["factors"], report["verified"])    # ['100711409', '100711423'] True
+answer = solve(47897, include_catalog=False)
+assert answer["status"] == "factored"
+assert answer["factors"] == (211, 227)
+assert answer["factorization"]["verified"]
 ```
 
-The CLI gains `--factor`: `python geniustree.py 1001 --factor` appends a
-verified `factorization`. Each composite cofactor is split by an escalating
-ladder of classical tools — an auto-bounded Fermat scan on the atlas square
-sieve (balanced splits, one square test at any size), Lehman's multiplier
-search (also sieve-screened), Pollard rho (Brent) and Pollard `p-1` (generic
-and smooth factors) — with trial division, a perfect-power test, and
-Miller–Rabin recording per-factor certainty. The report logs which tool found
-each factor and the work it did.
+The default schedule reuses existing small divisors and norm/progression
+witnesses, handles even inputs and exact squares, tries a short Fermat prefix,
+activates the existing progression sieve automatically, then tries the bounded
+missing-sum sieve, Pollard p-1 stage one, and Brent's Pollard-rho variant.
+Progression search tries equal factor bit lengths and then a factor ratio at
+most two, using endpoints calculated from N. These are search choices, not
+certified information about the hidden factors. Their block and square-test
+budgets are shared across both domains. Any returned pair is independently
+verified, and failure never excludes factors outside the searched domains.
 
-The ladder also includes **SQUFOF** (`squfof.py`, Shanks' square forms — a
-different equation: square forms on the continued-fraction cycle of `k·N`), with
-Hart's one-line and Euler's sum-of-squares method in `generalized.py`.
-`generalized.py` also states **the general method** these share — a congruence
-of squares from a screened quadratic relation `R(t)=A·t²+B·t+C` — with Fermat,
-Lehman, Euler and Hart as instances of one `screened_square_scan`. The research
-notes, taxonomy, and measured trade-offs are in [STRATEGIES.md](STRATEGIES.md).
+Two further classical sieves — [Lehman's multiplier search](#optional-lehman-and-p1-sieves)
+and [Williams' p+1](#optional-lehman-and-p1-sieves) — are wired into the same
+schedule between the sum stage and p-1, and between p-1 and rho, respectively.
+Both are **disabled by default** (budget `0`), so every measured default result
+on this page is unchanged by their addition; set their budgets to enable them.
 
-`challenges.txt` is a verified challenge set (edge cases, prime powers,
-balanced 32–257 bit, sized-gap Fermat, unbalanced/rational ratios,
-small-factor, SQUFOF-band balanced, smooth-`p-1`, and multi-factor). Run
-`python bench_challenges.py` (optionally `--json out.json`, `--max-bits B`) to
-measure time, winning method, sieve/search work, and correctness per input
-(`challenges-benchmark.json` is a recorded run, all solved and verified);
-`python bench_methods.py` is the per-equation head-to-head
-(`methods-benchmark.json`). `python check_strategies.py` validates every
-strategy against brute force or a trusted reference — the sieves never drop a
-genuine square, and no strategy ever returns a non-divisor.
+The [completed capability audit](../../artifacts/solver-strength/) records the
+paired results, exact inputs, hardware, timings, source hashes, and limitations.
+On 224 fixed equal-width prime-pair inputs, the old default found 6 splits and
+the updated default found 154. All 32 examples in each of the 23–24, 31–32,
+39–40 and 47–48-bit groups split; 26/32 in the 63–64-bit group split; none of
+the 95–96 or 127–128-bit groups split under the default budgets. These are
+finite distribution-specific observations, not a promise to factor every
+64-bit integer. None of the tested RSA-100, RSA-280 or RSA-2048 inputs split.
 
-For word-size inputs (`N < 2⁶³`), [`c/`](c/) is a native C port of the rho and
-SQUFOF kernels with Montgomery multiplication — **8–26× faster than the Python
-`factor()`** on identical inputs, cross-checked against it. `make -C c bench`.
+### What was taken from the uploaded experiments
+
+The attached extraction experiments use a candidate sum S and the identity
+`D = S*S - 4*N`. When D is a nonnegative square and parity matches, the factors
+are `(S-sqrt(D))/2` and `(S+sqrt(D))/2`; their product is checked exactly.
+The new `missing_sum.py` applies this decoder to the repository's stronger
+prime-square and dyadic screens. It handles arbitrary Python integers and
+keeps one 4096-position half-sum mask live at a time. Both empty-block traversal
+and emitted candidate work are capped. It shares the progression index instead
+of building a second copy of the same prime-square tables.
+
+The optional SplitCRT path connects the already-published
+[`residue-lifts/engine.py`](../residue-lifts/engine.py) to `solve`:
+
+```python
+answer = solve(47897, sum_window=(430, 446), sum_strategy="split_crt",
+               include_catalog=False)
+assert answer["sum_search"]["factors"] == [211, 227]
+assert answer["sum_search"]["candidates_tested"] == 1
+```
+
+This example receives a supplied window; it is a decoder demonstration, not
+evidence that such a narrow interval is generally available from N. SplitCRT
+guards the sum of component moduli before index construction and predicts both
+half-table sizes before materializing them. Default limits are 10,000 total
+component-modulus units, 100,000 entries per half, two period pieces and 256
+tested survivors. `split_sum_options` can explicitly change those limits.
+Period limits charge empty traversal too. The code reports setup, query,
+verification, index storage and workspace costs separately.
+
+The [attachment audit](../../artifacts/solver-strength/attachment-audit.md)
+records which original identities and experiments reproduced. The original
+NumPy sieve allocated its full interval, and its claimed fixed CRT/MITM
+exponents were extrapolations that omitted important work. Those claims are
+not carried into this implementation. Counts of square tests alone do not
+measure total time.
+
+### Budgets, diagnostic mode and compact output
+
+| `factor_options` key | Default | Scope |
+| --- | ---: | --- |
+| `fermat_steps` | 16 | Initial exact half-sum positions |
+| `progression_blocks` | 256 | Global blocks across automatic progression domains |
+| `progression_squares` | 16 | Global candidate square tests across those domains |
+| `sum_blocks` | 64 | Segmented half-sum blocks, including empty blocks |
+| `sum_candidates` | 256 | Tested modular survivors |
+| `lehman_multipliers` | 0 | Lehman multipliers `k` to screen (off by default) |
+| `lehman_squares` | 0 | Global square tests across all Lehman windows (off by default) |
+| `pminus1_bound` | 1000 | Stage-one prime-power plan, using bases 2 and 3 |
+| `pplus1_bound` | 0 | Williams p+1 stage-one plan, sharing the p-1 plan (off by default) |
+| `rho_steps` | 50,000 | All rho polynomial evaluations, including replay |
+| `rho_restarts` | 4 | Reproducible walks sharing the evaluation budget |
+
+Each option accepts a nonnegative integer; zero disables that budgeted stage.
+Even/square and already available factor witnesses remain usable with zero
+search budgets. These are operation caps, not wall-clock deadlines. The
+six-part cost records use explicit bit-arithmetic models and do not claim
+polynomial-time recovery from N.
+
+```python
+answer = solve(N, include_catalog=False,
+               factor_options={"rho_steps": 200000, "pminus1_bound": 10000})
+```
+
+`include_catalog=False` omits the large expression catalogue while keeping the
+observations and factor search. `factor_search=False` disables the new portfolio
+and returns the previous diagnostic observations; top-level status is `not_run`.
+The directly callable `factor_portfolio.factor_integer(N)` runs the portfolio
+without generating the atlas profile. Explicit `tooth_bounds`, `minus3_blocks`
+and other original diagnostic options retain their existing meanings.
+
+`sum_window["compatible_sums"]` keeps the original seven-prime local predicate,
+but its list and traversal are now bounded by the sum options. **Check
+`sum_window["complete"]` before treating that list as complete.** The separate
+`sum_search` uses stronger filters and actual discriminant recovery. A factor
+witness, a complete supplied interval, and a budget stop are distinct outcomes.
+Independent even/square/GCD shortcuts can find factors outside a supplied
+interval; the interval scopes the sum search only. The standalone
+`residues.candidate_sums` remains an explicitly unbounded streaming interface.
+
+Equivalent CLI commands:
+
+```sh
+python geniustree.py 47897 --no-catalog
+python geniustree.py 47897 --no-catalog --sum-window 430 446 --sum-strategy split_crt
+python geniustree.py 47897 --no-factor-search
+python geniustree.py 47897 --factor-rho-steps 200000 --factor-pminus1-bound 10000
+```
+
+### Optional Lehman and p+1 sieves
+
+Two additional classical sieves extend the portfolio's reach without changing
+any default behaviour. Both are bounded, return `unknown` on an exhausted
+budget, and have every returned split checked by exact multiplication.
+
+**Lehman's multiplier search** screens `b*b = a*a - 4*k*N` over multipliers
+`k = 1..lehman_multipliers`, each across a near-root window sized from the
+integer sixth root of N. It reaches factors in roughly the middle range
+`N**(1/3)..N**(2/3)` — including the *unbalanced* pairs that the Fermat prefix
+(too far from `sqrt(N)`) and the ratio-at-most-two progression sieve both miss.
+A perfect square yields a factor through `gcd(a ± b, N)`.
+
+```python
+from factor_portfolio import lehman
+
+out = lehman(211 * 10007, max_multipliers=64, max_squares=20000)
+assert out["factors"] == (211, 10007)          # ratio ~47, below the Fermat/progression reach
+assert out["reason"] == "found" and out["multipliers_tried"] == 47
+
+# A factor below N**(1/3) is outside Lehman's range; the budget stop is honest.
+miss = lehman(223 * 1000003, max_multipliers=400, max_squares=200000)
+assert miss["factors"] is None and miss["reason"] == "multiplier_budget"
+```
+
+**Williams' p+1** runs stage one over Lucas `V`-sequences with `Q = 1`, reusing
+the same cached prime-power plan as Pollard p-1. For a seed `P` whose
+discriminant `P*P - 4` is a quadratic non-residue modulo a prime factor `p`, the
+relevant order divides `p + 1`. When that order divides the stage-one exponent
+`M = lcm(1, ..., pplus1_bound)`, the iterate satisfies `V_M ≡ 2 (mod p)`.
+This can produce a proper factor through `gcd(V_M - 2, N)` if the other factor
+has not also collapsed. Having only small prime divisors is insufficient when
+a required prime power exceeds the bound. The p+1 and p−1 smoothness classes
+can overlap; p+1 adds a different order condition. Several fixed seeds are tried
+without guaranteeing a useful discriminant or a proper split.
+
+```python
+from factor_portfolio import williams_pplus1
+
+# 839 + 1 = 2**3 * 3 * 5 * 7, smooth, so a bound >= 8 recovers the factor.
+out = williams_pplus1(839 * 1000003, bound=64)
+assert out["factors"] == (839, 1000003)
+```
+
+Both run inside `solve`/`factor_integer` only when their budgets are set. Enable
+them through `factor_options` or the auto-generated CLI flags; set the earlier
+budgets to `0` to isolate a stage for study:
+
+```sh
+python geniustree.py 2111477 --no-catalog --sieve-index-limit 0 \
+  --factor-fermat-steps 0 --factor-progression-blocks 0 --factor-sum-blocks 0 \
+  --factor-pminus1-bound 0 --factor-rho-steps 0 \
+  --factor-lehman-multipliers 400 --factor-lehman-squares 200000   # -> method "lehman"
+
+python geniustree.py 839002517 --no-catalog --sieve-index-limit 0 \
+  --factor-fermat-steps 0 --factor-progression-blocks 0 --factor-sum-blocks 0 \
+  --factor-pminus1-bound 0 --factor-rho-steps 0 \
+  --factor-pplus1-bound 64                                          # -> method "williams_pplus1"
+```
+
+A multiplier, square-test or smoothness-bound stop is a budget outcome, not a
+claim that no such factor exists. These are classical bounded fallbacks; neither
+adds a new general factoring exponent.
+
+### Verification and classical references
+
+```sh
+python check_factor_portfolio.py
+python check_missing_sum.py
+python check_split_sum.py
+python check_crossings.py
+python check_residues.py
+python check_progression_fibers.py
+```
+
+The new checks compare masks and reported intervals against independent
+enumeration, verify integer products, exercise p-1 saturation recovery, and
+check budget boundaries. Large exact-hint and close-integer tests establish
+integer handling only. Their known-factor windows are not counted as blind
+RSA discoveries. [Raw verification receipts](../../artifacts/solver-strength/verification.json)
+and [benchmark reproduction](../../artifacts/solver-strength/#reproduce-the-fixed-fixtures)
+are included.
+
+The classical fallbacks follow [Brent's Pollard-rho improvement](https://maths-people.anu.edu.au/brent/pub/pub051.html)
+and [Pollard p-1 as described in the SymPy reference](https://docs.sympy.org/latest/modules/ntheory.html#sympy.ntheory.factor_.pollard_pm1).
+The optional sieves follow R. S. Lehman, "Factoring large integers",
+*Math. Comp.* **28** (1974), 637–646, and H. C. Williams, "A p+1 method of
+factoring", *Math. Comp.* **39** (1982), 225–234. Their proper-split,
+budget-cap, Lucas-ladder, integer-sixth-root and public-API regressions are
+in `check_factor_portfolio.py` alongside the existing backends.
+The CRT reporter's prior art and costs are documented in the
+[existing residue-lifts companion](../residue-lifts/README.md#split-crt-correctness-and-costs).
+No ECM, quadratic sieve, NFS, or new general factoring exponent is added here.
+## Actual bounded factor recovery
+
+`solve.py` is the direct recovery entry point. It returns a verified proper
+factor pair, a prime only when the divisor range has been exhausted, or an
+explicit bounded-search outcome. It does not build the feature catalogue.
+
+```python
+from solve import solve, SolverBudget
+
+result = solve(47897)
+assert result["status"] == "factored"
+assert (result["p"], result["q"]) == (227, 211)
+assert result["p"] * result["q"] == 47897
+```
+
+From the repository root:
+
+```sh
+python3 problems/rsa/code/atlas-maps/solve.py 47897 --measure
+python3 problems/rsa/code/atlas-maps/run_challenges.py --cpu 0
+python3 problems/rsa/code/atlas-maps/check_factor_solver.py
+```
+
+Choose an allowed CPU or omit `--cpu`. The challenge runner reads the exact
+integers in [challenges.txt](../../challenges.txt), verifies every returned
+proper split, and stops at the first success. The [input provenance, completed
+runs, validation, and costs](../../artifacts/challenge-solver/) are archived
+separately from the generated controls.
+
+The recovery portfolio checks trivial and supplied divisor candidates, a
+bounded adaptive CRT sum window, multiplied Fermat windows, Pollard p−1, and
+Brent rho. The multiplier path applies the existing residue masks to
+`A*A - 4*k*N`, including even squarefree multipliers; exact square and gcd checks
+decide actual factors. No rounded hint or factor label is generated from an
+answer table. A caller may explicitly supply a `hint` object to use the proved
+rounded-hint decoder.
+
+`SolverBudget` declares trial, raw sum-position, survivor, p−1, global rho,
+multiplier, and hint-candidate limits. The default is finite and deterministic.
+`measure=True` adds actual timing and residue-index memory measurements;
+`deadline` is an optional absolute `time.perf_counter()` deadline, checked
+cooperatively between operations. Helper preprocessing has additional explicit
+size limits. A budget limits its named work, not every machine instruction.
+
+For a sum continuation, retain the same `N`, declared interval, and returned
+`next_sum`. Its inclusive position has not yet been ruled out. The accompanying
+`coverage` states the exact contiguous prefix checked during that call.
+`run_challenges.py --resume-sums previous.json` resumes these sum cursors and
+disables the already-run trial, multiplier, p−1, and rho searches. A completed
+finite window excludes that window; an unsuccessful rho or p−1 attempt supplies
+no comparable interval exclusion.
+
+`geniustree.solve(N)` retains the canonical atlas API above. After its original
+portfolio returns `unknown`, an ordinary default call adds the adaptive sum
+and multiplier searches. This supplemental default disables duplicate trial,
+p−1 and rho work. A caller supplying `factor_options` or `sum_window` retains
+the explicitly selected search budgets unless new recovery controls are also
+supplied. `factor_search=False` disables the portfolio and this fallback.
+
+`geniustree.solve(N, factor_only=True)` is the direct core mode, equivalent to
+`solve.py`; it omits the catalogue and the legacy portfolio. `recovery_budget`,
+`next_sum`, `rounded_hint`, `recovery_measure`, and `recovery_deadline` expose
+its controls. In a full profile these controls request an additional recovery
+stage, after the existing portfolio. The detailed outcome is retained under
+`factorization.residue_recovery`. The two budget objects are separate, and a direct-core call
+rejects legacy `factor_options` rather than ignoring them.
+
+The direct core returns descending `[p, q]` with `p*q == N` and both factors
+proper. The canonical full profile preserves its ascending factor order.
+Both describe exact splits; primality of the two entries is not implied.
+The direct core is deterministic when both timing measurements and deadlines
+are disabled; the canonical profile retains its existing timing and cache
+telemetry.
 
 ## Residue crossings
 

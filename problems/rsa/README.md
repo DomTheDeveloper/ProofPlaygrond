@@ -1,5 +1,14 @@
 # RSA, factorization and cryptography
 
+## Challenge trials and bounded recovery
+
+[From Residues to Recovery](artifacts/challenge-solver/) records actual attempts
+on 29 stored challenge targets, a verified and resumable `solve(x)`, and measured
+multiplier filtering. No challenge factor was found. The two completed sum
+windows exclude 33,554,432 consecutive positions per target; that finite
+coverage does not settle global factoring. [Code](code/atlas-maps/) ·
+[Targets](challenges.txt) · [Results](artifacts/challenge-solver/summary.csv)
+
 ## Prime-power lifts and compressed constraints
 
 [The Residue Engine](papers/residue-lifts/) gives complete lifting and compression proofs, exact interval counts and ranked selection, measured adaptive CRT extraction, and certified recovery from supplied rounded hints. [PDF](papers/residue-lifts/paper.pdf) · [LaTeX](papers/residue-lifts/paper.tex) · [Code and exact checks](code/residue-lifts/) · [Measured evidence](artifacts/residue-lifts/)

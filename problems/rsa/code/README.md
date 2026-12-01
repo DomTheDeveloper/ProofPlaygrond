@@ -1,5 +1,7 @@
 # Reproducing the calculations
 
+[Actual bounded solve(x), resumable sum recovery and filtered multiplier searches](atlas-maps/#actual-bounded-factor-recovery) · [Challenge runner](atlas-maps/run_challenges.py) · [Completed target records](../artifacts/challenge-solver/)
+
 [Index maps, character identities, residue fibers and a worked elliptic-curve factorization](index-map/) · [Paper](../papers/index-map/)
 
 [Factor-sum residue filters](atlas-maps/residues.py) · [Complete seven-prime tables and cost records](../artifacts/sum-residues/)
