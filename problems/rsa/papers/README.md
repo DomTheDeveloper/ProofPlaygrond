@@ -31,3 +31,8 @@ The [RSA collection](../README.md) also indexes the previously published papers 
 - [Equal GCD and LCM families](gcd-sunflowers/)
 - [Sawtooth and regulator comparisons](sawtooth-regulator/)
 - [Signed midpoint observations](signed-midpoints/)
+
+## Exact cancellation and public shifted collisions
+
+- [Exact Paired-Floor Cancellation and the Wide-Band Symmetry Theorem](paired-cancellation/) — complete restricted proofs, measured nonlinear floor-sum cancellation and weighted RSA-280 probes.
+- [Spectral Cancellation and the Geometry of Sparse Nonunits](spectral-cancellation/) — shifted quadratic collision count, batched nonunit interval tests, and [The Reciprocity of the Hidden Gap](spectral-cancellation/conic.md). Lean candidate status is explicit; no GNFS improvement.
