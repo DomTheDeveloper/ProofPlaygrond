@@ -1,5 +1,46 @@
 # The semiprime atlas solver
 
+## End-to-end factorization: strategies, challenges, and benchmarks
+
+The charts below are *public* projections and *promise-bounded* certificates.
+`strategies.py` adds an opt-in end-to-end factorizer that actually factors an
+arbitrary `N >= 2` with no bounds promise, built on and extending the atlas
+half-sum sieve. Research notes, the mathematics, and a further-work roadmap are
+in [STRATEGIES.md](STRATEGIES.md).
+
+```python
+from geniustree import solve
+from strategies import factor
+
+# Opt-in field on the profile (absent unless requested, so the published
+# profile is byte-for-byte unchanged by default):
+profile = solve(1000003 * 1000037, factor=True)
+print(profile["factorization"]["factors"])      # ['1000003', '1000037']
+
+# Or call the factorizer directly:
+report = factor(10142789312725007)
+print(report["factors"], report["verified"])    # ['100711409', '100711423'] True
+```
+
+The CLI gains `--factor`: `python geniustree.py 1001 --factor` appends a
+verified `factorization`. Each composite cofactor is split by an escalating
+ladder of classical tools — an auto-bounded Fermat scan on the atlas square
+sieve (balanced splits, one square test at any size), Lehman's multiplier
+search (also sieve-screened), Pollard rho (Brent) and Pollard `p-1` (generic
+and smooth factors) — with trial division, a perfect-power test, and
+Miller–Rabin recording per-factor certainty. The report logs which tool found
+each factor and the work it did.
+
+`challenges.txt` is a verified challenge set (edge cases, prime powers,
+balanced 32–257 bit, sized-gap Fermat, unbalanced/rational ratios,
+small-factor, smooth-`p-1`, and multi-factor). Run
+`python bench_challenges.py` (optionally `--json out.json`, `--max-bits B`) to
+measure time, winning method, sieve/search work, and correctness per input;
+`challenges-benchmark.json` is a recorded run (all 34 solved and verified).
+`python check_strategies.py` validates every strategy against brute force or a
+trusted reference — the sieves never drop a genuine square, and no strategy
+ever returns a non-divisor.
+
 ## Residue crossings
 
 `solve(N)["crossings"]` returns 31 default residues, 13 Kronecker symbols, an order-three character modulo 7, a Lucas sequence pair, and evidence about sums of two squares. For distinct odd primes with `N = p*q`, it also gives the possible values of `(p + q) % 8`. The proof covers any fixed modulus. [Paper and proof](../../papers/residue-crossings/) · [PDF](../../papers/residue-crossings/paper.pdf)

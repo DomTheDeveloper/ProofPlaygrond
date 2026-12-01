@@ -279,7 +279,7 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           minus3_multiplicity=None, crossing_moduli=DEFAULT_MODULI,
           lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS, sum_window=None,
           power_degrees=(1, 2), tooth_bounds=None, tooth_max_blocks=256, tooth_max_squares=16,
-          tooth_trace=False):
+          tooth_trace=False, factor=False, factor_budget=None):
     from public_catalog import public_catalog
     from compile_order import compiled_order
     ans = basic_profile(n)
@@ -358,6 +358,24 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     ans["costs"]["F_filter_order"] = "O(K*(b*t+t^2)+K*log(2K)*t) including ties, using public square tables; this order evaluates a necessary predicate on a proposed sum"
     ans["sieve_index_limit"] = sieve_index_limit
     ans["A_catalog"] = public_catalog(n, sieve_index_limit, minus3=observation, crossings=crossings)
+    if factor:
+        # Opt-in end-to-end factorization with no bounds promise. This is the
+        # only part of solve() that uses the input's hidden structure beyond the
+        # public/promised charts above; omitted entirely unless requested so the
+        # published profile stays exactly as before.
+        from strategies import factor as _factor
+        ans["factorization"] = _factor(n, **(factor_budget or {}))
+        ans["costs"]["factorization"] = {
+            "model": "escalating ladder of classical strategies on each composite cofactor; "
+                     "b=bits(N), f=smaller factor",
+            "trial_division": "O(bound/log(bound) * b^2) to strip factors below the trial bound",
+            "fermat_sieve": "O(steps/w * sieve) screened half-sums near sqrt(N); exact for a balanced split",
+            "pollard_rho": "O(f^(1/2) * b^2) expected for the least nontrivial factor f",
+            "pollard_pm1": "O((B1 + (B2-B1)/log) * b^2); finds p with (p-1) smooth to the stage bounds",
+            "lehman": "O(min(cap, N^(1/3)) * b^2); catches p/q near a small rational",
+            "note": "heuristic runtimes; every returned factor is verified by exact division and the "
+                    "product is checked. prime_certainty records Miller-Rabin determinism per factor.",
+        }
     return ans
 
 
@@ -391,6 +409,8 @@ if __name__ == "__main__":
     parser.add_argument("--tooth-max-squares", type=int, default=16,
                         help="global number of candidate integer-square tests allowed")
     parser.add_argument("--tooth-trace", action="store_true", help="return all visited numeric midpoints")
+    parser.add_argument("--factor", action="store_true",
+                        help="append an end-to-end factorization (no bounds promise) under 'factorization'")
     parser.add_argument("--sieve-index-limit", type=int, default=100000,
                         help="bound the existing optional prime index")
     args = parser.parse_args()
@@ -419,4 +439,4 @@ if __name__ == "__main__":
                            sieve_index_limit=args.sieve_index_limit, sum_window=args.sum_window,
                            power_degrees=args.power_degrees or (1, 2), tooth_bounds=args.tooth_bounds,
                            tooth_max_blocks=args.tooth_max_blocks, tooth_max_squares=args.tooth_max_squares,
-                           tooth_trace=args.tooth_trace), indent=2))
+                           tooth_trace=args.tooth_trace, factor=args.factor), indent=2))
