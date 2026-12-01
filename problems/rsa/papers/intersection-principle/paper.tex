@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\title{\textbf{The Intersection Principle}\\[3pt]\large A Unified Certificate Framework for Sawtooth Geometry}
+\author{Dom the Developer (\texttt{@domthedeveloper})}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{theorem}[Sound composition and uniqueness]
+Let \(D\) be a finite domain, \(q\in D\), and \(A_1,\ldots,A_k\subseteq D\) with \(q\in A_i\) for every \(i\). Define \(S_0=D\) and \(S_j=\bigcap_{i=1}^{j}A_i\) for \(1\le j\le k\). Then \(q\in S_j\) for \(0\le j\le k\), and \(S_{j+1}\subseteq S_j\) for \(0\le j<k\). If \(S_k=\{r\}\), then \(r=q\).
+\end{theorem}
+\begin{proof}
+The base case is \(q\in D\). If \(q\in S_j\), then \(q\in S_j\cap A_{j+1}=S_{j+1}\). Since \(S_{j+1}\) is an intersection with \(S_j\), it is a subset of \(S_j\). Finally, \(q\in\{r\}\) implies \(q=r\).
+\end{proof}
+\begin{corollary}[Equivalent coverage statement]
+Writing \(E_i=D\setminus A_i\), we have
+\[
+D\setminus S_k=\bigcup_{i=1}^{k}E_i,
+\qquad
+S_k=\{q\}\ \Longleftrightarrow\
+\bigcup_{i=1}^{k}E_i=D\setminus\{q\}.
+\]
+\end{corollary}
+\begin{proof}
+The first equality is De Morgan's law (also valid for the empty family with the stated conventions). Taking complements in \(D\) proves the equivalence.
+\end{proof}
+\paragraph{Interpretation.}
+For a semiprime \(N=pq\) with \(q\le p\), the distinguished element is its smaller prime factor. The proposed interfaces are HILO (direction), DIST (lower distance bound), UPPER (upper distance bound), REGION (admissible locations), ATLAS (excluded regions), COUNT (candidate population), RESIDUE (modular restrictions), CURVE (algebraic restrictions), and CERT (verification). Sound set-valued observations compose; a count or estimated direction is not automatically a certified restriction.
+
+\paragraph{Scope and limitations.}
+Correctness, completeness, and computational cost are distinct obligations. Taking every \(A_i=D\) is sound but does not give uniqueness if \(|D|>1\). An empty intersection contradicts joint soundness. Approximate information cannot be treated as unconditional exclusion. This elementary theorem establishes logical sufficiency, not efficient construction or a novel complexity result. Efficient collective completeness remains unproved. No challenge factorization, benchmark, general factoring speedup, or solver implementation is claimed.
+\end{document}
