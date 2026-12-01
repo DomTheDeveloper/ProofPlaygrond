@@ -335,6 +335,8 @@ Repeated queries to one $N$ have $Q=1$ for distinct-input amortization. A build 
 \input{union-partitions.tex}
 \clearpage
 \input{actual-row-barrier.tex}
+
+\input{balanced-band-barrier.tex}
 \clearpage
 \input{cover-measurements.tex}
 
@@ -345,6 +347,8 @@ The union hierarchy supplies a positive guarantee: its declared candidate-plus-p
 
 The actual-row theorem answers the remaining explicit-representation question. Mandatory source-cell records cost $N^{\kappa-o(1)}$, and a forced axis cell retains $N^{1/2-3\kappa/2-o(1)}$ locally accepted indices even after exact narrowing and polynomial-size modular tests. Their maximum is at least $N^{1/5-o(1)}$. This argument uses the actual HH shortness inequalities and public grid, rather than assuming arbitrary mask families are realized by a lattice reducer.
 
+Section~\ref{sec:balanced-band} extends this to the balanced population directly: under the promise $1<p/q<2$ the smaller prime lies in $B=(\sqrt{N/2},\sqrt N)$, and the forced-axis row driving the bound lies strictly below $B$. The cell-record cost $N^{\kappa-o(1)}$ transfers to $B$ unconditionally, and a generic reduced row at $s\approx\sqrt N$ inside $B$---whose critical point misses its cell---forces the same $N^{1/2-3\kappa/2-o(1)}$ baby count, confirmed on every tested public input. So the promise does not lower the barrier; the charged row moves from $s\approx\sqrt{N/K}$ to a row inside $B$. The remaining gap is a uniform proof that a positive fraction of band rows keep their critical point off their cell.
+
 A faster route must therefore alter an assumption of that representation theorem: avoid constructing all cell records, represent collision sets implicitly, use a different covering construction, or prove a more efficient independent treatment of the forced axis region. A stronger filter would need information beyond the exact local weighted-product feasibility already allowed in the theorem. Early factor exits remain possible and can be fast. The general classical hardness question remains unresolved by these proofs.
 
 \textbf{Reproduction.} The independent check programs are:
@@ -354,7 +358,7 @@ A faster route must therefore alter an assumption of that representation theorem
 \code{check_hh_collision.py} & \code{check_hh_guard.py}\\
 \code{check_hh_coverage.py} & \code{check_hh_actual_rows.py}\\
 \code{check_hh_partition.py} & \code{check_hh_cover_review.py}\\
-\code{check_hh_cover.py} &
+\code{check_hh_cover.py} & \code{check_balanced_band.py}
 \end{tabular}\end{center}
 They run from the atlas code directory:
 \begin{center}\code{problems/rsa/code/atlas-maps/}\end{center}

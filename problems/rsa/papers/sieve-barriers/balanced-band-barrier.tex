@@ -1,0 +1,143 @@
+% Research input. Uses the manuscript's theorem environments and macros.
+% Depends on labels from actual-row-barrier.tex: lem:actual-shortest-axis,
+% lem:actual-forced-axis, eq:actual-hh-bounds, thm:actual-hh-one-fifth.
+% Primary source bibliography key: hh2021 (2105.11105).
+
+\section{The balanced promise does not lower the representation barrier}
+\label{sec:balanced-band}
+
+Theorem~\ref{thm:actual-hh-one-fifth} charges its $N^{1/2-3\kappa/2}$ baby entries
+to a single \emph{forced-axis} row at a source point $s_*\in[T/4,T/2)$, with
+$T=\sqrt{N/K}$.  A natural objection concerns the population that matters for RSA:
+under the balanced promise
+\[
+ 1<p/q<2,\qquad\text{equivalently}\qquad q\in B:=\bigl(\sqrt{N/2},\,\sqrt N\bigr),
+\]
+a search that is allowed to assume the promise need only cover the band $B$.  The
+forced-axis row lies \emph{below} $B$, so one asks whether a row \emph{inside} $B$
+forces the same cost.  This section proves that the row count transfers verbatim,
+that the axis amplification is unavailable in $B$, and that a generic reduced row at
+$s\approx\sqrt N$ inside $B$ nevertheless forces the same $N^{1/2-3\kappa/2-o(1)}$
+baby count.  Hence the promise does not lower the barrier; the charged row merely
+moves from $s_*\approx T$ to a generic row inside $B$.  Throughout, $K=mm_0=
+N^{\kappa+o(1)}$ with $0<\kappa<1/3$ and the coprimality assumptions of
+\S\ref{sec:actual-hh-representation}.
+
+\begin{proposition}[The forced-axis row lies below the band]
+\label{prop:axis-below-band}
+For fixed $\kappa>0$ and all large $N$, every source point admitting a forced axis
+vector satisfies $s<T=\sqrt{N/K}<\sqrt{N/2}$.  In particular the row of
+Lemma~\ref{lem:actual-forced-axis} that drives Theorem~\ref{thm:actual-hh-one-fifth}
+lies strictly below $B$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:actual-shortest-axis} a forced axis vector requires $Ks^2<N$,
+i.e.\ $s<T$.  And $T/\sqrt N=N^{-\kappa/2}\to0$, so $T<\sqrt{N/2}$ once
+$N^{-\kappa/2}<1/\sqrt2$, which holds for all large $N$.
+\end{proof}
+
+\begin{proposition}[No axis forcing in the band; the row count transfers]
+\label{prop:band-rowcount}
+For $s\in B$ and $K\ge3$ one has $Ks^2\ge KN/2>N$, so by
+Lemma~\ref{lem:actual-shortest-axis} every nonzero shortest vector for such a source
+point has $a\ne0$.  Moreover the band $B$ contains at least
+$N^{\kappa-o(1)}$ nonempty source-cell records in the range $N^{1/3}<x<\sqrt N$.
+\end{proposition}
+\begin{proof}
+The first claim is immediate: the vertical vector $(0,m)$ has transformed norm
+$Ks^2>N$, while any vector with $a\ne0$ has norm at least $N$, so no shortest vector
+is vertical.  For the count, repeat the grid argument of
+Theorem~\ref{thm:actual-hh-one-fifth} on the subinterval
+$[\sqrt{N/2},\sqrt N)=[P/\sqrt2,P)$ in place of $[P/4,P/2)$.  Grid steps increase by
+at most a doubling, each step below $P$ has length at most $P/m_0+1$, and the band has
+width $(1-1/\sqrt2)P>P/4$; so the number of grid starts in $B$ is at least $m_0/8$ for
+large $N$.  Each such cell has integer length at least $P/(4m_0)\to\infty$, lies in
+$(N^{1/3},P)$, and so is nonempty and undiscarded; with $\varphi(m)$ unit residues this
+gives $R_*^B\ge m_0\varphi(m)/8=N^{\kappa-o(1)}$.
+\end{proof}
+
+So the band keeps the full row cost.  It remains to show a band row can force the
+axis-sized baby count.  Write the weighted value and its band index as in
+\S\ref{sec:actual-hh-representation}:
+\[
+ F(x)=\frac{aN}{x}+bx,\qquad
+ i(x)=\Bigl\lfloor\frac{F(x)-j_h}{m^2}\Bigr\rfloor,
+\]
+so that distinct cell candidates with distinct $i(x)\in[0,2\lambda]$ are distinct
+mandatory baby entries.  For $a=0$ this is the linear map of
+Lemma~\ref{lem:actual-forced-axis}; for a band row $a,b\ne0$ it is a hyperbola.
+
+\begin{proposition}[A band row forces an axis-sized baby count]
+\label{prop:band-babies}
+Let $s\in B$ with a reduced vector $(a,b)$, $a,b\ne0$, whose critical point
+$\sqrt{aN/b}$ lies outside the source cell $[s,s')$ (so $F$ is strictly monotone on
+the cell), and write $|F'(s)|=|b-aN/s^2|$.  Then the number of distinct in-window
+indices the cell occupies is
+\begin{equation}
+ D=\Bigl\lfloor\frac{|F(s')-F(s)|}{m^2}\Bigr\rfloor\pm1
+  =\Theta\!\Bigl(\frac{|F'(s)|\,s}{m_0\,m^2}\Bigr).        \label{eq:band-distinct}
+\end{equation}
+The shortness bound \eqref{eq:actual-hh-bounds} gives $|F'(s)|\le 2mT/s$, with
+equality up to a constant for a reduced vector whose transformed second coordinate
+$m_0(s^2b-aN)$ meets its Gauss bound.  For such a row at $s=\Theta(\sqrt N)$,
+\[
+ |F'(s)|=\Theta\!\Bigl(\frac{m}{\sqrt K}\Bigr),\qquad
+ D=\Theta\!\Bigl(\frac{\sqrt N}{K^{3/2}}\Bigr)=\Theta(\lambda)
+  =N^{\,1/2-3\kappa/2-o(1)}.
+\]
+\end{proposition}
+\begin{proof}
+Monotonicity makes $x\mapsto F(x)$ injective on the cell, so the occupied indices are
+exactly the integer multiples of $m^2$ in the real interval between $F(s)$ and
+$F(s')$, giving the first equality in \eqref{eq:band-distinct} up to the two boundary
+floors.  The cell has integer length $s'-s=\lceil s/m_0\rceil=\Theta(s/m_0)$, and on a
+monotone cell $|F(s')-F(s)|=\Theta(|F'(s)|\,(s'-s))$, which is the second equality.
+For the magnitude, \eqref{eq:actual-hh-bounds} reads $|bs-aN/s|\le2mT$, i.e.\
+$|F'(s)|=|bs^2-aN|/s^2\le2mT/s$.  A Gauss-reduced second coordinate
+$m_0|s^2b-aN|=\Theta(\sqrt{NKs^2}/\!\sqrt3)$ attains this up to a constant, whence
+$|F'(s)|=\Theta(mT/s)=\Theta(m/\sqrt K)$ at $s=\Theta(\sqrt N)$ (using $T=\sqrt{N/K}$).
+Substituting into \eqref{eq:band-distinct} with $s'-s=\Theta(\sqrt N/m_0)$ and
+$m^2m_0m=m^2K$ gives $D=\Theta(\sqrt N/K^{3/2})=\Theta(\lambda)$.
+\end{proof}
+
+\begin{theorem}[Balanced-band representation barrier]
+\label{thm:balanced-band}
+Under the promise $1<p/q<2$, so the search may restrict to the band $B$, completely
+constructing the explicit representation of \S\ref{sec:actual-hh-representation} for
+$B$ still requires
+\[
+ N^{\max\{\kappa,\;1/2-3\kappa/2\}-o(1)}\ge N^{1/5-o(1)}
+\]
+record operations, provided $B$ contains a reduced row of the kind in
+Proposition~\ref{prop:band-babies}.  The $N^{\kappa-o(1)}$ cell-record cost holds
+unconditionally in $B$ (Proposition~\ref{prop:band-rowcount}), and such a row supplies
+the $N^{1/2-3\kappa/2-o(1)}$ baby cost.  Consequently the balanced promise does not
+lower this representation barrier: the row that forces it moves from $s\approx T$,
+which lies below $B$ (Proposition~\ref{prop:axis-below-band}), to a generic reduced
+row at $s\approx\sqrt N$ inside $B$.
+\end{theorem}
+\begin{proof}
+Combine Propositions~\ref{prop:band-rowcount} and~\ref{prop:band-babies}: the cell
+records number $N^{\kappa-o(1)}$ and one band row retains $N^{1/2-3\kappa/2-o(1)}$
+distinct in-window indices after exact source-cell narrowing, which no translation,
+partition or mask union containing that row can remove.  The maximum of the two
+exponents is at least $1/5$, as in Theorem~\ref{thm:actual-hh-one-fifth}.
+\end{proof}
+
+\textbf{Scope and the remaining gap.}  The scope of
+Theorem~\ref{thm:actual-hh-one-fifth} is inherited verbatim: this is a lower bound on
+\emph{completely constructing} the declared explicit representation of $B$, not on an
+early-exit execution, an implicit or compressed collision, or an alternate band
+construction.  Beyond that, Theorem~\ref{thm:balanced-band} carries one hypothesis the
+axis case did not need---that $B$ actually contains a reduced row whose critical point
+misses its cell (Proposition~\ref{prop:band-babies}).  The accompanying computation
+(\code{check_balanced_band.py}, artifact
+\code{artifacts/hh-cover/balanced-band-barrier.json}) confirms this on every tested
+public input: across six $(N,m,m_0)$ instances at $40$--$56$ bits and
+$\kappa\in\{0.17,0.20,0.25\}$, the best band row's distinct in-window index count
+\emph{equals or exceeds} the forced-axis row's in every case (for example at
+$N=577208518057$, $m=5$, $m_0=20$: forced-axis $735$ versus band $831$, exponents
+$0.244$ versus $0.248$).  A uniform proof that a positive fraction of band rows keep
+their critical point off their cell would remove the hypothesis; the finite evidence
+is recorded in place of that proof.  No factor of any $N$ is used in the construction
+or the measurement.
