@@ -8,6 +8,8 @@ Sharp floor spectra for shared prime prefixes, midpoint bounds, and local sieve 
 
 ## Exact candidate location
 
+- [The Intersection Principle: A Unified Certificate Framework for Sawtooth Geometry](papers/intersection-principle/) · [Complete proof](papers/intersection-principle/paper.md). Sound composition and conditional singleton uniqueness; no efficient completeness or factoring speedup claimed.
+
 - [From Cavity Geometry to Batched Collision Certificates](papers/cavity-collision/) · [Complete proofs](papers/cavity-collision/paper.md) · [C/GMP](papers/cavity-collision/geometric.c) · [Exact RSA-280 replay](papers/cavity-collision/reproduce_target.py). Verified local interval products and adaptive weighted collision certificates; no general factoring exponent improvement.
 
 
