@@ -109,6 +109,17 @@ the axis handling out of the explicit regime but does not implement the implicit
 compressed-cylinder evaluation of the off-axis rows, nor the compressed cell
 generator; both still need coverage proofs we do not have.
 
+A second step is prototyped in
+[`../../code/atlas-maps/hh_compressed.py`](../../code/atlas-maps/hh_compressed.py):
+it counts a row's accepted index set from its CRT residues *without scanning the
+window*, and streams the collision accumulation in blocks so peak memory is
+`O(block)` not `O(C)` (verified against explicit enumeration — same count, same
+collision product, no index dropped; e.g. peak `1715 → 110`). This is the
+compression/memory half of the implicit route. It does **not** yet achieve the
+`o(C)` element-work *time* (that needs multipoint evaluation of the collision
+over the compressed form), and carries no coverage proof — so on its own it does
+not escape the barrier, which charges element work, not just memory.
+
 **Bottom line.** The `N^{1/5}` barrier is robust even to the known axis
 fallback; the conditional `1/6` needs compressed cell generation *and* implicit
 forced-set handling, neither constructed. And `2^{b/6}` is still exponential —
