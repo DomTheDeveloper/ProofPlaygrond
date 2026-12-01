@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSA Atlas Explorer</title>
+<meta name="description" content="Explore N-derived quantities and maps of the RSA factoring atlas: pick x and f(x), see how they relate across sample semiprimes, with every quantity's cost shown.">
+<style>
+:root{
+  --bg:#fbfbfd; --fg:#1b1f27; --muted:#5a6473; --card:#ffffff; --line:#d7dbe3;
+  --accent:#173f72; --accent2:#73374b; --warn:#9a3b1b; --ok:#1f6f43; --dot:#2b6cb0;
+}
+:root:not([data-theme="light"]) @media (prefers-color-scheme: dark){}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12151b; --fg:#e7eaf0; --muted:#9aa4b2; --card:#1a1f27; --line:#2a313c;
+  --accent:#7fb0ef; --accent2:#e58aa6; --warn:#f0a26a; --ok:#6fd49a; --dot:#5aa0e8;
+}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --fg:#e7eaf0; --muted:#9aa4b2; --card:#1a1f27; --line:#2a313c;
+  --accent:#7fb0ef; --accent2:#e58aa6; --warn:#f0a26a; --ok:#6fd49a; --dot:#5aa0e8;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);margin:0;font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;}
+main{max-width:60rem;margin:0 auto;padding:1.2rem 16px 4rem;}
+h1{font-size:1.7rem;color:var(--accent2);margin:.2rem 0 .1rem}
+h2{font-size:1.15rem;margin:2rem 0 .6rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+p.sub{color:var(--muted);margin:.1rem 0 1.2rem}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem}
+@media(max-width:620px){.controls{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:.25rem}
+select{width:100%;padding:.5rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:.95rem}
+.badge{display:inline-block;margin-top:.4rem;font-size:.78rem;padding:.12rem .5rem;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.badge.poly{color:var(--ok);border-color:var(--ok)}
+.badge.exp{color:var(--warn);border-color:var(--warn)}
+.badge.factor{color:var(--accent2);border-color:var(--accent2)}
+.gate{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;font-size:.9rem;color:var(--muted)}
+.gate input{width:1.05rem;height:1.05rem}
+canvas{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:1rem;touch-action:none}
+.tip{color:var(--muted);font-size:.85rem;margin-top:.4rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .5rem;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;overflow-wrap:anywhere}
+.pill{font-size:.75rem;padding:.08rem .45rem;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.err{color:var(--warn);background:var(--card);border:1px solid var(--warn);border-radius:10px;padding:1rem;margin-top:1rem}
+footer{color:var(--muted);font-size:.85rem;margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>RSA Atlas Explorer</h1>
+<p class="sub">Pick a quantity <b>x</b> and a quantity <b>f(x)</b> and see how they relate across sample semiprimes. Every quantity shows its cost. Inputs must be <b>N</b> or information derived from N; factor-derived quantities (using p, q) are gated as controls behind the checkbox and are never a legitimate N-only input.</p>
+
+<div class="controls">
+  <div>
+    <label for="xsel">x — horizontal</label>
+    <select id="xsel"></select>
+    <div id="xbadge"></div>
+  </div>
+  <div>
+    <label for="ysel">f(x) — vertical</label>
+    <select id="ysel"></select>
+    <div id="ybadge"></div>
+  </div>
+  <div class="gate">
+    <input type="checkbox" id="allow">
+    <span>allow factor-derived quantities (p, q) as controls — <b>not</b> N-only</span>
+  </div>
+</div>
+
+<div id="plotwrap">
+  <canvas id="plot" width="920" height="520" aria-label="scatter plot of f(x) versus x"></canvas>
+  <div class="tip" id="tip">Hover a point for its semiprime. Each dot is one sample N = p·q.</div>
+</div>
+<div id="err"></div>
+
+<h2>Patterns</h2>
+<table id="patterns"><thead><tr><th>Pattern</th><th>Formula</th><th>Kind</th><th>Cost</th><th>Exposes (if known)</th></tr></thead><tbody></tbody></table>
+
+<h2>Heuristics (predict a turn, no proof; decay over turns)</h2>
+<table id="heuristics"><thead><tr><th>Heuristic</th><th>Single turn</th><th>Note</th></tr></thead><tbody></tbody></table>
+
+<h2>Algorithm families (E) and the exponent progression</h2>
+<div id="exppattern" class="tip"></div>
+<table id="algos"><thead><tr><th>Family</th><th>Algorithms</th></tr></thead><tbody></tbody></table>
+
+<footer>
+  Data generated by <code>problems/rsa/code/atlas-maps/atlas_framework.py</code> (<code>--export</code>). Static page, no backend.
+  Invariant: every quantity/map carries an explicit cost; no polynomial N→(p,q) crossing survives the audit.
+  See <a href="../papers/sieve-barriers/ROUTE-PAST-ONE-FIFTH.md">the one-fifth route analysis</a> and <a href="README.md">this directory's README</a>.
+</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let DATA = null, pts = [];
+
+function costClass(cost){ return /O\(b\^/.test(cost) ? "poly" : "exp"; }
+function fillSelect(sel, quantities, allow){
+  sel.innerHTML = "";
+  quantities.forEach((q, i) => {
+    if (q.factor_required && !allow) return;
+    const o = document.createElement("option");
+    o.value = i; o.textContent = (q.factor_required ? "⚑ " : "") + q.name;
+    sel.appendChild(o);
+  });
+}
+function badge(el, q){
+  const cc = costClass(q.cost);
+  el.innerHTML = `<span class="badge ${cc}">${q.cost}</span>` +
+    (q.factor_required ? ` <span class="badge factor">factor-derived (control)</span>` :
+                         ` <span class="badge">N-derived ✓</span>`) +
+    (q.exposes ? ` <span class="badge exp">exposes ${q.exposes}</span>` : "");
+}
+
+function draw(){
+  const xi = +$("xsel").value, yi = +$("ysel").value;
+  const X = DATA.quantities[xi], Y = DATA.quantities[yi];
+  badge($("xbadge"), X); badge($("ybadge"), Y);
+  const c = $("plot"), g = c.getContext("2d");
+  const W = c.width, H = c.height, m = 60;
+  g.clearRect(0,0,W,H);
+  const xs = X.values, ys = Y.values;
+  let xmin=Math.min(...xs), xmax=Math.max(...xs), ymin=Math.min(...ys), ymax=Math.max(...ys);
+  if(xmin===xmax){xmin-=1;xmax+=1;} if(ymin===ymax){ymin-=1;ymax+=1;}
+  const sx = v => m + (v-xmin)/(xmax-xmin)*(W-2*m);
+  const sy = v => H-m - (v-ymin)/(ymax-ymin)*(H-2*m);
+  const css = getComputedStyle(document.documentElement);
+  const line = css.getPropertyValue('--line'), muted = css.getPropertyValue('--muted'),
+        dot = css.getPropertyValue('--dot'), fg = css.getPropertyValue('--fg');
+  // axes
+  g.strokeStyle = line; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(m,m); g.lineTo(m,H-m); g.lineTo(W-m,H-m); g.stroke();
+  g.fillStyle = muted; g.font = "12px sans-serif";
+  for(let t=0;t<=4;t++){
+    const vx = xmin+(xmax-xmin)*t/4, vy = ymin+(ymax-ymin)*t/4;
+    g.fillText(fmt(vx), m + (W-2*m)*t/4 - 12, H-m+16);
+    g.fillText(fmt(vy), 6, sy(vy)+4);
+  }
+  g.fillStyle = fg; g.font = "13px sans-serif";
+  g.fillText(X.name, W/2-80, H-14);
+  g.save(); g.translate(16,H/2+60); g.rotate(-Math.PI/2); g.fillText(Y.name,0,0); g.restore();
+  // points
+  pts = [];
+  for(let i=0;i<xs.length;i++){
+    const px=sx(xs[i]), py=sy(ys[i]);
+    pts.push({px,py,i});
+    g.fillStyle = dot; g.globalAlpha=.75;
+    g.beginPath(); g.arc(px,py,4,0,7); g.fill();
+  }
+  g.globalAlpha=1;
+}
+function fmt(v){ const a=Math.abs(v); if(a>=1e6||(a<1e-3&&a>0)) return v.toExponential(1); return (Math.round(v*100)/100).toString(); }
+
+function hover(ev){
+  if(!pts.length) return;
+  const c=$("plot"), r=c.getBoundingClientRect();
+  const mx=(ev.clientX-r.left)*(c.width/r.width), my=(ev.clientY-r.top)*(c.height/r.height);
+  let best=null,bd=1e9;
+  for(const p of pts){const d=(p.px-mx)**2+(p.py-my)**2; if(d<bd){bd=d;best=p;}}
+  if(best && bd<400){
+    const s=DATA.samples[best.i], allow=$("allow").checked;
+    $("tip").innerHTML = `N = ${s.N} &nbsp; (${s.bits} bits)` +
+      (allow ? ` &nbsp;·&nbsp; p=${s.p}, q=${s.q}` : "") +
+      ` &nbsp;·&nbsp; x=${fmt(DATA.quantities[+$("xsel").value].values[best.i])},` +
+      ` f(x)=${fmt(DATA.quantities[+$("ysel").value].values[best.i])}`;
+  }
+}
+
+function renderTables(){
+  const pt=$("patterns").querySelector("tbody");
+  DATA.patterns.forEach(p=>{ const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${p.name}</td><td><code>${p.formula}</code></td><td><span class="pill">${p.kind}</span></td><td>${p.cost.label||p.cost}</td><td>${p.exposes_if_known||""}</td>`;
+    pt.appendChild(tr);});
+  const ht=$("heuristics").querySelector("tbody");
+  DATA.heuristics.forEach(h=>{ const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${h.name}</td><td>${h.single_turn}</td><td>${h.note}</td>`; ht.appendChild(tr);});
+  const ep=DATA.exponent_pattern;
+  $("exppattern").innerHTML = `<b>Observed classical exponents:</b> ${ep.observed.join(" → ")} &nbsp; `+
+    `<code>${ep.closed_form}</code>. Next formal value ${ep.next_formal_value} — ${ep.status_of_next}. `+
+    `<i>${ep.caveat}</i>`;
+  const at=$("algos").querySelector("tbody");
+  Object.entries(DATA.equivalence_classes).forEach(([fam,list])=>{ const tr=document.createElement("tr");
+    tr.innerHTML=`<td><span class="pill">${fam}</span></td><td>${list.join(", ")}</td>`; at.appendChild(tr);});
+}
+
+function boot(){
+  const allow=$("allow").checked;
+  fillSelect($("xsel"), DATA.quantities, allow);
+  fillSelect($("ysel"), DATA.quantities, allow);
+  // sensible defaults: x = Fermat excess-ish / isqrt, y = p+q (if allowed) else a residue
+  const byName=n=>DATA.quantities.findIndex(q=>q.name===n);
+  const dx=byName("isqrt(N)"); if(dx>=0 && [...$("xsel").options].some(o=>+o.value===dx)) $("xsel").value=dx;
+  const dyName = allow ? "p+q (factor sum)" : "2^(N+1) mod N";
+  const dy=byName(dyName); if(dy>=0 && [...$("ysel").options].some(o=>+o.value===dy)) $("ysel").value=dy;
+  draw();
+}
+
+fetch("data.json").then(r=>r.json()).then(d=>{
+  DATA=d; renderTables(); boot();
+  $("xsel").onchange=draw; $("ysel").onchange=draw;
+  $("allow").onchange=()=>{ const xv=$("xsel").value,yv=$("ysel").value; boot();
+     if([...$("xsel").options].some(o=>o.value===xv))$("xsel").value=xv;
+     if([...$("ysel").options].some(o=>o.value===yv))$("ysel").value=yv; draw(); };
+  const c=$("plot"); c.addEventListener("mousemove",hover); c.addEventListener("touchmove",e=>{hover(e.touches[0]);});
+}).catch(e=>{
+  $("err").innerHTML='<div class="err">Could not load <code>data.json</code> (serve this directory over HTTP, or regenerate it with <code>atlas_framework.py --export</code>). '+e+'</div>';
+});
+</script>
+</body>
+</html>
