@@ -1,0 +1,1271 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.78in,top=.76in,bottom=.76in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,array,microtype}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr,enumitem,titlesec}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\definecolor{navy}{HTML}{142C42}
+\definecolor{teal}{HTML}{008C95}
+\definecolor{gold}{HTML}{D18C35}
+\definecolor{pale}{HTML}{F0F5F6}
+\definecolor{muted}{HTML}{657580}
+\hypersetup{pdftitle={The Residue Engine: Prime-Power Lifts, Compressed Sieves, and Rounded Factor Hints},pdfauthor={@domthedeveloper},pdfsubject={Complete constructive proofs and reproducible RSA factoring research},pdfkeywords={RSA, prime powers, hyperbolic sieve, CRT, arithmetic progressions, rounded hints}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.5em,topsep=4pt}
+\titleformat{\section}{\color{navy}\Large\sffamily\bfseries}{\thesection}{.6em}{}
+\titleformat{\subsection}{\color{teal}\normalsize\sffamily\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{10pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\isqrt}{\operatorname{isqrt}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Cost}{\mathcal C}
+\newcommand{\Rset}{\mathcal R}
+\newcommand{\takeaway}[1]{\vspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-18pt\relax}{\color{navy}#1}}\endgroup\vspace{5pt}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}THE RESIDUE ENGINE}
+\fancyhead[R]{\small\sffamily\color{muted}@domthedeveloper}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Mathematics work / November 30, 2026}
+\fancyfoot[R]{\small\sffamily\color{navy}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\begin{document}
+\thispagestyle{empty}
+\vspace*{.25in}
+{\color{teal}\sffamily\bfseries\large MATHEMATICS WORK\hfill CONSTRUCTIVE NUMBER THEORY}\par
+\vspace{.42in}
+{\color{navy}\sffamily\bfseries\fontsize{43}{47}\selectfont THE RESIDUE\par ENGINE}\par
+\vspace{.22in}
+{\color{navy}\sffamily\fontsize{18}{23}\selectfont Prime-Power Lifts, Compressed Sieves,\par and Rounded Factor Hints}\par
+\vspace{.18in}
+{\color{muted}\large Exact constraints. Small representations.\par Measured extraction. Explicit recovery targets.}\par
+\vspace{.20in}
+\includegraphics[width=\linewidth]{figures/cover.pdf}
+\vspace{.18in}
+{\color{teal}\rule{\linewidth}{1.5pt}}\par
+\vspace{.10in}
+{\sffamily\bfseries\large @domthedeveloper}\hfill{\sffamily November 30, 2026}\par
+{\small\color{muted}A follow-up to \emph{The Missing Sum}, with complete written proofs,\par
+exact integer implementations, and independently checked finite evidence.}\par
+\vspace{.08in}
+{\small\href{https://domthedeveloper.com}{domthedeveloper.com}\quad\textbullet\quad
+\href{https://github.com/DomTheDeveloper/math}{github.com/DomTheDeveloper/math}}
+
+\clearpage
+\section{What this research adds}
+\textbf{Abstract.} Let $N=pq$ with distinct odd primes $p>q$. Recovery of the sum
+$s=p+q$ gives the factors by a square-root computation. We develop the public
+modular constraints on this hidden sum in four constructive directions.
+First, exact prime-power lifting laws identify when extra digits add restrictions
+and when they are completely redundant. Second, the full allowed row modulo a
+large prime power has a disjoint representation by only linearly many arithmetic
+progressions. This representation gives exact interval counts, ranked selection,
+and a deterministic short-interval discrepancy bound. Third, a two-list CRT
+reporter avoids materializing the full Cartesian product; we implement and
+measure complete ordered extraction with all setup and verification costs.
+Fourth, uniformly conditioned rounded factor measurements give one-candidate
+decoders, including an infinite family with negative terms.
+
+\takeaway{\textbf{The computational advance in this companion.}
+We can represent, count, and extract useful public constraints more efficiently.
+The rounded-hint theorems identify additional sufficient targets for factor
+recovery. Obtaining a useful hidden hint, or selecting the true sum among a
+large set of modular survivors, remains a separate task.}
+
+\begin{tabular}{@{}p{.27\linewidth}p{.67\linewidth}@{}}
+\toprule
+\textbf{Result} & \textbf{Concrete consequence}\\\midrule
+Inert lift theorem & If $(N\mid\ell)=-1$, every exponent of $\ell$ gives exactly the same predicate as $\ell$.\\[5pt]
+Disjoint progressions & A row of $\Theta(\ell^E)$ residues needs only $O(\ell E)$ classes; the binary case needs $O(E)$.\\[5pt]
+Exact counts and selection & Prefix counts and a requested modular rank can be computed without traversing the interval.\\[5pt]
+Split CRT & Store $A+B$ half residues and report interval hits without constructing all $AB$ combinations.\\[5pt]
+Rounded recovery & $\lfloor\sqrt{p^2-q^2}\rfloor$ and $\lfloor\sqrt{3p^2+q^2}\rfloor$ each determine one integer larger-factor candidate.\\
+\bottomrule
+\end{tabular}
+
+\subsection*{Attribution and scope}
+Prime-power cardinalities are established results of Bower, Evans, Luo and
+Miller~\cite{bower}; Hittmeir gives lifting laws and the split-CRT factoring
+framework~\cite{hittmeir}. We credit this prior art explicitly. This paper's
+deliverable is a complete constructive treatment, compact exact representations,
+conditional rounded-hint reductions, and reproducible code with fair cost
+accounting. It makes no historical priority claim for these techniques.
+The proofs are written mathematical arguments with finite executable audits;
+no new Lean certificate is claimed. Large-input window timings and supplied-hint
+decoding are not reported as complete RSA factorizations.
+
+\clearpage
+\section{Local products, sums, and square roots}
+For $m\ge2$ and $\gcd(N,m)=1$, define
+\[
+ \Rset_m(N)=\{x+Nx^{-1}\pmod m:x\in(\Z/m\Z)^\times\}.
+\]
+It is the complete image of the local product equation $xy=N$. If $N=pq$
+and neither factor divides $m$, then $p+q\bmod m$ belongs to this set.
+A local row describes all unit solutions of the congruence; it does not select
+the actual integer factorization of $N$.
+
+\begin{lemma}[Odd-modulus membership]
+For every odd $m$ coprime to $N$,
+\[
+ S\in\Rset_m(N)
+ \quad\Longleftrightarrow\quad
+ S^2-4N\text{ is a square modulo }m,
+\]
+where zero is included among the squares.
+\end{lemma}
+\begin{proof}
+If $x+y=S$ and $xy=N$, then $(x-y)^2=S^2-4N$.
+Conversely, from $d^2=S^2-4N$ define
+$x=(S+d)/2$, $y=(S-d)/2$ in $\Z/m\Z$. Two is invertible, so these are
+well-defined and $xy=N$. A product which is a unit has two unit factors.
+\end{proof}
+
+\begin{lemma}[Square valuations]
+For an odd prime $\ell$ and $E\ge1$, a nonzero residue
+$D\bmod\ell^E$ is square precisely when its valuation $v<E$ is even and
+$D/\ell^v$ is a nonzero quadratic residue modulo $\ell$.
+\end{lemma}
+\begin{proof}
+A square has valuation twice the valuation of its root, and its remaining unit
+is square. Conversely, a nonzero root $z$ modulo $\ell$ of the unit part lifts
+one digit at a time: in $(z+t\ell^e)^2$, the new digit has coefficient $2z$,
+which is a unit modulo $\ell$. Solving one linear congruence determines $t$.
+Multiply the lifted root by $\ell^{v/2}$. Zero is handled separately by root zero.
+\end{proof}
+
+For a prime modulus, the involution $x\mapsto N/x$ has $1+(N\mid\ell)$
+fixed points and all other orbits have two elements. Over the field, one sum
+determines its unordered pair as the roots of $X^2-SX+N$. Hence
+\[
+ |\Rset_\ell(N)|=\frac{\ell+(N\mid\ell)}2.
+\]
+This orbit count must not be transferred unchanged to a composite ring.
+For example, $\Rset_9(1)=\{2,7\}$, while the involution on the six units has
+four orbits: different orbits can share the same sum.
+
+\subsection*{The integer recovery check}
+Every emitted sum candidate is subjected to $\Delta=S^2-4N\ge0$,
+$d=\isqrt(\Delta)$, $d^2=\Delta$, and the parity condition. Only after
+$p=(S+d)/2$, $q=(S-d)/2$ satisfy $p>q>1$ and $pq=N$ does the implementation
+report a factorization. All arithmetic is exact.
+
+\clearpage
+\section{Exactly when higher odd powers help}
+Fix an odd prime $\ell\nmid N$ and write $\chi=(N\mid\ell)$.
+Set $C_E=|\Rset_{\ell^E}(N)|$.
+
+\begin{theorem}[Exact lift counts]
+If $\chi=-1$, the entire row is the inverse image of the row modulo $\ell$:
+\[
+ \Rset_{\ell^E}(N)=
+ \{S\bmod\ell^E:S\bmod\ell\in\Rset_\ell(N)\},
+ \qquad C_E=\frac{\ell-1}{2}\ell^{E-1}.
+\]
+If $\chi=1$, then
+\[
+ \boxed{C_E=\frac{\ell-3}{2}\ell^{E-1}+2+
+  (\ell-1)\sum_{j=1}^{\lfloor(E-1)/2\rfloor}\ell^{E-2j-1}.}
+\]
+\end{theorem}
+\begin{proof}
+When $\chi=-1$, $S^2-4N$ cannot vanish modulo $\ell$. Its unit square
+status is therefore determined at the first digit, proving the entire first
+claim.
+
+When $\chi=1$, choose $n^2=N\bmod\ell^E$ by lifting a root modulo $\ell$.
+There are $(\ell-3)/2$ accepted base classes with nonzero discriminant.
+Each has $\ell^{E-1}$ unrestricted lifts. The other two classes are
+$S=2nt$ with $t=1$ or $-1\bmod\ell$. On either class, the map
+$t\mapsto t^2-1$ is a bijection onto the multiples of $\ell$ modulo $\ell^E$:
+at each next digit, its derivative $2t$ is a unit. Multiplication by $(2n)^2$
+preserves square status. In the multiples of $\ell$, accepted squares are zero
+and the residues of valuation $2j<E$. For each $j$ there are
+$(\ell-1)\ell^{E-2j-1}/2$ such residues. Add the two singular classes and the
+regular classes.
+\end{proof}
+
+These counts agree with the established formulas and recurrence
+in~\cite[Theorem 3.6]{bower} and~\cite[Theorem 3.5]{hittmeir}:
+\[
+ C_{E+1}=
+ \begin{cases}
+ \ell C_E,&\chi=-1,\\
+ \ell C_E-2^{E\bmod2}(\ell-1),&\chi=1.
+ \end{cases}
+\]
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Case & $E=1$ & $2$ & $3$ & $4$ & $5$ & $6$\\\midrule
+$\ell=3,\ \chi=1$ & 2&2&4&8&22&62\\
+$\ell=5,\ \chi=1$ & 3&7&31&147&731&3,647\\
+$\ell=3,\ \chi=-1$ &1&3&9&27&81&243\\
+\bottomrule\end{tabular}
+\end{center}
+
+\takeaway{A nonresidue prime should never be raised merely to improve the sum
+predicate: every extra digit is redundant. Residue primes can improve it, with
+the exact benefit computable before materializing their rows.}
+
+\clearpage
+\section{A large row in linearly many progressions}
+A congruence class $(r,d)$ denotes all integers $S\equiv r\pmod d$.
+We call it a \emph{cylinder}; its modulus will divide the target $\ell^E$.
+The representation is an exact disjoint union, not a probabilistic sketch.
+
+\begin{theorem}[Compressed odd-prime construction]
+If $(N\mid\ell)=-1$, $\Rset_{\ell^E}(N)$ is represented by $(\ell-1)/2$
+disjoint cylinders modulo $\ell$. If $(N\mid\ell)=1$, it has a constructive
+disjoint representation using exactly
+\[
+ \boxed{K_\ell(E)=\frac{\ell-3}{2}
+       +(\ell-1)\left\lfloor\frac{E-1}{2}\right\rfloor+2}
+\]
+cylinders, although the expanded row has $\Theta(\ell^E)$ residues.
+\end{theorem}
+\begin{proof}
+Let $D(S)=S^2-4N$. An accepted class with nonzero $D\bmod\ell^e$ has
+an even, already determined valuation and square unit part. Every later
+extension remains accepted. Retain that class at its present modulus.
+
+Only the two roots with $D(S)=0\bmod\ell^e$ require further work. For either
+such root set $c=(S^2-4N)/\ell^e\bmod\ell$. A child is $S+t\ell^e$, and
+\[
+ \frac{D(S+t\ell^e)}{\ell^e}\equiv c+2St\pmod\ell.
+\]
+Because $S$ is a unit, this expression runs through all field values once.
+If $e$ is odd, only zero is acceptable. If $e$ is even, zero and the nonzero
+squares are acceptable. Exactly one child stays singular; each other accepted
+child is a permanent cylinder.
+
+Initially there are $(\ell-3)/2$ regular classes. Each even $e<E$ contributes
+$\ell-1$ new permanent classes, and the two remaining singular roots become
+terminal classes modulo $\ell^E$. This gives the formula. Different children
+have disjoint residues, and a permanent branch is never expanded again.
+Every accepted class either enters one such branch or remains terminal.
+This proves coverage and disjointness.
+\end{proof}
+
+\subsection*{Executable construction}
+\begin{enumerate}
+\item Enumerate the accepted base residues modulo $\ell$.
+\item Emit regular residues as permanent congruence classes.
+\item Retain the two singular roots, and update only their next digits.
+\item At the requested exponent, emit the two terminal roots.
+\end{enumerate}
+The implementation performs $O(\ell E)$ small branching operations with
+multiword arithmetic charged. For $\ell=3,E=1024$ and $(N\mid3)=1$ it uses $1024$ classes,
+rather than expanding a row with roughly $3^{1024}/12$ entries.
+
+\clearpage
+\section{Powers of two require a different test}
+\begin{lemma}[Binary membership]
+Let $N$ be odd and $E\ge2$. Then
+\[
+ \boxed{S\in\Rset_{2^E}(N)
+ \iff S\text{ is even and }(S/2)^2-N\text{ is square modulo }2^E.}
+\]
+\end{lemma}
+\begin{proof}
+The square of $a=S/2\bmod2^{E-1}$ is well-defined modulo $2^E$.
+Given $z^2=a^2-N$, take $x=a+z$, $y=a-z$; their product is $N$ and
+therefore both are odd. Conversely choose odd representatives of a local
+pair. Its half-sum and half-difference yield the required square.
+\end{proof}
+Equivalently, for even $S$ the full discriminant must be square modulo
+$2^{E+2}$. Checking it only modulo $2^E$ is insufficient: for $N=1$,
+$S=0$ passes the square-discriminant test modulo $8$, but
+$\Rset_8(1)=\{2,6\}$.
+
+\begin{theorem}[Binary cardinalities]
+For odd $N$, $C_1=C_2=1$, $C_3=1$ if $N\equiv3\bmod4$ and $2$
+otherwise, and $C_4=2$. For $E\ge5$,
+\[
+ C_E=|\Rset_{2^E}(N)|=
+ \begin{cases}
+ 2^{E-3},&N\equiv3,7\pmod8,\\
+ 2^{E-4},&N\equiv5\pmod8,\\
+ (2^{E-4}+(-1)^{E-1}+9)/3,&N\equiv1\pmod8.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Put $a=S/2$. If $N\equiv3,7\bmod8$, an accepted $a$ is even and
+$a^2-N$ is an odd square exactly when it is $1\bmod8$. This gives the one
+class $S\equiv N+1\bmod8$. If $N\equiv5\bmod8$, $a$ is odd and
+$a^2-N$ has valuation exactly $2$. For $E\ge5$, it is square exactly when
+$a^2\equiv N+4\bmod32$. There are two such $a$ classes modulo $16$,
+giving two $S$ classes modulo $32$.
+
+If $N\equiv1\bmod8$, choose an odd $n$ with $n^2=N\bmod2^E$ and put
+$a=nt\bmod2^{E-1}$. The map $t\mapsto t^2-1$ from odd $t$ is two-to-one
+onto multiples of $8$: each odd square has four roots modulo $2^E$, hence
+two modulo $2^{E-1}$. Its square outputs are zero and those with even valuation
+$2j\ge4$. The number of unit squares modulo $2^r$ is $U_r=1$ for $r=1,2$
+and $U_r=2^{r-3}$ for $r\ge3$. Thus
+$C_E=2(1+\sum_{j=2}^{\lfloor(E-1)/2\rfloor}U_{E-2j})$.
+Summing the geometric series gives the formula; the small cases follow directly.
+\end{proof}
+These are the sum-set counterparts of~\cite[Theorem 3.3]{bower}.
+
+\clearpage
+\section{A constructive binary representation}
+For $N\equiv3,7\bmod8$, all exponents $E\ge3$ use the single cylinder
+$(N+1\bmod8,8)$. For $N\equiv5\bmod8$, all exponents $E\ge5$ use the
+two cylinders $(2a,32)$ with odd $0\le a<16$ and $a^2=N+4\bmod32$.
+Only the case $N\equiv1\bmod8$ requires continuing lifts.
+
+\begin{theorem}[Binary compression]
+For $N\equiv1\bmod8$ and $E\ge3$, the row $\Rset_{2^E}(N)$ is a
+disjoint union of exactly $2\lfloor(E-1)/2\rfloor$ explicitly computable
+cylinders. The construction takes $O(E)$ iterations.
+\end{theorem}
+\begin{proof}
+First compute a root $n^2=N\bmod2^E$. Start at $n=1$ modulo $8$.
+At step $e\ge3$, adding $2^{e-1}$ to odd $n$ flips exactly the needed
+$e$-th square bit while preserving the previous bits. Thus
+\[
+ n\leftarrow n+
+ \left(\frac{N-n^2}{2^e}\bmod2\right)2^{e-1}
+\]
+lifts through exponent $E$; the displayed bit is read after the previous
+congruence, so the division is exact.
+
+Normalize the half-sum as $a=nt\bmod2^{E-1}$. Include the terminal
+classes $t=\pm1\bmod2^{E-1}$, whose discriminants vanish.
+Every other accepted odd $t$ has a unique sign $\varepsilon\in\{\pm1\}$
+and $k=v_2(t-\varepsilon)\ge2$. Write $t=\varepsilon+2^ku$, $u$ odd.
+Then
+\[
+ t^2-1=2^{k+1}u(\varepsilon+2^{k-1}u).
+\]
+For a nonzero square, $k$ must be odd: $k=3,5,\ldots,E-2$.
+Let $h=\min(E-k-1,3)$. The unit condition is
+\[
+ u\equiv u_0\pmod{2^h},\qquad
+ u_0=
+ \begin{cases}5\varepsilon,&k=3,\ h=3,\\
+ \varepsilon,&\text{otherwise}.
+ \end{cases}
+\]
+Indeed the unit part is $\varepsilon u+4\bmod8$ when $k=3$, and
+$\varepsilon u\bmod8$ when $k\ge5$. At fewer than three available bits,
+the same calculation reduces to the corresponding modulus.
+
+Each such case gives
+$t\equiv\varepsilon+2^ku_0\bmod2^{k+h}$ and hence
+$S\equiv2n(\varepsilon+2^ku_0)\bmod2^{k+h+1}$.
+The sign and valuation distinguish all branches, including the terminal
+ones. They cover exactly the square cases. Counting two terminal classes
+and two for each admissible $k$ gives the stated total.
+\end{proof}
+
+\takeaway{Both requested challenge inputs are $5\bmod8$. Their sum predicate
+stabilizes at modulus $32$, however high a binary exponent is requested.
+The records therefore show the effective period as well as the nominal one.}
+
+\clearpage
+\section{Reuse, weights, and adaptive modulus choices}
+\begin{proposition}[Scaling and weighted targets]
+If $a$ is a unit modulo $m$, then
+\[
+ \Rset_m(a^2N)=a\Rset_m(N).
+\]
+If $\gcd(uvN,m)=1$, the possible residues of $up+vq$ on the local product
+equation are exactly $\Rset_m(uvN)$.
+\end{proposition}
+\begin{proof}
+Scaling both coordinates by $a$ scales their product by $a^2$ and their sum
+by $a$; the inverse scaling proves equality. For the second claim, replace
+the two unit coordinates by $ux$ and $vy$. Their product is $uvN$, and
+both changes of variables are invertible.
+\end{proof}
+
+For a residue input modulo an odd prime power, a shared template
+$\Rset_{\ell^E}(1)$ can therefore be scaled by a publicly computable local
+square root of $N$. Its singular cylinders have an especially simple form:
+\[
+ S\equiv2\varepsilon+\ell^{2j}u\pmod{\ell^{2j+1}},
+ \qquad\varepsilon=\pm1,\quad 1\le j,\ 2j<E,\quad(\varepsilon u\mid\ell)=1.
+\]
+This follows by expanding $S^2-4$: its first nonzero unit is
+$4\varepsilon u$. Add the regular base classes and the two terminal roots.
+Constructing a local root modulo an auxiliary prime power does not produce
+a square root modulo the unknown prime factors of $N$.
+
+\subsection*{An exact adaptive rule}
+Given a declared prime-power base, the following replacements preserve the
+entire accepted set of integers:
+\[
+\begin{array}{lll}
+\ell^E\longrightarrow\ell
+ &\text{if }\ell\text{ is odd and }(N\mid\ell)=-1,\\
+2^E\longrightarrow8
+ &\text{if }E\ge3,\ N\equiv3,7\pmod8,\\
+2^E\longrightarrow32
+ &\text{if }E\ge5,\ N\equiv5\pmod8.
+\end{array}
+\]
+These are predicate identities, so applying them before building a CRT index
+preserves every output on every interval. A large advertised modulus can have
+a much smaller effective period. Both are reported in the experiments.
+
+\includegraphics[width=\linewidth]{figures/densities.pdf}
+
+For $(N\mid\ell)=1$, the limiting density is
+$(\ell^2-2\ell-1)/(2\ell(\ell+1))>0$. For $\ell=3$ it is $1/12$,
+so lifting improves the base density $2/3$ by at most a factor of eight.
+The binary limits are $1/8,1/16,1/48$. These exact gains help allocate
+precomputation; the best runtime choice still depends on the query workload.
+
+\clearpage
+\section{CRT and exact counting without traversal}
+Let $\mathcal C_i$ be a disjoint family of cylinders supported on powers of
+one prime, with different primes for different $i$. For each choice of one
+cylinder $(r_i,d_i)$ from each family, the moduli are pairwise coprime.
+CRT produces one cylinder $(r,d)$ with $d=\prod_i d_i$.
+
+\begin{theorem}[Disjoint CRT composition]
+The intersection of the local predicates is the disjoint union of the CRT
+cylinders. It contains exactly $K=\prod_i|\mathcal C_i|$ cylinders in this
+construction.
+\end{theorem}
+\begin{proof}
+An integer satisfies every local predicate precisely when it belongs to one
+local cylinder from each family. CRT gives the cylinder for that choice.
+If two distinct choices intersected, the integer in their intersection would
+belong to two different cylinders in at least one local family, contradicting
+local disjointness.
+\end{proof}
+For two classes, the actual construction is
+\[
+ (r,m),(a,n)\ \longmapsto\
+ \left(r+m\big((a-r)m^{-1}\bmod n\big),\,mn\right).
+\]
+The Cartesian product cost is explicitly charged. Compression of individual
+prime-power rows does not make a product over many distinct primes free.
+
+\begin{theorem}[Exact interval count]
+For any disjoint cylinder family $\mathcal C$, and integers $L\le U$, its
+number of represented integers in the inclusive interval is
+\[
+ \boxed{C_{\mathcal C}(L,U)=
+ \sum_{(r,d)\in\mathcal C}
+ \left(\left\lfloor\frac{U-r}{d}\right\rfloor
+ -\left\lfloor\frac{L-1-r}{d}\right\rfloor\right).}
+\]
+\end{theorem}
+\begin{proof}
+In a single cylinder, write the integer as $r+jd$.
+The bounds require $(L-r)/d\le j\le(U-r)/d$.
+The displayed difference of floors counts exactly these integers, including
+negative endpoints. Disjointness permits addition without inclusion-exclusion.
+\end{proof}
+
+\subsection*{A small exact example}
+For $N=1$ modulo $27$,
+\[
+ \Rset_{27}(1)=\{2,11,16,25\}.
+\]
+The construction consists of four classes modulo $27$.
+Over the interval $[-10,40]$ the count is $7$, obtained by four floor
+differences; the actual represented integers are
+$-2,2,11,16,25,29,38$. Extending the lower endpoint to $-11$ adds precisely
+one more. The same floor formula works at positive, negative, and cross-period
+endpoints; the executable audit checks all three conventions.
+
+\clearpage
+\section{Ranked selection and a deterministic density bound}
+For a fixed lower endpoint $L$, $C_{\mathcal C}(L,t)$ is a nondecreasing
+integer function of $t$.
+
+\begin{theorem}[Exact local rank selection]
+Let $1\le j\le C_{\mathcal C}(L,U)$. The least integer $t$ such that
+$C_{\mathcal C}(L,t)\ge j$ is the $j$-th represented integer in $[L,U]$.
+It is found by binary search with at most
+$\lceil\log_2(U-L+1)\rceil$ comparisons.
+\end{theorem}
+\begin{proof}
+The count increases by one precisely at each represented integer, because
+the cylinders are disjoint. Thus the specified first threshold crossing is
+exactly the requested rank. Standard integer bisection preserves a lower and
+upper bound on that first crossing and halves their distance at each step.
+\end{proof}
+The routine selects a modular survivor. No assumption equates that rank with
+the rank of the true factor sum.
+
+\begin{theorem}[Uniform interval discrepancy]
+Put $A=U-L+1$, $K=|\mathcal C|\ge1$, and
+$\rho=\sum_{(r,d)\in\mathcal C}1/d$. Then
+\[
+ \boxed{|C_{\mathcal C}(L,U)-A\rho|<K.}
+\]
+If all moduli divide $M$, then $\rho$ equals the exact fraction of accepted
+residues over one full period modulo $M$.
+\end{theorem}
+\begin{proof}
+For a class modulo $d$, the count in $A$ consecutive integers is either
+$\lfloor A/d\rfloor$ or $\lceil A/d\rceil$. Its difference from $A/d$
+has absolute value less than one. Summing the errors proves the bound.
+Over a full period, each class contributes exactly $M/d$ entries.
+\end{proof}
+
+\subsection*{What growing exponents can achieve}
+Fix the finite set of prime supports. The limiting densities in the preceding
+sections have a positive minimum over the finitely many square classes of $N$.
+If the exponents grow polynomially in the input length, the number $K$ of CRT
+cylinders is polynomial as well. An interval of exponential length then has
+exponentially many survivors, up to the polynomial additive error $K$.
+This is a conclusion about this explicit local representation, not a lower
+bound for arbitrary factoring algorithms.
+
+\subsection*{Work and storage}
+With $B$ bounding input, endpoint, and modulus bit lengths, one count uses
+$O(KB^2)$ conservative schoolbook bit operations and $O(B)$ temporary bits
+beyond the index. Selection uses $O(KB^2\log(A+1))$ work.
+A heap merge emits $R$ consecutive survivors with
+$O((K+R)\log(K+1))$ arithmetic/heap operations and $O(K)$ live entries.
+
+\clearpage
+\section{Extracting hits with two CRT lists}
+For a collection of pairwise-coprime component moduli, split their product as
+$M=ab$ and materialize only the two half-residue sets $X\bmod a$ and
+$Y\bmod b$. Write $A=|X|\le B=|Y|$. Define
+\[
+ \alpha(x)=xb(b^{-1}\bmod a)\bmod M,\qquad
+ \beta(y)=ya(a^{-1}\bmod b)\bmod M.
+\]
+The combined CRT residue is $(\alpha+\beta)\bmod M$.
+Sort the $\beta$ list. This is the two-list approach used by
+Hittmeir~\cite[Algorithm 6.1 and Proposition 6.2]{hittmeir}; here it is
+implemented for complete reporting on arbitrary finite intervals.
+
+\begin{theorem}[Output-sensitive interval reporting]
+For a target segment $[\ell,u]\subseteq[0,M-1]$, the hits for a fixed
+$\alpha$ are exactly the $\beta$ entries in
+\[
+ [\ell-\alpha,u-\alpha]\quad\text{and}\quad
+ [\ell+M-\alpha,u+M-\alpha].
+\]
+Unordered reporting costs $O(A\log(B+1)+R)$ list operations, where $R$
+is the number of reported hits. Increasing reporting costs
+$O(A\log(B+1)+R\log(A+1))$, with $O(A)$ live heap entries.
+\end{theorem}
+\begin{proof}
+Both list entries are in $[0,M-1]$, so $0\le\alpha+\beta<2M$.
+There are exactly two possible carries when reducing the sum modulo $M$.
+Rearranging the target inequalities gives the two displayed intervals.
+Binary searches locate each accepted slice of the sorted list.
+Distinct pairs give distinct CRT residues, so there are no duplicate outputs.
+Each slice is increasing after adding its fixed offset. A heap merges at
+most $2A$ such streams, yielding the ordered bound.
+\end{proof}
+
+For an interval crossing several periods, divide it into its period pieces and
+process them in order. If $J$ pieces are met, the initialization term becomes
+$O(JA\log(B+1))$. The emitted total remains $R$. In particular, a window
+of fewer than $M$ integers meets at most two pieces.
+
+\subsection*{The actual cost avoided}
+A full combined index has $AB$ entries. The two-list method stores $A+B$.
+If $k$ is the number of components, a conservative half-construction bound is
+$O(k(A+B))$ CRT combinations, plus sorting. This reduction can be substantial,
+but the two half sizes may themselves be exponential in the number of components.
+The code balances actual row counts, rather than modulus products; that partition
+is a heuristic choice, while correctness holds for every split.
+
+For ordered output, heap keys use local residues. The large common interval
+offset is added only when emitting each result. Its multiword cost remains
+charged in the timing and complexity ledger.
+
+\clearpage
+\section{All six costs stay visible}
+We use
+\[
+ \Cost=(T_{\rm build},T_{\rm setup},T_{\rm online},
+        T_{\rm verify},S_{\rm index},S_{\rm peak}).
+\]
+Long precomputation is permitted. Shared construction, per-$N$ setup, cold
+queries, repeated queries, and output materialization have different costs.
+For $Q$ distinct inputs, shared build amortizes as $T_{\rm build}/Q$;
+repeating a query on one input does not increase $Q$.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.19\linewidth}p{.75\linewidth}@{}}\toprule
+Phase & What the implementations charge\\\midrule
+Shared build & Square flags and even-component inverse lists for the selected base. Compressed direct construction has no shared index; its work is setup.\\[5pt]
+Per-$N$ setup & Reductions, gcd, selected local rows, period collapse when enabled, CRT halves or segmented masks, sorting and retained allocations.\\[5pt]
+Online query & Every visited scalar position, every bitset block, every CRT range query, heap ordering, and full output allocation.\\[5pt]
+Verification & Every exact discriminant, integer root, parity check, and factor-product check. Timing cohorts verify all outputs, without an early factor stop.\\[5pt]
+Index storage & Shared data plus the retained prepared object; measured Python bytes and raw integer payload are distinguished.\\[5pt]
+Peak space & Fresh construction/query allocation samples, including complete output lists; whole-process RSS is separately labeled.\\
+\bottomrule\end{tabular}
+\end{center}
+
+\subsection*{Bit bounds for the compressed representation}
+Let $B$ dominate all operand bit lengths. Odd construction costs
+$O(\ell E B^2)$ with $O(\ell E B)$ output bits; binary construction costs
+$O(EB^2)$ with $O(EB)$ output bits. For $k$ component families and $K$
+final cylinders, CRT costs $O(kKB^2)$ with $O(KB)$ retained and peak bits
+when inverse caches are cleared after each stage, as in the implementation.
+The small public-prime trial validation is covered by these loose bounds.
+
+\subsection*{Explicit-row reporters}
+Put $H=\sum_i m_i$ for the materialized component moduli and let $w$ be
+the machine-word width. Shared flags need $O(H)$ small-word work and payload;
+even-component inverses are separately constructed. Selected row preparation
+costs $O(H+k\lceil B/w\rceil)$ in the measured small-modulus regime.
+The segmented method uses fixed blocks of 4096 integer positions and stores
+periodically tiled masks. Its setup, bit shifts and per-output low-bit extraction
+are charged. Split-CRT operations on a large period require its bit-length costs;
+no unbounded integer operation is assumed constant time.
+
+Exact candidate verification has polynomial bit cost; $O(B^3)$ is a safe
+elementary bound. A candidate-test budget limits the number of emitted values
+tested, not the work required to construct the index or generate those values.
+The source and records expose each part separately.
+
+\clearpage
+\section{Rounded hints with a stable inverse}
+\label{sec:rounded-hints}
+
+An exact polynomial value can encode the factors. Some deliberately rounded
+values retain enough precision to isolate a single integer candidate as well.
+Throughout this section, $N=pq$ with positive integers $p>q\ge1$. Neither
+primality nor a balance promise is needed unless explicitly stated. The
+measurement is an additional supplied input.
+
+\begin{lemma}[A floor bin and a derivative bound]
+\label{lem:rounded-count}
+Let $F$ be continuously differentiable on $x>\sqrt N$, with $F'(x)\ge c>0$.
+Suppose integers $h,E$, with $E\ge0$, certify
+$|h-\lfloor F(p)\rfloor|\le E$. If $p$ lies in one certified residue class
+modulo an integer $a\ge1$, the compatible integer candidates number at most
+\[
+ \boxed{K\le\left\lceil\frac{2E+1}{ac}\right\rceil.}
+\]
+\end{lemma}
+\begin{proof}
+The true value satisfies $h-E\le F(p)<h+E+1$. If there are $K$ compatible
+integers, their first and last are separated by at least $a(K-1)$.
+The mean value theorem therefore gives
+$ca(K-1)\le F(\mathrm{last})-F(\mathrm{first})<2E+1$.
+The strict upper inequality yields the displayed ceiling, including when the
+quotient is integral.
+\end{proof}
+
+For odd $N$, every integer factor is odd, so $a=2$ is available publicly.
+An arbitrary residue class of a factor is not assumed public.
+
+\begin{proposition}[Positive weighted roots]
+\label{prop:positive-rounded}
+For integers $\alpha>\beta\ge0$ and $k\ge1$, put
+\[
+ F_N(x)=\bigl(\alpha x^k+\beta N^kx^{-k}\bigr)^{1/k},
+ \qquad
+ c_{\alpha,\beta,k}
+ =\frac{\alpha-\beta}{(\alpha+\beta)^{(k-1)/k}}.
+\]
+Then $F_N'(x)\ge c_{\alpha,\beta,k}$ on $x\ge\sqrt N$.
+Consequently an exact value of
+$r=\lfloor(\alpha p^k+\beta q^k)^{1/k}\rfloor$
+gives at most $\lceil1/c_{\alpha,\beta,k}\rceil$ integer candidates.
+\end{proposition}
+\begin{proof}
+Write $t=N/x^2\in(0,1]$. Differentiation gives
+\[
+ F_N'(x)=
+ \frac{\alpha-\beta t^k}{(\alpha+\beta t^k)^{(k-1)/k}}
+ \ge \frac{\alpha-\beta}{(\alpha+\beta)^{(k-1)/k}}.
+\]
+The numerator is minimized and the denominator maximized at $t=1$.
+Apply Lemma~\ref{lem:rounded-count}.
+\end{proof}
+
+\begin{corollary}[Single-candidate positive hints]
+The hint $\lfloor\sqrt{3p^2+q^2}\rfloor$ gives at most one integer candidate.
+If $N$ is odd, $\lfloor\sqrt{2p^2+q^2}\rfloor$ gives at most one odd
+candidate. More generally,
+$\lfloor(3p^k+q^k)^{1/k}\rfloor$ gives at most one odd candidate for every
+$k\ge1$.
+\end{corollary}
+\begin{proof}
+The respective derivative bounds are $1$, $1/\sqrt3>1/2$, and
+$2/4^{(k-1)/k}>1/2$. Use stride $1$ in the first case and stride $2$ in the
+others.
+\end{proof}
+
+The uniform derivative certificate $c_{\alpha,\beta,k}\ge1$ is equivalent to
+$(\alpha-\beta)^k\ge(\alpha+\beta)^{k-1}$. This classifies that certificate;
+it is not a classification of every possible injectivity phenomenon.
+
+\clearpage
+\subsection{Negative powers and certified errors}
+
+\begin{theorem}[A family of rounded differences]
+\label{thm:negative-rounded}
+For every integer $k\ge1$, the exact supplied hint
+\[
+ \boxed{r_k=\left\lfloor(p^k-q^k)^{1/k}\right\rfloor}
+\]
+leaves at most one integer larger-factor candidate. If instead
+$|h-r_k|\le E$ is certified, at most $2E+1$ integer candidates remain.
+For odd $N$, at most $E+1$ odd candidates remain.
+\end{theorem}
+\begin{proof}
+On $x>\sqrt N$, define
+$D_{N,k}(x)=(x^k-N^kx^{-k})^{1/k}$ and write $t=N/x^2\in(0,1)$. Then
+\[
+ D_{N,k}'(x)=
+ \frac{1+t^k}{(1-t^k)^{(k-1)/k}}>1.
+\]
+For $k=1$ the denominator is $1$ and the numerator exceeds $1$.
+For $k>1$ the denominator is less than $1$ and the numerator exceeds $1$.
+Lemma~\ref{lem:rounded-count} with $c=1$ proves all three claims:
+$\lceil(2E+1)/2\rceil=E+1$.
+\end{proof}
+
+These statements hold for unequal positive integer factors, including
+composite factors. A valid hint plus the product identifies an integer
+candidate; a final division checks that it really is a factor.
+
+\paragraph{A wider signed family.}
+For integers $\alpha\ge\gamma\ge1$, the same conclusion holds for
+$\lfloor(\alpha p^k-\gamma q^k)^{1/k}\rfloor$. Indeed,
+\[
+ \frac{d}{dx}
+ \bigl(\alpha x^k-\gamma N^kx^{-k}\bigr)^{1/k}
+ =
+ \frac{\alpha+\gamma t^k}
+      {(\alpha-\gamma t^k)^{(k-1)/k}}
+ \ge \alpha^{1/k}\ge1.
+\]
+The expression is positive on the stated domain. Its inverse has a uniform
+Lipschitz bound at most $1$.
+
+\paragraph{Why the choice of measurement matters.}
+For the ordinary sum $s=p+q$, the larger-factor inverse is
+$P(s)=(s+\sqrt{s^2-4N})/2$ and
+\[
+ P'(s)=\frac{p}{p-q}.
+\]
+That derivative becomes large near equal factors. In contrast, a certified
+error in a rounded negative-root hint yields a factor interval of width
+less than $2E+1$, uniformly over the whole domain. The positive
+$(\alpha,\beta,k)=(3,1,2)$ measurement has the same uniform bound.
+This is a statement about error propagation from a supplied measurement.
+
+\paragraph{Parity improves the older quadratic hint too.}
+For $\lfloor\sqrt{3p^2+2q^2}\rfloor$, the derivative bound is $1/\sqrt5$.
+An exact reading therefore leaves at most three integers, and at most two
+odd integers. The three-integer bound is attained at
+$N=38021=197\cdot193$: the reading is $436$ and the complete integer
+candidate interval is $[195,197]$.
+
+\paragraph{Precision is part of the input.}
+Increasing both weights scales the displayed value and its derivative.
+Such scaling can ask for more absolute precision while leaving the
+underlying inference problem unchanged. The useful quantities to report
+are the certified error $E$, the derivative bound $c$, the candidate
+count, and the cost of producing the measurement. A small empirical
+prediction error is not a certificate of coverage.
+
+\clearpage
+\subsection{Exact inverse endpoints using integer roots}
+
+Use the common notation
+\[
+ F_N(x)=\bigl(\alpha x^k+\beta N^kx^{-k}\bigr)^{1/k},
+\]
+where either $\alpha>\beta\ge0$ or $\alpha\ge-\beta\ge1$.
+Both cases are strictly increasing on $x>\sqrt N$. Above the endpoint
+minimum, their inverse on this branch is
+\[
+ P(y)=
+ \left(
+ \frac{y^k+\sqrt{y^{2k}-4\alpha\beta N^k}}{2\alpha}
+ \right)^{1/k}.
+\]
+To derive it, set $z=x^k$ and solve
+$\alpha z^2-y^kz+\beta N^k=0$; the larger root is the required branch.
+
+\begin{proposition}[Exact integer endpoint construction]
+\label{prop:rounded-endpoint}
+Let $T>0$ be an integer. If
+$T^{2k}\le(\alpha+\beta)^2N^k$, the least admissible integer with
+$F_N(x)\ge T$ is $\lfloor\sqrt N\rfloor+1$. Otherwise form
+\[
+ \begin{aligned}
+ A&=T^k,\qquad C=N^k,\\
+ d&=\isqrt(A^2-4\alpha\beta C),\\
+ z_0&=\left\lfloor\frac{A+d}{2\alpha}\right\rfloor,
+ \qquad x_0=\operatorname{iroot}_k(z_0).
+ \end{aligned}
+\]
+Start with $x_0$ if
+$\alpha x_0^{2k}+\beta N^k=T^kx_0^k$, and with $x_0+1$ otherwise.
+Clamp this result below to $\lfloor\sqrt N\rfloor+1$ and above to $N+1$.
+The answer, denoted $\operatorname{first}_{\ge}(T)$, is the first admissible
+integer in $[\lfloor\sqrt N\rfloor+1,N]$ meeting the threshold, or the
+sentinel $N+1$ if none exists.
+\end{proposition}
+\begin{proof}
+The endpoint minimum satisfies
+$F_N(\sqrt N)^{2k}=(\alpha+\beta)^2N^k$, proving the first case.
+In the other case the discriminant is nonnegative and the inverse formula
+applies. The difference between its square root and $d$ belongs to $[0,1)$.
+Since $A+d$ and $2\alpha$ are integers, adding that difference before division
+cannot cross the next integer. Hence $z_0=\lfloor P(T)^k\rfloor$ and
+$x_0=\lfloor P(T)\rfloor$.
+The equality test detects an integral root; otherwise the ceiling is $x_0+1$.
+On the admissible branch this is precisely the first integer meeting the
+threshold. A possible lower-root coincidence below $\sqrt N$ is removed by
+the lower clamp. The upper clamp implements the sentinel.
+\end{proof}
+
+For $T\le0$, define $\operatorname{first}_{\ge}(T)=\lfloor\sqrt N\rfloor+1$.
+The complete inclusive interval for a supplied reading and error is therefore
+\[
+ \boxed{
+ [L,U]=
+ [\,\operatorname{first}_{\ge}(h-E),\
+    \operatorname{first}_{\ge}(h+E+1)-1\,].
+ }
+\]
+It may be empty. Its members need not divide $N$.
+
+For a valid exact hint in a one-integer-candidate family,
+$p=\lceil P(r+1)\rceil-1$.
+The ceiling minus one preserves the strict upper bin boundary, including
+when $P(r+1)$ is integral. For a one-odd-candidate family, take the greatest
+odd integer below that boundary. Verify the resulting division and the hint.
+
+\clearpage
+\subsection{Recovery costs and the remaining input requirement}
+
+The endpoint algorithm uses exact powers, square roots, integer division,
+and integer root extraction. It does not evaluate a floating-point radical.
+For $k=2$, each endpoint requires two integer square roots and a constant
+number of big-integer arithmetic operations. The companion code also retains
+an independent bisection implementation, based on the exact comparison
+\[
+ F_N(x)\ge T
+ \quad\Longleftrightarrow\quad
+ \alpha x^{2k}+\beta N^k\ge T^kx^k.
+\]
+Differential checks compare the complete integer intervals, including their
+strict upper endpoints.
+
+\paragraph{Parameter sizes.}
+Let $b$ be the bit length of $N$, let
+$h_0$ be the bit length of $|h|+E+1$, and let $w$ bound coefficient lengths.
+The intermediate integers have
+$D=O(k(b+h_0)+w)$ bits. Degree is charged as a parameter: an exponentially
+large degree encoded in a few bits does not imply polynomial-size arithmetic.
+The generic degree-root routine in the companion code uses integer bisection;
+the quadratic routine uses the standard integer square-root operation.
+
+\paragraph{The six costs.}
+There is no shared table, so $T_{\rm build}=0$ and $S_{\rm index}=0$.
+Per-input setup includes validation and forming $N^k$ and threshold powers.
+Online work comprises two inverse endpoint evaluations and candidate emission.
+Verification checks division and the supplied floor inequality.
+For fixed coefficients and degree, with supplied estimate/error bit length
+$h_0=O(b)$, streaming $K$ candidates costs at most
+$O(Kb^2)$ verification bit operations with schoolbook arithmetic.
+Working storage is $O(D)$ bits, apart from runtime overhead; materializing the
+candidate list adds $O(Kb)$ bits.
+
+The reference bisection uses $O(b)$ comparisons, giving a conservative
+$O(b^3)$ bit bound for fixed coefficients and degree and $O(b)$-bit readings.
+The exact quadratic inverse removes that factor-range bisection loop.
+It does not remove the cost of obtaining its input reading.
+
+\begin{corollary}[Two conditional recovery regimes]
+For fixed weights and degree, a certified error $E=\operatorname{poly}(b)$
+permits polynomial-time recovery by enumeration and verification.
+More generally this conclusion holds when the represented arithmetic is
+polynomial-size and $(2E+1)/c=\operatorname{poly}(b)$.
+For the families with $c\ge1$, a supplied
+$E=O(N^{1/4-\varepsilon})$, with fixed $\varepsilon>0$, produces a factor
+interval of width $O(N^{1/4-\varepsilon})$.
+In the standard partial-factor setting, Coppersmith's theorem gives
+polynomial-time recovery from such an interval~\cite[Section 11]{coppersmith}.
+\end{corollary}
+\begin{proof}
+The first claims follow from Lemma~\ref{lem:rounded-count}, the endpoint
+algorithm, and exact division. For the final claim, the interval width is
+less than $(2E+1)/c$. Its endpoint supplies an approximation to the larger
+factor at the stated precision; apply the cited partial-factor theorem.
+\end{proof}
+
+The qualification on $c$ is necessary. Binary-encoded positive weights
+$\alpha\approx\beta$ can make $1/c$ exponentially large in their description
+length even when $E$ is small. The displayed fixed quadratic choices and the
+negative-root families have the stated uniform bounds.
+
+The algorithms here receive a hint or a certified estimate. An algorithm
+starting with $N$ alone must additionally construct that input and charge its
+time and space. These results specify sufficient targets and their precision;
+they do not supply an $N$-only hint generator.
+
+
+\clearpage
+\section{Joint coordinates and concrete hint examples}
+The atlas can search several factor coordinates at once. Their correlations
+must be retained, rather than treating every marginal set as independent data.
+
+\begin{theorem}[An exact joint linear image]
+Let $m$ be odd, $\gcd(N,m)=1$, and set
+$u=ap+bq$, $v=cp+dq$ modulo $m$. If $D=ad-bc$ is a unit modulo $m$,
+the complete joint image of the local product equation is
+\[
+ \boxed{(du-bv)(av-cu)\equiv D^2N\pmod m.}
+\]
+It has exactly $\varphi(m)$ elements.
+\end{theorem}
+\begin{proof}
+The linear map is invertible:
+$p=(du-bv)/D$ and $q=(av-cu)/D$.
+Substitution in $pq=N$ gives the stated equation in both directions.
+Every unit $p$ has exactly one partner $q=N/p$, and the invertible map
+preserves this cardinality.
+\end{proof}
+For the sum and gap this becomes $s^2-\delta^2=4N\bmod m$.
+At $m=101$, $N=1$, the sum and gap each have $51$ possible residues.
+Their marginal Cartesian product has $2601$ entries, but exactly $100$ pairs
+are jointly compatible. Projecting those pairs back onto the sum gives its
+original row. Thus joint bookkeeping helps multidimensional representations
+without manufacturing a second independent restriction on the same sum.
+
+\subsection*{The parity improvement is visible on a small input}
+Take $N=323=19\cdot17$ and
+\[
+ r=\left\lfloor\sqrt{2(19)^2+(17)^2}\right\rfloor=31.
+\]
+The complete integer interval compatible with this rounded measurement is
+$[18,19]$. Since $N$ is odd, the larger divisor is odd and only $19$ remains.
+Division gives $17$ and verifies the factorization.
+
+For comparison, at $N=38021=197\cdot193$ the older measurement
+$\lfloor\sqrt{3p^2+2q^2}\rfloor=436$ has integer interval $[195,197]$.
+This attains its three-integer bound, while parity leaves at most two values.
+The coefficient choice changes the inverse conditioning and the absolute
+precision requested. These are exact conditional reductions; the experiment
+does not obtain either hint from $N$ alone.
+
+\includegraphics[width=.95\linewidth]{figures/conditioning.pdf}
+
+\clearpage
+\section{Finite verification with reproducible boundaries}
+All counts below refer to explicit finite ranges and machine-readable records.
+The preceding proofs supply the general arguments. No unrecorded earlier scan
+is reused, and no finite census is presented as a complexity lower bound.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.47\linewidth}r@{}}\toprule
+Audit & Checked instances\\\midrule
+Complete prime-power product rows & 5,981\\
+Ordered unit-pair evaluations in that audit & 2,974,553\\
+Odd-prime parent lift multiplicities & 94,193\\
+General reporter local rows, moduli through 64 & 1,259\\
+Complete reporter interval comparisons & 388\\
+Small-factor recoveries, three methods & 192\\
+Budget and absence cases & 384\\
+Adaptive component cases & 2,189\\
+Adaptive complete residue positions & 1,145,852\\
+Exact rounded-hint intervals & 66,048\\
+Uncertain rounded-hint intervals & 16,224\\
+Large integer-factor controls & 18\\
+\bottomrule\end{tabular}
+\end{center}
+
+\subsection*{What is independently compared}
+Prime-power rows are compared with direct enumeration of
+$x+Nx^{-1}$ over every unit. Expanded cylinders must equal that reference set,
+have no overlaps, and have the proved cardinality. Interval audits include
+negative endpoints, singleton intervals, empty intervals, and period crossings.
+Rank selection is checked against explicit sorted values.
+
+The reporter audit compares scalar, segmented and split-CRT output with an
+independent complete predicate scan. It includes 2048-bit endpoints and
+intervals longer than a period. Sixty-four freshly generated, exactly prime,
+balanced semiprimes are factored by all three methods. Factor labels do not
+enter a reporter or its preparation.
+
+Adaptive reduction is checked against the original full local row and complete
+interval outputs. The timed studies add 405 original-reporter and 252 adaptive
+ordered-output equality checks.
+
+Rounded-hint verification uses all $8256$ odd positive pairs
+$1\le q<p\le257$ across eight families, including composite factors and $q=1$.
+Closed-form integer endpoints are compared with independent integer bisection.
+The eighteen 128-, 512-, and 2048-bit controls have known integer factors,
+without a primality claim. Their factors generate supplied hints and are used
+afterward to validate the decoded result.
+
+\subsection*{Source integrity}
+JSON records include source hashes, public input manifests, parameter ranges,
+raw timings, and machine information. The canonical companions use only the
+Python standard library; figure generation additionally uses NumPy and Matplotlib.
+Assertions passed throughout. No lattice recovery stage is implemented here.
+
+\clearpage
+\section{Measured extraction on identical windows}
+We compared three complete increasing-output implementations on the same
+public integer, moduli, endpoints, and verification rule. Kernel inputs have
+32, 128, 512, 1024 and 2048 bits and are deterministic coprime odd integers;
+they are not asserted to be semiprimes. Each has nested windows of
+4096, 65536 and 1048576 integer positions, starting at
+$L=\lceil\sqrt{4N}\rceil+4(N\bmod1009)$ with inclusive endpoint $U=L+W-1$.
+
+The following uses the same 2048-bit input and the largest window. Values are
+three-round medians of \emph{complete ordered extraction}, including allocation
+of the entire output list. Exact square checks are timed separately.
+
+\begin{center}\small\input{reporting-table.tex}\end{center}
+
+\includegraphics[width=\linewidth]{figures/reporting.pdf}
+
+The prime base is $(4,3,5,7,11,13)$; powers use
+$(4,27,25,49,11,13)$; the wider prime base adds $17,19,23$ to the prime base.
+Different bases impose different predicates, so their survivor counts are shown.
+
+For the prime-power base, the median first-query totals including shared build,
+per-$N$ setup, extraction and exact verification of every output were
+\textbf{173.743 ms scalar, 7.749 ms segmented, and 6.316 ms split CRT}.
+The split half sizes were $96+315$, versus $30240$ full CRT residues.
+For the wider prime base, the halves were $360+972$, versus $349920$ full
+residues. Its retained split index used $51794$ measured Python bytes;
+the traced peak including all $818$ big-integer outputs was $201074$ bytes.
+
+\subsection*{Measurement conditions}
+CPython 3.12.14, Linux x86-64, Intel Xeon Platinum 8573C, pinned to CPU 0;
+the virtual host remained shared. Method order rotated over three rounds.
+The amortized ledger uses $Q=5$ distinct inputs with three queries each,
+charging one shared build and one setup per input. Full records retain cold
+and warm costs. These observations establish an implementation improvement
+on the declared tasks; they do not forecast whole-key RSA factorization.
+
+\clearpage
+\section{An adaptive improvement on the public RSA inputs}
+The extra adaptive experiment applies the proved period replacements before
+constructing the two CRT halves. Its shared build includes both full fallback
+tables and every reduced table it might select. This extra shared cost is
+included even when a particular input does not benefit.
+
+For the public RSA-2048 challenge integer~\cite{rsa2048},
+$N\equiv5\bmod8$ and $(N\mid3)=(N\mid5)=(N\mid7)=-1$.
+Consequently the declared base
+\[
+ (1024,27,25,49,11,13)
+ \quad\longrightarrow\quad
+ (32,3,5,7,11,13)
+\]
+preserves the accepted set of integers exactly.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Quantity & Original split CRT & Adaptive split CRT\\\midrule
+Period & 4,843,238,400 & 480,480\\
+Half-set sizes & $1260+2880$ & $15+24$\\
+Retained index bytes & 227,278 & 67,083\\\midrule
+\multicolumn{3}{@{}l}{Same 4096-position window; two survivors}\\
+Setup, $\mu$s & 1,512.61 & 76.44\\
+Complete ordered emission, $\mu$s & 1,130.16 & 20.09\\
+Cold total, $\mu$s & 3,045.75 & 507.77\\\midrule
+\multicolumn{3}{@{}l}{Same 1048576-position window; 783 survivors}\\
+Cold total, ms & 5.521 & 3.090\\
+\bottomrule\end{tabular}
+\end{center}
+
+These challenge windows start at $L=\lceil\sqrt{4N}\rceil$ and end at
+$L+W-1$, for the displayed inclusive width $W$.
+The cold total includes shared build, setup, full ordered output, and exact
+integer verification of all survivors. Times are three-round medians on the
+same pinned CPU. The 4096-position example improves by about sixfold in the
+all-cost measure; the larger-window gain is smaller because verification
+accounts for more of the remaining work.
+
+For RSA-280~\cite{rsa280}, the product is a quadratic residue modulo $3,5,7$.
+Those odd powers correctly remain in the adaptive base. Its binary predicate
+still stabilizes at $32$. The records include the no-odd-reduction case and
+its adaptive-selection overhead, rather than assuming every input improves.
+
+\takeaway{\textbf{A useful input-dependent decision.}
+The quadratic character determines whether a prime-power table contains any
+new restriction. Collapsing a redundant component can reduce setup, index
+memory, and query work while preserving every candidate.}
+
+The adaptive audit checked $2189$ component cases, including $1328$ actual
+reductions, and $144$ complete intervals. The timed study checked $252$
+complete ordered outputs. No factor of either public challenge was found.
+
+\clearpage
+\section{Exact counts over challenge-sized intervals}
+The compressed-index study uses the published RSA-280 and RSA-2048 integers,
+with no factor labels and no balance assumption. Under their two-prime promise,
+the unconditional interval used is
+\[
+ L=\left\lceil2\sqrt N\right\rceil,\qquad
+ U=\left\lfloor N/3\right\rfloor+3.
+\]
+Indeed the smaller odd prime $q\ge3$, and $q+N/q$ decreases on
+$[3,\sqrt N]$. This proves the upper endpoint.
+
+Every profile requests exponent $1024$ for the binary component; both inputs
+are $5\bmod8$, so this actually uses two classes modulo $32$.
+The table reports the \emph{effective} period, the least common multiple
+of the represented cylinder moduli, not merely the requested product.
+Selection asks for the middle modular survivor in the full interval.
+
+\begin{center}\small\input{compressed-table.tex}\end{center}
+
+For RSA-280, the $3^{1024}$ profile represents a period of
+$32\cdot3^{1024}$, with $1629$ bits, using only $2048$ disjoint classes.
+An exact whole-interval count takes about $1.45$ ms in the recorded run;
+selecting the middle survivor takes about $1.33$ seconds. The resulting
+survivor count still has $919$ bits.
+
+For RSA-2048, all those powers of $3$ collapse. Its $3^{1024}$ profile has
+only two classes and effective period $96$. The mixed $3^{16}5^87^4$
+profile has twelve classes and effective period $3360$; the surviving count
+has $2038$ bits. The small index is useful for exact navigation but does not
+mean the hidden factor sum has been localized.
+
+\subsection*{Costs and verification}
+The direct compressed constructor has no shared table, so
+$T_{\rm build}=0$ and all construction is $T_{\rm setup}$.
+Count, select, and verification are measured separately, with three rounds
+pinned to CPU 1. A separate untimed pass traces fresh index and query
+allocations. RSS covers the entire process. The selected values are checked
+by independent prime-power square criteria, prefix-rank boundaries, and an
+exact integer discriminant check. None yielded a proper factorization.
+
+Nominal period, effective period, cylinder count, exact density, full interval
+endpoints, exact survivor counts, selected values, and all six costs are
+retained in \texttt{compressed\_benchmark.json}.
+
+\clearpage
+\section{What would convert these tools into recovery?}
+These constructions now support three different kinds of complete, checkable
+operations: exact local filtering from $N$, efficient reporting or counting
+within declared constraints, and recovery from a supplied calibrated hint.
+A successful factoring algorithm must connect them while paying for each step.
+
+\begin{proposition}[Guaranteed list reduction]
+Suppose a procedure given only a two-prime $N$ produces a list $C(N)$
+guaranteed to contain $p+q$. If list generation costs $T(N)$ and the list
+contains $K(N)$ values, then factoring costs
+$T(N)+K(N)\poly(b)$, including exact verification.
+\end{proposition}
+\begin{proof}
+Apply the discriminant decoder to every list entry. The guaranteed true
+sum passes and gives proper factors; multiplication verifies the result.
+\end{proof}
+
+Polynomial generation and polynomial list size would therefore give
+polynomial-time factoring. A useful average-case or restricted-family
+improvement should instead state its distribution, input promise, coverage,
+and failure behavior. The local cardinality formulas alone do not imply a
+short list in an exponentially long interval.
+
+\subsection*{The next optimization questions are now concrete}
+\begin{enumerate}
+\item \textbf{Choose the representation by workload.}
+Use shared tables for small recurring components, cylinders for deep
+prime powers, segmentation for short dense windows, and split CRT when
+the half lists and interval hit count justify its setup.
+\item \textbf{Optimize the full cost.}
+Compare build plus setup plus extraction plus verification; report cold
+and amortized results on distinct products. Balance CRT halves by
+actual row cardinality and include output ordering and memory.
+\item \textbf{Find a certified N-only hint.}
+The rounded-root families have uniformly stable inverses. A proposed
+estimator must prove an absolute-error guarantee or report empirical
+coverage separately. Their decoder does not compute the estimate.
+\item \textbf{Distinguish survivor rank from factor direction.}
+Exact prefix counts locate modular survivors, whereas a true higher/lower
+oracle must determine the side containing the actual factor sum.
+\end{enumerate}
+
+\subsection*{A precise comparison target}
+If a new construction supplies the actual residue $s\bmod M$ and a certified
+interval of width $W$, at most $\lfloor W/M\rfloor+1$ candidates remain.
+If it supplies $r$ possible residue classes instead, the bound becomes
+$r(\lfloor W/M\rfloor+1)$. Both the class count and the extraction cost
+are part of the target. The present compact representations improve those
+operations while preserving their exact mathematical scope.
+
+\clearpage
+\section{Reproduction and references}
+All material is under
+\href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/residue-lifts}
+{\texttt{problems/rsa/papers/residue-lifts}}.
+Code and records have corresponding \texttt{code/residue-lifts} and
+\texttt{artifacts/residue-lifts} directories.
+
+From the repository root:
+\begin{verbatim}
+python3 problems/rsa/code/residue-lifts/verify_theorems.py
+python3 problems/rsa/code/residue-lifts/verify_theorems.py \
+  --benchmark --cpu 1
+python3 problems/rsa/code/residue-lifts/benchmark.py
+python3 problems/rsa/code/residue-lifts/adaptive_benchmark.py
+python3 problems/rsa/code/residue-lifts/verify_rounded_hints.py \
+  --output problems/rsa/artifacts/residue-lifts/rounded-verification.json
+python3 problems/rsa/code/residue-lifts/make_figures.py
+\end{verbatim}
+CPU affinity is optional; choose a CPU in the process's allowed set, or omit
+the flag. The exact results should reproduce; timing and allocation values
+depend on the host. Compile \texttt{paper.tex} from its own directory after
+generating the figures and tables. The numerical measurements in the manuscript
+refer to the archived canonical run.
+
+\begin{thebibliography}{9}
+\bibitem{bower}
+A. Bower, R. Evans, V. Luo, and S. J. Miller.
+\emph{Coordinate sum and difference sets of $d$-dimensional modular hyperbolas}.
+2012. Exact prime-power cardinalities, Theorems 3.3 and 3.6.
+\url{https://arxiv.org/abs/1212.2930}.
+
+\bibitem{hittmeir}
+M. Hittmeir. \emph{Integer factorization as subset-sum problem}.
+Journal of Number Theory, 2023.
+\url{https://doi.org/10.1016/j.jnt.2023.02.010}.
+Corrected preprint version 2, November 9, 2026:
+\url{https://arxiv.org/html/2205.10074v2}.
+See Theorem 3.5, Lemma 7.2, Algorithm 6.1, and Proposition 6.2.
+
+\bibitem{coppersmith}
+D. Coppersmith. \emph{Small Solutions to Polynomial Equations, and Low
+Exponent RSA Vulnerabilities}. Journal of Cryptology 10 (1997), 233--260.
+Section 11, Theorems 4--5.
+\url{https://doi.org/10.1007/s001459900030}.
+
+\bibitem{rsa280}
+RSA Inc. \emph{RSA Factoring Challenge: RSA-280}.
+RSA Laboratories challenge reproduced with permission by MysteryTwister,
+January 2012.
+\url{https://mysterytwister.org/media/challenges/pdf/mtc3-rsa-11-en.pdf}.
+
+\bibitem{rsa2048}
+RSA Inc. \emph{RSA Factoring Challenge: RSA-2048}.
+RSA Laboratories challenge reproduced with permission by MysteryTwister,
+January 2012.
+\url{https://dev.mysterytwister.org/media/challenges/pdf/mtc3-rsa-38-en.pdf}.
+\end{thebibliography}
+
+{\small\color{muted}This paper reports completed proofs and reproducible,
+scoped computations. A general polynomial-time classical factorization
+algorithm and an N-only generator for the new rounded hints are not established.}
+
+\end{document}

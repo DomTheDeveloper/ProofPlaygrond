@@ -104,6 +104,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [The Residue Engine: Prime-Power Lifts, Compressed Sieves, and Rounded Factor Hints](problems/rsa/papers/residue-lifts/) · [PDF](problems/rsa/papers/residue-lifts/paper.pdf) · [LaTeX](problems/rsa/papers/residue-lifts/paper.tex) · [Exact checks and code](problems/rsa/code/residue-lifts/)
+
 - [One Product, Many Characters](problems/rsa/papers/index-map/) · [PDF](problems/rsa/papers/index-map/paper.pdf) · [LaTeX](problems/rsa/papers/index-map/paper.tex) · [Exact checks](problems/rsa/code/index-map/)
 
 - [The Missing Sum: Algebra, Residues, and the Road to RSA Factoring](problems/rsa/papers/missing-sum/) · [PDF](problems/rsa/papers/missing-sum/paper.pdf) · [LaTeX](problems/rsa/papers/missing-sum/paper.tex) · [Proof checks](problems/rsa/code/missing-sum/)

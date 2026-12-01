@@ -225,6 +225,7 @@ These proof files accompany the larger dossiers in the mathematics bibliography.
 
 These established problem pages provide the paper, its source, and the supporting formalization or exact certificate where available.
 
+- **The Residue Engine** — complete written proofs of prime-power lifting, compressed residue counts and selection, CRT reporting, and conditional rounded-hint recovery. · [Paper](../rsa/papers/residue-lifts/paper.pdf) · [LaTeX](../rsa/papers/residue-lifts/paper.tex) · [Exact checks](../rsa/code/residue-lifts/) · [Sources and evidence](../rsa/papers/residue-lifts/)
 - **When One Block Contains a Shortest Vector** · [Paper](../lattice-support/paper.pdf) · [LaTeX](../lattice-support/paper.tex) · [Lean](https://github.com/DomTheDeveloper/math/tree/main/problems/lattice-support/lean) · [Problem page](../lattice-support/)
 - **Residue crossings and the factor sum modulo eight** · [Proof](../rsa/papers/residue-crossings/paper.pdf) · [TeX](../rsa/papers/residue-crossings/paper.tex) · [Independent checks](../rsa/code/atlas-maps/check_crossings.py)
 - **The fourth-root limit for Eisenstein arc certificates** · [Complete proof](../rsa/papers/eisenstein-arcs/paper.pdf) · [TeX](../rsa/papers/eisenstein-arcs/paper.tex) · [Source and checks](../rsa/code/atlas-maps/)

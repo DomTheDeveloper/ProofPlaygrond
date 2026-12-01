@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Residue Engine · Mathematics work</title>
+<meta name="description" content="Complete prime-power lifting proofs, compressed exact residue constraints, measured CRT extraction, and certified rounded factor hints.">
+<style>
+:root{--ink:#142c42;--teal:#007f83;--line:#d4dddd;--muted:#5f6d77}*{box-sizing:border-box}body{margin:0 auto;padding:2rem 1.2rem 3rem;max-width:50rem;font:18px/1.6 Georgia,serif;color:var(--ink);background:#fff}a{color:var(--teal);text-underline-offset:.15em}a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}nav,footer,.meta,.files{font-family:Arial,sans-serif;font-size:.9rem}nav{border-bottom:1px solid var(--line);padding-bottom:1rem}h1{font-size:clamp(2.8rem,7vw,4.3rem);line-height:1.05;margin:2rem 0 .5rem;letter-spacing:-.035em}h2{font-size:1.4rem;margin:1.8rem 0 .5rem}p{margin:.7rem 0 1rem}.subtitle{font-size:1.4rem;line-height:1.4}.meta{color:var(--muted)}.files{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;margin:1.3rem 0 1.5rem;padding:1rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.lead{font-size:1.15rem}li{margin:.45rem 0}.formula{font-size:1.15rem;text-align:center;background:#f0f5f6;padding:1rem;overflow-wrap:anywhere}footer{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem}code{font-size:.85em}@media(max-width:35rem){body{font-size:17px}h1{margin-top:1.5rem}}
+</style>
+</head>
+<body>
+<nav><a href="../../../../">Mathematics work</a> / <a href="../../">RSA and factorization</a></nav>
+<main>
+<h1>The Residue Engine</h1>
+<p class="subtitle">Prime-Power Lifts, Compressed Sieves, and Rounded Factor Hints</p>
+<p class="meta">by @domthedeveloper · November 30, 2026</p>
+<div class="files"><a href="paper.pdf">Read PDF</a><a href="paper.tex">LaTeX source</a><a href="../../code/residue-lifts/">Reproducible code</a><a href="../../artifacts/residue-lifts/">Measurements and exact checks</a></div>
+<p class="lead">Public residues constrain the sum of two hidden factors. This follow-up to <a href="../missing-sum/">The Missing Sum</a> proves which extra digits help, compresses the resulting constraints, and measures complete candidate extraction.</p>
+<p class="formula">N = pq &nbsp; · &nbsp; s = p + q &nbsp; · &nbsp; s² − 4N = (p − q)²</p>
+<h2>Complete constructive results</h2>
+<ul>
+<li>Exact odd-prime and binary lifting laws, including cases where higher powers add no restriction.</li>
+<li>Disjoint arithmetic progressions that represent large local rows compactly and support exact interval counts and ranked selection.</li>
+<li>Two-list CRT reporting and an adaptive preparation rule that preserves every candidate.</li>
+<li>Certified recovery from specified rounded factor measurements, including negative terms and uncertain hints.</li>
+</ul>
+<h2>What the executable evidence establishes</h2>
+<p>The local audit checks 5,981 complete prime-power product rows. The reporting studies compare identical complete sorted outputs in 405 original and 252 adaptive timed queries. All comparisons pass, with build, setup, query, verification, and memory costs recorded separately.</p>
+<p>For a declared 4,096-position window on the public RSA-2048 integer, adaptive preparation preserves the same two survivors while reducing the recorded cold total from about 3.046 ms to 0.508 ms. Exact counting and ranked selection are also demonstrated over whole declared challenge intervals. These results do not identify the true factor sum, and no challenge factorization is claimed.</p>
+<h2>Scope and attribution</h2>
+<p>The paper gives complete written arguments and finite executable audits. It credits the prime-power results of Bower, Evans, Luo, and Miller and Hittmeir’s modular-hyperbola and two-list framework. The rounded-hint decoder requires its stated hint as input. No new Lean certificate or general polynomial-time classical factoring algorithm is claimed.</p>
+</main>
+<footer><a href="https://domthedeveloper.com/">Personal site</a> · <a href="https://github.com/DomTheDeveloper/math">GitHub repository</a> · <a href="../../../proofs/">Proof catalogue</a></footer>
+</body>
+</html>
