@@ -124,7 +124,7 @@ by Dom the Developer
 
 - [Certified sawtooth decisions for balanced semiprimes](problems/rsa/papers/sawtooth-regulator/paper.pdf) · [Proofs and certificates](problems/rsa/lean/projects/sawtooth-regulator/)
 
-[Harvey–Hittmeir full-family coverage in Lean](problems/rsa/lean/RSA/CoverageCore.lean) proves that each proper split with unequal factors has a row whose finite window contains the true weighted sum. The decoder recovers the split at that index.
+[Harvey–Hittmeir full-family coverage in Lean](problems/rsa/lean/RSA/CoverageCore.lean) proves that each proper split with unequal factors has a row whose finite window contains the true weighted sum. The decoder recovers the split at that index. [A Window for Every Factor Pair](problems/rsa/papers/coverage-core/) · [PDF](problems/rsa/papers/coverage-core/paper.pdf) · [LaTeX](problems/rsa/papers/coverage-core/paper.tex)
 
 [Seven-volume research series](problems/rsa/README.md) · [Lean proofs and conjectures](problems/rsa/lean/) · [Research history](problems/rsa/RESEARCH-INDEX.md) · [Prime-pair atlas work plan](playground/prime-pair-atlas/) · [Sawtooth studies and evidence](problems/rsa/artifacts/sawtooth/).
 

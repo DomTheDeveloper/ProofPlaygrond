@@ -8,7 +8,7 @@ by Dom the Developer
 
 [One Product, Many Characters](../rsa/papers/index-map/) · Complete proofs for the finite-character and residue-fiber statements, with a worked elliptic-curve witness. [PDF](../rsa/papers/index-map/paper.pdf) · [Exact checks](../rsa/code/index-map/)
 
-[Harvey–Hittmeir full-family coverage in Lean](../rsa/lean/RSA/CoverageCore.lean) proves that each proper split with unequal factors has a row whose finite window contains the true weighted sum. The decoder recovers the split at that index.
+[Harvey–Hittmeir full-family coverage in Lean](../rsa/lean/RSA/CoverageCore.lean) proves that each proper split with unequal factors has a row whose finite window contains the true weighted sum. The decoder recovers the split at that index. [A Window for Every Factor Pair](../rsa/papers/coverage-core/) · [PDF](../rsa/papers/coverage-core/paper.pdf) · [LaTeX](../rsa/papers/coverage-core/paper.tex)
 
 [Why nine eighths? The geometry of the Sawtooth window](../rsa/papers/sawtooth-window-geometry/) · [Locating the Sawtooth survivor](../rsa/papers/sawtooth-midpoint-decision/) · [Implicit midpoint counts in Sawtooth Search](../rsa/papers/sawtooth-implicit-ranks/) · [Counting Sawtooth survivors without scanning the interval](../rsa/papers/hurwitz-prefix-ranks/) · [Sawtooth Search IV](../rsa/papers/sawtooth-search-iv/) · [Hurwitz Cutoff Proof](../rsa/papers/hurwitz-cutoff/) · [Checked arithmetic](../rsa/lean/HurwitzCutoffAudit.lean)
 

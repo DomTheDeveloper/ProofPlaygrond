@@ -1,0 +1,395 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=7.1in,paperheight=9.5in,left=.78in,right=.78in,top=.83in,bottom=.8in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype,xcolor,fancyhdr}
+\definecolor{inkblue}{HTML}{244A60}
+\usepackage[colorlinks=true,linkcolor=inkblue,urlcolor=inkblue,citecolor=inkblue,
+pdftitle={A Window for Every Factor Pair},pdfauthor={@domthedeveloper}]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{1em}\linespread{1.08}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\footnotesize\textsc{A Window for Every Factor Pair}}
+\fancyhead[R]{\footnotesize\textsc{Mathematics work}}
+\fancyfoot[R]{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\newtheorem{thm}{Theorem}\newtheorem{lem}[thm]{Lemma}
+\newcommand{\sect}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\gitbase}{https://github.com/DomTheDeveloper/math/blob/474aa305bca4a2687c6103009b4801be6426daa9/problems/rsa}
+\begin{document}
+\thispagestyle{empty}
+{\color{inkblue}\small\textsc{Mathematics work \enspace / \enspace Integer factorization}}\par
+\vspace{.45in}
+{\Huge\bfseries A Window for Every\\[3pt] Factor Pair\par}
+\vspace{.09in}
+{\Large A Lean proof of full-family coverage in the Harvey--Hittmeir search\par}
+\vspace{.20in}
+{\large @domthedeveloper}\par
+November 30, 2026\par
+\vspace{.15in}\noindent{\color{inkblue}\rule{\linewidth}{.7pt}}
+\subsection*{Abstract}
+A weighted sum \(U=aq+bp\) determines a quadratic with roots \(aq\) and \(bp\) when \(N=pq\). A search can use this fact only if one of its rows actually visits \(U\). We give an integer proof of that coverage statement for the full Harvey--Hittmeir row family and connect it to an executable factor-pair decoder in Lean 4.35.0.
+
+For every proper split \(1<p<q\), the public rows contain a cell whose deterministically reduced basis supplies weights \(a,b\). Its offset \(j\) and radius \(\lambda\) satisfy
+\[
+                 aq+bp=j+m^2 i,\qquad 0\le i\le 2\lambda .
+\]
+A lattice estimate bounds the distance to the row center, and a congruence fixes the residue modulo \(m^2\). Euclidean division combines the two into an index, even when the offset is negative. The decoder includes the original ordered pair at that index. The formalization concerns the coverage and recovery argument inside Algorithm 4.3 of Harvey and Hittmeir~\cite{hh}; the cost of finding the successful row is a separate question.
+
+\sect{The coverage statement}\label{sec:theorem}
+Fix a positive integer \(N\) and integers \(m,t\ge1\) with \(\gcd(N,m)=1\). The repository calls \(t\) by the name \lean{m0}. A row is indexed by an interval start \(s\), generated from \(1\) as in Section~\ref{sec:cell}, and a unit residue representative \(1\le\sigma\le m\). The row generator uses \(N,m,t,s,\sigma\) to produce integer weights \(a,b\). Its step is \(M=m^2\).
+
+\begin{thm}[Full-family coverage and recovery]\label{thm:main}
+Let \(N=pq\) with \(1<p<q\). Put
+\[
+                    \lambda=\ceil{\frac{4\sqrt{N}}{(mt)^{3/2}}}.
+\]
+Among the generated rows with \(s^2<N\), there is a cell containing \(p\) whose public offset \(j\) satisfies
+\[
+          \exists\, i\in\Z,\quad 0\le i\le 2\lambda,\qquad
+                      j+Mi=aq+bp .
+\]
+For the deterministic basis of this cell, the decoder evaluated at \(j+Mi\) includes \((p,q)\).
+\end{thm}
+
+The hypotheses allow composite factors. For example, \(N=45\) has the two ordered proper splits \((3,15)\) and \((5,9)\); the theorem applies separately to each. A square \(N\) can also be an input when the chosen split has unequal factors. The diagonal split \(p=q\) is outside the stated range.
+
+The proof establishes a stronger intermediate statement. For every integer \(L\ge0\) satisfying
+\begin{equation}
+                 16N\le L^2(mt)^3,                         \label{eq:cap}
+\end{equation}
+the same cell works for \emph{every} reduced basis of its lattice, with the corresponding weights, phase and offset computed afresh. Thus ties in basis reduction cannot invalidate coverage. The final theorem specializes this result to the executable basis and radius.
+
+\sect{Which cell contains the factor?}\label{sec:cell}
+With \(s_0=1\), define the consecutive public boundaries by
+\[
+       s_{n+1}=s_n+\ceil{s_n/t}
+              =s_n+\floor{(s_n+t-1)/t}.
+\]
+Each increment is positive. The half-open intervals \([s_n,s_{n+1})\) therefore meet end to end. To locate \(p\) in the proof, advance while \(s_{n+1}\le p\). The nonnegative integer \(p-s_n\) decreases at each advance, so the process reaches a start \(s\le p<s+\lceil s/t\rceil\). Since \(s^2\le p^2<pq=N\), the public stopping condition includes that start.
+
+\begin{lem}[Cell width]\label{lem:width}
+For \(p\) in this interval, \(0\le t(p-s)<s\).
+\end{lem}
+\begin{proof}
+Write \(h=p-s\). The integer \(h\) is nonnegative and \(h<\lceil s/t\rceil\). Hence \(h\le\lceil s/t\rceil-1<s/t\). Multiplication by \(t>0\) gives the claim, including when \(t\) divides \(s\).
+\end{proof}
+
+Choose \(\sigma=1+((p-1)\bmod m)\). This convention represents the unique class by an integer between \(1\) and \(m\), including \(\sigma=1\) for \(m=1\). Every common divisor of \(\sigma\) and \(m\) divides \(p\), and hence divides both \(N\) and \(m\). Coprimality gives \(\gcd(\sigma,m)=1\). The cell is among those enumerated by the public inputs.
+
+The proof uses \(p\) to identify this cell. A caller who only knows \(N\) can enumerate the starts and unit residues, but the theorem supplies no public rule to pick the successful cell in advance.
+
+\sect{The lattice for a public row}
+Let \(r\) be an integer with \(\sigma r\equiv 1\pmod{m^2}\), and set \(\gamma=(Nr^2)\bmod m\). The admissible weights satisfy
+\[
+                   b=a\gamma+km,\qquad (a,k)\in\Z^2 .
+\]
+This parametrization enforces \(b\equiv aNr^2\pmod m\) exactly. It uses a free integer \(k\), distinct from an index in the final search window.
+
+Map the coefficient pair to the plane by
+\[
+      T(a,k)=(X,Y)=\big(Na,\ t(s^2b-Na)\big).
+\]
+The first transformed coordinate measures the size of \(aN\); the second measures the error in matching \(b\) to the slope \(aN/s^2\). Indeed for \(F(x)=aN/x+bx\), one has \(F'(s)=b-aN/s^2\). The proof below uses an exact finite-difference identity, so this derivative serves only to explain the choice of coordinates.
+
+On the standard coefficient basis, the matrix and its determinant are
+\[
+     T=\begin{pmatrix}N&0\\ t(s^2\gamma-N)&ts^2m\end{pmatrix},
+                   \qquad D=\det T=Nmts^2>0 .
+\]
+If two coefficient vectors \(u,v\) have determinant \(1\) or \(-1\), their transformed vectors have determinant of magnitude \(D\). Reduction uses unimodular operations, retaining this invariant. Consequently the area of the transformed fundamental parallelogram depends on \(N,m,t,s\) alone. Section~\ref{sec:bound} turns this public area into a bound on the first transformed vector.
+
+\sect{The deterministic reduction}
+Let \(u,v\) denote the two current transformed vectors, ordered so that \(A=\|u\|^2\le B=\|v\|^2\). Write \(H=u\cdot v\). The certificate returned by Lean records the unimodular determinant of the coefficient basis and the inequalities
+\begin{equation}
+                   A\le B,\qquad -A\le 2H\le A .             \label{eq:reduced}
+\end{equation}
+If the second test fails, then \(A>0\). A zero first vector would have \(H=0\) and pass the test. Compute
+\[
+         n=\floor{\frac{2H+A}{2A}},\qquad v'=v-nu .
+\]
+This rounds \(H/A\) to the nearest integer with ties towards positive infinity. The change in squared length is
+\[
+                  \|v'\|^2-B=n(nA-2H).
+\]
+It is strictly negative outside the stopping interval. To see this, the floor supplies \(2nA\le 2H+A<2(n+1)A\). If \(n\ge2\), then \(nA<(2n-1)A\le 2H\). If \(n=1\), the failed stopping test and \(2H\ge A\) imply \(2H>A\). If \(n\le-1\), then \(2H<(2n+1)A\le nA\). The remaining possibility \(n=0\) implies \(-A\le2H<A\), where the stopping test already succeeds.
+
+Shearing preserves the determinant. After the shear, order the two vectors by squared length, retaining their order on a tie. The sum of squared lengths is a nonnegative integer that strictly decreases on each recursive call. This proves termination. Finally, orient the first vector so that its first nonzero transformed coordinate is positive. Negation preserves both its length and the two-sided dot-product bound.
+
+\sect{From determinant to coordinate bounds}\label{sec:bound}
+For a reduced transformed basis \((X,Y),(Z,W)\), use the notation \(A,B,H\) from the preceding section. The planar Gram identity reads
+\[
+              AB-H^2=(XW-YZ)^2=D^2 .
+\]
+By \eqref{eq:reduced}, \(AB\ge A^2\) and \(4H^2\le A^2\). Hence \(3A^2\le 4D^2\). The weaker bound \(A\le 2D\) suffices for the window proof and avoids a square root of \(3\) in Lean.
+
+\begin{lem}[Integer coordinate envelope]\label{lem:envelope}
+Suppose \(L\) satisfies \eqref{eq:cap} and put \(K=sLm^2t^2\). Each coordinate of the first reduced vector satisfies \(2|X|\le K\) and \(2|Y|\le K\).
+\end{lem}
+\begin{proof}
+Multiply \eqref{eq:cap} by \(mts^2>0\). Its left side becomes \(16D\); its right side is \(K^2\). Since \(X^2+Y^2=A\le2D\),
+\[
+       (2X)^2\le 4A\le 8D\le K^2,\qquad
+       (2Y)^2\le 4A\le 8D\le K^2 .
+\]
+As \(K\ge0\), comparison of squares bounds both signed coordinates.
+\end{proof}
+
+The slack is intentional. An estimate sharper than \(A\le2D\) would change the available constants. The formal target here is the radius actually used by the row generator. Matching that radius lets the kernel-checked inequality apply to the implemented offset without retuning the search.
+
+\sect{Distance from the center}
+At the interval start \(s\), write the center as \(F(s)=C/s\), where \(C=aN+bs^2\). At the smaller factor, \(F(p)=aq+bp=U\). Introduce two integers
+\[
+                   d=t(p-s),\qquad E=sU-C .
+\]
+Lemma~\ref{lem:width} gives \(0\le d<s\le p\). The exact relation between the lattice coordinates and the displacement is
+\begin{equation}
+                   ps t^2 E=d(pY+dX).                      \label{eq:diff}
+\end{equation}
+For a direct verification, substitute \(X=aN,\;Y=t(s^2b-aN)\), expand the right side, and use \(pq=N\). Equivalently, \(E=(p-s)(bs-aq)\) and \(pY+dX=pts(bs-aq)\).
+
+\begin{lem}[Center bound]\label{lem:center}
+In the matching cell one has
+\[
+                    -sLm^2\le sU-C\le sLm^2 .
+\]
+\end{lem}
+\begin{proof}
+The coordinate envelope gives
+\[
+ |pY+dX|\le p|Y|+d|X|\le \tfrac12(p+d)K\le pK .
+\]
+Multiplying by \(0\le d\le s\) yields \(|d(pY+dX)|\le spK\). The positive multiplier \(pst^2\) in \eqref{eq:diff} cancels, giving \(|E|\le K/t^2=sLm^2\).
+\end{proof}
+
+This supplies the permitted distance from \(C/s\). A row visits only one residue class modulo \(m^2\). The distance estimate by itself would allow integers in every class; the arithmetic choice of \(b\) identifies the class occupied by the true sum.
+
+\sect{Why the residue lifts to modulo \texorpdfstring{\(m^2\)}{m squared}}
+Bézout's identity supplies \(c,e\in\Z\) with \(c\sigma+em=1\). Take \(r=c(2-c\sigma)\). The identity
+\[
+                   \sigma r-1=-(c\sigma-1)^2=-e^2m^2
+\]
+exhibits the required inverse modulo \(m^2\). The public row phase is the least nonnegative remainder
+\[
+                   \tau=(aNr+b\sigma)\bmod m^2 .
+\]
+
+\begin{lem}[Stationary congruence]\label{lem:phase}
+For a split in this residue cell, \(U=aq+bp\equiv\tau\pmod{m^2}\).
+\end{lem}
+\begin{proof}
+The useful factorization of the difference is
+\[
+ U-(aNr+b\sigma)=-aq(\sigma r-1)+(p-\sigma)(b-aqr).
+\]
+The first term is divisible by \(m^2\). For the second, \(m\mid p-\sigma\) by construction. Also \(pr\equiv\sigma r\equiv1\pmod m\). Therefore
+\[
+                   b\equiv aNr^2=aqr(pr)\equiv aqr\pmod m .
+\]
+Both factors of the second term are divisible by \(m\). This proves the congruence, and the choice \(0\le\tau<m^2\) identifies the exact Euclidean remainder.
+\end{proof}
+
+All terms defining \(\tau\) use the public cell and its weights. In the proof \(q\) appears when substituting \(N=pq\); it is absent from the phase computation. The argument includes \(m=1\), when the phase is zero and the progression has unit step.
+
+\sect{Turning the band into a row index}\label{sec:index}
+The offset requires two floors to be tracked with their signs. Write \(M=m^2\) and
+\[
+ k_0=\floor{\frac{C}{sM}},\qquad h=\floor{\frac{U}{M}},\qquad
+ j=M(k_0-L)+\tau .
+\]
+Since \(k_0\le C/(sM)<k_0+1\), the center bound gives
+\[
+        k_0-L\le \frac{U}{M}< k_0+L+1.
+\]
+The strict upper endpoint comes from the floor of the center, even though the error bound permits equality on either side. Taking the floor of \(U/M\) now gives \(k_0-L\le h\le k_0+L\).
+
+\begin{lem}[Index formula]\label{lem:index}
+With \(i=h-k_0+L\), the index satisfies \(0\le i\le2L\) and \(U=j+Mi\).
+\end{lem}
+\begin{proof}
+The bounds follow by subtracting \(k_0-L\). Euclidean division and Lemma~\ref{lem:phase} give \(U=Mh+\tau\). Substitution yields
+\[
+                j+Mi=M(k_0-L)+\tau+M(h-k_0+L)=U .
+\]
+\end{proof}
+
+The common index window thus has \(2L+1\) positions. Equivalently, its half-open representation is \([0,2L+1)\cap\Z\). Since \(M>0\), two indices in the same row cannot produce the same integer \(U\). Different rows may cover the same factor pair. All quotients here round down; truncation toward zero can select a different bucket for a negative center or witness.
+
+\sect{An exact radius using integer arithmetic}
+Set \(B=(mt)^3>0\) and \(T=16N\). The generator first computes
+\[
+                   z=\left\lfloor\sqrt{\floor{T/B}}\right\rfloor .
+\]
+It returns \(z\) when \(Bz^2=T\), and returns \(z+1\) otherwise. Both comparisons can be made over integers of arbitrary size. In particular, rounding a floating-point approximation to \(4\sqrt N/(mt)^{3/2}\) is unnecessary.
+
+\begin{lem}[Radius]\label{lem:radius}
+The returned integer \(\lambda\) is the smallest nonnegative \(L\) with \(BL^2\ge T\).
+\end{lem}
+\begin{proof}
+The defining square-root inequalities are \(z^2\le\lfloor T/B\rfloor<(z+1)^2\). Because the upper endpoint is an integer, they give
+\[
+                           Bz^2\le T<B(z+1)^2 .
+\]
+If the left inequality is an equality, then \(z\) qualifies, and every smaller nonnegative integer has strictly smaller square. In the remaining case \(z\) is too small while \(z+1\) qualifies. These alternatives prove the assertion.
+\end{proof}
+
+The implementation-level lemma \lean{radius_spec} proves exactly the part used in coverage: \(\lambda\ge0\) and \(B\lambda^2\ge16N\). Minimality as just shown identifies the numerical value with the ceiling in Theorem~\ref{thm:main}.
+
+An exact-square test on the integer quotient alone can give the wrong radius. For \(N=77,\ m=3,\ t=2\), the quotient is \(\lfloor1232/216\rfloor=5\) and \(z=2\). More sharply, take \(N=65,\ m=1,\ t=10\): the quotient is \(1\), a perfect square, yet \(1^2\cdot1000<1040\). Only the product test detects that the radius must be \(2\).
+
+\sect{Recovery from a visited integer}
+Assume \(N=pq\), \(p,q>1\), and that the progression has visited the true \(U=aq+bp\). The unimodular coefficient basis guarantees \((a,b)\ne(0,0)\). Indeed \(a=0\) makes \(b=km\); if also \(b=0\), then \(k=0\) and the coefficient determinant vanishes.
+
+When \(ab\ne0\), form the discriminant
+\[
+               \Delta=U^2-4abN=(aq-bp)^2 .
+\]
+Its integer square root is \(|aq-bp|\). The two integers
+\[
+              x_+=\frac{U+\sqrt{\Delta}}2,\qquad
+              x_-=\frac{U-\sqrt{\Delta}}2
+\]
+are \(aq\) and \(bp\) in decreasing order. This reasoning also covers a repeated root, where the two orders coincide. Trying both assignments recovers \(p\) by dividing \(bp\) by \(b\) and \(q\) by dividing \(aq\) by \(a\). Each of these divisions is exact for the correct assignment.
+
+When \(a=0\), compute \(p=U/b\) and \(q=N/p\). When \(b=0\), compute \(q=U/a\) and \(p=N/q\). Both cases use the nonzero coefficient. The public Lean function \lean{decode} retains candidate pairs \((x,y)\) satisfying
+\[
+          1<x,\qquad 1<y,\qquad xy=N,\qquad ay+bx=U .
+\]
+Thus the stated split passes the filter. The conclusion in Lean is list membership, which permits two candidates or repeated entries. Every retained entry satisfies the displayed predicate by construction. A separate existence proof was needed in Section~\ref{sec:index} because the filter can accept the correct split only at a compatible row value.
+
+\sect{Assembling the full-family theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Section~\ref{sec:cell} identifies the start \(s\) of the unique interval containing \(p\) and the unit representative \(\sigma\equiv p\pmod m\). Each is in the finite public domain. Construct a reduced basis for this cell. Termination and unimodularity follow from the strict decrease in the Gauss loop.
+
+Take any integer \(L\ge0\) satisfying \eqref{eq:cap}. Lemma~\ref{lem:envelope} bounds the coordinates of the first basis vector, and Lemma~\ref{lem:center} places the true sum in the center band. Lemma~\ref{lem:phase} fixes its residue. Lemma~\ref{lem:index} supplies the index and the equality \(U=j+m^2i\). These steps use only the reduced-basis inequalities and unimodularity. They apply to each reduced basis of the cell.
+
+Choose the signed, deterministically generated basis and \(L=\lambda\) from Lemma~\ref{lem:radius}. The preceding argument gives a visited value with \(0\le i\le2\lambda\). Substituting that value into the decoder argument gives \((p,q)\in\lean{decode}(N,a,b,j+m^2i)\).
+\end{proof}
+
+\lean{full_family_coverage} accepts a radius certificate \eqref{eq:cap} and quantifies over reduced bases. It can be applied to a different reduction routine after checking its reduced-basis certificate.
+
+\lean{full_family_recovery} fixes the exact basis and radius functions in the repository and concludes decoder membership.
+
+The second statement discharges the existence of the basis as part of the theorem. An implementation could otherwise appear to meet a conditional specification simply because it never returned a basis.
+
+\sect{A negative offset, worked by hand}
+Take \(N=77,\ m=3,\ t=2\) and the split \((p,q)=(7,11)\). The starts are \(1,2,3,5,8,\ldots\). The cell of \(7\) begins at \(s=5\), ends before \(8\), and has \(\sigma=1\). Here \(r=1\), \(\gamma=77\bmod3=2\), and \(\lambda=3\).
+
+In the transformed plane the initial basis is \((77,-54),(0,150)\). The first vector has squared length \(8845\), and the dot product is \(-8100\). Rounding the ratio gives \(n=-1\); adding the first vector to the second gives \((77,96)\). The new dot product is \(745\), so \(2|745|\le8845\). The first vector already has positive first coordinate. Its coefficient pair is \((a,k)=(1,0)\), giving \(b=2\). Hence
+\[
+ C=77+2\cdot25=127,\quad
+ k_0=\floor{127/45}=2,\quad \tau=(77+2)\bmod9=7 .
+\]
+The offset \(j=9(2-3)+7=-2\) is negative. The complete window is
+\[
+\begin{array}{c|rrrrrrr}
+ i     &0&1&2&3&4&5&6\\ \hline
+ j+9i  &-2&7&16&\mathbf{25}&34&43&52 .
+\end{array}
+\]
+The witness is \(11+2\cdot7=25\). At \(i=3\) the discriminant is \(625-616=9\) and the roots are \(14\) and \(11\). Assigning \(14=bp\) and \(11=aq\) gives the original factors.
+
+The corresponding executable guard in \lean{Audit.lean} checks the public tuple \((a,b,\lambda,j)=(1,2,3,-2)\) and membership of \((7,11)\) at that index. It tests the interpretation of the symbols as well as the arithmetic.
+
+\sect{Both ends of the window can occur}
+Two small proper splits show why the bounds in Lemma~\ref{lem:index} are inclusive. In both examples \(t=2,\ s=3,\ \sigma=4\), and the smaller factor is \(p=4\) in the half-open interval \([3,5)\). The different moduli produce different public bases.
+
+\smallskip
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\(N\)&\(q\)&\(m\)&\(a\)&\(b\)&\(L=\lambda\)&\(j\)&\(U\)&\(i\)\\
+\midrule
+48&12&5&1&3&1&24&24&0\\
+60&15&7&1&9&1&$-47$&51&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For \(48=4\cdot12\), \(r\equiv 19\pmod{25}\) inverts \(4\), and \(b\equiv 48r^2\equiv3\pmod 5\). The center numerator is \(48+3\cdot9=75\), so \(k_0=\lfloor75/(3\cdot25)\rfloor=1\). The phase is \((48\cdot19+3\cdot4)\bmod25=24\). The first value is \(j=24\), precisely \(12+3\cdot4\). This is also a repeated-root case: \(aq=bp=12\), and the discriminant is zero.
+
+For \(60=4\cdot15\), take \(r=37\pmod{49}\). The phase is \((60\cdot37+9\cdot4)\bmod49=2\). Now \(C=141\) gives \(k_0=\lfloor141/147\rfloor=0\), hence \(j=-49+2=-47\). The three row values are \(-47,2,51\), and \(15+9\cdot4=51\) occurs only at \(i=2=2L\).
+
+These examples also explain the difference between the half-open \emph{factor interval} and the inclusive \emph{index window}. The former assigns a boundary factor to exactly one start. The latter must retain the last integer index to cover the second example.
+
+\sect{An axis row and two splits of the same input}
+Use \(N=45,\ m=1,\ t=2\). The progression step is \(M=1\), and the common radius is \(\lambda=\lceil\sqrt{720/8}\rceil=10\). There is one unit representative, \(\sigma=1\), and both \(\gamma\) and \(\tau\) are zero. All public rows are fixed before specifying a split.
+
+\textbf{The split \(3\cdot15\).} At \(s=3\) the transformed basis begins with \((45,-90),(0,18)\). The second vector is shorter. After reduction and sign normalization the first vector is \((0,18)\), so \(a=0,b=1\). The center is \(C/s=3\), giving \(j=3-10=-7\). At \(i=10\), the progression reaches \(U=3\). The axis decoder divides \(3\) by \(1\) and \(45\) by \(3\), yielding \((3,15)\).
+
+\textbf{The split \(5\cdot9\).} The matching interval is now \([5,8)\). The deterministic row has \((a,b)=(1,2)\), with transformed first vector \((45,10)\). Its center is \(C/s=(45+50)/5=19\), giving \(j=9\). Again \(i=10\), this time producing \(U=19\). The discriminant is \(19^2-4\cdot2\cdot45=1\); its two roots are \(10\) and \(9\). The correct assignment gives \((5,9)\).
+
+The factor \(5\) is exactly the boundary between the two cells. The value \(U\), the weights, and the cell all depend on the split under discussion, whereas the family and its radius are public functions of \(45,1,2\). This is why the theorem quantifies over splits before asserting the existence of a row.
+
+\sect{What coverage says about search cost}
+Let \(S\) be the number of generated starts satisfying \(s^2<N\). Before optional pruning, there are \(S\varphi(m)\) public rows and exactly
+\[
+                     S\varphi(m)(2\lambda+1)
+\]
+row--index pairs in a scalar enumeration. Here \(\varphi(1)=1\). This is an exact count of positions, including repetitions of a target across different rows. The count is distinct from a bit-operation bound for the fast collision algorithm.
+
+The dependence on \(t\) is visible directly. For fixed \(N,m\), increasing \(t\) narrows the interval growth and decreases the unrounded radius in proportion to \(t^{-3/2}\). The number of starts can increase. For \(N=77\) and \(m=3\), the three parameter choices below have different balances.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\(t\)&Starts \(S\)&Rows&\(2\lambda+1\)&Positions\\
+\midrule
+1&4&8&15&120\\
+2&5&10&7&70\\
+4&6&12&3&36\\
+\bottomrule
+\end{tabular}
+\end{center}
+The full Harvey--Hittmeir algorithm exploits baby steps, giant steps and collision handling; its published complexity analysis concerns those operations and the choice of parameters~\cite{hh}. The Lean theorem in this paper certifies row coverage and arithmetic decoding.
+
+A proposed compression would need a public selection rule for rows or positions and a coverage proof \emph{after} that selection. The existence of a successful member in the full family gives no upper bound on its rank in a proposed ordering. It also gives no measure of the time required to locate it. A new factoring exponent would require a cost analysis that includes constructing the selection and processing its survivors.
+
+\sect{Reading the Lean development}
+The module imports \lean{Std} and uses integer arithmetic throughout. In the table, names denote declarations inside \lean{RSA.CoverageCore}; several proof steps have private visibility and can be located by name in the source.
+\begin{center}\small
+\begin{tabular}{@{}p{.43\linewidth}p{.50\linewidth}@{}}
+\toprule
+Mathematical step & Lean declarations\\
+\midrule
+Cell and strict width & \lean{findCell}, \lean{cell_width}\\
+Certified reduction & \lean{shear_decreases}, \lean{reduceOrdered}, \lean{basis}\\
+Coordinate bounds & \lean{short_norm}, \lean{coord_bound}\\
+Exact center error & \lean{displacement}, \lean{center_bound}\\
+Public inverse and phase & \lean{inverse_spec}, \lean{stationary}\\
+Index and coverage & \lean{window_index}, \lean{full_family_coverage}\\
+Executable radius & \lean{radius}, \lean{radius_spec}\\
+Factor-pair membership & \lean{true_witness_decodes}, \lean{full_family_recovery}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The type of \lean{basis} pairs its returned vectors with a proof of \lean{Reduced}. The main theorem identifies the successful vectors with the value of this function. The proof can therefore use the certificate from the computation itself. Arbitrary input to \lean{decode} has a defined execution as well; its membership guarantee in the theorem follows at the true weighted sum.
+
+The formal reference is the version pinned in~\cite{formal}. The Python row generator is a separate implementation. On 8,934 generated rows its \(a,b,\lambda,j\) agreed with the executable Lean definitions. This finite comparison checks correspondence on that corpus. The universal quantifiers in Theorem~\ref{thm:main} are discharged by the Lean proof.
+
+\sect{Verification and references}
+From the repository root, the following commands build the shared RSA library, replay the compiled coverage module with the kernel checker, and run the axiom audit.
+\begin{verbatim}
+cd problems/rsa/lean
+lake build
+lake env leanchecker RSA.CoverageCore
+lake env lean Audit.lean
+\end{verbatim}
+The project pins Lean 4.35.0. The recorded build completed 33 jobs. The kernel replay and audit returned status zero. The reported dependencies of \lean{full_family_coverage} and \lean{full_family_recovery} are \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}.
+
+The row comparison on the preceding page used all unpruned cells for \(N\in\{6,15,49,77,247,323,47897,100160063\}\), \(m\in\{1,2,3,4,5,6,11\}\) with \(\gcd(N,m)=1\), and \(t\in\{1,2,7,13\}\). To repeat it, generate each public family with \lean{generate_cover}, evaluate the Lean basis and radius for each emitted \((s,\sigma)\), and compare the first-vector weights and the offset \(j\). The signed example for \(77\) is included in the permanent audit.
+
+\begin{thebibliography}{9}\small
+\bibitem{hh}
+David Harvey and Markus Hittmeir.
+\emph{A log-log speedup for exponent one-fifth deterministic integer factorisation}.
+2021. Proposition 3.3, Algorithm 4.3 and Proposition 4.4.
+\href{https://arxiv.org/abs/2105.11105}{arXiv:2105.11105}.
+\bibitem{formal}
+@domthedeveloper. \emph{Coverage of the Harvey--Hittmeir row windows}.
+Lean 4.35.0 formalization, revision \texttt{474aa305}.
+\href{\gitbase/lean/RSA/CoverageCore.lean}{Proof source},
+\href{\gitbase/lean/receipts/coverage-core.txt}{kernel audit},
+\href{\gitbase/code/atlas-maps/hh_coverage.py}{Python row generator}.
+\end{thebibliography}
+\end{document}

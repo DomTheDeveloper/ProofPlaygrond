@@ -1,6 +1,6 @@
 # RSA, factorization and cryptography
 
-[Harvey–Hittmeir full-family coverage in Lean](lean/RSA/CoverageCore.lean) proves that each proper split with unequal factors has a row whose finite window contains the true weighted sum. The decoder recovers the split at that index.
+[Harvey–Hittmeir full-family coverage in Lean](lean/RSA/CoverageCore.lean) proves that each proper split with unequal factors has a row whose finite window contains the true weighted sum. The decoder recovers the split at that index. [A Window for Every Factor Pair](papers/coverage-core/) · [PDF](papers/coverage-core/paper.pdf) · [LaTeX](papers/coverage-core/paper.tex)
 
 ## Exact candidate location
 
