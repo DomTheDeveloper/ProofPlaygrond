@@ -2,7 +2,7 @@
 
 by Dom the Developer
 
-[The Missing Two and the Last Constant Floor](../rsa/papers/constant-floors/) · [PDF](../rsa/papers/constant-floors/paper.pdf) · [LaTeX](../rsa/papers/constant-floors/paper.tex) · [Exact verifier](../rsa/papers/constant-floors/verify.py)
+[The Geometry of Semiprime Factorization](../rsa/papers/constant-floors/) · [PDF](../rsa/papers/constant-floors/paper.pdf) · [LaTeX](../rsa/papers/constant-floors/paper.tex) · [Exact verifier](../rsa/papers/constant-floors/verify.py)
 
 [The Missing Sum: exact polynomial hints, semiprime recovery, and residue constraints](../rsa/papers/missing-sum/) · [Complete written proofs](../rsa/papers/missing-sum/paper.pdf) · [Executable checks](../rsa/code/missing-sum/)
 
