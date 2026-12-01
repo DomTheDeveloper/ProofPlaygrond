@@ -52,10 +52,27 @@ sub-exponential; it does not.
 |---|---|
 | [`code/mult_graph.py`](code/mult_graph.py) | build the forward DAG; critical path; bit routes; interaction graph / treewidth |
 | [`code/graph_factor.py`](code/graph_factor.py) | graph algorithms on the inverse graph; measured exponential search |
+| [`code/supergraph.py`](code/supergraph.py) | **the supergraph** — one root, one leaf; engines as paths; path/family-killing reaches `N^{1/4}` |
 | [`code/fast_factor.py`](code/fast_factor.py) | **combine** the multiplication / 2-adic / lattice / sieve graphs to kill nodes; measure the plateau |
 | [`code/bit_transform_correlation.py`](code/bit_transform_correlation.py) | does the min number of bit transformations predict factoring difficulty? (scale-controlled) |
 | [`code/export_graph_data.py`](code/export_graph_data.py) | emit `data.json` for the explorer |
 | `index.html`, `data.json` | the static, no-backend visualizer |
+
+## The supergraph (one root, one leaf, no escape)
+
+See [`SUPERGRAPH.md`](SUPERGRAPH.md). The bit-circuit node graph above is the
+**wrong** object for *search* (it kills nodes; treewidth makes it exponential).
+The right object is the **supergraph over candidate states**: a single **root**
+(*"the factor is in `(1,√N]`"*), a single **leaf** (`FOUND`), every path leading to
+the leaf (**no escape** — soundness), and every known engine (trial, Fermat,
+sawtooth comparator, Pollard–Strassen product tree, **HH covering sieve**, rho,
+GNFS, Shor) a **path** inside it. One move kills a whole **path/family**: a
+directional step kills a half, the product tree tests an entire interval at once.
+It is **never slower than its best member** (it *contains* them), and
+[`supergraph.py`](code/supergraph.py) measures the deterministic backbone at
+**`2^{0.25 b} = N^{1/4}`** ring operations — the classic deterministic exponent,
+vs the exponential bit search. Still exponential (best deterministic path `N^{1/5}`
+HH; GNFS `L[1/3]` and Shor `poly(b)` are faster subgraphs).
 
 ## How fast can we make it? (node-killing vs the wall)
 
