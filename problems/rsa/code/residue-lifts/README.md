@@ -373,9 +373,36 @@ python3 problems/rsa/code/residue-lifts/verify_rounded_hints.py --output problem
 The audit compares the closed-form integer endpoints with independent bisection
 on 66,048 exact and 16,224 uncertain intervals. Known factors produce the supplied
 hints only in the outer verifier. Its large controls are integer-factor pairs
-without a primality claim. The paper discusses conditional small-root recovery
-from sufficiently accurate hints, but this companion does not implement a
-lattice recovery stage.
+without a primality claim.
+
+The conditional small-root recovery the paper describes is now implemented in
+`lattice_recovery.py`. It supplies the lattice stage the manuscript left open:
+given `N` and a reading that pins the larger factor `p` to within about
+`N**(1/4)` (an interval, or a rounded hint plus a certified error), a
+Coppersmith / Howgrave-Graham lattice recovers `p` exactly — even when the
+interval still contains exponentially many integers. It includes an exact
+rational LLL, the Howgrave-Graham construction for the divisor `p >= N**(1/2)`,
+and `recover_from_rounded_hint`, which routes the decoder's certified interval
+into the lattice when its width is within the bound.
+
+```python
+from lattice_recovery import recover_factor_near, recover_from_rounded_hint
+
+# known-high-bits form: p0 agrees with p except the low s bits, X = 2**s < N**(1/4)
+p = recover_factor_near(N, p0, X)                 # returns a factor, or None
+
+# rounded-hint form: a supplied estimate with certified absolute error
+result = recover_from_rounded_hint(N, estimate, error, alpha=1, beta=-1, degree=2)
+```
+
+The scope is unchanged and stated plainly: the lattice **consumes** a reading, it
+does not obtain one from `N`. A hint such as `floor(sqrt(p*p - q*q))` is a
+function of the secret factors, and producing it from `N` is equivalent to
+factoring; `hint_feasibility(N)` states the accuracy threshold and why `N` alone
+cannot meet it for a balanced modulus. Run
+`python3 problems/rsa/code/residue-lifts/verify_lattice_recovery.py` to check LLL
+reduction, recovery across sizes, exact-hint agreement, and graceful failure on
+coarse readings.
 
 To regenerate the paper figures and tables after the records are available,
 run `python3 problems/rsa/code/residue-lifts/make_figures.py`. That optional

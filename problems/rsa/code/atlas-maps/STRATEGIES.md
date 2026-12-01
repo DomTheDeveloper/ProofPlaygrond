@@ -317,9 +317,42 @@ digit/feature residues*, not for a recovery relation. So: higher **degree** →
 NFS (real, hard, worth it); higher **rank/hyperoperation** → a genuine dead end,
 for a concrete structural reason, not a lack of effort.
 
+## 9. Factoring with a hint: the rounded-hint decoder and the lattice stage
+
+A different kind of result lives in `../residue-lifts/`: **conditional** recovery
+from partial information about the factors. The rounded-hint theorems show that
+an exact reading of `floor(sqrt(p²−q²))` or `floor(sqrt(3p²+q²))` leaves **at
+most one** larger-factor candidate, with certified error bounds for approximate
+readings (`rounded_hints.py`). The paper notes that a *sufficiently accurate*
+reading localizes `p` to a short interval from which **Coppersmith's method**
+recovers it in polynomial time, but left that lattice stage unimplemented.
+
+`residue-lifts/lattice_recovery.py` now implements it: an exact rational **LLL**
+plus the **Howgrave-Graham** construction for the divisor `p ≥ N^{1/2}` recovers
+`p` from a reading that pins it within `≈ N^{1/4}` — even when the interval holds
+exponentially many integers (verified recovering `p` from the top ~60% of its
+bits at 256-bit `N`).
+
+**The honest boundary, which this does not cross.** The lattice *consumes* a
+reading; it cannot *produce* one from `N`. A hint like `floor(sqrt(p²−q²))` is a
+function of the secret factors — computing it from `N` is exactly factoring. The
+required accuracy is `≈ N^{1/4}`, while for a balanced modulus the factor gap is
+`≈ √N`, so the hint must be known to a vanishing fraction of its size; `N` alone
+supplies it only in the Fermat regime (`p−q` already near `N^{1/4}`). The
+repository's own harmonic-lattice experiment already measured this: with readings
+computed from the known factors the lattice recovers them, but **from `N` alone it
+recovered zero of 30 independent products**. So the achievement is real and
+precisely bounded — we can name alternative targets and quantify the accuracy
+they need — and closing the loop `N → hint` remains the factoring problem itself.
+
 ## References
 
 - R. S. Lehman, *Factoring large integers*, Math. Comp. 28 (1974).
+- D. Coppersmith, *Small solutions to polynomial equations, and low exponent RSA
+  vulnerabilities*, J. Cryptology 10 (1997); N. Howgrave-Graham, *Finding small
+  roots of univariate modular equations revisited* (1997).
+- A. K. Lenstra, H. W. Lenstra, L. Lovász, *Factoring polynomials with rational
+  coefficients*, Math. Ann. 261 (1982) — LLL.
 - D. Shanks, *SQUFOF* (Square Forms Factorization); J. Gower & S. Wagstaff,
   *Square form factorization*, Math. Comp. 77 (2008) — the multiplier race.
 - W. Hart, *A one line factoring algorithm*, J. Aust. Math. Soc. 92 (2012).
