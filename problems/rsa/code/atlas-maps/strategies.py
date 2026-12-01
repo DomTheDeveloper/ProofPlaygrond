@@ -29,6 +29,7 @@ from power_fiber_search import WIDTH, HalfSumIndex, default_fiber_index
 from residues import square_table
 from squfof import squfof
 from ecm import ecm
+from quadratic_sieve import quadratic_sieve, QS_MAX_BITS
 
 
 # --- fast perfect-square test -------------------------------------------------
@@ -432,7 +433,7 @@ def pollard_pm1(n, b1=1 << 16, b2=None, base=2):
 # they fail, so easy structure (balanced gap, a small factor, a smooth p-1)
 # resolves fast while hard inputs still get the heavier budgets. Each rung is a
 # (method, budget-factory) pair; ``budgets`` caps the top of each ladder.
-DEFAULT_METHODS = ("fermat", "rho", "squfof", "pm1", "ecm", "hart", "lehman")
+DEFAULT_METHODS = ("fermat", "rho", "squfof", "pm1", "ecm", "hart", "lehman", "qs")
 
 # SQUFOF is O(N**(1/4)) with tiny per-step cost. In pure Python it is a touch
 # slower than Brent's rho for small factors but competitive-to-faster for
@@ -458,6 +459,7 @@ def _ladder(budgets):
                                curves=budgets["ecm_curves"])),      # deeper medium factor (stage-1)
         ("rho", lambda n: dict(max_iters=budgets["rho_iters"])),    # generic last resort
         ("pm1", lambda n: dict(b1=budgets["pm1_b1"], b2=budgets["pm1_b2"])),  # deepest smooth
+        ("qs", lambda n: {}),                                       # sub-exponential: balanced, hard
     ]
     return rungs
 
@@ -479,6 +481,10 @@ def _invoke(name, n, kw):
         return squfof(n, **kw)
     if name == "ecm":
         return ecm(n, **kw)
+    if name == "qs":
+        if n.bit_length() > QS_MAX_BITS:
+            return None, {"method": "quadratic_sieve", "skipped": "beyond QS range"}
+        return quadratic_sieve(n, **kw)
     raise ValueError(f"unknown strategy {name!r}")
 
 
