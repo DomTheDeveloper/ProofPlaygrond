@@ -18,6 +18,7 @@ import generalized as G
 from squfof import squfof
 from ecm import ecm
 from quadratic_sieve import quadratic_sieve
+from mpqs import mpqs
 from power_fiber_search import WIDTH, default_fiber_index
 
 
@@ -390,6 +391,25 @@ def check():
     assert qs_wrong == 0, qs_wrong
     assert qs_ok >= 7, qs_ok   # QS should split balanced semiprimes
     stats["qs_ok"] = qs_ok
+
+    # --- 18. MPQS: factors balanced semiprimes (incl. past single-poly range) --
+    mpqs_ok = mpqs_wrong = 0
+    for _ in range(6):
+        fb = rng.choice((32, 40, 48))     # 64-96 bit balanced
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        if p == q:
+            continue
+        n = p * q
+        f, _ = mpqs(n, seed=rng.randrange(1 << 20))
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                mpqs_ok += 1
+            else:
+                mpqs_wrong += 1
+    assert mpqs_wrong == 0, mpqs_wrong
+    assert mpqs_ok >= 5, mpqs_ok
+    stats["mpqs_ok"] = mpqs_ok
 
     return stats
 

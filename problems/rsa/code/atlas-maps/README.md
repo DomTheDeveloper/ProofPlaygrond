@@ -377,9 +377,10 @@ repository's challenge trials find no such factors.
   (`squfof.py`, Shanks' square forms — walks the form cycle of `k·N`), Pollard
   rho (Brent), Pollard `p−1`, **ECM** (`ecm.py`, Lenstra — varying elliptic-curve
   group orders, the medium-factor backend), **Hart's one-line**, Lehman, and the
-  **Quadratic Sieve** (`quadratic_sieve.py`, the sub-exponential tier — factors
-  balanced semiprimes to ~128 bit that no other method here reaches), with a
-  perfect-power test and Miller–Rabin recording per-factor certainty.
+  **Quadratic Sieve** (`quadratic_sieve.py` single-polynomial, `mpqs.py`
+  multiple-polynomial — the sub-exponential tier, factoring balanced semiprimes
+  to ~128–140 bit that no other method here reaches), with a perfect-power test
+  and Miller–Rabin recording per-factor certainty.
   `bench_ecm.py` benchmarks ECM; `bench_methods.py` shows QS as the sole solver on
   balanced inputs where rho/SQUFOF fall out of reach.
 - **`generalized.py`** — **the general method**: a congruence of squares from a

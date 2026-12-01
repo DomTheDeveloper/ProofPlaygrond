@@ -166,6 +166,20 @@ ceiling: single-polynomial QS in pure Python is impractical past ~145 bit (it
 guards and declines there); SIQS/MPQS and native code go to ~100 digits, and the
 Number Field Sieve beyond — RSA-280 and up remain untouched.
 
+### MPQS, multiple-polynomial QS (`mpqs.py`) — *keeps the sieved values small*
+Single-polynomial QS pays for one polynomial whose values grow with `|x|`, so it
+cannot widen the interval cheaply. MPQS switches among many polynomials
+`g(x)=(Ax+B)²−N` with `A≈√(2N)/M` and `B²≡N (mod A)`, so `|g(x)/A| ≈ M√(N/2)`
+stays small across the whole interval and each polynomial yields relations
+densely ([Silverman 1987]). Since `A` is a product of factor-base primes,
+`(Ax+B)² ≡ A·q(x) (mod N)` is smooth when `q(x)=Ax²+2Bx+C` is, and the
+discriminant of `q` is a constant `4N` so every polynomial reuses the same
+`√N mod p` roots. It extends the reach to ~140-bit balanced in pure Python
+(~49 s) and is the dispatcher's final sub-exponential rung. In pure Python the
+per-polynomial overhead makes it only comparable to single-poly QS at these
+sizes; its advantage widens with `N` and in native code (and further with the
+self-initializing variant, SIQS — see the roadmap).
+
 ## 3b. The general method behind all of them
 
 Fermat, Lehman, Hart and Euler are one template — a **congruence of squares from
@@ -275,13 +289,15 @@ Done since the first draft: **SQUFOF** (`squfof.py`), **Hart's one-line** and
   show its asymptotic edge. Still open: a GMP build (blocked here only by missing
   `libgmp-dev` headers) and stage-2 improvements (Montgomery's PRAC, FFT
   continuation).
-- **Quadratic Sieve — done** (`quadratic_sieve.py`, single-polynomial, in the
-  ladder and benchmarked in `bench_methods.py`). Factors balanced semiprimes to
-  ~128 bit in pure Python. Still open: **SIQS/MPQS** (multiple/self-initializing
-  polynomials — the standard speedup that would push the ceiling toward ~100
-  digits), block-Lanczos linear algebra for large factor bases, and a large-prime
-  variation. Beyond that is the **Number Field Sieve** (the only method that
-  reaches RSA-sized balanced moduli, and a major project of its own).
+- **Quadratic Sieve and MPQS — done** (`quadratic_sieve.py` single-polynomial,
+  `mpqs.py` multiple-polynomial, both in the ladder and benchmarked). Factor
+  balanced semiprimes to ~128 bit (QS) / ~140 bit (MPQS) in pure Python. Still
+  open: **SIQS** (self-initializing — share one expensive `A` across `2^{k-1}`
+  cheap `B` values via Gray-code root updates, the standard further speedup
+  toward ~100 digits), **block-Lanczos** linear algebra for large factor bases,
+  and a **large-prime** (partial-relation) variation. Beyond that is the
+  **Number Field Sieve** (the only method that reaches RSA-sized balanced moduli,
+  and a major project of its own).
 
 ## 7. Native-code port (C), and "is anything faster than C?"
 
@@ -386,6 +402,56 @@ computed from the known factors the lattice recovers them, but **from `N` alone 
 recovered zero of 30 independent products**. So the achievement is real and
 precisely bounded — we can name alternative targets and quantify the accuracy
 they need — and closing the loop `N → hint` remains the factoring problem itself.
+
+## 10. Weighted-sum candidate location (independent verification)
+
+A parallel session published "Locating the Sawtooth" (a C/GMP `candidate_location`
+tool and paper) with four exact results on the weighted factor sum
+`F_{a,b}(x)=aN/x+bx`: (1) a partial-stationarity lift `F≡τ (mod D)` on a public
+branch `x≡r (mod m)`, with the sharp image count `m/g`; (2) exact range of `F`
+over the *eligible* source progression (tighter than the continuous interval);
+(3) an inverse-budget window — pick a candidate budget `K`, derive the exact
+region it certifies; (4) the width-minimizing weight `b_*=aN/(LU)`.
+`sawtooth_locator.py` re-derives all four in pure Python and **self-verifies**
+them against the paper's worked examples and brute force (`python
+sawtooth_locator.py`: 5838 divisor-congruence checks, image size `=m/g`, 3000
+range-vs-brute, 2000 budget-region, 3000 minimax-identity — all pass). The
+results are correct.
+
+Their honest scope (as the paper states): these are exact *local* planning tools
+— they lift a branch, bound the sum, and say which region a budget covers, so
+rows and weights can be compared by exact target count. They do **not** tell you
+which branch holds the factor. Choosing a region that contains the productive
+witness, at a cost below the saving, is the same wall as everywhere else in this
+file: deriving it from `N` is factoring. The arithmetic was exercised on RSA-280
+and RSA-2048 endpoints, but no challenge candidate was decoded and no region was
+shown to contain a factor.
+
+## 11. The wall, measured (candidate-location cost curves)
+
+`candidate_extraction_demo.py` runs the three candidate-extraction strategies on
+balanced / close / unbalanced semiprimes (20–40 bit) and logs full cost, to show
+the exponential wall as data rather than argument. Balanced-input log-log slopes
+(`cost ~ N^slope`), 6-sample means:
+
+| strategy | metric | measured slope | meaning |
+| --- | --- | ---: | --- |
+| sieve the sum interval | positions scanned | **0.46** | `~N^{1/2}` |
+| streaming CRT | positions scanned | **0.46** | identical scan |
+| streaming CRT | disc-tests | — | scan `/ ~2^k` (constant-factor filter) |
+| MITM (Pollard–Strassen) | giant steps | **0.26** | **`~N^{1/4}`, the √-of-search** |
+| MITM (Pollard–Strassen) | multiplications | **0.50** | `~N^{1/2}` naive (FFT → `Õ(N^{1/4})`) |
+
+So the residue filter is a constant-factor win (same `N^{1/2}` scan, ~`2^k`×
+fewer exact tests), and meet-in-the-middle buys exactly the square root —
+`N^{1/4}` giant steps, the 1976 Pollard–Strassen / BSGS bound, beaten by Harvey's
+`N^{1/5}`. **Close factors are trivial** (the sieve finds them at candidate ~1 at
+every size); **unbalanced** sums overshoot the interval so the sum-sieve caps out,
+while MITM finds the small factor in ~1 block. Every path is exponential in the
+bit length. This is the empirical form of the boxed central question — producing
+`≤ b^c` candidate sums from `N` in `≤ b^d` work would be factoring in P — which
+nothing in the framework moves. Run: `python candidate_extraction_demo.py`
+(record in `challenges-extraction-demo.json`).
 
 ## References
 

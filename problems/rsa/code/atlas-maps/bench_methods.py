@@ -30,6 +30,7 @@ import strategies as S
 import generalized as G
 from squfof import squfof
 from quadratic_sieve import quadratic_sieve
+from mpqs import mpqs
 
 
 def rand_prime(rng, bits, residue_mod4=None):
@@ -153,12 +154,14 @@ def main():
 
     # D. balanced, random wide gap, large: only the sub-exponential QS succeeds.
     qs_m = lambda n: quadratic_sieve(n)[0]
+    mpqs_m = lambda n: mpqs(n)[0]
     rho_bounded = lambda n: S.pollard_rho(n, max_iters=1 << 22)[0]
     squ_bounded = lambda n: squfof(n, max_iters=1 << 21)[0]
-    cohorts.append(run_cohort("balanced + large (QS territory; rho/SQUFOF O(N^1/4) miss)",
+    cohorts.append(run_cohort("balanced + large (sub-exponential territory; rho/SQUFOF O(N^1/4) miss)",
                               [b for b in (64, 80, 96, 112) if b <= args.max_qs_bits],
-                              [("quadratic_sieve", qs_m), ("pollard_rho", rho_bounded),
-                               ("squfof", squ_bounded)], balanced, args.samples, rng))
+                              [("mpqs", mpqs_m), ("quadratic_sieve", qs_m),
+                               ("pollard_rho", rho_bounded), ("squfof", squ_bounded)],
+                              balanced, args.samples, rng))
 
     for c in cohorts:
         print_cohort(c)

@@ -120,6 +120,35 @@ compression/memory half of the implicit route. It does **not** yet achieve the
 over the compressed form), and carries no coverage proof — so on its own it does
 not escape the barrier, which charges element work, not just memory.
 
+The `o(C)`-time piece is then prototyped in
+[`../../code/atlas-maps/hh_sublinear.py`](../../code/atlas-maps/hh_sublinear.py):
+when the accepted indices form an arithmetic progression, the collision product
+`∏_j (G − c·βʲ)` is a geometric-progression product, computed in **`O~(√C)`
+multiplications** by the same rectangular-block multipoint evaluation
+`order_guard` already uses (verified equal to the explicit `O(C)` product on 161
+random cases; ~3× faster at `C=10⁶` with the speedup growing as `√C` vs `C`).
+This is a genuine time improvement over the streaming step — but the cost line
+is explicit: `√C = N^{δ/2}` multiplications is **still exponential in `b`**, not
+polynomial, so it is *not* an `𝓛→𝓡∖𝓛₀` poly crossing. Composing the compressed
+representation (step 2) with this evaluation (step 3) gives bounded memory and
+`√C` time for the off-axis collision, but reaching `1/6` still needs the
+compressed *cell generator* and, above all, the covering-row **coverage proof**,
+which remain open.
+
+The compressed *cell generator* is prototyped in
+[`../../code/atlas-maps/hh_cell_generator.py`](../../code/atlas-maps/hh_cell_generator.py):
+it streams every source cell from the grid recurrence and the `φ(m)` residues in
+**`O(poly b)` working space**, beating the explicit list's `N^κ` *storage*. It
+also measures the signature lever: at 40 bits the distinct centered signatures
+are ~20× fewer than the cells — but `distinct_ab ≈ O(K)` confirms the product-range
+bound, so the compressed representation is still `Θ~(N^κ)` (the 20× is a
+log/const factor, **not** a floor-beat), and generating the cells is still
+`Θ(#cells) ~ N^κ` lattice reductions. So the generator beats the **working-space**
+floor only; it does **not** beat the `N^κ` time/representation floor, matching
+the paper's own remark that this structure "does not itself remove the cost of
+explicitly creating every source-cell record." The genuine barrier past `1/6`
+remains the covering-row **coverage proof**, unbuilt.
+
 **Bottom line.** The `N^{1/5}` barrier is robust even to the known axis
 fallback; the conditional `1/6` needs compressed cell generation *and* implicit
 forced-set handling, neither constructed. And `2^{b/6}` is still exponential —
