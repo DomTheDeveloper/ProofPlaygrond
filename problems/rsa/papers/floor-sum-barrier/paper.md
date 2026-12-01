@@ -165,6 +165,19 @@ factor sum `s = p+q` into public view. Each is **correct** and each is **factori
   **narrows** the candidate set but never isolates `s`: reaching `O(1)` needs `∼ bits(N)/2`
   primes and an exponential interval scan.
 
+Two more instances from the "spectral/gap" wave, both verified and both anchored the same way:
+the **binomial content** `C_N(K) = gcd(N, C(N,1), …, C(N,K)) = N/gcd(N,K!)` (a three-state
+`N`/`p`/`1` comparator whose first transition sits at `q`) — which **is Pollard–Strassen**,
+since `gcd(N, K!)` at `K = ⌊√N⌋` is exactly its factorial gcd, `O(N^{1/4})`; and the Fourier
+autocorrelation `R_N(1) = φ(N)`, with `p+q = N+1−φ(N)`. The latter is the sharpest statement
+of the whole wave: **an efficient evaluator of `R_N(1) = φ(N)` from `N` alone *is* a
+polynomial-time factoring algorithm** (the textbook `φ ⟺ factoring` equivalence; given `φ(N)`
+we recover `(p,q)` in `O(1)`, verified 200/200). So "find a new reciprocity for `R_N(1)`" is
+not a step toward factoring — it is a restatement of it. Every public-only aggregate this
+program has produced collapses to one of exactly **two anchors**: `φ(N)` / `p±q` (each `⟺`
+factoring), or the factorial-gcd / first-binomial-coefficient route (`=` Pollard–Strassen
+`N^{1/4}`). (`code/final_barrier_identities.py`.)
+
 And the two **cancellation** methods (counting a floor-sum difference without either sum):
 Claim 1 (`C = Σ_j #{x : P(x) ≡ −j, E(x) ≥ j}`) is an exact reindexing, cost `O(E_max)`;
 Claim 2 (for `D = ℓ^k`, `ℓ ≡ 3 mod 4`, under `2(b²−4ac) ≡ 4a(E+1)`) uses the symmetry
