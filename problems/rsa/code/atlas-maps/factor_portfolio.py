@@ -29,6 +29,7 @@ DEFAULT_OPTIONS = {
     "ecm_curves": 30,       # Lenstra ECM curves; the main medium-factor addition
     "ecm_b1": 11000,        # ECM stage-one smoothness bound
     "ecm_b2": 0,            # ECM stage-two bound; stage one only when 0
+    "ecm_ladder_digits": 0, # GMP-ECM optimal B1 escalation up to this factor-digit level (0=off)
     "qs_max_bits": 0,       # quadratic-sieve backend when 2 < bit_length(N) <= this
 }
 
@@ -51,6 +52,7 @@ STRONG_OPTIONS = {
     "ecm_curves": 400,
     "ecm_b1": 50_000,
     "ecm_b2": 5_000_000,
+    "ecm_ladder_digits": 25,
     "qs_max_bits": 160,
 }
 
@@ -937,6 +939,16 @@ def factor_integer(n, *, options=None, known_divisors=(), known_pairs=(),
         out["stages"].append(stage)
         if stage["factors"]:
             return finish(stage["factors"], stage["method"])
+
+    if config["ecm_ladder_digits"] >= 20:
+        # GMP-ECM optimal B1 escalation: pretest by target factor size (ecm_schedule).
+        from ecm_schedule import ecm_escalate
+        d, rep = ecm_escalate(n, max_digits=config["ecm_ladder_digits"])
+        rep["method"] = "ecm_escalate"
+        out["stages"].append(rep)
+        pair = verified_pair(n, d) if d else None
+        if pair:
+            return finish(pair, "ecm_escalate")
 
     if config["qs_max_bits"] >= 4:
         stage = quadratic_sieve_stage(n, config["qs_max_bits"])

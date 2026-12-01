@@ -1,0 +1,68 @@
+# Features from existing factoring solvers
+
+A survey of the leading open factoring tools and what, of their feature sets, this
+solver has and still lacks. The point is to borrow proven techniques, not to claim
+new ones; a balanced RSA modulus remains out of reach of everything here short of a
+full number field sieve.
+
+## Solvers surveyed
+
+- **GMP-ECM** (Zimmermann et al.) — the reference ECM, with an optimal
+  (B1, expected-curves) schedule per target factor size and a Brent–Suyama stage 2.
+- **YAFU** (Buhrow) — an orchestrator: trial division + Pollard rho, P−1, P+1,
+  SQUFOF, Fermat, Lehman, then an **escalating ECM pretest**, then SIQS/MPQS, then
+  NFS, selected automatically by input size.
+- **msieve** — SIQS and the NFS postprocessing (linear algebra, square root).
+- **Pari/GP, SymPy, FLINT** — `factorint`-style combinations of trial/rho/P−1/ECM/MPQS.
+- **CADO-NFS** — the complete number field sieve pipeline.
+
+Sources: Zimmermann, [Optimal parameters for ECM](https://members.loria.fr/pzimmermann/records/ecm/params.html)
+and [20 years of ECM / Math. Comp. 79 (2010) 1191–1208](https://members.loria.fr/PZimmermann/papers/ecm-submitted.pdf);
+[YAFU](https://github.com/bbuhrow/yafu).
+
+## What we already have (after merging both sessions' work)
+
+Trial division, Fermat, **Lehman**, **Hart's one-line (OLF)**, Pollard rho (Brent),
+Pollard P−1 (+ a stage two), Williams P+1, **SQUFOF**, Lenstra ECM (two independent
+implementations), a classroom quadratic sieve, the atlas progression/missing-sum
+sieves, and a size-aware splitting ladder (`strategies._ladder`) that runs cheap
+probes first and escalates. That already covers most of YAFU's method list except
+SIQS/NFS and the *optimal* ECM escalation.
+
+## What we added: the GMP-ECM optimal B1 escalation ladder
+
+Our ladders ran ECM at a fixed, small B1 (≤ 11,000), which only reaches ~20-digit
+factors. GMP-ECM and YAFU instead **escalate B1** with the number of curves that is
+optimal for each factor size, pretesting cheaply before paying for a sieve.
+`ecm_schedule.py` encodes the published schedule and runs it:
+
+| factor digits | B1 | ~curves |
+| ---: | ---: | ---: |
+| 20 | 11,000 | 86 |
+| 25 | 50,000 | 214 |
+| 30 | 250,000 | 430 |
+| 35 | 1,000,000 | 904 |
+| 40 | 3,000,000 | 2,350 |
+| 45 | 11,000,000 | 4,480 |
+| 50 | 43,000,000 | 7,553 |
+
+`ecm_escalate(n, max_digits=…, time_budget=…)` runs the levels cheapest-first with a
+chosen backend (default: the standard-library `ecm.ecm`), returning a verified
+divisor or an honest stop reason. It is wired into `factor_portfolio` as an optional
+stage (`ecm_ladder_digits`, off by default) and is **on in strong mode**
+(`STRONG_OPTIONS["ecm_ladder_digits"] = 25`, and `solve(..., factor_strength="strong")`).
+Verified by `check_ecm_schedule.py` (table sanity + a recovered, product-checked
+~20-digit factor at level one in ~2 s). Reaching the 40–50 digit levels is available
+by raising `max_digits`/budget; in pure Python those levels cost minutes to hours, as
+the curve counts show — the C engine in `c/` runs the same curves ~4× faster.
+
+## Surveyed but deferred (with reason)
+
+- **SIQS / MPQS (self-initializing / multiple-polynomial QS).** The real workhorse
+  for balanced 60–100-digit inputs (msieve, YAFU). We have only a single-polynomial
+  classroom QS. SIQS is a large implementation (polynomial switching, large-prime
+  double-partials, block-Lanczos linear algebra) and is the highest-value next build.
+- **Number field sieve (CADO-NFS).** The only route to the smaller RSA challenges on
+  real hardware; an external-binary integration, not a pure-Python addition.
+- **Multi-threaded ECM.** YAFU/GMP-ECM run curves in parallel; our C engine is
+  single-threaded. OpenMP over curves would give a ~4× wall-clock gain on this host.
