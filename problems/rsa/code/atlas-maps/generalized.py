@@ -146,3 +146,123 @@ def euler_factor(n, *, cap=None):
 # (one candidate s=ceil(sqrt(kN)) per multiplier k). It lives in strategies.py
 # (strategies.hart_olf) so the dispatcher ladder can use it without an import
 # cycle; it is listed in the taxonomy above for completeness.
+
+
+# ============================================================================
+# Higher degree: why not t^3, t^4, ... ?
+# ============================================================================
+# The square sieve generalizes to a k-th-power sieve: a genuine k-th power is a
+# k-th-power residue modulo every prime, and mod a prime p the k-th powers form
+# a subgroup of index gcd(k, p-1). `kth_power_residue_scan` screens a quadratic
+# R(t) for being a perfect k-th power with that denser constraint. For factoring,
+# the *useful* higher-degree relation is not a generic k-th power but a NORM FORM
+# of a number field -- degree 3 is the Eisenstein form a^2+ab+b^2 (ring Z[w],
+# w a primitive cube root of unity), the cubic sibling of Euler's a^2+b^2. This
+# is the concrete "t^3" method below. Degree d in general is the Number Field
+# Sieve; see STRATEGIES.md for the taxonomy and why tetration has no analogue.
+
+def iroot(n, k):
+    """Floor of the integer k-th root of n (n >= 0, k >= 1)."""
+    if k == 1 or n < 2:
+        return n
+    lo, hi = 0, 1 << (n.bit_length() // k + 1)
+    while lo < hi:
+        mid = (lo + hi + 1) >> 1
+        if mid ** k <= n:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+def is_kth_power(n, k):
+    """Return the base r with r**k == n, else None."""
+    if n < 0:
+        return None
+    r = iroot(n, k)
+    return r if r ** k == n else None
+
+
+def _kth_allow(A, B, C, k, m):
+    """Byte table: 1 at residue r iff A*r^2+B*r+C is a k-th power residue mod m."""
+    powers = {pow(x, k, m) for x in range(m)}
+    return bytes(1 if (A * r * r + B * r + C) % m in powers else 0 for r in range(m))
+
+
+def kth_power_residue_scan(A, B, C, k, t_lo, t_hi, *, moduli=SCAN_MODULI, want="first"):
+    """Yield (t, r) with A*t^2+B*t+C == r**k, screened by k-th-power residues.
+
+    The direct generalization of `screened_square_scan` from squares (k=2) to any
+    degree k. For k with large gcd(k, p-1) the screen is far tighter than the QR
+    screen, so very few t survive to the exact k-th-root test.
+    """
+    if t_hi < t_lo:
+        return
+    tables = [(m, _kth_allow(A, B, C, k, m)) for m in moduli]
+    for t in range(t_lo, t_hi + 1):
+        ok = True
+        for m, allow in tables:
+            if not allow[t % m]:
+                ok = False
+                break
+        if not ok:
+            continue
+        v = A * t * t + B * t + C
+        r = is_kth_power(v, k)
+        if r is not None:
+            yield t, r
+            if want == "first":
+                return
+
+
+# --- degree 3: the Eisenstein-norm analogue of Euler --------------------------
+# x^3 - y^3 = (x - y)(x^2 + xy + y^2); the quadratic factor is the norm form of
+# Z[w]. A prime p = 1 (mod 3) splits in Z[w] and has an essentially unique
+# representation p = a^2 + ab + b^2. A product of two such primes then has
+# several representations, and two essentially different ones split N -- exactly
+# Euler's two-squares idea, moved from Z[i] (degree 2) to Z[w] (degree 3).
+
+def eisenstein_reps(n, *, cap=None, max_reps=2):
+    """Representations n = a^2 + a*b + b^2 with 1 <= a <= b, via R(a)=4n-3a^2 square.
+
+    (2b + a)^2 = 4n - 3a^2, so 4n - 3a^2 must be a perfect square; recover
+    b = (sqrt(4n - 3a^2) - a) / 2.
+    """
+    hi = iroot(4 * n // 3, 2)
+    if cap is not None:
+        hi = min(hi, cap)
+    reps = []
+    for a, r in screened_square_scan(-3, 0, 4 * n, 1, hi, want="all"):
+        if (r - a) % 2:
+            continue
+        b = (r - a) // 2
+        if b >= a and a * a + a * b + b * b == n:
+            reps.append((a, b))
+            if len(reps) >= max_reps:
+                break
+    return reps
+
+
+def eisenstein_factor(n, *, cap=None):
+    """Factor N from two distinct Eisenstein-norm representations (degree-3 Euler).
+
+    Applies when N has >= 2 essentially different representations a^2+ab+b^2
+    (e.g. a product of two primes = 1 mod 3). Returns (factor, stats).
+    """
+    stats = {"method": "eisenstein", "reps_found": 0}
+    if n % 3 == 0:
+        return (3 if n != 3 else None), stats
+    reps = eisenstein_reps(n, cap=cap, max_reps=2)
+    stats["reps_found"] = len(reps)
+    if len(reps) < 2:
+        return None, stats
+    (a, b), (c, d) = reps[0], reps[1]
+    # alpha = a - b*w, gamma = c - d*w  (norm a^2+ab+b^2). The coordinates of
+    # alpha*conj(gamma) and alpha*gamma each carry a gcd that splits N.
+    candidates = (a * d - b * c, a * c + a * d + b * d,
+                  a * c - b * d, a * d + b * c + b * d)
+    for x in candidates:
+        g = gcd(abs(x), n)
+        if 1 < g < n:
+            return g, stats
+    return None, stats

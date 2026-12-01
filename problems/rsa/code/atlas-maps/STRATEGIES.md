@@ -121,6 +121,18 @@ distinct representations `N = a² + b² = c² + d²` (which exist for a product 
 two primes `≡ 1 mod 4`). Then `(ad−bc)(ad+bc) = N(d²−b²) ≡ 0 (mod N)`, so a gcd
 splits `N`. Representations are found by the general scan on `R(a) = N − a²`.
 `O(√N)` (not a speed win over Fermat), included to demonstrate the sum form.
+This is the norm form of the Gaussian integers `ℤ[i]` (degree 2).
+
+### Eisenstein's method (`generalized.eisenstein_factor`) — *the cubic form `N = a²+ab+b²`*
+The degree-3 sibling of Euler. Since `x³ − y³ = (x−y)(x² + xy + y²)`, the
+quadratic factor `a² + ab + b²` is the **norm form of the Eisenstein integers
+`ℤ[ω]`** (`ω` a primitive cube root of unity). A prime `p ≡ 1 (mod 3)` splits in
+`ℤ[ω]` with an essentially unique `p = a²+ab+b²`, so a product of two such primes
+has several representations and two distinct ones split `N` — via the coordinates
+of `α·γ̄` in `ℤ[ω]`, exactly Euler's idea moved from `ℤ[i]` to `ℤ[ω]`.
+Representations come from the general scan on `R(a) = 4N − 3a²` (since
+`(2b+a)² = 4N − 3a²`). This connects directly to the atlas's existing `−3`
+Eisenstein observation. Verified on 200/200 products of two primes `≡ 1 mod 3`.
 
 ## 3b. The general method behind all of them
 
@@ -139,9 +151,11 @@ a screened quadratic relation** (`generalized.py`):
 | --- | --- | --- |
 | difference `t²−N` | `(1,0,−N)`, `t` near `√N` | Fermat (`fermat_sieve` / `fermat_scan`) |
 | multiplier `t²−kN` | `(1,0,−kN)`, family over `k` | Lehman |
-| sum `N−t²` | `(−1,0,N)`, two reps | Euler |
+| sum `N−t²` (ℤ[i] norm) | `(−1,0,N)`, two reps | Euler |
+| cubic `4N−3t²` (ℤ[ω] norm) | `(−3,0,4N)`, two reps | Eisenstein |
 | one-line | `s=⌈√(kN)⌉` per `k` | Hart |
 | square forms | CF cycle of `√(kN)` | SQUFOF |
+| k-th powers | `R(t)` a perfect `k`-th power | `kth_power_residue_scan` |
 
 The production `HalfSumIndex` is the heavily optimized specialization of this
 template to `R(t)=t²−N`, with the admissible residues precompiled into periodic
@@ -251,6 +265,57 @@ What the exercise settled:
 - **Hand assembly?** Unnecessary. For the bignum range this port excludes, **GMP
   already ships hand-tuned per-CPU assembly**, so "C + GMP" *is* the assembly
   route; writing it by hand buys a small constant at large maintenance cost.
+
+## 8. Going higher: degree, norm forms, cyclotomy — and why not tetration
+
+"Why only squares? Why not `t³`, `t⁴`, or a hyperoperation `t↑↑2 = t^t`?" The
+honest map of what the exponent buys has **two axes**, and one hard wall.
+
+**Axis 1 — degree of the relation / norm form.** The square sieve generalizes:
+a genuine `k`-th power is a `k`-th-power residue mod every prime, and mod `p` the
+`k`-th powers form a subgroup of index `gcd(k, p−1)`, so the screen gets *denser*
+with `k` (`kth_power_residue_scan` realizes this). But for *factoring*, the
+useful higher-degree object is not a bare `k`-th power — it is a **norm form of a
+number field**, because norms are multiplicative (`N(αβ)=N(α)N(β)`), which is
+what lets a gcd peel off a factor:
+
+| degree | ring | norm form | method |
+| ---: | --- | --- | --- |
+| 2 | `ℤ[i]` | `a²+b²` | Euler (two reps) |
+| 3 | `ℤ[ω]` | `a²+ab+b²` | **Eisenstein (two reps)** — implemented |
+| `d` | `ℤ[θ]`, `f(θ)=0`, `deg f = d` | `Res(f, ·)` | **Number Field Sieve** |
+
+So "why not higher degree" is exactly the history of factoring: Fermat/QS work
+with degree-2 forms; the **General Number Field Sieve picks a degree `d ≈ (3·log
+N / log log N)^{1/3}`** polynomial precisely because a higher-degree field gives
+smaller norms and better smoothness, hence the best known asymptotic complexity.
+It is not a drop-in exponent swap: it needs rings of integers, ideal
+factorization, two factor bases, and a linear-algebra step. That is the real
+"`t³, t⁴, …`" generalization, and it is a large project (listed in §6).
+
+**Axis 2 — the group-order methods (`p±1`, cyclotomic, ECM).** Pollard `p−1`
+works because `|𝔽_p^*| = p−1`; Williams `p+1` uses an order dividing `p+1`. These
+are the `Φ₁(p)=p−1` and `Φ₂(p)=p+1` cases of a **cyclotomic hierarchy**: higher
+cyclotomic polynomials `Φ₃(p)=p²+p+1`, `Φ₄(p)=p²+1`, `Φ₆(p)=p²−p+1`, … give
+methods that split `p` when the corresponding value is smooth (they live in the
+degree-2/3 field extensions — and `Φ₃`, `Φ₆` are exactly the Eisenstein world,
+`Φ₄` the Gaussian world). The escape from *fixed* cyclotomic forms is **ECM**: an
+elliptic curve over `𝔽_p` has order `p+1−a_p` that *varies with the curve*, so you
+retry curves until one order is smooth — the right tool for a medium factor and
+the top open item on the roadmap.
+
+**The wall — hyperoperations.** `t^t` (tetration, rank 4) and above have **no
+factoring analogue**, and it is worth being precise about why. Every method above
+rests on an *algebraic identity that exposes a factor*: `x²−y²=(x−y)(x+y)`,
+`xᵏ−yᵏ=(x−y)(…)`, multiplicative norms, or a group order that is a *polynomial*
+in `p`. Tetration has none: there is no identity factoring `a↑↑2 − b↑↑2`, and no
+group whose order is a tower in `p`. Modular exponentiation (rank 3, `a^e mod N`)
+already *is* the computational engine of `p±1`, Lucas/`p+1`, and ECM — that is
+where the hyperoperation ladder pays off in factoring, and it stops at rank 3.
+The repo's `hyper_mod` (ranks 2–5) is therefore the right tool for *public
+digit/feature residues*, not for a recovery relation. So: higher **degree** →
+NFS (real, hard, worth it); higher **rank/hyperoperation** → a genuine dead end,
+for a concrete structural reason, not a lack of effort.
 
 ## References
 

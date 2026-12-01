@@ -1,10 +1,13 @@
 # Native-code factoring kernels (C)
 
-A C port of the atlas factoring kernels for word-size inputs (`N < 2^63`), where
-leaving Python is worth the most. It implements the hot `O(N^1/4)` loops —
-Pollard rho (Brent) and SQUFOF — in native 64-bit arithmetic with **Montgomery
-multiplication**, plus deterministic 64-bit Miller–Rabin, trial division, and a
-recursive dispatcher.
+A C port of the atlas factoring engine for word-size inputs (`N < 2^63`), where
+leaving Python is worth the most. The hot `O(N^1/4)` loops — Pollard rho (Brent)
+and SQUFOF — are in native 64-bit arithmetic with **Montgomery multiplication**;
+the full word-size dispatcher mirrors the Python ladder: trial division,
+deterministic 64-bit Miller–Rabin, Fermat (with a mod-64 square screen), Pollard
+`p-1` (Montgomery), SQUFOF, Williams `p+1` (Lucas `V`-sequence), Hart's one-line,
+and Lehman, then a recursive split of each cofactor. Out-of-range `N ≥ 2^63` are
+reported, not silently truncated.
 
 ```
 make                       # build (cc -O2 ... -lm)

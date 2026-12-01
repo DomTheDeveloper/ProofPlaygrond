@@ -320,6 +320,31 @@ def check():
     assert euler_ok >= 180, euler_ok  # two reps exist for p,q = 1 mod 4
     stats["euler_ok"] = euler_ok
 
+    # --- 15. Eisenstein cubic: reps valid; factor is a true divisor -----------
+    eis_ok = eis_wrong = 0
+    primes_1mod3 = [x for x in sieve_primes(60000) if x % 3 == 1 and x > 1000]
+    for _ in range(200):
+        p = rng.choice(primes_1mod3)
+        q = rng.choice(primes_1mod3)
+        if p == q:
+            continue
+        n = p * q
+        for a, b in G.eisenstein_reps(n, max_reps=2):
+            assert a * a + a * b + b * b == n, (n, a, b)
+        f, _ = G.eisenstein_factor(n)
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                eis_ok += 1
+            else:
+                eis_wrong += 1
+    assert eis_wrong == 0, eis_wrong
+    assert eis_ok >= 180, eis_ok  # two reps exist for p,q = 1 mod 3
+    stats["eisenstein_ok"] = eis_ok
+    # k-th-power helpers
+    assert G.is_kth_power(7 ** 3, 3) == 7 and G.is_kth_power(6 ** 4, 4) == 6
+    assert G.is_kth_power(2 ** 10 * 3, 2) is None and G.iroot(10 ** 9, 3) == 1000
+    stats["kth_power_checked"] = 1
+
     return stats
 
 

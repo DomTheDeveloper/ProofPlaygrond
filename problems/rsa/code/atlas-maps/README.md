@@ -299,6 +299,37 @@ The direct core is deterministic when both timing measurements and deadlines
 are disabled; the canonical profile retains its existing timing and cache
 telemetry.
 
+## Factoring strategies, the general method, and a C port
+
+Alongside the verified `solve`/`factor_portfolio` above, `strategies.py`,
+`squfof.py`, and `generalized.py` collect the classical single-equation methods
+and the general template they share. All are standard, exact, and verified; none
+changes the fundamental reach — balanced semiprimes of hundreds to thousands of
+bits (RSA-sized) remain out of reach of every method here, which is why the
+repository's challenge trials find no such factors.
+
+- **`strategies.py`** — an escalating-ladder dispatcher (`factor(n)`) over
+  trial division, auto-bounded Fermat on the atlas square sieve, **SQUFOF**
+  (`squfof.py`, Shanks' square forms — walks the form cycle of `k·N`), Pollard
+  rho (Brent), Pollard `p−1`, **Hart's one-line**, and Lehman, with a
+  perfect-power test and Miller–Rabin recording per-factor certainty.
+- **`generalized.py`** — **the general method**: a congruence of squares from a
+  *screened quadratic relation* `R(t)=A·t²+B·t+C` (`screened_square_scan`), with
+  Fermat (difference `t²−N`), Lehman (`t²−kN`), **Euler** (sum `N−t²`, the ℤ[i]
+  norm), and **Eisenstein** (cubic `4N−3t²`, the ℤ[ω] norm) as instances, plus a
+  `kth_power_residue_scan` for higher degrees. [STRATEGIES.md](STRATEGIES.md)
+  documents the taxonomy, the degree→Number-Field-Sieve and `p±1`→cyclotomic→ECM
+  axes, and why hyperoperations have no factoring analogue.
+- **Benchmarks** — `bench_challenges.py` (integrated dispatcher on
+  `challenges.txt`) and `bench_methods.py` (per-equation head-to-head), with
+  recorded `challenges-benchmark.json` / `methods-benchmark.json`.
+  `check_strategies.py` validates every strategy against brute force or a trusted
+  reference (sieves never drop a genuine square; no strategy returns a
+  non-divisor).
+- **[`c/`](c/)** — a native C port for word-size inputs (`N < 2⁶³`) using
+  **Montgomery multiplication**, **8–26× faster** than the Python `factor()` on
+  identical inputs and cross-checked 300+/300+ against it. `make -C c bench`.
+
 ## Residue crossings
 
 `solve(N)["crossings"]` returns 31 default residues, 13 Kronecker symbols, an order-three character modulo 7, a Lucas sequence pair, and evidence about sums of two squares. For distinct odd primes with `N = p*q`, it also gives the possible values of `(p + q) % 8`. The proof covers any fixed modulus. [Paper and proof](../../papers/residue-crossings/) · [PDF](../../papers/residue-crossings/paper.pdf)

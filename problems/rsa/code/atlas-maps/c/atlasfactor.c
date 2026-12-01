@@ -87,6 +87,22 @@ static inline uint64_t mont_mul(uint64_t a, uint64_t b, const Mont *m) {
 }
 static inline uint64_t mont_to(uint64_t a, const Mont *m) { return mont_mul(a, m->r2, m); }
 static inline uint64_t mont_from(uint64_t a, const Mont *m) { return mont_redc((u128)a, m); }
+static uint64_t mont_pow(uint64_t a, uint64_t e, const Mont *m) {
+    uint64_t r = m->r1;   /* Montgomery representation of 1 */
+    while (e) { if (e & 1) r = mont_mul(r, a, m); a = mont_mul(a, a, m); e >>= 1; }
+    return r;
+}
+
+/* small-prime sieve for the p-1 / p+1 stage-1 exponents */
+#define PSIEVE_MAX (1 << 20)
+static unsigned char *small_sieve;
+static void init_primes(void) {
+    small_sieve = (unsigned char *)calloc(PSIEVE_MAX + 1, 1);
+    for (int i = 2; i <= PSIEVE_MAX; i++) small_sieve[i] = 1;
+    for (int i = 2; (long)i * i <= PSIEVE_MAX; i++)
+        if (small_sieve[i])
+            for (int j = i * i; j <= PSIEVE_MAX; j += i) small_sieve[j] = 0;
+}
 
 /* --- Miller-Rabin, deterministic for all n < 2^64 --- */
 static uint64_t mulmod64(uint64_t a, uint64_t b, uint64_t n) { return (uint64_t)((u128)a * b % n); }
@@ -217,14 +233,121 @@ static uint64_t squfof(uint64_t n, long max_steps, long *steps_out) {
     return 0;
 }
 
-/* --- dispatcher: trial division, then rho/squfof, recursive --- */
+/* --- Pollard p-1 (Montgomery, stage 1) --- */
+static uint64_t pm1(uint64_t n, uint64_t b1) {
+    if (!(n & 1)) return 2;
+    Mont m = mont_init(n);
+    uint64_t a = mont_to(2 % n, &m);
+    if (b1 > PSIEVE_MAX) b1 = PSIEVE_MAX;
+    for (uint64_t p = 2; p <= b1; p++) {
+        if (!small_sieve[p]) continue;
+        uint64_t pe = p;
+        while (pe <= b1 / p) pe *= p;
+        a = mont_pow(a, pe, &m);
+    }
+    uint64_t av = mont_from(a, &m);
+    uint64_t g = gcd64((av + n - 1) % n, n);
+    return (g > 1 && g < n) ? g : 0;
+}
+
+/* --- Williams p+1 (Lucas V-sequence, stage 1) --- */
+static uint64_t lucasV(uint64_t P, uint64_t s, uint64_t n) {  /* V_s(P,1) mod n */
+    uint64_t v0 = 2 % n, v1 = P % n, Pn = P % n, two = 2 % n;
+    int hb = 63;
+    while (hb > 0 && !((s >> hb) & 1)) hb--;
+    for (int b = hb; b >= 0; b--) {
+        if ((s >> b) & 1) {
+            v0 = (mulmod64(v0, v1, n) + n - Pn) % n;
+            v1 = (mulmod64(v1, v1, n) + n - two) % n;
+        } else {
+            v1 = (mulmod64(v0, v1, n) + n - Pn) % n;
+            v0 = (mulmod64(v0, v0, n) + n - two) % n;
+        }
+    }
+    return v0;
+}
+static uint64_t pp1(uint64_t n, uint64_t b1, uint64_t seed) {
+    if (!(n & 1)) return 2;
+    uint64_t v = seed % n;
+    if (b1 > PSIEVE_MAX) b1 = PSIEVE_MAX;
+    for (uint64_t p = 2; p <= b1; p++) {
+        if (!small_sieve[p]) continue;
+        uint64_t pe = p;
+        while (pe <= b1 / p) pe *= p;
+        v = lucasV(v, pe, n);      /* V_{k*pe}(P,1) = V_pe(V_k, 1) */
+    }
+    uint64_t g = gcd64((v + n - 2 % n) % n, n);
+    return (g > 1 && g < n) ? g : 0;
+}
+
+/* --- Fermat near sqrt(N), with a cheap mod-64 square screen --- */
+static uint64_t fermat(uint64_t n, long max_steps) {
+    uint64_t a = isqrt64(n);
+    if (a * a < n) a++;
+    uint64_t n64 = n & 63;
+    for (long s = 0; s < max_steps; s++, a++) {
+        uint64_t r64 = ((a & 63) * (a & 63) + 64 - n64) & 63;
+        if (!((sq_mask64 >> r64) & 1)) continue;
+        u128 z = (u128)a * a - n;
+        uint64_t r = isqrt128(z);
+        if ((u128)r * r == z) { uint64_t g = a - r; if (g > 1 && g < n) return g; }
+    }
+    return 0;
+}
+
+/* --- Hart's one-line --- */
+static uint64_t hart(uint64_t n, long max_k) {
+    for (long k = 1; k <= max_k; k++) {
+        u128 kn = (u128)k * n;
+        uint64_t s = isqrt128(kn);
+        if ((u128)s * s < kn) s++;
+        u128 z = (u128)s * s - kn;
+        uint64_t r = isqrt128(z);
+        if ((u128)r * r == z) {
+            uint64_t g = gcd64(s > r ? s - r : r - s, n);
+            if (g > 1 && g < n) return g;
+        }
+    }
+    return 0;
+}
+
+/* --- Lehman (trial-divide to cbrt first is handled by the dispatcher) --- */
+static uint64_t lehman(uint64_t n, long max_k) {
+    double cbrtn = cbrt((double)n);
+    uint64_t sixth = (uint64_t)sqrt(cbrtn) + 1;
+    for (long k = 1; k <= max_k; k++) {
+        u128 fourkn = (u128)4 * k * n;
+        uint64_t a = isqrt128(fourkn);
+        if ((u128)a * a < fourkn) a++;
+        uint64_t width = sixth / (4 * (uint64_t)(sqrt((double)k))) + 1;
+        for (uint64_t j = 0; j <= width; j++, a++) {
+            u128 z = (u128)a * a - fourkn;
+            uint64_t r = isqrt128(z);
+            if ((u128)r * r == z) {
+                uint64_t g = gcd64(a + r, n);
+                if (g > 1 && g < n) return g;
+                g = gcd64(a > r ? a - r : r - a, n);
+                if (g > 1 && g < n) return g;
+            }
+        }
+    }
+    return 0;
+}
+
+/* --- dispatcher: an escalating ladder mirroring the Python strategies.factor --- */
 static uint64_t split(uint64_t n) {
     for (uint64_t p = 2; p < 65536 && p * p <= n; p++)
         if (n % p == 0) return p;
-    uint64_t f = rho(n, 1L << 24, NULL);
-    if (f) return f;
-    f = squfof(n, 1L << 24, NULL);
-    return f;
+    uint64_t f;
+    if ((f = fermat(n, 1L << 13)))      return f;   /* close factors */
+    if ((f = rho(n, 1L << 16, NULL)))   return f;   /* small factor */
+    if ((f = pm1(n, 100000)))           return f;   /* smooth p-1 */
+    if ((f = squfof(n, 1L << 22, NULL)))return f;   /* balanced split */
+    if ((f = pp1(n, 20000, 5)) || (f = pp1(n, 20000, 7))) return f;  /* smooth p+1 */
+    if ((f = hart(n, 1L << 16)))        return f;   /* rational ratio */
+    if ((f = lehman(n, 1L << 14)))      return f;
+    if ((f = rho(n, 1L << 26, NULL)))   return f;   /* generic last resort */
+    return 0;
 }
 static int full_factor(uint64_t n, uint64_t *out) {
     int cnt = 0;
@@ -303,6 +426,7 @@ static void factor_print(uint64_t n) {
 
 int main(int argc, char **argv) {
     init_masks();
+    init_primes();
     if (argc >= 2 && strcmp(argv[1], "--bench") == 0) {
         int samples = 200;
         for (int i = 2; i < argc - 1; i++)
@@ -341,6 +465,14 @@ int main(int argc, char **argv) {
         fprintf(stderr, "usage: %s N... | --challenges FILE | --bench [--samples S]\n", argv[0]);
         return 2;
     }
-    for (int i = 1; i < argc; i++) factor_print(strtoull(argv[i], NULL, 10));
+    for (int i = 1; i < argc; i++) {
+        size_t digits = strspn(argv[i], "0123456789");
+        unsigned long long n = strtoull(argv[i], NULL, 10);
+        if (argv[i][digits] != '\0' || (digits > 18 && n >= (1ULL << 63)) || n >= (1ULL << 63)) {
+            printf("%s: out of word-size range (N >= 2^63); this build needs a bignum backend\n", argv[i]);
+            continue;
+        }
+        factor_print(n);
+    }
     return 0;
 }
