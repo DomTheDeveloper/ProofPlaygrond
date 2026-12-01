@@ -592,6 +592,33 @@ published rows to buy first and finds a factor the moment a row covers `S*`; it
 does **not** shrink the exponential total. Nothing here factors a balanced RSA
 modulus.
 
+## 10d. Sawtooth factor-band geometry — sources A/B/C, verified (`factor_band_geometry.py`)
+
+The factor-bands study learns a product's ratio `R=q/p` from its size across
+anonymous sources (A narrow+overlap, B unrestricted, C wider band, …). Its
+reductions rest on three exact facts about the continuous size model (factors
+scaled into `[½,1]`, designated factor density `h`, cofactor uniform,
+`z=N/2²⁰⁴⁸`), independently reproduced and **Monte-Carlo-verified** here:
+
+- **Conditional ratio law** `P(R≤r|z) = [g(√(z/r))−g(√(zr))]/g(z)` with
+  `g(z)∝∫_z¹ h(x)/x dx`. MC on a band matches the closed form to ≤0.0024.
+- **One-guess ceiling (source B).** For two independent uniform factors, `log R`
+  at fixed `z` is uniform on `[0,−log z]`; the best single estimate (harmonic mean
+  of the support) succeeds with `[1−e^{−w}−w/2]/D`, `w=log((1+e)/(1−e))`,
+  `D=(1−log2)/2` — **6.38850043 %** for the ratio at `e=1 %`, **12.52142659 %** for
+  the larger factor (`2w`), both reproduced exactly and matched by MC (6.36 %).
+  Unrestricted factors carry no band, so size buys **0 %** reduction — exactly the
+  B row.
+- **Side-selection / isolation.** On the induced `1/v` density a parent `[l,l+2h]`
+  splits at its midpoint with `P(left)=ln((l+h)/l)/ln((l+2h)/l)` (MC 0.54198 vs
+  0.54186) — the exact per-turn bias of the bisection.
+
+The band-knowledge reduction is reproduced directionally and in magnitude: a
+narrow band (`[0.70,0.76]`) cuts mean-absolute ratio error **76.7 %** vs the
+`z^{-1/2}` midpoint — matching Source A — a wider band less, and unrestricted
+**0.0 %** (Source B). Honest scope, as the study states: these sharpen a ratio
+*forecast* from size; they establish **no** speedup for exact factorization.
+
 ## 11. The wall, measured (candidate-location cost curves)
 
 `candidate_extraction_demo.py` runs the three candidate-extraction strategies on
