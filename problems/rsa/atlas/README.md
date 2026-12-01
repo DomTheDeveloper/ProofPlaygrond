@@ -10,7 +10,9 @@ and the patterns, heuristics and algorithm families around them. Open
 **Map · x vs f(x).** Pick any two of **1000+** catalog quantities (filter boxes
 help — the dropdowns group by class: residue, character, power-residue, digit,
 oeis, continued-fraction, lucas, geometry, combination, composite-constant,
-target) and the page
+bit-transform (Gray code, bit-reversal, carry/run structure), complexity (number
+of bit transformations: schoolbook/Karatsuba/Toom bit-ops, multiplication circuit
+depth, factoring-graph treewidth), target) and the page
 scatter-plots `(x(N), f(x)(N))` across sample semiprimes, so you can *see* how two
 atlas quantities relate.
 
@@ -41,8 +43,13 @@ trajectory** — a line of how the method moves toward the factor (green mark).
 and how they decay, the algorithm equivalence classes (trial … GNFS … Shor) with
 the exponent progression `1/2 → 1/3 → 1/4 → 1/5`, the **OEIS / N-only leakage
 search** — a multiple-testing-aware correlation of every N-only quantity with the
-scale-free factor gap (verdict: none leaks) — and the **relationship / slope
-miner**.
+scale-free factor gap (verdict: none leaks) — the **relationship / slope miner**,
+and the **sieves** table (exact N-only residue filters: Fermat wheel mod 144/5040,
+the gap sieve mod 576, the power-sum residue count, the HH mod-ℓ² sieve — each
+cost-annotated and machine-verified).
+
+See the sibling **[Multiplication Graph explorer](../graph/)** for the bit-level
+circuit view of `N = p·q` and factoring as its inverse (treewidth-`k` graph).
 
 The **slope miner** answers the sharper question: *treat each factor constant
 (`p`, `q`, `p+q`, `(p+q)²`, `p·q·(p+q)`, … ; note `p·q·N = N²` is itself N-only)

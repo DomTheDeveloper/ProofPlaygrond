@@ -102,6 +102,7 @@ a{color:var(--accent)}
 <details><summary>Patterns (identities, predicates, counts)</summary><table id="patterns"><thead><tr><th>Pattern</th><th>Formula</th><th>Kind</th><th>Cost</th><th>Exposes (if known)</th></tr></thead><tbody></tbody></table></details>
 <details><summary>Heuristics (predict a turn, no proof; decay over turns)</summary><table id="heuristics"><thead><tr><th>Heuristic</th><th>Single turn</th><th>Note</th></tr></thead><tbody></tbody></table></details>
 <details><summary>Algorithm families (E) and the exponent progression</summary><div id="exppattern" class="tip"></div><table id="algos"><thead><tr><th>Family</th><th>Algorithms</th></tr></thead><tbody></tbody></table></details>
+<details><summary>Sieves (exact N-only residue filters, cost-annotated)</summary><table id="sieves"><thead><tr><th>Sieve</th><th>Modulus</th><th>Filters</th><th>Density</th><th>Cost</th></tr></thead><tbody></tbody></table></details>
 <details><summary>OEIS / N-only leakage search</summary><div id="leak" class="tip"></div><table id="leaktab"><thead><tr><th>|r| vs normalized gap</th><th>quantity</th></tr></thead><tbody></tbody></table></details>
 <details><summary>Relationship / slope miner — a function between N-only x and a factor constant (p, q, p+q, p·q·N=N², …)?</summary><div id="miner" class="tip"></div><table id="minertab"><thead><tr><th>factor constant</th><th>N-scale (power law)</th><th>best power-law k (R²)</th><th>scale-free |r|</th><th>reading</th></tr></thead><tbody></tbody></table><div id="minersanity" class="tip"></div></details>
 
@@ -206,6 +207,7 @@ function renderSheets(){
   const ht=$("heuristics").querySelector("tbody");D.heuristics.forEach(h=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${h.name}</td><td>${h.single_turn}</td><td>${h.note}</td>`;ht.appendChild(tr);});
   const ep=D.exponent_pattern;$("exppattern").innerHTML=`<b>Observed:</b> ${ep.observed.join(" → ")} · <code>${ep.closed_form}</code>. Next ${ep.next_formal_value} — ${ep.status_of_next}. <i>${ep.caveat}</i>`;
   const at=$("algos").querySelector("tbody");Object.entries(D.equivalence_classes).forEach(([f,l])=>{const tr=document.createElement("tr");tr.innerHTML=`<td><span class="pill">${f}</span></td><td>${l.join(", ")}</td>`;at.appendChild(tr);});
+  if(D.sieves){const st=$("sieves").querySelector("tbody");D.sieves.forEach(s=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${s.name}</td><td><code>${s.modulus}</code></td><td>${s.filters}</td><td>${s.density}</td><td>${s.cost}</td>`;st.appendChild(tr);});}
   const L=D.leakage_search;$("leak").innerHTML=`<b>${L.verdict}</b> (tested ${L.quantities_tested} quantities, n=${L.n_samples}; null max |r|≈${L.null_expected_max_abs_r}, bar ${L.leakage_bar}, flagged ${L.flagged_as_leakage.length}).`;
   const lt=$("leaktab").querySelector("tbody");L.top_abs_correlation_with_normalized_gap.forEach(e=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${e.abs_r}</td><td>${e.quantity}</td>`;lt.appendChild(tr);});
   const RM=D.relationship_miner;

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplication Graph Explorer</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Integer multiplication N=p*q as a bit-level circuit graph: see the partial products, the ripple carry chain (critical path), the routes each input bit takes to the output bits, and the K(k,k) interaction graph whose treewidth k makes factoring exponential.">
+<style>
+:root{--bg:#fbfbfd;--fg:#1b1f27;--muted:#5a6473;--card:#fff;--line:#d7dbe3;--accent:#173f72;--accent2:#73374b;--warn:#9a3b1b;--ok:#1f6f43;--p:#2b6cb0;--q:#2f855a;--pp:#8a6d1f;--col:#5a6473;--cry:#9a3b1b;--out:#73374b;--hot:#c0392b;}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--fg:#e7eaf0;--muted:#9aa4b2;--card:#1a1f27;--line:#2a313c;--accent:#7fb0ef;--accent2:#e58aa6;--warn:#f0a26a;--ok:#6fd49a;--p:#5aa0e8;--q:#6fd49a;--pp:#d6b45a;--col:#9aa4b2;--cry:#f0a26a;--out:#e58aa6;--hot:#ff6b5a;}}
+:root[data-theme="dark"]{--bg:#12151b;--fg:#e7eaf0;--muted:#9aa4b2;--card:#1a1f27;--line:#2a313c;--accent:#7fb0ef;--accent2:#e58aa6;--warn:#f0a26a;--ok:#6fd49a;--p:#5aa0e8;--q:#6fd49a;--pp:#d6b45a;--col:#9aa4b2;--cry:#f0a26a;--out:#e58aa6;--hot:#ff6b5a;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);margin:0;font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+main{max-width:64rem;margin:0 auto;padding:1.2rem 16px 4rem}
+h1{font-size:1.7rem;color:var(--accent2);margin:.2rem 0 .1rem}
+h2{font-size:1.1rem;margin:1.4rem 0 .5rem}
+p.sub{color:var(--muted);margin:.1rem 0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem}
+.row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+label{font-weight:600;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:.25rem}
+select{padding:.45rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:.92rem}
+canvas{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:1rem;touch-action:none}
+.tip{color:var(--muted);font-size:.85rem;margin-top:.5rem}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.82rem;margin-top:.5rem}
+.legend span{display:inline-flex;align-items:center;gap:.3rem}
+.dot{width:.7rem;height:.7rem;border-radius:50%;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem;margin-top:.8rem}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.5rem}
+.stat b{display:block;font-size:1.15rem}.stat span{font-size:.74rem;color:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:.5rem 0;padding:.3rem .8rem}
+summary{cursor:pointer;font-weight:600;padding:.4rem 0}
+table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{text-align:left;vertical-align:top;padding:.4rem .5rem;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.pill{font-size:.72rem;padding:.06rem .45rem;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.85em}
+footer{color:var(--muted);font-size:.84rem;margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}
+a{color:var(--accent)}
+.err{color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:1rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Multiplication Graph Explorer</h1>
+<p class="sub">Integer multiplication <b>N = p·q</b> drawn as a bit-level circuit graph. Watch the partial products feed the columns, the <b>ripple carry chain</b> (the critical path), and the <b>routes each input bit takes</b> to the output bits. The inverse problem — factoring — is the same graph read backwards; its interaction graph is <b>K(k,k)</b>, treewidth <b>k</b>, which is why graph algorithms stay exponential.</p>
+
+<div class="card">
+  <div class="row">
+    <div><label>semiprime N = p·q</label><select id="ex"></select></div>
+    <div><label>overlay</label><select id="ov">
+      <option value="none">— structure only —</option>
+      <option value="critical">critical path (carry chain)</option>
+      <option value="route">routes from an input bit…</option>
+    </select></div>
+    <div id="routewrap" style="display:none"><label>input bit</label><select id="route"></select></div>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--p)"></i>p bit</span>
+    <span><i class="dot" style="background:var(--q)"></i>q bit</span>
+    <span><i class="dot" style="background:var(--pp)"></i>partial pᵢ∧qⱼ</span>
+    <span><i class="dot" style="background:var(--col)"></i>column</span>
+    <span><i class="dot" style="background:var(--cry)"></i>carry</span>
+    <span><i class="dot" style="background:var(--out)"></i>N bit</span>
+  </div>
+</div>
+<canvas id="plot" width="1000" height="560" aria-label="multiplication circuit graph"></canvas>
+<div class="tip" id="tip">Pick an overlay: the critical path is the carry chain (circuit depth); routes show how one input bit's influence spreads to the output bits through partial products and carries.</div>
+<div class="stats" id="stats"></div>
+
+<h2>Graph algorithms &amp; the treewidth barrier</h2>
+<details open><summary>Algorithms on the forward DAG and the inverse (factoring) graph</summary>
+<table id="algos"><thead><tr><th>Algorithm</th><th>On</th><th>Finds</th><th>Cost</th><th>Note</th></tr></thead><tbody></tbody></table>
+<div class="tip" id="inv"></div></details>
+
+<footer>Data: <code>graph/code/export_graph_data.py</code> (from <code>mult_graph.py</code>). Static page, no backend. The inverse graph is K(k,k), treewidth k — every graph algorithm here is exponential in the factor bit length; no polynomial factoring. See the <a href="../atlas/">Atlas</a> and <a href="README.md">README</a>.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let D=null,E=null;
+const COL={input_p:'--p',input_q:'--q',partial:'--pp',column:'--col',carry:'--cry',output:'--out'};
+function cvar(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function draw(){
+  if(!E)return;
+  const c=$("plot"),g=c.getContext("2d"),W=c.width,H=c.height,m=34;g.clearRect(0,0,W,H);
+  const xs=E.nodes.map(n=>n.x),ys=E.nodes.map(n=>n.y);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sx=v=>m+(v-x0)/((x1-x0)||1)*(W-2*m), sy=v=>H-m-(v-y0)/((y1-y0)||1)*(H-2*m);
+  const P={};E.nodes.forEach(n=>P[n.id]=[sx(n.x),sy(n.y)]);
+  const ov=$("ov").value;
+  // highlight sets
+  let hotNodes=new Set(),hotEdges=null;
+  if(ov==="critical"){E.critical_path.forEach(n=>hotNodes.add(n));
+    hotEdges=new Set();for(let i=0;i+1<E.critical_path.length;i++)hotEdges.add(E.critical_path[i]+">"+E.critical_path[i+1]);}
+  else if(ov==="route"){const src=$("route").value;const outs=new Set(E.routes[src]||[]);
+    hotNodes.add(src);outs.forEach(o=>hotNodes.add(o));
+    // mark nodes reachable from src by BFS over edges
+    const succ={};E.edges.forEach(([s,d])=>{(succ[s]=succ[s]||[]).push(d);});
+    const seen=new Set([src]),q=[src];while(q.length){const u=q.pop();(succ[u]||[]).forEach(v=>{if(!seen.has(v)){seen.add(v);q.push(v);}});}
+    hotNodes=seen;hotEdges=new Set();E.edges.forEach(([s,d])=>{if(seen.has(s)&&seen.has(d))hotEdges.add(s+">"+d);});}
+  // edges
+  E.edges.forEach(([s,d])=>{const a=P[s],b=P[d];if(!a||!b)return;
+    const hot=hotEdges&&hotEdges.has(s+">"+d);
+    g.strokeStyle=hot?cvar('--hot'):cvar('--line');g.globalAlpha=hot?.95:(hotEdges?.18:.5);g.lineWidth=hot?2:1;
+    g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();});
+  g.globalAlpha=1;
+  // nodes
+  const big=E.k<=5;
+  E.nodes.forEach(n=>{const[px,py]=P[n.id];const hot=hotNodes.size?hotNodes.has(n.id):true;
+    g.fillStyle=cvar(COL[n.type]||'--muted');g.globalAlpha=hot?1:.28;
+    const r=n.type==='partial'?4:(n.type==='output'||n.type==='carry'?6:5);
+    g.beginPath();g.arc(px,py,r,0,7);g.fill();
+    if(big&&hot&&n.type!=='partial'){g.globalAlpha=1;g.fillStyle=cvar('--fg');g.font="10px ui-monospace,monospace";
+      g.fillText(n.id.replace('_',','),px+6,py-5);}
+  });g.globalAlpha=1;
+  // stage labels
+  g.fillStyle=cvar('--muted');g.font="11px sans-serif";
+  [['inputs p,q',0.0],['partials',1.6],['columns',2.8],['carries',3.4],['N bits',4.2]].forEach(([t,y])=>g.fillText(t,4,sy(y)+3));
+}
+function renderStats(){
+  const s=E.stats;const it=E.interaction;
+  $("stats").innerHTML=[
+    ["N = "+E.N, E.label],["k (bits/factor)", E.k],["circuit depth", E.critical_path_len+" (carry chain)"],
+    ["nodes / edges", s.nodes+" / "+s.edges],["max carry bits", s.max_carry_bits],
+    ["interaction graph", it.variable_coupling],["treewidth", it.treewidth_of_K_k_k],
+    ["exact graph-DP", "2^Θ("+it.k+")"]
+  ].map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join("");
+}
+function fillRoutes(){const r=$("route");r.innerHTML="";Object.keys(E.routes).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k+" → "+(E.routes[k]||[]).join(",");r.appendChild(o);});}
+function pick(){E=D.examples[+$("ex").value];fillRoutes();renderStats();$("routewrap").style.display=$("ov").value==="route"?"":"none";draw();
+  $("tip").textContent=$("ov").value==="critical"?`Critical path = the length-${E.critical_path_len} ripple carry chain: the serial dependency fast multipliers must break.`:
+    $("ov").value==="route"?`Routes: the highlighted input bit reaches those N-bits — directly via its column, then upward through the carry chain.`:
+    `${E.label}: ${E.stats.nodes} nodes. Inputs (bottom) → partial products pᵢ∧qⱼ → columns → carries → N bits (top).`;}
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;
+  const ex=$("ex");d.examples.forEach((e,i)=>{const o=document.createElement("option");o.value=i;o.textContent=e.label+`  (${e.bits_N}-bit N)`;ex.appendChild(o);});
+  ex.value=2; // 143=11x13
+  const at=$("algos").querySelector("tbody");d.algorithms.forEach(a=>{const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${a.name}</td><td><span class="pill">${a.kind}</span></td><td>${a.finds}</td><td><code>${a.cost}</code></td><td>${a.note}</td>`;at.appendChild(tr);});
+  $("inv").innerHTML=`<b>Barrier:</b> ${d.invariant}`;
+  ["ex","ov","route"].forEach(id=>$(id).onchange=pick);
+  pick();
+}).catch(e=>{$("tip").innerHTML=`<div class="err">Could not load <code>data.json</code> (serve over HTTP; regenerate with <code>graph/code/export_graph_data.py</code>). ${e}</div>`;});
+</script>
+</body>
+</html>
