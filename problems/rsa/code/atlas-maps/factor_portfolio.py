@@ -19,6 +19,36 @@ DEFAULT_OPTIONS = {
     "pminus1_bound": 1000,
     "rho_steps": 50000,
     "rho_restarts": 4,
+    # Complementary stages added later (0 disables a stage):
+    "pminus1_b2": 0,        # p-1 stage-two bound; stage one only when <= pminus1_bound
+    "pplus1_bound": 0,      # Williams p+1 stage-one bound
+    "pplus1_b2": 0,         # Williams p+1 stage-two bound
+    "ecm_curves": 30,       # Lenstra ECM curves; the main medium-factor addition
+    "ecm_b1": 11000,        # ECM stage-one smoothness bound
+    "ecm_b2": 0,            # ECM stage-two bound; stage one only when 0
+    "qs_max_bits": 0,       # quadratic-sieve backend when 2 < bit_length(N) <= this
+}
+
+
+# A maximum-effort bounded preset for solve(..., factor_strength="strong"). It is
+# still bounded and still abstains on a balanced RSA modulus; it does not add a
+# number-field sieve. It simply spends far more of every stage before giving up.
+STRONG_OPTIONS = {
+    "fermat_steps": 200,
+    "progression_blocks": 4096,
+    "progression_squares": 256,
+    "sum_blocks": 1024,
+    "sum_candidates": 4096,
+    "pminus1_bound": 100_000,
+    "pminus1_b2": 2_000_000,
+    "pplus1_bound": 50_000,
+    "pplus1_b2": 1_000_000,
+    "rho_steps": 2_000_000,
+    "rho_restarts": 8,
+    "ecm_curves": 400,
+    "ecm_b1": 50_000,
+    "ecm_b2": 5_000_000,
+    "qs_max_bits": 160,
 }
 
 
@@ -222,6 +252,444 @@ def brent_rho(n, max_steps=50000, max_restarts=4, batch_size=64):
     return out
 
 
+# --------------------------------------------------------------------------- #
+# Complementary classical stages added on top of the original portfolio:
+# Williams p+1, a p-1 stage two, Lenstra ECM, and a quadratic-sieve backend.
+# Each returns the same stage dict shape and splits are checked by verified_pair.
+# --------------------------------------------------------------------------- #
+
+def _lucas_v(seed, e, n):
+    """V_e of the Lucas sequence V_1 = seed, Q = 1, by binary doubling (for p+1)."""
+    if e == 0:
+        return 2 % n
+    v0, v1 = seed % n, (seed * seed - 2) % n
+    for bit in bin(e)[3:]:
+        if bit == "0":
+            v1 = (v0 * v1 - seed) % n
+            v0 = (v0 * v0 - 2) % n
+        else:
+            v0 = (v0 * v1 - seed) % n
+            v1 = (v1 * v1 - 2) % n
+    return v0
+
+
+def williams_pplus1(n, bound=1000, b2=0, seeds=(5, 8, 23)):
+    """Williams p+1. A seed succeeds when p+1 is bound-smooth (stage one) or has one
+    extra prime in (bound, b2] (stage two). Complements p-1: a different prime shape."""
+    if type(n) is not int or n < 2:
+        raise ValueError("expected an integer N >= 2")
+    for key, value in (("bound", bound), ("b2", b2)):
+        if type(value) is not int or value < 0:
+            raise ValueError(key + " must be a nonnegative integer")
+    start = perf_counter()
+    plan = _prime_power_plan(bound)
+    out = {"method": "williams_pplus1", "factors": None, "bound": bound, "b2": b2,
+           "seeds": list(seeds), "seeds_tried": 0, "lucas_calls": 0, "gcd_calls": 0}
+    stage2_primes = _primes_in(bound, b2) if b2 > bound else ()
+    for seed in seeds if plan else ():
+        out["seeds_tried"] += 1
+        v = seed % n
+        for prime, exponent in plan:
+            # Raise the Lucas index by `exponent` = prime^a, applying V_prime a times
+            # (V_{mn} = V_m o V_n for Q=1), so V becomes V_E of the seed overall.
+            k = exponent
+            while k > 1:
+                v = _lucas_v(v, prime, n)
+                out["lucas_calls"] += 1
+                k //= prime
+            d = gcd(v - 2, n)
+            out["gcd_calls"] += 1
+            pair = verified_pair(n, d)
+            if pair:
+                out["factors"] = pair
+                break
+            if d == n:
+                break
+        if out["factors"]:
+            break
+        if stage2_primes and not out["factors"]:
+            acc = 1
+            for q in stage2_primes:
+                acc = acc * (_lucas_v(v, q, n) - 2) % n
+                out["lucas_calls"] += 1
+            d = gcd(acc, n)
+            out["gcd_calls"] += 1
+            pair = verified_pair(n, d)
+            if pair:
+                out["factors"] = pair
+                break
+    out["elapsed_seconds"] = perf_counter() - start
+    return out
+
+
+@lru_cache(maxsize=8)
+def _primes_in(low, high):
+    """Primes in the half-open interval (low, high]."""
+    if high < 2 or high <= low:
+        return ()
+    flags = bytearray(b"\x01") * (high + 1)
+    flags[:2] = b"\x00\x00"
+    for p in range(2, isqrt(high) + 1):
+        if flags[p]:
+            flags[p*p::p] = bytes((high - p*p) // p + 1)
+    return tuple(p for p in range(low + 1, high + 1) if flags[p])
+
+
+def pollard_pminus1_stage_two(n, b1, b2, base=2):
+    """Stage two for p-1: one remaining prime in (b1, b2] after a b1-smooth stage one."""
+    if type(n) is not int or n < 2 or b2 <= b1:
+        return {"method": "pollard_pminus1_stage2", "factors": None, "b1": b1, "b2": b2,
+                "pow_calls": 0, "gcd_calls": 0, "elapsed_seconds": 0.0}
+    start = perf_counter()
+    out = {"method": "pollard_pminus1_stage2", "factors": None, "b1": b1, "b2": b2,
+           "pow_calls": 0, "gcd_calls": 0}
+    a = base % n
+    for prime, exponent in _prime_power_plan(b1):
+        a = pow(a, exponent, n)
+        out["pow_calls"] += 1
+    d = gcd(a - 1, n)
+    out["gcd_calls"] += 1
+    pair = verified_pair(n, d)
+    if pair is None and d != n:
+        primes = _primes_in(b1, b2)
+        if primes:
+            a_powers = {}
+            last = pow(a, primes[0], n)
+            out["pow_calls"] += 1
+            acc = (last - 1) % n
+            prev = primes[0]
+            for q in primes[1:]:
+                gap = q - prev
+                step = a_powers.get(gap)
+                if step is None:
+                    step = a_powers[gap] = pow(a, gap, n)
+                    out["pow_calls"] += 1
+                last = last * step % n
+                acc = acc * (last - 1) % n
+                prev = q
+            d = gcd(acc, n)
+            out["gcd_calls"] += 1
+            pair = verified_pair(n, d)
+    out["factors"] = pair
+    out["elapsed_seconds"] = perf_counter() - start
+    return out
+
+
+# ---- Lenstra ECM on Montgomery curves (Suyama parametrization, two stages) ---- #
+
+def _mont_double(P, a24, n):
+    X, Z = P
+    t = (X + Z) % n
+    u = (X - Z) % n
+    t2 = t * t % n
+    u2 = u * u % n
+    diff = (t2 - u2) % n
+    return t2 * u2 % n, diff * (u2 + a24 * diff) % n
+
+
+def _mont_add(P, Q, D, n):
+    Xp, Zp = P
+    Xq, Zq = Q
+    Xd, Zd = D
+    t = (Xp - Zp) * (Xq + Zq) % n
+    u = (Xp + Zp) * (Xq - Zq) % n
+    return Zd * (t + u) ** 2 % n, Xd * (t - u) ** 2 % n
+
+
+def _mont_ladder(k, P, a24, n):
+    if k == 0:
+        return (0, 0)
+    if k == 1:
+        return P
+    R0, R1 = P, _mont_double(P, a24, n)
+    for bit in bin(k)[3:]:
+        if bit == "0":
+            R1 = _mont_add(R0, R1, P, n)
+            R0 = _mont_double(R0, a24, n)
+        else:
+            R0 = _mont_add(R0, R1, P, n)
+            R1 = _mont_double(R1, a24, n)
+    return R0
+
+
+def _ecm_one_curve(n, b1, b2, sigma, primes):
+    """One Suyama curve; returns a divisor or None. Division failures leak a factor."""
+    try:
+        u = (sigma * sigma - 5) % n
+        v = (4 * sigma) % n
+        X, Z = pow(u, 3, n), pow(v, 3, n)
+        num = (v - u) ** 3 * (3 * u + v) % n
+        den = 4 * pow(u, 3, n) * v % n
+        g = gcd(den, n)
+        if 1 < g < n:
+            return g
+        a24 = num * pow(den, -1, n) % n
+    except ValueError:
+        return None
+    P = (X % n, Z % n)
+    for p in primes:
+        if p > b1:
+            break
+        pe = p
+        while pe * p <= b1:
+            pe *= p
+        P = _mont_ladder(pe, P, a24, n)
+    g = gcd(P[1], n)
+    if 1 < g < n:
+        return g
+    if g == n or b2 <= b1:
+        return None
+    # Stage 2: write each prime q in (b1, b2] as m*D + e, |e| <= D/2, then
+    # q*P = O (mod factor) iff x(m*D*P) == x(|e|*P); accumulate and take one gcd.
+    D = max(2, isqrt(b2))
+    half = D // 2 + 1
+    baby = [None] * (half + 1)
+    baby[1] = P
+    cur = _mont_double(P, a24, n)
+    if half >= 2:
+        baby[2] = cur
+    prev = P
+    for j in range(3, half + 1):
+        cur, prev = _mont_add(cur, P, prev, n), cur
+        baby[j] = cur
+    DP = _mont_ladder(D, P, a24, n)
+    giants = {}
+    acc = 1
+    for q in _primes_in(b1, b2):
+        m = (q + D // 2) // D
+        e = q - m * D
+        if m not in giants:
+            giants[m] = _mont_ladder(m, DP, a24, n)
+        Xg, Zg = giants[m]
+        if e == 0:
+            acc = acc * Zg % n
+        else:
+            Xj, Zj = baby[abs(e)]
+            acc = acc * ((Xg * Zj - Xj * Zg) % n) % n
+        if acc == 0:
+            break
+    g = gcd(acc, n)
+    return g if 1 < g < n else None
+
+
+def lenstra_ecm(n, b1=11000, b2=0, curves=40, *, time_limit=None, seed=None):
+    """Lenstra ECM. Tries up to `curves` Suyama curves; expected time is governed by
+    the smaller factor, not by log N, so a balanced RSA modulus stays out of reach."""
+    if type(n) is not int or n < 2:
+        raise ValueError("expected an integer N >= 2")
+    for key, value in (("b1", b1), ("b2", b2), ("curves", curves)):
+        if type(value) is not int or value < 0:
+            raise ValueError(key + " must be a nonnegative integer")
+    start = perf_counter()
+    out = {"method": "lenstra_ecm", "factors": None, "b1": b1, "b2": b2 or b1,
+           "curves": curves, "curves_tried": 0, "seed_rule": "Python Random(N xor 0xEC5A)"}
+    if b2 and b2 < b1:
+        raise ValueError("b2 must be 0 or at least b1")
+    stage_b2 = b2 if b2 else b1
+    rng = Random(n ^ 0xEC5A) if seed is None else Random(seed)
+    primes = _prime_power_plan(b1)  # reuse the sieve; we only need the primes
+    primes = tuple(p for p, _ in primes)
+    for _ in range(curves):
+        if time_limit is not None and perf_counter() - start > time_limit:
+            break
+        out["curves_tried"] += 1
+        sigma = rng.randrange(6, n - 1)
+        d = _ecm_one_curve(n, b1, stage_b2, sigma, primes)
+        pair = verified_pair(n, d) if d else None
+        if pair:
+            out["factors"] = pair
+            break
+    out["elapsed_seconds"] = perf_counter() - start
+    return out
+
+
+def quadratic_sieve_stage(n, max_bits=0):
+    """Call the repository classroom quadratic sieve (code/tooth-midpoint) when
+    2 < bit_length(N) <= max_bits and NumPy is importable. A general balanced
+    backend; off unless max_bits is set. Returns a stage dict (factors or None)."""
+    start = perf_counter()
+    out = {"method": "quadratic_sieve", "factors": None, "max_bits": max_bits,
+           "attempted": False}
+    if max_bits and 2 < n.bit_length() <= max_bits and n % 2:
+        out["attempted"] = True
+        try:
+            import os
+            import sys
+            qs_dir = os.path.normpath(os.path.join(
+                os.path.dirname(os.path.abspath(__file__)), "..", "tooth-midpoint"))
+            if qs_dir not in sys.path:
+                sys.path.insert(0, qs_dir)
+            import quadratic_sieve as qs
+            g = qs.factor(n)[0]
+            out["factors"] = verified_pair(n, g)
+        except Exception as exc:
+            out["error"] = type(exc).__name__
+    out["elapsed_seconds"] = perf_counter() - start
+    return out
+
+
+# ---- primality (Baillie-PSW) and perfect power, for labelling and the weak scan ---- #
+
+_MR_SMALL = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+
+
+def _mr(n, a):
+    d, s = n - 1, 0
+    while not d & 1:
+        d >>= 1
+        s += 1
+    x = pow(a, d, n)
+    if x == 1 or x == n - 1:
+        return True
+    for _ in range(s - 1):
+        x = x * x % n
+        if x == n - 1:
+            return True
+    return False
+
+
+def _jacobi(a, m):
+    a %= m
+    r = 1
+    while a:
+        while not a & 1:
+            a >>= 1
+            if m & 7 in (3, 5):
+                r = -r
+        a, m = m, a
+        if a & 3 == 3 and m & 3 == 3:
+            r = -r
+        a %= m
+    return r if m == 1 else 0
+
+
+def _strong_lucas(n):
+    D, sign = 5, 1
+    while _jacobi(D * sign, n) != -1:
+        sign, D = -sign, D + 2
+        if D > 80 and isqrt(n) ** 2 == n:
+            return False
+    Dv = D * sign
+    P, Q = 1, (1 - Dv) // 4
+    d, s = n + 1, 0
+    while not d & 1:
+        d >>= 1
+        s += 1
+    U, V, Qk = 0, 2, 1
+    inv2 = (n + 1) >> 1
+    for bit in bin(d)[2:]:
+        U, V = U * V % n, (V * V - 2 * Qk) % n
+        Qk = Qk * Qk % n
+        if bit == "1":
+            U, V = ((P * U + V) * inv2) % n, ((Dv * U + P * V) * inv2) % n
+            Qk = Qk * Q % n
+    if U == 0 or V == 0:
+        return True
+    for _ in range(s - 1):
+        V = (V * V - 2 * Qk) % n
+        Qk = Qk * Qk % n
+        if V == 0:
+            return True
+    return False
+
+
+def is_probable_prime(n):
+    """Deterministic Miller-Rabin below 3.3e24, Baillie-PSW above (no known counterexample)."""
+    n = int(n)
+    if n < 2:
+        return False
+    for p in _MR_SMALL:
+        if n % p == 0:
+            return n == p
+    if n < 3_317_044_064_679_887_385_961_981:
+        return all(_mr(n, a) for a in _MR_SMALL if a < n)
+    return _mr(n, 2) and _strong_lucas(n)
+
+
+def perfect_power(n):
+    """Primitive (base, exponent) with base**exponent == n, exponent >= 2, else None."""
+    n = int(n)
+    if n < 4:
+        return None
+    for k in range(n.bit_length(), 1, -1):
+        lo, hi = 1, 1 << (n.bit_length() // k + 1)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if mid ** k < n:
+                lo = mid + 1
+            else:
+                hi = mid
+        if lo >= 2 and lo ** k == n:
+            return lo, k
+    return None
+
+
+def weakness_scan(n, *, trial_bound=1_000_000, fermat_steps=200_000,
+                  pminus1_bound=50_000, pplus1_bound=20_000, ecm_b1=2_000, ecm_curves=24):
+    """Weak indicator: fast red flags a securely generated RSA modulus does not have.
+    A clean scan is evidence of absence of *these* weaknesses only, not of security."""
+    n = int(n)
+    start = perf_counter()
+    findings = []
+
+    def flag(weakness, detail, divisor=None):
+        rec = {"weakness": weakness, "detail": detail}
+        pair = verified_pair(n, divisor) if divisor else None
+        if pair:
+            rec["factor"] = pair[0]
+            rec["factor_bits"] = pair[0].bit_length()
+        findings.append(rec)
+
+    if n < 2:
+        return {"appears_weak": False, "findings": [], "seconds": 0.0}
+    if n % 2 == 0:
+        flag("even_modulus", "N is even", 2)
+    if is_probable_prime(n):
+        return {"appears_weak": True, "seconds": round(perf_counter() - start, 6),
+                "findings": [{"weakness": "not_a_semiprime", "detail": "N is prime"}]}
+    pp = perfect_power(n)
+    if pp:
+        flag("perfect_power", f"N = {pp[0]}^{pp[1]} (repeated factor, not two distinct primes)", pp[0])
+    for p in _prime_sieve_list(trial_bound):
+        if p * p > n:
+            break
+        if n % p == 0:
+            flag("small_prime_factor", f"a prime factor <= {trial_bound} divides N", p)
+            break
+    fp = fermat_prefix(n, max(1, fermat_steps // 1))
+    if fp["factors"]:
+        flag("close_prime_factors", "Fermat split N within the step budget; |p-q| is tiny", fp["factors"][0])
+    if not any("factor" in f for f in findings):
+        r = brent_rho(n, 1 << 18, 2)
+        if r["factors"]:
+            flag("medium_factor_rho", "Pollard rho split N quickly; a factor far below sqrt(N)", r["factors"][0])
+        pm = pollard_pminus1(n, pminus1_bound)
+        if pm["factors"]:
+            flag("smooth_p_minus_1", f"a prime factor has p-1 that is ~{pminus1_bound}-smooth", pm["factors"][0])
+        pp1 = williams_pplus1(n, pplus1_bound, seeds=(5, 8))
+        if pp1["factors"]:
+            flag("smooth_p_plus_1", f"a prime factor has p+1 that is ~{pplus1_bound}-smooth", pp1["factors"][0])
+        if not any("factor" in f for f in findings):
+            ec = lenstra_ecm(n, ecm_b1, ecm_b1 * 50, ecm_curves)
+            if ec["factors"]:
+                flag("ecm_smooth_curve_order", f"a short ECM run (B1={ecm_b1}) split N; a small or smooth factor", ec["factors"][0])
+    return {"appears_weak": bool(findings), "findings": findings,
+            "recovered_factor_bits": min((f["factor_bits"] for f in findings if "factor_bits" in f), default=None),
+            "seconds": round(perf_counter() - start, 6)}
+
+
+@lru_cache(maxsize=4)
+def _prime_sieve_list(limit):
+    if limit < 2:
+        return ()
+    flags = bytearray(b"\x01") * (limit + 1)
+    flags[:2] = b"\x00\x00"
+    for p in range(2, isqrt(limit) + 1):
+        if flags[p]:
+            flags[p*p::p] = bytes((limit - p*p) // p + 1)
+    return tuple(i for i in range(limit + 1) if flags[i])
+
+
 COSTS = {
     "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
     "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
@@ -325,9 +793,32 @@ def factor_integer(n, *, options=None, known_divisors=(), known_pairs=(),
         out["stages"].append(stage)
         if stage["factors"]:
             return finish(stage["factors"], stage["method"])
+        if config["pminus1_b2"] > config["pminus1_bound"]:
+            stage = pollard_pminus1_stage_two(n, config["pminus1_bound"], config["pminus1_b2"])
+            out["stages"].append(stage)
+            if stage["factors"]:
+                return finish(stage["factors"], stage["method"])
+
+    if config["pplus1_bound"] >= 2:
+        stage = williams_pplus1(n, config["pplus1_bound"], config["pplus1_b2"])
+        out["stages"].append(stage)
+        if stage["factors"]:
+            return finish(stage["factors"], stage["method"])
 
     if config["rho_steps"] and config["rho_restarts"]:
         stage = brent_rho(n, config["rho_steps"], config["rho_restarts"])
+        out["stages"].append(stage)
+        if stage["factors"]:
+            return finish(stage["factors"], stage["method"])
+
+    if config["ecm_curves"] and config["ecm_b1"] >= 2:
+        stage = lenstra_ecm(n, config["ecm_b1"], config["ecm_b2"], config["ecm_curves"])
+        out["stages"].append(stage)
+        if stage["factors"]:
+            return finish(stage["factors"], stage["method"])
+
+    if config["qs_max_bits"] >= 4:
+        stage = quadratic_sieve_stage(n, config["qs_max_bits"])
         out["stages"].append(stage)
         if stage["factors"]:
             return finish(stage["factors"], stage["method"])

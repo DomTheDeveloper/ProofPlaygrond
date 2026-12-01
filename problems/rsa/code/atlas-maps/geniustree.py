@@ -4,7 +4,8 @@ from collections import Counter
 from functools import lru_cache
 from math import gcd, isqrt
 import json
-from factor_portfolio import factor_integer, validate_options
+from factor_portfolio import (STRONG_OPTIONS, factor_integer, validate_options,
+                              verified_pair, weakness_scan)
 from crossings import COSTS as CROSSING_COSTS, DEFAULT_MODULI, DEFAULT_TWO_SQUARE_STEPS, measure_crossings
 from power_congruences import power_charts
 from progression_fibers import search_progressions
@@ -314,13 +315,20 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS, sum_window=None,
           power_degrees=(1, 2), tooth_bounds=None, tooth_max_blocks=256, tooth_max_squares=16,
           tooth_trace=False, factor_search=True, factor_options=None, include_catalog=True,
-          sum_strategy="segmented", split_sum_options=None):
+          sum_strategy="segmented", split_sum_options=None, factor_strength=None):
     """Return the atlas observations and a separately verified factorization.
 
     The automatic progression interval is a search heuristic, never a claim
     about unknown factor sizes. Every successful stage must supply an exact
     proper split. Set factor_search=False for the diagnostic-only behavior.
     Explicit sum_window reporting is now bounded; inspect its complete flag.
+
+    factor_strength selects the factoring effort:
+      None     the default bounded portfolio (unchanged behaviour);
+      "weak"   a fast screen for weaknesses a secure RSA key lacks (weakness_scan),
+               reporting any factor it happens to recover;
+      "strong" the maximum-effort bounded preset (STRONG_OPTIONS), still abstaining
+               on a balanced RSA modulus rather than guessing.
     """
     from public_catalog import public_catalog
     from compile_order import compiled_order
@@ -328,6 +336,8 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
         raise ValueError("expected an integer N >= 2")
     if type(factor_search) is not bool or type(include_catalog) is not bool:
         raise ValueError("factor_search and include_catalog must be booleans")
+    if factor_strength not in (None, "weak", "strong"):
+        raise ValueError("factor_strength must be None, 'weak', or 'strong'")
     config = validate_options(factor_options)
     if sum_strategy not in ("segmented", "split_crt"):
         raise ValueError("sum_strategy must be segmented or split_crt")
@@ -424,18 +434,36 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     if include_catalog:
         ans["A_catalog"] = public_catalog(n, sieve_index_limit, minus3=observation, crossings=crossings)
     ans["catalog_included"] = include_catalog
-    if factor_search:
+    ans["factor_strength"] = factor_strength
+    if factor_search and factor_strength == "weak":
+        # Weak indicator: a fast red-flag screen; report any factor it recovers.
+        scan = weakness_scan(n)
+        ans["weakness_scan"] = scan
+        ans["costs"]["weakness_scan"] = {
+            "model": "b=bit_length(N); bounded checks, each reported factor divides N exactly",
+            "note": "a securely generated RSA modulus fires no check; this is not a full factorization",
+        }
+        recovered = next((f["factor"] for f in scan["findings"] if "factor" in f), None)
+        pair = verified_pair(n, recovered) if recovered else None
+        ans["factorization"] = {"status": "factored" if pair else "weak_scan",
+                                "factors": pair, "method": "weakness_scan" if pair else None,
+                                "verified": bool(pair), "appears_weak": scan["appears_weak"]}
+        ans["status"] = ans["factorization"]["status"]
+        ans["factors"] = pair
+    elif factor_search:
         known = [("minus3", observation["factor_pair"]),
                  ("tooth_search", ans.get("tooth_search", {}).get("pair")),
                  ("sum_search", ans.get("sum_search", {}).get("factors"))]
         portfolio_options = dict(config)
+        if factor_strength == "strong":
+            portfolio_options.update(STRONG_OPTIONS)
         # A supplied sum interval has already consumed its global sum budget.
         if sum_window is not None:
             portfolio_options["sum_blocks"] = 0
         ans["factorization"] = factor_integer(n, options=portfolio_options,
             known_divisors=ans["proper_small_divisors_through_199"], known_pairs=known,
             sum_bounds=sum_window, factor_bounds=tooth_bounds, progression_done=tooth_bounds is not None)
-        ans["factorization"]["requested_options"] = config
+        ans["factorization"]["requested_options"] = portfolio_options
         ans["costs"]["factorization"] = ans["factorization"]["costs"]
         ans["status"] = ans["factorization"]["status"]
         ans["factors"] = ans["factorization"]["factors"]
@@ -482,6 +510,12 @@ if __name__ == "__main__":
                         help="omit the large expression catalogue; retain factor searches and observations")
     parser.add_argument("--sum-strategy", choices=("segmented", "split_crt"), default="segmented",
                         help="split_crt requires --sum-window; both strategies have explicit work caps")
+    strength = parser.add_mutually_exclusive_group()
+    strength.add_argument("--weak", action="store_const", dest="factor_strength", const="weak",
+                          help="weak indicator: fast scan for weaknesses a secure RSA key lacks")
+    strength.add_argument("--strong", action="store_const", dest="factor_strength", const="strong",
+                          help="strong indicator: maximum-effort bounded factoring preset")
+    parser.set_defaults(factor_strength=None)
     for name, default in validate_options().items():
         parser.add_argument("--factor-" + name.replace("_", "-"), type=int, default=default,
                             help="factor portfolio budget (default: %(default)s)")
@@ -518,4 +552,4 @@ if __name__ == "__main__":
                            tooth_max_blocks=args.tooth_max_blocks, tooth_max_squares=args.tooth_max_squares,
                            tooth_trace=args.tooth_trace, factor_search=not args.no_factor_search,
                            factor_options=factor_options, include_catalog=not args.no_catalog,
-                           sum_strategy=args.sum_strategy), indent=2))
+                           sum_strategy=args.sum_strategy, factor_strength=args.factor_strength), indent=2))
