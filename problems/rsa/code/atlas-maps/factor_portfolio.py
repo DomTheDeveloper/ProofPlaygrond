@@ -19,6 +19,8 @@ DEFAULT_OPTIONS = {
     "sum_candidates": 256,
     "lehman_multipliers": 0,
     "lehman_squares": 0,
+    "dyadic_rounds": 32,    # 2-adic midpoint probe: cap on the 2-adic exponent t (0=off)
+    "dyadic_blocks": 256,   # 2-adic midpoint probe: walk length per square-root class
     "pminus1_bound": 1000,
     "pplus1_bound": 0,
     "rho_steps": 50000,
@@ -43,6 +45,8 @@ STRONG_OPTIONS = {
     "progression_squares": 256,
     "sum_blocks": 1024,
     "sum_candidates": 4096,
+    "dyadic_rounds": 96,
+    "dyadic_blocks": 4096,
     "pminus1_bound": 100_000,
     "pminus1_b2": 2_000_000,
     "pplus1_bound": 50_000,
@@ -867,6 +871,21 @@ def factor_integer(n, *, options=None, known_divisors=(), known_pairs=(),
         out["stages"].append(stage)
         if stage["factors"]:
             return finish(stage["factors"], stage["method"])
+
+    if config["dyadic_rounds"]:
+        # 2-adic square-root-class midpoint (Steinfeld-Zheng / Hittmeir): jumps to the
+        # O(bits) residue classes where the half-gap has a small odd part. Exact; a
+        # strict generalization of Fermat. Lean: factor-midpoint-search.
+        from dyadic_midpoint import dyadic_midpoint_factor
+        t = perf_counter()
+        pair = dyadic_midpoint_factor(n, rounds=config["dyadic_rounds"],
+                                      blocks=config["dyadic_blocks"] or 256)
+        out["stages"].append({"method": "dyadic_midpoint", "factors": pair,
+                              "rounds": config["dyadic_rounds"],
+                              "blocks": config["dyadic_blocks"] or 256,
+                              "elapsed_seconds": perf_counter() - t})
+        if pair:
+            return finish(pair, "dyadic_midpoint")
 
     if not progression_done and config["progression_blocks"]:
         from progression_fibers import search_progressions
