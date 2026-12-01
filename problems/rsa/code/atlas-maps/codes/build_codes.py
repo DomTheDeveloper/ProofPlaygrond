@@ -67,6 +67,25 @@ def rand_prime(bits, rng):
 # Public observations for a challenge (N only), with verified extras if solved.
 # --------------------------------------------------------------------------- #
 
+_WHEEL_PP = (16, 9, 5, 7, 11, 13)       # 2^4 * 3^2 * 5 * 7 * 11 * 13 = 720720
+
+
+def _wheel_fraction(N):
+    """From N only: the QR-wheel survivor fraction for Fermat midpoints m (those with
+    m^2-N a square modulo the wheel), multiplicative over prime powers, plus the mod-144
+    survivor count. Smaller fraction = fewer midpoints a Fermat search must square-test.
+    constant-floors paper, Section 5 (local-image constraint)."""
+    from fractions import Fraction
+    frac = Fraction(1)
+    for mm in _WHEEL_PP:
+        sq = {x * x % mm for x in range(mm)}
+        Nm = N % mm
+        frac *= Fraction(sum((m * m - Nm) % mm in sq for m in range(mm)), mm)
+    sq144 = {x * x % 144 for x in range(144)}
+    c144 = sum((m * m - N) % 144 in sq144 for m in range(144))
+    return c144, float(frac)
+
+
 def observe(N, p=None, q=None):
     root = isqrt(N)
     p_min, p_max = root + 1, N // 3
@@ -88,6 +107,14 @@ def observe(N, p=None, q=None):
             "base2_fermat_residue_is_one": pow(2, N - 1, N) == 1,
             "kronecker": {str(a): kronecker(a, N) for a in (-1, 2, 3, 5, -3)},
         },
+    }
+    c144, wfrac = _wheel_fraction(N)
+    note["fermat_wheel"] = {
+        "comment": "from N: fraction of Fermat midpoints surviving the QR wheel mod "
+                   "720720 (smaller = more prunable); constant-floors Section 5",
+        "survivors_mod_144": c144,
+        "fraction_mod_720720": round(wfrac, 7),
+        "square_test_reduction_x": round(1 / wfrac) if wfrac else None,
     }
     if pair is not None:
         note["factor_residue_pairs_mod_4"] = pair["factor_residue_pairs_mod_4"]
