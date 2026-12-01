@@ -81,7 +81,20 @@ def check():
     cli=json.loads(subprocess.check_output([sys.executable,str(Path(__file__).with_name('geniustree.py')),'77',*opts]))
     api=solve(77,sieve_index_limit=0,minus3_blocks=0,tooth_bounds=(5,20),power_degrees=(2,6),
               crossing_moduli=(9,),sum_window=(16,20),tooth_trace=True,tooth_max_squares=0)
-    assert cli==json.loads(json.dumps(api)) and cli['tooth_search']['pair']==[7,11]
+    def arithmetic_result(value):
+        # Timings, Python object sizes and cold-cache observations describe
+        # different executions (key-sharing changes instance-dictionary size).
+        # Compare every arithmetic result, option, work counter and certificate.
+        if isinstance(value,dict):
+            return {k:arithmetic_result(v) for k,v in value.items()
+                    if k not in ('timings','index_built_this_call','plan_cold',
+                                 'index_reachable_bytes','retained_working_bytes')
+                    and not k.endswith('_seconds')}
+        if isinstance(value,list):
+            return [arithmetic_result(v) for v in value]
+        return value
+    assert arithmetic_result(cli)==arithmetic_result(json.loads(json.dumps(api)))
+    assert cli['tooth_search']['pair']==[7,11] and cli['factors']==[7,11]
     assert cli['power_sum_congruences']['powers']['6']['power_sum_residue']==(7**6+11**6)%cli['power_sum_congruences']['powers']['6']['max_unit_modulus']
     n=577208518057
     start=perf_counter()

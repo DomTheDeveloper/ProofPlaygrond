@@ -1,5 +1,153 @@
 # The semiprime atlas solver
 
+## Verified factoring and the missing-sum integration
+
+`solve(N)` now returns `status`, `factors`, and a detailed `factorization` result
+in addition to its existing observations. A `factored` result is a proper
+integer split verified by exact division and multiplication. It does not assert
+that either factor is prime. Under the semiprime promise, it is the desired
+prime pair. An inconclusive bounded search returns `unknown`; a decided residue
+class is never counted as a factorization.
+
+```python
+from geniustree import solve
+
+answer = solve(47897, include_catalog=False)
+assert answer["status"] == "factored"
+assert answer["factors"] == (211, 227)
+assert answer["factorization"]["verified"]
+```
+
+The default schedule reuses existing small divisors and norm/progression
+witnesses, handles even inputs and exact squares, tries a short Fermat prefix,
+activates the existing progression sieve automatically, then tries the bounded
+missing-sum sieve, Pollard p-1 stage one, and Brent's Pollard-rho variant.
+Progression search tries equal factor bit lengths and then a factor ratio at
+most two, using endpoints calculated from N. These are search choices, not
+certified information about the hidden factors. Their block and square-test
+budgets are shared across both domains. Any returned pair is independently
+verified, and failure never excludes factors outside the searched domains.
+
+The [completed capability audit](../../artifacts/solver-strength/) records the
+paired results, exact inputs, hardware, timings, source hashes, and limitations.
+On 224 fixed equal-width prime-pair inputs, the old default found 6 splits and
+the updated default found 154. All 32 examples in each of the 23–24, 31–32,
+39–40 and 47–48-bit groups split; 26/32 in the 63–64-bit group split; none of
+the 95–96 or 127–128-bit groups split under the default budgets. These are
+finite distribution-specific observations, not a promise to factor every
+64-bit integer. None of the tested RSA-100, RSA-280 or RSA-2048 inputs split.
+
+### What was taken from the uploaded experiments
+
+The attached extraction experiments use a candidate sum S and the identity
+`D = S*S - 4*N`. When D is a nonnegative square and parity matches, the factors
+are `(S-sqrt(D))/2` and `(S+sqrt(D))/2`; their product is checked exactly.
+The new `missing_sum.py` applies this decoder to the repository's stronger
+prime-square and dyadic screens. It handles arbitrary Python integers and
+keeps one 4096-position half-sum mask live at a time. Both empty-block traversal
+and emitted candidate work are capped. It shares the progression index instead
+of building a second copy of the same prime-square tables.
+
+The optional SplitCRT path connects the already-published
+[`residue-lifts/engine.py`](../residue-lifts/engine.py) to `solve`:
+
+```python
+answer = solve(47897, sum_window=(430, 446), sum_strategy="split_crt",
+               include_catalog=False)
+assert answer["sum_search"]["factors"] == [211, 227]
+assert answer["sum_search"]["candidates_tested"] == 1
+```
+
+This example receives a supplied window; it is a decoder demonstration, not
+evidence that such a narrow interval is generally available from N. SplitCRT
+guards the sum of component moduli before index construction and predicts both
+half-table sizes before materializing them. Default limits are 10,000 total
+component-modulus units, 100,000 entries per half, two period pieces and 256
+tested survivors. `split_sum_options` can explicitly change those limits.
+Period limits charge empty traversal too. The code reports setup, query,
+verification, index storage and workspace costs separately.
+
+The [attachment audit](../../artifacts/solver-strength/attachment-audit.md)
+records which original identities and experiments reproduced. The original
+NumPy sieve allocated its full interval, and its claimed fixed CRT/MITM
+exponents were extrapolations that omitted important work. Those claims are
+not carried into this implementation. Counts of square tests alone do not
+measure total time.
+
+### Budgets, diagnostic mode and compact output
+
+| `factor_options` key | Default | Scope |
+| --- | ---: | --- |
+| `fermat_steps` | 16 | Initial exact half-sum positions |
+| `progression_blocks` | 256 | Global blocks across automatic progression domains |
+| `progression_squares` | 16 | Global candidate square tests across those domains |
+| `sum_blocks` | 64 | Segmented half-sum blocks, including empty blocks |
+| `sum_candidates` | 256 | Tested modular survivors |
+| `pminus1_bound` | 1000 | Stage-one prime-power plan, using bases 2 and 3 |
+| `rho_steps` | 50,000 | All rho polynomial evaluations, including replay |
+| `rho_restarts` | 4 | Reproducible walks sharing the evaluation budget |
+
+Each option accepts a nonnegative integer; zero disables that budgeted stage.
+Even/square and already available factor witnesses remain usable with zero
+search budgets. These are operation caps, not wall-clock deadlines. The
+six-part cost records use explicit bit-arithmetic models and do not claim
+polynomial-time recovery from N.
+
+```python
+answer = solve(N, include_catalog=False,
+               factor_options={"rho_steps": 200000, "pminus1_bound": 10000})
+```
+
+`include_catalog=False` omits the large expression catalogue while keeping the
+observations and factor search. `factor_search=False` disables the new portfolio
+and returns the previous diagnostic observations; top-level status is `not_run`.
+The directly callable `factor_portfolio.factor_integer(N)` runs the portfolio
+without generating the atlas profile. Explicit `tooth_bounds`, `minus3_blocks`
+and other original diagnostic options retain their existing meanings.
+
+`sum_window["compatible_sums"]` keeps the original seven-prime local predicate,
+but its list and traversal are now bounded by the sum options. **Check
+`sum_window["complete"]` before treating that list as complete.** The separate
+`sum_search` uses stronger filters and actual discriminant recovery. A factor
+witness, a complete supplied interval, and a budget stop are distinct outcomes.
+Independent even/square/GCD shortcuts can find factors outside a supplied
+interval; the interval scopes the sum search only. The standalone
+`residues.candidate_sums` remains an explicitly unbounded streaming interface.
+
+Equivalent CLI commands:
+
+```sh
+python geniustree.py 47897 --no-catalog
+python geniustree.py 47897 --no-catalog --sum-window 430 446 --sum-strategy split_crt
+python geniustree.py 47897 --no-factor-search
+python geniustree.py 47897 --factor-rho-steps 200000 --factor-pminus1-bound 10000
+```
+
+### Verification and classical references
+
+```sh
+python check_factor_portfolio.py
+python check_missing_sum.py
+python check_split_sum.py
+python check_crossings.py
+python check_residues.py
+python check_progression_fibers.py
+```
+
+The new checks compare masks and reported intervals against independent
+enumeration, verify integer products, exercise p-1 saturation recovery, and
+check budget boundaries. Large exact-hint and close-integer tests establish
+integer handling only. Their known-factor windows are not counted as blind
+RSA discoveries. [Raw verification receipts](../../artifacts/solver-strength/verification.json)
+and [benchmark reproduction](../../artifacts/solver-strength/#reproduce-the-fixed-fixtures)
+are included.
+
+The classical fallbacks follow [Brent's Pollard-rho improvement](https://maths-people.anu.edu.au/brent/pub/pub051.html)
+and [Pollard p-1 as described in the SymPy reference](https://docs.sympy.org/latest/modules/ntheory.html#sympy.ntheory.factor_.pollard_pm1).
+The CRT reporter's prior art and costs are documented in the
+[existing residue-lifts companion](../residue-lifts/README.md#split-crt-correctness-and-costs).
+No ECM, quadratic sieve, NFS, or new general factoring exponent is added here.
+
 ## Residue crossings
 
 `solve(N)["crossings"]` returns 31 default residues, 13 Kronecker symbols, an order-three character modulo 7, a Lucas sequence pair, and evidence about sums of two squares. For distinct odd primes with `N = p*q`, it also gives the possible values of `(p + q) % 8`. The proof covers any fixed modulus. [Paper and proof](../../papers/residue-crossings/) · [PDF](../../papers/residue-crossings/paper.pdf)

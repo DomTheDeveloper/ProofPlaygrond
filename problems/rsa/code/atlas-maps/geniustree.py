@@ -4,10 +4,11 @@ from collections import Counter
 from functools import lru_cache
 from math import gcd, isqrt
 import json
+from factor_portfolio import factor_integer, validate_options
 from crossings import COSTS as CROSSING_COSTS, DEFAULT_MODULI, DEFAULT_TWO_SQUARE_STEPS, measure_crossings
 from power_congruences import power_charts
 from progression_fibers import search_progressions
-from residues import candidate_sums, local_charts, square_table, sum_residues
+from residues import candidate_sums, default_windows, local_charts, square_table, sum_residues
 from eisenstein.observation import DEFAULT_BLOCK_LIMIT, measure as measure_minus3
 
 
@@ -275,13 +276,65 @@ FILTER_MODULI = (31,29,23,19,17,13,11,7,5,3)
 FILTER_SQUARES = {ell:{x*x%ell for x in range(ell)} for ell in FILTER_MODULI}
 
 
+def bounded_sum_window(n, low, high, *, max_blocks=64, max_candidates=256):
+    """Preserve the legacy local predicate, with both traversal and output caps."""
+    if (type(low) is not int or type(high) is not int or not 0 <= low <= high):
+        raise ValueError("sum_window requires integer endpoints 0 <= LOW <= HIGH")
+    out = {"low": low, "high": high, "compatible_sums": [], "complete": False,
+           "blocks": 0, "positions_screened": 0, "reason": None,
+           "max_blocks": max_blocks, "max_candidates": max_candidates}
+    if not max_blocks or not max_candidates:
+        out["reason"] = "block_budget" if not max_blocks else "candidate_budget"
+        return out
+    index = default_windows()
+    selected = index.prepare(n)
+    first = low + ((1 - n % 2 - low) % 2)
+    while first <= high:
+        if out["blocks"] >= max_blocks:
+            out["reason"] = "block_budget"
+            return out
+        count = min(index.width, 1 + (high - first) // 2)
+        mask = index.block(selected, first, count)
+        out["blocks"] += 1
+        out["positions_screened"] += count
+        while mask:
+            if len(out["compatible_sums"]) >= max_candidates:
+                out["reason"] = "candidate_budget"
+                return out
+            bit = mask & -mask
+            out["compatible_sums"].append(first + 2*(bit.bit_length()-1))
+            mask ^= bit
+        first += 2*count
+    out.update(complete=True, reason="interval_exhausted")
+    return out
+
+
 def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           minus3_multiplicity=None, crossing_moduli=DEFAULT_MODULI,
           lucas_probe=None, two_square_steps=DEFAULT_TWO_SQUARE_STEPS, sum_window=None,
           power_degrees=(1, 2), tooth_bounds=None, tooth_max_blocks=256, tooth_max_squares=16,
-          tooth_trace=False):
+          tooth_trace=False, factor_search=True, factor_options=None, include_catalog=True,
+          sum_strategy="segmented", split_sum_options=None):
+    """Return the atlas observations and a separately verified factorization.
+
+    The automatic progression interval is a search heuristic, never a claim
+    about unknown factor sizes. Every successful stage must supply an exact
+    proper split. Set factor_search=False for the diagnostic-only behavior.
+    Explicit sum_window reporting is now bounded; inspect its complete flag.
+    """
     from public_catalog import public_catalog
     from compile_order import compiled_order
+    if type(n) is not int or n < 2:
+        raise ValueError("expected an integer N >= 2")
+    if type(factor_search) is not bool or type(include_catalog) is not bool:
+        raise ValueError("factor_search and include_catalog must be booleans")
+    config = validate_options(factor_options)
+    if sum_strategy not in ("segmented", "split_crt"):
+        raise ValueError("sum_strategy must be segmented or split_crt")
+    if sum_strategy == "split_crt" and sum_window is None:
+        raise ValueError("split_crt requires an explicit inclusive sum_window")
+    if split_sum_options is not None and sum_strategy != "split_crt":
+        raise ValueError("split_sum_options requires sum_strategy='split_crt'")
     ans = basic_profile(n)
     ans["power_sum_congruences"] = power_charts(n, power_degrees)
     ans["costs"]["power_sum_congruences"] = {
@@ -318,8 +371,8 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     }
     if sum_window is not None:
         low, high = sum_window
-        ans["sum_window"] = {"low": low, "high": high,
-                             "compatible_sums": list(candidate_sums(n, low, high))}
+        ans["sum_window"] = bounded_sum_window(n, low, high, max_blocks=config["sum_blocks"],
+                                                max_candidates=config["sum_candidates"])
         ans["costs"]["sum_window"] = {
             "model": "seven fixed primes; W=256, J parity positions, K survivors, D=ceil((W+38)/w), a=max bit length of interval endpoints and N",
             "T_build": "O(sum ell^2 + D*sum ell) word operations for the fixed primes",
@@ -329,6 +382,17 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
             "S_index": "O(D*sum ell) words of periodic masks plus O(sum ell) square data",
             "S_peak": "index, O(D+ceil(a/w)) workspace words and O(K*ceil(a/w)) output words",
         }
+        if factor_search:
+            if sum_strategy == "split_crt":
+                from split_sum import search_split_sum
+                split_options = {"max_candidates": config["sum_candidates"]}
+                if split_sum_options is not None:
+                    split_options.update(split_sum_options)
+                ans["sum_search"] = search_split_sum(n, low, high, **split_options)
+            else:
+                from missing_sum import search_missing_sum
+                ans["sum_search"] = search_missing_sum(n, sum_bounds=(low, high),
+                    max_blocks=config["sum_blocks"], max_candidates=config["sum_candidates"])
     observation = measure_minus3(n, ans["proper_small_divisors_through_199"],
                                  max_blocks=minus3_blocks, multiplicity=minus3_multiplicity)
     ans["minus3"] = observation
@@ -357,7 +421,26 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     ans["F_filter_order"] = compiled_order(n)
     ans["costs"]["F_filter_order"] = "O(K*(b*t+t^2)+K*log(2K)*t) including ties, using public square tables; this order evaluates a necessary predicate on a proposed sum"
     ans["sieve_index_limit"] = sieve_index_limit
-    ans["A_catalog"] = public_catalog(n, sieve_index_limit, minus3=observation, crossings=crossings)
+    if include_catalog:
+        ans["A_catalog"] = public_catalog(n, sieve_index_limit, minus3=observation, crossings=crossings)
+    ans["catalog_included"] = include_catalog
+    if factor_search:
+        known = [("minus3", observation["factor_pair"]),
+                 ("tooth_search", ans.get("tooth_search", {}).get("pair")),
+                 ("sum_search", ans.get("sum_search", {}).get("factors"))]
+        portfolio_options = dict(config)
+        # A supplied sum interval has already consumed its global sum budget.
+        if sum_window is not None:
+            portfolio_options["sum_blocks"] = 0
+        ans["factorization"] = factor_integer(n, options=portfolio_options,
+            known_divisors=ans["proper_small_divisors_through_199"], known_pairs=known,
+            sum_bounds=sum_window, factor_bounds=tooth_bounds, progression_done=tooth_bounds is not None)
+        ans["factorization"]["requested_options"] = config
+        ans["costs"]["factorization"] = ans["factorization"]["costs"]
+        ans["status"] = ans["factorization"]["status"]
+        ans["factors"] = ans["factorization"]["factors"]
+    else:
+        ans["status"], ans["factors"] = "not_run", None
     return ans
 
 
@@ -393,6 +476,15 @@ if __name__ == "__main__":
     parser.add_argument("--tooth-trace", action="store_true", help="return all visited numeric midpoints")
     parser.add_argument("--sieve-index-limit", type=int, default=100000,
                         help="bound the existing optional prime index")
+    parser.add_argument("--no-factor-search", action="store_true",
+                        help="compute the original diagnostic profile without the factor portfolio")
+    parser.add_argument("--no-catalog", action="store_true",
+                        help="omit the large expression catalogue; retain factor searches and observations")
+    parser.add_argument("--sum-strategy", choices=("segmented", "split_crt"), default="segmented",
+                        help="split_crt requires --sum-window; both strategies have explicit work caps")
+    for name, default in validate_options().items():
+        parser.add_argument("--factor-" + name.replace("_", "-"), type=int, default=default,
+                            help="factor portfolio budget (default: %(default)s)")
     args = parser.parse_args()
     if args.power_degrees and min(args.power_degrees) < 1:
         parser.error("--power-degree must be positive")
@@ -412,6 +504,11 @@ if __name__ == "__main__":
         parser.error("the Lucas index must be nonnegative")
     if args.two_square_steps is not None and args.two_square_steps < 0:
         parser.error("--two-square-steps must be nonnegative")
+    factor_options = {name: getattr(args, "factor_" + name) for name in validate_options()}
+    if min(factor_options.values()) < 0:
+        parser.error("factor portfolio budgets must be nonnegative")
+    if args.sum_strategy == "split_crt" and args.sum_window is None:
+        parser.error("--sum-strategy split_crt requires --sum-window")
     print(json.dumps(solve(args.N, minus3_blocks=args.minus3_blocks,
                            minus3_multiplicity=args.minus3_multiplicity,
                            crossing_moduli=args.crossing_moduli or DEFAULT_MODULI,
@@ -419,4 +516,6 @@ if __name__ == "__main__":
                            sieve_index_limit=args.sieve_index_limit, sum_window=args.sum_window,
                            power_degrees=args.power_degrees or (1, 2), tooth_bounds=args.tooth_bounds,
                            tooth_max_blocks=args.tooth_max_blocks, tooth_max_squares=args.tooth_max_squares,
-                           tooth_trace=args.tooth_trace), indent=2))
+                           tooth_trace=args.tooth_trace, factor_search=not args.no_factor_search,
+                           factor_options=factor_options, include_catalog=not args.no_catalog,
+                           sum_strategy=args.sum_strategy), indent=2))

@@ -161,7 +161,11 @@ def profile_hash(v):
     v.pop('sum_window',None)
     v.pop('power_sum_congruences',None)
     v.pop('tooth_search',None)
-    for k in ('affine_sets','sum_gap_residues','sum_window','power_sum_congruences','tooth_search'):
+    # This regression compares the pre-existing diagnostic profile. New factor
+    # results and runtime telemetry have their own exact-verifier/budget tests.
+    for k in ('factorization','sum_search','status','factors','catalog_included'):
+        v.pop(k,None)
+    for k in ('affine_sets','sum_gap_residues','sum_window','power_sum_congruences','tooth_search','factorization'):
         v['costs'].pop(k,None)
     return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 

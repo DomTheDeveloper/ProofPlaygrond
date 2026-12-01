@@ -1,0 +1,628 @@
+{
+  "scope": "Final local verification of the solver integration; arithmetic and budget checks, not Lean certification",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "problems/rsa/code/atlas-maps/check_factor_portfolio.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.6496728120000625,
+      "stderr": "",
+      "result": {
+        "small_integer_backend_checks": 3594,
+        "rho_budget_checks": 2860,
+        "complete_window_comparisons": 28,
+        "invalid_integer_inputs": 20,
+        "saturation_regressions": 4,
+        "api_cli_checks": "passed"
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "problems/rsa/code/atlas-maps/check_missing_sum.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.10512947499955771,
+      "stderr": "",
+      "result": {
+        "complete_integer_interval_cases": 1348,
+        "cases_with_proper_split": 468,
+        "literal_local_interval_cases": 363,
+        "boundary_budget_shortcut_validation_cases": 38,
+        "large_close_integer_pairs": [
+          {
+            "N_bits": 131,
+            "square_tests": 1,
+            "blocks": 1,
+            "seconds": 3.8396000491047744e-05
+          },
+          {
+            "N_bits": 257,
+            "square_tests": 1,
+            "blocks": 1,
+            "seconds": 3.7261999750626273e-05
+          },
+          {
+            "N_bits": 513,
+            "square_tests": 1,
+            "blocks": 1,
+            "seconds": 3.9179999475891236e-05
+          },
+          {
+            "N_bits": 1025,
+            "square_tests": 1,
+            "blocks": 1,
+            "seconds": 4.554800034384243e-05
+          },
+          {
+            "N_bits": 2049,
+            "square_tests": 1,
+            "blocks": 1,
+            "seconds": 6.026500068401219e-05
+          }
+        ],
+        "large_singleton_interval_cases": 1,
+        "scope": "Integer-factor correctness controls, not blind random RSA success rates",
+        "elapsed_seconds": 0.060266159999628144
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "problems/rsa/code/atlas-maps/check_split_sum.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.34037938799974654,
+      "stderr": "",
+      "result": {
+        "reporter_domains": 240,
+        "independent_scalar_positions": 41760,
+        "recovered_examples": [
+          {
+            "n": 10403,
+            "result": {
+              "status": "factored",
+              "factors": [
+                101,
+                103
+              ],
+              "factor_sum": 204,
+              "method": "exact_discriminant_split_crt",
+              "reason": "exact_factor_sum",
+              "sum_bounds": [
+                200,
+                216
+              ],
+              "scanned_sum_bounds": [
+                200,
+                204
+              ],
+              "interval_complete": false,
+              "next_sum": 205,
+              "moduli": [
+                32,
+                9,
+                25,
+                49,
+                11,
+                13
+              ],
+              "modulus_sum": 139,
+              "period": 50450400,
+              "max_modulus_sum": 10000,
+              "max_half_entries": 100000,
+              "max_candidates": 256,
+              "max_period_pieces": 2,
+              "half_entries": [
+                240,
+                280
+              ],
+              "half_tables_built": true,
+              "full_crt_classes": 67200,
+              "period_pieces_started": 1,
+              "period_pieces_completed": 0,
+              "alpha_rows_scanned": 240,
+              "range_bisects": 960,
+              "candidates_tested": 1,
+              "square_tests": 1,
+              "factor_verifications": 1,
+              "modulus_gcds": 6,
+              "initial_square_roots": 1,
+              "last_candidate": 204,
+              "index_built_this_call": true,
+              "index_reachable_bytes": 2265,
+              "index_raw_payload_bytes": 171,
+              "retained_working_bytes": 23186,
+              "costs": {
+                "model": "conservative schoolbook bit operations; b bounds the bit lengths of N, the endpoints and the CRT period; k moduli, L=sum(moduli); A<=B are half-table entry counts; J processed period pieces; C tested survivors",
+                "T_build": "O((L+k^2)*b^2*log(b+2)) conservatively for a cold reusable SharedIndex; warm calls reuse the most recently used shared index",
+                "T_setup": "O((L+k*(A+B)+(A+B)*log(A+B+2))*b^2*log(b+2)) conservatively; includes exact local rows, half-table construction, sorting and size accounting",
+                "T_online": "O((J*(k+A*log(B+2))+C*log(A+2))*b^2) conservatively; each started period piece scans A rows even when it emits no candidates",
+                "T_verify": "O((C+1)*b^2*log(b+2)) conservatively for discriminant square roots and proper-factor multiplication checks; shortcut GCDs are setup work",
+                "S_index": "O(L*b) bits per cached SharedIndex, conservatively; measured retained Python bytes are reported separately from packed flag bytes",
+                "S_peak": "cached shared indices plus O((L+A+B+k)*b) workspace bits, conservatively, including transient half lists and the range heap; retained object bytes are measured, process peak RSS is not",
+                "scope": "Budgets bound declared operations and allocations, not wall time or general factoring complexity. Exhaustion concerns only the supplied interval. Half-table memory is not claimed to equal total search time."
+              },
+              "timings": {
+                "build_seconds": 9.696800043457188e-05,
+                "setup_seconds": 0.0009972149991881452,
+                "online_seconds": 0.00014730200018675532,
+                "verify_seconds": 8.719000106793828e-06,
+                "total_seconds": 0.0012502039999162662
+              }
+            }
+          },
+          {
+            "n": 3233,
+            "result": {
+              "status": "factored",
+              "factors": [
+                53,
+                61
+              ],
+              "factor_sum": 114,
+              "method": "exact_discriminant_split_crt",
+              "reason": "exact_factor_sum",
+              "sum_bounds": [
+                100,
+                130
+              ],
+              "scanned_sum_bounds": [
+                100,
+                114
+              ],
+              "interval_complete": false,
+              "next_sum": 115,
+              "moduli": [
+                32,
+                9,
+                25,
+                49,
+                11,
+                13
+              ],
+              "modulus_sum": 139,
+              "period": 50450400,
+              "max_modulus_sum": 10000,
+              "max_half_entries": 100000,
+              "max_candidates": 256,
+              "max_period_pieces": 2,
+              "half_entries": [
+                280,
+                315
+              ],
+              "half_tables_built": true,
+              "full_crt_classes": 88200,
+              "period_pieces_started": 1,
+              "period_pieces_completed": 0,
+              "alpha_rows_scanned": 280,
+              "range_bisects": 1120,
+              "candidates_tested": 1,
+              "square_tests": 1,
+              "factor_verifications": 1,
+              "modulus_gcds": 6,
+              "initial_square_roots": 1,
+              "last_candidate": 114,
+              "index_built_this_call": false,
+              "index_reachable_bytes": 2265,
+              "index_raw_payload_bytes": 171,
+              "retained_working_bytes": 25926,
+              "costs": {
+                "model": "conservative schoolbook bit operations; b bounds the bit lengths of N, the endpoints and the CRT period; k moduli, L=sum(moduli); A<=B are half-table entry counts; J processed period pieces; C tested survivors",
+                "T_build": "O((L+k^2)*b^2*log(b+2)) conservatively for a cold reusable SharedIndex; warm calls reuse the most recently used shared index",
+                "T_setup": "O((L+k*(A+B)+(A+B)*log(A+B+2))*b^2*log(b+2)) conservatively; includes exact local rows, half-table construction, sorting and size accounting",
+                "T_online": "O((J*(k+A*log(B+2))+C*log(A+2))*b^2) conservatively; each started period piece scans A rows even when it emits no candidates",
+                "T_verify": "O((C+1)*b^2*log(b+2)) conservatively for discriminant square roots and proper-factor multiplication checks; shortcut GCDs are setup work",
+                "S_index": "O(L*b) bits per cached SharedIndex, conservatively; measured retained Python bytes are reported separately from packed flag bytes",
+                "S_peak": "cached shared indices plus O((L+A+B+k)*b) workspace bits, conservatively, including transient half lists and the range heap; retained object bytes are measured, process peak RSS is not",
+                "scope": "Budgets bound declared operations and allocations, not wall time or general factoring complexity. Exhaustion concerns only the supplied interval. Half-table memory is not claimed to equal total search time."
+              },
+              "timings": {
+                "build_seconds": 4.5919996409793384e-06,
+                "setup_seconds": 0.0008131510003295261,
+                "online_seconds": 0.0005607439998129848,
+                "verify_seconds": 6.752000444976147e-06,
+                "total_seconds": 0.0013852390002284665
+              }
+            }
+          },
+          {
+            "n": 1211809,
+            "result": {
+              "status": "factored",
+              "factors": [
+                1009,
+                1201
+              ],
+              "factor_sum": 2210,
+              "method": "exact_discriminant_split_crt",
+              "reason": "exact_factor_sum",
+              "sum_bounds": [
+                2190,
+                2230
+              ],
+              "scanned_sum_bounds": [
+                2190,
+                2210
+              ],
+              "interval_complete": false,
+              "next_sum": 2211,
+              "moduli": [
+                32,
+                9,
+                25,
+                49,
+                11,
+                13
+              ],
+              "modulus_sum": 139,
+              "period": 50450400,
+              "max_modulus_sum": 10000,
+              "max_half_entries": 100000,
+              "max_candidates": 256,
+              "max_period_pieces": 2,
+              "half_entries": [
+                192,
+                196
+              ],
+              "half_tables_built": true,
+              "full_crt_classes": 37632,
+              "period_pieces_started": 1,
+              "period_pieces_completed": 0,
+              "alpha_rows_scanned": 192,
+              "range_bisects": 768,
+              "candidates_tested": 1,
+              "square_tests": 1,
+              "factor_verifications": 1,
+              "modulus_gcds": 6,
+              "initial_square_roots": 1,
+              "last_candidate": 2210,
+              "index_built_this_call": false,
+              "index_reachable_bytes": 2265,
+              "index_raw_payload_bytes": 171,
+              "retained_working_bytes": 18410,
+              "costs": {
+                "model": "conservative schoolbook bit operations; b bounds the bit lengths of N, the endpoints and the CRT period; k moduli, L=sum(moduli); A<=B are half-table entry counts; J processed period pieces; C tested survivors",
+                "T_build": "O((L+k^2)*b^2*log(b+2)) conservatively for a cold reusable SharedIndex; warm calls reuse the most recently used shared index",
+                "T_setup": "O((L+k*(A+B)+(A+B)*log(A+B+2))*b^2*log(b+2)) conservatively; includes exact local rows, half-table construction, sorting and size accounting",
+                "T_online": "O((J*(k+A*log(B+2))+C*log(A+2))*b^2) conservatively; each started period piece scans A rows even when it emits no candidates",
+                "T_verify": "O((C+1)*b^2*log(b+2)) conservatively for discriminant square roots and proper-factor multiplication checks; shortcut GCDs are setup work",
+                "S_index": "O(L*b) bits per cached SharedIndex, conservatively; measured retained Python bytes are reported separately from packed flag bytes",
+                "S_peak": "cached shared indices plus O((L+A+B+k)*b) workspace bits, conservatively, including transient half lists and the range heap; retained object bytes are measured, process peak RSS is not",
+                "scope": "Budgets bound declared operations and allocations, not wall time or general factoring complexity. Exhaustion concerns only the supplied interval. Half-table memory is not claimed to equal total search time."
+              },
+              "timings": {
+                "build_seconds": 3.6350002119434066e-06,
+                "setup_seconds": 0.0004526289994828403,
+                "online_seconds": 0.00010945600115519483,
+                "verify_seconds": 4.035999154439196e-06,
+                "total_seconds": 0.0005697560000044177
+              }
+            }
+          }
+        ],
+        "global_candidate_cap": {
+          "status": "unknown",
+          "factors": null,
+          "factor_sum": null,
+          "method": "split_crt_missing_sum",
+          "reason": "candidate_budget",
+          "sum_bounds": [
+            1,
+            30
+          ],
+          "scanned_sum_bounds": [
+            1,
+            6
+          ],
+          "interval_complete": false,
+          "next_sum": 7,
+          "moduli": [
+            2
+          ],
+          "modulus_sum": 2,
+          "period": 2,
+          "max_modulus_sum": 10000,
+          "max_half_entries": 100000,
+          "max_candidates": 3,
+          "max_period_pieces": 100,
+          "half_entries": [
+            1,
+            1
+          ],
+          "half_tables_built": true,
+          "full_crt_classes": 1,
+          "period_pieces_started": 4,
+          "period_pieces_completed": 3,
+          "alpha_rows_scanned": 4,
+          "range_bisects": 16,
+          "candidates_tested": 3,
+          "square_tests": 0,
+          "factor_verifications": 0,
+          "modulus_gcds": 1,
+          "initial_square_roots": 1,
+          "last_candidate": 6,
+          "index_built_this_call": true,
+          "index_reachable_bytes": 395,
+          "index_raw_payload_bytes": 4,
+          "retained_working_bytes": 1078,
+          "costs": {
+            "model": "conservative schoolbook bit operations; b bounds the bit lengths of N, the endpoints and the CRT period; k moduli, L=sum(moduli); A<=B are half-table entry counts; J processed period pieces; C tested survivors",
+            "T_build": "O((L+k^2)*b^2*log(b+2)) conservatively for a cold reusable SharedIndex; warm calls reuse the most recently used shared index",
+            "T_setup": "O((L+k*(A+B)+(A+B)*log(A+B+2))*b^2*log(b+2)) conservatively; includes exact local rows, half-table construction, sorting and size accounting",
+            "T_online": "O((J*(k+A*log(B+2))+C*log(A+2))*b^2) conservatively; each started period piece scans A rows even when it emits no candidates",
+            "T_verify": "O((C+1)*b^2*log(b+2)) conservatively for discriminant square roots and proper-factor multiplication checks; shortcut GCDs are setup work",
+            "S_index": "O(L*b) bits per cached SharedIndex, conservatively; measured retained Python bytes are reported separately from packed flag bytes",
+            "S_peak": "cached shared indices plus O((L+A+B+k)*b) workspace bits, conservatively, including transient half lists and the range heap; retained object bytes are measured, process peak RSS is not",
+            "scope": "Budgets bound declared operations and allocations, not wall time or general factoring complexity. Exhaustion concerns only the supplied interval. Half-table memory is not claimed to equal total search time."
+          },
+          "timings": {
+            "build_seconds": 1.8157000340579543e-05,
+            "setup_seconds": 4.9988999307970516e-05,
+            "online_seconds": 2.084299921989441e-05,
+            "verify_seconds": 1.7830006981967017e-06,
+            "total_seconds": 9.077199956664117e-05
+          }
+        },
+        "empty_period_cap": {
+          "status": "unknown",
+          "factors": null,
+          "factor_sum": null,
+          "method": "split_crt_missing_sum",
+          "reason": "period_piece_budget",
+          "sum_bounds": [
+            1,
+            1000000000000000000000000000000000000000000000000000000000000
+          ],
+          "scanned_sum_bounds": [
+            1,
+            1
+          ],
+          "interval_complete": false,
+          "next_sum": 2,
+          "moduli": [
+            2
+          ],
+          "modulus_sum": 2,
+          "period": 2,
+          "max_modulus_sum": 10000,
+          "max_half_entries": 100000,
+          "max_candidates": 10,
+          "max_period_pieces": 1,
+          "half_entries": [
+            1,
+            1
+          ],
+          "half_tables_built": true,
+          "full_crt_classes": 1,
+          "period_pieces_started": 1,
+          "period_pieces_completed": 1,
+          "alpha_rows_scanned": 1,
+          "range_bisects": 4,
+          "candidates_tested": 0,
+          "square_tests": 0,
+          "factor_verifications": 0,
+          "modulus_gcds": 1,
+          "initial_square_roots": 1,
+          "last_candidate": null,
+          "index_built_this_call": false,
+          "index_reachable_bytes": 395,
+          "index_raw_payload_bytes": 4,
+          "retained_working_bytes": 1078,
+          "costs": {
+            "model": "conservative schoolbook bit operations; b bounds the bit lengths of N, the endpoints and the CRT period; k moduli, L=sum(moduli); A<=B are half-table entry counts; J processed period pieces; C tested survivors",
+            "T_build": "O((L+k^2)*b^2*log(b+2)) conservatively for a cold reusable SharedIndex; warm calls reuse the most recently used shared index",
+            "T_setup": "O((L+k*(A+B)+(A+B)*log(A+B+2))*b^2*log(b+2)) conservatively; includes exact local rows, half-table construction, sorting and size accounting",
+            "T_online": "O((J*(k+A*log(B+2))+C*log(A+2))*b^2) conservatively; each started period piece scans A rows even when it emits no candidates",
+            "T_verify": "O((C+1)*b^2*log(b+2)) conservatively for discriminant square roots and proper-factor multiplication checks; shortcut GCDs are setup work",
+            "S_index": "O(L*b) bits per cached SharedIndex, conservatively; measured retained Python bytes are reported separately from packed flag bytes",
+            "S_peak": "cached shared indices plus O((L+A+B+k)*b) workspace bits, conservatively, including transient half lists and the range heap; retained object bytes are measured, process peak RSS is not",
+            "scope": "Budgets bound declared operations and allocations, not wall time or general factoring complexity. Exhaustion concerns only the supplied interval. Half-table memory is not claimed to equal total search time."
+          },
+          "timings": {
+            "build_seconds": 1.927999619510956e-06,
+            "setup_seconds": 4.5279000914888456e-05,
+            "online_seconds": 5.464999958348926e-06,
+            "verify_seconds": 0.0,
+            "total_seconds": 5.267200049274834e-05
+          }
+        },
+        "invalid_inputs_checked": 7,
+        "large_input_bits": 2048,
+        "large_test_scope": "2048-bit integer safety and exact supplied-sum recovery only",
+        "all_passed": true,
+        "elapsed_seconds": 0.07808659300008003,
+        "python": "3.12.14"
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "problems/rsa/code/atlas-maps/check_crossings.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 1.1408321050002996,
+      "stderr": "",
+      "result": {
+        "semiprimes": 990,
+        "residue_checks": 30690,
+        "character_checks": 12870,
+        "lucas_crt_cases": 1000,
+        "small_kronecker_checks": 8200,
+        "general_two_square_inputs": 999
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "problems/rsa/code/atlas-maps/check_residues.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 11.448387628000091,
+      "stderr": "",
+      "result": {
+        "odd_primes": 45,
+        "product_residue_rows": 4225,
+        "published_rows": 75,
+        "whole_wheel_cells": 45158400,
+        "whole_windows": 300,
+        "repeated_wrap_checks": 594,
+        "quadratic_payload_bytes": 13,
+        "csv_bytes": 4953,
+        "elapsed_seconds": 11.261525182999321
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "problems/rsa/code/atlas-maps/check_progression_fibers.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 1.7592710620001526,
+      "stderr": "",
+      "result": {
+        "worked_full_profile_elapsed_s": 0.08593388700046489,
+        "worked_full_profile_json_bytes": 543138,
+        "worked_full_profile_model": "Shared tooth index warm from the small CLI/API test, optional prime index and norm/two-square budgets zero; complete pre-existing atlas plus new measurements is timed.",
+        "wide_prime_scalar_cells": 1619938,
+        "random_domains": 432,
+        "scalar_positions": 240709,
+        "rank_and_reverse_ranges": 2160,
+        "small_budget_trials": 2460,
+        "verified_small_completions": 1643,
+        "api_cli_agreement": true,
+        "worked_example": {
+          "status": "factor",
+          "pair": [
+            687473,
+            839609
+          ],
+          "square_tests": 0,
+          "certified_steps": 18,
+          "attempted_steps": 18,
+          "half_sum_positions": 39779,
+          "blocks": 4,
+          "survivors": 1,
+          "trace": [
+            [
+              904159,
+              false
+            ],
+            [
+              831951,
+              true
+            ],
+            [
+              868055,
+              false
+            ],
+            [
+              850003,
+              false
+            ],
+            [
+              840977,
+              false
+            ],
+            [
+              836464,
+              true
+            ],
+            [
+              838721,
+              true
+            ],
+            [
+              839849,
+              false
+            ],
+            [
+              839285,
+              true
+            ],
+            [
+              839567,
+              true
+            ],
+            [
+              839708,
+              false
+            ],
+            [
+              839638,
+              false
+            ],
+            [
+              839603,
+              true
+            ],
+            [
+              839621,
+              false
+            ],
+            [
+              839612,
+              false
+            ],
+            [
+              839608,
+              true
+            ],
+            [
+              839610,
+              false
+            ],
+            [
+              839609,
+              false
+            ]
+          ],
+          "layout": "progressions",
+          "projected_cells": 2209,
+          "planned_blocks": 4,
+          "lanes": 4,
+          "stride": 72,
+          "prefix_primes": [
+            3
+          ]
+        },
+        "elapsed_s": 1.5103652739999234,
+        "python": "3.12.14",
+        "peak_RSS_KiB": 23648
+      }
+    }
+  ],
+  "source_sha256": {
+    "problems/rsa/code/atlas-maps/bench_fiber_payback.py": "68111bbdfa5c859639b0cf834f137a260541d292dbed2301fd40601fc7694960",
+    "problems/rsa/code/atlas-maps/bench_power_fibers.py": "926093a8ddad2c20072a8d7d8373a1e8a95ef797d9733661213be4a206a9575c",
+    "problems/rsa/code/atlas-maps/bench_progression_fibers.py": "c43945b34340ad06b92407a3701677f01a9d08aedcf36b6f5f443961299e9df6",
+    "problems/rsa/code/atlas-maps/bench_quadratic_table.py": "b37207a0f2b81edffb8bcd7089750f147fdc1b9d0b80192d268b22a7fb7b43a3",
+    "problems/rsa/code/atlas-maps/bench_residues.py": "e27aee3e595cde43ed99869d50ee71a0806ea25e50b8ce07da80a887000c9f4b",
+    "problems/rsa/code/atlas-maps/check_crossings.py": "da82a8534e802bbc7548a41add37ececa992d590f0a5f54b515f8a1e6a69a28f",
+    "problems/rsa/code/atlas-maps/check_factor_portfolio.py": "2a037b779440be05e7796b9fd40327de5196a55b0a1545bdafc240f63fed96c1",
+    "problems/rsa/code/atlas-maps/check_minus3.py": "83c66bca32e7df61a06e5cff71a54988444a4e32bb6542a5613f73d3977e7124",
+    "problems/rsa/code/atlas-maps/check_missing_sum.py": "419209c5e8088ad45a072db904acfd47806507b7cb9a70cb9aebcde895e96ed3",
+    "problems/rsa/code/atlas-maps/check_power_fibers.py": "aed4b6ceb4d31ff99aecd6938d3e54eb7897bf634d6e5edbfeb2d253602033dd",
+    "problems/rsa/code/atlas-maps/check_progression_fibers.py": "7955eef7c48f509eaec2a91917dfeb2ab2cb1e3f704044ca39159b7643834afe",
+    "problems/rsa/code/atlas-maps/check_residues.py": "f0ad1591bf4eff4f81dc2ff4c77f67e0e98d3b6d48c604ebf0f3f4380de7c67d",
+    "problems/rsa/code/atlas-maps/check_split_sum.py": "8972536124eea961312472116a027b0d7906dee6a776876deaf2932001e24eef",
+    "problems/rsa/code/atlas-maps/compare_residue_versions.py": "cf38f0cb3f1b53f819efed45aac3f52d1d30f1bf14e34eb93e587befd2d7e1af",
+    "problems/rsa/code/atlas-maps/compile_order.py": "a904c15180bf5891f9175f95300da6197b73cb3a34236986e7e9dbd9026d96f3",
+    "problems/rsa/code/atlas-maps/crossings.py": "8a6b15de5a3b99bfb0cc7186c6f4599e792d22dde9133bdf091051d8abf2b3e5",
+    "problems/rsa/code/atlas-maps/factor_portfolio.py": "c890dc51f21957c84ea31e758d9bc53db0951ecd2ccbc80be7d69ea434b08504",
+    "problems/rsa/code/atlas-maps/geniustree.py": "ce9f69357b4320c9336616d2cc8c863c48f91e04c48e98b4ba11955c9551d115",
+    "problems/rsa/code/atlas-maps/missing_sum.py": "26898da22ac2dd95cd75d5f4c1296edcad0b1710339b4cf7750c522344bb85f0",
+    "problems/rsa/code/atlas-maps/power_congruences.py": "873e156644ef959a61f913a4147c3a9e744911b6efc4f30b41e6fde41b9781db",
+    "problems/rsa/code/atlas-maps/power_fiber_search.py": "c724adc01fcccd0c36052b1cb569b8ef005844c157fc132dffaf4fe73ae3ea4a",
+    "problems/rsa/code/atlas-maps/progression_fibers.py": "08524aad581d40d9f1689b6f27f960d6c86c34a6e2b9d6a510b9e36402b92690",
+    "problems/rsa/code/atlas-maps/public_catalog.py": "f4289930d67f2876b39fa22c3fcb3b195db055b1a54d1e06041ab03559408ee3",
+    "problems/rsa/code/atlas-maps/replay_strength.py": "670fb7e65d12e00d7270bda48b527ff42a684bbd21424d698de1df012eae393f",
+    "problems/rsa/code/atlas-maps/residues.py": "174cf225b18db6a362fb1d30deac973177564892f4d03e75ff321599e622c8e2",
+    "problems/rsa/code/atlas-maps/split_sum.py": "f59e19ade0912a380ecf207bea46b8cedebff6f137078b0fbbae6db5fa061db8"
+  },
+  "passed": true
+}
