@@ -1,0 +1,370 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in,top=0.88in,bottom=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array,graphicx,xcolor,hyperref,fancyhdr,microtype}
+\definecolor{ink}{HTML}{173F72}\definecolor{accent}{HTML}{73374B}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=accent,pdftitle={Where the Sieve Stops},pdfauthor={@domthedeveloper}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\textsf{MATHEMATICS WORK}}\rhead{\small\textsf{RESIDUES AND FACTORING}}\cfoot{\small\thepage}
+\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ZZ}{\mathbb Z}\newcommand{\FF}{\mathbb F}\newcommand{\Ss}{\mathcal S}\newcommand{\cost}{\mathcal C}\newcommand{\bits}{\mathsf b}\newcommand{\ord}{\operatorname{ord}}\newcommand{\poly}{\operatorname{poly}}\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\chapterpage}[1]{\clearpage\section{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+{\small\sffamily\color{accent} COMPUTATIONAL NUMBER THEORY \hfill 30 NOVEMBER 2026}\par
+\vspace{13pt}
+{\Huge\bfseries\color{ink} Where the Sieve Stops}\par
+\vspace{6pt}{\Large Exact residue barriers and the one-fifth factoring search}\par
+{\large\sffamily @domthedeveloper}\par
+\vspace{10pt}
+\textbf{Abstract.} We give complete elementary proofs of what a product determines about local factor sums, how the compatible lists grow under the Chinese remainder theorem, and why explicitly materializing those lists is expensive. We then prove a more specific obstruction to attaching square-residue flags to the Harvey--Hittmeir search: every candidate in one of its stationary residue progressions already has discriminant zero modulo the square of the progression's base modulus. Reusing those primes cannot prune that progression. Fresh primes give sound filters, but the filters depend on the weighted-sum row and cannot simply replace a shared baby-step list.
+
+The accompanying implementation exposes this local attachment through optional arguments to \code{solve(N)}. Follow-up sections classify exact mask signatures and their translation and affine orbits, construct a shared collision stage, and prove a square-root-cost block-product order guard over composite rings. Complete proofs identify the cost of dense families even after coordinate normalization. The implementations check exact witnesses, record declared intervals, and supply separate build, setup, query, verification and storage costs. The document also derives the quantitative improvements that the one-fifth cost formula would need to reach one sixth.
+
+\textbf{Scope.} These are statements about explicit representations, residue predicates and specified algorithms. They do not prove a superpolynomial lower bound for general classical factoring or a new factoring exponent. No novelty claim is made for classical local identities or the underlying $q$-Pochhammer product algorithm. The contribution here is a checked synthesis, complete representation and correctness arguments, and executable attachments with explicit scope.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Completed result & Meaning \\\midrule
+Local counts & Exact prime and prime-power candidate counts.\\
+Full-list barrier & A complete residue list has $M^{1-o(1)}$ entries.\\
+Redundancy theorem & Primes already absorbed into the stationary modulus reject no candidates.\\
+Weighted filter & Fresh-prime tests and verified recovery on a declared window.\\
+Budget derivation & Exact algebraic targets for improving the one-fifth framework.\\\bottomrule
+\end{tabularx}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Follow-up result & Meaning \\\midrule
+Mask orbits & Exact raw, translated and affine class counts.\\
+Batched collisions & Shared centered masks with preserved true witnesses.\\
+Order guard & Composite-ring block products replace an explicit linear scan.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\chapterpage{What a hardness claim must quantify}
+Let $N=pq$, with distinct primes, and let $\bits=\lfloor\log_2N\rfloor+1$. The roles of $p$ and $q$ may be swapped when discussing a weighted row; a residue class will always specify which factor it represents. A time bound $N^\gamma$ is exponential in input length when $\gamma>0$ is fixed:
+\[
+ N^\gamma=2^{\gamma\bits+O(1)}.
+\]
+An upper bound provides an algorithm that finishes within the stated budget. It does not assert that a faster algorithm is impossible. The minimum of several published upper-bound expressions is still an upper-bound calculation.
+
+\begin{proposition}[Consequence of general deterministic hardness]
+If the function that outputs the prime factorization of a binary integer is not in $\mathrm{FP}$, then $\mathrm P\ne\mathrm{NP}$.
+\end{proposition}
+\begin{proof}
+Consider
+\[
+ L=\{(N,t):\exists d,\ 2\le d\le t,\ d\mid N\}.
+\]
+A divisor $d$ is a polynomial-size certificate, and division verifies it in polynomial time. Thus $L\in\mathrm{NP}$. If $\mathrm P=\mathrm{NP}$, membership in $L$ is decidable in polynomial time. Its answer is monotone in $t$, so binary search on $2\le t\le N$ finds the least divisor in $O(\bits)$ queries. That divisor is prime. Dividing it out and repeating takes at most $\bits$ iterations. The complete factorization is therefore computable in polynomial time. Taking the contrapositive proves the statement.
+\end{proof}
+This implication does not say factoring is NP-complete, nor that $\mathrm P\ne\mathrm{NP}$ alone would prove factoring hard. A worst-case lower bound would also be different from a claim about typical RSA key generation.
+
+Quantum algorithms require a separate model: Shor gives polynomial-time quantum factoring \cite{shor}. Here the analysis concerns classical computation. For a fixed exact $N$, its prime factors are already uniquely determined; the unresolved issue is computational access. Counting ambiguity in a projection such as $N\bmod M$ cannot establish ambiguity in the full input.
+
+\textbf{Precomputation is allowed.} Every implemented map is charged through
+\[
+\cost=(T_{\rm build},T_{\rm setup},T_{\rm online},T_{\rm verify},S_{\rm index},S_{\rm peak}).
+\]
+A table containing answers for a finite range can make later lookups fast. Its construction and storage remain part of that result. The statements below allow such tables and identify the cost they must pay when they explicitly contain all candidates.
+
+\clearpage
+\input{residue-proofs.tex}
+
+\chapterpage{Weighted sums and exact recovery}
+The sums used in deterministic factoring need not be $p+q$. Fix known nonzero integer coefficients $a,b$ and put
+\[
+ u=aq+bp,\qquad C=abN.
+\]
+Then
+\begin{equation}\label{eq:weighted-disc}
+ u^2-4C=(aq-bp)^2.
+\end{equation}
+The identity holds with negative coefficients and does not use primality. It is a necessary condition on every proposed weighted sum.
+
+\begin{theorem}[Weighted local image]
+For an odd prime $\ell$ with $\ell\nmid abN$, the possible values of $aN/x+bx$ as $x$ ranges over $\FF_\ell^*$ are exactly $\Ss_\ell(abN)$. Their number is
+\[
+\frac{\ell+\chi_\ell(abN)}2.
+\]
+\end{theorem}
+\begin{proof}
+The substitution $y=bx$ is a bijection of $\FF_\ell^*$, and $aN/x+bx=abN/y+y$. Apply the local count proved above.
+\end{proof}
+When $\ell\mid abN$, the discriminant test remains necessary. It can be a larger set than the exact weighted image. For example, if $N,b$ are units and $a=0$ in $\FF_\ell$, the actual image is $\FF_\ell^*$, while $u^2$ is square for every $u$, including zero. The implementation treats these degenerate cases explicitly and returns the exact local image of pairs whose product is $N$ modulo $\ell$.
+
+\begin{theorem}[Checked recovery]
+Given $N,a,b,u$, compute $D=u^2-4abN$. If $D\ge0$ is a square $d^2$, test both choices $\epsilon\in\{1,-1\}$ in
+\[
+ q=\frac{u+\epsilon d}{2a},\qquad p=\frac{u-\epsilon d}{2b}.
+\]
+Accept only integral $p,q>1$ satisfying $pq=N$ and $aq+bp=u$. Every accepted pair is a proper split of $N$. Every true weighted sum with nonzero $a,b$ is accepted for one sign.
+\end{theorem}
+\begin{proof}
+For an accepted pair the explicit product check proves the claim. Conversely, if $u=aq+bp$, equation~\eqref{eq:weighted-disc} gives $d=|aq-bp|$. One choice of sign restores the two summands, so all divisibility and positivity checks succeed. A split does not certify primality of its two factors unless the semiprime promise is supplied.
+\end{proof}
+
+\chapterpage{The one-fifth work expression}
+The published Harvey--Hittmeir search bound \cite[Proposition 4.4]{hh2021} is
+\begin{equation}\label{eq:hh}
+O\!\left(m\log N(\log\log N)^2+
+\varphi(m)m_0\log^4N+
+\frac{\sqrt N\log^2N}{(mm_0)^{3/2}}\right).
+\end{equation}
+Set $K=mm_0$ and $\delta=\varphi(m)/m$. The last two terms are
+\[
+ \delta K\log^4N+\sqrt N K^{-3/2}\log^2N.
+\]
+The paper identifies collision processing as the limiting step. The following is our independent optimization of this expression.
+
+\begin{proposition}[Budget minimization]
+For positive $A,B$, the function $F(K)=AK+BK^{-3/2}$ on $K>0$ has its unique minimum at
+\[
+ K_*=(3B/(2A))^{2/5},\qquad
+ F(K_*)=\left[(3/2)^{2/5}+(2/3)^{3/5}\right]A^{3/5}B^{2/5}.
+\]
+\end{proposition}
+\begin{proof}
+$F'(K)=A-(3B/2)K^{-5/2}$ has exactly one zero. Also $F''(K)=(15B/4)K^{-7/2}>0$, and $F$ tends to infinity at both ends of its domain. Substitution gives the displayed value.
+\end{proof}
+Here $A=\delta\log^4N$ and $B=\sqrt N\log^2N$. Therefore
+\[
+ K_*\asymp N^{1/5}\delta^{-2/5}\log^{-4/5}N,
+ \quad F(K_*)\asymp N^{1/5}\delta^{3/5}\log^{16/5}N.
+\]
+The usual primorial choice gives $\delta\asymp1/\log\log N$. Faster code can lower constants; changing this exponent requires a change in the budget's dependence on its parameters.
+
+\textbf{Logical boundary.} We have minimized $F$, not proved an unconditional lower bound on the actual runtime of every implementation. A lower bound for a particular explicit-list implementation can additionally charge the list entries it is required to construct. The coverage theorem establishing this work expression is a sufficient construction, not a theorem that all possible constructions need these lists.
+
+\chapterpage{A redundancy theorem for the stationary progression}
+Let $m\ge1$, $\gcd(N,m)=\gcd(\sigma,m)=1$, and choose known integers $a,b$ satisfying
+\begin{equation}\label{eq:stationary}
+ aN\equiv b\sigma^2\pmod m.
+\end{equation}
+Use the inverse of $\sigma$ modulo $m^2$ to define
+\[
+ \tau\equiv aN\sigma^{-1}+b\sigma\pmod{m^2},\qquad 0\le\tau<m^2.
+\]
+For $m=1$, take $\tau=0$. These are the residue relations used by the stationary weighted rows in the cited framework. We now prove a consequence directly.
+
+\begin{theorem}[No additional pruning from the absorbed modulus]\label{thm:redundant}
+For every integer $i$ and $u_i=\tau+m^2i$,
+\[
+ u_i^2-4abN\equiv0\pmod{m^2}.
+\]
+Consequently, every square-residue test modulo a divisor of $m^2$ passes every candidate in this progression.
+\end{theorem}
+\begin{proof}
+Put $X=aN\sigma^{-1}$ and $Y=b\sigma$ in $\ZZ/m^2\ZZ$. Then $XY=abN$ and $u_i=X+Y$. Hence
+\[
+ u_i^2-4abN=(X+Y)^2-4XY=(X-Y)^2.
+\]
+Equation~\eqref{eq:stationary} gives $X-Y\equiv0\pmod m$. Its square is zero modulo $m^2$. Reduction modulo a divisor preserves this conclusion, and zero is a square.
+\end{proof}
+\begin{lemma}[The true weighted sum lies in its row]
+If $N=pq$, $p\equiv\sigma\pmod m$, and equation~\eqref{eq:stationary} holds, then $aq+bp\equiv\tau\pmod{m^2}$.
+\end{lemma}
+\begin{proof}
+Write $p=\sigma+mt$. Modulo $m^2$,
+\[
+ p^{-1}=\sigma^{-1}-mt\sigma^{-2}.
+\]
+Thus $aNp^{-1}+bp=X+Y+mt(b-aN\sigma^{-2})$. The last bracket is divisible by $m$ by stationarity, proving the result.
+\end{proof}
+The theorem applies to every candidate, not only the true factors. It gives a precise optimization rule: omit these redundant local checks. Higher prime powers beyond those dividing $m^2$ require separate analysis.
+
+\chapterpage{Fresh primes and the shared-list obstruction}
+For an odd prime $\ell\nmid m$, use
+\[
+ P_{a,b,\tau,\ell}(i)=
+ \mathbf1\!\left[(\tau+m^2i)^2-4abN\text{ is square modulo }\ell\right].
+\]
+The true weighted sum passes by equation~\eqref{eq:weighted-disc}. Since $m^2$ is a unit modulo $\ell$, one period in $i$ traverses all residues. If $\ell\nmid abN$, exactly $(\ell+\chi_\ell(abN))/2$ positions survive each full period. But the mask depends on $a,b,\tau$.
+
+\begin{proposition}[A concrete failure of a universal row mask]
+Take $N=77$, $m=3$, $\sigma=1$, and $\ell=5$. Rows $(a,b)=(1,2)$ and $(1,11)$ satisfy stationarity and both have $\tau=7$. At the same index $i=9$, the shared candidate value is $u=88$. The first row rejects it modulo 5; the second row recovers the factors.
+\end{proposition}
+\begin{proof}
+Modulo 3, $aN=2$ and both values of $b$ are 2. Modulo 9, $77+2=79\equiv7$ and $77+11=88\equiv7$. At $i=9$,
+\[
+88^2-4\cdot2\cdot77=7128\equiv3\pmod5,
+\]
+which is not square. For the second row,
+\[
+88^2-4\cdot11\cdot77=4356=66^2,
+\quad 88=1\cdot11+11\cdot7.
+\]
+A universal mask copied from the first row would discard a true witness in the second.
+\end{proof}
+This example proves row dependence, not that these two coefficient pairs are the exact outputs of a particular lattice reduction. Any proposed common mask needs a separate coverage argument.
+
+The fast collision routine uses a product polynomial and batch evaluation to represent many baby--giant pairs implicitly. Testing every pair separately loses that advantage. Partitioning giant rows by residues of $\tau$ and $ab$ can make masks common within a class, but repeats work across classes. The mathematical target is to reduce the lists or the batch arithmetic before paying their cost, while retaining a witness for every permitted input.
+
+\chapterpage{The quantitative target for one sixth}
+Discard logarithmic factors only for this exponent calculation. Suppose a sound new construction reduces the region term by $N^{-\theta}$ and the residual-width term by $N^{-\eta}$, without another dominant charge. Its modeled budget becomes
+\[
+ G(K)=N^{-\theta}K+N^{1/2-\eta}K^{-3/2}.
+\]
+Writing $K=N^x$ balances the two exponents when
+\[
+ x-\theta=\tfrac12-\eta-\tfrac32x,
+\qquad x=\tfrac15+\tfrac25(\theta-\eta).
+\]
+The resulting exponent is
+\begin{equation}\label{eq:target}
+ t=\frac15-\frac{3\theta+2\eta}{5}.
+\end{equation}
+Thus reaching $t\le1/6$ requires
+\[
+ \boxed{3\theta+2\eta\ge\frac16.}
+\]
+The single-term targets are $\theta\ge1/18$ or $\eta\ge1/12$. A different sufficient structural change is a residual width $\widetilde O(\sqrt N/K^2)$: balancing $K$ with that term gives $K=N^{1/6}$.
+
+\begin{center}\includegraphics[width=\linewidth]{budget-envelope.pdf}\end{center}
+\smallskip
+\textbf{Figure.} These curves are algebraic budgets, not measured runtimes. The burgundy and green curves assume improvements that have not been obtained here. Every preparation cost, coverage guarantee and order condition would have to be rechecked for either construction.
+
+The unmodified order choice $D=N^{2/5}$ would itself retain one-fifth setup work. An improvement must lower the required order threshold as well. In particular, if the progression uses exponent spacing $m^2$, then $\ord_N(\beta^{m^2})\ge\ord_N(\beta)/m^2$. A sufficient target is $D>m^2(2\lambda+1)$, not merely $D>2\lambda+1$.
+
+\chapterpage{What the 2026 order result supplies}
+The current Harvey--Hittmeir version is June 2026, Theorem 1.1 \cite{hh2026}. For $N\ge3$ and $1\le D<N-1$, it produces an element of order exceeding $D$ or a proper factor in
+\[
+ O\!\left(\frac{\sqrt D\log D\log N}{\sqrt{\log\log D}}\right)
+\]
+bit operations, with harmless conventions for small $D$. The old $N^{1/6}$ threshold was a restriction on $D$, not a factoring exponent. A certified lower bound on order is different from finding an arbitrary element's exact order.
+
+There is also a useful signed-residue consequence when exact small orders have been found. Here is its complete elementary proof.
+
+\begin{theorem}[Information obtained from a verified small order]
+Let $N=pq$ with distinct primes, let $\gcd(\beta,N)=1$, and suppose the exact order $r=\ord_N(\beta)$ and its prime factorization are known. If
+\[
+ \gcd(\beta^{r/t}-1,N)=1\qquad\text{for every prime }t\mid r,
+\]
+then $r\mid p-1$ and $r\mid q-1$.
+\end{theorem}
+\begin{proof}
+Let $r_p=\ord_p(\beta)$. It divides $r$. If $r_p<r$, choose a prime $t$ for which the exponent in $r_p$ is smaller than that in $r$. Then $r_p\mid r/t$, so $p\mid\beta^{r/t}-1$, contrary to the gcd hypothesis. Therefore $r_p=r$. Fermat's theorem gives $r\mid p-1$. The proof for $q$ is identical.
+\end{proof}
+If this happens for several bases with orders $r_1,\ldots,r_j$, their least common multiple $R$ gives
+\[
+ p\equiv q\equiv1\pmod R,\qquad p+q\equiv2\pmod R.
+\]
+This is a signed sum constraint. Its cost includes finding the exact orders and checking the gcds. It is not free information available merely from the output ``order exceeds $D$.''
+
+A compact cost record for applying this consequence, once the factored orders are supplied, has no persistent index. Modular exponentiation and gcd checks cost polynomial time in $\bits$ and the order bit lengths; for $j$ orders and $h=\sum_{i=1}^j\omega(r_i)$ prime-divisor tests, a schoolbook upper bound is $O((h+j)(\bits+\max_i\log r_i)^3)$. Verification repeats those checks. The input factorizations and current lcm require $O(j\bits+\sum_i\log r_i)$ bits when $r_i\le N$.
+
+\chapterpage{A real restricted lower bound in the literature}
+He and Sahai's August 2026 theorem \cite{hesahai} concerns an arithmetic progression
+\[
+ A_n=\{b_n+ic_n:0\le i<L_n\}\subset\ZZ_{>0}
+\]
+that contains a multiple of every integer $1\le d\le n$. If its height $H_n=\max A_n$ obeys $\log H_n=o(\sqrt n)$, then
+\[
+ L_n\ge\left(\sqrt{8/27}-o(1)\right)
+ \frac{n^{3/4}}{\sqrt{\log n}}.
+\]
+In particular, length $n^{2/3+o(1)}$ and height $\exp(n^{1/3+o(1)})$ cannot coexist. The result rules out that one-dimensional progression construction. It leaves higher-rank covers and general factoring algorithms outside its scope.
+
+Umans--Wang's integer application requires a stronger, efficiently constructed \emph{prefactored} structured divisor-cover hypothesis \cite{uw}. With $n=\lfloor\sqrt N\rfloor$, their target parameters would yield exponent one sixth. Existence of a short progression alone is not the full algorithmic assumption. Here $n$ is a divisor-coverage range, not the input bit length.
+
+\textbf{Why this example matters.} A viable lower-bound program identifies a representation class, fixes its allowed size and number heights, and proves an incompatible combination of resources. Our explicit-list theorem has the same discipline: it lower-bounds the size of a specified output representation. Neither theorem quantifies over all computations on binary integers.
+
+\textbf{Current-source qualification.} An October 2026 preprint by Rudich and Rousseau claims a Lean-certified deterministic $N^{o(1)}$ factoring bound \cite{rr}. Its proof development was not independently replayed for this note. We therefore refer to one fifth as the analyzed Harvey--Hittmeir framework, without asserting it is a universal current frontier. Even a valid $N^{o(1)}$ upper bound would not, by itself, imply a polynomial-in-$\bits$ algorithm: for example, $\exp(\sqrt{\log N})$ is $N^{o(1)}$ but superpolynomial in $\log N$.
+
+\chapterpage{Implementation and its public input contract}
+The standard-library module \code{hh_sieve.py} implements the local weighted filter. The optional atlas call is
+\begin{verbatim}
+solve(N, hh_window=(a, b, m, sigma, i_start, i_stop))
+\end{verbatim}
+The half-open interval supplies exactly the indices $i_{\rm start}\le i<i_{\rm stop}$ to inspect. The parameters satisfy $N\ge2$, $m\ge1$, nonzero signed $a,b$, coprimality of $N,\sigma$ to $m$, and stationarity~\eqref{eq:stationary}. The module computes $\tau$ from these public inputs. It treats each prime dividing $m$ as redundant, constructs the other local discriminant masks, and streams the compatible $u_i$.
+
+\textbf{Recovery.} Every emitted candidate is sent through exact integer-square, divisibility, positivity and product checks. A successful output is a verified split. The module accepts signed weights. It does not need to assume its input is semiprime to verify a split.
+
+\textbf{Coverage.} The caller supplies a row and window. Completing that interval certifies only that interval's filtering. A global factoring algorithm must establish that its collection of rows and windows contains the true weighted sum for every permitted input. The later batch extension implements product-tree collisions for supplied rows; a full covering lattice construction remains external.
+
+\textbf{Worked application.} Set
+\[
+N=47{,}897,\quad a=1,\ b=8,\ m=15,\ \sigma=2.
+\]
+Stationarity holds because $N\equiv2\pmod{15}$ and $8\cdot2^2\equiv2\pmod{15}$. The resulting $\tau$ is 2, so $u_i=2+225i$. At $i=9$,
+\[
+u_9=2027,\quad u_9^2-32N=2{,}576{,}025=1605^2,
+\]
+and
+\[
+ q=(2027-1605)/2=211,\quad
+ p=(2027+1605)/16=227.
+\]
+The check $211\cdot227=N$ verifies the recovery. The primes 3 and 5 are redundant in this row. The remaining configured primes filter candidates normally.
+
+The example demonstrates a successful declared row; it does not assume that selecting this row is free in an arbitrary input. Labels from known factors are used only in the verification fixtures, not in the query API.
+
+\chapterpage{Costs, reuse and measurement}
+Use a word RAM with fixed configured local primes fitting a word of width $w$. Let $k$ be the number of tested primes, $J$ the interval length, $R$ the number of emitted candidates, and $B$ an upper bound on the bit lengths of $N,a,b,m,\sigma,i$ and all derived candidate arithmetic (up to a fixed factor). Each returned integer occupies $O(\lceil B/w\rceil)$ words. The fixed-prime implementation may use Python integers for short masks; these are not unit-cost arbitrary-length integers.
+
+For a conservative schoolbook bit model, the local routine can use the following ledger; the code's detailed record also accounts for configured-prime validation:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Field & Bound and meaning \\\midrule
+$T_{\rm build}$ & Polynomial in the total sizes of the chosen small primes, to validate them and build reusable square flags. For fixed defaults this is constant in $B$.\\
+$T_{\rm setup}$ & $O(B^3+kB^2+\sum\ell\,\log^2\ell)$ conservatively, including inverse, stationarity validation, reductions and row masks.\\
+$T_{\rm online}$ & $O((J+1)kB^2+(R+1)B^2)$, a conservative bound for scanning the declared window and emitting its survivors.\\
+$T_{\rm verify}$ & $O((R+1)B^3)$ conservatively for exact square-root recovery and products.\\
+$S_{\rm index}$ & Reusable local square data, polynomial in the chosen primes; constant in $B$ for defaults.\\
+$S_{\rm peak}$ & Local index, row masks, $O(B)$ arithmetic workspace, and $O(RB)$ bits if all output is collected. Streaming avoids retaining the last term.\\\bottomrule
+\end{tabularx}
+\end{center}
+These bounds deliberately overestimate arithmetic cost. They describe the attached local routine, not the published asymptotic factoring algorithm. The atlas wrapper explicitly collects outputs, so its peak includes the output list.
+
+For a reusable index and $Q$ distinct input products,
+\[
+ \overline T_Q=\frac{T_{\rm build}}Q+
+ \frac1Q\sum_{j=1}^Q
+ (T_{{\rm setup},j}+T_{{\rm online},j}+T_{{\rm verify},j}).
+\]
+Repeated queries to one $N$ have $Q=1$ for distinct-input amortization. A build charged only to a warm query would misstate first-answer time. Measurements below report the actual workload and implementation; they are not extrapolations to a factoring record.
+
+\clearpage
+\input{measurements.tex}
+
+\clearpage
+\input{batch-masks.tex}
+\clearpage
+\input{batch-collisions.tex}
+\input{batch-implementation.tex}
+\input{batch-measurements.tex}
+
+\section{What the completed work establishes}
+The full-list theorem identifies the cost of explicitly expanding residue constraints. The stationary-row theorem identifies logically redundant tests. The new mask classification determines exactly what can be shared on fixed, translated and affine coordinates. The weighted-sum and batch modules implement exact filtering and verify every returned split.
+
+The conditional collision theorem now answers the attachment question: fresh-prime masks can be centered, grouped and used in a true product-tree collision stage while preserving a supplied witness. The block-product guard proves the prime-order condition without a linear scan. Its $q$-Pochhammer structure belongs to established fast-product theory; the argument here handles the composite ring and factor-extraction branches explicitly.
+
+The remaining exponent question concerns the actual covering rows. Their mask occupancy, compiled residue lists, order-generation budget and total baby entries must jointly satisfy a smaller uniform bound. The dense-family and complete-interval affine propositions rule out particular explicit-list savings, while leaving implicit representations and other row families open. The measured predicate grouping gain is against repeated row scans, not against the original shared HH collision budget.
+
+Neither large candidate counts nor unresolved signs show that general factoring is computationally hard. Conversely, finding a filter that removes many candidates does not prove that its survivors can be reached cheaply. The complete argument must connect representation, generation and verification costs.
+
+\textbf{Reproduction.} Run the six independent check programs:
+\begin{center}\small\begin{tabular}{ll}
+\code{check_hh_sieve.py} & \code{check_residue_counts.py}\\
+\code{check_hh_masks.py} & \code{check_hh_batch.py}\\
+\code{check_hh_collision.py} & \code{check_hh_guard.py}
+\end{tabular}\end{center}
+They run from the atlas code directory:
+\begin{center}\code{problems/rsa/code/atlas-maps/}\end{center}
+The JSON records identify counts, input sizes, machine information and timings. They are stored in:
+\begin{center}\small
+\code{problems/rsa/artifacts/hh-sieve/}\\
+\code{problems/rsa/artifacts/hh-batch/}
+\end{center}
+The files are executable verification of finite cases alongside the written universal proofs; they are not a Lean formalization. The code preserves the ordinary atlas result unless an optional batch request is supplied.
+
+\begin{thebibliography}{9}\small
+\bibitem{harvey} D. Harvey. \emph{An exponent one-fifth algorithm for deterministic integer factorisation}. Math. Comp. 90 (2021), 2937--2950. \url{https://arxiv.org/abs/2010.05450}.
+\bibitem{hh2021} D. Harvey and M. Hittmeir. \emph{A log-log speedup for exponent one-fifth deterministic integer factorisation}. Math. Comp. 91 (2022), 1367--1379. \url{https://arxiv.org/abs/2105.11105}.
+\bibitem{hh2026} D. Harvey and M. Hittmeir. \emph{Deterministic methods for finding elements of large multiplicative order}. Version 2, 5 June 2026. \url{https://arxiv.org/abs/2601.11131v2}.
+\bibitem{by2023} A. Bostan and S. Yurkevich. \emph{Fast Computation of the $N$-th Term of a $q$-Holonomic Sequence and Applications}. Preprint, 2020; Journal of Symbolic Computation, 2023. \url{https://arxiv.org/abs/2012.08656}.
+\bibitem{hesahai} X. He and A. Sahai. \emph{Refuting a Conjecture of Umans and Wang on Arithmetic-Progression Divisor Covers}. 2026. \url{https://arxiv.org/abs/2608.06681}.
+\bibitem{uw} C. Umans and S. Wang. \emph{A number-theoretic conjecture implying faster algorithms for polynomial factorization and integer factorization}. 2025. \url{https://arxiv.org/abs/2511.10851}.
+\bibitem{rr} I. Rudich and L.-M. Rousseau. \emph{Deterministic Factoring in Time $N^{o(1)}$}. Preprint claim, October 2026; proof not replayed here. \url{https://hexagonmath.org/2610.00600v1}.
+\bibitem{shor} P. W. Shor. \emph{Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer}. \url{https://arxiv.org/abs/quant-ph/9508027}.
+\end{thebibliography}
+\end{document}
