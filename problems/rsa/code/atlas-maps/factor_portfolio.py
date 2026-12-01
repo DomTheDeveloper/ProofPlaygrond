@@ -1,8 +1,9 @@
 """Bounded, N-only proper-factor search with an exact final verifier.
 
-The progression and sum stages reuse the published atlas sieves.  Pollard p-1
-and Brent's variant of Pollard rho are classical fallback methods, not new
-factoring results.  An exhausted budget means unknown, never prime or unfactorable.
+The progression and sum stages reuse the published atlas sieves.  Pollard p-1,
+Brent's variant of Pollard rho, and the optional Lehman and Williams p+1 stages
+are classical fallback methods, not new factoring results.  An exhausted budget
+means unknown, never prime or unfactorable.
 """
 from functools import lru_cache
 from math import gcd, isqrt
@@ -248,12 +249,21 @@ def _lucas_v(seed, k, n):
 def williams_pplus1(n, bound=0, seeds=(5, 7, 9)):
     """Williams' p+1 stage one over Lucas V-sequences with Q = 1.
 
-    Shares the cached prime-power plan with Pollard p-1. For a seed P whose
-    discriminant P*P - 4 is a quadratic non-residue modulo a prime factor p,
-    the relevant order divides p+1, so once p+1 is bound-smooth V_M == 2 (mod p)
-    and gcd(V_M - 2, N) exposes p. Trying a few seeds raises the chance that one
-    discriminant is a non-residue. This catches factors with smooth p+1, which
-    is disjoint from the smooth-p-1 class Pollard p-1 reaches.
+    Shares the cached prime-power plan with Pollard p-1. Let M=lcm(1,...,bound).
+    For an odd prime factor p and a seed P whose discriminant P*P-4 is a
+    quadratic non-residue modulo p, a root of X*X-P*X+1 has multiplicative order
+    r dividing p+1. If r divides M, then V_M(P,1) == 2 (mod p). It is sufficient
+    that every prime-power component of p+1 is <= bound; merely having all its
+    prime divisors <= bound is not sufficient. The relevant order can be a
+    proper divisor of p+1, so p+1 dividing M is not necessary.
+
+    A gcd exposes a proper split only when 1 < gcd(V_M-2,N) < N: collapse modulo
+    every component of N instead gives gcd N. Intermediate gcds and bounded
+    replay may recover a split before full saturation. Trying several seeds
+    varies the discriminant and relevant order. The success regimes of p+1
+    and p-1 can overlap; a prime can have both p-1 and p+1 composed of small
+    prime powers. These methods offer complementary attempts, not disjoint
+    classes of factorable integers.
 
     Reference: H. C. Williams, "A p+1 method of factoring", Math. Comp. 39
     (1982). A classical bounded fallback; an exhausted bound means unknown, and

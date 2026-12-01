@@ -82,8 +82,10 @@ def check():
             verify_pair(223*1000003, out["factors"])
     assert lehman(2111477, 400, 0)["factors"] is None  # zero square budget finds nothing
 
-    # Williams p+1 recovers factors with smooth p+1 (839+1 = 2^3*3*5*7), a class
-    # disjoint from smooth p-1, and respects the seed budget.
+    # Here 839+1 = 2^3*3*5*7 divides lcm(1,...,64): every required prime power
+    # fits the bound. A suitable seed collapses the relevant order modulo 839
+    # without simultaneous full collapse of N, giving a proper gcd. In general
+    # p+1 and p-1 success regimes can overlap. Also check the finite seed budget.
     for n, pair in ((839*1000003, (839, 1000003)), (839*65537, (839, 65537))):
         out = williams_pplus1(n, 64)
         assert out["factors"] == pair
