@@ -17,6 +17,7 @@ import strategies as S
 import generalized as G
 from squfof import squfof
 from ecm import ecm
+from quadratic_sieve import quadratic_sieve
 from power_fiber_search import WIDTH, default_fiber_index
 
 
@@ -370,6 +371,25 @@ def check():
     assert ecm_wrong == 0, ecm_wrong
     assert ecm_ok >= 23, ecm_ok   # ECM should find these medium factors
     stats["ecm_ok"] = ecm_ok
+
+    # --- 17. Quadratic sieve: factors balanced semiprimes; never wrong -------
+    qs_ok = qs_wrong = 0
+    for _ in range(8):
+        fb = rng.choice((28, 32, 36))     # 56-72 bit balanced; QS < ~0.5s each
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        if p == q:
+            continue
+        n = p * q
+        f, _ = quadratic_sieve(n, seed=rng.randrange(1 << 20))
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                qs_ok += 1
+            else:
+                qs_wrong += 1
+    assert qs_wrong == 0, qs_wrong
+    assert qs_ok >= 7, qs_ok   # QS should split balanced semiprimes
+    stats["qs_ok"] = qs_ok
 
     return stats
 
