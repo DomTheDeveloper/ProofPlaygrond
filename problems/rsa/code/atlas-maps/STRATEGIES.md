@@ -166,6 +166,20 @@ ceiling: single-polynomial QS in pure Python is impractical past ~145 bit (it
 guards and declines there); SIQS/MPQS and native code go to ~100 digits, and the
 Number Field Sieve beyond — RSA-280 and up remain untouched.
 
+### MPQS, multiple-polynomial QS (`mpqs.py`) — *keeps the sieved values small*
+Single-polynomial QS pays for one polynomial whose values grow with `|x|`, so it
+cannot widen the interval cheaply. MPQS switches among many polynomials
+`g(x)=(Ax+B)²−N` with `A≈√(2N)/M` and `B²≡N (mod A)`, so `|g(x)/A| ≈ M√(N/2)`
+stays small across the whole interval and each polynomial yields relations
+densely ([Silverman 1987]). Since `A` is a product of factor-base primes,
+`(Ax+B)² ≡ A·q(x) (mod N)` is smooth when `q(x)=Ax²+2Bx+C` is, and the
+discriminant of `q` is a constant `4N` so every polynomial reuses the same
+`√N mod p` roots. It extends the reach to ~140-bit balanced in pure Python
+(~49 s) and is the dispatcher's final sub-exponential rung. In pure Python the
+per-polynomial overhead makes it only comparable to single-poly QS at these
+sizes; its advantage widens with `N` and in native code (and further with the
+self-initializing variant, SIQS — see the roadmap).
+
 ## 3b. The general method behind all of them
 
 Fermat, Lehman, Hart and Euler are one template — a **congruence of squares from
@@ -275,13 +289,15 @@ Done since the first draft: **SQUFOF** (`squfof.py`), **Hart's one-line** and
   show its asymptotic edge. Still open: a GMP build (blocked here only by missing
   `libgmp-dev` headers) and stage-2 improvements (Montgomery's PRAC, FFT
   continuation).
-- **Quadratic Sieve — done** (`quadratic_sieve.py`, single-polynomial, in the
-  ladder and benchmarked in `bench_methods.py`). Factors balanced semiprimes to
-  ~128 bit in pure Python. Still open: **SIQS/MPQS** (multiple/self-initializing
-  polynomials — the standard speedup that would push the ceiling toward ~100
-  digits), block-Lanczos linear algebra for large factor bases, and a large-prime
-  variation. Beyond that is the **Number Field Sieve** (the only method that
-  reaches RSA-sized balanced moduli, and a major project of its own).
+- **Quadratic Sieve and MPQS — done** (`quadratic_sieve.py` single-polynomial,
+  `mpqs.py` multiple-polynomial, both in the ladder and benchmarked). Factor
+  balanced semiprimes to ~128 bit (QS) / ~140 bit (MPQS) in pure Python. Still
+  open: **SIQS** (self-initializing — share one expensive `A` across `2^{k-1}`
+  cheap `B` values via Gray-code root updates, the standard further speedup
+  toward ~100 digits), **block-Lanczos** linear algebra for large factor bases,
+  and a **large-prime** (partial-relation) variation. Beyond that is the
+  **Number Field Sieve** (the only method that reaches RSA-sized balanced moduli,
+  and a major project of its own).
 
 ## 7. Native-code port (C), and "is anything faster than C?"
 
