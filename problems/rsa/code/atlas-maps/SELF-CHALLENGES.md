@@ -79,6 +79,20 @@ Representative rows (full table in the results JSON):
 | smooth-pp1-1024b | 1024 | 28.76 s | p+1 (Williams) | ✓ |
 | lehman-ratio-512b | 509 | 11.78 s | hart | ✓ |
 
+## Section C — structured / side-information weaknesses
+
+These do not fit the "factor `N` alone" harness — they need either a leak or a
+public structural parameter — so they live in their own verified modules:
+
+| attack | module | what it needs | result |
+| --- | --- | --- | --- |
+| **Partial key exposure** (Coppersmith) | `known_bits_challenges.py` | `N` + the top ~half bits of `p` | recovers `p` at 64–320 bit (0.6–29 s); **fails** once >half of `p`'s bits are hidden — the `N^{1/4}` wall |
+| **ROCA** (CVE-2017-15361) | `roca.py` | `N` of the form `p=k·M+65537^a mod M` (public `M`) | exact fingerprint **detection** at 128–1024 bit (0 false positives on random `N`); **recovery** at 128-bit via known-residue Coppersmith |
+
+Both are honest about scope: known-bits is factoring *with a leak*, not from `N`;
+ROCA's detector is the real CVE fingerprint, but toy recovery stops at 128-bit —
+production ROCA needs the optimized divisor `M'` (order reduction) to reach 512/1024-bit keys. Neither touches a structure-free modulus.
+
 ## The takeaway
 
 An 8192-bit `fermat_close` modulus (`|p−q|` small) dies in **~10 seconds**; a
