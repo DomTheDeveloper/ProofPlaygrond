@@ -70,11 +70,15 @@ timeouts, below — not mechanism failures).
 | `lehman_ratio` | `q ≈ k·p`, small `k` | Lehman / Hart | 96 … 512 | 11.8 s @ 512b |
 | `ecm_smooth_order` | one ~48-bit factor | ECM | 160 (3.7 s) | 192/224 exceed the 200 s budget |
 
-`ecm_smooth_order` is the honest boundary of this toolkit: ECM finds the 48-bit
-factor at 160 bit in 3.7 s, but at 192/224 bit it exceeds the 200 s wall-clock cap
-— pure-Python ECM's modular arithmetic grows with the modulus, so the
-medium-factor tier is the slowest (the same tier that bounds the balanced ceiling).
-The factor is findable; the budget, not the method, is what runs out.
+`ecm_smooth_order` is the honest boundary of the *pure-Python* toolkit: ECM finds
+the 48-bit factor at 160 bit in 3.7 s, but at 192/224 bit it exceeds the 200 s
+wall-clock cap — pure-Python ECM's modular arithmetic grows with the modulus, so
+the medium-factor tier is the slowest (the same tier that bounds the balanced
+ceiling). The factor is findable; the budget, not the method, runs out — and the
+**C backend closes it**: `c/factor` (GMP Lenstra ECM, Montgomery/Suyama, built with
+`make factor`) cracks the 192-bit case in **3.9 s** and the 224-bit case in **5.0 s**
+via `lenstra_ecm`, both well inside budget. So the gap is implementation speed, not
+method; the C ECM clears the medium-factor tier that pure Python cannot.
 
 Representative rows (full table in the results JSON):
 
