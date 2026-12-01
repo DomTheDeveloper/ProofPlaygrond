@@ -104,6 +104,29 @@ theorem valuation_doubles (p q : ℤ) (k a : ℕ)
   rw [h4]
   exact hmul
 
+/-- **Iterated valuation growth (Saturation at two).** If `2^a ∣ F_k` and the companion
+factor `D_{2^i k} + C_{2^i k}` is divisible by `4` at every level `i < m`, then
+`2^{a + 2m} ∣ F_{2^m k}`.  Each doubling adds two to the guaranteed valuation, so the whole
+family of degree-`2^m k` tests at two is fixed by the tests up to level `m`. -/
+theorem valuation_iterated (p q : ℤ) (k a : ℕ) :
+    ∀ m : ℕ, (2 : ℤ) ^ a ∣ (powerSum p q k - forced p q k) →
+      (∀ i, i < m → (4 : ℤ) ∣ (powerSum p q (2 ^ i * k) + forced p q (2 ^ i * k))) →
+      (2 : ℤ) ^ (a + 2 * m) ∣ (powerSum p q (2 ^ m * k) - forced p q (2 ^ m * k)) := by
+  intro m
+  induction m with
+  | zero => intro hF _; simpa using hF
+  | succ n ih =>
+    intro hF hC
+    have hstep := ih hF (fun i hi => hC i (by omega))
+    have hcomp : (4 : ℤ) ∣ (powerSum p q (2 ^ n * k) + forced p q (2 ^ n * k)) :=
+      hC n (by omega)
+    have key := valuation_doubles p q (2 ^ n * k) (a + 2 * n) hstep hcomp
+    have he : 2 ^ (n + 1) * k = 2 * (2 ^ n * k) := by
+      rw [pow_succ]; ring
+    have ha : a + 2 * (n + 1) = a + 2 * n + 2 := by ring
+    rw [he, ha]
+    exact key
+
 end RSA.PowerSumFibers
 
 end

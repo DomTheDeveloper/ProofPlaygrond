@@ -9,3 +9,4 @@ public import PowerSumFibers
 #print axioms RSA.PowerSumFibers.powerSum_comp
 #print axioms RSA.PowerSumFibers.powerSum_comp_args
 #print axioms RSA.PowerSumFibers.valuation_doubles
+#print axioms RSA.PowerSumFibers.valuation_iterated

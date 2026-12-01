@@ -33,6 +33,7 @@ audited in [`Audit.lean`](Audit.lean); the proofs introduce no `Classical.choice
 | Fiber factorization | `forced_double`: `D_{2k} − C_{2k} = (D_k − C_k)(D_k + C_k)` with `C_k = 1 + N^k` | The integer polynomial identity of *Saturation at two*, any commutative ring |
 | Composition / multiplicativity | `powerSum_comp`: `D_{u·v}(s,N) = D_v(D_u(s,N), N^u)`, with `powerSum_comp_args` identifying the arguments as `D_u` and `N^u` | The engine of saturation at an odd prime: every degree test lifts degrees `1` and `ℓ−1`, any commutative ring |
 | Valuation doubling | `valuation_doubles`: `2^a ∣ (D_k − C_k)` and `4 ∣ (D_k + C_k)` imply `2^{a+2} ∣ (D_{2k} − C_{2k})` | Over the integers; the checked form of "doubling increases the guaranteed valuation by two" |
+| Iterated saturation at two | `valuation_iterated`: `2^a ∣ F_k` and `4 ∣ (D_{2^i k} + C_{2^i k})` for every `i < m` imply `2^{a+2m} ∣ F_{2^m k}` | Over the integers; the whole degree-`2^m k` family at two is fixed by the levels up to `m` |
 
 The identities are stated with the roots `p, q` present because that is the setting of
 the result: the two roots are the prime factors of the public modulus. Substituting
