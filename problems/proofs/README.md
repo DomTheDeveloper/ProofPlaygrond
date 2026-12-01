@@ -14,6 +14,7 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **Prime squares between perfect powers** — A power-saving counting bound and the relative density of A225389. Includes the Lean proof that two distinct positive cubes cannot have a prime square as their midpoint. · [Read proof](short/perfect-power-midpoints.html) · [PDF](short/perfect-power-midpoints.pdf) · [Lean cube lemma](lean/CubeMidpoints.lean) · [Arithmetic checks](checks/perfect-power-midpoints.py)
 - **Square-root peaks in Van Eck’s sequence** — The limsup of a(n)/√n is at least √2, with a stronger bound at indices following zeros. · [Read proof](short/van-eck-peaks.html) · [PDF](short/van-eck-peaks.pdf) · [Lean proof](lean/VanEck.lean)
 - **Large prime–Lucas–Catalan representation counts** — Every sufficiently large interval [X, 2X] contains an integer with at least c log X · log log log X representations for an absolute c > 0. · [Read proof](short/lucas-catalan-peaks.html) · [PDF](short/lucas-catalan-peaks.pdf) · [Arithmetic checks](checks/lucas-catalan-peaks.py)
 - **Even powers between two powers of a fixed base** — For fixed b ≥ 2, even d ≥ 2 and A,C,D > 0, the equation xᵈ + A + Cbᵐ = Dbⁿ has finitely many nonnegative integer solutions with m ≤ n. · [Read proof](short/two-exponents.html) · [PDF](short/two-exponents.pdf) · [Arithmetic checks](checks/two-exponents.py)
