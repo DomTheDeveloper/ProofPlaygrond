@@ -14,6 +14,72 @@ N = 1790707753365795418841729699379193276395981524363782327873718589639655966058
     597724733184279534477239566789173532366357270583106789
 ```
 
+## 0. What our own ATLAS / sawtooth research says — measured on RSA-280
+
+Before the outside literature: this repository has a large, verified (and in places
+*proven*) research program aimed at exactly one question — *can anything computed
+from `N` alone shrink the factor search for a balanced modulus?* Run on RSA-280's
+real `N`, our own instruments answer it with numbers.
+
+The frame is the **ATLAS** (`atlas/`): a cost-annotated catalog of **1000+**
+quantities derived from `N`, the maps between them, and a slope-miner that fits a
+power law between any two. Its discipline is the **factor gate** — quantities that
+need the hidden `p,q` (marked ⚑) are controls only, never N-only inputs — and its
+verdict (the "leakage" search) is that the *only* N-only quantity with a real
+functional slope to the factors is `isqrt(N) ↔ p+q ≈ 2√N` (R²=1), the Fermat `√N`
+scale. Every instrument below is an attempt to turn some atlas quantity into a
+narrowing of the factors; each measures how far that one `√N` signal goes.
+
+**The sum-narrowing instrument** (`sum_locator.py`, write-up `codes/S-NARROWING.md`)
+decodes `p,q` from the factor sum `S=p+q` via `D=S²−4N`, and measures how much each
+public rule pins `S`:
+
+| our instrument on RSA-280 `N` | result |
+| --- | --- |
+| interval `S ∈ [2√N, 2.1213√N]` (equal-bit RSA) | width **2^462.8** — the free starting uncertainty, ≈ bits(N)/2 |
+| forced residue (power-sum congruence + mod-8/mod-3 charts) | `S ≡ 2 (mod 4)` — removes **exactly 2 bits**, `free_narrowing_is_constant_in_N = True` |
+| free candidates left (interval + forced, no screen) | **2^460.8** |
+| residue sieve (`S²−4N` a QR mod ℓ) | removes ~23 more bits **but only by screening the interval** — sub-exponential, not free |
+
+**The power-sum collapse sieve** (`powersum_collapse.py`, the proven mod-`ℓ²`
+square-test equivalence) on RSA-280: allowed factor-sum density per prime 0.22–0.47
+(`ℓ=3`: 2/9, `ℓ=5`: 7/25, …), **~10 bits over 7 primes, constant in N** — a
+constant-factor residue filter, exactly as the theorem predicts.
+
+**The sawtooth frontier cost model** (`frontier_sieve.py`, `FRONTIER-SIEVES.md`):
+the budget-window recurrence `x₋·x₊ = aN/b` (Vieta on one fixed hyperbola) gives the
+*exact* price of a cut, `K(f) = (b·f + aN/f − u₀)/D`. A thin cut just past `√N` is
+nearly free; a full side costs `Θ(N/g)` — exponential. The exact spacing
+`D = m·gcd(br²−aN, m)` is the only lever and it moves a constant factor.
+
+**The decisive N-only targeting experiment** (`window_rank_experiment.py`,
+`papers/sieve-barriers/RSA280-WINDOW-RANKING.md`) asked whether a public rule can
+pick the *productive* window early. **Quantified null:** the only N-only signal is
+the `√N` (Fermat) bias — the productive half-sum `a*=(p+q)/2` sits at the ~0.30
+percentile of survivors, a **constant ~1.6×**, never heading to 0. For RSA-280 the
+repo's own solver logged **2^25 sum positions → 5,961 checks → 0 factors**: `a*` lies
+`a*−√N ≈ (p−q)²/(8√N) ≈ 2^456` above `√N` (confirmed by the mirrors in §1), while the
+budgeted window spans only `2^25` — an exponentially tiny slice of where `a*` lives.
+
+**The proven barrier** (`papers/sieve-barriers/ROUTE-PAST-ONE-FIFTH.md`, Theorem
+`thm:actual-hh-one-fifth`): the explicit covering-row approach has a proven
+**`N^{1/5}` floor** — our own derivation of the same exponent Harvey proves — and
+breaking it needs a *compressed* cell generator plus implicit axis handling, each
+with a coverage proof we do not have. At RSA-1024 the same picture holds measured
+(`RSA1024-DEEP-DIVE.md`): the residue sieve is a 12–60× constant factor on a `10^150`
+wall, because `M−√N = (p−q)²/(4(M+√N))` grows quadratically in the gap.
+
+**So our own program's measured verdict on RSA-280:** free N-only narrowing of the
+factor sum is **2 bits** (constant), the interval is **2^462.8** wide, ~**2^461**
+candidates remain, and every rule that scales with `N` (residue/power-sum sieve,
+window ranking) is a **constant factor** paid against a **sub-exponential screen** or
+the proven `N^{1/5}` build floor. The one route our research leaves genuinely open is
+*not* a cleverer sieve or ranking — it is the **compressed / poly-size covering-row
+coverage proof** (`papers/sieve-barriers/COMPRESSED-COVERAGE.md`, prototypes
+`hh_compressed.py`, `hh_axis.py`), which would need a new coverage theorem to touch
+the exponent. The outside literature in §2 below only *corroborates* what these
+instruments already measured and, for the `N^{1/5}` floor, what our paper proves.
+
 ## 1. The 1000 mirrors (`rsa280_mirrors.py` → `codes/rsa280_mirrors.json`)
 
 Each mirror is a **faithful** same-size key: two independent uniform 464-bit primes
@@ -55,10 +121,14 @@ generic keys. Our own toolkit tops out at a **159-bit** balanced split
 (`SELF-CHALLENGES.md`); RSA-280 is 928 bits. We cannot factor it, and the mirrors
 show exactly why every structural method we built is inapplicable.
 
-## 2. Can anything limit the search domain? (research synthesis)
+## 2. Outside literature — corroboration of §0
 
 Two background research passes (arxiv / eprint / primary sources) looked for any
 technique that narrows where `p`, the sum `p+q`, or the difference `p−q` can lie.
+Every row below matches a measurement or proof our own program already made in §0
+(the residue-sieve constant factor, the `N^{1/5}` floor, the half-the-bits
+Coppersmith cliff); the literature is here to confirm we are not missing a known
+route, not as the primary source.
 Reference points for a 928-bit `N`: GNFS costs ≈ **L_N[1/3,1.923] ≈ 2^83**
 operations (the real thing to beat); the best *deterministic* bound is
 **N^(1/5) ≈ 2^186** (Harvey 2021). "Narrowing" matters only if it beats these.
