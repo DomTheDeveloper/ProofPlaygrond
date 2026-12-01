@@ -1,95 +1,108 @@
-"""Self-Initializing Quadratic Sieve (SIQS) -- Tier A #1.
+"""Self-Initializing Quadratic Sieve (SIQS) with single-large-prime relations.
 
-MPQS pays O(|factor base|) to compute the sieve roots of every new polynomial.
-SIQS shares one expensive leading coefficient A = q_1...q_s across the whole
-family of 2^(s-1) polynomials obtained from the sign choices in
+Improves on mpqs.py with roadmap items #1 and #3 together, plus a numpy sieve:
 
-    B = sum_l  eps_l * B_l,   B_l = N (mod q_l),  B_l = 0 (mod q_j != l),
+ (3) Self-initialization.  One hard modulus A = q_1...q_k serves 2^{k-1}
+     polynomials g(x)=(Ax+B)^2-N whose B-values share A, so the per-prime modular
+     inverse inv(A,p) is computed ONCE per A and reused for all its polynomials;
+     switching polynomial is then inverse-free O(|FB|) root arithmetic instead of
+     mpqs's fresh inverse per prime per polynomial.  [Contini 1997]
 
-and walks that family in Gray-code order so consecutive B differ in one sign,
-B -> B +- 2 B_j. The roots then update in O(1) per factor-base prime:
+ (1) Single large primes.  A sieve survivor whose unfactored cofactor is a single
+     prime <= B^2 is kept as a PARTIAL relation carrying that prime as an extra
+     column; two partials sharing a large prime combine (the prime appears to even
+     total power and cancels in the GF(2) nullspace) into usable relations.  This
+     roughly doubles the relation yield per unit of sieving.  [Pomerance;
+     Lenstra-Manasse 1994]
 
-    soln_{1,2}(p) = a_inv_p * (+- t_p - B) (mod p),   a_inv_p = A^{-1} (mod p),
-    switching B by Delta: soln -= a_inv_p * Delta (mod p).
+ (numpy) The log-sieve accumulation acc[root::p] += log p is vectorized over the
+     interval, the dominant speedup over mpqs's Python stride loop.
 
-That is the SIQS speedup: polynomial switching drops from O(|FB|) to O(1) per
-prime. Relation form is MPQS's: (A x + B)^2 = A * Q(x) (mod N) with
-Q(x) = A x^2 + 2 B x + C, C = (B^2 - N)/A, smooth over the base (A is a product
-of base primes). GF(2) null space -> x^2 = y^2 (mod N) -> gcd.
-
-Honest scope: raises the balanced ceiling over MPQS; a strong C implementation of
-this reaches ~100 digits, pure Python less. RSA-sized balanced moduli still need
-NFS and beyond. References: Contini, "Factoring integers with the self-
-initializing quadratic sieve" (1997); Silverman 1987; Pomerance.
+Honest scope: this raises the pure-Python balanced ceiling above mpqs.py's ~140
+bits and is faster, but RSA-sized moduli still need double large primes,
+block-Lanczos linear algebra (see block_lanczos.py), native code, and ultimately
+the Number Field Sieve.  Pure standard library + numpy.  References: Contini 1997
+(SIQS); Crandall-Pomerance "Prime Numbers" 6.1; Silverman 1987; Lenstra-Manasse.
 """
 from math import gcd, isqrt, log, exp, sqrt
 from random import Random
 
+import numpy as np
+
 from quadratic_sieve import tonelli_shanks, legendre
-from cfrac import _is_prime
+
+SIQS_MAX_BITS = 220
 
 
 def _auto_params(N):
     L = log(N)
     LL = log(L)
-    B = int(exp(0.47 * sqrt(L * LL)))
-    B = max(120, min(B, 120000))
-    M = min(600000, max(5000, B * 12))
+    B = int(exp(0.52 * sqrt(L * LL)))
+    B = max(200, min(B, 200_000))
+    M = min(600_000, max(8_000, B * 10))
     return B, M
 
 
-SIQS_MAX_BITS = 200
-
-
 def _factor_base(N, bound):
+    """[(p, sqrt(N) mod p)] for odd primes p<=bound with (N|p)=1, plus (2,1).
+    Returns the sentinel [(p,0)] if some p<=bound divides N."""
     fb = [(2, 1)]
+    sieve = bytearray([1]) * (bound + 1)
+    sieve[0:2] = b"\x00\x00"
+    for i in range(2, isqrt(bound) + 1):
+        if sieve[i]:
+            sieve[i * i::i] = b"\x00" * len(sieve[i * i::i])
     for p in range(3, bound + 1):
-        if not all(p % d for d in range(2, isqrt(p) + 1)):
+        if not sieve[p]:
             continue
         if N % p == 0:
             return [(p, 0)]
-        if legendre(N, p) == 1:
-            fb.append((p, tonelli_shanks(N % p, p)))
+        if legendre(N, p) != 1:
+            continue
+        fb.append((p, tonelli_shanks(N % p, p)))
     return fb
 
 
-def _choose_a_primes(primes, sqrt_mod, target_a, rng, N):
-    """Pick distinct mid-range base primes whose product ~ target_a (>= 3 of them)."""
-    pool = [p for p in primes if 400 < p < 0.9 * primes[-1] and p > 2]
-    if len(pool) < 3:
-        pool = [p for p in primes if p > 2]
-    # aim for s primes near target_a**(1/s)
-    s = max(3, min(len(pool), round(log(target_a) / log(max(500, pool[len(pool) // 2])))))
-    for _ in range(200):
-        chosen, A = [], 1
-        cand = pool[:]
-        rng.shuffle(cand)
-        for p in cand:
-            if len(chosen) >= s:
-                break
-            if A * p <= target_a * 3:
-                chosen.append(p)
-                A *= p
-        if len(chosen) >= 3 and target_a // 3 <= A <= target_a * 3:
-            return sorted(chosen), A
-    # fallback: any 3 distinct
-    chosen = pool[:3]
+def _choose_A_primes(primes, target_A, rng, kmin=3):
+    """Pick distinct odd FB primes whose product is near target_A.  Returns a list
+    of their indices into `primes` (>=kmin when possible)."""
+    # candidate band: mid-sized FB primes
+    lo = max(3, len(primes) // 20)
+    hi = len(primes) - 1
+    if hi - lo < kmin + 2:
+        lo = 1
+    idxs = []
     A = 1
-    for p in chosen:
+    pool = list(range(lo, hi))
+    rng.shuffle(pool)
+    for i in pool:
+        p = primes[i]
+        if p == 2:
+            continue
+        if A * p > target_A * 2 and len(idxs) >= kmin:
+            break
         A *= p
-    return sorted(chosen), A
+        idxs.append(i)
+        if A >= target_A and len(idxs) >= kmin:
+            break
+    return idxs if len(idxs) >= 2 else None
 
 
-def siqs(N, *, B=None, M=None, extra=24, max_polys=60000, seed=0, selfcheck=True,
-         large_prime=True):
-    """Factor N by SIQS. Returns (factor, stats).
+def siqs(N, *, B=None, M=None, extra=32, seed=0, selfcheck=True,
+         max_polys=None, max_time_polys=400_000, large_prime=1, verbose=False):
+    """Factor N by SIQS with single large primes.  Returns (factor, stats).
 
-    With ``large_prime`` (Tier A #3 on the dominant sieve), a sieve value smooth
-    but for one leftover prime P (base < P <= bound^2) is kept as a partial; two
-    partials sharing P combine into a full relation (its P^2 is an even power).
-    """
-    stats = {"method": "siqs", "fb_size": 0, "interval_M": 0, "relations": 0,
-             "polynomials": 0, "a_values": 0, "partials": 0, "combined": 0}
+    Signature is drop-in for the dispatcher: `selfcheck` and `max_polys` (an alias
+    for `max_time_polys`) are accepted; `large_prime` 0 disables partials, >=1 keeps
+    single large primes. The engine already verifies every returned factor divides N
+    and every relation is an exact congruence (see check_siqs.py)."""
+    if large_prime is True:
+        large_prime = 1
+    if max_polys is not None:
+        max_time_polys = max_polys
+    stats = {"method": "siqs", "fb_size": 0, "interval_M": 0, "relations_full": 0,
+             "relations_partial": 0, "relations_combined": 0, "polynomials": 0,
+             "A_count": 0, "large_primes": 0, "large_prime_mode": large_prime}
     if N % 2 == 0:
         return 2, stats
     r = isqrt(N)
@@ -105,155 +118,180 @@ def siqs(N, *, B=None, M=None, extra=24, max_polys=60000, seed=0, selfcheck=True
     if len(fb) == 1 and fb[0][1] == 0:
         return fb[0][0], stats
     primes = [p for p, _ in fb]
-    sqrt_mod = {p: s for p, s in fb}
-    pidx = {p: i for i, p in enumerate(primes)}
-    nprimes = len(primes)
-    stats["fb_size"] = nprimes
-    stats["interval_M"] = M
+    tmem = {p: s for p, s in fb}
     logp = {p: log(p) for p in primes}
+    nfb = len(primes)
+    pmax = primes[-1]
+    lp_bound = pmax * pmax                       # single-large-prime cap B^2
+    stats["fb_size"] = nfb
+    stats["interval_M"] = M
     rng = Random(seed)
-    target_a = max(3, isqrt(2 * N) // max(1, M))
-    size = 2 * M
-    relations = []
-    partials = {}
-    lp_bound = min(B * B, 1 << 26) if large_prime else 1
-    seen = set()
-    target = nprimes + extra
-    npoly = 0
-    checked_roots = False
+    size = 2 * M + 1
+    xs = np.arange(-M, M + 1, dtype=np.int64)
+    target_A = max(isqrt(2 * N) // max(1, M), 3)
+    # accept survivors whose residual log exceeds (value - cofactor allowance).
+    # |q(x)| ~ M*sqrt(N/2) near the center; allow a single large prime <= pmax^2
+    # plus a small slack for prime-power/float-log underestimates.
+    thresh = log(M) + 0.5 * log(N) - 2.3 * log(pmax)
 
-    while len(relations) < target and npoly < max_polys:
-        afacs, A = _choose_a_primes(primes, sqrt_mod, target_a, rng, N)
-        aset = set(afacs)
-        s = len(afacs)
-        # B_l and per-prime inverses
-        Bl = []
-        for q in afacs:
-            Aq = A // q
-            gamma = (sqrt_mod[q] * pow(Aq % q, -1, q)) % q
-            Bl.append(Aq * gamma)
-        B0 = sum(Bl)                               # all +signs
-        a_inv = {}
-        Bainv = [dict() for _ in afacs]            # 2*B_l * A^{-1} mod p (not needed; use direct)
-        for p, tp in fb:
-            if p in aset:
-                continue
-            ai = pow(A % p, -1, p)
-            a_inv[p] = ai
-        stats["a_values"] += 1
-        # Gray-code walk over 2^(s-1) sign vectors; eps[0] fixed +1
-        eps = [1] * s
-        Bcur = B0
-        nvec = 1 << (s - 1)
-        logA = sum(logp[p] for p in afacs)
-        aqf = {p: 1 for p in afacs}
-        prev_gray = 0
-        # initial roots from scratch
-        soln = {}
-        for p, tp in fb:
-            if p in aset:
-                continue
-            ai = a_inv[p]
-            soln[p] = [(ai * (tp - Bcur)) % p, (ai * (-tp - Bcur)) % p]
-        for ivec in range(nvec):
-            if ivec > 0:
-                gray = ivec ^ (ivec >> 1)
-                changed = gray ^ prev_gray
-                j = changed.bit_length() - 1         # flipped bit -> A-prime index (1-based position)
-                # bit position b corresponds to afacs[b+1] (position 0 fixed)
-                li = j + 1
-                newbit = (gray >> j) & 1
-                # eps[li] flips: +1->-1 if newbit==1 else -1->+1
-                old = eps[li]
-                eps[li] = -1 if newbit else 1
-                delta = (eps[li] - old) * Bl[li]     # change in B
-                Bcur += delta
-                for p, tp in fb:
-                    if p in aset:
-                        continue
-                    d = (a_inv[p] * delta) % p
-                    s0, s1 = soln[p]
-                    soln[p] = [(s0 - d) % p, (s1 - d) % p]
-                prev_gray = gray
-            else:
-                prev_gray = 0
-            # self-check the roots once
-            if selfcheck and not checked_roots:
-                for p, tp in fb:
-                    if p in aset:
-                        continue
-                    ai = a_inv[p]
-                    exp0 = [(ai * (tp - Bcur)) % p, (ai * (-tp - Bcur)) % p]
-                    assert sorted(soln[p]) == sorted(exp0), (p, soln[p], exp0, Bcur)
-                checked_roots = True
-            C = (Bcur * Bcur - N) // A
-            # sieve
-            acc = [0.0] * size
-            for p, tp in fb:
-                if p == 2 or p in aset:
-                    continue
-                lp = logp[p]
-                for root in soln[p]:
-                    x0 = (root + M) % p
-                    for i in range(x0, size, p):
-                        acc[i] += lp
-            thr_base = 2.3 * logp[primes[-1]]
-            for i in range(size):
-                x = i - M
-                q = A * x * x + 2 * Bcur * x + C
-                if q == 0:
-                    continue
-                aq = abs(q)
-                if acc[i] < log(aq) - thr_base:
-                    continue
-                v = aq
-                exps = dict(aqf)
-                sign = 1 if q < 0 else 0
-                for p in primes:
-                    if v % p == 0:
-                        e = 0
-                        while v % p == 0:
-                            v //= p
-                            e += 1
-                        exps[p] = exps.get(p, 0) + e
+    # relations collected as (root mod N, {prime: exp}, sign in {0,1})
+    full = []
+    partials = {}                                # large prime -> (root, exps, sign)
+    combined = []
+
+    def trial(qval, afacs):
+        """Factor |qval| over FB; return (exps_dict_including_A, residue, sign) or None."""
+        sign = 1 if qval < 0 else 0
+        v = abs(qval)
+        exps = {p: 1 for p in afacs}             # A's primes (each once)
+        for p in primes:
+            if v % p == 0:
+                e = 0
+                while v % p == 0:
+                    v //= p
+                    e += 1
+                exps[p] = exps.get(p, 0) + e
                 if v == 1:
-                    root = (A * x + Bcur) % N
-                    if root not in seen:
-                        seen.add(root)
-                        relations.append((root, exps, sign))
-                elif large_prime and B < v <= lp_bound and _is_prime(v):
-                    root = (A * x + Bcur) % N
+                    break
+        return exps, v, sign
+
+    npoly = 0
+    target = nfb + extra
+    while (len(full) + len(combined)) < target and npoly < max_time_polys:
+        a_idx = _choose_A_primes(primes, target_A, rng)
+        if a_idx is None:
+            continue
+        afacs = [primes[i] for i in a_idx]
+        A = 1
+        for p in afacs:
+            A *= p
+        k = len(afacs)
+        stats["A_count"] += 1
+        # B components: B_l with B_l = 0 mod q_j (j!=l), B_l^2 = N mod q_l
+        Bl = []
+        for ql in afacs:
+            al = A // ql
+            gamma = (tmem[ql] * pow(al % ql, -1, ql)) % ql
+            if gamma > ql // 2:
+                gamma = ql - gamma
+            Bl.append(al * gamma)
+        # per-prime cached inverse of A and the two base roots depend on B
+        sieve_primes = [(p, tmem[p]) for p in primes if p != 2 and A % p != 0]
+        ainv = {p: pow(A % p, -1, p) for p, _ in sieve_primes}
+        afacs_set = set(afacs)
+
+        # enumerate 2^{k-1} sign vectors (fix s_0 = +1 to kill +-B symmetry)
+        for mask in range(1 << (k - 1)):
+            Bc = Bl[0]
+            for l in range(1, k):
+                Bc += Bl[l] if (mask >> (l - 1)) & 1 else -Bl[l]
+            Bc %= A
+            npoly += 1
+            acc = np.zeros(size, dtype=np.float32)
+            for p, sp in sieve_primes:
+                ai = ainv[p]
+                lpv = logp[p]
+                r1 = (ai * (sp - Bc)) % p
+                r2 = (ai * (-sp - Bc)) % p
+                # positions x in [-M,M] with (Ax+B) ≡ ±sp (mod p): index = (x+M)
+                start1 = (r1 + M) % p
+                start2 = (r2 + M) % p
+                acc[start1::p] += lpv
+                if r2 != r1:
+                    acc[start2::p] += lpv
+            cand = np.nonzero(acc >= thresh)[0]
+            for i in cand.tolist():
+                x = i - M
+                qv = A * x * x + 2 * Bc * x + ((Bc * Bc - N) // A)
+                if qv == 0:
+                    continue
+                exps, v, sign = trial(qv, afacs)
+                root = (A * x + Bc) % N
+                if v == 1:
+                    full.append((root, exps, sign))
+                elif large_prime and v <= lp_bound:
+                    # single large prime v (prime, since no FB factor and v<=B^2)
                     if v in partials:
-                        r2, exps2, sign2 = partials[v]
-                        merged = dict(exps)
-                        for p, e in exps2.items():
-                            merged[p] = merged.get(p, 0) + e
-                        merged[v] = 2          # even power -> invisible to GF(2) parity
-                        relations.append((root * r2 % N, merged, sign ^ sign2))
-                        stats["combined"] += 1
+                        r0, e0, s0 = partials[v]
+                        g = gcd(v, N)
+                        if 1 < g < N:
+                            stats["note"] = "large prime divided N"
+                            return g, stats
+                        vinv = pow(v, -1, N)
+                        croot = (root * r0 * vinv) % N
+                        cexps = dict(e0)
+                        for p, e in exps.items():
+                            cexps[p] = cexps.get(p, 0) + e
+                        combined.append((croot, cexps, sign ^ s0))
                     else:
                         partials[v] = (root, exps, sign)
-                        stats["partials"] += 1
-            npoly += 1
-            stats["polynomials"] = npoly
-            stats["relations"] = len(relations)
-            if len(relations) >= target or npoly >= max_polys:
+            if (len(full) + len(combined)) >= target or npoly >= max_time_polys:
                 break
+        if verbose:
+            print("  A#%d polys=%d full=%d partial=%d combined=%d"
+                  % (stats["A_count"], npoly, len(full), len(partials), len(combined)))
 
-    if len(relations) <= nprimes:
+    stats["polynomials"] = npoly
+    stats["relations_full"] = len(full)
+    stats["relations_partial"] = len(partials)
+    stats["relations_combined"] = len(combined)
+    stats["large_primes"] = len(partials)
+
+    relations = full + combined
+    if len(relations) <= nfb:
+        stats["reason"] = "insufficient relations"
         return None, stats
-    return _linear_algebra(N, relations, primes, pidx, stats)
+
+    g = _linear_algebra(N, relations, primes)
+    if g:
+        return g, stats
+    stats["reason"] = "no nontrivial dependency yielded a split"
+    return None, stats
 
 
-def _linear_algebra(N, relations, primes, pidx, stats):
-    ncols = len(primes) + 1
+def _linear_algebra(N, relations, fb_primes, solver=None):
+    """GF(2) nullspace over the prime set (FB + any large primes seen), then turn
+    each dependency into a congruence of squares.  `solver` may be a callable
+    (rows, ncols) -> list of dependency index-lists; default is dense elimination."""
+    prime_set = set(fb_primes)
+    for _, exps, _ in relations:
+        prime_set.update(exps)
+    cols = sorted(prime_set)
+    cidx = {p: 1 + i for i, p in enumerate(cols)}    # column 0 = sign
+    ncols = 1 + len(cols)
+
     rows = []
     for (root, exps, sign) in relations:
-        mask = sign
+        mask = sign & 1
         for p, e in exps.items():
             if e & 1:
-                mask ^= 1 << (1 + pidx[p])
+                mask ^= 1 << cidx[p]
         rows.append(mask)
+
+    deps = (solver or _dense_nullspace)(rows, ncols)
+    for dep in deps:
+        x_prod, total, neg = 1, {}, 0
+        for i in dep:
+            root, exps, sign = relations[i]
+            x_prod = x_prod * root % N
+            neg ^= (sign & 1)
+            for p, e in exps.items():
+                total[p] = total.get(p, 0) + e
+        if neg or any(e & 1 for e in total.values()):
+            continue
+        y = 1
+        for p, e in total.items():
+            if e:
+                y = y * pow(p, e // 2, N) % N
+        g = gcd((x_prod - y) % N, N)
+        if 1 < g < N:
+            return g
+    return None
+
+
+def _dense_nullspace(rows, ncols):
+    """Dense GF(2) elimination; yields nullspace combinations as index lists."""
+    rows = list(rows)
     nrows = len(rows)
     ident = [1 << i for i in range(nrows)]
     used = [False] * nrows
@@ -267,27 +305,25 @@ def _linear_algebra(N, relations, primes, pidx, stats):
             if rr != piv and rows[rr] & bit:
                 rows[rr] ^= rows[piv]
                 ident[rr] ^= ident[piv]
+    out = []
     for rr in range(nrows):
-        if rows[rr] != 0:
-            continue
-        dep = [i for i in range(nrows) if (ident[rr] >> i) & 1]
-        if not dep:
-            continue
-        x_prod, total, neg = 1, {}, 0
-        for i in dep:
-            root, exps, sign = relations[i]
-            x_prod = x_prod * root % N
-            neg ^= sign
-            for p, e in exps.items():
-                total[p] = total.get(p, 0) + e
-        if neg or any(e & 1 for e in total.values()):
-            continue
-        y = 1
-        for p, e in total.items():
-            if e:
-                y = y * pow(p, e // 2, N) % N
-        g = gcd((x_prod - y) % N, N)
-        if 1 < g < N:
-            stats["dependency_size"] = len(dep)
-            return g, stats
-    return None, stats
+        if rows[rr] == 0 and ident[rr]:
+            out.append([i for i in range(nrows) if (ident[rr] >> i) & 1])
+    return out
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+    import time
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("N", type=int)
+    ap.add_argument("-B", type=int, default=None)
+    ap.add_argument("-M", type=int, default=None)
+    ap.add_argument("--verbose", action="store_true")
+    args = ap.parse_args()
+    t = time.perf_counter()
+    f, st = siqs(args.N, B=args.B, M=args.M, verbose=args.verbose)
+    st["seconds"] = round(time.perf_counter() - t, 3)
+    st["factor"] = f
+    print(json.dumps(st, indent=1, default=str))

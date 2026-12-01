@@ -12,7 +12,8 @@
 
 This file tracks the engineering ladder. Reality anchor (see NFS-COMBINATIONS.md):
 balanced records went 795→829 (2020)→862→896 bits (2026) on GPU scale alone, no new
-algorithm; RSA-1024 ≈ \$30M/number; RSA-2048 out of classical reach.
+algorithm; RSA-1024 ≈ \$30M/number; RSA-2048 far beyond any known classical method
+(not proven impossible — see SUB-L13-FRONTIER.md).
 
 ## Measured ceiling on this host (pure Python unless noted)
 

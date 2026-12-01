@@ -6,11 +6,12 @@ which "more general / advanced" NFS variants exist, and why the atlas ideas
 Runnable parts are in [`nfs_pipeline.py`](nfs_pipeline.py); the asymptotics are
 sourced below. The one-line verdict up front, because it governs everything:
 
-> **No sub-exponential improvement over GNFS exists or is credibly claimed.** The
-> fastest known classical factoring is still heuristic GNFS at
-> `L[1/3, (64/9)^(1/3)] = L[1/3, 1.923]`, unchanged since 1993. Every "advance"
-> below is a constant-factor tweak, an amortization, a different problem (DLP), or
-> pure engineering (GPUs). RSA-2048 remains out of classical reach.
+> **No sub-exponential improvement over GNFS is currently known** (and none is
+> proven impossible — see SUB-L13-FRONTIER.md). The fastest known classical
+> factoring is still heuristic GNFS at `L[1/3, (64/9)^(1/3)] = L[1/3, 1.923]`,
+> unchanged since 1993. Every "advance" below is a constant-factor tweak, an
+> amortization, a different problem (DLP), or pure engineering (GPUs). RSA-2048
+> remains far beyond any known classical method.
 
 `L_N[a,c] = exp((c+o(1))(ln N)^a (ln ln N)^(1-a))`; all NFS complexities are heuristic.
 
@@ -139,7 +140,8 @@ not a general NFS speedup.
 - **Records** (engineering, no new algorithm): RSA-250 (829-bit) in 2020 at ~2700 CPU
   core-years with CADO-NFS; 2026 GPU ports of CADO reached RSA-260 (862-bit) and
   RSA-896 (896-bit) — both authors state *no algorithmic improvement*, just GPU scale.
-  Extrapolation: RSA-1024 ≈ \$30M/number; **RSA-2048 remains out of classical reach.**
+  Extrapolation: RSA-1024 ≈ \$30M/number; **RSA-2048 is far beyond any known classical
+  method** (no proof rules out a faster one).
 
 ---
 
