@@ -96,6 +96,22 @@ prime in `(B1, B2]` via cached gap powers ([Pollard 1974], stage-2
 continuation per [Montgomery–Kruppa]). Finds `p` when `p − 1` is `B1`-smooth
 (or `B1`-smooth bar one prime up to `B2`). Rule of thumb used: `B2 ≈ 50–100·B1`.
 
+### ECM, Lenstra's elliptic curve method (`ecm.py`) — *a varying group order*
+Pollard `p−1` and `p+1` each bet on one fixed group order; **ECM works in the
+group of an elliptic curve over `𝔽_p`, whose order `p+1−a_p` varies with the
+curve**, so it retries curves until one order is smooth ([Lenstra 1987]).
+Montgomery-curve XZ arithmetic, Suyama parametrization, stage 1 + a simple
+stage 2, raced over curves. Its cost is set by the size of the **smallest**
+factor (`L_p[1/2,√2]`), not by `N`, making it the backend for a medium factor in
+a large cofactor — the stage the challenge report flagged as the priority.
+Measured (`bench_ecm.py`): it reliably splits medium-factor semiprimes at every
+size tested, finding a 40-bit factor in a 150-bit `N` in one curve. Honest
+finding: in **pure Python** its constant factors keep it slower than this repo's
+Brent rho up to ~44-bit factors; its asymptotic edge over rho's `O(√p)` appears
+at larger factors, and the real speed needs native big-integer arithmetic
+(C + GMP, which the roadmap notes and which is unavailable in this environment).
+It does **not** reach a balanced RSA factor — that smallest factor is `≈√N`.
+
 ### SQUFOF (`squfof.py`) — *a different equation: square forms on a cycle*
 Shanks' square forms factorization does **not** scan a half-sum. It walks the
 principal cycle of binary quadratic forms of discriminant `k·N` (the continued
@@ -234,9 +250,12 @@ Done since the first draft: **SQUFOF** (`squfof.py`), **Hart's one-line** and
   measured knob.
 - **GMP-backed C** for the bignum range (`N ≥ 2⁶³`), so the native port also
   covers the balanced 128–256 bit atlas challenges the word-size build skips.
-- **ECM (Lenstra).** The right tool for a medium factor (30–40 digits) of a
-  large cofactor, where rho is too slow and `p−1`/`p+1` need luck. Heavier to
-  implement well (stage-2, Montgomery curves) — a larger project.
+- **ECM (Lenstra) — done** (`ecm.py`, wired into the ladder and benchmarked in
+  `bench_ecm.py`). Finds medium factors via varying curve group orders; in pure
+  Python it trails rho below ~44-bit factors and needs native bignum (C+GMP) to
+  show its asymptotic edge. Still open: a GMP build (blocked here only by missing
+  `libgmp-dev` headers) and stage-2 improvements (Montgomery's PRAC, FFT
+  continuation).
 - **Self-initializing quadratic sieve (SIQS).** The asymptotically right method
   for genuinely hard balanced semiprimes past the Fermat regime; a major
   addition, listed for completeness.
@@ -301,8 +320,8 @@ methods that split `p` when the corresponding value is smooth (they live in the
 degree-2/3 field extensions — and `Φ₃`, `Φ₆` are exactly the Eisenstein world,
 `Φ₄` the Gaussian world). The escape from *fixed* cyclotomic forms is **ECM**: an
 elliptic curve over `𝔽_p` has order `p+1−a_p` that *varies with the curve*, so you
-retry curves until one order is smooth — the right tool for a medium factor and
-the top open item on the roadmap.
+retry curves until one order is smooth — the right tool for a medium factor, now
+implemented in `ecm.py`.
 
 **The wall — hyperoperations.** `t^t` (tetration, rank 4) and above have **no
 factoring analogue**, and it is worth being precise about why. Every method above
@@ -353,6 +372,9 @@ they need — and closing the loop `N → hint` remains the factoring problem it
   roots of univariate modular equations revisited* (1997).
 - A. K. Lenstra, H. W. Lenstra, L. Lovász, *Factoring polynomials with rational
   coefficients*, Math. Ann. 261 (1982) — LLL.
+- H. W. Lenstra Jr., *Factoring integers with elliptic curves*, Ann. of Math.
+  126 (1987); P. L. Montgomery, *Speeding the Pollard and elliptic curve methods
+  of factorization*, Math. Comp. 48 (1987) — the Montgomery-curve form.
 - D. Shanks, *SQUFOF* (Square Forms Factorization); J. Gower & S. Wagstaff,
   *Square form factorization*, Math. Comp. 77 (2008) — the multiplier race.
 - W. Hart, *A one line factoring algorithm*, J. Aust. Math. Soc. 92 (2012).

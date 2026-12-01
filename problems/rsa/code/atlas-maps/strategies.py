@@ -28,6 +28,7 @@ from functools import lru_cache
 from power_fiber_search import WIDTH, HalfSumIndex, default_fiber_index
 from residues import square_table
 from squfof import squfof
+from ecm import ecm
 
 
 # --- fast perfect-square test -------------------------------------------------
@@ -431,7 +432,7 @@ def pollard_pm1(n, b1=1 << 16, b2=None, base=2):
 # they fail, so easy structure (balanced gap, a small factor, a smooth p-1)
 # resolves fast while hard inputs still get the heavier budgets. Each rung is a
 # (method, budget-factory) pair; ``budgets`` caps the top of each ladder.
-DEFAULT_METHODS = ("fermat", "rho", "squfof", "pm1", "hart", "lehman")
+DEFAULT_METHODS = ("fermat", "rho", "squfof", "pm1", "ecm", "hart", "lehman")
 
 # SQUFOF is O(N**(1/4)) with tiny per-step cost. In pure Python it is a touch
 # slower than Brent's rho for small factors but competitive-to-faster for
@@ -449,9 +450,12 @@ def _ladder(budgets):
         ("squfof", lambda n: dict(max_iters=1 << 22)),              # balanced split in SQUFOF's band
         ("rho", lambda n: dict(max_iters=1 << 21)),                 # factor up to ~42 bits
         ("pm1", lambda n: dict(b1=1 << 16, b2=1 << 21)),            # smooth p-1
+        ("ecm", lambda n: dict(b1=2000, b2=2000, curves=40)),       # medium factor, stage-1 only
         ("hart", lambda n: dict(max_k=1 << 16)),                    # factors near a rational ratio
         ("lehman", lambda n: dict(max_k=min(budgets["lehman_k"] or (1 << 15), 1 << 15))),  # small rational ratio
         ("fermat", lambda n: dict(max_steps=budgets["fermat_steps"])),  # moderate gap
+        ("ecm", lambda n: dict(b1=budgets["ecm_b1"], b2=budgets["ecm_b1"],
+                               curves=budgets["ecm_curves"])),      # deeper medium factor (stage-1)
         ("rho", lambda n: dict(max_iters=budgets["rho_iters"])),    # generic last resort
         ("pm1", lambda n: dict(b1=budgets["pm1_b1"], b2=budgets["pm1_b2"])),  # deepest smooth
     ]
@@ -473,6 +477,8 @@ def _invoke(name, n, kw):
         if not (SQUFOF_MIN_BITS <= n.bit_length() <= SQUFOF_MAX_BITS):
             return None, {"method": "squfof", "skipped": "outside competitive band"}
         return squfof(n, **kw)
+    if name == "ecm":
+        return ecm(n, **kw)
     raise ValueError(f"unknown strategy {name!r}")
 
 
@@ -488,7 +494,8 @@ def _split(n, methods, budgets):
 
 
 def factor(n, *, methods=DEFAULT_METHODS, trial_bound=1 << 16, fermat_steps=1 << 16,
-           lehman_k=None, rho_iters=1 << 24, pm1_b1=1 << 18, pm1_b2=None):
+           lehman_k=None, rho_iters=1 << 24, pm1_b1=1 << 18, pm1_b2=None,
+           ecm_b1=11000, ecm_curves=80):
     """Factor ``n >= 1`` fully. Returns a report with the sorted prime multiset,
     a per-factor method log (with each split's work stats), and per-prime certainty.
 
@@ -501,7 +508,8 @@ def factor(n, *, methods=DEFAULT_METHODS, trial_bound=1 << 16, fermat_steps=1 <<
     if n == 1:
         return report
     budgets = {"fermat_steps": fermat_steps, "lehman_k": lehman_k,
-               "rho_iters": rho_iters, "pm1_b1": pm1_b1, "pm1_b2": pm1_b2}
+               "rho_iters": rho_iters, "pm1_b1": pm1_b1, "pm1_b2": pm1_b2,
+               "ecm_b1": ecm_b1, "ecm_curves": ecm_curves}
     small, cofactor = trial_division(n, trial_bound)
     for p in small:
         report["method_log"].append({"factor": str(p), "method": "trial"})

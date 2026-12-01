@@ -16,6 +16,7 @@ import resource
 import strategies as S
 import generalized as G
 from squfof import squfof
+from ecm import ecm
 from power_fiber_search import WIDTH, default_fiber_index
 
 
@@ -344,6 +345,31 @@ def check():
     assert G.is_kth_power(7 ** 3, 3) == 7 and G.is_kth_power(6 ** 4, 4) == 6
     assert G.is_kth_power(2 ** 10 * 3, 2) is None and G.iroot(10 ** 9, 3) == 1000
     stats["kth_power_checked"] = 1
+
+    # --- 16. ECM: finds medium factors; never returns a non-divisor ----------
+    def _rand_prime(bits):
+        x = rng.randrange(1 << (bits - 1), 1 << bits) | 1
+        while not S.is_probable_prime(x):
+            x += 2
+        return x
+
+    ecm_ok = ecm_wrong = 0
+    for _ in range(25):
+        fb = rng.choice((20, 24, 28))
+        p = _rand_prime(fb)
+        q = _rand_prime(rng.choice((60, 70)))
+        if p == q:
+            continue
+        n = p * q
+        f, _ = ecm(n, b1=2000, b2=40000, curves=200, seed=rng.randrange(1 << 20))
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                ecm_ok += 1
+            else:
+                ecm_wrong += 1
+    assert ecm_wrong == 0, ecm_wrong
+    assert ecm_ok >= 23, ecm_ok   # ECM should find these medium factors
+    stats["ecm_ok"] = ecm_ok
 
     return stats
 

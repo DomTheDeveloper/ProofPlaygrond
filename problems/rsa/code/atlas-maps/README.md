@@ -311,8 +311,10 @@ repository's challenge trials find no such factors.
 - **`strategies.py`** — an escalating-ladder dispatcher (`factor(n)`) over
   trial division, auto-bounded Fermat on the atlas square sieve, **SQUFOF**
   (`squfof.py`, Shanks' square forms — walks the form cycle of `k·N`), Pollard
-  rho (Brent), Pollard `p−1`, **Hart's one-line**, and Lehman, with a
-  perfect-power test and Miller–Rabin recording per-factor certainty.
+  rho (Brent), Pollard `p−1`, **ECM** (`ecm.py`, Lenstra — varying elliptic-curve
+  group orders, the medium-factor backend), **Hart's one-line**, and Lehman, with
+  a perfect-power test and Miller–Rabin recording per-factor certainty.
+  `bench_ecm.py` benchmarks ECM against rho and `p−1` on medium factors.
 - **`generalized.py`** — **the general method**: a congruence of squares from a
   *screened quadratic relation* `R(t)=A·t²+B·t+C` (`screened_square_scan`), with
   Fermat (difference `t²−N`), Lehman (`t²−kN`), **Euler** (sum `N−t²`, the ℤ[i]
