@@ -1,0 +1,29 @@
+name: Spectral cancellation one-shot kernel audit
+on:
+  push:
+    branches: ['audit/spectral-cancellation-20261201']
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: problems/rsa/papers/spectral-cancellation/lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned dependencies and restore Mathlib cache
+        run: |
+          lake update
+          lake exe cache get
+      - name: Kernel check and axioms
+        run: |
+          set -euo pipefail
+          if grep -nE '\b(sorry|admit|native_decide|unsafe)\b' SpectralCancellation.lean; then exit 1; fi
+          lake env lean SpectralCancellation.lean 2>&1 | tee "$RUNNER_TEMP/spectral-audit.log"
+          if grep -E 'sorryAx|Lean\.(trustCompiler|ofReduce|ofReduceBool)' "$RUNNER_TEMP/spectral-audit.log"; then exit 1; fi
