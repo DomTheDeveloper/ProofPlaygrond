@@ -14,13 +14,17 @@ It implements the deterministic classical stages of the Python
     Lehman → Pollard p-1 → Williams p+1 → Brent's rho → ECM (off by default)
 
 The final stage is **Lenstra ECM** (stage 1, Montgomery curves, Suyama
-parametrization) — the "different factor-discovery backend" flagged in the
-From-Residues-to-Recovery report. It finds a factor `p` when some curve's group
-order mod `p` is `B1`-smooth; its reach is governed by the smaller factor, not
-the balance, so it is extra probes for unexpected moderate factors, **not** a
-balanced-RSA breakthrough. It is off by default (`--ecm-curves 0`); set
-`--ecm-curves C --ecm-b1 B1` to enable it. Point arithmetic is XZ-projective
-mod N, so a non-invertible denominator is itself a factor.
+parametrization) with an optional **stage 2** (standard continuation over primes
+in `(B1, B2]`) — the "different factor-discovery backend" flagged in the
+From-Residues-to-Recovery report. Stage 1 finds a factor `p` when some curve's
+group order mod `p` is `B1`-smooth; stage 2 also catches orders that are
+`B1`-smooth except for one prime in `(B1, B2]`. Its reach is governed by the
+smaller factor, not the balance, so it is extra probes for unexpected moderate
+factors, **not** a balanced-RSA breakthrough. Off by default (`--ecm-curves 0`);
+set `--ecm-curves C --ecm-b1 B1 [--ecm-b2 B2]` to enable it. Point arithmetic is
+XZ-projective mod N, so a non-invertible denominator is itself a factor. The
+stage-2 here is the simple (non-amortized) continuation: one scalar multiple
+`ell*Q` per prime, Z-coordinates accumulated into a single gcd.
 
 Every returned pair is a proper integer split checked by exact multiplication;
 an exhausted budget prints `unknown`, never a primality claim. The residue,
@@ -51,9 +55,9 @@ make                # cc -O2 -Wall -Wextra -o atlasfactor_gmp factor.c -lgmp
 ```
 
 Flags: `--fermat S`, `--lehman-mult M`, `--lehman-sq Z`, `--pm1 B`, `--pp1 B`,
-`--rho-steps R`, `--rho-restarts K`, `--ecm-curves C`, `--ecm-b1 B1`. Defaults
-mirror `factor_portfolio.py` plus ECM off (Fermat 16, Lehman off, p-1 bound
-1000, p+1 off, rho 50000 steps / 4 restarts, ECM 0 curves).
+`--rho-steps R`, `--rho-restarts K`, `--ecm-curves C`, `--ecm-b1 B1`,
+`--ecm-b2 B2`. Defaults mirror `factor_portfolio.py` plus ECM off (Fermat 16,
+Lehman off, p-1 bound 1000, p+1 off, rho 50000 steps / 4 restarts, ECM 0 curves).
 
 ```sh
 ./atlasfactor_gmp 1000000007000000011 --ecm-curves 300 --ecm-b1 5000
