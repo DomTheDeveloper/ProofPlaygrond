@@ -1,10 +1,16 @@
 {
- "schema": "geometry-router/v1",
+ "schema": "geometry-router/v2",
  "seed": 20261201,
  "count": 16,
- "crossover": {
+ "config": {
+  "schema": "geometry-router-config/v1",
   "full_max_bits": 64,
-  "skip_bits": 72
+  "skip_bits": 72,
+  "probe_divisor": 4,
+  "probe_ecm_boost": 2,
+  "skip_ecm_boost": 3,
+  "ecm_stage_two_multiplier": 50,
+  "comment": "Crossover and budget-reallocation knobs for geometry_router.route_options. Edit and re-run `python geometry_router.py` (or pass --config) to retune. full_max_bits/skip_bits are the measured balanced-sieve crossover (bench_portfolio_ext ablation); between them the sieve budget is divided by probe_divisor and ECM/rho multiplied by probe_ecm_boost; at/above skip_bits the sieve is dropped and ECM/rho multiplied by skip_ecm_boost. ecm_stage_two_multiplier enables an ECM stage two at ecm_b1*this when none is set (0 leaves it off)."
  },
  "rows": [
   {
@@ -13,9 +19,9 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 0.36,
-   "routed_median_ms": 0.33,
-   "speedup": 1.1,
+   "default_median_ms": 0.41,
+   "routed_median_ms": 0.46,
+   "speedup": 0.9,
    "route": "full"
   },
   {
@@ -24,9 +30,9 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 0.61,
-   "routed_median_ms": 0.59,
-   "speedup": 1.04,
+   "default_median_ms": 0.73,
+   "routed_median_ms": 0.61,
+   "speedup": 1.19,
    "route": "full"
   },
   {
@@ -35,8 +41,8 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 3.9,
-   "routed_median_ms": 3.79,
+   "default_median_ms": 3.69,
+   "routed_median_ms": 3.57,
    "speedup": 1.03,
    "route": "full"
   },
@@ -46,10 +52,10 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 114.6,
-   "routed_median_ms": 131.78,
-   "speedup": 0.87,
-   "route": "probe (quartered)"
+   "default_median_ms": 106.5,
+   "routed_median_ms": 105.88,
+   "speedup": 1.01,
+   "route": "probe (/4)"
   },
   {
    "geom": "balanced",
@@ -57,9 +63,9 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 156.84,
-   "routed_median_ms": 130.12,
-   "speedup": 1.21,
+   "default_median_ms": 161.24,
+   "routed_median_ms": 149.14,
+   "speedup": 1.08,
    "route": "skipped"
   },
   {
@@ -68,9 +74,9 @@
    "count": 16,
    "default_solved": 15,
    "routed_solved": 16,
-   "default_median_ms": 224.07,
-   "routed_median_ms": 143.32,
-   "speedup": 1.56,
+   "default_median_ms": 243.66,
+   "routed_median_ms": 146.11,
+   "speedup": 1.67,
    "route": "skipped"
   },
   {
@@ -79,9 +85,9 @@
    "count": 16,
    "default_solved": 15,
    "routed_solved": 16,
-   "default_median_ms": 485.55,
-   "routed_median_ms": 245.06,
-   "speedup": 1.98,
+   "default_median_ms": 454.82,
+   "routed_median_ms": 248.8,
+   "speedup": 1.83,
    "route": "skipped"
   },
   {
@@ -90,9 +96,9 @@
    "count": 16,
    "default_solved": 11,
    "routed_solved": 16,
-   "default_median_ms": 434.39,
-   "routed_median_ms": 378.21,
-   "speedup": 1.15,
+   "default_median_ms": 448.58,
+   "routed_median_ms": 392.95,
+   "speedup": 1.14,
    "route": "skipped"
   },
   {
@@ -101,9 +107,9 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 1.93,
-   "routed_median_ms": 1.87,
-   "speedup": 1.03,
+   "default_median_ms": 2.12,
+   "routed_median_ms": 2.09,
+   "speedup": 1.01,
    "route": "full"
   },
   {
@@ -112,9 +118,9 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 4.56,
-   "routed_median_ms": 4.48,
-   "speedup": 1.02,
+   "default_median_ms": 4.44,
+   "routed_median_ms": 4.46,
+   "speedup": 0.99,
    "route": "full"
   },
   {
@@ -123,9 +129,9 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 1.76,
-   "routed_median_ms": 1.7,
-   "speedup": 1.03,
+   "default_median_ms": 1.72,
+   "routed_median_ms": 1.8,
+   "speedup": 0.95,
    "route": "full"
   },
   {
@@ -134,10 +140,10 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 1.46,
-   "routed_median_ms": 1.26,
-   "speedup": 1.16,
-   "route": "probe (quartered)"
+   "default_median_ms": 1.32,
+   "routed_median_ms": 1.13,
+   "speedup": 1.18,
+   "route": "probe (/4)"
   },
   {
    "geom": "unbalanced",
@@ -145,9 +151,9 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 6.8,
-   "routed_median_ms": 6.71,
-   "speedup": 1.01,
+   "default_median_ms": 6.32,
+   "routed_median_ms": 5.9,
+   "speedup": 1.07,
    "route": "skipped"
   },
   {
@@ -156,9 +162,9 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 1.5,
-   "routed_median_ms": 1.14,
-   "speedup": 1.32,
+   "default_median_ms": 1.61,
+   "routed_median_ms": 1.2,
+   "speedup": 1.34,
    "route": "skipped"
   },
   {
@@ -167,9 +173,9 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 2.12,
-   "routed_median_ms": 1.64,
-   "speedup": 1.29,
+   "default_median_ms": 2.13,
+   "routed_median_ms": 1.59,
+   "speedup": 1.34,
    "route": "skipped"
   },
   {
@@ -178,14 +184,25 @@
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
-   "default_median_ms": 11.9,
-   "routed_median_ms": 11.4,
-   "speedup": 1.04,
+   "default_median_ms": 11.47,
+   "routed_median_ms": 11.17,
+   "speedup": 1.03,
    "route": "skipped"
   },
   {
    "geom": "close",
    "bits": 48,
+   "count": 16,
+   "default_solved": 16,
+   "routed_solved": 16,
+   "default_median_ms": 0.01,
+   "routed_median_ms": 0.01,
+   "speedup": 0.76,
+   "route": "full"
+  },
+  {
+   "geom": "close",
+   "bits": 56,
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
@@ -196,24 +213,13 @@
   },
   {
    "geom": "close",
-   "bits": 56,
-   "count": 16,
-   "default_solved": 16,
-   "routed_solved": 16,
-   "default_median_ms": 0.01,
-   "routed_median_ms": 0.01,
-   "speedup": 0.8,
-   "route": "full"
-  },
-  {
-   "geom": "close",
    "bits": 64,
    "count": 16,
    "default_solved": 16,
    "routed_solved": 16,
    "default_median_ms": 0.01,
    "routed_median_ms": 0.01,
-   "speedup": 0.86,
+   "speedup": 0.88,
    "route": "full"
   },
   {
@@ -224,8 +230,8 @@
    "routed_solved": 16,
    "default_median_ms": 0.01,
    "routed_median_ms": 0.01,
-   "speedup": 0.74,
-   "route": "probe (quartered)"
+   "speedup": 0.69,
+   "route": "probe (/4)"
   },
   {
    "geom": "close",
@@ -246,7 +252,7 @@
    "routed_solved": 16,
    "default_median_ms": 0.01,
    "routed_median_ms": 0.01,
-   "speedup": 0.75,
+   "speedup": 0.74,
    "route": "skipped"
   },
   {
@@ -257,7 +263,7 @@
    "routed_solved": 16,
    "default_median_ms": 0.01,
    "routed_median_ms": 0.01,
-   "speedup": 0.82,
+   "speedup": 0.78,
    "route": "skipped"
   },
   {
@@ -268,12 +274,12 @@
    "routed_solved": 16,
    "default_median_ms": 0.01,
    "routed_median_ms": 0.01,
-   "speedup": 0.84,
+   "speedup": 0.8,
    "route": "skipped"
   }
  ],
  "solve_rate_guardrail_pass": true,
  "regressions": [],
- "conclusion": "The router changes only the stage schedule, by bit_length(N), at the measured balanced-sieve crossover (full <=64 bit, probe 64-72, skip >72 with the budget moved to ECM/rho). Solve-rate matches the fixed order on every geometry (the guardrail), while above the crossover the router drops the dead balanced sieve and reaches ECM sooner, cutting median latency. It is a constant-factor scheduling win, not a new exponent; both still abstain on a balanced RSA-scale modulus.",
+ "conclusion": "The router changes only the stage schedule, by bit_length(N), at the config's balanced-sieve crossover (full <=64 bit, probe to 71, skip >=72 with the budget moved to ECM/rho). Solve-rate matches the fixed order on every geometry (the guardrail), while above the crossover the router drops the dead balanced sieve and reaches ECM sooner, cutting median latency. It is a constant-factor scheduling win, not a new exponent; both still abstain on a balanced RSA-scale modulus.",
  "python": "3.13.18"
 }

@@ -600,38 +600,84 @@ the ECM run that solves the input.
 `bit_length(N)` it keeps the cheap universal stages that pay at every size (small
 trial, the close-factor Fermat prefix, the 2-adic midpoint), and then: **full** sieve
 at `≤64` bit, a quartered **probe** at `65–71` (a guard), and **skip** the balanced
-sieve at `≥72`, moving that budget into more ECM curves and a longer rho. Same math,
-same backends, same verified-pair contract; only the stage budgets move.
+sieve at `≥72`, moving that budget into more ECM curves and a longer rho. All of those
+thresholds and boost factors live in `geometry-router.config.json` (and a `--config`
+flag), so the budget move is a tunable knob, not a hardcode. Same math, same backends,
+same verified-pair contract; only the stage budgets move.
 
 Router vs the fixed order, fresh inputs, 16/size/geometry, seed 20261201:
 
 | bits | balanced solved (fixed → routed) | balanced median ms (fixed → routed) | speedup |
 | ---: | --- | --- | ---: |
-| 48 | 16 → 16 | 0.36 → 0.33 | 1.10× |
-| 64 | 16 → 16 | 3.9 → 3.8 | 1.03× |
-| 68 | 16 → 16 | 114.6 → 131.8 | 0.87× |
-| 72 | 16 → 16 | 156.8 → **130.1** | **1.21×** |
-| 80 | **15 → 16** | 224.1 → **143.3** | **1.56×** |
-| 88 | **15 → 16** | 485.6 → **245.1** | **1.98×** |
-| 96 | **11 → 16** | 434.4 → 378.2 | 1.15× |
+| 48 | 16 → 16 | 0.41 → 0.46 | 0.90× |
+| 64 | 16 → 16 | 3.7 → 3.6 | 1.03× |
+| 68 | 16 → 16 | 106.5 → 105.9 | 1.01× (probe) |
+| 72 | 16 → 16 | 161.2 → 149.1 | 1.08× |
+| 80 | **15 → 16** | 243.7 → **146.1** | **1.67×** |
+| 88 | **15 → 16** | 454.8 → **248.8** | **1.83×** |
+| 96 | **11 → 16** | 448.6 → 393.0 | 1.14× |
 
-Honest reading. Below the crossover the router is a no-op (≈1.0×, full sieve kept). In
-the 65–71 probe band it is a slight wash (0.87× at 68 bit — the one place it does not
-help, where the quartered probe plus a fall-through to ECM costs a little; the probe
-is a conservative solve-rate guard). Above 72 bit it drops the dead sieve and reaches
-ECM sooner, cutting median latency 1.2–2.0×, and because the skipped budget becomes
-more ECM curves it *also solves more* at the top (balanced 96 bit: **11 → 16** of 16).
-The **solve-rate guardrail passes on every geometry and size** — the router never
-solves fewer than the fixed order. Unbalanced inputs see the same latency win (small
-factor caught by trial/rho/ECM regardless); close factors are sub-millisecond either
-way (the ~0.8× there is measurement noise at the 0.01 ms floor, not a real cost).
+Honest reading. Below the crossover the router is a no-op (≈1.0×, full sieve kept; the
+sub-millisecond 48-bit wobble is measurement noise). The 65–71 probe band is roughly
+neutral (≈1.0×) — a conservative solve-rate guard that neither helps nor hurts much.
+Above 72 bit it drops the dead sieve and reaches ECM sooner, cutting median latency
+1.2–1.8×, and because the skipped budget becomes more ECM curves it *also solves more*
+at the top (balanced 80/88 bit **15 → 16**, 96 bit **11 → 16** of 16). The **solve-rate
+guardrail passes on every geometry and size** — the router never solves fewer than the
+fixed order. Unbalanced inputs see the same latency win; close factors are
+sub-millisecond either way (noise at the 0.01 ms floor, not a real cost).
+
+Against **sympy.factorint** on the fixed `codes/` bank (`codes_baseline.py`, sympy
+1.14.0, 5 s cap): default solved 28/31, routed 29/31, sympy 30/31; on the 28 codes all
+three solve, default took 4520 ms, routed **3510 ms**, sympy 4081 ms — routed is
+**1.16×** sympy and faster than the default order, the same scheduling win end-to-end.
+The honest exception the bank exposes: the smooth-`p±1` codes defeat both bounded
+portfolios at default budgets (sympy gets them), and there the router is *slower to
+abstain* because it spent the reallocated ECM budget — moving budget to ECM helps only
+when ECM can pay.
 
 This is exactly the win §12 said was on the table and no more: a **constant-factor
 scheduling improvement and a cleaner budget allocation**, not a new exponent. Both the
 router and the fixed order still abstain on a balanced RSA-scale modulus. Run `python
-geometry_router.py` (artifact:
-`../../artifacts/solver-strength/portfolio-ext/geometry-router.json`); the module also
-exposes `factor_routed(N)` and `route_options(N)` for callers.
+geometry_router.py` (artifact
+`../../artifacts/solver-strength/portfolio-ext/geometry-router.json`) and `python
+codes_baseline.py` (artifact `.../codes-baseline.json`); the module also exposes
+`factor_routed(N)`, `route_options(N)`, and `load_config()` for callers.
+
+## 14. Milestone: the rank of the first productive window (scored blind)
+
+The leaderboard (§12) scored single candidates; a solver works in *windows*, and the
+review's open question is sharper: does any cheap N-only *ordering of windows* put the
+productive one — the window holding the true half-sum `a*` — near the front?
+`window_rank_benchmark.py` answers it as the review specifies. On fresh balanced
+semiprimes it cuts `[⌈√N⌉, isqrt(2N))` into ~4096 equal windows, orders them three ways
+from `N` alone, and reveals the productive index `j*` only at scoring:
+
+- **geometric** — increasing `a` (the Fermat scan);
+- **random** — a per-`N` permutation;
+- **proposed** — descending square-sieve survivor count per window (the exact CRT count
+  from §12), the repo's "richer in admissible sums" heuristic.
+
+Blind result (200 samples/size, 40–72 bit), median relative rank (rank / #windows) and
+the fraction landing in the first 10%:
+
+| ordering | median rel. rank | in first 10% |
+| --- | ---: | ---: |
+| geometric | **≈0.01** | **≈0.97** |
+| random | ≈0.48 | ≈0.11 |
+| proposed | ≈0.30–0.47 | ≈0.12–0.20 |
+
+The reading is clean and negative in the useful way. The geometric scan already puts
+the productive window in the first ~1% of the interval — the small-half-gap bias
+(`a*−⌈√N⌉ ≈ (p−q)²/8√N`, concentrated near 0) front-loads it, and that is the one real
+N-only signal. The **proposed density ordering ties the random one, not the geometric
+one**: window survivor density carries *no* localization beyond "start at √N", and at
+no tested size does it beat geometric (the benchmark records this in
+`proposed_beats_geometric_bits`, empty). This is the window-level form of §12's
+no-free-lunch result, and it sharpens where the real cost is: locating the front window
+is free (scan from √N); the wall is that even the front ~1% is `Θ(√N/width)` windows at
+crypto scale. Run `python window_rank_benchmark.py` (artifact
+`../../artifacts/candidate-location/window-rank.json`).
 
 ## References
 

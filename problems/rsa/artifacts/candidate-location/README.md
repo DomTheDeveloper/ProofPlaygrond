@@ -91,3 +91,20 @@ small-factor search).
 This measures the wall the exact local tools above run into; it is not a timing
 comparison of the C implementation and claims no factoring advance. Run
 `python locator_benchmark.py` to reproduce it (its own self-test runs first).
+
+## The window-rank milestone
+
+[window-rank.json](window-rank.json) scores the sharper, solver-level question: does
+any cheap N-only *ordering of windows* put the productive window (the one holding the
+true half-sum) near the front? Produced by
+[`window_rank_benchmark.py`](../../code/atlas-maps/window_rank_benchmark.py), scored
+**blind** (the productive window index is revealed only at scoring). On fresh balanced
+semiprimes the interval is cut into ~4096 windows and ordered three ways from `N`
+alone — geometric (Fermat scan), random, and proposed (descending square-sieve
+survivor count). Blind result (200/size, 40–72 bit): geometric puts the productive
+window in the first ~1% (median relative rank ≈0.01, first-10% hit ≈0.97), because the
+small-half-gap bias front-loads it; the proposed density ordering **ties the random
+one (≈0.5), not geometric, and never beats geometric**. Window survivor density carries
+no localization beyond "start at √N" — the window-level form of the leaderboard's
+no-free-lunch result. It settles the review's milestone and claims no factoring
+advance.

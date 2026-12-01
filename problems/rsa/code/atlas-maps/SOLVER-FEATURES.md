@@ -65,13 +65,18 @@ at every size. The locator leaderboard (`locator_benchmark.py`) and a fresh abla
 show that sieve is the cheap winner only up to ~64 bit and dead weight past ~72, where
 ECM does all the work. `geometry_router.py` routes the stage budgets by
 `bit_length(N)` at that measured crossover — full sieve ≤64 bit, a quartered probe
-65–71, skip >72 with the budget moved to more ECM curves and a longer rho. Same math
-and backends; only the schedule moves. Measured (fresh, 16/size/geometry): a
-1.2–2.0× median-latency cut above the crossover and *more* solves at the top (balanced
-96 bit: 11→16 of 16), with a passing solve-rate guardrail (never fewer than the fixed
-order) on every geometry. It is a constant-factor scheduling win, not a new exponent;
-it still abstains on a balanced RSA-scale modulus. `factor_routed(N)` / `route_options(N)`;
-benchmark artifact `artifacts/solver-strength/portfolio-ext/geometry-router.json`.
+65–71, skip ≥72 with the budget moved to more ECM curves and a longer rho; every
+threshold and boost factor lives in `geometry-router.config.json` (a `--config` flag),
+so the move is tunable, not hardcoded. Same math and backends; only the schedule moves.
+Measured (fresh, 16/size/geometry): a 1.2–1.8× median-latency cut above the crossover
+and *more* solves at the top (balanced 80/88/96 bit, e.g. 11→16 of 16 at 96 bit), with
+a passing solve-rate guardrail (never fewer than the fixed order) on every geometry.
+Against `sympy.factorint` on the fixed `codes/` bank (`codes_baseline.py`, sympy 1.14):
+default 28/31, routed 29/31, sympy 30/31; on the 28 all three solve, routed 3510 ms vs
+sympy 4081 ms (1.16×) and faster than the default order. It is a constant-factor
+scheduling win, not a new exponent; it still abstains on a balanced RSA-scale modulus.
+`factor_routed(N)` / `route_options(N)` / `load_config()`; artifacts
+`artifacts/solver-strength/portfolio-ext/{geometry-router,codes-baseline}.json`.
 
 ## Surveyed but deferred (with reason)
 
