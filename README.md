@@ -14,6 +14,8 @@ by Dom the Developer
 
 [What a product determines about its factor sum](problems/rsa/papers/sum-residues/) · [Residue tables](problems/rsa/artifacts/sum-residues/residues.csv)
 
+[The Constant-Floor Spectrum, Machine-Checked](problems/rsa/papers/spectrum-lean/) · [paper](problems/rsa/papers/spectrum-lean/paper.md) · [Lean](problems/rsa/lean/projects/constant-floor-spectrum/) · [atlas explorer](problems/rsa/artifacts/constant-floors/)
+
 [What Survives the Product?](problems/rsa/papers/power-sum-fibers/) · [Power-sum proof (PDF)](problems/rsa/papers/power-sum-fibers/paper.pdf) · [480 exact residues](problems/rsa/artifacts/power-sum-fibers/quadratic-residues.csv) · [Lean: saturation identities](problems/rsa/lean/projects/power-sum-fibers/)
 
 [RSA and cryptography collection](problems/rsa/) · [Factoring research artifacts](problems/rsa/artifacts/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)

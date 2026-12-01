@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor,hyperref}
+\usepackage{listings}
+\definecolor{ink}{HTML}{174A56}
+\definecolor{code}{HTML}{0B3D4A}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,pdftitle={The Constant-Floor Spectrum, Machine-Checked},pdfauthor={@domthedeveloper}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\R}{\mathbb{R}}
+\lstdefinestyle{lean}{basicstyle=\small\ttfamily\color{code},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=none,aboveskip=4pt,belowskip=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\begin{center}
+{\small\sffamily\color{ink} MATHEMATICS WORK\quad /\quad PRIME-PAIR FUNCTION MAP\quad /\quad FORMAL VERIFICATION}\par\medskip
+{\LARGE\bfseries The Constant-Floor Spectrum, Machine-Checked}\par\smallskip
+{\large A kernel-checked proof of the last constant floor, in Lean 4}\par\medskip
+{\sffamily @domthedeveloper \qquad December 1, 2026}
+\end{center}
+
+\begin{abstract}
+The companion paper \emph{The Missing Two and the Last Constant Floor} classifies, for a semiprime
+$N=pq$ with factor ratio $r=p/q$ restricted to a balance interval $1<r<R$, the integer constants
+attainable as $\floor{F}$ where $F=\big(\sum_i(a_ip+b_iq)^2\big)/(pq)$. The attainable floors are
+exactly $0,1,\dots,\floor{K_R}$ with $K_R=4\sqrt R/(\sqrt R-1)^2$; at $R=2$ one has
+$K_2=16+12\sqrt2\in(32,33)$, so $32$ is the last constant floor and $33$ is impossible. This note
+records a complete machine-checked proof of that spectrum in Lean~4 with mathlib. We prove the
+impossibility half (a unit band forces $k\le K_R$) from a single endpoint identity and one
+application of the arithmetic--geometric mean inequality, and the realizability half by an explicit
+one-parameter family of single squares. The development compiles against Lean 4.35.0 and mathlib
+\texttt{56a0058}; an axiom audit confirms every theorem depends only on \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. We are explicit about scope: the result is about
+which \emph{constants} the family outputs, and gives no information about the factors of any
+particular $N$, because every form in the family is a function of the secret ratio $r=p/q$.
+\end{abstract}
+
+\section{The family and the theorem}
+Write $N=pq$ and $r=p/q$. For a finite list of rational coefficient pairs $(a_i,b_i)$ put
+\[
+ F(p,q)=\frac{\sum_i(a_ip+b_iq)^2}{pq}=f(r),\qquad f(r)=Ar+B+\frac Cr,
+\]
+with $A=\sum_i a_i^2$, $B=2\sum_i a_ib_i$, $C=\sum_i b_i^2$. Thus $A,C\ge0$ and, by
+Cauchy--Schwarz, $B^2\le4AC$. The function $f$ is a scale-free invariant: it depends only on the
+ratio $r$, never on the size of the primes. We say $f$ has \emph{constant floor} $k$ on the balance
+interval if $k\le f(r)<k+1$ for every admissible $r\in(1,R)$.
+
+\begin{theorem}[Spectrum]\label{thm:spectrum}
+Fix a real $R>1$ and set $K_R=\dfrac{4\sqrt R}{(\sqrt R-1)^2}$. Over the forms above, the constant
+floors attained on $1<r<R$ are precisely $0,1,\dots,\floor{K_R}$. In particular $K_2=16+12\sqrt2$
+lies strictly between $32$ and $33$, so the attainable floors at $R=2$ are exactly $0$ through $32$.
+\end{theorem}
+
+The two halves are proved separately: impossibility ($k\le K_R$) in Section~\ref{sec:upper}, and
+realizability (every $0\le k<K_R$ occurs) in Section~\ref{sec:lower}. Both are machine-checked; the
+Lean statements appear in Section~\ref{sec:lean}.
+
+\section{Impossibility: a unit band forces \texorpdfstring{$k\le K_R$}{k<=K\_R}}\label{sec:upper}
+Let $t=\sqrt R$, so $t>1$ and $t^2=R$. Set $V=At+C/t\ge0$.
+
+\begin{lemma}[Endpoint identity]\label{lem:endpoint}
+$f(1)+f(R)-2f(t)=\dfrac{(t-1)^2}{t}\,V.$
+\end{lemma}
+\begin{proof}
+Substituting $R=t^2$, the coefficient of $A$ in $f(1)+f(R)-2f(t)$ is $1+t^2-2t=(t-1)^2$, and the
+coefficient of $C$ is $1+t^{-2}-2t^{-1}=(t-1)^2/t^2$. Hence the left side equals
+$(t-1)^2\big(A+C/t^2\big)=(t-1)^2\,(At+C/t)/t=(t-1)^2V/t$. The $B$ terms cancel.
+\end{proof}
+
+\begin{lemma}[AM--GM]\label{lem:amgm}
+$B\le V$, and consequently $f(t)=V+B\le2V$.
+\end{lemma}
+\begin{proof}
+$(At+C/t)^2\ge4\,(At)(C/t)=4AC\ge B^2$ and $At+C/t\ge0$, so $V\ge|B|\ge B$. Then
+$f(t)=At+B+C/t=V+B\le2V$.
+\end{proof}
+
+\begin{proof}[Proof of impossibility]
+Suppose $f$ has constant floor $k$ on $(1,R)$. The interior point $t=\sqrt R$ lies in $(1,R)$, so
+$f(t)\ge k$, and the endpoint values satisfy $f(1),f(R)\le k+1$. By
+Lemma~\ref{lem:endpoint},
+\[
+ \frac{(t-1)^2}{t}\,V=f(1)+f(R)-2f(t)\le 2(k+1)-2k=2,
+\]
+so $V\le 2t/(t-1)^2$. By Lemma~\ref{lem:amgm}, $k\le f(t)\le2V\le 4t/(t-1)^2=K_R$.
+\end{proof}
+
+At $R=2$: $K_2=4\sqrt2/(\sqrt2-1)^2=4\sqrt2/(3-2\sqrt2)=4\sqrt2\,(3+2\sqrt2)=16+12\sqrt2$. Since
+$\tfrac43<\sqrt2<\tfrac{17}{12}$ (because $\tfrac{16}{9}<2<\tfrac{289}{144}$), we get
+$32<16+12\sqrt2<33$. An integer constant floor at $R=2$ therefore satisfies $k\le 32$.
+
+\section{Realizability: every floor below \texorpdfstring{$K_R$}{K\_R} is attained}\label{sec:lower}
+Fix $k$ with $0\le k<K_R$. The open interval
+\[
+ \Big(\tfrac{k}{4t},\ \tfrac{k+1}{(1+t)^2}\Big)
+\]
+is nonempty, because $\tfrac{k}{4t}<\tfrac{k+1}{(1+t)^2}$ is equivalent, after clearing
+denominators, to $k(t-1)^2<4t$, i.e. to $k<K_R$. Choose $c$ strictly inside it; then $c>0$. Take
+the single square $A=c$, $B=2tc$, $C=t^2c$ (so $B^2=4AC$ with equality), giving
+$f(r)=cr+2tc+t^2c/r$.
+
+\emph{Lower bound.} For every $r>0$,
+\[
+ f(r)-4tc=cr+\frac{t^2c}{r}-2tc=\frac{c\,(r-t)^2}{r}\ge0,
+\]
+so $f(r)\ge4tc>4t\cdot\tfrac{k}{4t}=k$.
+
+\emph{Upper bound.} For $1<r<R=t^2$, using $r+t^2/r-1-t^2=(r-1)(r-t^2)/r$,
+\[
+ f(r)-(1+t)^2c=\frac{c\,(r-1)(r-t^2)}{r}<0,
+\]
+since $r-1>0$, $r-t^2<0$, $r>0$, $c>0$. Hence $f(r)<(1+t)^2c<k+1$. So the single square has
+constant floor $k$ on $(1,R)$. For $R=2$ with $k=32$ this gives the sharp witness; the explicit
+integer form $(157p+222q)^2/(66^2pq)$ realizes $32$ directly.
+
+\section{The Lean development}\label{sec:lean}
+The proof is formalized in Lean~4 (toolchain \texttt{v4.35.0}) against mathlib revision
+\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}, in the self-contained library
+\texttt{RSA.Spectrum}. Two definitions carry the whole development:
+\begin{lstlisting}[style=lean]
+noncomputable def f (A B C r : R) : R := A * r + B + C / r
+noncomputable def K (R : R) : R := 4 * Real.sqrt R / (Real.sqrt R - 1) ^ 2
+\end{lstlisting}
+The six public theorems are stated exactly as follows.
+\begin{lstlisting}[style=lean]
+theorem spectrum_upper (A B C R k : R) (hA : 0 <= A) (hC : 0 <= C)
+    (hB : B ^ 2 <= 4 * A * C) (hR : 1 < R) (hlow : k <= f A B C (Real.sqrt R))
+    (he1 : f A B C 1 <= k + 1) (heR : f A B C R <= k + 1) : k <= K R
+
+theorem spectrum_realize (R k : R) (hR : 1 < R) (hk : 0 <= k) (hkK : k < K R) :
+    exists A B C : R, 0 <= A and 0 <= C and B ^ 2 <= 4 * A * C and
+      forall r : R, 1 < r -> r < R -> k <= f A B C r and f A B C r < k + 1
+
+theorem K_two : K 2 = 16 + 12 * Real.sqrt 2
+theorem K_two_mem : (32 : R) < K 2 and K 2 < 33
+
+theorem integer_floor_le_32 (A B C : R) (k : Z) (hA : 0 <= A) (hC : 0 <= C)
+    (hB : B ^ 2 <= 4 * A * C) (hlow : (k : R) <= f A B C (Real.sqrt 2))
+    (he1 : f A B C 1 <= (k : R) + 1) (heR : f A B C 2 <= (k : R) + 1) : k <= 32
+
+theorem floor_32_realized :
+    exists A B C : R, 0 <= A and 0 <= C and B ^ 2 <= 4 * A * C and
+      forall r : R, 1 < r -> r < 2 -> (32 : R) <= f A B C r and f A B C r < 33
+\end{lstlisting}
+(The ASCII rendering above uses \texttt{<=}, \texttt{exists}, \texttt{forall}, \texttt{and} for the
+Unicode symbols in the source.) \texttt{spectrum\_upper} is Section~\ref{sec:upper}: the Lean proof
+sets $t=\sqrt R$, establishes the endpoint identity by \texttt{field\_simp; ring} after substituting
+$R=t^2$, routes Lemma~\ref{lem:amgm} through $B^2\le V^2$ (an SOS certificate
+\texttt{sq\_nonneg (A*t - C/t)} that avoids a degenerate $A=0$ case split), and closes with
+\texttt{nlinarith}. \texttt{spectrum\_realize} is Section~\ref{sec:lower}: it picks $c$ with
+\texttt{exists\_between}, and both band inequalities reduce to the two displayed factorizations,
+proved by \texttt{field\_simp; ring} and discharged by sign analysis. The two corollaries combine
+these with \texttt{K\_two\_mem}.
+
+The development was produced by splitting the three independent lemmas
+(\texttt{K\_two}/\texttt{K\_two\_mem}, \texttt{spectrum\_upper}, \texttt{spectrum\_realize}) across
+parallel proving agents against a shared, pre-typechecked interface, then assembling them with the
+two corollaries. The whole library builds with \texttt{lake build}, and a companion
+\texttt{Audit.lean} prints, for each theorem,
+\begin{center}
+\texttt{depends on axioms: [propext, Classical.choice, Quot.sound]}
+\end{center}
+so nothing beyond mathlib's standard axioms is used; in particular there is no \texttt{sorry}, no
+\texttt{native\_decide}, and no appeal to \texttt{decide} on an unverified kernel path.
+
+\section{What the theorem does and does not give}
+Theorem~\ref{thm:spectrum} is an extremal statement about a family of scale-free invariants: it
+pins down the exact set of integer constants the family can emit on a balance interval, and the
+constant $K_R$ that governs it. The impossibility half is the content --- arbitrarily many summands
+and unbounded rational coefficients cannot beat $\floor{K_R}$ --- and the realizability half shows the
+bound is met at every lower value.
+
+It is not a statement about factoring. Every $f$ here is a function of $r=p/q$, which is precisely
+the quantity a factorization would reveal. A constant-floor form returns the same value on both
+sides of the balance midpoint, so it carries no locating information; a non-constant form in the
+family cannot be evaluated from $N$ without knowing $r$. The only part of the family computable from
+$N$ alone is the residue content $N\bmod576$, which reproduces the ordinary Fermat $\bmod\,144$
+midpoint filter. The accompanying atlas records this directly: the forms are catalogued as gated
+quantities and the leakage and crossing audits are unchanged.
+
+\section*{Reproduction}
+\begin{lstlisting}[style=lean]
+# problems/rsa/lean/projects/constant-floor-spectrum
+lake exe cache get
+lake build
+lake env lean Audit.lean    # prints the per-theorem axiom lists
+\end{lstlisting}
+
+\section*{Notes}
+The mathematics is from \emph{The Missing Two and the Last Constant Floor}
+(\texttt{problems/rsa/papers/constant-floors}); the contribution here is the complete,
+kernel-checked Lean proof and this account of it. The Lean development and this write-up were carried
+out with Claude Code.
+
+\end{document}

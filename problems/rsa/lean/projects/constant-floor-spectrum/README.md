@@ -1,6 +1,6 @@
 # The constant-floor Spectrum theorem, in Lean
 
-[Paper](../../../papers/constant-floors/paper.pdf) · [LaTeX](../../../papers/constant-floors/paper.tex) · [Exact verifier](../../../papers/constant-floors/verify.py) · [Atlas explorer](../../../code/atlas-maps/constant_floor_explorer.py) · [Extension artifact](../../../artifacts/constant-floors/)
+[Write-up](../../../papers/spectrum-lean/) · [Paper](../../../papers/constant-floors/paper.pdf) · [LaTeX](../../../papers/constant-floors/paper.tex) · [Exact verifier](../../../papers/constant-floors/verify.py) · [Atlas explorer](../../../code/atlas-maps/constant_floor_explorer.py) · [Extension artifact](../../../artifacts/constant-floors/)
 
 The formal development uses Lean 4.35.0 and mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. Build from this directory with Elan and Lake:
 
