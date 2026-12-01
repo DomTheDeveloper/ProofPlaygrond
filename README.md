@@ -104,6 +104,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](problems/rsa/papers/sieve-barriers/) · [PDF](problems/rsa/papers/sieve-barriers/paper.pdf) · [LaTeX](problems/rsa/papers/sieve-barriers/paper.tex) · [Exact checks](problems/rsa/artifacts/hh-sieve/verification.json) · [Batch code](problems/rsa/code/atlas-maps/hh_collision.py) · [Batch checks](problems/rsa/artifacts/hh-batch/collision-verification.json) — Complete proofs of residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, with a verified weighted sieve over finite windows. Includes exact mask orbits, an N-only HH cover generator, a certified union hierarchy, aligned batched collisions, and an order guard using block products. The $N^{1/5-o(1)}$ lower bound applies to complete explicit construction of the specified HH cell records and baby lists. No general factoring lower bound or factoring exponent improvement is claimed.
+
 - [The Residue Engine: Prime-Power Lifts, Compressed Sieves, and Rounded Factor Hints](problems/rsa/papers/residue-lifts/) · [PDF](problems/rsa/papers/residue-lifts/paper.pdf) · [LaTeX](problems/rsa/papers/residue-lifts/paper.tex) · [Exact checks and code](problems/rsa/code/residue-lifts/)
 
 - [One Product, Many Characters](problems/rsa/papers/index-map/) · [PDF](problems/rsa/papers/index-map/paper.pdf) · [LaTeX](problems/rsa/papers/index-map/paper.tex) · [Exact checks](problems/rsa/code/index-map/)
@@ -167,3 +169,4 @@ by Dom the Developer
 - [OEIS A387471: triangle concurrency](https://domthedeveloper.com/crl/math/a387471/)
 
 [Proof review and prior work](problems/REVIEW.md) · [domthedeveloper.com](https://domthedeveloper.com/)
+

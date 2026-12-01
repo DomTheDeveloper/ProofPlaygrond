@@ -1,0 +1,363 @@
+% Exact N-only row generation; existing amsthm environments and hh2021 key.
+% This input deliberately starts an ordinary section, with no forced page break.
+\section{Exact covering rows from public inputs}
+\label{cover-section}
+
+The missing coverage step is supplied by the short-lattice construction of
+Harvey--Hittmeir \cite[Lemma 3.1, Proposition 3.3, Algorithm 4.3 and
+Proposition 4.4]{hh2021}. Their Proposition 3.3 constructs the coefficients;
+Lemma 3.1 supplies the two-dimensional reduction. We instantiate that
+construction with exact integer arithmetic and explicit tie conventions.
+The extension to arbitrary integer cofactors below makes the exhaustion
+certificate applicable without a semiprime promise. Neither the lattice
+construction nor its one-fifth parameter balance is a new factoring bound.
+
+\subsection{Public cells and exact reduction}
+
+Fix integers $N>2$ and $m,m_0\ge1$ with $\gcd(N,m)=1$. Define
+\begin{equation}\label{cover-lambda}
+ \lambda=\min\{L\in\ZZ_{\ge0}:L^2(mm_0)^3\ge16N\},
+ \qquad J=2\lambda+1.
+\end{equation}
+Thus $\lambda=\lceil4\sqrt N/(mm_0)^{3/2}\rceil$. For its exact integer
+evaluation, put
+\[
+ r=\operatorname{isqrt}(\lfloor16N/(mm_0)^3\rfloor),
+\]
+and return $r$ if $r^2(mm_0)^3=16N$, or $r+1$ otherwise.
+
+Starting at $s_0=1$, iterate
+\begin{equation}\label{cover-cells}
+ s_{t+1}=s_t+\left\lceil\frac{s_t}{m_0}\right\rceil
+\end{equation}
+while $s_t^2<N$. For each retained $s$, write $s'=s+\lceil s/m_0\rceil$.
+For every unit $\sigma\in\{1,\ldots,m\}$, construct one row for $(\sigma,s)$.
+When $m=1$, the representative is $\sigma=1$.
+
+Put $\gamma=N\sigma^{-2}\bmod m$, in $[0,m)$, with $\gamma=0$ for $m=1$.
+The stationary lattice and its transformed basis are
+\begin{align}
+ \mathcal L&=\{(a,b)\in\ZZ^2:b\equiv\gamma a\pmod m\}
+             =\langle(1,\gamma),(0,m)\rangle, \label{cover-lattice}\\
+ (a,b)&\longmapsto(c,d)=(Na,m_0(s^2b-Na)), \label{cover-transform}\\
+ u&=(N,m_0(s^2\gamma-N)),\qquad v=(0,m_0s^2m). \label{cover-basis}
+\end{align}
+The transformed determinant is $D=Nmm_0s^2$.
+
+\begin{lemma}[Exact Gauss certificate]\label{cover-gauss}
+Apply the following integer reduction, retaining the original $(a,b)$
+coordinates of both vectors. Swap $u,v$ only when $\|v\|^2<\|u\|^2$.
+Set $A=\|u\|^2$ and $C=\langle u,v\rangle$. Stop if $2|C|\le A$.
+Otherwise set
+\[
+ q=\left\lfloor\frac{2C+A}{2A}\right\rfloor,\qquad v\leftarrow v-qu,
+\]
+and make the same update to the original coordinates. At termination,
+normalize the sign of $u$ so its first nonzero coordinate is positive.
+The returned vector is a shortest nonzero lattice vector. Its exact
+certificate satisfies
+\begin{equation}\label{cover-certificate}
+ 0<A=\|u\|^2\le B=\|v\|^2,\quad
+ 2|\langle u,v\rangle|\le A,\quad |\det(u,v)|=D,
+ \quad 3A^2\le4D^2.
+\end{equation}
+In particular its transformed coordinates obey $|c|,|d|\le2\sqrt D$.
+\end{lemma}
+
+\begin{proof}
+The quotient is the nearest integer to $C/A$, with half-integer ties toward
+positive infinity. Whenever $|C/A|>1/2$, this subtraction strictly reduces
+$\|v\|^2$, since
+\[
+ \|v-qu\|^2-\|v\|^2
+ =A\big((q-C/A)^2-(C/A)^2\big)<0.
+\]
+The integer sum of squared lengths strictly decreases on every nonterminal
+iteration, so the algorithm terminates. Swaps, sign changes and integer
+column subtraction preserve the lattice and absolute determinant.
+
+Write a nonzero lattice vector as $xu+yv$. If $y=0$, its squared norm is
+at least $A$. If $|y|=1$, the nearest integer to $-yC/A$ is zero, with a
+possible tie; its minimum squared norm is $B\ge A$. If $|y|\ge2$, its
+component perpendicular to $u$ has squared length at least
+\[
+ y^2\left(B-\frac{C^2}{A}\right)
+ \ge4\left(A-\frac A4\right)=3A.
+\]
+Thus $u$ is shortest. Finally
+$D^2=AB-C^2\ge3A^2/4$, proving the certificate and
+$\|u\|^2\le2D/\sqrt3<4D$.
+\end{proof}
+
+The recorded certificate contains $u,v$, both original coordinate pairs,
+the determinant and the reduction counts. It can be checked without
+replaying the reducer. In original lattice coordinates,
+$\gcd(a,(b-\gamma a)/m)=1$, because the two basis-coordinate columns form
+a unimodular matrix. Hence
+\begin{equation}\label{cover-primitive}
+ \gcd(a,b)=\gcd(a,m).
+\end{equation}
+No prime not dividing $m$ can divide both coefficients.
+
+\begin{lemma}[Axis rows]\label{cover-axis}
+If $mm_0s^2<N$, every shortest transformed vector has $a=0$, and the
+chosen sign gives $(a,b)=(0,m)$. For every generated cell $s^2<N$, a shortest
+vector cannot have $b=0$.
+\end{lemma}
+
+\begin{proof}
+The available vector $(a,b)=(0,m)$ has transformed length $mm_0s^2$,
+whereas any vector with $a\ne0$ has length at least $N$. The first claim
+follows, with $b=m$ forced by primitivity and sign normalization.
+For the second, $\gamma$ is a unit modulo $m$, so $b=0$ implies $a=tm$.
+The shortest such nonzero vector has transformed length
+$Nm\sqrt{1+m_0^2}$. This exceeds the available vertical length
+$mm_0s^2<mm_0N$.
+\end{proof}
+
+Thus the published condition $(a,b)\ne(0,0)$ must not be silently replaced
+by $ab\ne0$. The new adapter supports axis recovery while preserving the
+existing nonzero-coefficient contract of \code{hh_sieve.prepare}.
+
+\subsection{A complete common-window cover}
+
+\begin{proposition}[Local bound for integer cofactors]\label{cover-local}
+Let $N=pq$ with integers $1<p<\sqrt N$. If
+$s\le p<(1+1/m_0)s$ and $p\equiv\sigma\pmod m$, the row above satisfies
+\begin{align}
+ \left|aq+bp-\left(\frac{aN}{s}+bs\right)\right|
+   &\le\frac{4\sqrt{Nm}}{m_0^{3/2}}, \label{cover-error}\\
+ aq+bp&\equiv aN\sigma^{-1}+b\sigma\pmod{m^2}. \label{cover-residue}
+\end{align}
+Neither factor needs to be prime.
+\end{proposition}
+
+\begin{proof}
+Put $t=p/s-1$, so $0\le t<1/m_0$. For $f(x)=aN/x+bx$, use the exact
+identity $(1+t)^{-1}=1-t+t^2/(1+t)$ and
+\eqref{cover-transform} to obtain
+\[
+ f(p)-f(s)=\frac{td}{m_0s}+\frac{t^2c}{s(1+t)}.
+\]
+Since $m_0\ge1$, Lemma~\ref{cover-gauss} gives
+\[
+ |f(p)-f(s)|
+ \le\frac{|c|+|d|}{m_0^2s}
+ \le\frac{4\sqrt{Nm}}{m_0^{3/2}}.
+\]
+For the residue, $aN\equiv b\sigma^2\pmod m$ follows from
+\eqref{cover-lattice}. Modulo $m^2$, subtracting the weighted expressions
+gives
+\[
+ (aNp^{-1}+bp)-(aN\sigma^{-1}+b\sigma)
+ =(p-\sigma)\bigl(b-aN(p\sigma)^{-1}\bigr).
+\]
+Both factors on the right are divisible by $m$. All inverses exist because
+$p\mid N$ and $\gcd(N,m)=\gcd(\sigma,m)=1$. Also $Np^{-1}\equiv q\pmod{m^2}$,
+proving the result.
+\end{proof}
+
+For an independent integer check of \eqref{cover-error}, no square root
+or real approximation is needed:
+\[
+ \bigl((aq+bp)s-(aN+bs^2)\bigr)^2m_0^3\le16Nms^2.
+\]
+
+\begin{theorem}[Exact public-input coverage]\label{cover-complete}
+For each row compute
+\begin{align}
+ \tau_0&=\left\lfloor\frac{aN+bs^2}{sm^2}\right\rfloor,
+ \qquad
+ \tau\equiv aN\sigma^{-1}+b\sigma\pmod{m^2},\quad0\le\tau<m^2,
+ \label{cover-offset-parts}\\
+ j&=m^2(\tau_0-\lambda)+\tau. \label{cover-offset}
+\end{align}
+For $m=1$, set $\tau=0$. Then every integer factorization $N=pq$ with
+$1<p<\sqrt N$ has a generated row and an integer $i\in[0,J)$ such that
+\begin{equation}\label{cover-witness}
+ aq+bp=j+m^2i.
+\end{equation}
+All generation inputs are $N,m,m_0$ and declared resource/pruning choices;
+the factors are not used.
+\end{theorem}
+
+\begin{proof}
+The intervals $[s,s')$ from \eqref{cover-cells} are disjoint and cover all
+integers below $\sqrt N$. Since $p$ is an integer,
+$s\le p<s'$ is equivalent to $s\le p<(1+1/m_0)s$.
+There is exactly one such cell and one unit $\sigma$ representing $p$,
+because $\gcd(p,m)=1$. Proposition~\ref{cover-local} applies to that row.
+
+After dividing \eqref{cover-error} by $m^2$, the error is at most
+$4\sqrt N/(mm_0)^{3/2}\le\lambda$. Mathematical floor, including for
+negative numerators, therefore gives
+\[
+ \tau_0-\lambda
+ \le\left\lfloor\frac{aq+bp}{m^2}\right\rfloor
+ \le\tau_0+\lambda.
+\]
+By \eqref{cover-residue}, the remainder in this division is exactly $\tau$.
+Thus the quotient equals $\tau_0-\lambda+i$ for some
+$0\le i\le2\lambda$, which proves \eqref{cover-witness}.
+\end{proof}
+
+The common progression step is $m^2$ and the common half-open window is
+$[0,2\lambda+1)$. Only the row coefficients and offset vary.
+The adapter's \code{tau} field stores the actual $j$; its separate
+\code{canonical_tau} field stores $\tau\in[0,m^2)$.
+
+\begin{proposition}[Safe pruning and exact adapters]\label{cover-adapter}
+Removing a row whose public residue cell has no integer
+$2\le p<\sqrt N$ preserves Theorem~\ref{cover-complete}.
+Exact weighted-pair masks at fresh primes preserve every true witness.
+For an axis row $(a,b)=(0,m)$ with first and last eligible public integers
+$p_{\min},p_{\max}$, its true index is in
+\begin{equation}\label{cover-axis-window}
+ \left[
+ \left\lceil\frac{bp_{\min}-j}{m^2}\right\rceil,\
+ \left\lfloor\frac{bp_{\max}-j}{m^2}\right\rfloor+1
+ \right)\cap[0,J).
+\end{equation}
+Every true weighted witness admits exact proper-factor recovery, including
+axis rows and composite cofactors.
+\end{proposition}
+
+\begin{proof}
+An actual factor $p$ lies in its row's public cell, so that cell cannot be
+empty. For a configured prime $\ell$, its actual pair $(p,q)$ witnesses
+membership in
+$\{ay+bx\bmod\ell:xy\equiv N\pmod\ell\}$, even if a coefficient or $N$ is
+zero modulo $\ell$. Primes dividing $m$ are already witnessed by
+$(\sigma,N\sigma^{-1})$ and can be skipped.
+
+For an axis row $u=bp$ with $b>0$, the inequalities
+$p_{\min}\le p\le p_{\max}$ and \eqref{cover-witness} give
+\eqref{cover-axis-window}. It is supplied as metadata; the baseline still
+uses the full common window.
+
+For $ab\ne0$, the two roots of $X^2-uX+abN$ are $aq,bp$.
+Checking both root assignments, integral divisions and the product recovers
+a proper split. If $a=0$, test $u/b$ directly as a proper positive divisor
+of $N$; for $b=0$, test $u/a$. These tests also handle negative nonzero
+coefficients. With multiple prime factors, a weighted sum may yield a
+different valid split from an oracle's selected $(p,q)$; any proper split
+is sufficient.
+\end{proof}
+
+\subsection{Exhaustion without a semiprime promise}
+
+\begin{corollary}[Conditional primality by exhaustion]\label{cover-primality}
+Let $N>2$ be nonsquare. Supply the complete rows of
+Theorem~\ref{cover-complete}, optionally with the safe pruning and masks
+of Proposition~\ref{cover-adapter}, to an exhaustive collision consumer.
+Suppose every true accepted index is retained in its assigned group and
+the consumer certifies an adequate order guard. Then completed exhaustion
+without a proper split proves that $N$ is prime.
+\end{corollary}
+
+\begin{proof}
+We spell out the extension of the guarded collision argument of
+Theorem~\ref{thm:batch-collision}; only one prime divisor is needed.
+Let $\gcd(\beta,N)=1$ and $\alpha=\beta^{m^2}\bmod N$.
+Let $H$ bound each group's maximum difference of baby exponents.
+The adequate guard is
+\begin{equation}\label{cover-order-guard}
+ \gcd\left(N,\prod_{h=1}^{H}(\alpha^h-1)\right)=1.
+\end{equation}
+It proves $\ord_p(\alpha)>H$ for every prime $p\mid N$.
+Lemma~\ref{lem:batch-order-guard} computes such a product without a
+linear scan; its correctness does not require $N$ to be semiprime.
+
+If $N$ were composite, its least prime divisor would satisfy
+$1<p<\sqrt N$, since $N$ is nonsquare. Put $q=N/p$, with no restriction
+on $q$. A true row and index exist by Theorem~\ref{cover-complete}.
+The exact identity
+\[
+ aN+b-(aq+bp)=(p-1)(aq-b)
+\]
+and Fermat's theorem give the required collision modulo $p$.
+
+If the consumer shifts this row by $\theta$, write its true baby
+exponent as $k=i+\theta$ and multiply its giant by $\alpha^\theta$.
+Any equality modulo $N$ with another baby at exponent $k'$ is also an
+equality modulo $p$. The guard and $|k'-k|\le H$ force $k'=k$.
+Consequently a true row removed as a whole-$N$ match must first return
+a proper split at its true index. This remains valid when a group includes
+points outside the individual row's original interval.
+
+If no split has been returned, the true giant remains in its group.
+The product polynomial over its remaining giants vanishes at the true
+baby modulo $p$. A proper gcd with $N$ gives a split. If that gcd is
+$N$, inspect the individual differences: at least one is divisible by
+$p$, while none is zero modulo $N$, because all whole-$N$ matches were
+removed. One difference therefore has a proper gcd. Thus a composite
+input cannot reach completed exhaustion without a split.
+\end{proof}
+
+A genuinely empty pruned cover also certifies primality after the square
+check: a nonsquare composite's least prime divisor would provide an
+eligible public cell. Every perfect square should be handled first,
+because the covered range is strict at $\sqrt N$. A failed order guard
+is not an exhaustion certificate. A bounded collection of base attempts
+that finds neither a split nor a certified guard must return an explicit
+incomplete status.
+
+\subsection{Generation costs and implementation scope}
+
+\begin{proposition}[Charged generation]\label{cover-cost}
+Let $T$ be the number of public intervals, $C=\varphi(m)T$ the inspected
+cell count, and $R$ the emitted row count. Without pruning $R=C$, with
+$T\le\operatorname{isqrt}(N-1)$ and $T=O(m_0\log N)$.
+If $B\ge2$ bounds the initial transformed-vector lengths, the standard
+exact Gauss bound gives the conservative generation cost
+\[
+ O\bigl(m\log^2(2m)+(C+T)\log^2B+(R+1)\log^3B\bigr)
+\]
+bit operations and $O((R+T)\log B)$ bits of mathematical integer storage
+for materialized rows and certificates.
+\end{proposition}
+
+\begin{proof}
+Each update in \eqref{cover-cells} increases the integer $s$ by at least
+one and by a factor at least $1+1/m_0$. These two observations give the
+two bounds for $T$. Enumerating the unit residues costs the displayed
+$m$-term under conservative gcd arithmetic. Every cell is inspected,
+including those rejected by optional pruning; these inspections and the
+interval list cost the displayed $(C+T)$-term. Each emitted row uses one
+two-dimensional reduction with the $O(\log^3B)$ bound of
+\cite[Lemma 3.1]{hh2021}; the remaining inverses, transformations and
+rounding operations are covered by that bound. The additional $\log^3B$
+term covers the default fifth-root parameter calculation. Without pruning,
+the result simplifies to
+$O(m\log^2(2m)+(R+T)\log^3B)$. Each certificate consists
+of constantly many integers of $O(\log B)$ bits. The interval list adds
+$O(T\log B)$ bits.
+\end{proof}
+
+The implementation's default is $m=1$ and exact
+$m_0=\lceil N^{1/5}\rceil$, giving the familiar exponent-scale balance
+$R=O(N^{1/5}\log N)$ and $J=O(N^{1/5})$. This is not the paper's
+optimized primorial/logarithmic parameter choice.
+Reusable square flags, input-specific local masks, planning, order
+certification, babies, giant exponentiation, polynomial arithmetic,
+gcd refinement and verification remain separately charged. The
+amortization parameter $Q$ counts distinct input integers, not rows or
+repeated timing trials.
+
+\code{max_rows} and \code{max_intervals} raise
+\code{CoverageLimitError}, with no partial batch labeled complete.
+The interval cap is checked during generation. These caps do not bound
+the separate $m$-way residue scan; callers providing an overall work
+budget must also bound $m$.
+The implementation does not include the full deterministic
+large-order-element construction or the published specialized geometric
+evaluation. No lower bound for unrestricted factoring and no new
+factoring exponent follows.
+
+The independent verifier checks exact reduced-basis certificates,
+exhaustively enumerates possibly shorter vectors in bounded cases,
+checks every eligible integer cell, and introduces known factor
+witnesses only after generation. Its large-bit fixtures check coverage
+arithmetic without enumerating their huge baby windows. Fixed
+semiprime, prime-cube and prime collision fixtures test the completed
+attachment; they are not unknown-RSA benchmarks.

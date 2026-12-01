@@ -316,7 +316,8 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
           tooth_trace=False, factor_search=True, factor_options=None, include_catalog=True,
           sum_strategy="segmented", split_sum_options=None,
           factor_only=False, recovery_budget=None, next_sum=None, rounded_hint=None,
-          recovery_measure=False, recovery_deadline=None, hh_window=None, hh_batch=None):
+          recovery_measure=False, recovery_deadline=None,
+          hh_window=None, hh_batch=None, hh_cover=None):
     """Return the atlas observations and a separately verified factorization.
 
     The automatic progression interval is a search heuristic, never a claim
@@ -349,6 +350,12 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
            (factor_search, include_catalog, factor_only, recovery_measure)):
         raise ValueError("factor_search, include_catalog, factor_only and recovery_measure must be booleans")
     if factor_only:
+        if hh_window is not None:
+            raise ValueError("factor_only cannot be combined with hh_window")
+        if hh_batch is not None:
+            raise ValueError("factor_only cannot be combined with hh_batch")
+        if hh_cover is not None:
+            raise ValueError("factor_only cannot be combined with hh_cover")
         if not factor_search:
             raise ValueError("factor_only cannot be combined with factor_search=False")
         if factor_options is not None:
@@ -372,12 +379,15 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
     if hh_batch is not None:
         from hh_batch_api import run as run_hh_batch
         ans["hh_batch"], ans["costs"]["hh_batch"] = run_hh_batch(n, hh_batch)
+    if hh_cover is not None:
+        from hh_cover_solver import run as run_hh_cover
+        ans["hh_cover"], ans["costs"]["hh_cover"] = run_hh_cover(n, hh_cover)
     if hh_window is not None:
-        from hh_sieve import prepare as prepare_hh_row, cost_record as hh_cost_record
+        from hh_sieve import prepare, cost_record
         if len(hh_window) != 6:
             raise ValueError("hh_window requires a, b, m, sigma, i_start, i_stop")
         a, b, m, sigma, i_start, i_stop = hh_window
-        row = prepare_hh_row(n, a, b, m, sigma)
+        row = prepare(n, a, b, m, sigma)
         candidates = []
         for candidate in row.candidates(i_start, i_stop):
             pair = row.recover(candidate.u)
@@ -393,8 +403,8 @@ def solve(n, *, sieve_index_limit=100000, minus3_blocks=DEFAULT_BLOCK_LIMIT,
             "claim": "necessary conditions and verified proper splits; global row coverage is external",
             "candidates": candidates,
         }
-        ans["costs"]["hh_window"] = hh_cost_record(row, i_start, i_stop,
-                                                   materialized_outputs=len(candidates))
+        ans["costs"]["hh_window"] = cost_record(row, i_start, i_stop,
+                                                     materialized_outputs=len(candidates))
     ans["power_sum_congruences"] = power_charts(n, power_degrees)
     ans["costs"]["power_sum_congruences"] = {
         "model": "schoolbook bit operations per positive degree k, b=N.bit_length(), t=bit length of the returned modulus, d=number of divisors of 2k, h=bit length of 2k",
@@ -574,6 +584,8 @@ if __name__ == "__main__":
     parser.add_argument("--hh-window", nargs=6, type=int,
                         metavar=("A", "B", "M", "SIGMA", "START", "STOP"),
                         help="filter weighted sums a*q+b*p in a stationary residue row; half-open index range")
+    parser.add_argument("--hh-cover", action="store_true",
+                        help="generate exact HH covering rows from N and run the bounded automatic collision search")
     parser.add_argument("--power-degree", dest="power_degrees", action="append", type=int,
                         help="positive power-sum degree (repeatable, default 1 and 2)")
     parser.add_argument("--tooth-bounds", nargs=2, type=int, metavar=("LOW", "HIGH"),
@@ -645,6 +657,8 @@ if __name__ == "__main__":
                            crossing_moduli=args.crossing_moduli or DEFAULT_MODULI,
                            lucas_probe=args.lucas, two_square_steps=args.two_square_steps,
                            sieve_index_limit=args.sieve_index_limit, sum_window=args.sum_window,
+                           hh_window=args.hh_window,
+                           hh_cover={} if args.hh_cover else None,
                            power_degrees=args.power_degrees or (1, 2), tooth_bounds=args.tooth_bounds,
                            tooth_max_blocks=args.tooth_max_blocks, tooth_max_squares=args.tooth_max_squares,
                            tooth_trace=args.tooth_trace, factor_search=not args.no_factor_search,
@@ -652,4 +666,5 @@ if __name__ == "__main__":
                            sum_strategy=args.sum_strategy, factor_only=args.factor_only,
                            recovery_budget=args.recovery_budget, next_sum=args.next_sum,
                            rounded_hint=args.rounded_hint, recovery_measure=args.recovery_measure,
-                           recovery_deadline=recovery_deadline, hh_window=args.hh_window), indent=2))
+                           recovery_deadline=recovery_deadline), indent=2))
+

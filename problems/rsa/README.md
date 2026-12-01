@@ -31,6 +31,10 @@ The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` de
 
 [Certified midpoint exclusions and signed measurements](papers/signed-midpoints/paper.pdf)
 
+## Selected publications
+
+- [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](papers/sieve-barriers/) by @domthedeveloper · [PDF](papers/sieve-barriers/paper.pdf) · [LaTeX](papers/sieve-barriers/paper.tex) · [Sieve code](code/atlas-maps/hh_sieve.py) · [Batch code](code/atlas-maps/hh_collision.py) · [Verification and costs](artifacts/hh-sieve/verification.json) · [Batch checks](artifacts/hh-batch/collision-verification.json) — Complete proofs of residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, with a verified weighted sieve over finite windows. Includes exact mask orbits, an N-only HH cover generator, a certified union hierarchy, aligned batched collisions, and an order guard using block products. The $N^{1/5-o(1)}$ lower bound applies to complete explicit construction of the specified HH cell records and baby lists. No general factoring lower bound or factoring exponent improvement is claimed.
+
 - [Residue crossings and the factor sum modulo eight](papers/residue-crossings/) · [PDF](papers/residue-crossings/paper.pdf) · [LaTeX](papers/residue-crossings/paper.tex) · [Solver and checks](code/atlas-maps/#residue-crossings)
 
 - [What a product determines about its factor sum](papers/sum-residues/) · [PDF](papers/sum-residues/paper.pdf) · [75 residue rows](artifacts/sum-residues/residues.csv) · [Costs and measurements](artifacts/sum-residues/)
@@ -106,3 +110,4 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 [Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)
 
 [Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)
+

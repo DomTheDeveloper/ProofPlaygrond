@@ -252,7 +252,8 @@ def _accepted_indices(masks, intervals, period, survivors, W):
             left = 0
 
 
-def collide(rows, beta, i_start, i_stop, *, align='auto'):
+def collide(rows, beta, i_start, i_stop, *, align='auto', partition=None,
+            row_windows=None):
     """Find a proper split from supplied stationary rows by batched collisions.
 
     All rows must share N, m, and configured residue-prime index. Each row
@@ -263,6 +264,10 @@ def collide(rows, beta, i_start, i_stop, *, align='auto'):
     not the specialized geometric evaluation routine in the published HH analysis.
     align=True/False forces a strategy; 'auto' chooses the smaller declared
     enumeration-plus-order-span work proxy. That proxy is not a runtime claim.
+    partition='hierarchy' or 'unfiltered' instead uses the original common
+    interval.  The hierarchy certifies at most its J baby entries in total;
+    its mask compilation and planning are additional charged setup work.
+    Optional row_windows refine that interval and require a partition mode.
     """
     rows = tuple(rows)
     if not rows:
@@ -273,6 +278,10 @@ def collide(rows, beta, i_start, i_stop, *, align='auto'):
         raise ValueError('invalid half-open interval')
     if align not in (True, False, 'auto'):
         raise ValueError("align must be True, False, or 'auto'")
+    if partition not in (None, 'hierarchy', 'unfiltered'):
+        raise ValueError('invalid collision partition mode')
+    if row_windows is not None and partition is None:
+        raise ValueError('row_windows requires a partition mode')
     N, step, primes = rows[0].N, rows[0].step, tuple(rows[0].index.flags)
     if any(r.N != N or r.step != step or tuple(r.index.flags) != primes for r in rows):
         raise ValueError('collision rows require common N, step and residue-prime index')
@@ -293,7 +302,13 @@ def collide(rows, beta, i_start, i_stop, *, align='auto'):
                 'factor_pair': tuple(sorted((g, N // g))) if g < N else None,
                 'metrics': metrics, 'seconds': times}
     alpha = pow(beta, step, N)
-    if align == 'auto':
+    if partition is not None:
+        from hh_partition import partition_plan
+        plans, H, proxy, certificate = partition_plan(rows, i_start, i_stop,
+                                                    mode=partition, windows=row_windows)
+        align = False
+        metrics['partition_certificate'] = certificate
+    elif align == 'auto':
         raw = _candidate_plan(rows, i_start, i_stop, False)
         shifted = _candidate_plan(rows, i_start, i_stop, True)
         align = shifted[2] < raw[2]
@@ -385,6 +400,7 @@ def cost_record(rows, result, *, distinct_inputs=1, build_seconds=None,
         raise ValueError('Q_distinct_inputs must be positive')
     metrics = result['metrics']
     operands = [metrics.get('guard_H', 0), metrics.get('index_modulus', 1),
+                metrics.get('partition_certificate', {}).get('period', 1),
                 metrics['i_start'], metrics['i_stop'],
                 metrics['i_start'] + metrics.get('index_modulus', 1),
                 metrics['i_stop'] + metrics.get('index_modulus', 1)]
@@ -413,7 +429,7 @@ def cost_record(rows, result, *, distinct_inputs=1, build_seconds=None,
         },
         'T_build': {'bound': 'shared square flags and optional CRT indices are external; add their recorded build cost',
                     'seconds': build_seconds},
-        'T_setup': {'bound': 'row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe',
+        'T_setup': {'bound': 'row preparation external; O(R*(1+sum ell)*(b^2+log(2*R)) + R*F*b^3 + R*log(2*R)*b^2) for direct mask normalization, CRT phases, optional union hierarchy, interval merging and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe',
                     'seconds': setup, 'guard_seconds': times['guard']},
         'T_online': {'bound': 'E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds',
                      'seconds': times['collision']},

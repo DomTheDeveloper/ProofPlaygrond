@@ -399,70 +399,222 @@ The CLI accepts repeatable `--power-degree K` and optional `--tooth-bounds LOW H
 
 For the residue measurement alone, `from power_congruences import quadratic_residues` and `quadratic_residues(N)` return the triple (modulus, squared sum, squared gap). For the search alone, `from progression_fibers import search_progressions` and `search_progressions(N, LOW, HIGH)` use the same implementation invoked by the profile.
 
-## The weighted-sum sieve (stationary HH rows)
+## Optional Harvey–Hittmeir residue window
 
-`solve(N)` accepts two optional, off-by-default paths that filter *weighted*
-factor sums `u = a*q + b*p` rather than only the symmetric `p + q`. They
-generalize the missing-sum sieve (the `a = b = 1`, `m = 1` case is exactly
-`p + q`) and are the implementation behind the paper
-[*Where the Sieve Stops*](../../papers/sieve-barriers/). Both are bounded,
-return explicit survivors, and verify every proposed split by exact
-multiplication; neither changes any default-schedule result, because they run
-only when their parameter is supplied.
+`hh_window=(a, b, m, sigma, i_start, i_stop)` adds a finite weighted-sum sieve and exact factor recovery to `solve(N)`. For `u = a*q + b*p`, the declared row must satisfy `a*N = b*sigma**2 (mod m)`, with nonzero signed integer coefficients `a, b`, `m >= 1`, and both `N` and `sigma` coprime to `m`. It computes
 
-For a stationary row (nonzero integers `a, b`; modulus `m ≥ 1`; `gcd(N, m) =
-gcd(σ, m) = 1`; and `a·N ≡ b·σ² (mod m)`), every `u` lies in one progression
-modulo `m²`, and each fresh prime `ℓ` contributes the exact local image
-`{a·y + b·x : x·y ≡ N (mod ℓ)}` as a necessary condition. A supplied half-open
-index window is filtered completely; the search makes **no** claim that the
-true index is in range, and global row coverage is external.
+\[
+\tau=(aN\sigma^{-1}+b\sigma)\bmod m^2,\qquad
+u_i=\tau+m^2i,\qquad i_{\rm start}\le i<i_{\rm stop}.
+\]
+
+The inverse is taken modulo `m**2`; when `m=1`, `tau=0`. The window is **half open in the index `i`**, and negative indices are allowed. A true weighted sum belongs to this row when `p = sigma (mod m)`; the caller must also choose a window containing its index.
+
+This example disables the optional prime index, norm-block scan, and two-square coordinate scan, then inspects the requested weighted-sum window:
 
 ```python
 from geniustree import solve
 
-# a=1, b=8, m=15, σ=2: scan indices [0, 20) of the stationary row.
-row = solve(47897, hh_window=(1, 8, 15, 2, 0, 20))["hh_window"]
-print(row["candidates"])
-# [... {'i': 9, 'weighted_sum': 2027, 'factor_pair': (211, 227)} ...]
+profile = solve(
+    47897,
+    sieve_index_limit=0,
+    minus3_blocks=0,
+    two_square_steps=0,
+    hh_window=(1, 8, 15, 2, 0, 20),
+)
+print(profile["hh_window"]["tau"])         # 2
+print(profile["hh_window"]["candidates"])
+# [{'i': 9, 'weighted_sum': 2027, 'factor_pair': (211, 227)}]
+print(profile["hh_window"]["skipped_primes"])  # [3, 5]
 ```
 
-The equivalent CLI is `python geniustree.py 47897 --hh-window 1 8 15 2 0 20`.
-A single declared row and window is a decoder demonstration, not evidence that
-such a window is available from `N`. The batched `hh_batch` request shares
-residue masks across several rows and runs an exact finite-window collision
-stage with a block-product order guard (`hh_batch.py`, `hh_collision.py`):
-
-```python
-answer = solve(100160063, hh_batch={"mode": "collision",
-    "rows": [(1, 2, 3, 1), (2, 1, 3, 1)], "window": (3300, 3400),
-    "primes": (5, 7), "beta": 2})
-print(answer["hh_batch"]["factor_pair"])   # (10007, 10009)
-```
-
-`hh_batch` is a Python-API option (no CLI flag). A `small_order` result asks
-for a different base; `exhausted` means only that the supplied rows and window
-were exhausted. The caller supplies the rows and window; no covering row family
-is generated and no new factoring exponent is claimed.
-
-### Verification and the candidate-count cross-check
+The CLI accepts `--hh-window A B M SIGMA START STOP`. From this directory, the equivalent call is:
 
 ```sh
-python check_hh_sieve.py        # exhaustive local masks, a non-reusable-mask
-                                # counterexample, and known-factor witness replay
-python check_hh_masks.py        # mask orbit/coordinate-class theorems
-python check_residue_counts.py  # exact residue-image cardinality formulas
-python check_hh_batch.py        # batch==sieve agreement, collision recovery, order guard
-python check_hh_counts.py       # candidate-count cross-check (below)
+python geniustree.py 47897 --sieve-index-limit 0 --minus3-blocks 0 --two-square-steps 0 --hh-window 1 8 15 2 0 20
 ```
 
-`check_hh_counts.py` is an independent candidate-count cross-check. For each
-row it confirms the shipped discriminant-mask sieve's survivor count over a
-window equals a from-scratch enumeration of the defining image, and that each
-fresh prime's accepting-residue cardinality equals the Residue Engine's proved
-`(ℓ + legendre(a·b·N, ℓ)) / 2`. It covers small inputs and the public
-RSA-100/280/2048 moduli (read from the published
-[solver-strength fixtures](../../artifacts/solver-strength/)) over bounded index
-windows — **counting only**, with no factorization of those inputs attempted or
-implied. The recorded run matched all 408 window comparisons and 1,126
-cardinality checks; results are written to
-[`artifacts/hh-sieve/count-crosscheck.json`](../../artifacts/hh-sieve/).
+The default square-flag index covers the odd primes from 3 through 31. For each fresh prime, the sieve checks membership in the exact local set `{a*y + b*x : x*y = N}` modulo that prime. When both coefficients are nonzero modulo the prime, this is the discriminant-square condition; zero squares are included. Explicit branches handle vanishing coefficients, where the discriminant condition alone can admit extra residues.
+
+Primes dividing `m**2` are skipped because the stationary relation already forces `u_i**2 - 4*a*b*N = 0 (mod m**2)` for every index in the row. This skip adds no rejection. Masks for fresh primes depend on the row's coefficients and offset, so one row's mask cannot safely serve as a universal baby-step mask.
+
+For multiple rows or inputs, use the standalone API to reuse the same square-flag index and stream candidates:
+
+```python
+from hh_sieve import build_index, cost_record, prepare
+
+index = build_index()  # Reusable, input-independent square flags.
+row = prepare(47897, 1, 8, 15, 2, index=index)
+for candidate in row.candidates(0, 20):
+    print(candidate.index, candidate.u, row.recover(candidate.u))
+# 9 2027 (211, 227)
+
+ledger = cost_record(row, 0, 20)
+```
+
+Pass `index=index` to later `prepare` calls to reuse it. Each `solve` invocation currently builds its own small index. `recover(u)` supports signed coefficients and checks the integer square, parity, both root assignments, coefficient divisibility, proper positive factors, and exact product. A returned pair is a verified split; primality is not tested. `solve` retains the surviving candidate list, whereas `row.candidates` streams it.
+
+`profile["costs"]["hh_window"]` and `cost_record(row, start, stop)` provide all six cost fields: build, setup, online scan, verification, retained index, and peak storage. `cost_record()` without arguments supplies generic bounds. Elapsed times and traced peak memory remain unmeasured unless supplied explicitly; the standalone verifier records those measurements and the shared-index cost amortized over distinct inputs.
+
+Run `python check_hh_sieve.py` from this directory to reproduce the independent local-mask enumeration, stationary-row redundancy checks, signed recovery checks, and row-specific-mask counterexample. The recorded larger-integer cohort uses known factors to select its rows and short windows, so it tests witness survival and arithmetic correctness. The `hh_window` API checks its declared row and window; an empty result does not establish primality or exclude factors elsewhere. Automatic global row coverage is supplied by the separate [completed `hh_cover` path](#completed-hh-covering-search-from-n). The companion `check_hh_counts.py` independently cross-checks the sieve's survivor counts against a from-scratch image enumeration and the Residue Engine cardinality formula over small inputs and the public RSA-100/280/2048 windows (counting only): the recorded run matched 408 window comparisons and 1,126 cardinality checks. These finite-window checks do not demonstrate an unknown-RSA attack or claim a new factoring exponent.
+
+[Proof and scope](../../papers/sieve-barriers/) · [PDF](../../papers/sieve-barriers/paper.pdf) · [Verification and six-part cost records](../../artifacts/hh-sieve/verification.json)
+
+## Shared filters and batched collisions
+
+`solve(N, hh_batch=request)` accepts multiple supplied stationary rows and one half-open index window. Every row is an `(a, b, m, sigma)` tuple satisfying the conditions above. `mode="filter"` shares local predicate evaluation; `mode="collision"` uses exact modular product/remainder trees to find collisions and extract factors by gcd.
+
+```python
+from geniustree import solve
+
+request = {
+    "rows": [(1, 2, 3, 1), (2, 1, 3, 1)],
+    "window": (3300, 3400),
+    "primes": (5, 7),
+    "mode": "collision",
+    "beta": 2,
+    "align": "auto",
+}
+profile = solve(
+    100160063,
+    sieve_index_limit=0,
+    minus3_blocks=0,
+    two_square_steps=0,
+    hh_batch=request,
+)
+print(profile["hh_batch"]["factor_pair"])  # (10007, 10009)
+print(profile["hh_batch"]["via"])          # batch_gcd
+ledger = profile["costs"]["hh_batch"]
+```
+
+The request requires `rows` and `window`. Primes default to `(3, 5)`, and the default mode is `filter`. Filter options are `strategy="aligned"`, `"raw"`, or `"individual"`, and `recover=True` or `False`. With recovery disabled, the result retains shared group indices and row slices without expanding all candidate incidences. Collision options are `beta=2` and `align="auto"`, `True`, or `False`; collision rows must share `N`, `m`, and the configured prime index.
+
+### Standalone shared filtering
+
+```python
+from hh_sieve import prepare
+from hh_batch import build_batch_index, prepare_batch
+
+index = build_batch_index((5, 7))
+rows = [prepare(100160063, *spec, index=index.residue_index)
+        for spec in [(1, 2, 3, 1), (2, 1, 3, 1)]]
+batch = prepare_batch(rows, 3300, 3400, index=index, strategy="aligned").scan()
+stats = batch.statistics()
+print(stats["shared_group_candidates"], stats["row_candidate_incidences"])
+```
+
+| Filter strategy | Work shared |
+| --- | --- |
+| `individual` | The same exact mask scanner runs separately for every row. |
+| `raw` | Rows with identical index masks share one scan, including rows with different progression steps. |
+| `aligned` | CRT phases center the masks; matching centered masks share scans of the union of shifted row intervals. |
+
+Aligned filtering skips gaps between shifted intervals and clips each row back to its original window. `batch.row_indices(row_id)` returns original indices. `batch.recover()` expands row-candidate incidences and applies exact per-row recovery. Shared group candidates and expanded incidences are different quantities: sharing predicates does not eliminate the latter verification work.
+
+### Standalone collision and order guard
+
+```python
+from hh_collision import collide, order_guard
+
+result = collide(rows, 2, 3300, 3400, align="auto")
+print(result["factor_pair"], result["via"])  # (10007, 10009) batch_gcd
+
+guard = order_guard(1_000_000_007, 5, 1_048_576)
+print(guard["status"])  # certified
+```
+
+The guard computes the exact product `prod(alpha**i - 1, i=1..H) mod N` in rectangular polynomial blocks. An invertible product certifies that the order exceeds `H` modulo every prime factor of `N`; otherwise the routine can return a proper factor, a nonunit base, or a period at most `H`. The collision stage uses this guard before removing global matches. `small_order` requires another base. For `hh_batch` or a standalone call with caller-supplied rows, `exhausted` describes only those rows and their window; primality certification requires the complete coverage supplied by [the `hh_cover` driver](#completed-hh-covering-search-from-n).
+
+Automatic collision planning compares a declared candidate-enumeration and order-span proxy for raw and aligned grouping. This proxy is a planning heuristic, not a runtime guarantee. Candidate generation compiles a CRT residue list only when its size does not exceed the direct union scan; otherwise it scans that union. A large CRT phase span remains relevant to the order guard even when the intervening gaps contain no candidate work.
+
+Both `hh_batch` modes return six-part cost ledgers, including preparation of caller-supplied rows in the `solve` wrapper. The filter ledger uses conservative schoolbook bounds. The collision ledger retains the integer multiplication cost `M_int` and distinguishes abstract fast-arithmetic bounds from executed Python measurements. The implementation uses exact Kronecker packing and monic polynomial division over `Z/NZ`; it uses generic multipoint evaluation rather than the specialized geometric evaluation from the published HH bound.
+
+In the controlled 120-row residue-class cohort, phase alignment reduced the recorded predicate-query time by about **15.25×** and setup/query/recovery time by **1.93×**; the 230,400 expanded incidences were unchanged. Those measurements included tracing overhead. In the final separate untraced guard run, the blocked method was **1.619×** faster at `H=1,048,576` and slower at the three smaller tested sizes. The largest separate memory pass used 970,418 traced bytes for the blocked guard versus 200 for the linear product. These are measurements of the declared finite workloads, with a time–memory tradeoff.
+
+`check_hh_batch.py` and `check_hh_collision.py` reproduce the independent oracles and recorded workloads. The `hh_batch` and standalone collision APIs use the rows and window supplied to them. The [completed `hh_cover` path](#completed-hh-covering-search-from-n) adds N-only generation of a covering lattice family and a sufficient window. Neither interface claims a new factoring exponent. [Proofs and algorithm scope](../../papers/sieve-barriers/) · [Batch reproduction, hardware, and cost records](../../artifacts/hh-batch/)
+
+## Completed HH covering search from N
+
+`solve(N, hh_cover={})` generates the Harvey–Hittmeir lattice rows, their offsets, and a sufficient common index window directly from `N` and public parameters, then runs the bounded collision search. The request takes no factors, factor interval, or supplied rows. Generation uses exact integer Gauss reduction, integer roots, and floor/ceiling operations; each row retains its reduction certificate and public source cell.
+
+The optional `hh_window`, `hh_batch`, and `hh_cover` paths run alongside the default factor portfolio and any enabled residue-recovery supplement. Their results and costs stay in their named profile fields; top-level `status` and `factors` describe the full-profile factorization. Set `factor_search=False` or pass `--no-factor-search` to run explicitly requested HH work without the portfolio or supplement. HH modes are full-profile attachments and cannot be combined with `factor_only=True`.
+
+```python
+from geniustree import solve
+
+profile = solve(
+    100160063,
+    sieve_index_limit=0,
+    minus3_blocks=0,
+    two_square_steps=0,
+    hh_cover={},
+)
+search = profile["hh_cover"]
+print(search["status"])       # factor
+print(search["factor_pair"])  # (10007, 10009)
+ledger = profile["costs"]["hh_cover"]
+```
+
+The CLI flag `--hh-cover` selects the same default request:
+
+```sh
+python geniustree.py 100160063 --hh-cover --sieve-index-limit 0 --minus3-blocks 0 --two-square-steps 0
+```
+
+### Defaults and public source windows
+
+| Request option | Default |
+| --- | --- |
+| `m` | `1` |
+| `m0` | Exact `ceil(N**(1/5))` when `m=1` |
+| `partition` | `"unfiltered"` |
+| `narrow` | `True` |
+| `skip_empty` | `True` |
+| `primes` | `(3, 5, 7, 11)` |
+| `bases` | `(2, 3, 5, 7, 11)` |
+| `max_rows`, `max_intervals`, `max_babies` | `50_000` each |
+| `max_modulus` | `100_000`, bounding `m` |
+| `max_index_cells` | `65_536`, bounding the sum of distinct configured primes |
+
+When `m` is changed and `m0` is omitted or `None`, the wrapper chooses `max(1, ceil(ceil(N**(1/5))/m))`, with both ceilings computed exactly. Explicit `m0` must be positive. These are public parameter choices; the default does not implement the paper's optimized logarithmic parameter selection.
+
+The common progression step is `m*m`. Each row has its own offset `j` and candidates `u = j + m*m*i` on the half-open interval `[0, 2*lambda + 1)`, where `lambda` is the least integer satisfying `lambda**2 * (m*m0)**3 >= 16*N`. The adapter stores this actual `j` in `.tau` and its residue modulo `m*m` in `.canonical_tau`. It supports signed coefficients and the zero-coefficient axis rows that the lattice construction can produce. Recovery verifies a proper positive split and its exact product; the two returned factors need not be prime.
+
+`source_window(row, common_window)` in `hh_cover_solver.py` narrows a row using the continuous extrema of `a*N/x + b*x` over its public source cell. It uses the first and last eligible integers in that cell and, when applicable, the interior critical point `x*x = a*N/b`. All bounds are rounded with exact integer arithmetic. These endpoints are generated from the cell and its congruence class, not from a known factor. `skip_empty=True` removes only cells with no integer `2 <= x < sqrt(N)` in the required residue class. Both steps preserve every actual factor witness.
+
+The default `partition="unfiltered"` uses one shared baby list over the union of these narrowed row intervals. Per-row residue masks are built only for the optional hierarchy; the configured primes still supply validated-prime and gcd prechecks in the default path. The narrowing metadata reports row-position totals, union positions, empty windows, and the largest remaining row window.
+
+### Optional certified union hierarchy
+
+Use `hh_cover={"partition": "hierarchy"}` to enable `hh_partition.py`. It compiles the row masks in the common index coordinate, sorts identical signatures, and chooses cuts of a fixed balanced hierarchy. Each node can retain a union mask, split into children, or use its shared unfiltered list. Local unions may admit extra candidates but preserve each member row's witness.
+
+For the original common window length `J`, its certificate bounds total baby entries by `J` and the declared residue-preparation units plus candidate upper bound by `J + 1`. The certificate appears in `search["collision"]["metrics"]["partition_certificate"]` when a collision stage runs. Mask compilation, sorting, unions, interval arithmetic, order certification, and polynomial work are additional charged costs. This list-work bound is not an overall runtime guarantee or a claim that hierarchy planning is faster than the default shared list.
+
+### Results, limits, and accounting
+
+| `search["status"]` | Meaning |
+| --- | --- |
+| `factor` | A proper positive factor pair was found and its product checked. |
+| `prime` | A direct prime precheck succeeded, the complete pruned cover is empty, or complete covering collisions exhausted under a certified order guard. |
+| `order_search_incomplete` | The declared finite base list found neither a factor nor the certificate needed for exhaustion; there is no primality conclusion. |
+| `resource_limit` | A declared resource budget prevented completion; there is no primality conclusion. |
+| `parameter_not_coprime` | `N` divides the requested `m`; select a coprime modulus such as `m=1`. A proper modulus gcd is returned as a factor instead. |
+
+The driver handles even inputs and perfect squares before interpreting covering exhaustion. For every other composite, its least prime divisor lies strictly below `sqrt(N)` and has a covering row, even when its cofactor is composite. The order guard and exact collision processing preserve that witness. Consequently the `prime` result does not require a semiprime promise. The `via`, `coverage`, `base_attempts`, and `complete_cover_generated` fields distinguish the actual route to the result; direct prechecks need not generate a cover.
+
+The row and interval caps are checked during generation. `max_babies` bounds the original common window length `J` before optional narrowing, so it can stop a request even when narrowed lists would be smaller. `max_modulus` also bounds the separate residue scan, and `max_index_cells` bounds reusable square-flag payload. Set an individual cap to `None` explicitly to remove it. A cap never turns a partial batch into complete coverage, and these size budgets are not wall-clock limits.
+
+`profile["costs"]["hh_cover"]` contains build, setup, online, verification, index-storage, and peak-storage fields, with stage timings. Setup charges `C = phi(m)*T` inspected source cells, including cells skipped as empty, as well as the `R` emitted lattice rows; pruning does not erase the inspection cost. It also charges exact narrowing, mask preparation, repeated planning, and guards. Unavailable partial counts after a resource stop are `None` (JSON `null`). The amortization variable `Q` counts distinct input integers. Finite base attempts supply no general efficient order-finding construction, and this implementation claims no new factoring exponent.
+
+### What the actual-row representation theorem proves
+
+For `K=m*m0 = N**(kappa+o(1))`, with fixed `0 < kappa < 1/3` and a polynomially bounded fresh modulus coprime to `m*N`, the paper proves a lower bound for completely constructing the declared actual-HH representation: explicit records for every nonempty source cell, plus explicit baby-index lists retaining all locally accepted candidates after exact source-cell narrowing. It requires at least
+
+\[
+N^{\max\{\kappa,\,1/2-3\kappa/2\}-o(1)}\ge N^{1/5-o(1)}
+\]
+
+record operations in that model. The proof survives shared lists, translations, row partitions, and sound union masks. Its scope excludes factor-finding runs that exit early, separate treatment of the axis region, compressed or implicit representations, and other covering constructions. It is a representation-construction lower bound, not a hardness theorem for unrestricted factoring.
+
+[Covering proofs and representation theorem](../../papers/sieve-barriers/) · [Coverage verification, benchmarks, and cost records](../../artifacts/hh-cover/)
+

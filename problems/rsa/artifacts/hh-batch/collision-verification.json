@@ -1,92 +1,2236 @@
 {
   "status": "all assertions passed",
-  "scope": "batch/collision correctness against the base sieve and exact verification; known-factor witness replay, no unknown RSA input factored",
-  "filter_vs_sieve_agreements": 30,
-  "collision_recoveries": [
-    {
-      "N": 10403,
-      "factors": [
+  "scope": "exact finite supplied-row collision stage and guard-product benchmark; no complete unknown-RSA benchmark",
+  "hardware": {
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpus": 9,
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "timing": "one perf_counter wall-time pass without tracemalloc; separate traced memory passes",
+    "memory": "additional Python-traced allocations during each call; excludes native/interpreter/RSS"
+  },
+  "checks": {
+    "polynomials": {
+      "moduli": [
+        2,
+        4,
+        6,
+        8,
+        9,
+        15,
+        21,
+        25,
+        35,
+        49,
+        77,
         101,
-        103
-      ],
-      "beta": 2,
-      "via": "batch_gcd",
-      "window": [
-        31,
-        37
-      ],
-      "rows": 2
-    },
-    {
-      "N": 47897,
-      "factors": [
-        211,
-        227
-      ],
-      "beta": 2,
-      "via": "batch_gcd",
-      "window": [
-        70,
-        76
-      ],
-      "rows": 2
-    },
-    {
-      "N": 1022117,
-      "factors": [
-        1009,
-        1013
-      ],
-      "beta": 2,
-      "via": "batch_gcd",
-      "window": [
-        334,
-        340
-      ],
-      "rows": 2
-    },
-    {
-      "N": 100160063,
-      "factors": [
-        10007,
-        10009
-      ],
-      "beta": 2,
-      "via": "batch_gcd",
-      "window": [
-        3333,
-        3339
-      ],
-      "rows": 2
-    },
-    {
-      "N": 4294049777,
-      "factors": [
-        65521,
+        255,
+        256,
+        257,
+        65535,
+        65536,
         65537
       ],
-      "beta": 2,
-      "via": "batch_gcd",
-      "window": [
-        21840,
-        21846
-      ],
-      "rows": 2
+      "multiplications": 432,
+      "monic_remainders": 648,
+      "series_inverses": 216,
+      "evaluation_lists": 648,
+      "evaluated_points": 10723,
+      "product_trees": 648
+    },
+    "polynomial_seconds": 0.5822886570003902,
+    "guards": {
+      "cases": 2016,
+      "statuses": {
+        "nonunit": 294,
+        "certified": 250,
+        "small_order": 567,
+        "factor": 905
+      }
+    },
+    "guard_seconds": 0.054596728999968036,
+    "accepted_indices": {
+      "cases": 600,
+      "branches": {
+        "CRT": 484,
+        "direct": 41,
+        "zero": 75
+      }
+    },
+    "accepted_index_seconds": 0.038077238999903784
+  },
+  "collisions": {
+    "cases": [
+      {
+        "name": "aligned_two_row_batch_gcd",
+        "N": 100160063,
+        "rows": [
+          [
+            1,
+            2,
+            3,
+            1
+          ],
+          [
+            2,
+            1,
+            3,
+            1
+          ]
+        ],
+        "primes": [
+          5,
+          7
+        ],
+        "beta": 2,
+        "window": [
+          3300,
+          3400
+        ],
+        "alignment": true,
+        "result": {
+          "status": "factor",
+          "factor_pair": [
+            10007,
+            10009
+          ],
+          "via": "batch_gcd",
+          "guard": {
+            "H": 127,
+            "product_mod_N": 54686333,
+            "gcd": 1,
+            "block_size": 12,
+            "full_blocks": 10,
+            "tail_terms": 7,
+            "status": "certified"
+          },
+          "metrics": {
+            "rows": 2,
+            "window_length": 100,
+            "i_start": 3300,
+            "i_stop": 3400,
+            "aligned": true,
+            "requested_alignment": true,
+            "groups": 1,
+            "baby_entries": 33,
+            "giants_processed": 2,
+            "global_matches": 0,
+            "polynomial_degrees": 2,
+            "exponent_span": 128,
+            "index_modulus": 35,
+            "guard_H": 127,
+            "enumeration_work_proxy": 57,
+            "planned_union_positions": 128,
+            "planned_CRT_residues": 9,
+            "planned_direct_positions": 0
+          },
+          "seconds": {
+            "setup": 9.11999995878432e-05,
+            "guard": 0.0003186450003340724,
+            "collision": 0.0005939519987805397,
+            "verify": 1.895000423246529e-06
+          }
+        },
+        "external_row_setup_seconds": 4.1432999751123134e-05,
+        "wall_seconds_without_tracing": 0.0010220900003332645,
+        "separate_memory_pass_seconds": 0.015139644999180746,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 2,
+            "window_length": 100,
+            "i_start": 3300,
+            "i_stop": 3400,
+            "aligned": true,
+            "requested_alignment": true,
+            "groups": 1,
+            "baby_entries": 33,
+            "giants_processed": 2,
+            "global_matches": 0,
+            "polynomial_degrees": 2,
+            "exponent_span": 128,
+            "index_modulus": 35,
+            "guard_H": 127,
+            "enumeration_work_proxy": 57,
+            "planned_union_positions": 128,
+            "planned_CRT_residues": 9,
+            "planned_direct_positions": 0,
+            "known_operand_bits": 30,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 2.5227000151062384e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 0.0004098449999219156,
+            "guard_seconds": 0.0003186450003340724
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 0.0005939519987805397
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 1.895000423246529e-06
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 26590
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 0.0010309189992767642
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "single_row_batch_gcd",
+        "N": 47897,
+        "rows": [
+          [
+            1,
+            8,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          5,
+          7
+        ],
+        "beta": 2,
+        "window": [
+          1900,
+          1930
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "factor",
+          "factor_pair": [
+            211,
+            227
+          ],
+          "via": "batch_gcd",
+          "guard": {
+            "H": 29,
+            "product_mod_N": 20074,
+            "gcd": 1,
+            "block_size": 6,
+            "full_blocks": 4,
+            "tail_terms": 5,
+            "status": "certified"
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 30,
+            "i_start": 1900,
+            "i_stop": 1930,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 8,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "planning_proxies": {
+              "raw": 24,
+              "aligned": 24
+            },
+            "exponent_span": 30,
+            "index_modulus": 35,
+            "guard_H": 29,
+            "enumeration_work_proxy": 24,
+            "planned_union_positions": 30,
+            "planned_CRT_residues": 9,
+            "planned_direct_positions": 0
+          },
+          "seconds": {
+            "setup": 3.8017999941075686e-05,
+            "guard": 0.00019754599998123012,
+            "collision": 0.00012196100033179391,
+            "verify": 1.1929996617254801e-06
+          }
+        },
+        "external_row_setup_seconds": 2.1673999981430825e-05,
+        "wall_seconds_without_tracing": 0.00036927699966327054,
+        "separate_memory_pass_seconds": 0.0031132200001593446,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 30,
+            "i_start": 1900,
+            "i_stop": 1930,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 8,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "planning_proxies": {
+              "raw": 24,
+              "aligned": 24
+            },
+            "exponent_span": 30,
+            "index_modulus": 35,
+            "guard_H": 29,
+            "enumeration_work_proxy": 24,
+            "planned_union_positions": 30,
+            "planned_CRT_residues": 9,
+            "planned_direct_positions": 0,
+            "known_operand_bits": 22,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 2.5227000151062384e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 0.0002355639999223058,
+            "guard_seconds": 0.00019754599998123012
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 0.00012196100033179391
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 1.1929996617254801e-06
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 7042
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 0.0003839450000668876
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "global_match",
+        "N": 77,
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 2,
+        "window": [
+          18,
+          20
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "factor",
+          "factor_pair": [
+            7,
+            11
+          ],
+          "via": "global_match",
+          "row": 0,
+          "index": 18,
+          "guard": {
+            "H": 1,
+            "product_mod_N": 1,
+            "gcd": 1,
+            "block_size": 1,
+            "full_blocks": 1,
+            "tail_terms": 0,
+            "status": "certified"
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 2,
+            "i_start": 18,
+            "i_stop": 20,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 1,
+            "polynomial_degrees": 0,
+            "planning_proxies": {
+              "raw": 6,
+              "aligned": 6
+            },
+            "exponent_span": 2,
+            "index_modulus": 15,
+            "guard_H": 1,
+            "enumeration_work_proxy": 6,
+            "planned_union_positions": 2,
+            "planned_CRT_residues": 2,
+            "planned_direct_positions": 0
+          },
+          "seconds": {
+            "setup": 3.06269994325703e-05,
+            "guard": 2.3618000341230072e-05,
+            "collision": 8.018900007300545e-05,
+            "verify": 6.803999895055313e-06
+          }
+        },
+        "external_row_setup_seconds": 4.100800015294226e-05,
+        "wall_seconds_without_tracing": 0.00014978200033510802,
+        "separate_memory_pass_seconds": 0.0005439570004455163,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 2,
+            "i_start": 18,
+            "i_stop": 20,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 1,
+            "polynomial_degrees": 0,
+            "planning_proxies": {
+              "raw": 6,
+              "aligned": 6
+            },
+            "exponent_span": 2,
+            "index_modulus": 15,
+            "guard_H": 1,
+            "enumeration_work_proxy": 6,
+            "planned_union_positions": 2,
+            "planned_CRT_residues": 2,
+            "planned_direct_positions": 0,
+            "known_operand_bits": 9,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 5.424499977380037e-05,
+            "guard_seconds": 2.3618000341230072e-05
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 8.018900007300545e-05
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 6.803999895055313e-06
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 2390
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 0.00015434099987032823
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "spurious_global_match",
+        "N": 77,
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 2,
+        "window": [
+          48,
+          49
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "exhausted",
+          "factor_pair": null,
+          "guard": {
+            "status": "certified",
+            "H": 0,
+            "product_mod_N": 1,
+            "gcd": 1,
+            "block_size": 0,
+            "full_blocks": 0,
+            "tail_terms": 0
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 1,
+            "i_start": 48,
+            "i_stop": 49,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 1,
+            "polynomial_degrees": 0,
+            "planning_proxies": {
+              "raw": 3,
+              "aligned": 3
+            },
+            "exponent_span": 1,
+            "index_modulus": 15,
+            "guard_H": 0,
+            "enumeration_work_proxy": 3,
+            "planned_union_positions": 1,
+            "planned_CRT_residues": 0,
+            "planned_direct_positions": 1
+          },
+          "seconds": {
+            "setup": 2.8012999791826587e-05,
+            "guard": 1.8359996829531156e-06,
+            "collision": 7.153999831643887e-06,
+            "verify": 1.160000465461053e-06
+          }
+        },
+        "external_row_setup_seconds": 1.4418000318983104e-05,
+        "wall_seconds_without_tracing": 7.058400024106959e-05,
+        "separate_memory_pass_seconds": 0.0002722589997574687,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 1,
+            "i_start": 48,
+            "i_stop": 49,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 1,
+            "polynomial_degrees": 0,
+            "planning_proxies": {
+              "raw": 3,
+              "aligned": 3
+            },
+            "exponent_span": 1,
+            "index_modulus": 15,
+            "guard_H": 0,
+            "enumeration_work_proxy": 3,
+            "planned_union_positions": 1,
+            "planned_CRT_residues": 0,
+            "planned_direct_positions": 1,
+            "known_operand_bits": 11,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 2.9848999474779703e-05,
+            "guard_seconds": 1.8359996829531156e-06
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 7.153999831643887e-06
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 1.160000465461053e-06
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 2524
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 5.1265999900351744e-05
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "guard_factor",
+        "N": 77,
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 2,
+        "window": [
+          0,
+          10
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "factor",
+          "factor_pair": [
+            7,
+            11
+          ],
+          "guard": {
+            "H": 9,
+            "product_mod_N": 56,
+            "gcd": 7,
+            "block_size": 3,
+            "full_blocks": 3,
+            "tail_terms": 0,
+            "status": "factor",
+            "factor": 7,
+            "verified": true
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 10,
+            "i_start": 0,
+            "i_stop": 10,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0,
+            "planning_proxies": {
+              "raw": 8,
+              "aligned": 8
+            },
+            "exponent_span": 10,
+            "index_modulus": 15,
+            "guard_H": 9,
+            "enumeration_work_proxy": 8,
+            "planned_union_positions": 10,
+            "planned_CRT_residues": 2,
+            "planned_direct_positions": 0
+          },
+          "seconds": {
+            "setup": 2.0556999515974894e-05,
+            "guard": 0.00012750799942295998,
+            "collision": 0.0,
+            "verify": 0.0
+          }
+        },
+        "external_row_setup_seconds": 1.1670999811030924e-05,
+        "wall_seconds_without_tracing": 0.00015491099929931806,
+        "separate_memory_pass_seconds": 0.0008587169995735167,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 10,
+            "i_start": 0,
+            "i_stop": 10,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0,
+            "planning_proxies": {
+              "raw": 8,
+              "aligned": 8
+            },
+            "exponent_span": 10,
+            "index_modulus": 15,
+            "guard_H": 9,
+            "enumeration_work_proxy": 8,
+            "planned_union_positions": 10,
+            "planned_CRT_residues": 2,
+            "planned_direct_positions": 0,
+            "known_operand_bits": 9,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 0.00014806499893893488,
+            "guard_seconds": 0.00012750799942295998
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 0.0
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 0.0
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 3050
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 0.00016116799906740198
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "small_order",
+        "N": 77,
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 1,
+        "window": [
+          0,
+          3
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "small_order",
+          "factor_pair": null,
+          "guard": {
+            "H": 2,
+            "product_mod_N": 0,
+            "gcd": 77,
+            "block_size": 2,
+            "full_blocks": 1,
+            "tail_terms": 0,
+            "status": "small_order",
+            "period": 1,
+            "refined_terms": 1
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 3,
+            "i_start": 0,
+            "i_stop": 3,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0,
+            "planning_proxies": {
+              "raw": 6,
+              "aligned": 6
+            },
+            "exponent_span": 3,
+            "index_modulus": 15,
+            "guard_H": 2,
+            "enumeration_work_proxy": 6,
+            "planned_union_positions": 3,
+            "planned_CRT_residues": 2,
+            "planned_direct_positions": 0
+          },
+          "seconds": {
+            "setup": 2.529500034142984e-05,
+            "guard": 3.0483000045933295e-05,
+            "collision": 0.0,
+            "verify": 0.0
+          }
+        },
+        "external_row_setup_seconds": 1.2914999388158321e-05,
+        "wall_seconds_without_tracing": 6.153100002848078e-05,
+        "separate_memory_pass_seconds": 0.0005656729999827803,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 3,
+            "i_start": 0,
+            "i_stop": 3,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0,
+            "planning_proxies": {
+              "raw": 6,
+              "aligned": 6
+            },
+            "exponent_span": 3,
+            "index_modulus": 15,
+            "guard_H": 2,
+            "enumeration_work_proxy": 6,
+            "planned_union_positions": 3,
+            "planned_CRT_residues": 2,
+            "planned_direct_positions": 0,
+            "known_operand_bits": 9,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 5.5778000387363136e-05,
+            "guard_seconds": 3.0483000045933295e-05
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 0.0
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 0.0
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 2750
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 6.888100051583024e-05
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "nonunit",
+        "N": 77,
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 0,
+        "window": [
+          0,
+          3
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "nonunit",
+          "factor_pair": null,
+          "metrics": {
+            "rows": 1,
+            "window_length": 3,
+            "i_start": 0,
+            "i_stop": 3,
+            "aligned": null,
+            "requested_alignment": "auto",
+            "groups": 0,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0
+          },
+          "seconds": {
+            "setup": 5.160000000614673e-07,
+            "guard": 0.0,
+            "collision": 0.0,
+            "verify": 0.0
+          }
+        },
+        "external_row_setup_seconds": 1.1934999747609254e-05,
+        "wall_seconds_without_tracing": 5.05499974678969e-06,
+        "separate_memory_pass_seconds": 1.608500042493688e-05,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 3,
+            "i_start": 0,
+            "i_stop": 3,
+            "aligned": null,
+            "requested_alignment": "auto",
+            "groups": 0,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0,
+            "known_operand_bits": 9,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 5.160000000614673e-07,
+            "guard_seconds": 0.0
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 0.0
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 0.0
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 1000
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 1.3619000128528569e-05
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "input_gcd_factor",
+        "N": 77,
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 7,
+        "window": [
+          0,
+          3
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "factor",
+          "factor_pair": [
+            7,
+            11
+          ],
+          "metrics": {
+            "rows": 1,
+            "window_length": 3,
+            "i_start": 0,
+            "i_stop": 3,
+            "aligned": null,
+            "requested_alignment": "auto",
+            "groups": 0,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0
+          },
+          "seconds": {
+            "setup": 2.950000634882599e-07,
+            "guard": 0.0,
+            "collision": 0.0,
+            "verify": 0.0
+          }
+        },
+        "external_row_setup_seconds": 7.910999556770548e-06,
+        "wall_seconds_without_tracing": 3.979999746661633e-06,
+        "separate_memory_pass_seconds": 1.789900034054881e-05,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 3,
+            "i_start": 0,
+            "i_stop": 3,
+            "aligned": null,
+            "requested_alignment": "auto",
+            "groups": 0,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0,
+            "known_operand_bits": 9,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 2.950000634882599e-07,
+            "guard_seconds": 0.0
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 0.0
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 0.0
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 1024
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 1.3398000191955362e-05
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "negative_window_weights",
+        "N": 77,
+        "rows": [
+          [
+            -1,
+            -1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 2,
+        "window": [
+          -18,
+          -16
+        ],
+        "alignment": true,
+        "result": {
+          "status": "factor",
+          "factor_pair": [
+            7,
+            11
+          ],
+          "via": "global_match",
+          "row": 0,
+          "index": -18,
+          "guard": {
+            "H": 1,
+            "product_mod_N": 1,
+            "gcd": 1,
+            "block_size": 1,
+            "full_blocks": 1,
+            "tail_terms": 0,
+            "status": "certified"
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 2,
+            "i_start": -18,
+            "i_stop": -16,
+            "aligned": true,
+            "requested_alignment": true,
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 1,
+            "polynomial_degrees": 0,
+            "exponent_span": 2,
+            "index_modulus": 15,
+            "guard_H": 1,
+            "enumeration_work_proxy": 6,
+            "planned_union_positions": 2,
+            "planned_CRT_residues": 2,
+            "planned_direct_positions": 0
+          },
+          "seconds": {
+            "setup": 1.6473999494337477e-05,
+            "guard": 8.028200045373524e-05,
+            "collision": 4.523699954006588e-05,
+            "verify": 3.854000169667415e-06
+          }
+        },
+        "external_row_setup_seconds": 7.534000360465143e-06,
+        "wall_seconds_without_tracing": 0.00015117500061023748,
+        "separate_memory_pass_seconds": 0.000557603999368439,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 2,
+            "i_start": -18,
+            "i_stop": -16,
+            "aligned": true,
+            "requested_alignment": true,
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 1,
+            "polynomial_degrees": 0,
+            "exponent_span": 2,
+            "index_modulus": 15,
+            "guard_H": 1,
+            "enumeration_work_proxy": 6,
+            "planned_union_positions": 2,
+            "planned_CRT_residues": 2,
+            "planned_direct_positions": 0,
+            "known_operand_bits": 9,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 9.675599994807271e-05,
+            "guard_seconds": 8.028200045373524e-05
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 4.523699954006588e-05
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 3.854000169667415e-06
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 2486
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 0.0001589499997862731
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "opposite_sign_weights",
+        "N": 77,
+        "rows": [
+          [
+            1,
+            -1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 2,
+        "window": [
+          4,
+          5
+        ],
+        "alignment": true,
+        "result": {
+          "status": "factor",
+          "factor_pair": [
+            7,
+            11
+          ],
+          "via": "batch_gcd",
+          "guard": {
+            "status": "certified",
+            "H": 0,
+            "product_mod_N": 1,
+            "gcd": 1,
+            "block_size": 0,
+            "full_blocks": 0,
+            "tail_terms": 0
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 1,
+            "i_start": 4,
+            "i_stop": 5,
+            "aligned": true,
+            "requested_alignment": true,
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "exponent_span": 1,
+            "index_modulus": 15,
+            "guard_H": 0,
+            "enumeration_work_proxy": 3,
+            "planned_union_positions": 1,
+            "planned_CRT_residues": 0,
+            "planned_direct_positions": 1
+          },
+          "seconds": {
+            "setup": 1.672100006544497e-05,
+            "guard": 1.6229996617767029e-06,
+            "collision": 2.0878999748674687e-05,
+            "verify": 8.400002116104588e-07
+          }
+        },
+        "external_row_setup_seconds": 1.2293000509089325e-05,
+        "wall_seconds_without_tracing": 4.546699983620783e-05,
+        "separate_memory_pass_seconds": 0.00037379500008682953,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 1,
+            "i_start": 4,
+            "i_stop": 5,
+            "aligned": true,
+            "requested_alignment": true,
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "exponent_span": 1,
+            "index_modulus": 15,
+            "guard_H": 0,
+            "enumeration_work_proxy": 3,
+            "planned_union_positions": 1,
+            "planned_CRT_residues": 0,
+            "planned_direct_positions": 1,
+            "known_operand_bits": 9,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 1.834399972722167e-05,
+            "guard_seconds": 1.6229996617767029e-06
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 2.0878999748674687e-05
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 8.400002116104588e-07
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 2568
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 5.316599981597392e-05
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "degenerate_fresh_primes",
+        "N": 77,
+        "rows": [
+          [
+            5,
+            7,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          5,
+          7
+        ],
+        "beta": 2,
+        "window": [
+          104,
+          105
+        ],
+        "alignment": true,
+        "result": {
+          "status": "factor",
+          "factor_pair": [
+            7,
+            11
+          ],
+          "via": "batch_gcd",
+          "guard": {
+            "status": "certified",
+            "H": 0,
+            "product_mod_N": 1,
+            "gcd": 1,
+            "block_size": 0,
+            "full_blocks": 0,
+            "tail_terms": 0
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 1,
+            "i_start": 104,
+            "i_stop": 105,
+            "aligned": true,
+            "requested_alignment": true,
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "exponent_span": 1,
+            "index_modulus": 35,
+            "guard_H": 0,
+            "enumeration_work_proxy": 3,
+            "planned_union_positions": 1,
+            "planned_CRT_residues": 0,
+            "planned_direct_positions": 1
+          },
+          "seconds": {
+            "setup": 1.5407000319100916e-05,
+            "guard": 1.306999365624506e-06,
+            "collision": 1.8505999832996167e-05,
+            "verify": 7.319995347643271e-07
+          }
+        },
+        "external_row_setup_seconds": 1.3105999641993549e-05,
+        "wall_seconds_without_tracing": 4.116099989914801e-05,
+        "separate_memory_pass_seconds": 0.00029384000026766444,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 1,
+            "i_start": 104,
+            "i_stop": 105,
+            "aligned": true,
+            "requested_alignment": true,
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "exponent_span": 1,
+            "index_modulus": 35,
+            "guard_H": 0,
+            "enumeration_work_proxy": 3,
+            "planned_union_positions": 1,
+            "planned_CRT_residues": 0,
+            "planned_direct_positions": 1,
+            "known_operand_bits": 14,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 2.5227000151062384e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 1.6713999684725422e-05,
+            "guard_seconds": 1.306999365624506e-06
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 1.8505999832996167e-05
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 7.319995347643271e-07
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 2572
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 6.11789992035483e-05
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "repeated_factor",
+        "N": 49,
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 3,
+        "window": [
+          14,
+          15
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "factor",
+          "factor_pair": [
+            7,
+            7
+          ],
+          "via": "batch_gcd",
+          "guard": {
+            "status": "certified",
+            "H": 0,
+            "product_mod_N": 1,
+            "gcd": 1,
+            "block_size": 0,
+            "full_blocks": 0,
+            "tail_terms": 0
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 1,
+            "i_start": 14,
+            "i_stop": 15,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "planning_proxies": {
+              "raw": 3,
+              "aligned": 3
+            },
+            "exponent_span": 1,
+            "index_modulus": 15,
+            "guard_H": 0,
+            "enumeration_work_proxy": 3,
+            "planned_union_positions": 1,
+            "planned_CRT_residues": 0,
+            "planned_direct_positions": 1
+          },
+          "seconds": {
+            "setup": 2.1316999664122704e-05,
+            "guard": 1.3589997251983732e-06,
+            "collision": 1.6696999409759883e-05,
+            "verify": 7.810003808117472e-07
+          }
+        },
+        "external_row_setup_seconds": 1.0009999641624745e-05,
+        "wall_seconds_without_tracing": 4.592700042849174e-05,
+        "separate_memory_pass_seconds": 0.00047710600028949557,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 1,
+            "i_start": 14,
+            "i_stop": 15,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 1,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "planning_proxies": {
+              "raw": 3,
+              "aligned": 3
+            },
+            "exponent_span": 1,
+            "index_modulus": 15,
+            "guard_H": 0,
+            "enumeration_work_proxy": 3,
+            "planned_union_positions": 1,
+            "planned_CRT_residues": 0,
+            "planned_direct_positions": 1,
+            "known_operand_bits": 8,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 2.2675999389321078e-05,
+            "guard_seconds": 1.3589997251983732e-06
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 1.6696999409759883e-05
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 7.810003808117472e-07
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 2858
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 5.325699930835981e-05
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "prime_input_exhausted",
+        "N": 101,
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 2,
+        "window": [
+          0,
+          5
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "exhausted",
+          "factor_pair": null,
+          "guard": {
+            "H": 4,
+            "product_mod_N": 12,
+            "gcd": 1,
+            "block_size": 2,
+            "full_blocks": 2,
+            "tail_terms": 0,
+            "status": "certified"
+          },
+          "metrics": {
+            "rows": 1,
+            "window_length": 5,
+            "i_start": 0,
+            "i_stop": 5,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 2,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "planning_proxies": {
+              "raw": 9,
+              "aligned": 9
+            },
+            "exponent_span": 5,
+            "index_modulus": 15,
+            "guard_H": 4,
+            "enumeration_work_proxy": 9,
+            "planned_union_positions": 5,
+            "planned_CRT_residues": 3,
+            "planned_direct_positions": 0
+          },
+          "seconds": {
+            "setup": 2.0161999600532e-05,
+            "guard": 3.6329999602457974e-05,
+            "collision": 2.667299941094825e-05,
+            "verify": 0.0
+          }
+        },
+        "external_row_setup_seconds": 1.0056000064651016e-05,
+        "wall_seconds_without_tracing": 8.838899975671666e-05,
+        "separate_memory_pass_seconds": 0.0007600469998578774,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 5,
+            "i_start": 0,
+            "i_stop": 5,
+            "aligned": false,
+            "requested_alignment": "auto",
+            "groups": 1,
+            "baby_entries": 2,
+            "giants_processed": 1,
+            "global_matches": 0,
+            "polynomial_degrees": 1,
+            "planning_proxies": {
+              "raw": 9,
+              "aligned": 9
+            },
+            "exponent_span": 5,
+            "index_modulus": 15,
+            "guard_H": 4,
+            "enumeration_work_proxy": 9,
+            "planned_union_positions": 5,
+            "planned_CRT_residues": 3,
+            "planned_direct_positions": 0,
+            "known_operand_bits": 9,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 5.649199920298997e-05,
+            "guard_seconds": 3.6329999602457974e-05
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 2.667299941094825e-05
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 0.0
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 3658
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 9.626799874240533e-05
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      },
+      {
+        "name": "empty_window",
+        "N": 77,
+        "rows": [
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "primes": [
+          3,
+          5
+        ],
+        "beta": 2,
+        "window": [
+          4,
+          4
+        ],
+        "alignment": "auto",
+        "result": {
+          "status": "exhausted",
+          "factor_pair": null,
+          "metrics": {
+            "rows": 1,
+            "window_length": 0,
+            "i_start": 4,
+            "i_stop": 4,
+            "aligned": null,
+            "requested_alignment": "auto",
+            "groups": 0,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0
+          },
+          "seconds": {
+            "setup": 0.0,
+            "guard": 0.0,
+            "collision": 0.0,
+            "verify": 0.0
+          }
+        },
+        "external_row_setup_seconds": 1.240700021298835e-05,
+        "wall_seconds_without_tracing": 3.7299996620276943e-06,
+        "separate_memory_pass_seconds": 1.2305000382184517e-05,
+        "cost": {
+          "model": "exact classical integer arithmetic; M_int(s) is the cost of s-bit integer multiplication",
+          "parameters": {
+            "rows": 1,
+            "window_length": 0,
+            "i_start": 4,
+            "i_stop": 4,
+            "aligned": null,
+            "requested_alignment": "auto",
+            "groups": 0,
+            "baby_entries": 0,
+            "giants_processed": 0,
+            "global_matches": 0,
+            "polynomial_degrees": 0,
+            "known_operand_bits": 9,
+            "Q_distinct_inputs": 1
+          },
+          "notation": {
+            "R": "input rows",
+            "D": "total selected baby entries if all groups are processed",
+            "E": "local-mask and chosen CRT/direct candidate-enumeration work, including per-interval searches",
+            "H": "largest exponent-span difference inside a collision group",
+            "E_mask": "bits occupied by the prepared local mask arrays",
+            "P(d,b)": "O(M_int(d*(2*b+log(2*d))) + d*(b+log(2*d))^2) for packed modular polynomial multiplication",
+            "b": "bit bound including N, coefficients, exponents, CRT data and all proposed u and discriminants"
+          },
+          "T_build": {
+            "bound": "shared square flags and optional CRT indices are external; add their recorded build cost",
+            "seconds": 1.3103000128467102e-05
+          },
+          "T_setup": {
+            "bound": "row preparation external; O(R*(sum ell)*(b^2+log(2*R)) + R*F*b^3) for direct mask normalization, CRT phases and deterministic sorting, plus O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3) for the guard; schoolbook-safe",
+            "seconds": 0.0,
+            "guard_seconds": 0.0
+          },
+          "T_online": {
+            "bound": "E plus sum_groups O(P(R_g+D_g,b)*log(2+R_g+D_g)^2 + (R_g+D_g)*b^3); schoolbook-safe including exponentiation and gcds",
+            "seconds": 0.0
+          },
+          "T_verify": {
+            "bound": "O(V*b^2*log(2*b)) for V attempted integer weighted recoveries; gcd splits checked exactly",
+            "seconds": 0.0
+          },
+          "S_index": {
+            "bound": "external shared square flags O(sum ell) bytes; no factor-answer table"
+          },
+          "S_peak": {
+            "bound": "O(E_mask + (R+D+sqrt(H))*b*log(2+R+D+H)) bits for exact product/remainder trees and lists, conservatively",
+            "python_traced_peak_bytes": 952
+          },
+          "abstract_fast_arithmetic": "For polynomially bounded parameters and O(log N)-bit row data, fast integer/polynomial subroutines give soft O(R+D+sqrt(H)+E_enum) bit work, hiding powers of log N; beta/order generation and covering-row construction remain external.",
+          "amortization": {
+            "formula": "T_build/Q + sum_input(T_setup+T_online+T_verify)/Q",
+            "seconds_per_distinct_input": 1.3103000128467102e-05
+          },
+          "scope": "Finite supplied-row collision attachment. No covering-row theorem, unknown-RSA benchmark or improved factoring exponent is claimed."
+        }
+      }
+    ],
+    "huge_CRT_auto_fallback": {
+      "raw_H": 8,
+      "aligned_H": 13741024842,
+      "raw_proxy": 57,
+      "aligned_proxy": 117277,
+      "result": {
+        "status": "exhausted",
+        "factor_pair": null,
+        "guard": {
+          "H": 8,
+          "product_mod_N": 11810,
+          "gcd": 1,
+          "block_size": 3,
+          "full_blocks": 2,
+          "tail_terms": 2,
+          "status": "certified"
+        },
+        "metrics": {
+          "rows": 3,
+          "window_length": 9,
+          "i_start": -4,
+          "i_stop": 5,
+          "aligned": false,
+          "requested_alignment": "auto",
+          "groups": 3,
+          "baby_entries": 0,
+          "giants_processed": 3,
+          "global_matches": 0,
+          "polynomial_degrees": 0,
+          "planning_proxies": {
+            "raw": 57,
+            "aligned": 117277
+          },
+          "exponent_span": 9,
+          "index_modulus": 14325749295,
+          "guard_H": 8,
+          "enumeration_work_proxy": 57,
+          "planned_union_positions": 27,
+          "planned_CRT_residues": 0,
+          "planned_direct_positions": 27
+        },
+        "seconds": {
+          "setup": 0.00017531999947095755,
+          "guard": 5.982999937259592e-05,
+          "collision": 3.6178000300424173e-05,
+          "verify": 0.0
+        }
+      },
+      "wall_seconds_without_tracing": 0.00031906399999570567
+    },
+    "shared_indices": [
+      {
+        "primes": [
+          5,
+          7
+        ],
+        "build_seconds": 2.5227000151062384e-05,
+        "square_flag_payload_bytes": 12,
+        "Q_distinct_inputs": 3,
+        "input_values": [
+          77,
+          47897,
+          100160063
+        ],
+        "amortized_build_seconds": 8.409000050354129e-06
+      },
+      {
+        "primes": [
+          3,
+          5
+        ],
+        "build_seconds": 1.3103000128467102e-05,
+        "square_flag_payload_bytes": 8,
+        "Q_distinct_inputs": 3,
+        "input_values": [
+          49,
+          77,
+          101
+        ],
+        "amortized_build_seconds": 4.367666709489034e-06
+      },
+      {
+        "primes": [
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29,
+          31
+        ],
+        "build_seconds": 2.084500010823831e-05,
+        "square_flag_payload_bytes": 158,
+        "Q_distinct_inputs": 1,
+        "input_values": [
+          47897
+        ],
+        "amortized_build_seconds": 2.084500010823831e-05
+      }
+    ]
+  },
+  "guard_benchmarks": [
+    {
+      "N": 1000000007,
+      "alpha": 5,
+      "H": 1024,
+      "product_mod_N": 895403089,
+      "blocked_result": {
+        "H": 1024,
+        "product_mod_N": 895403089,
+        "gcd": 1,
+        "block_size": 32,
+        "full_blocks": 32,
+        "tail_terms": 0,
+        "status": "certified"
+      },
+      "blocked_seconds": 0.0015583570002490887,
+      "linear_seconds": 9.519600007479312e-05,
+      "linear_over_blocked_time_ratio": 0.06108741453952909,
+      "blocked_python_traced_peak_bytes": 22086,
+      "linear_python_traced_peak_bytes": 200,
+      "separate_memory_pass_seconds": {
+        "blocked": 0.014578420000361803,
+        "linear": 0.0020733270002892823
+      },
+      "cost": {
+        "model": "classical bit arithmetic; M_int(s) denotes s-bit integer multiplication; no unit-cost big integers",
+        "parameters": {
+          "N_bits": 30,
+          "H": 1024,
+          "B": 32,
+          "Q_distinct_inputs": 1
+        },
+        "T_build": {
+          "seconds": 0.0,
+          "bound": "no reusable index"
+        },
+        "T_setup": {
+          "seconds": null,
+          "included_in": "T_online",
+          "bound": "block polynomial and evaluation-point setup included in total guard call"
+        },
+        "T_online": {
+          "seconds": 0.0015583570002490887,
+          "includes_setup": true,
+          "bound": "O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3), with P as in hh_collision.cost_record"
+        },
+        "T_verify": {
+          "seconds": 9.519600007479312e-05,
+          "bound": "O(H*M_int(b)) independent linear product oracle"
+        },
+        "S_index": {
+          "bytes": 0,
+          "bound": "no retained index"
+        },
+        "S_peak": {
+          "python_traced_peak_bytes": 22086,
+          "bound": "O(sqrt(H)*(b+log(H+2))*log(H+2)) bits for product/remainder trees, conservatively"
+        }
+      }
+    },
+    {
+      "N": 1000000007,
+      "alpha": 5,
+      "H": 16384,
+      "product_mod_N": 464293795,
+      "blocked_result": {
+        "H": 16384,
+        "product_mod_N": 464293795,
+        "gcd": 1,
+        "block_size": 128,
+        "full_blocks": 128,
+        "tail_terms": 0,
+        "status": "certified"
+      },
+      "blocked_seconds": 0.009111026000027778,
+      "linear_seconds": 0.0019237470005464274,
+      "linear_over_blocked_time_ratio": 0.21114493587665784,
+      "blocked_python_traced_peak_bytes": 110566,
+      "linear_python_traced_peak_bytes": 200,
+      "separate_memory_pass_seconds": {
+        "blocked": 0.14857346400003735,
+        "linear": 0.03945871299947612
+      },
+      "cost": {
+        "model": "classical bit arithmetic; M_int(s) denotes s-bit integer multiplication; no unit-cost big integers",
+        "parameters": {
+          "N_bits": 30,
+          "H": 16384,
+          "B": 128,
+          "Q_distinct_inputs": 1
+        },
+        "T_build": {
+          "seconds": 0.0,
+          "bound": "no reusable index"
+        },
+        "T_setup": {
+          "seconds": null,
+          "included_in": "T_online",
+          "bound": "block polynomial and evaluation-point setup included in total guard call"
+        },
+        "T_online": {
+          "seconds": 0.009111026000027778,
+          "includes_setup": true,
+          "bound": "O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3), with P as in hh_collision.cost_record"
+        },
+        "T_verify": {
+          "seconds": 0.0019237470005464274,
+          "bound": "O(H*M_int(b)) independent linear product oracle"
+        },
+        "S_index": {
+          "bytes": 0,
+          "bound": "no retained index"
+        },
+        "S_peak": {
+          "python_traced_peak_bytes": 110566,
+          "bound": "O(sqrt(H)*(b+log(H+2))*log(H+2)) bits for product/remainder trees, conservatively"
+        }
+      }
+    },
+    {
+      "N": 1000000007,
+      "alpha": 5,
+      "H": 262144,
+      "product_mod_N": 645847237,
+      "blocked_result": {
+        "H": 262144,
+        "product_mod_N": 645847237,
+        "gcd": 1,
+        "block_size": 512,
+        "full_blocks": 512,
+        "tail_terms": 0,
+        "status": "certified"
+      },
+      "blocked_seconds": 0.03266357299980882,
+      "linear_seconds": 0.02849038099975587,
+      "linear_over_blocked_time_ratio": 0.8722371248216668,
+      "blocked_python_traced_peak_bytes": 466642,
+      "linear_python_traced_peak_bytes": 200,
+      "separate_memory_pass_seconds": {
+        "blocked": 0.4275919410001734,
+        "linear": 0.6639635539995652
+      },
+      "cost": {
+        "model": "classical bit arithmetic; M_int(s) denotes s-bit integer multiplication; no unit-cost big integers",
+        "parameters": {
+          "N_bits": 30,
+          "H": 262144,
+          "B": 512,
+          "Q_distinct_inputs": 1
+        },
+        "T_build": {
+          "seconds": 0.0,
+          "bound": "no reusable index"
+        },
+        "T_setup": {
+          "seconds": null,
+          "included_in": "T_online",
+          "bound": "block polynomial and evaluation-point setup included in total guard call"
+        },
+        "T_online": {
+          "seconds": 0.03266357299980882,
+          "includes_setup": true,
+          "bound": "O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3), with P as in hh_collision.cost_record"
+        },
+        "T_verify": {
+          "seconds": 0.02849038099975587,
+          "bound": "O(H*M_int(b)) independent linear product oracle"
+        },
+        "S_index": {
+          "bytes": 0,
+          "bound": "no retained index"
+        },
+        "S_peak": {
+          "python_traced_peak_bytes": 466642,
+          "bound": "O(sqrt(H)*(b+log(H+2))*log(H+2)) bits for product/remainder trees, conservatively"
+        }
+      }
+    },
+    {
+      "N": 1000000007,
+      "alpha": 5,
+      "H": 1048576,
+      "product_mod_N": 742314958,
+      "blocked_result": {
+        "H": 1048576,
+        "product_mod_N": 742314958,
+        "gcd": 1,
+        "block_size": 1024,
+        "full_blocks": 1024,
+        "tail_terms": 0,
+        "status": "certified"
+      },
+      "blocked_seconds": 0.0757346950003921,
+      "linear_seconds": 0.12261650999971607,
+      "linear_over_blocked_time_ratio": 1.6190269202124767,
+      "blocked_python_traced_peak_bytes": 970418,
+      "linear_python_traced_peak_bytes": 200,
+      "separate_memory_pass_seconds": {
+        "blocked": 0.9826187600001504,
+        "linear": 2.6541975649997767
+      },
+      "cost": {
+        "model": "classical bit arithmetic; M_int(s) denotes s-bit integer multiplication; no unit-cost big integers",
+        "parameters": {
+          "N_bits": 30,
+          "H": 1048576,
+          "B": 1024,
+          "Q_distinct_inputs": 1
+        },
+        "T_build": {
+          "seconds": 0.0,
+          "bound": "no reusable index"
+        },
+        "T_setup": {
+          "seconds": null,
+          "included_in": "T_online",
+          "bound": "block polynomial and evaluation-point setup included in total guard call"
+        },
+        "T_online": {
+          "seconds": 0.0757346950003921,
+          "includes_setup": true,
+          "bound": "O(P(ceil(sqrt(H)),b)*log(2+H)^2 + sqrt(H)*b^3), with P as in hh_collision.cost_record"
+        },
+        "T_verify": {
+          "seconds": 0.12261650999971607,
+          "bound": "O(H*M_int(b)) independent linear product oracle"
+        },
+        "S_index": {
+          "bytes": 0,
+          "bound": "no retained index"
+        },
+        "S_peak": {
+          "python_traced_peak_bytes": 970418,
+          "bound": "O(sqrt(H)*(b+log(H+2))*log(H+2)) bits for product/remainder trees, conservatively"
+        }
+      }
     }
   ],
-  "order_guard_checks": 120,
-  "public_api_fixture": {
-    "N": 100160063,
-    "factor_pair": [
-      10007,
-      10009
-    ],
-    "mode": "collision"
-  },
-  "elapsed_seconds": 0.009789618000013434,
-  "hardware": {
-    "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39"
-  },
-  "reproduce": "python problems/rsa/code/atlas-maps/check_hh_batch.py"
+  "reproduce": "python problems/rsa/code/atlas-maps/check_hh_collision.py",
+  "source_bytes": 37244
 }

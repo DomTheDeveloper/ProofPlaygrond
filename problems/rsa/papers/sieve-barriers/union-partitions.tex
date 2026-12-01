@@ -1,0 +1,264 @@
+% Input sections: elementary optimization and conditional collision proof.
+% Uses theorem/lemma/corollary environments and standard amsmath notation.
+\section{Union-mask batches with a certified baseline option}
+\label{sec:union-partitions}
+Separate lists for every occupied exact mask are not mandatory.  The
+following construction allows a collision group to use a sound superset of
+its rows' predicates, and optimizes a declared list-work bound.  It retains
+the original common index coordinate; it introduces no phase enlargement.
+
+Let $I=[i_0,i_1)\cap\mathbb Z$ have length $J>0$.  There are $R$ rows,
+all with the same $N$, $s=m^2$, unit $\beta\pmod N$, and
+$\alpha=\beta^s$.  Row $h$ has candidate sum
+$u_h(i)=si+j_h$ and giant value
+$v_h=\beta^{a_hN+b_h-j_h}\pmod N$.  The row is supplied with a certified
+subinterval $I_h\subseteq I$, possibly empty.  The unqualified common-window
+case is $I_h=I$ for every row.  Coverage remains the caller's obligation:
+a true witness means that $N=pq$ with $p$ prime and $q>1$ an integer, and
+$u_h(i_*)=a_hq+b_hp$ for some $i_*\in I_h$.
+
+Let $\ell_1,\ldots,\ell_F$ be distinct fresh primes and
+$L=\prod_f\ell_f$, with the empty product $L=1$ permitted.  For each row
+and prime, let $A_{h,f}\subseteq\mathbb Z/\ell_f\mathbb Z$ be its sound
+local mask in the \emph{original} index $i$.  Thus every true row witness
+passes every $A_{h,f}$.  For example, these are the translated quadratic
+masks, with the exact degenerate coefficient branches retained.
+
+For a nonempty group $G$ of rows, define
+\[
+ U_{G,f}=\bigcup_{h\in G}A_{h,f},\qquad
+ I_G=\bigcup_{h\in G}I_h,\qquad
+ S_G=\prod_f|U_{G,f}|,\qquad W_G=|I_G|.
+\]
+Merge $I_G$ into disjoint integer intervals.  A filtered group uses
+\[
+ B_G=\{i\in I_G:i\bmod\ell_f\in U_{G,f}\text{ for every }f\}.
+\]
+An unfiltered group uses $B_G=I_G$.  A product of local unions may admit
+cross-prime combinations supplied by different rows.  These are false
+positives only: every true witness of a row in $G$ still lies in $B_G$.
+
+\begin{lemma}[Period bound and enumeration budget]
+\label{lem:union-budget}
+Write the lengths of the disjoint components of $I_G$ as
+$J_{G,1},\ldots,J_{G,t_G}$, and define
+\[
+ \overline d_G
+ =\sum_{r=1}^{t_G}\left(
+ \left\lfloor\frac{J_{G,r}}L\right\rfloor S_G
+ +\min(J_{G,r}\bmod L,S_G)\right),\qquad
+ e_G=\min(S_G,W_G).
+\]
+For a filtered group,
+\[
+ \boxed{\quad |B_G|\leq\overline d_G\leq W_G,
+ \qquad e_G\leq\overline d_G.\quad}
+\]
+If every component length is divisible by $L$, then
+$|B_G|=\overline d_G$.  Without enumerating the interval or a complete CRT
+period, these bounds can be calculated from local mask cardinalities and
+interval endpoints.
+\end{lemma}
+\begin{proof}
+CRT gives exactly $S_G$ accepted residues per period.  A component of length
+$qL+r$ contains $q$ full periods and a remainder with $r<L$ distinct
+residues, at most $\min(r,S_G)$ of which are accepted.  This proves the
+first bound, its upper bound by the interval length, and exactness for full
+periods.
+For the second bound, if any component has length at least $L$, its bound
+alone is at least $S_G$.  Otherwise all component bounds are
+$\min(J_{G,r},S_G)$, whose sum is at least
+$\min(\sum_rJ_{G,r},S_G)=e_G$.
+\end{proof}
+
+There is an enumeration algorithm realizing this budget up to the stated
+local arithmetic and logarithmic factors.  If $S_G=0$ or $W_G=0$, return
+an empty list immediately.  If $S_G\leq W_G$, construct the $S_G$ CRT
+residues and enumerate their occurrences in the disjoint intervals.  The
+intermediate CRT lists have at most $S_G$ entries each, so their construction
+uses $O(FS_G)$ arithmetic operations.  Sorted residues allow the two
+boundary pieces of each interval to be found by binary search; full
+periods contribute output.  The resulting bound is
+\[
+ O(FS_G+S_G\log(2+S_G)+t_G\log(2+S_G)+|B_G|)
+\]
+small-integer or index operations, with their operand bit lengths charged.
+Equivalently, one can step along each accepted residue progression.
+If $S_G>W_G$, scan the $W_G$ interval positions and test their $F$ local
+masks, using $O(FW_G+|B_G|)$ operations.  Thus the principal preparation
+count is $e_G=\min(S_G,W_G)$, not the potentially enormous $L$.
+An unfiltered group has exact baby count $W_G$ and preparation count
+$\min(1,W_G)$, using the single residue modulo one.
+
+\begin{theorem}[A deterministic hierarchy optimizer]
+\label{thm:union-optimizer}
+Fix a binary hierarchy whose leaves partition the rows, for example by
+lexicographically sorting their occupied raw mask signatures, combining
+identical signatures, and recursively bisecting the resulting list.
+For every node $G$, consider the following choices:
+\begin{enumerate}
+\item one filtered batch, with declared cost
+$C_{\rm filt}(G)=\overline d_G+e_G$;
+\item one unfiltered batch, with declared cost
+$C_{\rm unfilt}(G)=W_G+\min(1,W_G)$;
+\item the optimized batches of both children, when the node is internal.
+\end{enumerate}
+A bottom-up dynamic program finds the least sum of these declared costs
+over all cuts of this fixed hierarchy and all filtered/unfiltered choices.
+It may prefer an unfiltered batch on a tie, then prefer one batch to a
+split on a tie.  Let $\mathcal P$ be the chosen cut, and let $\overline D$
+and $E$ be its summed candidate and preparation bounds, respectively.
+If $W_*$ is the length of the union of all row intervals, then
+\[
+ \boxed{\quad
+ D:=\sum_{G\in\mathcal P}|B_G|\leq\overline D\leq W_*\leq J,
+ \quad E\leq\overline D,
+ \quad \overline D+E\leq W_*+\min(1,W_*)\leq J+1.
+ \quad}
+\]
+The optimizer enumerates no candidate indices or complete CRT residue
+lists.  If every component of every node interval union has length
+multiple of $L$, its filtered candidate bounds are exact; its optimality
+then concerns the exact baby-plus-preparation objective within the specified
+hierarchy.  It is not an optimization over all possible row partitions.
+\end{theorem}
+\begin{proof}
+For a leaf, take the better of its two batch choices.  For an internal
+node, take the minimum of its two batch choices and the sum of the two
+already optimal child costs.  Every legal cut either takes this node or
+cuts both children, so induction proves optimality.
+The unfiltered root is an available choice.  Therefore the selected cost
+is at most $W_*+\min(1,W_*)$.  For every selected batch, the preparation
+bound is at most its candidate bound, by Lemma~\ref{lem:union-budget} or
+by $\min(1,W_G)\leq W_G$ in the unfiltered case.  Also, a positive
+candidate bound has a positive integer preparation bound.  If
+$\overline D>0$, then $E\geq1$, whence
+$\overline D\leq W_*$.  If $\overline D=0$, that inequality is immediate.
+Summing the valid candidate bounds gives $D\leq\overline D$.
+\end{proof}
+
+The same recurrence with the candidate bound alone as its objective gives
+$D\leq\overline D\leq W_*$.  The displayed work objective also controls
+the extra CRT/direct-scan preparation count.  More generally a declared
+weight $\lambda\geq0$ on preparation yields objective
+$\overline D+\lambda E$ and an explicit root baseline
+$W_*+\lambda\min(1,W_*)$.  None of these record-count comparisons is a
+measured wall-time guarantee; planning, mask compilation, arithmetic
+operand sizes and polynomial arithmetic must still be charged.
+
+\subsection{Conditional collision correctness for union groups}
+\begin{theorem}[Sound union batches under the common order guard]
+\label{thm:union-collisions}
+For a chosen row partition, let $H$ be the maximum difference of two
+indices in any one nonempty $I_G$, with $H=0$ if all groups are empty.
+Then $H\leq J-1$.  Suppose $\operatorname{ord}_p(\alpha)>H$ for every
+prime divisor $p$ of $N$.  For either of the sound batch types above, the batched collision algorithm returns a proper factor whenever
+the supplied rows and their certified intervals contain a true witness.
+There are at most $R$ whole-modulus matches to verify and at most one
+additional refinement scan of at most $R$ individual differences.
+With fast ring-valid product/remainder trees and operands of $O(\log N)$
+bits, the collision stage uses $O((D+R)(\log N)^3)$ bit operations, apart
+from the separately charged mask planning and enumeration.  For the
+optimizer, $D\leq J$, and the order-guard span is at most the common
+baseline bound $J-1$.
+\end{theorem}
+\begin{proof}
+Every true row witness $i_*$ lies in its row interval and local masks,
+hence in its group's $B_G$.  Fermat's theorem gives
+$\alpha^{i_*}\equiv v_h\pmod p$ for the corresponding prime factor.
+All baby indices lie in the original common interval $I$.
+Within each group the guard makes their values distinct modulo every
+prime divisor of $N$, since the difference of two of its distinct indices
+has absolute value at most $H$.
+
+First sort and match whole-modulus equalities $\alpha^i=v_h\pmod N$
+within each group.  There is at most one such baby index per row, so at
+most $R$ matches in total.  Test each proposed integer weighted sum by
+exact weighted recovery (linear for an axis row, quadratic otherwise)
+and product verification.  Remove a matched
+row if this does not return a factor; a match outside its own certified
+subinterval may also be discarded.  This removal is safe even when the
+union mask admitted a false-positive baby.  If the removed row had a true
+witness $i_*$, the equality at $i$ together with its witness congruence
+would imply $\alpha^{i-i_*}=1\pmod p$.  The guard forces $i=i_*$, at
+which exact recovery would have succeeded.
+
+For each group, form the product of $X-v_h$ for its remaining giants and
+evaluate it at its baby values.  A proper nontrivial gcd gives a factor.
+If an evaluation has gcd $N$, inspect that group's individual differences.
+At least one is a nonunit, and none is zero modulo $N$, because all such
+matches were already removed.  A proper factor therefore appears in this
+one scan, and the algorithm stops.  The scan has at most $R$ differences.
+If a true witness remains, one of its group's evaluations is divisible by
+its prime factor, so one of these cases must occur.
+The ring-valid product/remainder tree proof applies to arbitrary finite
+baby sets and giant groups; its size sum is $D+R$, because the row groups
+form a partition.  This proves the stated bound.
+\end{proof}
+
+\subsection{Charged setup, interval work and memory}
+Let $K\leq R$ be the number of occupied raw mask signatures and let
+$P=\sum_f\ell_f$ be the length of one direct-byte mask signature.
+A balanced binary hierarchy has at most $2K-1$ nodes.  Direct byte-mask
+normalization and comparison sorting cost
+$O(RP\log(2R))$ small-symbol operations; the actual big-integer residue
+reductions are additional row-compilation costs.  Bottom-up unions and
+cardinality calculations take $O(KP)$ further mask-symbol operations,
+plus the multiplication and division costs for the counts and endpoints.
+No $L$-entry object is required at this stage.
+
+Store each input row interval once at a leaf.  Sorting and merging the
+initial leaf interval lists costs at most $O(R\log(2R))$ endpoint
+operations.  Merge the resulting sorted disjoint interval lists linearly
+at each internal node.  In a balanced hierarchy, each row
+interval participates in at most $O(\log(2K))$ levels, so all interval
+merges use $O(R\log(2K))$ endpoint operations.  The stored node intervals
+use at most that many endpoint records.  Nodes can store ranges of rows
+in a single sorted record array rather than duplicating all row records.
+The mask hierarchy uses $O(KP)$ bytes in the direct-byte representation,
+in addition to $O(R)$ row records and the stated interval records.
+
+For a chosen cut, the sum of its numbers of interval components is at
+most $R$, because each row contributes at most one interval and appears
+in exactly one selected node.  Its CRT/direct preparation counts sum to
+$E\leq J$.  Consequently the combined enumeration bound is
+\[
+ O\bigl(FE+E\log(2+J)+R\log(2+J)+D\bigr)
+\]
+index or small-residue operations, with the corresponding bit lengths
+charged.  Empty groups are skipped before enumeration.  A selected CRT
+list has at most $E$ entries, and it may be released before the next group.
+These costs, the $O((D+R)(\log N)^3)$ collision stage, and the existing
+$O((\sqrt J+1)(\log N)^3)$ order guard give an explicit total bound.
+For fixed fresh primes, the added planning and enumeration preserve the
+unfiltered baseline's order up to the displayed logarithmic factors.
+They do not prove a smaller deterministic factoring exponent or universal
+wall-time improvement.
+
+The six-part accounting is therefore: shared flags/templates in
+$T_{\rm build}$ and $S_{\rm index}$; row compilation, the hierarchy,
+interval merges and the order guard in $T_{\rm setup}$; selected CRT or
+scan enumeration and collision trees in $T_{\rm online}$; the at most $R$
+whole-modulus exact recoveries and returned-factor checks in
+$T_{\rm verify}$; and all retained rows, masks, intervals, the current
+CRT list and collision trees in $S_{\rm peak}$.  Shared precomputation on
+$Q$ inputs amortizes as $T_{\rm build}/Q$, without deleting its storage.
+
+\subsection{Small exact examples of useful choices}
+For $L=35$ and a full period $J=35$, use centered generic masks with
+$c\bmod35$.  The classes $c=17$ and $c=33$ each have $2\cdot3=6$
+accepted residues, while their product of local unions has $4\cdot5=20$.
+Separate filtered groups therefore have declared cost $12+12=24$,
+versus $20+20=40$ for their filtered union and $35+1=36$ unfiltered.
+The optimizer splits, constructing twelve baby entries.
+For $c=17$ and $c=12$, the union has $2\cdot5=10$ residues, so its cost
+is twenty and it beats the separate cost twenty-four.  The optimizer
+merges, constructing ten baby entries.
+
+Finally, the complete centered family has twenty-four unit $c$ classes.
+Its separate lists contain $35\varphi(35)/4=210$ entries.  Their total
+union is the whole period, and the optimizer chooses the unfiltered root,
+constructing thirty-five entries.  This recovers the shared-list baseline
+instead of paying the separate-list obstruction.  It does not create a
+speedup on complete occupancy; sparse actual occupancy is what permits
+the other two examples to save work.
