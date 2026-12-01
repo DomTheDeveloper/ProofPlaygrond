@@ -1,0 +1,63 @@
+{
+  "schema": "rsa-candidate-location-independent-audit-v1",
+  "status": "passed",
+  "auditor": "factoring_benchmark",
+  "scope": "Independent bounded correctness audit of candidate_location.c before the subsequent counter-safe candidate cap addition; no performance measurements.",
+  "harness": "problems/rsa/code/candidate-location/check_limits.c",
+  "compile_command": "cc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer /workspace/scratch/0ef598497496/audit_candidate_boundaries.c problems/rsa/code/candidate-location/candidate_location.c -lgmp -o /workspace/scratch/0ef598497496/audit_candidate_boundaries",
+  "working_directory": "/workspace/scratch/0ef598497496/math-hilo",
+  "run_command": "ASAN_OPTIONS=detect_leaks=0 /workspace/scratch/0ef598497496/audit_candidate_boundaries",
+  "sanitizers": {
+    "address": "passed",
+    "undefined_behavior": "passed",
+    "leak": "not run: LeakSanitizer is blocked by this host's ptrace environment"
+  },
+  "truncated_window_cases": 15120,
+  "truncated_hilo_cases": 20160,
+  "plan_caps": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    9
+  ],
+  "candidate_caps": [
+    0,
+    1,
+    2
+  ],
+  "moduli": [
+    1,
+    4,
+    7,
+    12
+  ],
+  "window_weights": [
+    1,
+    2
+  ],
+  "hilo_weight": 2,
+  "oracle": "Brute proper-divisor enumeration for windows and explicit distinct-prime products for Hilo comparisons.",
+  "verified_properties": [
+    "EMPTY never excludes a window containing a proper divisor",
+    "LIMIT always carries UNKNOWN direction",
+    "Every non-LIMIT Hilo comparison agrees with its larger prime",
+    "Returned factor pair is proper and multiplies exactly to N",
+    "Coprime-modulus window factors meet the requested source interval",
+    "Proper-modulus-gcd factor results may be outside that interval as documented",
+    "Planning and candidate counters remain within their declared caps",
+    "Planning count equals residue labels plus weight-pair trials",
+    "Candidate count equals discriminant square tests",
+    "Root divisibility tests are at most twice the square-root count",
+    "Completed branches never exceed eligible branches"
+  ],
+  "review_findings": [
+    {
+      "finding": "Derived uint64 root/division counters could theoretically overflow with the former UINT64_MAX candidate cap.",
+      "resolution": "Owner subsequently added CL_MAX_CANDIDATES = UINT64_MAX/2 - 1, API rejection, CLI rejection, and boundary checks. Those owner checks are recorded separately."
+    }
+  ],
+  "reproduce_command": "make -C problems/rsa/code/candidate-location check_limits && problems/rsa/code/candidate-location/check_limits",
+  "retention_note": "The retained harness has the same exact checks as the audited scratch harness; only its include path, introductory comment, and JSON schema label changed. The owner separately validated the subsequent counter-safe cap fix."
+}

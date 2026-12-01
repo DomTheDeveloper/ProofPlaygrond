@@ -1,0 +1,1022 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.86in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,xcolor,hyperref,fancyhdr}
+\definecolor{navy}{HTML}{173F72}
+\definecolor{wine}{HTML}{73374B}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy,
+ pdftitle={Locating the Sawtooth},pdfauthor={@domthedeveloper}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.52em}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.5em,topsep=4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Locating the Sawtooth}
+\fancyhead[R]{\small @domthedeveloper}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\isqrt}{\operatorname{isqrt}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\F}{F_{a,b}}
+\newcommand{\repo}{https://github.com/DomTheDeveloper/math}
+\newcommand{\newsection}[1]{\clearpage\section{#1}}
+\begin{document}
+\thispagestyle{empty}
+\vspace*{.35in}
+{\color{wine}\sffamily\bfseries\LARGE Locating the Sawtooth\par}
+\vspace{.15in}
+{\color{navy}\Large Exact congruence lifts, discrete envelopes,\\
+and factor windows chosen from a work budget\par}
+\vspace{.2in}
+{\large @domthedeveloper\par}
+November 30, 2026
+
+\vspace{.2in}
+\textbf{Abstract.}
+For a public integer \(N\), candidate location asks for a small, complete
+description of the divisors in a specified region. We study
+\(\F(x)=aN/x+bx\), with positive integer weights.
+On the residue branch \(x\equiv r\pmod m\), its exact first-lift image has
+step
+\[
+ \boxed{D=m\gcd(br^2-aN,m).}
+\]
+This includes full stationary lifting to \(m^2\), but also permits intermediate
+steps and smaller coefficients. We prove the sharp modular-image statement,
+compute the exact range hull on a source arithmetic progression from at most
+four endpoint or neighboring-point evaluations, and give a complete quadratic
+decoder for every remaining scalar target.
+
+A second construction reverses the usual window-selection problem. Given a
+budget \(K\), it computes a complete strict sublevel interval whose residue
+branch requires at most \(K\) scalar targets. Even \(K=0\) can produce a
+nonempty certified divisor-free cell. All formulas use public inputs and
+exact integer arithmetic.
+
+The accompanying C/GMP implementation combines these statements with explicit
+planning and candidate caps. It returns a factor, a completely excluded
+interval, an exhausted budget, or invalid input. A sawtooth comparator
+returns a direction only after a proper factor or complete side exclusion.
+Correctness checks are separate from performance benchmarking, which is
+deferred.
+
+\textbf{Scope and attribution.}
+Weighted factor sums, rational tangency, stationary square-modulus lifts,
+and quadratic recovery have classical antecedents in Lehman, Hiary, and
+Harvey--Hittmeir. This note gives a complete treatment of the intermediate
+lift, the discrete source envelope, and inverse budget planning, together
+with exact examples and an implementation. It claims neither publication
+priority nor a new general factoring exponent. It does not claim an
+RSA-challenge factorization.
+
+\vfill
+\href{\repo/tree/main/problems/rsa/code/candidate-location}{C/GMP implementation}
+\quad\(\cdot\)\quad
+\href{\repo/tree/main/problems/rsa/artifacts/candidate-location}{Correctness evidence}
+\quad\(\cdot\)\quad
+\href{https://domthedeveloper.com/math/problems/rsa/}{RSA collection}
+
+\newsection{The problem and its public inputs}
+Let \(N\ge2\). A \emph{divisor-location query} specifies an inclusive interval
+\[
+             I=[L,U]\cap\Z,\qquad 2\le L\le U<N.
+\]
+Its desired output is a proper divisor in \(I\), or a certificate that none
+exists. The implementation may also return an immediately verified proper
+factor from \(\gcd(N,m)\), even when that factor is outside \(I\); this is a
+global factor witness and makes no separate interval-existence claim.
+A finite computation may instead return an explicit budget
+exhaustion. The empty conclusion is permitted only when the entire requested
+region has been covered.
+
+The local theorems below do not require \(N\) to be semiprime. When we discuss
+sawtooth directions, we additionally assume
+\[
+             N=pq,\qquad p>q\text{ distinct odd primes}.
+\]
+Then the larger factor lies in the unconditional integer domain
+\[
+      \mathcal P_N=
+      \left[\isqrt(N)+1,\floor{N/3}\right]\cap\Z.
+\]
+The lower endpoint follows from \(p>\sqrt N\), and the upper endpoint follows
+from \(q\ge3\). An extra balance condition such as \(p<2q\) is not silently
+added.
+
+For an integer cut \(R\), the sought answer is the sign of \(p-R\).
+A proper divisor of a promised semiprime immediately gives both factors and
+therefore that sign. Without a factor, an exclusion of all possible larger
+factors below \(R\) proves the higher direction, while an exclusion of all
+possible larger factors above \(R\) proves the lower direction.
+
+Our basic coordinate is
+\[
+             \F(x)=\frac{aN}{x}+bx,\qquad a,b\in\Z_{>0}.
+\]
+If \(x\mid N\), its value is an integer. The source coordinate \(x\) may be
+the smaller or the larger factor: every statement explicitly names its
+source interval, so no orientation switch is hidden in the notation.
+
+\textbf{Parameters and information.}
+The integer \(N\), interval endpoints, modulus \(m\), weights \(a,b\), residue
+label \(r\), and work caps are inputs. A single residue label is a branch to
+investigate, not a claim that the unknown factor has that residue.
+Complete exclusion of an interval requires every possible residue branch.
+The algorithms derive cofactor residues from \(N\); they do not receive
+factor labels, a true factor sum, or a factor-derived interval.
+
+If \(\gcd(N,m)\) is a proper divisor, the modulus has already exposed a
+factor. Otherwise the branch construction below uses \(\gcd(N,m)=1\).
+The degenerate case \(N\mid m\) is not interpreted as a useful split.
+
+\newsection{What the earlier Hilo formulas actually decide}
+The historical comparator catalogue contains several different computational
+tasks. Their assumptions must be retained when comparing them.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.24\linewidth}p{.32\linewidth}p{.35\linewidth}@{}}
+\toprule
+Family & Exact statement & Remaining cost or condition\\
+\midrule
+Cofactor prefix &
+\(p>R\iff q\le\floor{(N-1)/R}\), after equality &
+Find or completely exclude a divisor in the prefix.\\[5pt]
+Fixed small cutoff &
+If \(131R>N\), only primes below \(131\) can be the relevant small factor &
+Linear input-bit work for this fixed cap; does not settle typical interior cuts.\\[5pt]
+Half-sum exhaustion &
+Every admissible \(h\) with \(h^2-N\) square yields a factor &
+All lower-side centers must be tested or soundly rejected.\\[5pt]
+CRT prefix ranks &
+Count the modular survivors in an interval exactly &
+Building and querying the residue representation can dominate.\\[5pt]
+Analytic or rounded hints &
+A sufficiently precise supplied reading determines a direction or factor &
+Produce the reading from \(N\) at the stated precision.\\[5pt]
+Weighted local windows &
+Integer weighted sums decode by a quadratic &
+Choose and cover productive source cells.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The shipped historical stateful comparator combines small-cofactor batches,
+wheel-filtered half-sums, and reused exclusions. Its batched products are
+ordinary products, not an implementation of the asymptotically faster
+factorial-product/multipoint algorithms mentioned in the catalogue.
+Its bounded-work interface can abstain. These distinctions concern the
+audited source, not a timing comparison \cite{catalogue}.
+
+The fixed-cap rule can be reconstructed without a hidden geometric oracle.
+For \(R>\sqrt N\) and \(R\nmid N\),
+\[
+      131R>N\implies \floor{(N-1)/R}<131.
+\]
+Testing the fixed primes through \(127\) settles whether the smaller factor
+lies below that cutoff. A fixed number of fixed-word remainder computations
+costs \(O(B)\) bit operations for a \(B\)-bit input. The same bound does not
+extend to a cutoff that grows like \(\sqrt N\).
+
+Existing HH covering code already constructs public source cells, stationary
+rows, and exact continuous source bounds. The present note therefore does
+not call those operations newly discovered. It studies a less restrictive
+lift and sharper discrete bounds within a complete, explicitly costed local
+query.
+
+\newsection{The partial-stationarity lift}
+Fix \(m\ge1\), \(\gcd(N,m)=1\), and a unit residue \(r\bmod m\).
+For \(m>1\), choose an integer representative \(r\) coprime to \(m\).
+For \(m=1\), every integer is in the unique branch, and all residues below
+are interpreted modulo \(1\).
+
+Define
+\[
+ \begin{split}
+ g&=\gcd(br^2-aN,m),\\
+ D&=mg,\\
+ \tau&=\bigl(br+aNr^{-1}\bigr)\bmod D.
+ \end{split}                                                    \tag{3.1}
+\]
+The inverse in the last line is taken modulo \(D\). It exists because
+every prime dividing \(D\) divides \(m\), and \(r\) is a unit modulo \(m\).
+For \(D=1\), set \(\tau=0\).
+
+\begin{theorem}[Public branch lift]\label{thm:lift}
+Every divisor \(x\) of \(N\) with \(x\equiv r\pmod m\) satisfies
+\[
+                   \boxed{\F(x)\equiv\tau\pmod D.}
+\]
+\end{theorem}
+\begin{proof}
+Work first modulo \(m^2\), and let \(v=r^{-1}\pmod{m^2}\).
+For any integer \(z\),
+\[
+ (r+mz)^{-1}\equiv v-mzv^2\pmod{m^2},
+\]
+because multiplying the right side by \(r+mz\) gives \(1\) modulo \(m^2\).
+Consequently,
+\[
+ b(r+mz)+aN(r+mz)^{-1}
+ \equiv br+aNv+mz(b-aNv^2)\pmod{m^2}.                 \tag{3.2}
+\]
+Multiplication by the unit \(r^2\) shows
+\[
+        \gcd(b-aNv^2,m)=\gcd(br^2-aN,m)=g.
+\]
+The varying term in (3.2) is divisible by \(mg=D\). Its constant term is
+\(\tau\) modulo \(D\).
+
+If \(x\mid N\), then \(N/x\) is an integer and its residue modulo \(m^2\)
+equals \(Nx^{-1}\). Thus the modular calculation applies to the actual
+integer \(\F(x)\). The case \(m=1\) is the trivial congruence modulo \(1\).
+\end{proof}
+
+The construction interpolates between two familiar extremes:
+\[
+ g=1\Longrightarrow D=m,\qquad
+ g=m\Longrightarrow D=m^2.
+\]
+Full stationarity is the condition \(br^2\equiv aN\pmod m\).
+The intermediate values are useful because forcing full stationarity can
+require larger coefficients and a wider archimedean image.
+
+\newsection{Sharpness at the first lifting level}
+The modulus \(D\) is not merely a necessary divisor of a convenient
+congruence. It describes the entire modular image of the first lifts.
+
+\begin{theorem}[Exact first-lift image]\label{thm:sharp}
+With the preceding notation, let
+\[
+ \mathcal X=\{r+mz\bmod m^2:z\in\Z/m\Z\}.
+\]
+The map \(x\mapsto bx+aNx^{-1}\) sends \(\mathcal X\) onto exactly the
+\(m/g\) residue classes modulo \(m^2\) satisfying
+\[
+                      u\equiv\tau\pmod{mg}.
+\]
+Each image value has exactly \(g\) preimages in \(\mathcal X\).
+\end{theorem}
+\begin{proof}
+Equation (3.2) reduces the assertion to the image of multiplication by
+\(c=b-aNv^2\) on \(\Z/m\Z\). Write \(c=gc'\) and \(m=gm'\), where
+\(\gcd(c',m')=1\). The congruence
+\[
+                     cz\equiv w\pmod m
+\]
+has a solution exactly when \(g\mid w\). When it has a solution, dividing
+by \(g\) determines a unique \(z\bmod m'\), hence exactly \(g\) choices
+modulo \(m\). Multiplying these image classes by \(m\) and adding the constant
+term in (3.2) gives the claimed image modulo \(m^2\).
+\end{proof}
+
+\textbf{What sharpness means.}
+This theorem is exact for the declared modular first-lift map. It does not
+assert that every such class contains an actual integer factor of \(N\), or
+that a finer lift modulo a higher power cannot add restrictions. It also
+does not establish an information-theoretic or computational lower bound
+for unrestricted factoring.
+
+\textbf{Representative independence.}
+Replacing \(r\) by \(r+km\) leaves \(br^2-aN\bmod m\) unchanged, so \(g\) and
+\(D\) remain unchanged. Equation (3.2) shows that the corresponding constant
+weighted residue changes by a multiple of \(D\). Thus \(\tau\) is independent
+of the chosen representative.
+
+\textbf{Composite moduli.}
+No primality or squarefreeness condition on \(m\) was used. Prime powers and
+their products are handled by the same inverse and gcd formulas. The
+implementation must use exact arithmetic for \(D\), since \(D\) can be \(m^2\).
+
+\newsection{The old upper-edge formula as a special case}
+For \(a=b=1\), the weighted coordinate is the ordinary factor sum.
+Suppose \(x\equiv r\pmod m\) and \(N/x\equiv s\pmod m\), where
+\(rs\equiv N\pmod m\). Since \(r\) is a unit,
+\[
+       \gcd(r^2-N,m)=\gcd(r-s,m).
+\]
+The sum therefore receives the lift
+\[
+                  D=m\gcd(r-s,m).                         \tag{5.1}
+\]
+Equal factor residues give the full square-modulus lift, while partially
+equal residues give an intermediate lift.
+
+For the historical case \(p,q\equiv-1\pmod m\),
+\[
+      J=(p+1)(q+1)=N+1+p+q\equiv0\pmod{m^2}.
+\]
+If a certified public upper bound \(K_0\) satisfies
+\[
+                 K_0-m^2<J\le K_0,
+\]
+then
+\[
+                  J=m^2\floor{K_0/m^2}.                    \tag{5.2}
+\]
+This is exact rounding in one residue class.
+
+If \(p,q<U_0\) for an integer \(U_0\), then \(p\in[\sqrt N,U_0)\), and \(x+N/x\) is increasing
+on \([\sqrt N,\infty)\). Consequently
+\[
+        K_0=N+1+U_0+\floor{N/U_0}
+\]
+is an upper bound for \(J\). The explicit sufficient width condition
+\[
+ K_0-\left(N+1+\ceil{\sqrt{4N}}\right)<m^2
+\]
+then justifies (5.2). The factor-congruence assumption must still be
+established separately.
+
+\begin{proposition}[Residue-class rounding]
+Let an unknown integer \(u\) satisfy \(u\equiv\tau\pmod D\) and
+\(A\le u\le B\). Define
+\[
+ j_{\min}=\ceil{(A-\tau)/D},\qquad
+ j_{\max}=\floor{(B-\tau)/D}.
+\]
+There are exactly \(\max(0,j_{\max}-j_{\min}+1)\) admissible integers.
+If this number is one, the unknown integer is determined.
+\end{proposition}
+\begin{proof}
+The allowed integers are precisely \(\tau+Dj\) with
+\(j_{\min}\le j\le j_{\max}\).
+\end{proof}
+
+The new branch-based formulation avoids assuming the hidden factor residues.
+It examines all public unit branches for a complete interval query.
+In particular, \(N\equiv1\pmod m\) alone is never substituted for
+\(p,q\equiv-1\pmod m\).
+
+\newsection{The exact discrete source envelope}
+For a source interval \([L,U]\) and residue \(r\bmod m\), define the first
+and last eligible integers
+\[
+  A=L+((r-L)\bmod m),\qquad Z=U-((U-r)\bmod m).
+\]
+If \(A>Z\), the source branch is empty. Otherwise its integers form
+\(\mathcal A=\{A,A+m,\ldots,Z\}\).
+
+\begin{theorem}[Range hull without an AP scan]\label{thm:envelope}
+For \(a,b>0\), the maximum of \(\F\) on \(\mathcal A\) occurs at \(A\) or
+\(Z\). The minimum occurs at one of the eligible points immediately below
+or above \(\sqrt{aN/b}\), clamped to \(A,Z\). Thus both extrema are computable
+with a constant number of exact rational evaluations and one integer root.
+\end{theorem}
+\begin{proof}
+For \(x>0\),
+\[
+ \F'(x)=b-\frac{aN}{x^2},\qquad
+ \F''(x)=\frac{2aN}{x^3}>0.
+\]
+The function decreases before \(\sqrt{aN/b}\) and increases after it.
+Hence the largest value on the finite ordered progression is at an endpoint,
+and a minimum is at one of the two progression points bracketing that
+critical point. If the critical point lies outside the source interval,
+monotonicity gives the nearer endpoint.
+\end{proof}
+
+The integer
+\[
+                 t=\isqrt\!\left(\floor{aN/b}\right)
+\]
+equals \(\floor{\sqrt{aN/b}}\). Form
+\(j=\floor{(t-A)/m}\), clamp \(j,j+1\) to the available index range, and
+evaluate their source points. No floating-point root is required.
+
+For two consecutive eligible points \(x,x+m\), the exact comparison is
+\[
+ \F(x+m)-\F(x)
+ =m\left(b-\frac{aN}{x(x+m)}\right).                  \tag{6.1}
+\]
+It can therefore be decided by comparing \(bx(x+m)\) with \(aN\).
+
+Set
+\[
+ J_{\rm lo}=\ceil{\min_{x\in\mathcal A}\F(x)},\qquad
+ J_{\rm hi}=\floor{\max_{x\in\mathcal A}\F(x)}.
+                                                               \tag{6.2}
+\]
+Every divisor in the source branch maps to an integer in this interval.
+These are the integer points in the exact real range hull
+\(\operatorname{conv}(\F(\mathcal A))\); this does not assert that every
+integer between the endpoints is attained.
+
+\newsection{A complete local quadratic decoder}
+Combine the source hull with the modular lift. Define
+\[
+ j_0=\ceil{(J_{\rm lo}-\tau)/D},\qquad
+ j_1=\floor{(J_{\rm hi}-\tau)/D},\qquad
+ K=\max(0,j_1-j_0+1).
+                                                               \tag{7.1}
+\]
+The possible scalar targets are exactly the arithmetic progression
+\[
+                  u=\tau+Dj,\qquad j_0\le j\le j_1,
+                                                               \tag{7.2}
+\]
+within this pair of necessary constraints.
+
+\begin{theorem}[Complete branch recovery]\label{thm:decode}
+Every proper divisor \(x\in[L,U]\) with \(x\equiv r\pmod m\) is an integer
+root of at least one of the \(K\) equations
+\[
+                      bx^2-ux+aN=0.                 \tag{7.3}
+\]
+Enumerating (7.2), solving (7.3), and checking the original interval,
+residue, and divisibility conditions finds every divisor in the branch.
+If all targets are processed without a divisor, the branch is empty.
+\end{theorem}
+\begin{proof}
+For a divisor \(x\), Theorems~\ref{thm:lift} and \ref{thm:envelope} place
+\(\F(x)\) in (7.2). Multiplication of \(u=aN/x+bx\) by \(x\) gives (7.3).
+Conversely a root of (7.3) is merely a candidate until the original
+conditions are checked. Performing those checks prevents roots associated
+with other residues, other intervals, or a nondividing coefficient multiple
+from being accepted.
+\end{proof}
+
+The exact discriminant is
+\[
+                        \Delta=u^2-4abN.
+\]
+A negative or nonsquare discriminant produces no integer roots.
+Otherwise compute both signs
+\[
+                   x=\frac{u\pm\isqrt(\Delta)}{2b},
+\]
+retaining only exact integer divisions, proper divisors, and the declared
+source conditions. A repeated root must not be mistaken for two distinct
+factor witnesses.
+
+If \(K=0\), the source branch is already excluded; no discriminant target
+is examined. If a cap interrupts the \(K\) targets, it is an incomplete
+branch. An incomplete branch never supports a complete interval exclusion.
+
+\newsection{Selecting weights by an exact declared objective}
+Let
+\[
+ \mathcal W_W=\{(a,b):1\le a,b\le W,\ \gcd(a,b)=1\}.
+                                                               \tag{8.1}
+\]
+For each nonempty source branch, compute (7.1) for every member of this
+finite family and choose a pair minimizing \(K\). Ties are broken
+lexicographically.
+
+\begin{proposition}[Finite-family target-count optimum]
+For the declared source branch and weight family, the selected pair has
+no more candidates in its modular/hull intersection than any other pair
+in that family. Replacing a continuous source minimum by the discrete
+minimum of Theorem~\ref{thm:envelope} never increases this candidate count.
+\end{proposition}
+\begin{proof}
+The first claim follows by comparing the exact integer counts for every
+member of the finite family. For the second, the discrete source set is a
+subset of the continuous interval. Its minimum is at least the continuous
+minimum, while its maximum is the same endpoint maximum. The resulting
+integer hull is contained in the previous hull, so intersection with the
+same progression cannot gain a target.
+\end{proof}
+
+This is an optimum for a specified candidate-count objective. It is neither
+a runtime optimum nor a search over all possible weights. Larger
+coefficients can increase arithmetic costs. Planning costs also count even
+when a later pair gives \(K=0\).
+
+\textbf{A partial lift can beat full stationarity.}
+Consider the entirely public inputs
+\[
+       N=1022117,\quad [L,U]=[900,1010],\quad m=12,\quad r=1.
+                                                               \tag{8.2}
+\]
+The eligible progression runs from \(901\) to \(1009\).
+For \((a,b)=(1,1)\), the lift has \(g=4,D=48,\tau=6\).
+Its integer source hull is \([2022,2035]\), leaving the sole target \(2022\).
+In the primitive box \(1\le a,b\le8\), full stationarity requires
+\(b\equiv5a\pmod{12}\). The only primitive solutions are
+\((1,5)\) and \((5,1)\), which leave three and four targets respectively.
+
+This comparison is exact, does not depend on elapsed time, and does not
+claim that the partial choice wins on every input.
+
+\newsection{Choose the budget first, then derive the interval}
+Fix \(N,a,b,m,r\), and the resulting \(D,\tau\). The global continuous minimum
+of \(\F\) is \(2\sqrt{abN}\). Define
+\[
+ \begin{split}
+ c&=\ceil{\sqrt{4abN}},\\
+ u_0&=\tau+D\ceil{(c-\tau)/D},\\
+ T_K&=u_0+KD,\qquad K\in\Z_{\ge0}.
+ \end{split}                                                   \tag{9.1}
+\]
+The interval construction now starts with the allowed number of scalar
+targets rather than an arbitrary source width.
+
+\begin{theorem}[Budget-derived source region]\label{thm:budget}
+Every positive divisor \(x\) of \(N\) satisfying
+\[
+ x\equiv r\pmod m,\qquad bx^2-T_Kx+aN<0                 \tag{9.2}
+\]
+has
+\[
+                 \F(x)\in\{u_0,u_0+D,\ldots,u_0+(K-1)D\}.
+                                                               \tag{9.3}
+\]
+Consequently \(K\) discriminant targets completely solve the specified
+residue branch of the region (9.2). For \(K=0\), this branch contains no
+positive divisor.
+\end{theorem}
+\begin{proof}
+Because \(x>0\), (9.2) is equivalent to \(\F(x)<T_K\).
+The arithmetic-geometric mean inequality gives
+\(\F(x)\ge2\sqrt{abN}\). A divisor produces an integer value, so
+\(\F(x)\ge c\). Theorem~\ref{thm:lift} restricts this integer to
+\(\tau+D\Z\). The first such integer at least \(c\) is \(u_0\);
+the ones strictly below \(T_K=u_0+KD\) are exactly (9.3).
+\end{proof}
+
+The region (9.2) is the strict real sublevel interval between the two
+roots of \(bx^2-T_Kx+aN\), when they are distinct and real.
+It is maximal as this particular strict sublevel interval before the next
+progression target is admitted. The claim is not that it is the largest
+possible integer region obtainable from other weights, extra constraints,
+or rejection of additional scalar targets.
+
+The construction is public. Choosing a residue branch does not assert that
+the factor is there. A collection of these intervals may guide a complete
+covering strategy, but the cost and coverage of that collection remain
+separate obligations.
+
+\newsection{Strict interval endpoints without floating point}
+Let
+\[
+ \Delta_K=T_K^2-4abN,\qquad h=\isqrt(\Delta_K),\qquad
+ e=\begin{cases}0&h^2=\Delta_K,\\1&h^2<\Delta_K.\end{cases}
+\]
+If \(\Delta_K\le0\), the strict sublevel region is empty.
+Otherwise its exact integer endpoints are
+\[
+ \boxed{
+ L_K=\floor{\frac{T_K-h-e}{2b}}+1,\qquad
+ U_K=\floor{\frac{T_K+h-1+e}{2b}}.}                    \tag{10.1}
+\]
+For a proper-divisor query, intersect with \([2,N-1]\), then with
+the residue progression.
+
+\begin{proposition}
+For \(\Delta_K>0\), the integers satisfying (9.2) are precisely
+\([L_K,U_K]\cap\Z\).
+\end{proposition}
+\begin{proof}
+The strict real interval has endpoints
+\[
+          \alpha=\frac{T_K-\sqrt{\Delta_K}}{2b},
+          \beta=\frac{T_K+\sqrt{\Delta_K}}{2b}.
+\]
+If the discriminant is a square, the least integer strictly above
+\(\alpha\) is \(\floor{(T_K-h)/(2b)}+1\), and the greatest integer strictly
+below \(\beta\) is \(\floor{(T_K+h-1)/(2b)}\).
+
+Otherwise write \(\sqrt{\Delta_K}=h+\theta\) with \(0<\theta<1\).
+For every integer \(A\) and positive integer \(w\),
+\[
+ \floor{(A-\theta)/w}=\floor{(A-1)/w},\qquad
+ \ceil{(A+\theta)/w}-1=\floor{A/w}.
+\]
+Apply these identities with \(w=2b\) to obtain the \(e=1\) case of (10.1).
+\end{proof}
+
+\textbf{Boundary example.}
+For \(N=77,a=b=m=1,K=0\), the first possible target is \(u_0=18\).
+Thus \(\Delta_0=16\), and the strict interval is \([8,10]\).
+The actual factors \(7\) and \(11\) are its excluded boundary points.
+A non-strict endpoint convention would make the zero-budget conclusion
+false.
+
+For \(N=143,a=b=1,m=8,r=1,K=0\), one obtains
+\(D=16,\tau=0,u_0=32\), and \([L_0,U_0]=[6,26]\).
+The eligible integers \(9,17,25\) are thereby excluded without any
+discriminant target. This statement concerns that residue branch.
+
+\newsection{From local exclusions to a correct Hilo answer}
+Return to \(N=pq\), with \(p>q\) distinct odd primes. Test a proper divisor
+at \(R\) before considering side exclusions.
+
+\begin{theorem}[Complete-side comparison]\label{thm:hilo}
+For \(R\) inside the unconditional larger-factor domain, put
+\[
+ I_-=[\isqrt(N)+1,R-1],\qquad
+ I_+=[R+1,\floor{N/3}].
+\]
+After \(R\nmid N\), a complete exclusion of \(I_-\) proves \(p>R\);
+a complete exclusion of \(I_+\) proves \(p<R\).
+A local exclusion that covers only part of either side proves neither
+direction by itself.
+\end{theorem}
+\begin{proof}
+The larger factor belongs to exactly one of \(I_-\), \(\{R\}\), and
+\(I_+\). The equality case has been ruled out. Eliminating one entire
+remaining side therefore forces the other. A strict subinterval exclusion
+leaves open possible factor locations in the rest of that side.
+\end{proof}
+
+The implementation may search the numerically shorter side first. This
+is a deterministic scheduling choice, not a theorem that the shorter side
+is always cheaper in the weighted coordinate.
+
+The equivalent sum identity is useful for transferring other certificates.
+Writing \(S=p+q\), one has
+\[
+       RS-(R^2+N)=(p-R)(R-q).                         \tag{11.1}
+\]
+For \(R>\sqrt N\), the second factor is positive, so the sign agrees with
+the desired comparison. The qualification \(R>\sqrt N\) permits both
+directions; assuming \(q<R<p\) at the outset would already assume the
+higher answer.
+
+Verified factor bounds and excluded intervals can be retained across cuts.
+An interval inferred from a heuristic predictor is never entered as an
+exclusion. A promised factor interval may be used only with that promise
+recorded; an unconditional comparator starts from \(\mathcal P_N\).
+
+The outer binary search has logarithmically many calls when every call is
+answered. That observation does not bound the total work of computing the
+certificates needed to answer them.
+
+\newsection{The C/GMP query contract and correctness}
+The interval engine performs the following finite procedure.
+
+\begin{enumerate}
+\item Validate \(N,L,U,m,W\), and all work caps. Handle a proper modulus gcd
+as a verified factor; otherwise require a coprime modulus for branch work.
+\item Visit the residue labels modulo \(m\), retaining every unit branch
+with at least one eligible source integer.
+\item For each such branch, compute the exact lift and discrete source hull
+for the primitive pairs in (8.1). Select a minimum-count pair; the
+lexicographic traversal may stop at its first zero count, which already
+attains the smallest possible count.
+\item Enumerate its scalar targets and apply the quadratic decoder, checking
+the original interval, residue, properness, and exact division.
+\item Return a factor on a verified hit. Return \texttt{EMPTY} only if all
+branches have completed. Return \texttt{LIMIT} on incomplete work.
+\end{enumerate}
+
+\begin{theorem}[Sound finite query]
+Under the validated coprime-modulus contract, a completed empty query contains
+no proper divisor of \(N\) in its requested interval. Every returned factor
+is a proper divisor. A limit result makes no exclusion claim.
+\end{theorem}
+\begin{proof}
+Every divisor of \(N\) is coprime to \(m\), so it belongs to exactly one
+visited unit residue class. That class is nonempty in the source interval.
+Theorem~\ref{thm:decode} guarantees that its divisor is found when the selected
+branch targets are completely processed. Therefore returning empty after
+all branch completions excludes every divisor in the interval.
+The separate exact-division and properness checks establish the factor
+claim. A limit path does not invoke the completed-coverage conclusion.
+\end{proof}
+
+One shared planning counter charges residue-label visits and weight trials.
+One shared candidate counter charges streamed scalar targets. Caps are
+tested before the corresponding action; exhaustion does not restart either
+counter. The search candidate cap is at most
+\(2^{63}-2\), leaving room for the secondary two-root counters in unsigned
+64-bit storage; the mathematical candidate count remains arbitrary-precision.
+A finite positive planning cap is necessary even when the requested
+candidate cap is zero, because proving a cell empty still requires computing
+its image.
+
+The C implementation uses arbitrary-precision GMP integers. No floating-point
+comparison, approximate square root, factor label, or learned score controls
+a certificate. The interval and reverse-budget tools are independently
+callable and preserve the distinction between planning a region and
+completely decoding its candidates.
+
+\newsection{All six costs and the remaining global obligation}
+Let \(B\) bound the bit lengths of the inputs and intermediate arithmetic,
+including \(m^2\), weighted sums, and discriminants. Let \(V\) count residue
+labels visited, \(H\) count tested weight pairs, and \(Q_c\) count streamed
+scalar targets. The integer box size \(W\) is a parameter, not a bit length.
+Let \(A(B)\) bound one exact arithmetic stage containing a bounded number of
+products, divisions, integer square roots, gcds, and inverses. Standard fast
+integer algorithms give \(A(B)=O(M(B)\log B)\); a conservative schoolbook
+bound \(O(B^3)\) also suffices here.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.19\linewidth}p{.72\linewidth}@{}}
+\toprule
+Cost field & Bound for one streamed interval query\\
+\midrule
+\(T_{\rm build}\) & Zero factor-answer index. A precomputed weight list, if
+used, must charge its own construction and storage.\\[4pt]
+\(T_{\rm setup}\) & \(O((V+H+1)A(B))\), including residue inspection, weight
+gcd checks, lifts, source extrema, and exact candidate counts.
+For full planning, \(V\le m\), \(H\le\phi(m)W^2\).\\[4pt]
+\(T_{\rm online}\) & \(O((Q_c+1)A(B))\) for target generation, discriminants,
+and exact quadratic root extraction.\\[4pt]
+\(T_{\rm verify}\) & \(O((Q_c+1)A(B))\) as a separate conservative allowance
+for source and divisor checks. Do not double-count checks included in an
+implementation's online field.\\[4pt]
+\(S_{\rm index}\) & No retained answer index; streamed coefficient loops
+require constant many words besides arithmetic operands.\\[4pt]
+\(S_{\rm peak}\) & \(O(B)\) bits for a fixed number of live big integers,
+plus the arithmetic library's scratch storage and program overhead.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For inverse budget planning, a single fixed row uses \(O(A(B))\) arithmetic
+and \(O(B)\) live storage. Decoding its \(K\) targets costs
+\(O((K+1)A(B))\). The bit length of \(K\) and of \(KD\) is included in \(B\).
+
+These bounds do not make a complete factorization polynomial-time.
+Across a global cover, the number of cells, residue branches, planned
+weights, or scalar targets can grow exponentially in \(\log N\).
+A small target count in one cell is a local fact.
+
+Long reusable precomputation remains admissible. For \(Q\) distinct inputs,
+its amortized contribution is \(T_{\rm build}/Q\); all per-input setup,
+queries, verification, and storage remain visible. This edition reports
+correctness counts and operation caps, with no new wall-time comparison.
+
+\newsection{Worked example: a smaller lift wins}
+Use the public input (8.2). First,
+\[
+              N\bmod12=5,\qquad r=1.
+\]
+For \((a,b)=(1,1)\),
+\[
+ g=\gcd(1-N,12)=4,\qquad D=48,\qquad
+ \tau=(1+N)\bmod48=6.
+\]
+The critical point \(\sqrt N\) lies above the final source point \(1009\),
+so \(\F\) decreases on the source progression. Its integer hull is
+\[
+ \left[
+  \ceil{1009+N/1009},
+  \floor{901+N/901}
+ \right]
+ =[2022,2035].
+\]
+The only target congruent to \(6\pmod{48}\) in this hull is \(2022\).
+Its discriminant is
+\[
+                 2022^2-4N=16.
+\]
+The roots are \(1009\) and \(1013\), and the source branch retains \(1009\).
+Exact division verifies
+\[
+                       1022117=1009\cdot1013.
+\]
+The factors are used here to explain the final certificate; they were not
+inputs to the branch planner.
+
+For full stationarity in the same primitive coefficient box,
+\[
+                 b\equiv aN\equiv5a\pmod{12}.
+\]
+For \(a=1,\ldots,8\), the only pairs with \(1\le b\le8\) and
+\(\gcd(a,b)=1\) are \((1,5)\) and \((5,1)\).
+Their exact hull/progression counts are:
+\[
+\begin{array}{c|r|r|r|c|r}
+(a,b)&g&D&\tau&[J_{\rm lo},J_{\rm hi}]&K\\ \hline
+(1,1)&4&48&6&[2022,2035]&1\\
+(1,5)&12&144&10&[5640,6058]&3\\
+(5,1)&12&144&26&[6074,6573]&4
+\end{array}
+\]
+
+The example demonstrates the precise tradeoff: the larger progression step
+does not by itself determine the smaller target count. Coefficients also
+change the width and placement of the real image. The finite-family
+selection rule accounts for both exactly.
+
+\newsection{Worked example: the progression geometry removes a target}
+Take
+\[
+       N=77,\quad [L,U]=[2,5],\quad m=3,\quad r=2,\quad (a,b)=(1,8).
+\]
+The source progression is \(\mathcal A=\{2,5\}\).
+Full stationarity holds:
+\[
+ g=\gcd(8\cdot2^2-77,3)=3,\quad D=9,\quad
+ \tau=(8\cdot2+77\cdot2^{-1})\bmod9=5.
+\]
+The critical point \(\sqrt{77/8}\) lies strictly between the source points.
+The continuous minimum is \(2\sqrt{616}\), while the endpoint maximum is
+\(277/5\). A continuous calculation therefore gives the integer hull
+\[
+                            [50,55].
+\]
+It contains the target \(50\equiv5\pmod9\).
+
+The actual source progression has values
+\[
+             \F(2)=\frac{109}{2},\qquad
+             \F(5)=\frac{277}{5}.
+\]
+Its sharp integer hull is consequently
+\[
+            [\ceil{109/2},\floor{277/5}]=[55,55].
+\]
+There is no integer congruent to \(5\pmod9\) in this hull.
+Thus the branch is excluded without a discriminant target.
+
+The conclusion does not depend on knowing that \(77=7\cdot11\).
+It follows from public residue arithmetic and the two extremal source
+points. It also does not say that the whole interval \([2,5]\) is excluded
+until the other unit residue branch is processed.
+
+\textbf{Why this refinement is safe.}
+The interval supplied to the quadratic decoder is a hull of the actual
+eligible source values. Tightening that hull cannot remove the image of a
+divisor in the source progression. In contrast, shrinking it toward a
+predicted factor location without a theorem would lose the complete
+coverage guarantee.
+
+\textbf{What it improves.}
+The current HH source-window code uses the continuous critical point when
+it lies between the first and last eligible integers. The discrete envelope
+is at least as strong for the same positive row. The example proves strict
+improvement is possible. No claim about average frequency or elapsed time
+is inferred from this witness.
+
+\newsection{Correctness checks and public-size arithmetic}
+\input{verification.tex}
+
+The verification strategy has separate obligations:
+\begin{enumerate}
+\item Compare the modular first-lift image with independent enumeration of
+all unit lifts modulo \(m^2\), including composite moduli and intermediate
+values \(1<g<m\).
+\item Compare exact progression extrema with direct rational evaluations
+on small source progressions.
+\item Compare complete interval queries with ordinary trial division on
+small integers, including primes, powers, and semiprimes.
+\item Compare every returned Hilo direction with the known larger prime
+only in the outer test harness.
+\item Exercise budget limits, invalid inputs, and exact/nonexact critical
+roots, ensuring an interrupted query never returns empty.
+\item Check reverse-budget endpoints independently against the strict
+quadratic inequality, especially \(K=0\) and square discriminants.
+\end{enumerate}
+
+These finite checks support the implementation. The mathematical
+quantifiers in the preceding theorems are justified by their proofs,
+not by the number of checked cases.
+
+\newsection{Reproduction and relation to the wider solver}
+The implementation is stored under
+\begin{center}
+\texttt{problems/rsa/code/candidate-location/}.
+\end{center}
+Its README documents the exact command-line argument order, returned
+statuses, the separate interval and Hilo contracts, and the inverse-budget
+planner. Build the C targets with the supplied Makefile and GMP development
+headers. The correctness target runs the retained exact tests.
+
+The tools have different contracts:
+\begin{description}
+\item[Interval locator.] Receives a declared interval, covers its unit
+residue branches, and may return a proper factor or complete exclusion.
+\item[Hilo comparator.] Uses only \(N,R\) and public configuration under the
+distinct odd-semiprime promise. It derives the unconditional factor domain
+and decides a turn only through a verified factor or complete side exclusion.
+\item[Reverse-budget planner.] Receives a public row and target budget.
+It returns exact endpoints and candidate progression metadata. Planning
+alone does not claim that the positive-budget targets have been decoded.
+\end{description}
+
+The new code is a standalone C/GMP research component. Its documented
+integration is not an assertion that the existing classical C factoring
+dispatcher or every Python call automatically invokes it.
+This separation allows exact interval certificates to be reviewed and used
+without altering concurrent solver schedules or their historical benchmarks.
+
+For a later integration, a stateful caller may retain a completed empty
+interval, pass a verified divisor to its common factor checker, and retry
+unresolved regions under explicit new budgets. It must preserve the meaning
+of a conditional input region and avoid counting overlapping exclusions
+twice.
+
+Candidate location remains the principal global issue. The exact local
+planning objective developed here makes that issue more concrete: obtain
+a complete useful covering with a small sum of setup and candidate costs.
+The note establishes local reductions and finite algorithms; it supplies no
+new complete asymptotic factoring bound.
+
+\newsection{A closed-form geometric weight selector}
+There is also an exact answer to the narrower question: for fixed \(a\),
+which slope \(b\) gives the smallest geometric range on a source
+progression? This can guide row construction before the exact lifted
+candidate count is evaluated.
+
+\begin{theorem}[Endpoint-balanced weight]
+Let \(\mathcal A\) be a nonempty finite positive arithmetic progression
+with endpoints \(A\le Z\), and fix \(a>0\). For real \(b>0\), put
+\[
+ \rho(b)=\max_{x\in\mathcal A}(aN/x+bx)
+         -\min_{x\in\mathcal A}(aN/x+bx),\qquad
+ b_*=\frac{aN}{AZ}.
+\]
+The width \(\rho\) is nonincreasing on \(0<b\le b_*\), and nondecreasing
+on \(b\ge b_*\). Hence \(b_*\) is a minimizer.
+\end{theorem}
+\begin{proof}
+Convexity puts the maximum at an endpoint, and
+\[
+ F_{a,b}(A)-F_{a,b}(Z)=(Z-A)(b_*-b).
+\]
+For \(b\le b_*\), therefore,
+\[
+ \rho(b)=\max_{x\in\mathcal A}
+ \left[aN(1/A-1/x)+b(A-x)\right].
+\]
+Every affine term is nonincreasing because \(x\ge A\). Their maximum is
+nonincreasing. For \(b\ge b_*\), use the other endpoint:
+\[
+ \rho(b)=\max_{x\in\mathcal A}
+ \left[aN(1/Z-1/x)+b(Z-x)\right].
+\]
+Each term is now nondecreasing because \(x\le Z\). This proves both
+monotonicity assertions, including the singleton case.
+\end{proof}
+
+For a finite allowed set of positive slopes, it suffices to inspect the
+largest allowed value below \(b_*\) and the smallest above it, when these
+exist. For example, requiring at least the lift divisor \(d\mid m\) gives
+the public congruence
+\[
+             b\equiv aN r^{-2}\pmod d.
+\]
+Box and coprimality restrictions are included in the allowed set.
+Finding the adjacent allowed values has its own cost; the theorem does not
+assume that task is free.
+
+This is a width optimum. Different slopes can change the exact lift
+\(g=\gcd(br^2-aN,m)\), step \(D\), and alignment \(\tau\).
+Consequently it does not replace the finite target-count comparison in
+Section~8. The current C optimizer retains that exact comparison; this
+closed-form selector is a proved way to generate or prioritize a smaller
+declared family when a caller chooses to use one.
+
+\newsection{Prior work, scope, and references}
+Lehman and Hiary use rational approximation and local quadratic recovery
+to turn divisor search into short scalar searches. Harvey--Hittmeir combine
+real source intervals with modular stationarity and provide a complete
+global algorithm. The repository's existing HH code already implements
+that covering construction, continuous source narrowing, and collision
+machinery.
+
+The present derivations distinguish three exact objects that should not be
+conflated: a modular image of first lifts, a real or discrete range hull,
+and the actual finite set of divisors. Their intersection supplies a
+complete necessary candidate list; quadratic recovery and exact division
+decide which candidates are genuine.
+
+The partial-stationarity formula explains when intermediate lifts can be
+preferable within a coefficient family. The discrete envelope sharpens a
+continuous local bound. Inverse budget planning converts a permitted
+number of targets into a complete source region. These statements improve
+the description and certification of local searches. Their proofs do not
+establish that a cheap collection of such regions covers an RSA challenge.
+
+\begin{thebibliography}{9}\small
+\bibitem{lehman}
+R. S. Lehman, \emph{Factoring large integers}, Mathematics of Computation
+28 (1974), 637--646.
+\url{https://doi.org/10.1090/S0025-5718-1974-0340163-2}.
+
+\bibitem{hiary}
+G. A. Hiary, \emph{A deterministic algorithm for integer factorization},
+Mathematics of Computation 85 (2016), 2065--2069; especially Lemma 3.2
+and Section 4.
+\url{https://arxiv.org/abs/1408.2608}.
+
+\bibitem{hh}
+D. Harvey and M. Hittmeir,
+\emph{A log-log speedup for exponent one-fifth deterministic integer
+factorisation}, arXiv:2105.11105 (2021), especially Proposition 3.3 and
+Algorithm 4.3.
+\url{https://arxiv.org/abs/2105.11105}.
+
+\bibitem{catalogue}
+@domthedeveloper, \emph{Higher/lower formulas for Sawtooth Binary Search},
+repository catalogue and reference implementations, snapshot
+\texttt{928cbfb2a504ccbd3bff7aa58e59f9ac1e87296c}.
+\url{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/sawtooth-search}.
+
+\bibitem{residues}
+@domthedeveloper, \emph{The Residue Engine} and
+\emph{Where the Sieve Stops}, November 30, 2026.
+\url{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers}.
+\end{thebibliography}
+\end{document}
