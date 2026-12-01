@@ -2,6 +2,8 @@
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| [The Geometry of Semiprime Factorization](constant-floors/) | [PDF](constant-floors/paper.pdf) · [TeX](constant-floors/paper.tex) | [Exact verifier](constant-floors/verify.py) |
+| [A Window for Every Factor Pair](coverage-core/) | [PDF](coverage-core/paper.pdf) · [TeX](coverage-core/paper.tex) | [Lean](../lean/RSA/CoverageCore.lean) · [Kernel audit](../lean/receipts/coverage-core.txt) |
 | The Residue Engine: Prime-Power Lifts, Compressed Sieves, and Rounded Factor Hints | [PDF](residue-lifts/paper.pdf) · [TeX](residue-lifts/paper.tex) | [Written proofs](residue-lifts/) · [Python](../code/residue-lifts/) · [Measurements](../artifacts/residue-lifts/) |
 | One Product, Many Characters | [PDF](index-map/paper.pdf) · [TeX](index-map/paper.tex) · [Markdown](index-map/paper.md) | [Exact verifier](../code/index-map/) · [Measured evidence](../artifacts/index-map/) |
 | The Missing Sum: Algebra, Residues, and the Road to RSA Factoring | [PDF](missing-sum/paper.pdf) · [TeX](missing-sum/paper.tex) | [Written proofs](missing-sum/) · [Python](../code/missing-sum/) · [Measurements](../artifacts/missing-sum/) |
@@ -17,6 +19,8 @@
 | Sawtooth Search IV | [PDF](sawtooth-search-iv/paper.pdf) · [TeX](sawtooth-search-iv/paper.tex) | [Python](../code/hurwitz-cutoff/evaluator_checks.py) · [Lean](../lean/RSA/CutoffEvaluator.lean) · [Data](../artifacts/hurwitz-cutoff/checks.json) |
 | Hurwitz Cutoff Proof | [PDF](hurwitz-cutoff/paper.pdf) · [TeX](hurwitz-cutoff/paper.tex) | [Python](../code/hurwitz-cutoff/verify_cutoff.py) · [Lean](../lean/RSA/CutoffArithmetic.lean) |
 | Prime-Product Rows, Square Forms, and Exact Midpoint Counts | [IEEE PDF](tooth-midpoint/paper.pdf) · [IEEEtran TeX](tooth-midpoint/paper.tex) · [Markdown](tooth-midpoint/paper.md) | [Lean declarations and proof status](../lean/TOOTH-FORMULAS.md) · [Evidence](../artifacts/tooth-midpoint/) · [Python](../code/tooth-midpoint/) |
+| The N-dimensional sawtooth box: two dimensions is the optimum | [Markdown](sawtooth-spiral/paper.md) | [Fast comparator](../code/atlas-maps/fast_comparator.py) · [General-d box](../code/atlas-maps/nd_sawtooth_box.py) · [Advance notes](../code/atlas-maps/HILO-ADVANCE.md) |
+| One skeleton, two laws: a classification of factoring searches | [Markdown](unified-search/paper.md) | [Unified framework](../code/atlas-maps/unified_search.py) · [Class group / order-finding](../code/atlas-maps/BELOW-THE-BOX.md) |
 
 The [RSA collection](../README.md) also indexes the previously published papers and the seven-volume research series.
 

@@ -343,8 +343,9 @@ priority / payoff order:
    as partials; two partials sharing `P` multiply into a full relation (its `P²`
    is even, invisible to the GF(2) parity). Measured ~2× fewer CF steps and it
    extends CFRAC's reach (110-bit where plain CFRAC fails the step budget).
-   Still open: 2LP/3LP with union-find cycle-finding, and porting 1LP to
-   SIQS/MPQS (same idea, bigger payoff on the dominant sieve).
+   **1LP is now also in SIQS** (`siqs.py`, `large_prime=True`, default), where
+   the payoff is larger: measured **2.5–3.4× faster** (128-bit 21 s → 8.4 s,
+   96-bit 1.86 s → 0.54 s). Still open: 2LP/3LP with union-find cycle-finding.
 4. **Native code + parallelism.** Sieving and per-polynomial work are
    embarrassingly parallel; the existing C/GMP infra is the lever. Multi-core +
    SIMD bucket sieving is how SIQS reaches its ceiling in wall-clock.
@@ -463,6 +464,37 @@ digit/feature residues*, not for a recovery relation. So: higher **degree** →
 NFS (real, hard, worth it); higher **rank/hyperoperation** → a genuine dead end,
 for a concrete structural reason, not a lack of effort.
 
+## 8b. Toy SNFS — the number-field mechanism, demonstrated (`toy_snfs.py`)
+
+The bottom row of §8's table, made concrete. For a **special-form** modulus
+`N = b^k − c` (`c = b^k − N` small), polynomial selection is free: with
+`m = b^(k/d)`, `f(x) = x^d − c` has `f(m) = b^k − c = N ≡ 0 (mod N)` and tiny
+coefficients — that *is* what "special" means. `toy_snfs.py` runs the full NFS
+congruence of squares on this, exercising every part:
+
+- **two norms** per coprime `(a,b)` — rational `a − b·m`, algebraic
+  `a^d − c·b^d = Res(f, a − b·x)` — and a relation is a pair with **both** smooth;
+- **prime ideals, not integer primes**, on the algebraic side (`(p,r)` with
+  `f(r)≡0`, dividing `a − bα` iff `a ≡ r·b (mod p)`) — a split prime to even
+  order in the integer norm is still `𝔭¹𝔭̄¹ = (p)`, *not* a square, so ideal
+  tracking is mandatory (the first wrong version factored nothing);
+- **quadratic characters** `χ_q` (Adleman) to pin the unit/sign so the GF(2)
+  dependency gives a true **element** square, not just a square norm;
+- the ring map `φ: α ↦ m`, so `φ(β)² = ∏(a−bm) = v² (mod N)` → `gcd(φ(β)−v, N)`.
+
+Verified (`python toy_snfs.py`): it factors `10^8+3`, `10^6+1`, `7^8+6`, `6^8+31`
+end to end via a real algebraic square root in `ℤ[√c]`, and the degree-3 driver
+collects hundreds of double-smooth relations in a genuine cubic field `ℚ(∛c)`
+(`x³+5`, irreducible) with square-norm dependencies.
+
+**Honest scope.** Degree 2 over an **imaginary** field (`c<0`, `N` just above
+`b^k`) keeps the unit group finite, which is why the algebraic square root has the
+exact closed form used here; a real field needs Schirokauer maps, and a cubic+
+field needs Montgomery's square-root algorithm — the toy **stops** exactly there,
+by design. And the special form is the whole point: GNFS on a *general* `N` must
+first find a good polynomial with no `b^k` to exploit, then pay the §11 `L[1/3]`
+cost. RSA moduli have no special form; nothing here touches them.
+
 ## 9. Factoring with a hint: the rounded-hint decoder and the lattice stage
 
 A different kind of result lives in `../residue-lifts/`: **conditional** recovery
@@ -514,6 +546,78 @@ witness, at a cost below the saving, is the same wall as everywhere else in this
 file: deriving it from `N` is factoring. The arithmetic was exercised on RSA-280
 and RSA-2048 endpoints, but no challenge candidate was decoded and no region was
 shown to contain a factor.
+
+## 10b. The power-sum collapse theorem, as a sieve (verified)
+
+The strongest sieve-specific result in the sawtooth line, independently
+reproduced in `powersum_collapse.py`. For an odd prime `ℓ∤N` and a proposed
+factor sum `s=p+q`: the power sums `T_k=p^k+q^k` obey `T_0=2, T_1=s,
+T_k=s·T_{k-1}−N·T_{k-2}`, so **passing the entire infinite family of degree
+filters ⟺ `s²−4N` is a square mod `ℓ²`** (⟺ `z²−sz+N` splits mod `ℓ²` ⟺ a real
+pair `(p,q)` exists mod `ℓ²`, which realizes every `T_k` at once). So the family
+collapses to one QR-mod-`ℓ²` test — more degrees buy nothing. A direct `ℓ³` test
+is **strictly stronger**, rejecting some family-passers, exactly in the ramified
+case `ℓ | s²−4N`. Brute-force verification: family == disc-square set mod `ℓ²`
+(50/50), degrees 1–6 already collapse to it (50/50), and `ℓ³` strictly stronger
+in 21/50 trials — every such `s` ramified, as predicted. `allowed_sums(N, ℓ, e)`
+/ `passes(...)` expose the collapsed filter (`e=2` family, `e=3` the stronger
+ramified test). This says *exactly* when another million degrees are redundant
+and where new information (the `ℓ³` level) can enter — but it is still a
+constant-factor residue filter, subject to §11's wall.
+
+## 10c. Sawtooth-A: the certified-exclusion frontier comparator (verified)
+
+`sawtooth_frontier.py` turns the locator (§10) into a planning primitive. Work on
+the **factor-sum axis**: for `N=pq` the only productive sum is `S*=p+q`, and one
+test settles any candidate `S` — `disc=S²−4N` a perfect square ⇒ **FIND** (recover
+`p,q`), else `S` is a **certified exclusion**. A public *row* `(a,b,m,r,K)` is a
+budget window: its `K` targets are the sums `S≡τ (mod D)` it tests, each a find or
+a certified exclusion. The comparator ranks rows by **exclusion-per-cost**
+`|new sums|/K`, greedily lays the most efficient, and advances the cut (smallest
+uncovered `S`), stopping the instant a laid row hits `S*`.
+
+Self-verified (`python sawtooth_frontier.py`): **soundness** — the true sum is
+never certified-excluded (250/250; it always classifies FIND, and no `S≠p+q` ever
+yields a false witness); **completeness** — the frontier recovers the factor
+(150/150); the greedy order is **efficiency-monotone** (150/150); and **no free
+lunch** — every exclusion costs one test, so cover cost ≥ sums covered (150/150).
+
+The honest wall is explicit and measured here. Branch rows only *partition* the
+axis by residue class, so settling it costs exactly the axis width. For a balanced
+semiprime (`|p−q|~√N`, the RSA regime) that width is `Θ(√N)`: the verified curve
+has `log₂(width)` slope **0.500** in the bit length (40-bit → 2¹⁷·⁴, 200-bit →
+2⁹⁷·⁴). So even this best-case local frontier costs `~2^(bits/2)=√N` — *worse* than
+the `N^{1/4}` Pollard–Strassen MITM bound of §11. The comparator chooses which
+published rows to buy first and finds a factor the moment a row covers `S*`; it
+does **not** shrink the exponential total. Nothing here factors a balanced RSA
+modulus.
+
+## 10d. Sawtooth factor-band geometry — sources A/B/C, verified (`factor_band_geometry.py`)
+
+The factor-bands study learns a product's ratio `R=q/p` from its size across
+anonymous sources (A narrow+overlap, B unrestricted, C wider band, …). Its
+reductions rest on three exact facts about the continuous size model (factors
+scaled into `[½,1]`, designated factor density `h`, cofactor uniform,
+`z=N/2²⁰⁴⁸`), independently reproduced and **Monte-Carlo-verified** here:
+
+- **Conditional ratio law** `P(R≤r|z) = [g(√(z/r))−g(√(zr))]/g(z)` with
+  `g(z)∝∫_z¹ h(x)/x dx`. MC on a band matches the closed form to ≤0.0024.
+- **One-guess ceiling (source B).** For two independent uniform factors, `log R`
+  at fixed `z` is uniform on `[0,−log z]`; the best single estimate (harmonic mean
+  of the support) succeeds with `[1−e^{−w}−w/2]/D`, `w=log((1+e)/(1−e))`,
+  `D=(1−log2)/2` — **6.38850043 %** for the ratio at `e=1 %`, **12.52142659 %** for
+  the larger factor (`2w`), both reproduced exactly and matched by MC (6.36 %).
+  Unrestricted factors carry no band, so size buys **0 %** reduction — exactly the
+  B row.
+- **Side-selection / isolation.** On the induced `1/v` density a parent `[l,l+2h]`
+  splits at its midpoint with `P(left)=ln((l+h)/l)/ln((l+2h)/l)` (MC 0.54198 vs
+  0.54186) — the exact per-turn bias of the bisection.
+
+The band-knowledge reduction is reproduced directionally and in magnitude: a
+narrow band (`[0.70,0.76]`) cuts mean-absolute ratio error **76.7 %** vs the
+`z^{-1/2}` midpoint — matching Source A — a wider band less, and unrestricted
+**0.0 %** (Source B). Honest scope, as the study states: these sharpen a ratio
+*forecast* from size; they establish **no** speedup for exact factorization.
 
 ## 11. The wall, measured (candidate-location cost curves)
 

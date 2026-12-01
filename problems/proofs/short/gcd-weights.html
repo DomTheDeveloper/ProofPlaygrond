@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which functions satisfy Yanev’s gcd identity? | Mathematics work</title>
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/proofs/short/gcd-weights.html">
+<link rel="stylesheet" href="../proofs.css"><style>
+.eq{display:block;text-align:center;margin:.45em 0}.cases li{margin:.3em 0}
+@media print{@page{size:Letter;margin:.62in .75in}body{font:10.9pt/1.36 'DejaVu Serif',serif}.claim{font-size:10.9pt}h1{font-size:22pt}h2{font-size:14pt;margin:10pt 0 4pt}.steps li{margin:6pt 0}.cases li{margin:3pt 0}.note footer{margin-top:9pt}.note footer .links{display:none}}
+</style></head><body class="note">
+<nav><a href="../../../">Mathematics work</a> &nbsp; / &nbsp; <a href="../">Proofs and formalizations</a></nav>
+<main><header><p class="meta">Arithmetic functions · OEIS A063956</p><h1>Which functions satisfy Yanev’s gcd identity?</h1></header>
+<h2>Statement</h2>
+<p class="claim">Fix positive integers <i>r</i>, <i>s</i> and an abelian group <i>G</i>, written additively. A function <i>F</i> from the positive integers to <i>G</i> satisfies
+<span class="eq"><i>F</i>(<i>mn</i>) + <i>F</i>(gcd(<i>m</i><sup><i>r</i></sup>, <i>n</i>)) + <i>F</i>(gcd(<i>m</i>, <i>n</i><sup><i>s</i></sup>)) = <i>F</i>(<i>m</i>) + <i>F</i>(<i>n</i>)</span>
+for every positive <i>m</i>, <i>n</i> exactly in the following cases. Write <i>v</i><sub><i>p</i></sub>(<i>n</i>) for the exponent of the prime <i>p</i> in <i>n</i>.</p>
+<ul class="cases"><li>If <i>r</i>, <i>s</i> ≥ 2, then <i>F</i>(<i>n</i>) is the sum of arbitrary weights <i>w</i><sub><i>p</i></sub> over the primes with <i>v</i><sub><i>p</i></sub>(<i>n</i>) = 1.</li>
+<li>If exactly one exponent equals 1, then <i>F</i> is identically zero.</li>
+<li>If <i>r</i> = <i>s</i> = 1, then <i>F</i>(<i>n</i>) = ∑<sub><i>p</i>∣<i>n</i></sub> <i>v</i><sub><i>p</i></sub>(<i>n</i>) <i>w</i><sub><i>p</i></sub>, with arbitrary weights satisfying 2<i>w</i><sub><i>p</i></sub> = 0.</li></ul>
+<p>In both weighted families the weights are unique, since <i>w</i><sub><i>p</i></sub> = <i>F</i>(<i>p</i>).</p>
+<h2>Proof</h2>
+<ul class="steps">
+<li>Set <i>m</i> = <i>n</i> = 1 to obtain <i>F</i>(1) = 0. For coprime inputs both gcds equal 1, so <i>F</i>(<i>mn</i>) = <i>F</i>(<i>m</i>) + <i>F</i>(<i>n</i>). Unique factorization reduces the problem to one prime <i>p</i>. Write <i>h</i>(<i>k</i>) = <i>F</i>(<i>p</i><sup><i>k</i></sup>). At exponents <i>i</i>, <i>j</i> the relation reads
+<span class="eq"><i>h</i>(<i>i</i> + <i>j</i>) + <i>h</i>(min(<i>ri</i>, <i>j</i>)) + <i>h</i>(min(<i>i</i>, <i>sj</i>)) = <i>h</i>(<i>i</i>) + <i>h</i>(<i>j</i>).</span>
+Conversely, summing this local relation over the primes dividing <i>mn</i> recovers the identity.</li>
+<li>Equal inputs give <i>h</i>(2<i>k</i>) = 0. Inputs 1 and <i>k</i> give <i>h</i>(<i>k</i> + 1) + <i>h</i>(min(<i>r</i>, <i>k</i>)) = <i>h</i>(<i>k</i>) for <i>k</i> ≥ 1. Exchanging the inputs gives the same recurrence with <i>s</i> in place of <i>r</i>.</li>
+<li>If either exponent is at least 2, use it in the recurrence. Starting from <i>h</i>(2) = 0, strong induction gives <i>h</i>(<i>k</i>) = 0 for every <i>k</i> ≥ 2, since the minimum lies between 2 and <i>k</i> when <i>k</i> ≥ 2. If the other exponent equals 1, its recurrence at <i>k</i> = 2 forces <i>h</i>(1) = 0 as well.</li>
+<li>If both exponents equal 1, the recurrence at <i>k</i> = 2 and 3 gives <i>h</i>(3) = −<i>h</i>(1) and <i>h</i>(3) = <i>h</i>(1), using <i>h</i>(2) = <i>h</i>(4) = 0. Thus 2<i>h</i>(1) = 0 and the recurrence gives <i>h</i>(<i>k</i>) = <i>k h</i>(1) by induction.</li>
+<li>For sufficiency when both exponents exceed 1, a zero input exponent contributes only through the product on the left. If both inputs have positive exponents, the product exponent exceeds 1 and the two minima equal 1 precisely when <i>j</i> = 1 and <i>i</i> = 1, respectively. This gives the claimed weighted identity. The zero function satisfies it directly. When both exponents equal 1, the product contributes the sum of the two input values and the gcd contributes twice the same element of order dividing two.</li>
+</ul></main>
+<footer><p>Velin Yanev proposed the case <i>r</i> = <i>s</i> = 2 with <i>w</i><sub><i>p</i></sub> = <i>p</i> in 2019. Classification proof and Lean formalization by @DomTheDeveloper with Codex. Lean 4.35.0 checked the full theorem.</p>
+<div class="links"><a href="https://oeis.org/A063956">OEIS source</a><a href="https://github.com/DomTheDeveloper/math/blob/da7a11b952e47030865bf77dec04cc20f5a8df34/proofs/yanev-divisor-identities/UnitaryPrimes.lean">Earlier weighted identity</a><a href="../lean/GcdWeights.lean">Classification in Lean</a></div>
+<p class="screen"><a href="gcd-weights.pdf">Download the one-page proof (PDF)</a></p></footer></body></html>

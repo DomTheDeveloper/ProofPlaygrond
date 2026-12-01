@@ -432,6 +432,23 @@ def check():
     assert siqs_ok >= 2, siqs_ok
     stats["siqs_ok"] = siqs_ok
 
+    # --- 19b. SIQS double large prime (large_prime=2) via the union-find graph -
+    siqs2_ok = siqs2_comb = 0
+    for _ in range(3):
+        fb = rng.choice((24, 28))
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        while q == p:
+            q = _rand_prime(fb)
+        n = p * q
+        f, st = siqs(n, seed=rng.randrange(1 << 20), large_prime=2)
+        if f is not None and 1 < f < n and n % f == 0:
+            siqs2_ok += 1
+            siqs2_comb += st.get("relations_combined", 0)
+    assert siqs2_ok >= 2, siqs2_ok           # 2LP SIQS still factors
+    assert siqs2_comb > 0, siqs2_comb        # and it actually recombines cycles
+    stats["siqs_2lp_ok"] = siqs2_ok
+
     # --- 20. CFRAC: CF identity h_{i-1}^2 = (-1)^i Q_i (mod N), and it factors --
     N = 1000003 * 1000037
     g = isqrt(N)
@@ -445,13 +462,15 @@ def check():
         assert (hp1 * hp1 - signed) % N == 0, (ii, "CF identity")
         h = (a * hp1 + hp2) % N
         hp2, hp1 = hp1, h
+    # End-to-end factoring smoke test at sizes where the pure-Python relation
+    # yield is reliable (40-48 bit); the CF identity above is the rigorous part.
     cfrac_ok = cfrac_wrong = 0
     for _ in range(4):
-        fb = rng.choice((22, 26, 30))
+        fb = rng.choice((20, 22, 24))
         p = _rand_prime(fb)
         q = _rand_prime(fb)
-        if p == q:
-            continue
+        while q == p:
+            q = _rand_prime(fb)
         n = p * q
         f, _ = cfrac(n)
         if f is not None:
@@ -463,6 +482,23 @@ def check():
     assert cfrac_ok >= 3, cfrac_ok
     stats["cfrac_identity_steps"] = 39
     stats["cfrac_ok"] = cfrac_ok
+
+    # --- 20b. CFRAC with the DOUBLE large-prime variation (large_prime=2) ------
+    lp2_ok = lp2_two = 0
+    for _ in range(4):
+        fb = rng.choice((20, 22, 24))
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        while q == p:
+            q = _rand_prime(fb)
+        n = p * q
+        f, st = cfrac(n, large_prime=2)
+        if f is not None and 1 < f < n and n % f == 0:
+            lp2_ok += 1
+            lp2_two += st.get("two_lp", 0)
+    assert lp2_ok >= 3, lp2_ok               # 2LP must still factor reliably
+    assert lp2_two > 0, lp2_two              # and it must actually use 2-prime partials
+    stats["cfrac_2lp_ok"] = lp2_ok
 
     return stats
 

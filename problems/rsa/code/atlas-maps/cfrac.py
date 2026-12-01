@@ -25,6 +25,7 @@ QS it is sub-exponential and does not threaten RSA-sized moduli.
 from math import gcd, isqrt, exp, log, sqrt
 
 from quadratic_sieve import legendre
+from large_prime_graph import LargePrimeGraph
 
 
 def _is_prime(n):
@@ -51,6 +52,37 @@ def _is_prime(n):
     return True
 
 
+def _rho_small(v):
+    """One Pollard-rho factor of a small composite v (used to split a 2LP cofactor)."""
+    if v % 2 == 0:
+        return 2
+    x = y = 2
+    d = 1
+    while d == 1:
+        x = (x * x + 1) % v
+        y = (y * y + 1) % v
+        y = (y * y + 1) % v
+        d = gcd(abs(x - y), v)
+    return None if d == v else d
+
+
+def _split_le2(v, bound, LB):
+    """Large primes of a cofactor v: () if v==1, (P,) one prime <= LB, (P,Q) two
+    primes <= LB, or None if unusable for the (double) large-prime variation."""
+    if v == 1:
+        return ()
+    if v <= LB and _is_prime(v):
+        return (v,)
+    if bound < v <= LB * LB and not _is_prime(v):
+        f = _rho_small(v)
+        if f is None:
+            return None
+        cof = v // f
+        if _is_prime(f) and _is_prime(cof) and f <= LB and cof <= LB:
+            return (f, cof)
+    return None
+
+
 def _auto_bound(N):
     L = log(N)
     LL = log(L)
@@ -74,14 +106,17 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0,
           large_prime=True):
     """Factor N by the continued-fraction method. Returns (factor, stats).
 
-    With ``large_prime`` (Tier A #3), residues that are smooth except for one
-    leftover prime `P` (base < P <= bound^2) are kept as *partial* relations;
-    two partials sharing the same `P` multiply into a full relation (its `P^2`
-    is an even power, invisible to the GF(2) parity, contributed to `y`). This
-    recombination typically multiplies the usable relation yield severalfold.
+    ``large_prime`` controls the large-prime variation (Tier A #3):
+      * ``True``/``1`` (default): single large prime -- residues smooth but for one
+        leftover prime `P` (base < P <= bound^2) are kept; two partials sharing `P`
+        multiply into a full relation (its `P^2` is an even power).
+      * ``2``: DOUBLE large prime -- residues with up to two leftover primes are
+        edges of a graph whose cycles (found by union-find, `LargePrimeGraph`) are
+        products with every large prime to an even power. Strictly more relations.
+      * ``False``/``0``: no large-prime partials.
     """
     stats = {"method": "cfrac", "fb_size": 0, "steps": 0, "relations": 0,
-             "partials": 0, "combined": 0, "multiplier": multiplier}
+             "partials": 0, "two_lp": 0, "combined": 0, "multiplier": multiplier}
     if N % 2 == 0:
         return 2, stats
     g0 = isqrt(N)
@@ -102,9 +137,14 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0,
     h_prev2, h_prev1 = 1, g % N       # h_{-1}=1, h_0 = a_0
     relations = []       # (h_{i-1} mod N, exps dict, sign)  -- exps may include a P^2
     partials = {}        # leftover prime P -> (h, exps over fb, sign)
-    lp_bound = min(bound * bound, 1 << 24) if large_prime else 1
+    use_graph = (large_prime == 2)
+    graph = LargePrimeGraph(N) if use_graph else None
+    LB = min(bound * bound, 1 << 24)
+    lp_bound = LB if large_prime else 1
     i = 0
-    while i < max_steps and len(relations) < target:
+    next_check = target               # re-run the linear algebra each time the
+    gap = max(16, nprimes // 4)       # pool grows by this much past the last try
+    while i < max_steps:
         i += 1
         P = a * Q - P                 # P_i
         Q = (kN - P * P) // Q         # Q_i  (0 < Q_i < 2 sqrt(kN))
@@ -123,6 +163,14 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0,
                 exps[p] = e
         if v == 1:                    # Q_i fully smooth over the base
             relations.append((h_prev1, exps, sign))
+        elif use_graph:               # double large prime: feed the graph
+            lps = _split_le2(v, bound, LB)
+            if lps:
+                stats["partials" if len(lps) == 1 else "two_lp"] += 1
+                full = graph.add({"root": h_prev1, "exps": exps, "sign": sign}, lps)
+                if full is not None:
+                    relations.append((full["root"], full["exps"], full["sign"]))
+                    stats["combined"] += 1
         elif large_prime and bound < v <= lp_bound and _is_prime(v):
             if v in partials:         # combine two partials sharing leftover prime v
                 h2, exps2, sign2 = partials[v]
@@ -137,11 +185,32 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0,
                 stats["partials"] += 1
         h = (a * h_prev1 + h_prev2) % N   # h_i = a_i h_{i-1} + h_{i-2}
         h_prev2, h_prev1 = h_prev1, h
+        # A single GF(2) pass often yields only trivial dependencies (x == +-y
+        # mod N), especially at small N where the base is tiny; rather than give
+        # up one-shot, accumulate surplus relations and re-solve as the pool grows.
+        if len(relations) >= next_check and len(relations) > nprimes:
+            stats["relations"] = len(relations)
+            f, dsz = _solve(N, relations, fb, pidx)
+            if f is not None:
+                stats["dependency_size"] = dsz
+                return f, stats
+            next_check = len(relations) + gap
     stats["relations"] = len(relations)
-    if len(relations) <= nprimes:
-        return None, stats
+    if len(relations) > nprimes:
+        f, dsz = _solve(N, relations, fb, pidx)
+        if f is not None:
+            stats["dependency_size"] = dsz
+            return f, stats
+    return None, stats
 
-    # GF(2): columns = sign + fb primes
+
+def _solve(N, relations, fb, pidx):
+    """GF(2) null space over (sign, factor-base primes); (factor|None, dep size).
+
+    Columns are the sign bit plus the odd-exponent base primes; each cleared row
+    of the identity-tracked elimination is a product with all-even exponents, so
+    x = prod h  and  y = prod p^(e/2)  give x^2 == y^2 (mod N) and gcd(x-y, N)."""
+    nprimes = len(fb)
     ncols = nprimes + 1
     rows = []
     for (A, exps, sign) in relations:
@@ -184,6 +253,5 @@ def cfrac(N, *, bound=None, extra=8, max_steps=400000, multiplier=1, seed=0,
                 y = y * pow(p, e // 2, N) % N
         f = gcd((x - y) % N, N)
         if 1 < f < N:
-            stats["dependency_size"] = len(dep)
-            return f, stats
-    return None, stats
+            return f, len(dep)
+    return None, 0

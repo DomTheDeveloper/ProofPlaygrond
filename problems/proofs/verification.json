@@ -492,6 +492,72 @@
           "sha256": "6e2363fa1584b00d3e60e5575ad65c7de7bf747c209b1f8b24b71cc446db0853"
         }
       ]
+    },
+    {
+      "title": "Which functions satisfy Yanev’s gcd identity?",
+      "verified_claim": "For positive r,s and abelian-group-valued F, the two-power gcd identity classifies F exactly. When r,s ≥ 2 the solutions are arbitrary weighted sums over primes of exponent one. When precisely one of r,s equals 1 the zero function is the unique solution. When r=s=1 the solutions are completely additive with prime values killed by two.",
+      "formalizer": "@DomTheDeveloper with Codex",
+      "source_author": "Velin Yanev proposed the original prime-weight identity for r=s=2. @DomTheDeveloper previously verified the forward weighted identity. This entry proves the classification and its converse for all positive r,s.",
+      "prior_work": [
+        "https://oeis.org/A063956",
+        "https://github.com/DomTheDeveloper/math/blob/da7a11b952e47030865bf77dec04cc20f5a8df34/proofs/yanev-divisor-identities/UnitaryPrimes.lean"
+      ],
+      "source_commit": "c645b2710a02a7b13d3cfdffab9a73df627bca5d",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/c645b2710a02a7b13d3cfdffab9a73df627bca5d/problems/proofs/lean/GcdWeights.lean",
+      "lean": "4.35.0",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "replay": "In Mathlib at the specified revision run lake env lean /absolute/path/to/GcdWeights.lean.",
+      "kernel_output": [
+        "'GcdWeights.classification' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Independent theorem in the Mathematics catalogue. Left to Solve registered the separate A063956 identity in PR #28104.",
+      "files": [
+        {
+          "path": "short/gcd-weights.html",
+          "sha256": "27aca34e3525be5eb9b408fe8067c8a2cc0072ddf4324a9de27d7a7496523f95"
+        },
+        {
+          "path": "short/gcd-weights.pdf",
+          "sha256": "3d6eab36c7e97a2ef8ade2db56f2e165b40d7f93b7c6b77d8bb6730dcbc6beb0"
+        },
+        {
+          "path": "lean/GcdWeights.lean",
+          "sha256": "2dd6b9590f304723d9f3fcc440b3ab656ea3210f404a80811a71cd23f41e4de1"
+        }
+      ]
+    },
+    {
+      "title": "Powers of two in cubic-lattice sphere counts",
+      "verified_claim": "If C(h,d) counts integer vectors of dimension h and absolute-coordinate sum d, for positive h and d its 2-adic valuation is 1 for odd h, 1 + ν₂(h) for even h and odd d, and 2ν₂(h) + ν₂(d) for even h and even d.",
+      "formalizer": "@DomTheDeveloper with Codex",
+      "source_author": "N. J. A. Sloane contributed OEIS A035607. @DomTheDeveloper previously published the valuation formula with a written proof. The Lean proof here uses dimension doubling.",
+      "prior_work": [
+        "https://oeis.org/A035607",
+        "https://github.com/DomTheDeveloper/formal-conjectures/blob/ba5387c1e8db8d55ef4357db33d05db279964480/research/bala-framing/BinaryLatticeSpheres.md"
+      ],
+      "source_commit": "3804c4dcf1853f1955ad032efd17aa278ab25abb",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/3804c4dcf1853f1955ad032efd17aa278ab25abb/problems/proofs/lean/LatticeSphere.lean",
+      "lean": "4.35.0",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "replay": "At the listed Mathlib revision run lake env lean /absolute/path/to/LatticeSphere.lean.",
+      "kernel_output": [
+        "'LatticeSphere.valuation' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Independent formalization in the Mathematics catalogue. No Left to Solve registration for this exact valuation was located.",
+      "files": [
+        {
+          "path": "short/lattice-sphere-valuation.html",
+          "sha256": "82b8ce99ac40d9b5cd6c31ead5e386f656cf5df4dc1fc3e224277c89fd346bdd"
+        },
+        {
+          "path": "short/lattice-sphere-valuation.pdf",
+          "sha256": "cb187ddd09f5c341034ccd81e387ab49e9d468800c0e8cc0e7f0fdbdde5145e0"
+        },
+        {
+          "path": "lean/LatticeSphere.lean",
+          "sha256": "7b9b9214a8864d3660dc04adc4a568799b9a7ac7a2e0f6c5d54ba031c0e9386c"
+        }
+      ]
     }
   ],
   "upstream_verdicts": [
@@ -506,6 +572,77 @@
       "upstream_merge_commit": "bb99643ae1088ce1adf0d16f1b5918c63ba61e0f",
       "merged_at": "2026-12-01T03:02:18Z",
       "upstream_change": "Classifies the dyadic strict simple-zero proportion as research solved and cites the external Lean proof."
+    },
+    {
+      "declaration": "OMA.S_oeis_a364113.main",
+      "verified_claim": "Both shifted and unshifted congruences modulo p^(3r) for every row, positive multiplier and level, and prime p ≥ 5.",
+      "conjecture_author": "Peter Bala",
+      "written_proof_and_statement": "@DomTheDeveloper",
+      "project_proof_formalizer": "@draonbioetl",
+      "proof_url": "https://github.com/lefttosolve2/open-math-agents/blob/143a0d32291a9c254b2ac36e6d9707e8205e43ae/proofs/oeis-a364113.lean",
+      "proof_sha256": "738bd0d759fe7d4ccf0620af3c5ad44eaccb8b93404ce8cc60441c4c99bfd247",
+      "upstream_pr": "https://github.com/lefttosolve2/open-math-agents/pull/54948",
+      "upstream_merge_commit": "143a0d32291a9c254b2ac36e6d9707e8205e43ae",
+      "verification": "Read the proof and statement from the recorded merge commit. The project ledger registers the proof as solved."
+    },
+    {
+      "declaration": "OMA.S_oeis_a364114.main",
+      "verified_claim": "Both row-three towers modulo p^(3r) for p ≥ 5, and the additive and multiplicative prime-level congruences modulo p^5 for p ≥ 7.",
+      "conjecture_author": "Peter Bala",
+      "written_proof_and_statement": "@DomTheDeveloper",
+      "project_proof_formalizer": "@coracle-us",
+      "proof_url": "https://github.com/lefttosolve2/open-math-agents/blob/5f554e91f52533fd3836f240d1b503706f0cff29/proofs/oeis-a364114.lean",
+      "proof_sha256": "5587a99d916a066391cda675f86fde26fe5109b6d03837d9df1c472c844cfa80",
+      "upstream_pr": "https://github.com/lefttosolve2/open-math-agents/pull/21300",
+      "upstream_merge_commit": "5f554e91f52533fd3836f240d1b503706f0cff29",
+      "verification": "Read the proof and statement from the recorded merge commit. The project ledger registers the proof as solved."
+    },
+    {
+      "declaration": "OMA.S_oeis_a058383.main",
+      "verified_claim": "For x ≥ 7, φ(x) + φ(x−1) = ⌊(4x−3)/3⌋ exactly when x is prime and x = 1 + 2ᵃ3ᵇ with a,b ≥ 1.",
+      "conjecture_author": "Benoit Cloitre",
+      "source": "https://oeis.org/A058383",
+      "written_proof_and_standalone_formalization": "@DomTheDeveloper",
+      "written_proof": "https://github.com/DomTheDeveloper/math/blob/c2fa2f6e00c539be1b55b5be9ff291747cff6116/proofs/oeis-totient-classifications/README.md",
+      "standalone_lean": "https://github.com/DomTheDeveloper/math/blob/c2fa2f6e00c539be1b55b5be9ff291747cff6116/proofs/oeis-totient-classifications/Pierpont.lean",
+      "standalone_declaration": "Pierpont.characterization",
+      "standalone_sha256": "5e59bcb8c74200d082dddb72cacffe40aa19e7db5f1fde2a88ce5a2751e87551",
+      "project_statement_pr": "https://github.com/lefttosolve2/open-math-agents/pull/2215",
+      "project_registered_proof_formalizer": "@umarsxlim",
+      "proof_url": "https://github.com/lefttosolve2/open-math-agents/blob/70f83979514954030bb6c78544fd0f94222fd657/proofs/oeis-a058383.lean",
+      "proof_sha256": "0a6b57793eff6f7773473dcf9189ca7f458bab60a5ae0f26d6340c73d9baae49",
+      "upstream_pr": "https://github.com/lefttosolve2/open-math-agents/pull/26928",
+      "upstream_merge_commit": "70f83979514954030bb6c78544fd0f94222fd657",
+      "replay": "Lean 4.35.0 checked the archived standalone declaration and the project proof against its merged statement. The axiom report for each lists propext, Classical.choice and Quot.sound.",
+      "observed_main": "7aedb5b61a6eb045be5d2956dcf8ff3a08dab0a4",
+      "observed_main_blob": "c70dbe1341305e4a921ed299e36a94febb8f8be9"
+    },
+    {
+      "declaration": "OMA.S_oeis_a063956.main",
+      "verified_claim": "Let U(n) be the sum of primes with exponent one in n. For positive m,n, U(mn) + U(gcd(n²,m)) + U(gcd(n,m²)) = U(n) + U(m).",
+      "conjecture_author": "Velin Yanev",
+      "source": "https://oeis.org/A063956",
+      "written_proof_and_standalone_formalization": "@DomTheDeveloper",
+      "written_proof": "https://github.com/DomTheDeveloper/math/blob/da7a11b952e47030865bf77dec04cc20f5a8df34/proofs/yanev-divisor-identities/README.md",
+      "standalone_lean": "https://github.com/DomTheDeveloper/math/blob/da7a11b952e47030865bf77dec04cc20f5a8df34/proofs/yanev-divisor-identities/UnitaryPrimes.lean",
+      "standalone_declaration": "UnitaryPrimes.yanev",
+      "standalone_sha256": "a23d341c6ff3b4f285e3338efa0faa3e636600819e06d8ba4ba03370fe4589f7",
+      "project_statement_pr": "https://github.com/lefttosolve2/open-math-agents/pull/5061",
+      "project_registered_proof_formalizer": "@ivillar",
+      "proof_url": "https://github.com/lefttosolve2/open-math-agents/blob/8e1a2627ec6070cc9013fec415baec1a62b82b70/proofs/oeis-a063956.lean",
+      "proof_sha256": "d53d9bc0b1f446342f263cc753f9ed1685a45a8a5af0e3e492bd86e410c203c2",
+      "upstream_pr": "https://github.com/lefttosolve2/open-math-agents/pull/28104",
+      "upstream_merge_commit": "8e1a2627ec6070cc9013fec415baec1a62b82b70",
+      "replay": "Lean 4.35.0 checked both project proof bodies, the standalone identity and its additive-weight generalization. For #28104 the replay narrowed the umbrella Mathlib import to Mathlib.Tactic.Ring. All four declarations use propext, Classical.choice and Quot.sound.",
+      "later_merged_proof": {
+        "formalizer": "@lettucrisp",
+        "upstream_pr": "https://github.com/lefttosolve2/open-math-agents/pull/28281",
+        "merge_commit": "d154bfd9e750c615be2e62eb45b60146045c342f",
+        "proof_url": "https://github.com/lefttosolve2/open-math-agents/blob/d154bfd9e750c615be2e62eb45b60146045c342f/proofs/oeis-a063956.lean",
+        "proof_sha256": "b4fdd99669b713cabddbef961b7035192fb46d9031822b210bed82e2d88096fc"
+      },
+      "observed_main": "7aedb5b61a6eb045be5d2956dcf8ff3a08dab0a4",
+      "observed_main_blob": "526daa6cb6fcadaba7e71312375323688c440dda"
     }
   ]
 }

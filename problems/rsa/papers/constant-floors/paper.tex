@@ -1,0 +1,464 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor,hyperref}
+\definecolor{ink}{HTML}{174A56}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,pdftitle={The Geometry of Semiprime Factorization},pdfauthor={@domthedeveloper}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\begin{center}
+{\small\sffamily\color{ink} MATHEMATICS WORK\quad /\quad PRIME-PAIR FUNCTION MAP}\par\medskip
+{\LARGE\bfseries The Geometry of Semiprime Factorization}\par\smallskip
+{\large Sharp floor spectra, midpoint location, and the limits of residue sieves}\par\medskip
+{\sffamily @domthedeveloper \qquad November 30, 2026}
+\end{center}
+\begin{abstract}
+The million-equation Prime-Pair Function Map recorded five constant outputs:
+$0,1,3,4,5$. Its own coordinates also realize the missing $2$ when a different
+catalogue operation is applied. This leads to a classification for every finite
+sum of squares of rational homogeneous linear forms divided by $pq$. On prime
+pairs with $q<p<2q$, the possible constant floors are exactly $0$ through $32$.
+A rational quadratic test decides any specified member. We prove the sharp
+cutoff for every rational balance bound, enumerate a six-coordinate dictionary,
+and derive an optimal fixed congruence for the discarded remainder. A shared
+binary prefix of value $d$ gives the exact last floor $16d(d+1)$ across bit
+lengths. For 512 fresh RSA-generated products, a validated prefix narrowed
+the feasible midpoint interval by 29.8\% on average. A local-image theorem
+identifies the information already present in a Fermat residue wheel.
+\end{abstract}
+\section{The catalogue row that supplies two}
+Write $N=pq$, $s=p+q$, $h=p-q$, $M=s/2$ and $u=h/2$. The original
+domain consists of primes $5\le q<p<2q$. The four distinct coordinates
+$(q,s,M,u)$ occur in dictionary order at indices $(1,3,14,15)$.
+Row \texttt{E0050299} uses schema 4 and simplifies to
+$(q+s-M-u)/N=2/p$. Applying schema 6 to precisely these coordinates gives
+\[
+ \floor{\frac{(q-s)^2+(M-u)^2}{N}}
+ =\floor{\frac{p^2+q^2}{pq}}=2 .
+\]
+Indeed, $r=p/q\in(1,2)$ and $2<r+r^{-1}<5/2$ by monotonicity.
+The original catalogue assigned a single operation to each retained support.
+Its count of five constant rows is therefore consistent with this construction.
+
+The numerator exceeds $2N$ by exactly $h^2$. The constant describes a
+balance constraint shared by all inputs. The remainder still depends on the
+pair. Sections 2--4 classify the constant quotients; Section 5 identifies
+what the product determines about the remainder modulo small integers.
+\newpage
+\section{An exact decision procedure}
+Fix rational $R>1$. Consider any finite list of rational coefficient pairs
+$(a_i,b_i)$ and define
+\[
+ F(p,q)=\frac{\sum_i(a_i p+b_i q)^2}{pq}
+ = f(r)=Ar+B+C/r,\qquad 1<r=p/q<R,
+\]
+where $A=\sum_i a_i^2$, $B=2\sum_i a_i b_i$, and $C=\sum_i b_i^2$.
+In particular $A,C\ge0$ and $|B|\le2\sqrt{AC}$. A difference of two
+linear coordinates is another linear form, so this model includes every
+squared-distance operation on homogeneous linear coordinates. Coordinates
+involving prime ranks, modular reductions or integer square roots fall
+outside this simplification.
+\begin{theorem}[Band certificate]
+Put $P_j(x)=Ax^2+(B-j)x+C$. The floor of $F$ is identically $k$ for
+primes $5\le q<p<Rq$ if and only if all the following tests pass:
+\begin{enumerate}
+\item $P_k(1),P_k(R)\ge0$. If $A>0$ and $1<v=(k-B)/(2A)<R$,
+also require $P_k(v)\ge0$.
+\item $P_{k+1}(1),P_{k+1}(R)\le0$, and $P_{k+1}$ is not identically zero.
+\end{enumerate}
+For an unspecified $k$, it suffices to try $\floor{f((1+R)/2)}$.
+\end{theorem}
+\begin{proof}
+On the real interval, $k\le f(x)<k+1$ is equivalent to
+$P_k(x)\ge0>P_{k+1}(x)$ because $x>0$. The minimum of the convex
+lower polynomial occurs at an endpoint or at its vertex. The upper
+polynomial lies below the chord between its endpoints. When $A>0$ it
+lies strictly below the chord in the interior. When $A=0$ it is linear,
+so the second test gives strict negativity there as well. Equality at
+an excluded endpoint is permitted.
+
+Prime ratios are dense in $(1,R)$. For $1<c<d<R$, the prime number theorem
+gives $\pi(dq)-\pi(cq)\sim(d-c)q/\log q$ as the prime $q$ grows
+\cite{pnt}. Thus a strict violation on an open interval has a prime witness.
+A failure of the endpoint or vertex inequalities produces such a violation by
+continuity. An identically zero upper polynomial violates the strict bound at
+every input. This proves equivalence on the two domains, including the
+single-candidate rule.
+\end{proof}
+The computation requires one pass through the list and a constant number of
+rational comparisons after the three coefficients are known. This counts
+arithmetic operations; bit cost also depends on coefficient size and common
+denominators. The companion program uses exact fractions.
+\newpage
+\section{The sharp spectrum on a balance interval}
+Set $t=\sqrt R$ and $K_R=4t/(t-1)^2$. The width of the allowed ratio
+interval alone sets the largest constant floor, even with arbitrarily many
+summands and unbounded rational coefficients.
+\begin{theorem}[Spectrum]
+For rational $R>1$ and arbitrary finite sums of squares as above, the
+constant floors attained on $5\le q<p<Rq$ are precisely
+\[
+                 0,1,\ldots,\floor{K_R}.
+\]
+In particular, $K_2=16+12\sqrt2$ lies strictly between 32 and 33.
+\end{theorem}
+\begin{proof}
+Let $V=At+C/t$ and $\lambda=(t+t^{-1})/2$. The two endpoint values
+satisfy the exact identity
+\[
+ \frac{f(1)+f(R)}2=f(t)+(\lambda-1)V.
+\]
+Indeed the coefficients of $A$ and $C$ on the left are
+$(1+t^2)/2$ and $(1+t^{-2})/2$. Since $B\le2\sqrt{AC}\le V$,
+we have $f(t)=B+V\le2V$. If the floor is $k$, Theorem 1 yields
+$f(t)\ge k$ and endpoint values at most $k+1$. Hence
+\[
+ k+1\ge \frac{f(1)+f(R)}2
+ \ge \left(1+\frac{\lambda-1}{2}\right)k.
+\]
+Rearranging yields $k\le 2/(\lambda-1)=K_R$.
+
+For sharpness consider $(p+tq)^2/(pq)=r+2t+t^2/r$. Its minimum $4t$
+is attained at $r=t$; both endpoint limits are $(1+t)^2$, strictly
+larger than every interior value by strict convexity.
+For $0<k<K_R$ the scale interval
+\[
+       \frac{k}{4t}<c<\frac{k+1}{(1+t)^2}
+\]
+is nonempty. Choose $c$ in its interior. The coefficient pair
+$(\sqrt c,t\sqrt c)$ gives strict margins at both band boundaries.
+The normalized form depends continuously on its coefficients uniformly for
+$r\in[1,R]$. Rational approximations to both coefficients therefore give
+a single rational square with the same floor. The zero form realizes $0$.
+
+If $k=K_R$ is an integer, then $k(R+1)=(2k+4)t$, so $t$ is rational.
+Take $c=k/(4t)$. The normalized form now has minimum $k$ and reaches $k+1$
+only at the excluded endpoints. A positive rational multiplier $c=m/n$
+is a sum of $mn$ copies of $(1/n)^2$; hence this expression is a finite
+sum of rational linear squares. This covers the equality case.
+\end{proof}
+For example $R=9$ gives $K_R=3$ exactly. The single square
+$(p+3q)^2/(4pq)$ has minimum 3 and endpoint limits 4.
+\newpage
+\section{Explicit witnesses and a complete finite dictionary}
+A single comparatively small rational square realizes the top value for
+$R=2$:
+\[
+ \boxed{\displaystyle \floor{\frac{(157p+222q)^2}{66^2pq}}=32 .}
+\]
+Before division by $66^2$, the minimum is $4\cdot157\cdot222=139416$
+at $r=222/157$. The endpoint values are $379^2=143641$ and
+$536^2/2=143648$. These lie between $32\cdot66^2=139392$ and
+$33\cdot66^2=143748$. Convexity bounds the whole interval.
+
+For reproducible single-square witnesses at every smaller positive floor,
+start with $(99p+140q)^2/(pq)$. Its minimum is $55440$ and its larger
+endpoint value is $57122$. For each $1\le k\le32$ choose rational $z$ with
+\[
+   \sqrt{k/55440}<z<\sqrt{(k+1)/57122}.
+\]
+This interval exists since $32(57122-55440)<55440$.
+Multiplication of the linear form by $z$ gives the desired floor.
+The verifier takes successively finer dyadic grids and tests both
+bounds with integer arithmetic.
+
+\subsection*{All pairings of six catalogue coordinates}
+Use the ordered dictionary $(p,q,s,h,M,u)$. For each choice of four
+distinct entries $a,b,c,d$ in this order, test the quotient
+$((a-b)^2+(c-d)^2)/N$. There are also two alternative matchings of the
+same four entries. Theorem 1 gives the complete census:
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Choices & Floor 0 & Floor 1 & Floor 2 & Floor 3 & Varies & Total\\
+\midrule
+Ordered matching &4&3&1&1&6&15\\
+All three matchings &10&10&3&3&19&45\\
+\bottomrule
+\end{tabular}
+\end{center}
+The three numerators with floor two are
+\[
+ (p-h)^2+(q-s)^2,\quad (p-u)^2+(s-M)^2,\quad
+ (q-s)^2+(M-u)^2.
+\]
+The first and last reduce to $p^2+q^2$. The middle expression is $2M^2$,
+so its normalized excess above $2$ is $h^2/(2N)$. Counts are of syntactic
+matchings; distinct matchings can define the same function.
+
+Independently of the band test, direct integer evaluation reproduces the
+ordered missing-two identity on all 67,058 balanced prime pairs with
+$p<4000$ and all 340,301 with $p<10000$.
+\newpage
+\section{What survives in the remainder}
+For the missing-two numerator put $T=p^2+q^2$. Equality $T-2N=h^2$
+identifies its remainder. Although $h$ depends on the pair,
+some congruences can be computed directly from $N$.
+\begin{proposition}[Optimal fixed modulus]
+For all admissible pairs,
+\[
+ h^2\equiv(N-1)^2\pmod{576},\qquad
+ M^2\equiv ((N+1)/2)^2\pmod{144}.
+\]
+The largest positive modulus valid for the first identity on every such
+pair is $576$.
+\end{proposition}
+\begin{proof}
+Every integer coprime to 6 has square $1$ modulo 24 (combine moduli
+8 and 3). The difference $(N-1)^2-h^2=(p^2-1)(q^2-1)$ is therefore
+divisible by $24^2$. Also $(N+1)^2-4M^2$ is the same difference.
+For $(p,q)=(7,5),(13,11)$ the two differences have greatest common
+divisor $576$, forcing every universal modulus to divide $576$.
+\end{proof}
+For any candidate integer $m$ and any positive $N$ coprime to 6, the
+midpoint test is equivalent to requiring $m^2-N$ to be a square
+modulo 144. In one direction subtract $N$ from the congruence. In the
+other, choose $v$ with $v^2\equiv m^2-N\pmod{144}$. Put
+$P=(m-v)(m+v)$. Then $P\equiv N\pmod{144}$ and both factors are
+coprime to 6. The product identity in the proof applies to these
+integer factors, giving $m^2\equiv((P+1)/2)^2\pmod{144}$.
+Replacing $P$ by $N$ preserves this square: changing an odd input by
+$144j$ changes the square by $72j(N+1)+5184j^2$, divisible by 144.
+Every attainable square modulo 16 has four roots. Modulo 9 a unit
+square has two roots and zero has three. The Chinese remainder theorem
+thus gives exactly 8 or 12 surviving classes modulo 144.
+\begin{proposition}[Local image size]
+For odd prime $\ell\nmid N$ let $Q$ be the nonzero squares in
+$\mathbb F_\ell$. The number of residues of $T$ allowed by the local
+product constraint $xy=N$ on units is
+\[
+ \bigl(|Q|+\mathbf1_{N\in Q}+\mathbf1_{-N\in Q}\bigr)/2 .
+\]
+\end{proposition}
+\begin{proof}
+Put $z=x^2$. The observation is $z+N^2/z$. Two arguments $z,w$ give
+the same value precisely when $(z-w)(zw-N^2)=0$. Thus fibers are the
+orbits of $z\mapsto N^2/z$ on $Q$. Count the singleton orbits at
+$z=\pm N$ and pair the remaining elements.
+\end{proof}
+At $\ell=5$ and $N\equiv\pm2$, this forces $T\equiv0$. For
+$\ell\ge7$ there are at least three nonzero squares and hence at least two
+orbits. The midpoint wheel skips residue classes already excluded by
+the corresponding Fermat square test. Its equivalence gives an exact
+baseline for any claim of additional pruning.
+\newpage
+\section{The spectrum of a shared leading prefix}
+Two primes with the same length and the same binary prefix of integer value
+$d\ge1$ both lie in $[d2^j,(d+1)2^j)$ for a common number $j$ of remaining
+bits. Thus their ratio is less than $R=(d+1)/d$. The general cutoff from
+Section 3 simplifies to an integer formula on these intervals.
+\begin{theorem}[Prefix spectrum]
+Across all lengths, for prime pairs sharing a specified binary prefix of
+value $d$, the possible constant floors are exactly
+\[
+                    0,1,\ldots,16d(d+1).
+\]
+In particular the prefixes $1,10,11,111$ give last floors
+$32,96,192,896$, respectively.
+\end{theorem}
+\begin{proof}
+Let $b=d(d+1)$. Rationalizing $K_R$ gives
+$K_R=8b+4\sqrt{4b^2+b}$. Its distance below the next integer is exactly
+\[
+ 16b+1-K_R=\frac{1}{8b+1+4\sqrt{4b^2+b}}\in(0,1).
+\]
+This gives the claimed cutoff on the open real ratio interval.
+
+The restricted prime ratios are dense on the same interval as $j$ varies.
+Given a desired ratio $r\in(1,(d+1)/d)$, choose $x$ strictly between $d$
+and $(d+1)/r$. Arbitrarily small disjoint open neighborhoods of $x$ and
+$rx$ fit inside $(d,d+1)$. Scaling both by $2^j$ makes each contain a
+prime for every sufficiently large $j$, by the prime number theorem.
+Their ratios approximate $r$. The band test of Section 2 therefore has
+the same necessity and sufficiency on these prefix-restricted prime pairs.
+\end{proof}
+For a single fixed bit length the upper bound on the ratio and the
+constructive certificates still apply. The density argument uses growing
+bit lengths; a finite sample can support additional accidental constants.
+
+\subsection*{A product-specific midpoint window}
+Suppose both factors lie in $[L,U]$, with integer $L,U$ known. Ordering them
+as $p>q$ gives $p\le P=\min(U,\lfloor N/L\rfloor)$. Write
+$m_0=\lceil\sqrt N\rceil$. If $P<m_0$ the interval is empty. Otherwise
+the true midpoint satisfies
+\[
+ m_0\le M\le\left\lfloor\frac{P^2+N}{2P}\right\rfloor.
+\]
+Indeed $(v+N/v)/2$ is increasing for $v\ge\sqrt N$. The cap's displacement
+above $\sqrt N$ before rounding is $(P-\sqrt N)^2/(2P)$.
+Changing $L$ affects only the upper end. An ascending Fermat scan
+starting at $m_0$ still reaches the true midpoint at the same step. A
+procedure that partitions, allocates work to, or predicts a point in the
+entire interval can use the tighter upper bound directly.
+\newpage
+\section{A midpoint-location heuristic and its validation}
+There is a simple probabilistic reason to try the quarter point of the
+feasible interval. In a continuous reference model, take two independent
+uniform values on $[L,U]$ and order them. At fixed product $n$ set
+$p=\sqrt n e^t$, $q=\sqrt n e^{-t}$. The absolute Jacobian of
+$(n,t)\mapsto(p,q)$ equals one. Conditional on an interior product, $t$
+is therefore uniform on $[0,T]$ with
+$T=\log(\min(U,n/L)/\sqrt n)$. The midpoint is $\sqrt n\cosh t$.
+As a fraction of the feasible midpoint interval its median is
+\[
+ \frac{\cosh(T/2)-1}{\cosh T-1}
+    =\frac{1}{2(1+\cosh(T/2))}.
+\]
+For $0<T\le\tfrac12\log 2$ this fraction lies between $0.248$ and
+$0.25$. This is a continuous sampling model; the numerical experiment
+below evaluates the quarter-point approximation on generated prime pairs.
+
+The original cohort contained 1,024 keys generated with the Python
+\texttt{cryptography} RSA key generator and 128 independent-prime controls.
+All had 512-bit factors and a 1,024-bit product. All 2,048 factors in the
+first cohort had the two leading bits $11$. OpenSSL documents that prefix
+for a particular prime-generation routine \cite{openssl}. We tested it
+as a generator-specific assumption on a fresh cohort of 512 keys.
+For the broad interval use $L=2^{511}$, for the tighter interval use
+$L=3\cdot2^{510}$, and for both use $U=2^{512}-1$.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+& Original & Fresh & Independent\\
+\midrule
+Products & 1,024 & 512 & 128\\
+True midpoint inside prefix window & 1,024 & 512 & 54\\
+Upper bound reduced & 469 & 234 & 102\\
+Mean fraction of window removed & 28.5\% & 29.8\% & 71.3\%\\
+Error, quarter of broad interval & .2197 & .2221 & .2481\\
+Error, quarter of prefix interval & .1754 & .1798 & .2885\\
+\bottomrule
+\end{tabular}
+\end{center}
+Errors are mean absolute errors divided by the width of the \emph{same}
+broad interval for each product. The 512 fresh keys yielded a 19.1\%
+relative reduction against the untrained broad quarter-point rule.
+The true midpoint lay in the first quarter of the tight interval for
+249 of these keys (48.6\%). A single broad-interval fraction fitted on the
+original cohort (0.11095) gave fresh error .2047; the tight quarter point
+reduced this error by 12.2\%. Of the 234 windows shortened, the median
+fraction removed was 72.1\%; 278 windows retained their original width.
+
+The independent-prime controls expose the cost of a wrong assumption:
+74 of 128 true midpoints fell outside the proposed prefix interval. A
+generator guarantee is required for deterministic exclusion. For the published RSA-280 modulus \cite{challenge}, $N/2^{928}\approx
+0.789203>3/4$. \emph{If} both factors are 464 bits, each is below
+$U_0=2^{464}$, hence each exceeds $N/U_0>3U_0/4$. The prefix $11$ already
+follows on that branch. Imposing it removes zero additional midpoints
+there; this calculation does not establish the branch.
+\newpage
+\section{When another residue condition earns its keep}
+For an odd modulus $m$ coprime to $N$, write $S_m$ for the unit pairs
+$(a,b)$ with $ab=N$ modulo $m$. A proposed midpoint $x$ is possible
+locally precisely when $x^2-N$ is a square: use $a=x+v,b=x-v$ in one
+direction and $v=(a-b)/2$ in the other.
+\begin{proposition}[A limit on symmetric observations]
+Take any list of polynomial observations expressible in the sum and
+product, $H_i(a,b)=G_i(a+b,ab)$. Compare the proposed vector
+$(G_i(2x,N))_i$ with its joint image on $S_m$. Every midpoint passing the
+Fermat test modulo $m$ passes this entire vector test. For the observation
+$A(a^2+b^2)+Bab$ alone, the tests are equivalent whenever $A$ is a unit
+modulo $m$.
+\end{proposition}
+\begin{proof}
+A surviving midpoint has a realizing pair $(x+v,x-v)$ in $S_m$, so it
+realizes the proposed vector. For the converse in the quadratic case,
+a vector match with $(a,b)$ gives
+$A(4x^2-2N)+BN=A((a+b)^2-2N)+BN$. Cancel $A$, subtract $4N$, and
+divide by $4$ to get $x^2-N=((a-b)/2)^2$ modulo $m$.
+\end{proof}
+This addresses observations derived from the product constraint at a
+fixed modulus. An externally supplied measurement or an additional coprime
+modulus changes the information available to the test.
+
+\subsection*{Additional coprime moduli on planted controls}
+We measured the ordinary Fermat square-residue tests modulo
+$5040=16\cdot9\cdot5\cdot7$, then included 11 and finally 13. With the
+Chinese remainder theorem these give periods 5,040, 55,440 and 720,720.
+The primes 11 and 13 contribute constraints absent from the initial
+period. We counted candidate ranks from $\lceil\sqrt N\rceil$ through
+the known true midpoint on generated products with 512-bit factors and a
+planted gap of approximately 264 bits. The fresh sample uses 128 separate
+pairs constructed by the same rule as the original 16.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Within 32 full square tests & 5,040 & 55,440 & 720,720\\
+\midrule
+Original 16 controls & 1 & 6 & 14\\
+Fresh 128 controls & 8 & 57 & 111\\
+Median rank, fresh controls & 71.5 & 35 & 18.5\\
+\bottomrule
+\end{tabular}
+\end{center}
+The counts include the successful square test. They are exact ranks
+obtained with the planted labels. The budget charges full square tests
+only; it excludes residue filtering and setup. These comparisons measure
+an ordinary wheel extension on intentionally close factors. The same-modulus
+equivalence in the proposition explains why stacking another symmetric
+observation on the original wheel would leave its survivors intact.
+\newpage
+\section{Reproducing the certificates}
+The companion file \texttt{verify.py} uses only Python's standard
+library. From this paper's directory run
+\begin{center}\texttt{python3 verify.py}\end{center}
+The function \texttt{constant\_floor(forms, ratio\_limit)} implements
+Theorem 1. Pass each form as a pair of exact coefficients; use
+\texttt{fractions.Fraction} for nonintegral inputs. The return value
+is the unique constant integer, or \texttt{None} if the floor varies.
+For example:
+\begin{verbatim}
+from fractions import Fraction as F
+from verify import constant_floor
+constant_floor([(1, 0), (0, 1)])             # 2
+constant_floor([(F(157,66), F(222,66))])     # 32
+constant_floor([(F(1,2), F(3,2))], 9)        # 3
+\end{verbatim}
+The function \texttt{maximum\_constant\_floor(R)} computes the general
+cutoff without evaluating a radical. For $k\ge0$, squaring positive sides
+turns $k\le K_R$ into $k^2(R+1)^2\le R(2k+4)^2$.
+Doubling an upper bound and then bisecting needs
+$O(\log(2+K_R))$ exact comparisons.
+
+The replay enumerates all 45 matchings, constructs witnesses for every
+floor in the spectrum at $R=2$, checks the boundary case at $R=9$, and
+performs the two prime-pair counts. It compares the two midpoint wheels
+for all 96 unit classes modulo 288. Of those product classes, 48 give
+8 candidate midpoints per period and 48 give 12. Finally it enumerates
+the orbit images for all 4,180 nonzero product classes across the 45 odd
+primes below 200.
+
+The spectrum theorem concerns homogeneous linear coordinates, a positive
+product in the denominator, and one outer floor. A prime rank, an affine
+offset, or an inner floor changes the class of functions. The archival
+catalogue uses such coordinates too. The five constant rows in that
+catalogue and the complete spectrum of the present family answer
+different enumeration questions.
+
+The public file \texttt{location-data.csv} records per-product normalized
+positions, coverage and planted ranks. \texttt{location\_study.py} can
+summarize those records or produce a fresh draw. The published sample
+includes all four original planted gap scales; the rank table uses only
+the 264-bit scale. Numerical location estimates use the number of integer
+candidates as width; the continuous formula uses geometric interval length.
+
+\begin{thebibliography}{9}
+\bibitem{openssl} OpenSSL. \emph{BN\_generate\_prime}. Documentation for
+\texttt{BN\_generate\_prime\_ex2} with a null \texttt{add} argument.
+\url{https://docs.openssl.org/3.0/man3/BN_generate_prime/}.
+\bibitem{atlas} @domthedeveloper. \emph{Prime-Pair Function Map:
+A Classification of One Million Equations}. 2026. Historical project:
+\href{https://github.com/DomTheDeveloper/math/pull/239}{DomTheDeveloper/math, pull request 239}.
+Coordinate and schema definitions are restated in Sections 1 and 4.
+\bibitem{challenge} RSA Inc. \emph{RSA-280}. MysteryTwister challenge,
+\href{https://mysterytwister.org/media/challenges/pdf/mtc3-rsa-11-en.pdf}{published modulus}, p. 3.
+\bibitem{pnt} NIST Digital Library of Mathematical Functions.
+\emph{Chapter 27, Functions of Number Theory}, \S27.2.
+\url{https://dlmf.nist.gov/27.2}.
+\end{thebibliography}
+\end{document}
