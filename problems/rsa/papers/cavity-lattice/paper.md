@@ -68,9 +68,41 @@ Let \(B_N=\lceil\log_2(N+1)\rceil\), \(H=O(B_N+\log m)\) for operands (the inter
 
 ## 7. Reproducible measurements
 
-The accompanying C11/GMP code was compiled with gcc -O3 -Wall -Wextra -std=c11 and linked with -lgmp, on Intel Xeon Platinum 8573C (64-bit unsigned long). The program limits \(m\) to 1,000,000; queries with invalid parameters return INVALID. In 1,684 small random checks it matched direct strip enumeration exactly. On 60 fresh GMP nextprime products (20 each of nominal 512, 1024, 2048 bits), blind windows of width \(2^{\lfloor B/6\rfloor}\) were selected from the public equal-width factor domain; containing controls used the known factor to position the window. The plain counts excluded 18, 19, 13 blind windows respectively; modulus 900 (m=30, lift=2) excluded all 20 in each cohort. All 60 containing controls had one surviving lifted point. One supplied containing window per size was decoded by fixed-strip prefix selection with 85, 170, 341 queries and measured elapsed times 0.137, 0.330, 1.048 seconds respectively. These timings include subprocess launches. Batch timings for the 180 queries per size were 0.056, 0.144, 0.443 seconds; prime generation took 0.661 seconds. These are finite seeded samples, not a distribution-free success theorem. The test generator uses probable primes from GMP. A separate smaller experiment includes non-primality-tested odd products at large sizes; do not conflate that cohort with the GMP prime controls.
+The accompanying C11/GMP code was compiled with gcc -O3 -Wall -Wextra -std=c11 and linked with -lgmp, on Intel Xeon Platinum 8573C (64-bit unsigned long). The program limits \(m\) to 1,000,000; queries with invalid parameters return INVALID. In 1,684 small random checks it matched direct strip enumeration exactly. On 60 fresh GMP nextprime products (20 each of nominal 512, 1024, 2048 bits), blind windows of width \(2^{\lfloor B/6\rfloor}\) were selected from the public equal-width factor domain; containing controls used the known factor to position the window. The plain counts excluded 18, 19, 13 blind windows respectively; modulus 900 (m=30, lift=2) excluded all 20 in each cohort. All 60 containing controls had one surviving lifted point. One supplied containing window per size was decoded by fixed-strip prefix selection with 85, 170, 341 queries and measured elapsed times 0.137, 0.330, 1.048 seconds respectively. These timings include subprocess launches. Batch timings for the 180 queries per size were 0.056, 0.144, 0.443 seconds; prime generation took 0.661 seconds. These are finite seeded samples, not a distribution-free success theorem. The test generator uses probable primes from GMP. Separate exploratory non-primality-tested products are not included in the reported GMP prime cohort.
 
 The broad lower-half splits had zero exclusions in all three 20-case cohorts; median \(\log_2(C+1)\) after the square lift was 488.631, 999.849, 2024.734. Counting exponentially many false points quickly is not the same as finding the productive one. No global factorization, GNFS improvement, or RSA challenge solution is claimed. Classical Coppersmith methods already recover balanced factors from appropriately supplied high bits at the fourth-root scale; the present experiments use much narrower sixth-root windows and make no superiority claim. Earlier weighted-cavity experiment figures from conversation were not independently reproduced here; only the exact identities and new measured data are included.
+
+
+## 8. A barrier to explicit zero-cell covering
+
+For the midpoint tangent and endpoint secant in Section 2, their pointwise vertical separation is
+\[
+ h(x)-\ell(x)=\frac{N(A-x)(U-L)^2}{LU A^2}\ge \frac{N(U-L)^2}{U A^2}.
+\]
+The inequality uses \(A-x\ge L\). If \(L,U\asymp P=\sqrt N\), with uniform positive comparison constants, this lower bound is \(\Omega((U-L)^2/P)\).
+
+**Theorem 5 (zero-cell covering cost).** Fix a balanced interval of integer width \(\Omega(P)\). Suppose it is covered by finitely many balanced subintervals, each certified empty by a zero square-modulus strip count as above, with possibly different positive integer moduli \(m_i\) coprime to \(N\). Then \(\sum_i m_i=\Omega(\sqrt P)=\Omega(N^{1/4})\). In particular the explicit implementation that loops over all \(m_i\) residue labels per cell cannot certify that entire side in fewer than \(\Omega(N^{1/4})\) residue-loop iterations by this method alone.
+
+Proof: write \(\Delta_i=U_i-L_i\). If \(\Delta_i+1\ge m_i\), the cell contains an integer \(x\equiv1\bmod m_i\). For this \(x\), all permitted \(y\) form one arithmetic progression of spacing \(m_i^2\), by Theorem 2 (for \(m_i=1\), use the full integer lattice). A closed real interval of length at least \(m_i^2\) contains a member of that progression. A zero count therefore requires \(N\Delta_i^2/(U_i A_i^2)<m_i^2\), hence \(\Delta_i=O(m_i\sqrt P)\). If \(\Delta_i+1<m_i\), this same conclusion for integer width \(\Delta_i+1\) follows directly. With \(m_i\ge1\), in either case \(\Delta_i+1=O(m_i\sqrt P)\). The sum of integer widths of covering cells is at least the side width, even if the cells overlap. Dividing \(\Omega(P)\) by \(O(\sqrt P)\) proves the claim. The theorem restricts only the specific explicit zero-count certificates, not rank enumeration, improved envelopes, nonexplicit residue methods, or general factoring.
+
+The exact sum of real vertical widths over a cell is
+\[
+ \sum_{x=L}^U(h(x)-\ell(x))=\frac{N(\Delta+1)\Delta^2}{2LU(L+U)}.
+\]
+Thus for balanced windows the real strip volume scales cubically in the width, and splitting into \(k\) equally sized cells reduces that volume on the order of \(k^2\). This explains the finite subdivision experiment below; the exact discrete count is separately evaluated, not inferred from volume.
+
+### RSA-280 finite experiment
+
+Using the stored public challenge number and the equal-width 464-bit-factor promise, the geometric midpoint divides the source interval into sides with log2 widths 459.793 and 459.879. For \(m=30\), counting modulo \(900\), the following exact integer counts are reported as rounded logarithms. No cell had zero count.
+
+| Cells per side | Lower log2 total | Higher log2 total | Lower seconds | Higher seconds |
+|---:|---:|---:|---:|---:|
+| 1 | 901.702 | 901.702 | 0.0042 | 0.0033 |
+| 4 | 897.703 | 897.703 | 0.0097 | 0.0104 |
+| 16 | 893.703 | 893.703 | 0.0315 | 0.0260 |
+| 64 | 889.703 | 889.703 | 0.1075 | 0.1144 |
+
+The total counts sum over disjoint source cells, each with its own midpoint tangent and chord. Timings include launching the C program. The near-exact \(k^2\) reduction is not a factorization or direction decision. No rank traversal of these enormous sets was attempted. See challenge.py and challenge-results.json.
 
 ## References and related repository work
 
@@ -79,4 +111,4 @@ The broad lower-half splits had zero exclusions in all three 20-case cohorts; me
 - [Locating the Sawtooth](../candidate-location/) (Nov. 30, 2026).
 - [Sawtooth comparator catalogue](../../sawtooth-search/).
 
-Reproduction: compile count.c and primes.c with GCC and GMP; run verify.py (Python with SymPy) and large.py. Each input row to count is N L U V m lift, with V=U for a complete count; prefix counts use fixed L,U. No external key, service, or private data was used.
+Reproduction: compile count.c and primes.c with GCC and GMP; run verify.py, large.py, and challenge.py (Python standard library). Each input row to count is N L U V m lift, with V=U for a complete count; prefix counts use fixed L,U. No external key, service, or private data was used.
