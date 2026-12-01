@@ -1,0 +1,92 @@
+{
+ "schema": "window-rank/v1",
+ "seed": 20261201,
+ "samples": 200,
+ "target_windows": 4096,
+ "front_frac": 0.1,
+ "rows": [
+  {
+   "bits": 40,
+   "nwin": 4113,
+   "scored": 200,
+   "misses": 0,
+   "median_rel_rank": {
+    "geometric": 0.0119,
+    "random": 0.499,
+    "proposed": 0.0488
+   },
+   "front_frac_hit": {
+    "geometric": 0.975,
+    "random": 0.13,
+    "proposed": 0.735
+   }
+  },
+  {
+   "bits": 48,
+   "nwin": 4097,
+   "scored": 200,
+   "misses": 0,
+   "median_rel_rank": {
+    "geometric": 0.0095,
+    "random": 0.4885,
+    "proposed": 0.3058
+   },
+   "front_frac_hit": {
+    "geometric": 0.955,
+    "random": 0.085,
+    "proposed": 0.195
+   }
+  },
+  {
+   "bits": 56,
+   "nwin": 4097,
+   "scored": 200,
+   "misses": 0,
+   "median_rel_rank": {
+    "geometric": 0.0134,
+    "random": 0.4476,
+    "proposed": 0.4679
+   },
+   "front_frac_hit": {
+    "geometric": 0.975,
+    "random": 0.13,
+    "proposed": 0.115
+   }
+  },
+  {
+   "bits": 64,
+   "nwin": 4097,
+   "scored": 200,
+   "misses": 0,
+   "median_rel_rank": {
+    "geometric": 0.0115,
+    "random": 0.4945,
+    "proposed": 0.4213
+   },
+   "front_frac_hit": {
+    "geometric": 0.99,
+    "random": 0.115,
+    "proposed": 0.14
+   }
+  },
+  {
+   "bits": 72,
+   "nwin": 4097,
+   "scored": 200,
+   "misses": 0,
+   "median_rel_rank": {
+    "geometric": 0.009,
+    "random": 0.4568,
+    "proposed": 0.4339
+   },
+   "front_frac_hit": {
+    "geometric": 0.98,
+    "random": 0.105,
+    "proposed": 0.2
+   }
+  }
+ ],
+ "proposed_beats_geometric_bits": [],
+ "conclusion": "The geometric scan from sqrt(N) front-loads the productive window (the small-half-gap bias puts a* near the low end): its median relative rank sits well below 1/2 and far below the random ordering's ~1/2. The proposed square-sieve-density ordering ties the RANDOM ordering, not the geometric one -- window survivor density carries no localization signal beyond 'start at sqrt(N)'. No size shows 'proposed' beating 'geometric' by more than noise: no cheap N-only ordering puts the productive window nearer the front than the Fermat scan already does. This is the window-level form of the leaderboard's result.",
+ "python": "3.13.18"
+}
