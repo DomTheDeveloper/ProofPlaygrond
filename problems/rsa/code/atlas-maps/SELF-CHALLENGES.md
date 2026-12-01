@@ -99,6 +99,7 @@ public structural parameter — so they live in their own verified modules:
 | --- | --- | --- | --- |
 | **Partial key exposure** (Coppersmith) | `known_bits_challenges.py` | `N` + the top ~half bits of `p` | recovers `p` at 64–320 bit (0.6–29 s); **fails** once >half of `p`'s bits are hidden — the `N^{1/4}` wall |
 | **ROCA** (CVE-2017-15361) | `roca.py` | `N` of the form `p=k·M+65537^a mod M` (public `M`) | exact fingerprint **detection** at 128–1024 bit (0 false positives on random `N`); **recovery** at 128-bit via known-residue Coppersmith |
+| **Low private exponent** (Wiener) | `low_exponent.py` | `N` + public exponent `e` | breaks small-`d` keys (`d < N^{1/4}`) from `(N,e)` by continued fractions, 256–2048 bit; a normal full-size-`d` key is untouched. Boneh–Durfee lattice lifts the bound to `N^{0.292}` |
 
 Both are honest about scope: known-bits is factoring *with a leak*, not from `N`;
 ROCA's detector is the real CVE fingerprint. `roca_mprime.py` adds the real
