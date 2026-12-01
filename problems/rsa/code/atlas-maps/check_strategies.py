@@ -20,6 +20,7 @@ from ecm import ecm
 from quadratic_sieve import quadratic_sieve
 from mpqs import mpqs
 from siqs import siqs
+from cfrac import cfrac
 from power_fiber_search import WIDTH, default_fiber_index
 
 
@@ -430,6 +431,38 @@ def check():
     assert siqs_wrong == 0, siqs_wrong
     assert siqs_ok >= 2, siqs_ok
     stats["siqs_ok"] = siqs_ok
+
+    # --- 20. CFRAC: CF identity h_{i-1}^2 = (-1)^i Q_i (mod N), and it factors --
+    N = 1000003 * 1000037
+    g = isqrt(N)
+    P, Q, a = 0, 1, g
+    hp2, hp1 = 1, g % N
+    for ii in range(1, 40):
+        P = a * Q - P
+        Q = (N - P * P) // Q
+        a = (g + P) // Q
+        signed = Q if ii % 2 == 0 else -Q
+        assert (hp1 * hp1 - signed) % N == 0, (ii, "CF identity")
+        h = (a * hp1 + hp2) % N
+        hp2, hp1 = hp1, h
+    cfrac_ok = cfrac_wrong = 0
+    for _ in range(4):
+        fb = rng.choice((22, 26, 30))
+        p = _rand_prime(fb)
+        q = _rand_prime(fb)
+        if p == q:
+            continue
+        n = p * q
+        f, _ = cfrac(n)
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                cfrac_ok += 1
+            else:
+                cfrac_wrong += 1
+    assert cfrac_wrong == 0, cfrac_wrong
+    assert cfrac_ok >= 3, cfrac_ok
+    stats["cfrac_identity_steps"] = 39
+    stats["cfrac_ok"] = cfrac_ok
 
     return stats
 

@@ -166,6 +166,19 @@ ceiling: single-polynomial QS in pure Python is impractical past ~145 bit (it
 guards and declines there); SIQS/MPQS and native code go to ~100 digits, and the
 Number Field Sieve beyond — RSA-280 and up remain untouched.
 
+### CFRAC, the continued-fraction method (`cfrac.py`) — *the recurrence sieve*
+A genuinely different member of the congruence-of-squares family: no interval,
+no polynomial. It walks the continued fraction of `√N` by the recurrence
+`P_{i+1}=a_iQ_i−P_i`, `Q_{i+1}=(N−P_{i+1}²)/Q_i`, `a_{i+1}=⌊(⌊√N⌋+P_{i+1})/Q_{i+1}⌋`,
+whose convergent numerators satisfy the exact identity
+`h_{i-1}² ≡ (−1)^i Q_i (mod N)` with `|Q_i| < 2√N` — so every step yields a
+*small* residue for free. Smooth residues → GF(2) dependency → `x²≡y² (mod N)`.
+This was the champion method before QS (Morrison–Brillhart factored F₇ with it);
+QS/SIQS beat it by producing small residues more cheaply, but CFRAC is the clean
+"recurrence" answer and a distinct sub-exponential sieve. The CF identity and
+factoring are both checked in `check_strategies.py`. Pure Python: ~1.5 s at
+96-bit.
+
 ### MPQS, multiple-polynomial QS (`mpqs.py`) — *keeps the sieved values small*
 Single-polynomial QS pays for one polynomial whose values grow with `|x|`, so it
 cannot widen the interval cheaply. MPQS switches among many polynomials
