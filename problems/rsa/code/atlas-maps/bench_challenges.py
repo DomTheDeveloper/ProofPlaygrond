@@ -55,7 +55,7 @@ def run_one(row, budgets):
     for entry in report["method_log"]:
         st = entry.get("stats") or {}
         for key in ("square_tests", "iterations", "k_scanned", "positions",
-                    "survivors", "sieved_windows"):
+                    "survivors", "sieved_windows", "forward_steps", "multipliers_tried"):
             if key in st:
                 work[key] += st[key]
     return {

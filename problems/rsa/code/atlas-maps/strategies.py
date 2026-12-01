@@ -27,6 +27,7 @@ from functools import lru_cache
 
 from power_fiber_search import WIDTH, HalfSumIndex, default_fiber_index
 from residues import square_table
+from squfof import squfof
 
 
 # --- fast perfect-square test -------------------------------------------------
@@ -284,6 +285,35 @@ def _lehman_test(n, a, fourkn, stats):
     return None
 
 
+# --- Hart's one-line factorization --------------------------------------------
+def hart_olf(n, max_k=1 << 18):
+    """Hart's one-line: for k=1.., s=ceil(sqrt(kN)); if s*s-kN is a square, split.
+
+    The multiplier-indexed sibling of Fermat/Lehman: one candidate per k rather
+    than a scan of a for fixed k. Fast when some small k makes kN just below a
+    square (factors near a rational ratio). Returns ``(factor, stats)``.
+    """
+    stats = {"method": "hart_olf", "k_scanned": 0, "square_tests": 0}
+    if n % 2 == 0:
+        return 2, stats
+    root = isqrt(n)
+    if root * root == n:
+        return root, stats
+    for k in range(1, max_k + 1):
+        stats["k_scanned"] = k
+        kn = k * n
+        s = isqrt(kn)
+        if s * s < kn:
+            s += 1
+        stats["square_tests"] += 1
+        b = sqrt_if_square(s * s - kn)
+        if b is not None:
+            for g in (gcd(s - b, n), gcd(s + b, n)):
+                if 1 < g < n:
+                    return g, stats
+    return None, stats
+
+
 # --- Pollard rho (Brent) ------------------------------------------------------
 def pollard_rho(n, max_iters=1 << 22, seed=2, c=1):
     """Brent's cycle-finding rho. Returns ``(factor, stats)`` or (None, stats)."""
@@ -401,16 +431,25 @@ def pollard_pm1(n, b1=1 << 16, b2=None, base=2):
 # they fail, so easy structure (balanced gap, a small factor, a smooth p-1)
 # resolves fast while hard inputs still get the heavier budgets. Each rung is a
 # (method, budget-factory) pair; ``budgets`` caps the top of each ladder.
-DEFAULT_METHODS = ("fermat", "rho", "pm1", "lehman")
+DEFAULT_METHODS = ("fermat", "rho", "squfof", "pm1", "hart", "lehman")
+
+# SQUFOF is O(N**(1/4)) with tiny per-step cost. In pure Python it is a touch
+# slower than Brent's rho for small factors but competitive-to-faster for
+# balanced splits in this band (measured crossover ~2**76); outside it the ladder
+# leaves medium/small factors to rho and huge inputs to the Fermat sieve.
+SQUFOF_MIN_BITS = 76
+SQUFOF_MAX_BITS = 140
 
 
 def _ladder(budgets):
     rungs = [
-        ("fermat", lambda n: dict(max_steps=2 * WIDTH)),            # balanced: ~2 blocks
+        ("fermat", lambda n: dict(max_steps=2 * WIDTH)),            # balanced close pair: ~2 blocks
         ("rho", lambda n: dict(max_iters=1 << 16)),                 # factor up to ~32 bits
         ("pm1", lambda n: dict(b1=1 << 10, b2=1 << 15)),            # very smooth p-1
+        ("squfof", lambda n: dict(max_iters=1 << 22)),              # balanced split in SQUFOF's band
         ("rho", lambda n: dict(max_iters=1 << 21)),                 # factor up to ~42 bits
         ("pm1", lambda n: dict(b1=1 << 16, b2=1 << 21)),            # smooth p-1
+        ("hart", lambda n: dict(max_k=1 << 16)),                    # factors near a rational ratio
         ("lehman", lambda n: dict(max_k=min(budgets["lehman_k"] or (1 << 15), 1 << 15))),  # small rational ratio
         ("fermat", lambda n: dict(max_steps=budgets["fermat_steps"])),  # moderate gap
         ("rho", lambda n: dict(max_iters=budgets["rho_iters"])),    # generic last resort
@@ -424,10 +463,16 @@ def _invoke(name, n, kw):
         return fermat_sieve(n, **kw)
     if name == "lehman":
         return lehman(n, **kw)
+    if name == "hart":
+        return hart_olf(n, **kw)
     if name == "rho":
         return pollard_rho(n, **kw)
     if name == "pm1":
         return pollard_pm1(n, **kw)
+    if name == "squfof":
+        if not (SQUFOF_MIN_BITS <= n.bit_length() <= SQUFOF_MAX_BITS):
+            return None, {"method": "squfof", "skipped": "outside competitive band"}
+        return squfof(n, **kw)
     raise ValueError(f"unknown strategy {name!r}")
 
 

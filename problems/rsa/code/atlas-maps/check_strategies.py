@@ -14,6 +14,8 @@ import platform
 import resource
 
 import strategies as S
+import generalized as G
+from squfof import squfof
 from power_fiber_search import WIDTH, default_fiber_index
 
 
@@ -224,6 +226,99 @@ def check():
         assert sorted(int(x) for x in rep["factors"]) == sorted((p, q)), (bits, n)
         planted += 1
     stats["planted_large_ok"] = planted
+
+    # --- 11. SQUFOF: canonical case, battery, and never-wrong -----------------
+    assert squfof(11111)[0] in (41, 271)
+    squ_ok = squ_wrong = 0
+    primes_mid = [x for x in primes_small if x > 1000]
+    for _ in range(1500):
+        p = rng.choice(primes_mid)
+        q = rng.choice(primes_mid)
+        if p == q:
+            continue
+        n = p * q
+        if isqrt(n) ** 2 == n:
+            continue
+        f, _ = squfof(n, max_iters=1 << 20)
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                squ_ok += 1
+            else:
+                squ_wrong += 1
+    assert squ_wrong == 0, squ_wrong
+    assert squ_ok >= 1490, squ_ok  # SQUFOF should split essentially all of these
+    stats["squfof_ok"] = squ_ok
+
+    # --- 12. Hart OLF: splits close/rational pairs; never wrong ---------------
+    hart_ok = hart_wrong = 0
+    for q, p in combinations([x for x in primes_small if x > 500], 2):
+        if p - q > 2000:
+            continue
+        n = p * q
+        f, _ = S.hart_olf(n, max_k=1 << 14)
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                hart_ok += 1
+            else:
+                hart_wrong += 1
+        if hart_ok >= 1200:
+            break
+    assert hart_wrong == 0, hart_wrong
+    stats["hart_ok"] = hart_ok
+
+    # --- 13. General screened-square scan: soundness + Fermat instance --------
+    # For random quadratics R(t)=A t^2 + B t + C, the scan must never drop a
+    # genuine (t, r) with R(t)=r^2 inside the window (QR screening is sound).
+    scan_missed = 0
+    for _ in range(300):
+        A = rng.choice((1, -1, 2, 3))
+        B = rng.randrange(-50, 50)
+        C = rng.randrange(-100000, 100000)
+        lo = rng.randrange(0, 2000)
+        hi = lo + rng.randrange(50, 800)
+        found = {(t, r) for t, r in G.screened_square_scan(A, B, C, lo, hi, want="all")}
+        for t in range(lo, hi + 1):
+            v = A * t * t + B * t + C
+            if v >= 0:
+                r = isqrt(v)
+                if r * r == v and (t, r) not in found:
+                    scan_missed += 1
+    assert scan_missed == 0, scan_missed
+    stats["general_scan_soundness"] = 300
+    # Fermat instance agrees with a direct divisor on balanced pairs
+    fscan_ok = 0
+    for q, p in combinations([x for x in primes_mid], 2):
+        if p - q > 300:
+            continue
+        n = p * q
+        g = G.fermat_scan(n, max_steps=1 << 13)
+        assert g is not None and 1 < g < n and n % g == 0, (n, p, q, g)
+        fscan_ok += 1
+        if fscan_ok >= 800:
+            break
+    stats["fermat_scan_ok"] = fscan_ok
+
+    # --- 14. Euler: two-square reps are valid; factor is a true divisor -------
+    euler_ok = euler_wrong = 0
+    primes_1mod4 = [x for x in sieve_primes(40000) if x % 4 == 1 and x > 1000]
+    for _ in range(200):
+        p = rng.choice(primes_1mod4)
+        q = rng.choice(primes_1mod4)
+        if p == q:
+            continue
+        n = p * q
+        reps = G.two_square_reps(n, max_reps=2)
+        for a, b in reps:
+            assert a * a + b * b == n, (n, a, b)
+        f, _ = G.euler_factor(n)
+        if f is not None:
+            if 1 < f < n and n % f == 0:
+                euler_ok += 1
+            else:
+                euler_wrong += 1
+    assert euler_wrong == 0, euler_wrong
+    assert euler_ok >= 180, euler_ok  # two reps exist for p,q = 1 mod 4
+    stats["euler_ok"] = euler_ok
 
     return stats
 

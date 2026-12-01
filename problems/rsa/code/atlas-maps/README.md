@@ -31,15 +31,28 @@ and smooth factors) — with trial division, a perfect-power test, and
 Miller–Rabin recording per-factor certainty. The report logs which tool found
 each factor and the work it did.
 
+The ladder also includes **SQUFOF** (`squfof.py`, Shanks' square forms — a
+different equation: square forms on the continued-fraction cycle of `k·N`), with
+Hart's one-line and Euler's sum-of-squares method in `generalized.py`.
+`generalized.py` also states **the general method** these share — a congruence
+of squares from a screened quadratic relation `R(t)=A·t²+B·t+C` — with Fermat,
+Lehman, Euler and Hart as instances of one `screened_square_scan`. The research
+notes, taxonomy, and measured trade-offs are in [STRATEGIES.md](STRATEGIES.md).
+
 `challenges.txt` is a verified challenge set (edge cases, prime powers,
 balanced 32–257 bit, sized-gap Fermat, unbalanced/rational ratios,
-small-factor, smooth-`p-1`, and multi-factor). Run
+small-factor, SQUFOF-band balanced, smooth-`p-1`, and multi-factor). Run
 `python bench_challenges.py` (optionally `--json out.json`, `--max-bits B`) to
-measure time, winning method, sieve/search work, and correctness per input;
-`challenges-benchmark.json` is a recorded run (all 34 solved and verified).
-`python check_strategies.py` validates every strategy against brute force or a
-trusted reference — the sieves never drop a genuine square, and no strategy
-ever returns a non-divisor.
+measure time, winning method, sieve/search work, and correctness per input
+(`challenges-benchmark.json` is a recorded run, all solved and verified);
+`python bench_methods.py` is the per-equation head-to-head
+(`methods-benchmark.json`). `python check_strategies.py` validates every
+strategy against brute force or a trusted reference — the sieves never drop a
+genuine square, and no strategy ever returns a non-divisor.
+
+For word-size inputs (`N < 2⁶³`), [`c/`](c/) is a native C port of the rho and
+SQUFOF kernels with Montgomery multiplication — **8–26× faster than the Python
+`factor()`** on identical inputs, cross-checked against it. `make -C c bench`.
 
 ## Residue crossings
 

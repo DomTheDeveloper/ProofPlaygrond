@@ -96,15 +96,72 @@ prime in `(B1, B2]` via cached gap powers ([Pollard 1974], stage-2
 continuation per [Montgomery–Kruppa]). Finds `p` when `p − 1` is `B1`-smooth
 (or `B1`-smooth bar one prime up to `B2`). Rule of thumb used: `B2 ≈ 50–100·B1`.
 
+### SQUFOF (`squfof.py`) — *a different equation: square forms on a cycle*
+Shanks' square forms factorization does **not** scan a half-sum. It walks the
+principal cycle of binary quadratic forms of discriminant `k·N` (the continued
+fraction of `√(k·N)`) until it meets a **square form** `Q = r²` at an even step,
+then reverse-walks to the cycle's symmetry point where `gcd(N, Q)` splits `N`
+([Shanks]; analysis [Gower–Wagstaff 2008]). `O(N^{1/4})` with tiny per-step cost
+and pure integer arithmetic, racing the multipliers `{1,3,5,7,11,…,1155}`.
+Measured crossover: in pure Python, Brent's rho is a little faster for `N ≲ 2⁷²`
+and SQUFOF becomes competitive-to-faster around `2⁷⁶–2⁸⁸` (e.g. 80-bit balanced:
+~0.12 s vs rho ~0.40 s). It is the ladder's chosen splitter in its band
+(76–140 bit), and the headline win of the C port below.
+
+### Hart's one-line (`hart_olf`) — *multiplier-indexed, a different search shape*
+For `k = 1, 2, …` take the single candidate `s = ⌈√(kN)⌉` and test `s² − kN`
+for a square ([Hart 2012]). One candidate per multiplier instead of a scan of
+`a` for fixed `k`. When a small `k` makes `kN` just below a square (factors near
+a rational ratio) it wins outright: in the method benchmark it splits a 64-bit
+rational-ratio semiprime in **0.02 ms vs rho's 18.8 ms**.
+
+### Euler's method (`generalized.euler_factor`) — *the sum equation `N = a²+b²`*
+A genuinely different form: instead of a *difference* of squares, use two
+distinct representations `N = a² + b² = c² + d²` (which exist for a product of
+two primes `≡ 1 mod 4`). Then `(ad−bc)(ad+bc) = N(d²−b²) ≡ 0 (mod N)`, so a gcd
+splits `N`. Representations are found by the general scan on `R(a) = N − a²`.
+`O(√N)` (not a speed win over Fermat), included to demonstrate the sum form.
+
+## 3b. The general method behind all of them
+
+Fermat, Lehman, Hart and Euler are one template — a **congruence of squares from
+a screened quadratic relation** (`generalized.py`):
+
+> pick a parameter `t` and a quadratic `R(t) = A·t² + B·t + C` whose being a
+> perfect square exposes a factorization; **screen** `t` by requiring `R(t)` to
+> be a quadratic residue modulo small moduli (sound — a real square is a QR
+> everywhere); **test** only the survivors with one exact integer `√`.
+
+`screened_square_scan(A, B, C, …)` is that engine (reusing the atlas
+`square_table` for QR flags and a small CRT wheel for the stride). The instances:
+
+| equation | `(A,B,C)` / structure | solver |
+| --- | --- | --- |
+| difference `t²−N` | `(1,0,−N)`, `t` near `√N` | Fermat (`fermat_sieve` / `fermat_scan`) |
+| multiplier `t²−kN` | `(1,0,−kN)`, family over `k` | Lehman |
+| sum `N−t²` | `(−1,0,N)`, two reps | Euler |
+| one-line | `s=⌈√(kN)⌉` per `k` | Hart |
+| square forms | CF cycle of `√(kN)` | SQUFOF |
+
+The production `HalfSumIndex` is the heavily optimized specialization of this
+template to `R(t)=t²−N`, with the admissible residues precompiled into periodic
+bitmasks. "Different equations" are just different `(A,B,C)` — or the form-cycle
+walk, which escapes the scan structure entirely.
+
 ## 4. The dispatcher, and what measuring it taught us
 
 `factor(n)` strips trivial structure, then splits each composite cofactor with
 an **escalating ladder**: cheap probes first, heavier budgets only on failure.
 
 ```
-fermat(2 blocks) → rho(2¹⁶) → p−1(B1=2¹⁰) → rho(2²¹) → p−1(B1=2¹⁶)
-   → lehman(≤2¹⁵) → fermat(big) → rho(2²⁴) → p−1(deep)
+fermat(2 blocks) → rho(2¹⁶) → p−1(B1=2¹⁰) → squfof(2²², 76–140 bit)
+   → rho(2²¹) → p−1(B1=2¹⁶) → hart(2¹⁶) → lehman(≤2¹⁵)
+   → fermat(big) → rho(2²⁴) → p−1(deep)
 ```
+
+SQUFOF is band-gated (it is `O(N^{1/4})`, so outside ~`2⁷⁶–2¹⁴⁰` the ladder
+leaves small factors to the earlier rho rung and huge inputs to the Fermat
+sieve). Hart and Lehman sit late as cheap catches for rational-ratio factors.
 
 The first draft used a **flat** order (`fermat → p−1 → rho → lehman`) with a
 single large `p−1` bound and an uncapped Lehman. Benchmarking exposed two
@@ -118,35 +175,39 @@ speedup — with all 34 challenges still solved correctly.** The lesson baked in
 the ladder: route each factor *size/shape* to the cheapest rung that can reach
 it, and bound every rung.
 
-## 5. Benchmark snapshot
+## 5. Benchmark snapshots
 
-`challenges.txt` holds 34 inputs (edge, prime powers, balanced 32–257 bit,
-sized-gap Fermat, unbalanced/rational, small-factor, smooth-`p−1`, and
-multi-factor). `bench_challenges.py` records time, winning method, sieve/search
-work, and correctness. Representative run (`challenges-benchmark.json`, Xeon
-@2.1 GHz, CPython 3.13):
+**Integrated dispatcher** — `challenges.txt` holds 38 inputs (edge, prime
+powers, balanced 32–257 bit, sized-gap Fermat, unbalanced/rational,
+small-factor, **SQUFOF-band balanced 76–88 bit**, smooth-`p−1`, multi-factor).
+`bench_challenges.py` records time, winning method, work, and correctness
+(`challenges-benchmark.json`, Xeon @2.1 GHz, CPython 3.13). All 38 solved and
+verified; balanced giants fall to the Fermat sieve in one square test, and the
+76–88 bit SQUFOF-band cases are won by `squfof` (~0.3–1.3 s each).
 
-| category     | solved | mean time |
-| ------------ | -----: | --------: |
-| edge/power   |    7/7 |  < 2.5 ms |
-| balanced     |    9/9 |  ~5 ms (incl. 257-bit) |
-| fermat-gap   |    4/4 |  ~4 ms |
-| lehman       |    5/5 |  ~8 ms (rho wins the ratio cases) |
-| rho          |    5/5 |  ~110 ms |
-| pm1          |    2/2 |  ~36 ms |
-| multi        |    2/2 |  ~11 ms |
+**Per-equation head-to-head** — `bench_methods.py` pits the solvers on cohorts
+tuned to each niche (`methods-benchmark.json`). Highlights:
 
-All 34 solved, all factors verified. The balanced column is the headline: the
-atlas sieve factors arbitrarily large *balanced* semiprimes in one square test.
+| cohort | result |
+| --- | --- |
+| balanced, random gap | SQUFOF ≈ rho; SQUFOF competitive from ~2⁷⁶ up |
+| two primes `≡1 mod 4` | Euler solves via the sum equation (rho/Fermat faster) |
+| factor near rational ratio | **Hart/Lehman beat rho 100–900×** (0.02 ms vs 18.8 ms at 64-bit) |
+
+The lesson: no single equation wins everywhere — matching the *shape* of the
+factorization to the right equation is the whole game.
+
+**Native C port** — `c/atlasfactor` (Montgomery rho + SQUFOF, `N < 2⁶³`) is
+**8–26× faster than the Python `factor()`** on identical inputs (growing with
+size), with pure kernel times of 4–770 µs; 300/300 factorizations agree with the
+Python reference. See [c/README.md](c/README.md).
 
 ## 6. Research roadmap — further sieves/strategies worth adding
 
-Ordered by expected payoff for this repo's input sizes:
+Done since the first draft: **SQUFOF** (`squfof.py`), **Hart's one-line** and
+**Euler's sum form** (`generalized.py`), the **general scan** abstraction, and
+**Montgomery multiplication** in the C port. Still open, by expected payoff:
 
-- **SQUFOF** (Shanks' square forms). `O(N^{1/4})`, tiny constants, pure integer
-  arithmetic — ideal for the 60–100 bit unbalanced range where rho spends the
-  most time. The standard companion to rho below ~2⁶⁰; needs a multiplier
-  table to avoid bad `N`.
 - **Williams p+1.** Lucas-sequence analogue of `p−1`; catches `p` with smooth
   `p + 1`, a case `p−1` misses. Cheap to add beside `pollard_pm1`.
 - **Extend the progression prefix by CRT.** The tooth search already joins the
@@ -157,9 +218,8 @@ Ordered by expected payoff for this repo's input sizes:
   prime ~halves survivors, at the cost of per-block setup. Worth it only when
   the scan interval is long (large deliberate gaps); make the prime set a
   measured knob.
-- **Montgomery multiplication** for the rho/p−1 inner loops — removes the
-  division in each modular multiply; a constant-factor win that matters for the
-  2²⁴-iteration rungs.
+- **GMP-backed C** for the bignum range (`N ≥ 2⁶³`), so the native port also
+  covers the balanced 128–256 bit atlas challenges the word-size build skips.
 - **ECM (Lenstra).** The right tool for a medium factor (30–40 digits) of a
   large cofactor, where rho is too slow and `p−1`/`p+1` need luck. Heavier to
   implement well (stage-2, Montgomery curves) — a larger project.
@@ -167,9 +227,39 @@ Ordered by expected payoff for this repo's input sizes:
   for genuinely hard balanced semiprimes past the Fermat regime; a major
   addition, listed for completeness.
 
+## 7. Native-code port (C), and "is anything faster than C?"
+
+`c/atlasfactor.c` ports the hot kernels (Pollard rho, SQUFOF) to C for word-size
+inputs (`N < 2⁶³`), using **Montgomery multiplication** — the practical speed
+ceiling without GMP. Identical-input comparison vs the Python `factor()`:
+
+| factor bits | Python | C | speedup |
+| ----------: | -----: | -: | ------: |
+| 32 | 1.5 ms | 0.17 ms | ~9× |
+| 48 | 3.2 ms | 0.28 ms | ~11× |
+| 62 | 16.8 ms | 0.65 ms | ~26× |
+
+What the exercise settled:
+
+- **C vs Go:** within ~1.5–3×; essentially all of the gain over Python is
+  *leaving the interpreter*, not the language. (A Go port was prototyped and
+  dropped in favour of C once that was clear.)
+- **Faster than naive C?** By technique, not language: **Montgomery reduction**
+  replaces the division in `a·b mod n` with a multiply + shift, which is why the
+  rho inner loop here beats a `%`-based loop. The next lever is **algorithms**
+  (ECM, SIQS), not instruction tuning.
+- **Hand assembly?** Unnecessary. For the bignum range this port excludes, **GMP
+  already ships hand-tuned per-CPU assembly**, so "C + GMP" *is* the assembly
+  route; writing it by hand buys a small constant at large maintenance cost.
+
 ## References
 
 - R. S. Lehman, *Factoring large integers*, Math. Comp. 28 (1974).
+- D. Shanks, *SQUFOF* (Square Forms Factorization); J. Gower & S. Wagstaff,
+  *Square form factorization*, Math. Comp. 77 (2008) — the multiplier race.
+- W. Hart, *A one line factoring algorithm*, J. Aust. Math. Soc. 92 (2012).
+- P. L. Montgomery, *Modular multiplication without trial division*,
+  Math. Comp. 44 (1985).
 - J. M. Pollard, *A Monte Carlo method for factorization*, BIT 15 (1975);
   *Theorems on factorization and primality testing*, Proc. Camb. Phil. Soc. 76 (1974).
 - R. P. Brent, *An improved Monte Carlo factorization algorithm*, BIT 20 (1980).
