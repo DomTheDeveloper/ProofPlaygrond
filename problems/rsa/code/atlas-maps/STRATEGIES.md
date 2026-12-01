@@ -403,6 +403,30 @@ recovered zero of 30 independent products**. So the achievement is real and
 precisely bounded — we can name alternative targets and quantify the accuracy
 they need — and closing the loop `N → hint` remains the factoring problem itself.
 
+## 10. Weighted-sum candidate location (independent verification)
+
+A parallel session published "Locating the Sawtooth" (a C/GMP `candidate_location`
+tool and paper) with four exact results on the weighted factor sum
+`F_{a,b}(x)=aN/x+bx`: (1) a partial-stationarity lift `F≡τ (mod D)` on a public
+branch `x≡r (mod m)`, with the sharp image count `m/g`; (2) exact range of `F`
+over the *eligible* source progression (tighter than the continuous interval);
+(3) an inverse-budget window — pick a candidate budget `K`, derive the exact
+region it certifies; (4) the width-minimizing weight `b_*=aN/(LU)`.
+`sawtooth_locator.py` re-derives all four in pure Python and **self-verifies**
+them against the paper's worked examples and brute force (`python
+sawtooth_locator.py`: 5838 divisor-congruence checks, image size `=m/g`, 3000
+range-vs-brute, 2000 budget-region, 3000 minimax-identity — all pass). The
+results are correct.
+
+Their honest scope (as the paper states): these are exact *local* planning tools
+— they lift a branch, bound the sum, and say which region a budget covers, so
+rows and weights can be compared by exact target count. They do **not** tell you
+which branch holds the factor. Choosing a region that contains the productive
+witness, at a cost below the saving, is the same wall as everywhere else in this
+file: deriving it from `N` is factoring. The arithmetic was exercised on RSA-280
+and RSA-2048 endpoints, but no challenge candidate was decoded and no region was
+shown to contain a factor.
+
 ## References
 
 - R. S. Lehman, *Factoring large integers*, Math. Comp. 28 (1974).
