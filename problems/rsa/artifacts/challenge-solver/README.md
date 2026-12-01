@@ -40,6 +40,7 @@ No candidate survived this final verifier on the actual targets.
 | Expanded direct core | Odd trial divisors through 100,000; 16,777,216 raw sum positions; 64 squarefree multiplier windows of 1,024 raw positions; p−1 bound 100,000 with bases 2 and 3; 131,072 total Brent-rho evaluations per target | 0/29 factored |
 | Resumed sums | The next adjoining 16,777,216 raw sum positions, with the other searches disabled | 0/29 factored |
 | Canonical portfolio's additional routes | Two heuristic progression domains sharing 256 blocks and 16 candidate square tests; 50,000 evaluations on distinct N-seeded rho walks | 0/29 factored |
+| Optional classical routes | Lehman with 64 requested multipliers and 65,536 global square tests; Williams p+1 bound 10,000 with seeds 5, 7 and 9 | 0/29 factored |
 
 The expanded and resumed passes give a contiguous prefix of **33,554,432 raw
 sum positions for each target**, or **973,078,528 positions across the cohort**.
@@ -52,12 +53,13 @@ exact candidate checks** across all targets. The multiplier route covered
 1,900,544 raw `(k,A)` positions using 15,931 square tests. Its k=1 window overlaps
 the sum search, so the summary keeps those counts separate.
 
-| Recorded pass | Complete process wall time |
+| Recorded pass | Recorded runner wall time |
 | --- | ---: |
 | Historical baseline | 21.542 s |
 | Expanded direct core | 124.028 s |
 | Resumed sum windows | 1.130 s |
-| Additional canonical routes | 12.830 s |
+| Additional canonical routes | 20.340 s |
+| Optional Lehman and Williams p+1 | 23.334 s |
 
 These are single passes with their recorded cache state and CPU affinity, not
 cross-machine speed predictions. Expanding the portfolio increased the work;
@@ -67,6 +69,23 @@ The additional progression stage returned `span_budget` on all 58 proposed
 domains, before scanning any block. This is an abstention caused by the domain
 size, not an exclusion of those domains. The additional rho route completed
 1,450,000 polynomial evaluations across the cohort and found no divisor.
+
+A concurrent main-branch update added optional Lehman and Williams p+1 searches,
+disabled by default. The combined solver preserves them. The separate
+[optional run](optional-portfolio.json) completed all 29 targets. Lehman used
+all 65,536 square tests at k=1 on each target, then returned `square_budget`:
+its classical window is enormous at these sizes, so the global cap never
+reached a second multiplier. All 1,900,544 of those square tests repeated sums
+inside the already excluded prefix. They add no new interval coverage.
+Williams p+1 completed 87 seed plans, with 106,923 Lucas-sequence calls and
+2,623,746 ladder multiplications, without a proper GCD. This run took 23.334
+seconds on its recorded runner timer.
+
+That comparison gives a practical scheduling lesson: a global cap can be
+spent in one very large window. The new filtered multiplier route deliberately
+limits each of its 64 windows to 1,024 positions, so it actually reaches all
+64 requested multipliers. This is a bounded search choice; it does not inherit
+a full Lehman-search guarantee.
 
 The main portfolio's short Fermat prefix and default missing-sum interval were
 already inside the expanded sum interval. Its smaller p−1 schedule was also
@@ -78,7 +97,7 @@ proper gcd; the implementation explicitly tests and recovers certain such
 cases.
 
 [Baseline](baseline.json) · [Expanded run](attempts.json) ·
-[Resumed run](resumed.json) · [Additional canonical routes](main-portfolio.json)
+[Resumed run](resumed.json) · [Additional canonical routes](main-portfolio.json) · [Optional routes](optional-portfolio.json)
 
 ## Why the searches did not factor the targets
 
@@ -253,6 +272,7 @@ python3 problems/rsa/code/atlas-maps/solve.py 47897 --measure
 python3 problems/rsa/code/atlas-maps/run_challenges.py --cpu 0 --seconds-per-target 20 --budget '{"trial_limit":100000,"sum_positions":16777216,"sum_candidates":131072,"pm1_bound":100000,"pm1_bases":[2,3],"rho_steps":131072,"rho_restarts":4,"multiplier_count":64,"multiplier_steps":1024,"hint_candidates":10000}'
 python3 problems/rsa/code/atlas-maps/run_challenges.py --cpu 0 --resume-sums problems/rsa/artifacts/challenge-solver/attempts.json --output problems/rsa/artifacts/challenge-solver/resumed.json --budget '{"sum_positions":16777216,"sum_candidates":131072}'
 python3 problems/rsa/code/atlas-maps/run_portfolio_challenges.py --cpu 0
+python3 problems/rsa/code/atlas-maps/run_portfolio_challenges.py --cpu 0 --optional
 python3 problems/rsa/code/atlas-maps/summarize_challenges.py
 python3 problems/rsa/code/atlas-maps/check_factor_solver.py
 python3 problems/rsa/code/atlas-maps/check_recovery_integration.py
@@ -262,14 +282,16 @@ Choose a permitted CPU or omit `--cpu`. SymPy is needed for the held-out
 control generator, not for the recovery core. Each runner verifies proper
 splits and stops on the first success. Measured runs share caches across their
 targets and use one timing pass on a shared host. Their actual source hashes,
-input hashes, CPU affinity and peak process RSS are recorded. The historical
+input hashes, CPU affinity and peak process RSS are recorded. The runner timers exclude interpreter startup and argument parsing. The core
+runner includes its timed factor-module import; the portfolio runner starts
+after its module imports. The historical
 baseline refers to its recorded pre-integration commit, while the final core
 and additional-portfolio runs fingerprint the files they execute.
 
 ## Next research priorities
 
 The final expanded run spent 121.149 seconds in p−1 and rho: **98.48% of summed
-target-call time**, or 97.68% of the complete process time. The multiplier
+target-call time**, or 97.68% of the recorded runner time. The multiplier
 stage used 0.130 seconds, about 0.106% of target-call time. Further optimizing
 that already small component cannot materially accelerate this particular
 portfolio. A separate bounded comparison of native big-integer arithmetic and
@@ -287,7 +309,10 @@ factors, not establish a route to arbitrary balanced RSA factors.
 3. **Track total cost.** Additional prime powers can reduce survivors while
    increasing index construction and join work. Compare complete cold and
    warm calls at the same covered interval, not square-test counts alone.
-4. **Use appropriate classical comparisons.** Evaluate the residue filter as
+4. **Keep window allocation explicit.** The optional Lehman pass consumed its
+   entire global cap at k=1. Compare per-window allocations against the same
+   total work cap, and state which full-search guarantees a truncation loses.
+5. **Use appropriate classical comparisons.** Evaluate the residue filter as
    a component alongside established factoring approaches, with fixed public
    inputs and no hidden hints. Keep conditional hint recovery separate from
    blind N-only recovery.

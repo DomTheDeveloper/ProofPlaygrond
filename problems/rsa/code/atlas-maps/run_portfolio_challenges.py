@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Test the canonical portfolio's additional routes; stop at a verified split.
 
-This records only the automatic progression domains and the N-seeded rho walks.
+By default this records the automatic progression domains and N-seeded rho walks.
+With --optional it instead tests the newly available Lehman and Williams p+1
+routes with explicit, finite budgets.
 The accompanying experiment README explains why the other default stages were
 already covered on this specific cohort. No archived factor labels are read.
 """
@@ -31,6 +33,9 @@ OPTIONS = {
     "rho_restarts": 4,
 }
 
+OPTIONAL_OPTIONS = {**dict.fromkeys(OPTIONS, 0), "lehman_multipliers": 64,
+                    "lehman_squares": 65536, "pplus1_bound": 10000}
+
 
 def source_hashes():
     names = ("run_portfolio_challenges.py", "run_challenges.py",
@@ -43,10 +48,15 @@ def source_hashes():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--targets", type=Path, default=DEFAULT_TARGETS)
-    parser.add_argument("--output", type=Path,
-                        default=RSA / "artifacts/challenge-solver/main-portfolio.json")
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--cpu", type=int)
+    parser.add_argument("--optional", action="store_true",
+                        help="test bounded Lehman and Williams p+1 instead of progression/rho")
     args = parser.parse_args()
+    options = OPTIONAL_OPTIONS if args.optional else OPTIONS
+    if args.output is None:
+        name = "optional-portfolio.json" if args.optional else "main-portfolio.json"
+        args.output = RSA / "artifacts/challenge-solver" / name
     if args.cpu is not None:
         if not hasattr(os, "sched_getaffinity") or args.cpu not in os.sched_getaffinity(0):
             parser.error("requested CPU is not in the permitted affinity")
@@ -56,8 +66,10 @@ def main():
     before = source_hashes()
     report = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "status": "running", "options": OPTIONS,
-        "scope": "Additional N-only automatic progression domains and distinct N-seeded Brent walks; stop on first verified proper factor.",
+        "status": "running", "options": options,
+        "scope": ("Optional N-only Lehman and Williams p+1 routes; stop on first verified proper factor."
+                  if args.optional else
+                  "Additional N-only automatic progression domains and distinct N-seeded Brent walks; stop on first verified proper factor."),
         "input_sha256": sha256(args.targets.read_bytes()).hexdigest(),
         "source_sha256": before, "environment": hardware(),
         "target_count": len(targets), "results": [],
@@ -74,7 +86,7 @@ def main():
     for index, target in enumerate(targets):
         n = int(target["N"])
         tick = perf_counter_ns()
-        result = factor_integer(n, options=OPTIONS)
+        result = factor_integer(n, options=options)
         report["results"].append({**target, "wall_ns": perf_counter_ns() - tick,
                                   "result": result})
         pair = result.get("factors")

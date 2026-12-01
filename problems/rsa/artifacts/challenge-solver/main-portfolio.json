@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-01T01:26:03.645795+00:00",
+  "generated_utc": "2026-12-01T01:43:29.574688+00:00",
   "status": "no_factor_within_declared_work",
   "options": {
     "fermat_steps": 0,
@@ -14,9 +14,9 @@
   "scope": "Additional N-only automatic progression domains and distinct N-seeded Brent walks; stop on first verified proper factor.",
   "input_sha256": "4cbadb3b43dd8225d7cf89ced058473bd72673580b3a626c433cf0c464de63d8",
   "source_sha256": {
-    "code/atlas-maps/run_portfolio_challenges.py": "076ecbfd583b85f5be0778aa9ce5fc177b274fad12a59334e9bcf87419f628eb",
+    "code/atlas-maps/run_portfolio_challenges.py": "258f33de578bfad481b65b7e3d66cd1d6878cf637c41a5bb27f4061f214b3349",
     "code/atlas-maps/run_challenges.py": "4a45bdad417f3d5fe25a4fce3d15453fcaa346d6bd2ddf4e314050c586a3e7de",
-    "code/atlas-maps/factor_portfolio.py": "c890dc51f21957c84ea31e758d9bc53db0951ecd2ccbc80be7d69ea434b08504",
+    "code/atlas-maps/factor_portfolio.py": "b8d97f4194b2fee5c41ef77ad99dd6d8bde0dd3fd3dd1da6531e0ac39a6a617f",
     "code/atlas-maps/progression_fibers.py": "08524aad581d40d9f1689b6f27f960d6c86c34a6e2b9d6a510b9e36402b92690",
     "code/atlas-maps/power_fiber_search.py": "c724adc01fcccd0c36052b1cb569b8ef005844c157fc132dffaf4fe73ae3ea4a",
     "code/atlas-maps/power_congruences.py": "873e156644ef959a61f913a4147c3a9e744911b6efc4f30b41e6fde41b9781db",
@@ -37,7 +37,7 @@
       "label": "RSA-280",
       "N": "1790707753365795418841729699379193276395981524363782327873718589639655966058578374254964039644910359346857311359948708984278578450069871685344678652553655035251602806563637363071753327728754995053415389279785107516999221971781597724733184279534477239566789173532366357270583106789",
       "bits": 928,
-      "wall_ns": 240510881,
+      "wall_ns": 248553958,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -51,7 +51,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -84,7 +87,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.020246870000846684
+            "elapsed_seconds": 0.020734478999656858
           },
           {
             "status": "span_budget",
@@ -114,7 +117,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0001909869988594437
+            "elapsed_seconds": 0.00015733200052636676
           },
           {
             "method": "brent_rho",
@@ -127,26 +130,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.21727092399851244
+            "elapsed_seconds": 0.22605768800167425
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.23970198600000003
+        "elapsed_seconds": 0.24852551700132608
       }
     },
     {
       "label": "RSA-290",
       "N": "30502351862940031577691995198949664002982179597487683486715266186733160876943419156362946151249328917515864630224371171221716993844781534383325603218163254920110064990807393285889718524383600251199650576597076902947432221039432760575157628357292075495937664206199565578681309135044121854119",
       "bits": 962,
-      "wall_ns": 311528430,
+      "wall_ns": 272253969,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -160,7 +163,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -193,7 +199,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00023443600002792664
+            "elapsed_seconds": 9.742200018081348e-05
           },
           {
             "status": "span_budget",
@@ -223,7 +229,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 9.617399882699829e-05
+            "elapsed_seconds": 6.643099914072081e-05
           },
           {
             "method": "brent_rho",
@@ -236,26 +242,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.31056328900012886
+            "elapsed_seconds": 0.27193371199973626
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.3111090549991786
+        "elapsed_seconds": 0.2722278829987772
       }
     },
     {
       "label": "RSA-300",
       "N": "276931556780344213902868906164723309223760836398395325400503672280937582471494739461900602187562551243171865731050750745462388288171212746300721613469564396741836389979086904304472476001839015983033451909174663464663867829125664459895575157178816900228792711267471958357574416714366499722090015674047",
       "bits": 995,
-      "wall_ns": 245359132,
+      "wall_ns": 258089002,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -269,7 +275,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -302,7 +311,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00024012299945752602
+            "elapsed_seconds": 6.451300032495055e-05
           },
           {
             "status": "span_budget",
@@ -332,7 +341,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 3.90029999834951e-05
+            "elapsed_seconds": 3.484599983494263e-05
           },
           {
             "method": "brent_rho",
@@ -345,26 +354,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.24495275300068897
+            "elapsed_seconds": 0.257890191000115
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.24531495700102823
+        "elapsed_seconds": 0.25806519300022046
       }
     },
     {
       "label": "RSA-1024",
       "N": "135066410865995223349603216278805969938881475605667027524485143851526510604859533833940287150571909441798207282164471551373680419703964191743046496589274256239341020864383202110372958725762358509643110564073501508187510676594629205563685529475213500852879416377328533906109750544334999811150056977236890927563",
       "bits": 1024,
-      "wall_ns": 273718158,
+      "wall_ns": 277750657,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -378,7 +387,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -412,7 +424,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0001880489999166457
+            "elapsed_seconds": 0.00012449600035324693
           },
           {
             "status": "span_budget",
@@ -443,7 +455,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00011985399942204822
+            "elapsed_seconds": 0.00018411800010653678
           },
           {
             "method": "brent_rho",
@@ -456,26 +468,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.2726148169986118
+            "elapsed_seconds": 0.2773691219990724
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.2730616389999341
+        "elapsed_seconds": 0.27772944000025745
       }
     },
     {
       "label": "RSA-309",
       "N": "133294399882575758380143779458803658621711224322668460285458826191727627667054255404674269333491950155273493343140718228407463573528003686665212740575911870128339157499072351179666739658503429931021985160714113146720277365006623692721807916355914275519065334791400296725853788916042959771420436564784273910949",
       "bits": 1024,
-      "wall_ns": 249254636,
+      "wall_ns": 277168567,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -489,7 +501,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -522,7 +537,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00017887200010591187
+            "elapsed_seconds": 0.00021682499937014654
           },
           {
             "status": "span_budget",
@@ -552,7 +567,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00026124999931198545
+            "elapsed_seconds": 0.00011213300058443565
           },
           {
             "method": "brent_rho",
@@ -565,26 +580,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.24868777799929376
+            "elapsed_seconds": 0.2763779489996523
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.2492314820010506
+        "elapsed_seconds": 0.2769399640001211
       }
     },
     {
       "label": "RSA-310",
       "N": "1848210397825850670380148517702559371400899745254512521925707445580334710601412527675708297932857843901388104766898429433126419139462696524583464983724651631481888473364151368736236317783587518465017087145416734026424615690611620116380982484120857688483676576094865930188367141388795454378671343386258291687641",
       "bits": 1028,
-      "wall_ns": 258600842,
+      "wall_ns": 260665727,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -598,7 +613,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -631,7 +649,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00042555300024105236
+            "elapsed_seconds": 0.00022328300110530108
           },
           {
             "status": "span_budget",
@@ -661,7 +679,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00021186500089243054
+            "elapsed_seconds": 0.00013355499868339393
           },
           {
             "method": "brent_rho",
@@ -674,26 +692,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.25786565599992173
+            "elapsed_seconds": 0.26013999700080603
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.25855921500078693
+        "elapsed_seconds": 0.26059519099908357
       }
     },
     {
       "label": "RSA-320",
       "N": "21368106964100717960120874145003772958637679383727933523150686203631965523578837094085435000951700943373838321997220564166302488321590128061531285010636857163897899811712284013921068534616772684717323224436400485097837112174432182703436548357540610175031371364893034379963672249152120447044722997996160892591129924218437",
       "bits": 1061,
-      "wall_ns": 274706165,
+      "wall_ns": 304700741,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -707,7 +725,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -741,7 +762,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00019478899957903195
+            "elapsed_seconds": 0.00021486800142156426
           },
           {
             "status": "span_budget",
@@ -772,7 +793,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00032497800020792056
+            "elapsed_seconds": 0.00018433000150253065
           },
           {
             "method": "brent_rho",
@@ -785,26 +806,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.27410858199982613
+            "elapsed_seconds": 0.3042199649989925
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.27468290499928116
+        "elapsed_seconds": 0.30467448200033687
       }
     },
     {
       "label": "RSA-330",
       "N": "121870863310605869313817398014332524915771068622605522040866660001748138323813524568024259035558807228052611110790898823037176326388561409009333778630890634828167900405006112727432172179976427017137792606951424995281839383708354636468483926114931976844939654102090966520978986231260960498370992377930421701862444655244698696759267",
       "bits": 1094,
-      "wall_ns": 279534064,
+      "wall_ns": 349998992,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -818,7 +839,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -851,7 +875,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00015103899932000786
+            "elapsed_seconds": 0.0001226799995492911
           },
           {
             "status": "span_budget",
@@ -881,7 +905,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00018681599976844154
+            "elapsed_seconds": 7.558399920526426e-05
           },
           {
             "method": "brent_rho",
@@ -894,26 +918,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.279017622999163
+            "elapsed_seconds": 0.3496399309988192
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.27951014599966584
+        "elapsed_seconds": 0.34997499999917636
       }
     },
     {
       "label": "RSA-340",
       "N": "2690987062294695111996484658008361875931308730357496490239672429933215694995275858877122326330883664971511275673199794677960841323240693443353204889858591766765807522315638843948076220761775866259739752361275228111366001104150630004691128152106812042872285697735145105026966830649540003659922618399694276990464815739966698956947129133275233",
       "bits": 1128,
-      "wall_ns": 304175057,
+      "wall_ns": 679713363,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -927,7 +951,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -960,7 +987,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00022083499970904086
+            "elapsed_seconds": 0.00042607599971233867
           },
           {
             "status": "span_budget",
@@ -990,7 +1017,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0001602929987711832
+            "elapsed_seconds": 0.00034181500086560845
           },
           {
             "method": "brent_rho",
@@ -1003,26 +1030,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.3035303560009197
+            "elapsed_seconds": 0.6785648330005642
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.3040578579984867
+        "elapsed_seconds": 0.6796797810002317
       }
     },
     {
       "label": "RSA-350",
       "N": "26507199951735394734498120973736811015297864642115831624674545482293445855043495841191504413349124560193160478146528433707807716865391982823061751419151606849655575049676468644737917071142487312863146816801954812702917123189212728868259282632393834443989482096498000219878377420094983472636679089765013603382322972552204068806061829535529820731640151",
       "bits": 1161,
-      "wall_ns": 311122431,
+      "wall_ns": 399196135,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -1036,7 +1063,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -1069,7 +1099,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0006022000015946105
+            "elapsed_seconds": 0.00030981199961388484
           },
           {
             "status": "span_budget",
@@ -1099,7 +1129,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00022547200023836922
+            "elapsed_seconds": 0.0002980640001624124
           },
           {
             "method": "brent_rho",
@@ -1112,26 +1142,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.31019911200019123
+            "elapsed_seconds": 0.3982569389991113
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.3110907099999167
+        "elapsed_seconds": 0.3990538870002638
       }
     },
     {
       "label": "RSA-360",
       "N": "218682020234317263146640637228579265464915856482838406521712186637422774544877649638896808173342116436377521579949695169845394824866781413047516721975240052350576247238785129338002757406892629970748212734663781952170745916609168935837235996278783280225742175701130252626518426356562342682345652253987471761591019113926725623095606566457918240614767013806590649",
       "bits": 1194,
-      "wall_ns": 330124189,
+      "wall_ns": 579344970,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -1145,7 +1175,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -1178,7 +1211,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00021258199922158383
+            "elapsed_seconds": 0.00035116399885737337
           },
           {
             "status": "span_budget",
@@ -1208,7 +1241,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.000428388000727864
+            "elapsed_seconds": 0.00025085000015678816
           },
           {
             "method": "brent_rho",
@@ -1221,26 +1254,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.3294046159990103
+            "elapsed_seconds": 0.5783535899990966
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.33010344899958
+        "elapsed_seconds": 0.5791449849984929
       }
     },
     {
       "label": "RSA-370",
       "N": "1888287707234383972842703127997127272470910519387718062380985523004987076701721281993726195254903980001896112258671262466144228850274568145436317048469073794495250347974943216943521462713202965796237266310948224934556725414915442700993152879235272779266578292207161032746297546080025793864030543617862620878802244305286292772467355603044265985905970622730682658082529621",
       "bits": 1227,
-      "wall_ns": 336595778,
+      "wall_ns": 436155227,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -1254,7 +1287,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -1287,7 +1323,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0002519749996281462
+            "elapsed_seconds": 0.000535094999577268
           },
           {
             "status": "span_budget",
@@ -1317,7 +1353,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00019600999985414091
+            "elapsed_seconds": 0.0002302410011907341
           },
           {
             "method": "brent_rho",
@@ -1330,26 +1366,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.3360673740007769
+            "elapsed_seconds": 0.4346913829995174
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.33657217499967373
+        "elapsed_seconds": 0.4358040909992269
       }
     },
     {
       "label": "RSA-380",
       "N": "30135004431202116003565860241012769924921679977958392035283632366105785657918270750937407901898070219843622821090980641477056850056514799336625349678549218794180711634478735831265177285887805862071748980072533360656419736316535822377792634235019526468475796787118257207337327341698664061454252865816657556977260763553328252421574633011335112031733393397168350585519524478541747311",
       "bits": 1261,
-      "wall_ns": 381410311,
+      "wall_ns": 551872683,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -1363,7 +1399,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -1396,7 +1435,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00038417299947468564
+            "elapsed_seconds": 0.00036707099934574217
           },
           {
             "status": "span_budget",
@@ -1426,7 +1465,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00022704699949827045
+            "elapsed_seconds": 0.0002257209998788312
           },
           {
             "method": "brent_rho",
@@ -1439,26 +1478,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.3807219760001317
+            "elapsed_seconds": 0.550563136999699
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.38138984400029585
+        "elapsed_seconds": 0.5514550539992342
       }
     },
     {
       "label": "RSA-390",
       "N": "268040194118238845450103707934665606536694174908285267872982242439770917825046230024728489676042825623316763136454136724676849961188128997344512282129891630084759485063423604911639099585186833094019957687550377834977803400653628695534490436743728187025341405841406315236881249848600505622302828534189804007954474358650330462487514752974123986970880843210371763922883127855444022091083492089",
       "bits": 1294,
-      "wall_ns": 399482190,
+      "wall_ns": 787086056,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -1472,7 +1511,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -1505,7 +1547,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00030545800109393895
+            "elapsed_seconds": 0.0006023410005582264
           },
           {
             "status": "span_budget",
@@ -1535,7 +1577,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00056472100004612
+            "elapsed_seconds": 0.00016641799993522
           },
           {
             "method": "brent_rho",
@@ -1548,26 +1590,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.39839000900065
+            "elapsed_seconds": 0.7842098490000353
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.3993625980001525
+        "elapsed_seconds": 0.7860917029993288
       }
     },
     {
       "label": "RSA-400",
       "N": "2014096878945207511726700485783442547915321782072704356103039129009966793396141985086509455102260403208695558793091390340438867513766123418942845301603261911930567685648626153212566300102683464717478365971313989431406854640516317519403149294308737302321684840956395183222117468443578509847947119995373645360710979599471328761075043464682551112058642299370598078702810603300890715874500584758146849481",
       "bits": 1327,
-      "wall_ns": 412017055,
+      "wall_ns": 547045063,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -1581,7 +1623,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -1614,7 +1659,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00030288100060715806
+            "elapsed_seconds": 0.0002507309982320294
           },
           {
             "status": "span_budget",
@@ -1644,7 +1689,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00013660200056619942
+            "elapsed_seconds": 0.00013158799993107095
           },
           {
             "method": "brent_rho",
@@ -1657,26 +1702,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.4114071399999375
+            "elapsed_seconds": 0.5464887120015192
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.41195152799991774
+        "elapsed_seconds": 0.5470019610002055
       }
     },
     {
       "label": "RSA-410",
       "N": "19653601479938761414239452741787457079262692944398807468279711209925174217701079138139324539033381077755540830342989643633394137538983355218902490897764441296847433275460853182355059915490590169155909870689251647778520385568812706350693720915645943335281565012939241331867051414851378568457417661501594376063244163040088180887087028771717321932252992567756075264441680858665410918431223215368025334985424358839",
       "bits": 1360,
-      "wall_ns": 427006189,
+      "wall_ns": 669818134,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -1690,7 +1735,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -1723,7 +1771,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0004647740006475942
+            "elapsed_seconds": 0.0004477279999264283
           },
           {
             "status": "span_budget",
@@ -1753,7 +1801,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0002688099993974902
+            "elapsed_seconds": 0.0006497779995697783
           },
           {
             "method": "brent_rho",
@@ -1766,26 +1814,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.4261766469990107
+            "elapsed_seconds": 0.6669711970007484
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.4269745260007767
+        "elapsed_seconds": 0.6697044119991915
       }
     },
     {
       "label": "RSA-420",
       "N": "209136630247651073165255642316333073700965362660524505479852295994129273025818983735700761887526097496489535254849254663948005091692193449062731454136342427186266197097846022969248579454916155633686388106962365337549155747268356466658384680996435419155013602317010591744105651749369012554532024258150373034059528878269258139126839427564311148202923131937053527161657901326732705143817744164107601735413785886836578207979",
       "bits": 1393,
-      "wall_ns": 437509519,
+      "wall_ns": 633449648,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -1799,7 +1847,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -1832,7 +1883,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0003322200009279186
+            "elapsed_seconds": 0.000397769999835873
           },
           {
             "status": "span_budget",
@@ -1862,7 +1913,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00023655899894947652
+            "elapsed_seconds": 0.0004186750011285767
           },
           {
             "method": "brent_rho",
@@ -1875,26 +1926,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.436842400000387
+            "elapsed_seconds": 0.6322482860014134
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.4374885249999352
+        "elapsed_seconds": 0.6332573229992704
       }
     },
     {
       "label": "RSA-430",
       "N": "3534635645620271361541209209607897224734887106182307093292005188843884213420695035531516325888970426873310130582000012467805106432116010499008974138677724241907444538851271730464985654882214412422106879451855659755824580313513382070785777831859308900851761495284515874808406228585310317964648830289141496328996622685469256041007506727884038380871660866837794704723632316890465023570092246473915442026549955865931709542468648109541",
       "bits": 1427,
-      "wall_ns": 440696584,
+      "wall_ns": 509768667,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -1908,7 +1959,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -1941,7 +1995,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00026816700119525194
+            "elapsed_seconds": 0.00025155699950119015
           },
           {
             "status": "span_budget",
@@ -1971,7 +2025,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00013699499868380371
+            "elapsed_seconds": 0.00013288000081956852
           },
           {
             "method": "brent_rho",
@@ -1984,26 +2038,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.440193262998946
+            "elapsed_seconds": 0.5091641270009859
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.44065590200079896
+        "elapsed_seconds": 0.5097238829985145
       }
     },
     {
       "label": "RSA-440",
       "N": "26014282119556025900707884873713205505398108045952352894235085896633912708374310252674800592426746319007978890065337573160541942868114065643853327229484502994233222617112392660635752325773689366745234119224790516838789368452481803077294973049597108473379738051456732631199164835297036074054327529666307812234597766390750441445314408171802070904072739275930410299359006059619305590701939627725296116299946059898442103959412221518213407370491",
       "bits": 1460,
-      "wall_ns": 461209963,
+      "wall_ns": 530957644,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -2017,7 +2071,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -2050,7 +2107,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00034131699976569507
+            "elapsed_seconds": 0.0006189939995238092
           },
           {
             "status": "span_budget",
@@ -2080,7 +2137,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0002458480012137443
+            "elapsed_seconds": 0.00032660299984854646
           },
           {
             "method": "brent_rho",
@@ -2093,26 +2150,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.4605390720007563
+            "elapsed_seconds": 0.529622690000906
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.4611867540006642
+        "elapsed_seconds": 0.5307754030000069
       }
     },
     {
       "label": "RSA-450",
       "N": "198463423714283662349723072186113142778946286925886208987853800987159869256900787915916842423672625297046526736867114939854460034942655873583931553781158032447061155145160770580926824366573211993981662614635734812647448360573856313224749171552699727811551490561895325344395743588150359341484236709604618276434347948498243152515106628556992696242074513657383842554978233909962839183287667419172988072221996532403300258906083211160744508191024837057033",
       "bits": 1493,
-      "wall_ns": 468727290,
+      "wall_ns": 779973734,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -2126,7 +2183,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -2160,7 +2220,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00022428100055549294
+            "elapsed_seconds": 0.000309367000227212
           },
           {
             "status": "span_budget",
@@ -2191,7 +2251,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00017496899999969173
+            "elapsed_seconds": 0.00020103499991819263
           },
           {
             "method": "brent_rho",
@@ -2204,26 +2264,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.46824480000032054
+            "elapsed_seconds": 0.7790697529999306
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.468704622999212
+        "elapsed_seconds": 0.7798973359986121
       }
     },
     {
       "label": "RSA-460",
       "N": "1786856020404004433262103789212844585886400086993882955081051578507634807524146407881981216968139444577147633460848868774625431829282860339614956262303635645546753552581286559710032014178315212224644686666427660441466419337888368932452217321354860484353296131403821175862890998598653858373835628654351880480636223164308238684873105235011577671552114945370886842810830301698313339004163655154668570049008475016448080768256389182668489641536264864604484300734909",
       "bits": 1526,
-      "wall_ns": 501527297,
+      "wall_ns": 688805138,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -2237,7 +2297,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -2270,7 +2333,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00046788700092292856
+            "elapsed_seconds": 0.0003126419996988261
           },
           {
             "status": "span_budget",
@@ -2300,7 +2363,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0002299349998793332
+            "elapsed_seconds": 0.00022734499907528516
           },
           {
             "method": "brent_rho",
@@ -2313,26 +2376,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.5007425399999192
+            "elapsed_seconds": 0.6880927869988227
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.5015048329987621
+        "elapsed_seconds": 0.6887179549994471
       }
     },
     {
       "label": "RSA-1536",
       "N": "1847699703211741474306835620200164403018549338663410171471785774910651696711161249859337684305435744585616061544571794052229717732524660960646946071249623720442022269756756687378427562389508764678440933285157496578843415088475528298186726451339863364931908084671990431874381283363502795470282653297802934916155811881049844908319545009848393775227257052578591944993870073695755688436933812779613089230392569695253261620823676490316036551371447913932347169566988069",
       "bits": 1536,
-      "wall_ns": 521274049,
+      "wall_ns": 575998037,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -2346,7 +2409,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -2379,7 +2445,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00016390100063290447
+            "elapsed_seconds": 0.00023543899987998884
           },
           {
             "status": "span_budget",
@@ -2409,7 +2475,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00015145399993343744
+            "elapsed_seconds": 0.00015513600010308437
           },
           {
             "method": "brent_rho",
@@ -2422,26 +2488,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.520800815000257
+            "elapsed_seconds": 0.5754634770000848
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.5211800699999003
+        "elapsed_seconds": 0.5759732839997014
       }
     },
     {
       "label": "RSA-470",
       "N": "17051473784681185209081599238887028025183255852149159683588918369809675398036897711442383602526314519192366612270595815510311970886116763177669964411814095748660238871306469830461919135901638237924444074122866545522954536883748558744552128950445218096208188788876324395049362376806579941053305386217595984047709603954312447692725276887594590658792939924609261264788572032212334726855302571883565912645432522077138010357669555555071044090857089539320564963576770285413369",
       "bits": 1559,
-      "wall_ns": 506307883,
+      "wall_ns": 582416015,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -2455,7 +2521,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -2488,7 +2557,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.000572426999497111
+            "elapsed_seconds": 0.00022430700119002722
           },
           {
             "status": "span_budget",
@@ -2518,7 +2587,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.000146799000503961
+            "elapsed_seconds": 0.00013966000005893875
           },
           {
             "method": "brent_rho",
@@ -2531,26 +2600,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.5055047059995559
+            "elapsed_seconds": 0.581802079001136
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.5062862659997336
+        "elapsed_seconds": 0.5823895929988794
       }
     },
     {
       "label": "RSA-480",
       "N": "302657075295090869739730250315591803589112283576939858395529632634305976144571441696598170401251852159138533455982172343712313383247732107268535247763784105186549246199888070331088462855743520880671299302895546822695492968577380706795842802200829411198422297326020823369315258921162990168697393348736236081296604185145690639952829781767901497605213955485328141965346769742597479306858645849268328985687423881853632604706175564461719396117318298679820785491875674946700413680932103",
       "bits": 1593,
-      "wall_ns": 569452043,
+      "wall_ns": 604939560,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -2564,7 +2633,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -2597,7 +2669,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00013273400145408232
+            "elapsed_seconds": 0.0002371160007896833
           },
           {
             "status": "span_budget",
@@ -2627,7 +2699,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00013371500062930863
+            "elapsed_seconds": 9.63809998211218e-05
           },
           {
             "method": "brent_rho",
@@ -2640,26 +2712,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.5687921830012783
+            "elapsed_seconds": 0.6043968750000204
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.56928889899973
+        "elapsed_seconds": 0.6048620440014929
       }
     },
     {
       "label": "RSA-490",
       "N": "1860239127076846517198369354026076875269515930592839150201028353837031025971373852216474332794920643399906822553185507255460678213880084116286603739332465781718042017172224499540303152935478714013629615010650024865526886634157459758925793594165651020789220067311416926076949777767604906107061937873540601594274731617619377537419071307115490065850326946551649682856865437718319058695376406980449326388934924579147508558589808491904883853150769224537555274811376719096144119390052199027715691",
       "bits": 1626,
-      "wall_ns": 573956578,
+      "wall_ns": 670830021,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -2673,7 +2745,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -2707,7 +2782,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00040620699837745633
+            "elapsed_seconds": 0.0003811149999819463
           },
           {
             "status": "span_budget",
@@ -2738,7 +2813,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0002997819992742734
+            "elapsed_seconds": 0.0003334049997647526
           },
           {
             "method": "brent_rho",
@@ -2751,26 +2826,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.573066306000328
+            "elapsed_seconds": 0.6699620159997721
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.5739342550004949
+        "elapsed_seconds": 0.6707703760002914
       }
     },
     {
       "label": "RSA-500",
       "N": "18971941337486266563305347433172025272371835919534283031845811230624504588707687605943212347625766427494554764419515427586743205659317254669946604982419730160103812521528540068803151640161162396312837062979326593940508107758169447860417214110246410380402787011098086642148000255604546876251377453934182215494821277335671735153472656328448001134940926442438440198910908603252678814785060113207728717281994244511323201949222955423789860663107489107472242561739680319169243814676235712934292299974411361",
       "bits": 1659,
-      "wall_ns": 562409390,
+      "wall_ns": 1169611235,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -2784,7 +2859,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -2817,7 +2895,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0004486439993343083
+            "elapsed_seconds": 0.0003312050012027612
           },
           {
             "status": "span_budget",
@@ -2847,7 +2925,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00015266599984897766
+            "elapsed_seconds": 0.00015093699948920403
           },
           {
             "method": "brent_rho",
@@ -2860,26 +2938,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.5615792059998057
+            "elapsed_seconds": 1.1688360000007378
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.5623299469989433
+        "elapsed_seconds": 1.1694837699997152
       }
     },
     {
       "label": "RSA-2048",
       "N": "25195908475657893494027183240048398571429282126204032027777137836043662020707595556264018525880784406918290641249515082189298559149176184502808489120072844992687392807287776735971418347270261896375014971824691165077613379859095700097330459748808428401797429100642458691817195118746121515172654632282216869987549182422433637259085141865462043576798423387184774447920739934236584823824281198163815010674810451660377306056201619676256133844143603833904414952634432190114657544454178424020924616515723350778707749817125772467962926386356373289912154831438167899885040445364023527381951378636564391212010397122822120720357",
       "bits": 2048,
-      "wall_ns": 901433678,
+      "wall_ns": 2718464743,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -2893,7 +2971,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -2927,7 +3008,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.0001742429994919803
+            "elapsed_seconds": 0.00022080700000515208
           },
           {
             "status": "span_budget",
@@ -2958,7 +3039,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00012861100003647152
+            "elapsed_seconds": 0.0001333109994448023
           },
           {
             "method": "brent_rho",
@@ -2971,26 +3052,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.9009112969997659
+            "elapsed_seconds": 2.717969291001282
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.9013518720003049
+        "elapsed_seconds": 2.7184391349983343
       }
     },
     {
       "label": "RSA-617",
       "N": "22701801293785014193580405120204586741061235962766583907094021879215171483119139894870133091111044901683400949483846818299518041763507948922590774925466088171879259465921026597046700449819899096862039460017743094473811056991294128542891880855362707407670722593737772666973440977361243336397308051763091506836310795312607239520365290032105848839507981452307299417185715796297454995023505316040919859193718023307414880446217922800831766040938656344571034778553457121080530736394535923932651866030515041060966437313323672831539323500067937107541955437362433248361242525945868802353916766181532375855504886901432221349733",
       "bits": 2048,
-      "wall_ns": 861585311,
+      "wall_ns": 2899727370,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -3004,7 +3085,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -3037,7 +3121,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00036345599983178545
+            "elapsed_seconds": 0.0003400189998501446
           },
           {
             "status": "span_budget",
@@ -3067,7 +3151,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 0.00026518500089878216
+            "elapsed_seconds": 0.00023274399973161053
           },
           {
             "method": "brent_rho",
@@ -3080,26 +3164,26 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.8606249469994509
+            "elapsed_seconds": 2.8987149049989966
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.8613431999983732
+        "elapsed_seconds": 2.8996512220001023
       }
     },
     {
       "label": "number15",
       "N": "22988759435218277170121997392216783957311450735897131831603169087874069064610733331435766523808263890148792869665446914380554895121357270615755696771725389328633661896706862525257995261022443209337139946031156219710627038380175612153771534195173040872282413909377423804645423531772688741510485604258106264809037525963976948016162791192977147207333625246951604097633582967624878952513079015813389946900519852388818889215414347384594527425310486895252047825058951057766455419695719631136618316547824192053458098781983432197039930276921024315911670035327262268798117341773321276675453739629999478011899764956941784564267",
       "bits": 2048,
-      "wall_ns": 887194102,
+      "wall_ns": 923835170,
       "result": {
         "status": "unknown",
         "factors": null,
@@ -3113,7 +3197,10 @@
           "progression_squares": 16,
           "sum_blocks": 0,
           "sum_candidates": 0,
+          "lehman_multipliers": 0,
+          "lehman_squares": 0,
           "pminus1_bound": 0,
+          "pplus1_bound": 0,
           "rho_steps": 50000,
           "rho_restarts": 4
         },
@@ -3146,7 +3233,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 7.417999950121157e-05
+            "elapsed_seconds": 0.00010036000094260089
           },
           {
             "status": "span_budget",
@@ -3176,7 +3263,7 @@
             "complete_factor_domain": false,
             "global_blocks_remaining_before": 256,
             "global_squares_remaining_before": 16,
-            "elapsed_seconds": 4.8722000428824686e-05
+            "elapsed_seconds": 4.411000008985866e-05
           },
           {
             "method": "brent_rho",
@@ -3189,23 +3276,23 @@
             "restart_limit": 4,
             "batch_size": 64,
             "seed_rule": "Python Random(N xor 0x5A17)",
-            "elapsed_seconds": 0.8866831830000592
+            "elapsed_seconds": 0.9235269170003448
           }
         ],
         "costs": {
-          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, R rho evaluations, B p-1 bound, A=2 bases; fixed atlas charts. Existing diagnostic profile costs are separate.",
-          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached p-1 sieve and prime-power plan",
-          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); progression and sum stage setup charged in their own records",
-          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
+          "model": "CPython arbitrary-precision integers; b=bit_length(N), schoolbook bit upper bounds. F Fermat positions, L Lehman multipliers with W total window positions, R rho evaluations, B p-1/p+1 bound, A=2 bases, G p+1 seeds; fixed atlas charts. Existing diagnostic profile costs are separate.",
+          "T_build": "reuse atlas progression/sum indices, plus O(B log(B+2) loglog(B+3)) conservative bit work for the cached prime-power plan shared by the p-1 and p+1 stages",
+          "T_setup": "public arithmetic and heuristic equal-factor-bit bounds O(b^2 log(b+2)); the integer sixth root for Lehman's window is O(b^2); progression and sum stage setup charged in their own records",
+          "T_online": "F*O(b^2 log(b+2)) for Fermat; progression and sum costs in their records; Lehman O((L+W)*b^2) for the per-multiplier square tests, W the total screened window positions; p-1 O(A*B*log(B+2)*b^2) conservative, including saturation replay; p+1 O(G*B*log(B+2)*b^2) conservative over the shared plan via Lucas ladders, including replay; rho O((1+R)*b^2) for polynomial/product steps and gcds",
           "T_verify": "O(b^2) exact division and multiplication for each proposed proper split; no primality proof is claimed",
-          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit p-1 plans, Bmax the largest retained bound",
-          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
+          "S_index": "fixed atlas indices plus at most four cached O(Bmax log(Bmax+2))-bit prime-power plans, Bmax the largest retained bound, shared by the p-1 and p+1 stages",
+          "S_peak": "shared indices plus bounded progression survivors, one sum mask, O(b) Lucas/Lehman workspace, O(B log(B+2)+b) bits for classical stages; diagnostic catalogue excluded"
         },
-        "elapsed_seconds": 0.8870114940000349
+        "elapsed_seconds": 0.9238036989991087
       }
     }
   ],
-  "whole_process_elapsed_ns": 12830287456,
-  "peak_process_rss_bytes": 16117760,
+  "whole_process_elapsed_ns": 20340436916,
+  "peak_process_rss_bytes": 16011264,
   "source_unchanged_during_run": true
 }

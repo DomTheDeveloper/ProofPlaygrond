@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate and summarize recorded challenge attempts without running a solver.
 
-Reads six completed artifacts and challenges.txt.  Refuses stale source hashes,
+Reads six completed artifacts, an optional fifth target run, and challenges.txt.
+Refuses stale source hashes,
 changed inputs, missing targets, any reported factor, incomplete sum windows,
 or a broken continuation.  It writes summary.json and summary.csv only after
 all validations succeed.  Operation counters are not distinct-state counts.
@@ -167,16 +168,20 @@ def core_record(row, name, n):
             "moduli": stages["residue_window"]["parameters"]["effective_moduli"], "windows": windows}
 
 
-def portfolio_record(row, context):
+def portfolio_record(row, context, *, optional=False):
     result = row["result"]
     no_factor(result, context)
     require(result["verified"] is False and result["primality_proven"] is False,
             context+": unexpected successful/proven flag")
     methods, statuses, reasons = Counter(), Counter(), Counter()
-    counts = Counter()
+    counts, stage_seconds = Counter(), Counter()
+    parameters = {}
     for stage in result["stages"]:
         method = stage["method"]
+        allowed = {"lehman", "williams_pplus1"} if optional else {"progression", "brent_rho"}
+        require(method in allowed, context+": unexpected portfolio route "+method)
         methods[method] += 1
+        stage_seconds[method] += stage["elapsed_seconds"]
         if "status" in stage:
             statuses[method+":"+stage["status"]] += 1
         if "reason" in stage:
@@ -192,15 +197,45 @@ def portfolio_record(row, context):
             require(stage["steps"] <= stage["step_limit"], context+": portfolio rho cap exceeded")
             for field in ("steps", "product_multiplications", "gcd_calls", "restarts"):
                 counts["rho_"+field] += stage[field]
+        elif method == "lehman":
+            require(0 <= stage["multipliers_tried"] <= stage["multiplier_limit"],
+                    context+": Lehman multiplier cap exceeded")
+            require(0 <= stage["square_tests"] <= stage["square_limit"] and
+                    stage["window_positions"] == stage["square_tests"],
+                    context+": Lehman square/window count mismatch")
+            require(stage["reason"] in ("square_budget", "multiplier_budget"),
+                    context+": unexpected Lehman termination")
+            for field in ("multipliers_tried", "square_tests", "window_positions"):
+                counts["lehman_"+field] += stage[field]
+            parameters[method] = {key: stage[key] for key in ("multiplier_limit", "square_limit")}
+        elif method == "williams_pplus1":
+            require(0 <= stage["seeds_tried"] <= len(stage["seeds"]),
+                    context+": p+1 seed count exceeds supplied seeds")
+            require(stage["lucas_calls"] == stage["gcd_calls"], context+": p+1 Lucas/gcd mismatch")
+            for field in ("seeds_tried", "lucas_calls", "ladder_multiplications", "gcd_calls"):
+                require(type(stage[field]) is int and stage[field] >= 0, context+": invalid p+1 counter")
+                counts["pplus1_"+field] += stage[field]
+            parameters[method] = {key: stage[key] for key in ("bound", "seeds", "plan_entries")}
         else:
             raise ValueError(context+": unexpected additional portfolio route "+method)
-    return {"route_calls": dict(methods), "status_frequencies": dict(statuses),
-            "reason_frequencies": dict(reasons), "counts": dict(counts)}
+    answer = {"route_calls": dict(methods), "status_frequencies": dict(statuses),
+              "reason_frequencies": dict(reasons), "counts": dict(counts)}
+    if optional:
+        require(set(methods) == {"lehman", "williams_pplus1"} and sum(methods.values()) == 2,
+                context+": optional run must contain exactly the two additional routes")
+        answer.update(parameters=parameters, stage_seconds=dict(stage_seconds),
+                      timing_scope="Inclusive recorded stage seconds; p+1 plan_seconds is already included.")
+    return answer
 
 
 def summarize(directory):
     snapshots, data, manifest, sources = {}, {}, {}, {}
-    for name in NAMES:
+    has_optional = (directory/"optional-portfolio.json").exists()
+    names = NAMES + (("optional-portfolio",) if has_optional else ())
+    actual_names = ("baseline", "attempts", "resumed", "main-portfolio")
+    if has_optional:
+        actual_names += ("optional-portfolio",)
+    for name in names:
         path = directory/(name+".json")
         raw = path.read_bytes()
         snapshots[path] = hashlib.sha256(raw).hexdigest()
@@ -211,7 +246,7 @@ def summarize(directory):
     snapshots[input_path] = digest(input_path)
     expected = {row["label"]: row["N"] for row in targets}
     actual = {}
-    for name in ("baseline", "attempts", "resumed", "main-portfolio"):
+    for name in actual_names:
         report = data[name]
         require(report["status"] == "no_factor_within_declared_work", name+": incomplete or successful run")
         require(report["target_count"] == 29 and not report.get("success"), name+": invalid run scope")
@@ -221,7 +256,7 @@ def summarize(directory):
         if name != "baseline":
             require(report["source_unchanged_during_run"] is True, name+": source changed during run")
             require(report["input_sha256"] == snapshots[input_path], name+": stale input fingerprint")
-    for name in NAMES[1:]:
+    for name in names[1:]:
         manifest[name]["source_validation"] = source_check(data[name], name, directory, sources)
     manifest["baseline"]["historical_source_commit"] = data["baseline"]["base_commit"]
     manifest["baseline"]["source_validation"] = "Historical baseline has a commit identifier, not per-file digests."
@@ -234,6 +269,15 @@ def summarize(directory):
 
     rows, totals = [], Counter()
     stage_reasons, portfolio_calls, portfolio_statuses, portfolio_reasons = Counter(), Counter(), Counter(), Counter()
+    optional_counts, optional_calls, optional_statuses, optional_reasons = Counter(), Counter(), Counter(), Counter()
+    if has_optional:
+        options = data["optional-portfolio"]["options"]
+        require(options["lehman_multipliers"] > 0 and options["lehman_squares"] > 0 and
+                options["pplus1_bound"] >= 2, "optional run did not enable the additional routes")
+        require(all(options[key] == 0 for key in
+                    ("fermat_steps", "progression_blocks", "progression_squares", "sum_blocks",
+                     "sum_candidates", "pminus1_bound", "rho_steps")),
+                "optional run repeated another enabled search route")
     for target in targets:
         label, n = target["label"], int(target["N"])
         require(n % 2 == 1, label+": odd-target bound required")
@@ -308,7 +352,7 @@ def summarize(directory):
             b["setup_ns"]+b["extraction_and_verification_ns"])
         rows.append({"label": label, "N": str(n), "bits": n.bit_length(), "status": "unknown",
                      "records": {name: {"path": name+".json", "label": label}
-                                 for name in ("baseline", "attempts", "resumed", "main-portfolio")},
+                                 for name in actual_names},
                      "counts": counts, "timings": timings, "portfolio": pc,
                      "sum_prefix": {"verified_contiguous": True, "first_sum": str(origin),
                                     "last_checked_sum": str(next_sum-1), "next_sum": str(next_sum),
@@ -317,6 +361,23 @@ def summarize(directory):
                                     "segments": [{"source": name+".json", "low": str(parsed["low"]),
                                                   "high": str(parsed["high"]), "candidates": parsed["candidates"]}
                                                  for name, parsed in (("attempts", a), ("resumed", r))]}})
+        if has_optional:
+            op = portfolio_record(actual["optional-portfolio"][label], "optional-portfolio/"+label,
+                                  optional=True)
+            if op["counts"]["lehman_multipliers_tried"] == 1:
+                repeated = op["counts"]["lehman_window_positions"]
+                require(repeated <= unique_positions, label+": Lehman k=1 extends beyond the existing prefix")
+                op["counts"]["lehman_k1_positions_already_in_sum_prefix"] = repeated
+                op["coverage_note"] = (
+                    "Only multiplier k=1 was reached; its consecutive A positions start at ceil(sqrt(4N)) "
+                    "and all lie within the previously completed sum prefix. No new sum exclusion follows."
+                )
+            optional_counts.update(op["counts"])
+            optional_calls.update(op["route_calls"])
+            optional_statuses.update(op["status_frequencies"])
+            optional_reasons.update(op["reason_frequencies"])
+            rows[-1]["optional_portfolio"] = op
+            rows[-1]["optional_wall_ns"] = actual["optional-portfolio"][label]["wall_ns"]
 
     checks = data["checks"]
     require(checks["passed"] is True and checks["complete_validation"] is True and
@@ -360,18 +421,19 @@ def summarize(directory):
             "pminus1_plus_rho_ns": elapsed["pollard_pm1"]+elapsed["pollard_brent"],
             "pminus1_plus_rho_fraction_of_process_time":
                 (elapsed["pollard_pm1"]+elapsed["pollard_brent"])/process_wall,
-            "scope": "Only disjoint inclusive top-level stage intervals are summed; nested residue/verification subtimings are excluded.",
+            "scope": "Only disjoint inclusive top-level stage intervals are summed; nested residue/verification subtimings are excluded. process_wall_ns denotes the recorded runner duration, excluding interpreter startup and CLI parsing.",
         }
-    portfolio_stage_seconds = Counter()
-    for row in data["main-portfolio"]["results"]:
-        for stage in row["result"]["stages"]:
-            portfolio_stage_seconds[stage["method"]] += stage["elapsed_seconds"]
-    stage_timings["main-portfolio"] = {
-        "reported_stage_seconds": dict(portfolio_stage_seconds),
-        "fraction_of_process_time": {key: value/(data["main-portfolio"]["whole_process_elapsed_ns"]/1e9)
-                                     for key, value in portfolio_stage_seconds.items()},
-        "scope": "Sum of recorded top-level per-stage float seconds; no nested counters or times added.",
-    }
+    for name in ("main-portfolio",) + (("optional-portfolio",) if has_optional else ()):
+        portfolio_stage_seconds = Counter()
+        for row in data[name]["results"]:
+            for stage in row["result"]["stages"]:
+                portfolio_stage_seconds[stage["method"]] += stage["elapsed_seconds"]
+        stage_timings[name] = {
+            "reported_stage_seconds": dict(portfolio_stage_seconds),
+            "fraction_of_process_time": {key: value/(data[name]["whole_process_elapsed_ns"]/1e9)
+                                         for key, value in portfolio_stage_seconds.items()},
+            "scope": "Top-level recorded float seconds only; nested plan_seconds is excluded. Denominator is the recorded runner duration, starting after module imports and excluding interpreter startup/CLI parsing.",
+        }
     summary = {
         "schema": "challenge-summary-v1", "status": "no_factor_within_recorded_work", "target_count": 29,
         "scope": "Summary of completed recorded attempts only. No solver was run to build this summary.",
@@ -396,8 +458,8 @@ def summarize(directory):
                       sum(data[name]["batch_gcd"]["pairs_tested"] for name in ("baseline", "attempts", "resumed"))},
         "run_timings_ns": {"baseline": data["baseline"]["elapsed_ns"],
                            **{name: data[name]["whole_process_elapsed_ns"]
-                              for name in ("attempts", "resumed", "main-portfolio")}},
-        "timing_scope": "Recorded complete process durations and per-target rows. Inclusive verification subtimings are not added again. Shared host, one recorded pass per final run.",
+                              for name in actual_names if name != "baseline"}},
+        "timing_scope": "Recorded runner durations and per-target rows, excluding interpreter startup and CLI parsing. Core runner timing begins before its factor-module import; portfolio runner timing begins after imports. Inclusive verification/plan subtimings are not added again. Shared host, one recorded pass per final run.",
         "measured_stage_timings": stage_timings,
         "core_stage_reason_frequencies": dict(sorted(stage_reasons.items())),
         "portfolio": {"route_calls": dict(portfolio_calls), "status_frequencies": dict(portfolio_statuses),
@@ -411,10 +473,24 @@ def summarize(directory):
                      "note": "Constructed tests and synthetic benchmarks are separate from actual challenge results."},
         "results": rows,
     }
+    if has_optional:
+        summary["optional_portfolio"] = {
+            "path": "optional-portfolio.json", "options": data["optional-portfolio"]["options"],
+            "route_calls": dict(optional_calls), "status_frequencies": dict(optional_statuses),
+            "reason_frequencies": dict(optional_reasons), "counts": dict(optional_counts),
+            "recorded_runner_elapsed_ns": data["optional-portfolio"]["whole_process_elapsed_ns"],
+            "timings": stage_timings["optional-portfolio"],
+            "lehman_entirely_within_existing_sum_prefix":
+                optional_counts["lehman_k1_positions_already_in_sum_prefix"] == optional_counts["lehman_window_positions"],
+            "scope": "Additional bounded routes only. Counts stay separate from existing totals and do not enlarge the certified sum prefix. Missing stage reason fields are not invented.",
+        }
     csv_rows = [{"label": row["label"], "N": row["N"], "bits": row["bits"], "status": row["status"],
                  **row["counts"], "next_sum": row["sum_prefix"]["next_sum"],
                  "gap_lower_bound": row["sum_prefix"]["gap_lower_bound"],
-                 "gap_lower_bound_bits": row["sum_prefix"]["gap_lower_bound_bits"], **row["timings"]}
+                 "gap_lower_bound_bits": row["sum_prefix"]["gap_lower_bound_bits"], **row["timings"],
+                 **({"optional_"+key: value for key, value in row["optional_portfolio"]["counts"].items()}
+                    if has_optional else {}),
+                 **({"optional_wall_ns": row["optional_wall_ns"]} if has_optional else {})}
                 for row in rows]
     buffer = io.StringIO(newline="")
     writer = csv.DictWriter(buffer, fieldnames=list(csv_rows[0]), lineterminator="\n")

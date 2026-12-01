@@ -6,7 +6,9 @@ import sys
 from pathlib import Path
 
 from factor_portfolio import (DEFAULT_OPTIONS, brent_rho, factor_integer,
-                              fermat_prefix, pollard_pminus1, verified_pair)
+                              fermat_prefix, lehman, pollard_pminus1,
+                              verified_pair, williams_pplus1,
+                              _integer_cube_root, _lucas_v)
 from geniustree import bounded_sum_window, solve
 from residues import candidate_sums
 
@@ -20,7 +22,8 @@ def check():
     exact, caps = 0, 0
     for n in range(2, 1200):
         for result in (fermat_prefix(n, 4), pollard_pminus1(n, 32),
-                       brent_rho(n, 64, 3)):
+                       brent_rho(n, 64, 3), lehman(n, 8, 64),
+                       williams_pplus1(n, 32)):
             verify_pair(n, result["factors"])
             if result["factors"]:
                 assert any(n % d == 0 for d in range(2, isqrt(n)+1))
@@ -42,6 +45,66 @@ def check():
     assert pollard_pminus1(257*1000003, 256)["factors"] == (257, 1000003)
     assert verified_pair(35, 35) is None and verified_pair(35, 1) is None
     assert verified_pair(35, 6) is None and verified_pair(35, True) is None
+
+    # Integer sixth-root support for Lehman's window, and the Lucas ladder and
+    # its composition law that let p+1 reuse the shared prime-power plan.
+    roots = 0
+    for n in list(range(0, 4000)) + [10**30, (1 << 128)-1, 47897**3, 211*((1 << 90))]:
+        r = _integer_cube_root(n)
+        assert r**3 <= n < (r+1)**3
+        roots += 1
+    lucas = 0
+    for seed in range(3, 20):
+        a0, a1 = 2 % 1000003, seed % 1000003
+        direct = [2 % 1000003, seed % 1000003]
+        for _ in range(60):
+            direct.append((seed*direct[-1] - direct[-2]) % 1000003)
+        for k in range(0, 60):
+            assert _lucas_v(seed, k, 1000003)[0] == direct[k]
+            lucas += 1
+        for a in range(1, 18):
+            for b in range(1, 18):
+                inner = _lucas_v(seed, b, 1000003)[0]
+                assert _lucas_v(seed, a*b, 1000003)[0] == _lucas_v(inner, a, 1000003)[0]
+
+    # Lehman recovers unbalanced middle-range factors that Fermat and the
+    # ratio<=2 progression sieve miss, and honors both budget caps exactly.
+    for n, pair in ((211*10007, (211, 10007)), (257*65537, (257, 65537)),
+                    (1009*5003, (1009, 5003)), (9973*99991, (9973, 99991)),
+                    (211*227, (211, 227))):
+        out = lehman(n, 400, 200000)
+        assert out["factors"] == pair and out["reason"] == "found"
+        verify_pair(n, out["factors"])
+    for mult in (0, 1, 5, 50, 400):
+        for sq in (0, 1, 10, 500):
+            out = lehman(223*1000003, mult, sq)
+            assert out["multipliers_tried"] <= mult and out["square_tests"] <= sq
+            verify_pair(223*1000003, out["factors"])
+    assert lehman(2111477, 400, 0)["factors"] is None  # zero square budget finds nothing
+
+    # Here 839+1 = 2^3*3*5*7 divides lcm(1,...,64): every required prime power
+    # fits the bound. A suitable seed collapses the relevant order modulo 839
+    # without simultaneous full collapse of N, giving a proper gcd. In general
+    # p+1 and p-1 success regimes can overlap. Also check the finite seed budget.
+    for n, pair in ((839*1000003, (839, 1000003)), (839*65537, (839, 65537))):
+        out = williams_pplus1(n, 64)
+        assert out["factors"] == pair
+        verify_pair(n, out["factors"])
+    assert williams_pplus1(839*1000003, 64)["seeds_tried"] <= 3
+    assert williams_pplus1(839*1000003, 0)["factors"] is None  # empty plan
+
+    # Each new stage runs in solve only when its budget is enabled, and reports
+    # its own method. Earlier stages are switched off so the stage is exercised.
+    only_lehman = dict.fromkeys(DEFAULT_OPTIONS, 0)
+    only_lehman.update(lehman_multipliers=400, lehman_squares=200000)
+    out = factor_integer(211*10007, options=only_lehman)
+    assert out["method"] == "lehman" and out["factors"] == (211, 10007)
+    assert [s["method"] for s in out["stages"]] == ["lehman"]
+    only_pplus1 = dict.fromkeys(DEFAULT_OPTIONS, 0)
+    only_pplus1.update(pplus1_bound=64)
+    out = factor_integer(839*1000003, options=only_pplus1)
+    assert out["method"] == "williams_pplus1" and out["factors"] == (839, 1000003)
+    assert [s["method"] for s in out["stages"]] == ["williams_pplus1"]
 
     zero = dict.fromkeys(DEFAULT_OPTIONS, 0)
     for n in (1009*1013, 1019*1000003, (1 << 127)-1):
@@ -86,7 +149,8 @@ def check():
     assert cli["factors"] == [211, 227] and cli["status"] == "factored"
 
     invalid = 0
-    for function in (factor_integer, fermat_prefix, pollard_pminus1, brent_rho):
+    for function in (factor_integer, fermat_prefix, pollard_pminus1, brent_rho,
+                     lehman, williams_pplus1):
         for n in (-1, 0, 1, True, 3.5):
             try:
                 function(n)
@@ -94,8 +158,25 @@ def check():
                 invalid += 1
             else:
                 raise AssertionError((function.__name__, n))
+    for bad in (-1, True, 3.5):
+        for call in (lambda: lehman(15, bad, 10), lambda: lehman(15, 10, bad),
+                     lambda: williams_pplus1(15, bad),
+                     lambda: _integer_cube_root(bad)):
+            try:
+                call()
+            except ValueError:
+                invalid += 1
+            else:
+                raise AssertionError(("budget validation", bad))
+    try:
+        williams_pplus1(15, 32, seeds=(2,))
+    except ValueError:
+        invalid += 1
+    else:
+        raise AssertionError("p+1 must reject seed 2")
     return {"small_integer_backend_checks": exact, "rho_budget_checks": caps,
             "complete_window_comparisons": windows, "invalid_integer_inputs": invalid,
+            "cube_root_checks": roots, "lucas_ladder_checks": lucas,
             "saturation_regressions": 4, "api_cli_checks": "passed"}
 
 

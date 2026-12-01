@@ -28,6 +28,12 @@ certified information about the hidden factors. Their block and square-test
 budgets are shared across both domains. Any returned pair is independently
 verified, and failure never excludes factors outside the searched domains.
 
+Two further classical sieves — [Lehman's multiplier search](#optional-lehman-and-p1-sieves)
+and [Williams' p+1](#optional-lehman-and-p1-sieves) — are wired into the same
+schedule between the sum stage and p-1, and between p-1 and rho, respectively.
+Both are **disabled by default** (budget `0`), so every measured default result
+on this page is unchanged by their addition; set their budgets to enable them.
+
 The [completed capability audit](../../artifacts/solver-strength/) records the
 paired results, exact inputs, hardware, timings, source hashes, and limitations.
 On 224 fixed equal-width prime-pair inputs, the old default found 6 splits and
@@ -83,7 +89,10 @@ measure total time.
 | `progression_squares` | 16 | Global candidate square tests across those domains |
 | `sum_blocks` | 64 | Segmented half-sum blocks, including empty blocks |
 | `sum_candidates` | 256 | Tested modular survivors |
+| `lehman_multipliers` | 0 | Lehman multipliers `k` to screen (off by default) |
+| `lehman_squares` | 0 | Global square tests across all Lehman windows (off by default) |
 | `pminus1_bound` | 1000 | Stage-one prime-power plan, using bases 2 and 3 |
+| `pplus1_bound` | 0 | Williams p+1 stage-one plan, sharing the p-1 plan (off by default) |
 | `rho_steps` | 50,000 | All rho polynomial evaluations, including replay |
 | `rho_restarts` | 4 | Reproducible walks sharing the evaluation budget |
 
@@ -123,6 +132,70 @@ python geniustree.py 47897 --no-factor-search
 python geniustree.py 47897 --factor-rho-steps 200000 --factor-pminus1-bound 10000
 ```
 
+### Optional Lehman and p+1 sieves
+
+Two additional classical sieves extend the portfolio's reach without changing
+any default behaviour. Both are bounded, return `unknown` on an exhausted
+budget, and have every returned split checked by exact multiplication.
+
+**Lehman's multiplier search** screens `b*b = a*a - 4*k*N` over multipliers
+`k = 1..lehman_multipliers`, each across a near-root window sized from the
+integer sixth root of N. It reaches factors in roughly the middle range
+`N**(1/3)..N**(2/3)` — including the *unbalanced* pairs that the Fermat prefix
+(too far from `sqrt(N)`) and the ratio-at-most-two progression sieve both miss.
+A perfect square yields a factor through `gcd(a ± b, N)`.
+
+```python
+from factor_portfolio import lehman
+
+out = lehman(211 * 10007, max_multipliers=64, max_squares=20000)
+assert out["factors"] == (211, 10007)          # ratio ~47, below the Fermat/progression reach
+assert out["reason"] == "found" and out["multipliers_tried"] == 47
+
+# A factor below N**(1/3) is outside Lehman's range; the budget stop is honest.
+miss = lehman(223 * 1000003, max_multipliers=400, max_squares=200000)
+assert miss["factors"] is None and miss["reason"] == "multiplier_budget"
+```
+
+**Williams' p+1** runs stage one over Lucas `V`-sequences with `Q = 1`, reusing
+the same cached prime-power plan as Pollard p-1. For a seed `P` whose
+discriminant `P*P - 4` is a quadratic non-residue modulo a prime factor `p`, the
+relevant order divides `p + 1`. When that order divides the stage-one exponent
+`M = lcm(1, ..., pplus1_bound)`, the iterate satisfies `V_M ≡ 2 (mod p)`.
+This can produce a proper factor through `gcd(V_M - 2, N)` if the other factor
+has not also collapsed. Having only small prime divisors is insufficient when
+a required prime power exceeds the bound. The p+1 and p−1 smoothness classes
+can overlap; p+1 adds a different order condition. Several fixed seeds are tried
+without guaranteeing a useful discriminant or a proper split.
+
+```python
+from factor_portfolio import williams_pplus1
+
+# 839 + 1 = 2**3 * 3 * 5 * 7, smooth, so a bound >= 8 recovers the factor.
+out = williams_pplus1(839 * 1000003, bound=64)
+assert out["factors"] == (839, 1000003)
+```
+
+Both run inside `solve`/`factor_integer` only when their budgets are set. Enable
+them through `factor_options` or the auto-generated CLI flags; set the earlier
+budgets to `0` to isolate a stage for study:
+
+```sh
+python geniustree.py 2111477 --no-catalog --sieve-index-limit 0 \
+  --factor-fermat-steps 0 --factor-progression-blocks 0 --factor-sum-blocks 0 \
+  --factor-pminus1-bound 0 --factor-rho-steps 0 \
+  --factor-lehman-multipliers 400 --factor-lehman-squares 200000   # -> method "lehman"
+
+python geniustree.py 839002517 --no-catalog --sieve-index-limit 0 \
+  --factor-fermat-steps 0 --factor-progression-blocks 0 --factor-sum-blocks 0 \
+  --factor-pminus1-bound 0 --factor-rho-steps 0 \
+  --factor-pplus1-bound 64                                          # -> method "williams_pplus1"
+```
+
+A multiplier, square-test or smoothness-bound stop is a budget outcome, not a
+claim that no such factor exists. These are classical bounded fallbacks; neither
+adds a new general factoring exponent.
+
 ### Verification and classical references
 
 ```sh
@@ -144,6 +217,11 @@ are included.
 
 The classical fallbacks follow [Brent's Pollard-rho improvement](https://maths-people.anu.edu.au/brent/pub/pub051.html)
 and [Pollard p-1 as described in the SymPy reference](https://docs.sympy.org/latest/modules/ntheory.html#sympy.ntheory.factor_.pollard_pm1).
+The optional sieves follow R. S. Lehman, "Factoring large integers",
+*Math. Comp.* **28** (1974), 637–646, and H. C. Williams, "A p+1 method of
+factoring", *Math. Comp.* **39** (1982), 225–234. Their proper-split,
+budget-cap, Lucas-ladder, integer-sixth-root and public-API regressions are
+in `check_factor_portfolio.py` alongside the existing backends.
 The CRT reporter's prior art and costs are documented in the
 [existing residue-lifts companion](../residue-lifts/README.md#split-crt-correctness-and-costs).
 No ECM, quadratic sieve, NFS, or new general factoring exponent is added here.
