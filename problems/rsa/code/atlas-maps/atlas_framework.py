@@ -203,6 +203,14 @@ def generate_quantities():
     T("p/q x1000 (float)", "ratio", lambda N, p, q: (1000 * max(p, q)) // min(p, q))
     for m in (8, 12, 16, 24):
         T(f"p mod {m}", "p mod m", (lambda N, p, q, m=m: max(p, q) % m))
+    # constant-floor forms (papers/constant-floors): floor((sum (a_i p+b_i q)^2)/(c^2 pq))
+    # over 1<p/q<2 is a fixed constant in {0..32}.  Gated: evaluating needs p,q, and the
+    # value is the SAME on both sides of the midpoint, so it exposes no locating bit.
+    T("floor((p^2+q^2)/pq) [=2]", "const 2", lambda N, p, q: (p * p + q * q) // (p * q))
+    T("floor((2p+3q)^2/pq) [=24]", "const 24",
+      lambda N, p, q: (2 * max(p, q) + 3 * min(p, q)) ** 2 // (p * q))
+    T("floor((157p+222q)^2/(66^2 pq)) [=32]", "const 32",
+      lambda N, p, q: (157 * max(p, q) + 222 * min(p, q)) ** 2 // (66 * 66 * p * q))
     return Q
 
 
@@ -220,6 +228,7 @@ PATTERNS = [
     {"name": "Coppersmith threshold", "formula": "~N^{1/4} leading factor bits suffice", "kind": "threshold", "cost": "N^{1/4} lattice", "exposes_if_known": "p given the prefix"},
     {"name": "weighted (a,b) square", "formula": "(a p+b q)^2-4abN=(a p-b q)^2", "kind": "identity", "cost": "O(b^2)", "exposes_if_known": "factors near ratio a/b"},
     {"name": "two-square obstruction", "formula": "N=x^2+y^2 iff no prime 3 mod4 to odd power", "kind": "predicate", "cost": "needs factorization", "exposes_if_known": "a congruence bit"},
+    {"name": "constant-floor spectrum", "formula": "floor((sum (a_i p+b_i q)^2)/(c^2 pq)) in {0..floor(4 sqrt R/(sqrt R-1)^2)}; max 32 at R=2 (33 impossible), 1152 at R=9/8", "kind": "count", "cost": "O(b^2)", "exposes_if_known": "nothing (same floor both sides of the midpoint; N-only residue content is only N mod 576 = the Fermat mod-144 filter)"},
 ]
 HEURISTICS = [
     {"name": "copy-first-tip-sign", "single_turn": "65.25%", "note": "predictor; exact row 0.14%"},
