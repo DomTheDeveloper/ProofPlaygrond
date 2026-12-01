@@ -8,6 +8,9 @@ Sharp floor spectra for shared prime prefixes, midpoint bounds, and local sieve 
 
 ## Exact candidate location
 
+- [From Cavity Geometry to Batched Collision Certificates](papers/cavity-collision/) · [Complete proofs](papers/cavity-collision/paper.md) · [C/GMP](papers/cavity-collision/geometric.c) · [Exact RSA-280 replay](papers/cavity-collision/reproduce_target.py). Verified local interval products and adaptive weighted collision certificates; no general factoring exponent improvement.
+
+
 - [The Geometry of Empty Cavities](papers/cavity-lattice/) · [Complete paper](papers/cavity-lattice/paper.md) · [C/GMP](papers/cavity-lattice/count.c) · [Measured evidence](papers/cavity-lattice/results.json) — Exact modular lattice counts and ranked local recovery; no general factoring exponent improvement.
 
 [Locating the Sawtooth](papers/candidate-location/) proves the sharp partial-stationarity lift, exact progression geometry, complete quadratic recovery, inverse budget windows, and a geometric weight selector. The C/GMP interval and Hilo routines distinguish complete exclusion from exhausted work. [PDF](papers/candidate-location/paper.pdf) · [LaTeX](papers/candidate-location/paper.tex) · [C/GMP commands](code/candidate-location/) · [Correctness evidence](artifacts/candidate-location/). Performance benchmarking is deferred; no new global factoring exponent or challenge factor is claimed.
