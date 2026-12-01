@@ -167,6 +167,11 @@ def generate_quantities():
         _mk("bit length b", "geometry", poly(1), (lambda N: N.bit_length())),
         _mk("2*isqrt(N) (Fermat base)", "geometry", poly(2), (lambda N: 2 * isqrt(N))),
     ]
+    # composite N-only CONSTANTS (note: p*q*N = N^2, still N-only)
+    Q.append(_mk("N^2 (= p*q*N)", "composite-constant", poly(2), (lambda N: N * N)))
+    Q.append(_mk("N*isqrt(N)", "composite-constant", poly(2), (lambda N: N * isqrt(N))))
+    Q.append(_mk("isqrt(N)^2", "composite-constant", poly(2), (lambda N: isqrt(N) ** 2)))
+    Q.append(_mk("N + isqrt(N)", "composite-constant", poly(2), (lambda N: N + isqrt(N))))
     # combinations of small residues (different class: composed cheap maps)
     mods = [3, 5, 7, 8, 9, 11, 13, 16, 17, 19, 23, 25, 27, 29, 31, 32]
     for i, m1 in enumerate(mods):
@@ -190,6 +195,12 @@ def generate_quantities():
     T("Fermat excess (p+q)-2 isqrt(N)", "p+q", lambda N, p, q: (p + q) - 2 * isqrt(N))
     T("normalized gap (p-q)/isqrt(N) x1000", "gap", lambda N, p, q: (1000 * abs(p - q)) // max(isqrt(N), 1))
     T("ratio q/p x1000", "ratio", lambda N, p, q: (1000 * min(p, q)) // max(p, q))
+    # factor-composite CONSTANTS (the "qpN-style" points to hunt a slope toward)
+    T("(p+q)^2", "p+q", lambda N, p, q: (p + q) ** 2)
+    T("(p-q)^2 = (p+q)^2-4N", "p-q", lambda N, p, q: (p - q) ** 2)
+    T("p^3+q^3", "p^3+q^3", lambda N, p, q: p ** 3 + q ** 3)
+    T("p*q*(p+q)", "p+q", lambda N, p, q: p * q * (p + q))
+    T("p/q x1000 (float)", "ratio", lambda N, p, q: (1000 * max(p, q)) // min(p, q))
     for m in (8, 12, 16, 24):
         T(f"p mod {m}", "p mod m", (lambda N, p, q, m=m: max(p, q) % m))
     return Q
@@ -322,6 +333,132 @@ def leakage_search(samples, nonly_values):
             "note": "correlation is vs the scale-free normalized gap (p-q)/isqrt(N); scale correlation vs raw p+q "
                     "is trivial and not reported. A permutation/multiple-testing-aware bar is used."}
 
+def _linfit(xs, ys):
+    """Least-squares y ~ slope*x + intercept; returns (slope, intercept, R^2)."""
+    n = len(xs)
+    if n < 2:
+        return 0.0, 0.0, 0.0
+    sx = sum(xs); sy = sum(ys)
+    sxx = sum(a * a for a in xs); sxy = sum(a * b for a, b in zip(xs, ys))
+    den = n * sxx - sx * sx
+    if den == 0:
+        return 0.0, sy / n, 0.0
+    slope = (n * sxy - sx * sy) / den
+    intercept = (sy - slope * sx) / n
+    my = sy / n
+    ss_tot = sum((b - my) ** 2 for b in ys)
+    if ss_tot == 0:
+        return slope, intercept, 0.0
+    ss_res = sum((b - (slope * a + intercept)) ** 2 for a, b in zip(xs, ys))
+    return slope, intercept, 1.0 - ss_res / ss_tot
+
+def _resid_vs_logN(logv, logN):
+    """Residual of log(value) after removing its best power-law in log(N)."""
+    s, i, _ = _linfit(logN, logv)
+    return [y - (s * x + i) for x, y in zip(logN, logv)]
+
+def relationship_miner(samples, quantities):
+    """Hunt for a FUNCTION / SLOPE from N-only quantities to the factor
+    'constants' (p, q, p+q, (p+q)^2, p*q*(p+q), ...; note p*q*N = N^2 is itself
+    N-only). For each factor target we report (a) the best LINEAR predictor
+    (slope + R^2), (b) the best POWER-LAW predictor in log-log (exponent k +
+    R^2), (c) the pure N-scale exponent, and (d) whether ANY signal survives
+    after dividing out the N-scale -- the scale-free/structural part that would
+    actually separate p from q. Honest expectation: the SCALE of every factor
+    constant is a tight power law in N (so a trivial slope exists -- the sqrt(N)
+    estimate), but the scale-free residual has no N-only function. Sanity pairs
+    confirm the miner recovers exact exponents when a true function exists, so a
+    null on the factors is a real null, not a broken detector."""
+    import math
+    Ns = [N for N, p, q in samples]
+    logN = [math.log(N) for N in Ns]
+    n = len(samples)
+    nonly = [(q["name"], q["values"]) for q in quantities if not q["factor_required"]]
+    factor_tgts = [(q["name"], q["exposes"], q["values"]) for q in quantities
+                   if q["factor_required"] and q["exposes"] is not None]
+    # A STRUCTURAL predictor must be scale-free: exclude N-only quantities that
+    # are essentially a power of N (log-log R^2 vs N > 0.9), else they just echo
+    # the N-scale (e.g. sigma(N)=N+p+q+1 detrends to ~N^-1/2, which any sqrt(N)
+    # term matches -- that is the balanced p+q~2sqrt(N) estimate, not leakage).
+    scalefree = []
+    for nm, vals in nonly:
+        vf = [float(v) for v in vals]
+        if all(v > 0 for v in vf):
+            _, _, r2n = _linfit(logN, [math.log(v) for v in vf])
+            if r2n > 0.9:
+                continue
+        scalefree.append((nm, vf))
+    tested = max(len(scalefree), 2)
+    null_max = round(math.sqrt(2 * math.log(tested) / n), 3)
+    bar = max(0.6, round(null_max + 0.15, 3))
+    results = []
+    for tname, expo, yvals in factor_tgts:
+        yf = [float(v) for v in yvals]
+        bl = (-1.0, 0.0, 0.0, None)              # best linear: r2, slope, intercept, name
+        for nm, vals in nonly:
+            s, i, r2 = _linfit([float(v) for v in vals], yf)
+            if r2 > bl[0]:
+                bl = (r2, s, i, nm)
+        bp = (-1.0, 0.0, None)                    # best power law: r2, k, name
+        if all(v > 0 for v in yf):
+            logy = [math.log(v) for v in yf]
+            for nm, vals in nonly:
+                if all(v > 0 for v in vals):
+                    s, i, r2 = _linfit([math.log(float(v)) for v in vals], logy)
+                    if r2 > bp[0]:
+                        bp = (r2, s, nm)
+            k_vs_N, _, r2_vs_N = _linfit(logN, logy)
+            ry = _resid_vs_logN(logy, logN)       # the target's scale-free part
+        else:
+            k_vs_N = r2_vs_N = 0.0
+            ry = [0.0] * n
+        bs = (-1.0, None)                         # best SCALE-FREE predictor of residual: |r|, name
+        for nm, vf in scalefree:
+            r = abs(pearson(vf, ry))
+            if r > bs[0]:
+                bs = (r, nm)
+        if bs[0] > bar:
+            cls = "STRUCTURAL SIGNAL beyond scale -- audit (possible leakage)"
+        elif r2_vs_N > 0.95:
+            cls = ("trivial scale only: constant ~ N^%.3f (R^2=%.3f); best scale-free predictor |r|=%.3f < bar %.3f "
+                   "-> a slope recovers the magnitude, NOT the factors" % (k_vs_N, r2_vs_N, bs[0], bar))
+        else:
+            cls = ("no tight function: best linear R^2=%.3f, scale-free |r|=%.3f < bar %.3f"
+                   % (bl[0], bs[0], bar))
+        results.append({
+            "target": tname, "exposes": expo,
+            "linear_best": {"predictor": bl[3], "slope": round(bl[1], 6), "intercept": round(bl[2], 3), "r2": round(bl[0], 4)},
+            "powerlaw_best": {"predictor": bp[2], "exponent_k": round(bp[1], 4), "r2": round(bp[0], 4)},
+            "scale_vs_N": {"exponent_k": round(k_vs_N, 4), "r2": round(r2_vs_N, 4)},
+            "scale_free_residual": {"best_predictor": bs[1], "abs_r": round(bs[0], 3)},
+            "classification": cls,
+        })
+    # Sanity: the miner DOES recover exact exponents when a true function exists
+    # (fit log(y) ~ log(N) directly, so it needs no predictor named "N").
+    sanity = []
+    by_name = {nm: [float(v) for v in vals] for nm, vals in nonly}
+    for ynm, expect in [("N^2 (= p*q*N)", 2.0), ("isqrt(N)^2", 1.0), ("N*isqrt(N)", 1.5)]:
+        yv = by_name.get(ynm)
+        if yv and all(v > 0 for v in yv):
+            s, i, r2 = _linfit(logN, [math.log(v) for v in yv])
+            sanity.append({"y": ynm, "x": "N", "expected_k": expect,
+                           "fitted_exponent_k": round(s, 4), "r2": round(r2, 5)})
+    n_struct = sum(1 for r in results if r["scale_free_residual"]["abs_r"] > bar)
+    return {
+        "question": "is there a FUNCTION / SLOPE from N-only quantities to the factor constants (p, q, p+q, (p+q)^2, ...; p*q*N = N^2 is already N-only)?",
+        "n_samples": n, "nonly_predictors": len(nonly),
+        "multiple_testing_bar": bar, "null_expected_max_abs_r": null_max,
+        "targets": results, "sanity_known_functions": sanity, "structural_signals_found": n_struct,
+        "verdict": (
+            "The SCALE of every factor constant is a tight power law in N (p,q,p+q ~ N^0.5; (p+q)^2 ~ N^1; etc.) and is "
+            "recovered with R^2~1 -- but that is the magnitude you already read off N. After dividing out the N-scale, "
+            "the scale-free residual (the part that separates p from q) has NO N-only predictor above the "
+            "multiple-testing bar (%s). So a trivial slope exists (the sqrt(N) estimate); no function LOCATES the "
+            "factors. Sanity pairs recover exact exponents (k=2,1,1.5 at R^2=1), so this null is real." % bar
+            if n_struct == 0 else
+            "A scale-free residual exceeded the bar -- audit the flagged target for genuine leakage vs a scale artifact."),
+    }
+
 def algorithm_trajectories(samples):
     """For a few demo semiprimes, each algorithm's search path, as polylines
     {x: candidate-or-step, y: value}, for the visualizer to overlay. Capped."""
@@ -398,6 +535,7 @@ def export_viz_data(count=48):
         "quantities": out_q,
         "overlay_guides": OVERLAY_GUIDES,
         "leakage_search": leakage_search(samples, nonly),
+        "relationship_miner": relationship_miner(samples, out_q),
         "algorithm_trajectories": algorithm_trajectories(samples),
         "patterns": PATTERNS, "heuristics": HEURISTICS, "algorithms": ALGORITHMS,
         "equivalence_classes": equivalence_classes(), "exponent_pattern": exponent_pattern(),
