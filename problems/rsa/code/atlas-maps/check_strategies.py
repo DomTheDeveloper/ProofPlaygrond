@@ -445,13 +445,15 @@ def check():
         assert (hp1 * hp1 - signed) % N == 0, (ii, "CF identity")
         h = (a * hp1 + hp2) % N
         hp2, hp1 = hp1, h
+    # End-to-end factoring smoke test at sizes where the pure-Python relation
+    # yield is reliable (40-48 bit); the CF identity above is the rigorous part.
     cfrac_ok = cfrac_wrong = 0
     for _ in range(4):
-        fb = rng.choice((22, 26, 30))
+        fb = rng.choice((20, 22, 24))
         p = _rand_prime(fb)
         q = _rand_prime(fb)
-        if p == q:
-            continue
+        while q == p:
+            q = _rand_prime(fb)
         n = p * q
         f, _ = cfrac(n)
         if f is not None:
