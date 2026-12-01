@@ -90,8 +90,15 @@ public structural parameter — so they live in their own verified modules:
 | **ROCA** (CVE-2017-15361) | `roca.py` | `N` of the form `p=k·M+65537^a mod M` (public `M`) | exact fingerprint **detection** at 128–1024 bit (0 false positives on random `N`); **recovery** at 128-bit via known-residue Coppersmith |
 
 Both are honest about scope: known-bits is factoring *with a leak*, not from `N`;
-ROCA's detector is the real CVE fingerprint, but toy recovery stops at 128-bit —
-production ROCA needs the optimized divisor `M'` (order reduction) to reach 512/1024-bit keys. Neither touches a structure-free modulus.
+ROCA's detector is the real CVE fingerprint. `roca_mprime.py` adds the real
+**M′ order-reduction** (Howgrave-Graham): from a primorial base it greedily keeps
+the primes buying the most bits per unit of subgroup-order, picking the largest
+divisor `M′ | M` with a brute-forceable order. The verified reach table shows the
+mechanism scaling — brute cap 1 200 → `M′`=127 bit → **512-bit reachable**, cap
+12 000 → ~1024-bit — and it **recovers a 199-bit key** (up from the naive 128).
+Reaching 512/1024-bit *recovery* in pure Python is a **compute** wall (the real
+attack pairs those brute ranges with an optimized C/Sage lattice over CPU-weeks),
+not a mechanism gap. Neither attack touches a structure-free modulus.
 
 ## The takeaway
 
