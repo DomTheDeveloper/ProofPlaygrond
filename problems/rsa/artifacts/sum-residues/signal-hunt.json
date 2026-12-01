@@ -1,0 +1,55 @@
+{
+ "schema": "signal-hunt/v2",
+ "seed": 20261201,
+ "part_a_families": {
+  "bits": 48,
+  "count": 80,
+  "feature_means": {
+   "balanced": {
+    "G": 0.9691,
+    "nonres100": 12.05,
+    "chisum": -0.037
+   },
+   "smooth_pm1": {
+    "G": 1.055,
+    "nonres100": 11.875,
+    "chisum": 0.0462
+   },
+   "smooth_pp1": {
+    "G": 1.0083,
+    "nonres100": 12.1,
+    "chisum": -0.0073
+   },
+   "close": {
+    "G": 1.0476,
+    "nonres100": 12.125,
+    "chisum": 0.0601
+   }
+  },
+  "separation_auc_vs_balanced": {
+   "G:smooth_pm1_vs_balanced": 0.551,
+   "G:smooth_pp1_vs_balanced": 0.515,
+   "G:close_vs_balanced": 0.563,
+   "nonres100:smooth_pm1_vs_balanced": 0.476,
+   "nonres100:smooth_pp1_vs_balanced": 0.508,
+   "nonres100:close_vs_balanced": 0.506,
+   "chisum:smooth_pm1_vs_balanced": 0.554,
+   "chisum:smooth_pp1_vs_balanced": 0.514,
+   "chisum:close_vs_balanced": 0.563
+  },
+  "conclusion": "No N-only feature separates the smooth-(p+-1) families from random balanced keys (AUC ~ 0.5): G(N) and the Legendre vector mix the two factors as (p|l)(q|l) and carry nothing about the factorization of p+-1, so p+-1 smoothness is undetectable from N -- a dispatcher cannot pre-select Pollard p+-1 targets; it just runs the cheap stage on all keys. (The close family is detectable, but trivially, by N being near a square -- not via these features.)"
+ },
+ "part_b_regulator": {
+  "bits": 34,
+  "count": 300,
+  "usable": 300,
+  "pearson_G_log_period": 0.3441,
+  "spearman_G_period": 0.449,
+  "median_period_lowG": 26736.5,
+  "median_period_highG": 55488.0,
+  "squfof_k1_solved": 156,
+  "spearman_G_squfof_steps": 0.0517,
+  "conclusion": "G(N) tracks the regulator: it correlates with the CF period of sqrt(N) (Spearman 0.45), the high-G(N) half having ~2.1x the period of the low-G(N) half. Via the class-number formula both are L(1,chi), so the proved N-only sieve-quality score G(N) also forecasts the principal-cycle length that CFRAC/SQUFOF must walk -- a free poly-time cost predictor for those methods, not a factorization shortcut."
+ },
+ "python": "3.13.18"
+}

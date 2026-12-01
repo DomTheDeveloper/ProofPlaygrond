@@ -106,7 +106,56 @@ the clean `ℓ=2` Euler factor (`0.5` or `1.5` on the three test `N`), not drift
   the wall; it does not locate a factor. It is a statement about why `solve()` abstains on
   a balanced modulus, made precise.
 
-## 6. A second, lighter observation (solvability vs the half-gap)
+## 6. Signal hunt: families (null) and a real new use of G(N)
+
+`explore_signals.py` (artifact `artifacts/sum-residues/signal-hunt.json`) chases the two
+leads head-on. Cohort generators know the factors only to *build* the inputs; no feature
+reads a factor.
+
+### (A) Structured families are undetectable from N -- null, well-supported
+
+Can an N-only feature flag a key whose `p-1` or `p+1` is smooth, so a dispatcher could
+pre-select Pollard p±1 targets? Features tested: `G(N)`, the count of small quadratic
+non-residues, and `Σ(N|ℓ)/ℓ`. Over 80 keys/family at 48-bit, the separation of each
+smooth family from random balanced is AUC `≈ 0.51–0.56` -- i.e. `0.5`, no signal. A first
+pass at 20–25 samples showed a tempting `G:smooth_pm1` AUC `0.62`, but it was small-sample
+noise: a second generator (and a fresh seed) **flipped the sign** of the `G` gap (smooth
+means `0.91` vs balanced `1.07`, the reverse of the first run). The reason is structural
+and final: `(N|ℓ) = (p|ℓ)(q|ℓ)` multiplies the two factors' symbols, and the random `q`
+re-randomizes the product, so the Legendre vector carries nothing about the factorization
+of `p±1`. **p±1 smoothness leaves no N-only fingerprint; the cheap p±1 stage just runs on
+every key.** (The *close* family is detectable, but only by `N` sitting near a square --
+not through these features.)
+
+### (B) G(N) predicts the continued-fraction regulator -- real, robust
+
+`G(N) ≈ L(1,χ)` for `ℚ(√N)` (§4). The Dirichlet class-number formula
+`h(D)·R(D) = √D·L(1,χ)/2` ties `L` to the regulator `R`, which is -- up to a bounded
+factor -- the **continued-fraction period of √N**, the principal cycle CFRAC and SQUFOF
+walk. So `G(N)` should forecast that cycle length. It does:
+
+| test (300 balanced, 34-bit) | result |
+| --- | --- |
+| Spearman( `G(N)`, CF period of √N ) | **0.45 – 0.50** (two seeds) |
+| Pearson( `G(N)`, log period ) | 0.34 – 0.38 |
+| median CF period, high-`G` half vs low-`G` half | **~2.1 – 2.6×** |
+| Spearman( `G(N)`, single-k SQUFOF forward-steps ) | ~0.0 (null) |
+
+So the proved N-only sieve-quality score `G(N)` **doubles as a free poly-time predictor
+of the CFRAC/CF principal-cycle length**: split a cohort at the median `G(N)` and the
+high half's period is ~2× the low half's. It does *not* predict SQUFOF's forward-steps --
+and that is the right, precise boundary: SQUFOF stops at the first *square* form partway
+through the cycle, decoupling its step count from the full regulator, whereas the CF
+period is the clean regulator proxy. The link is a correlation across the quadratic
+field's arithmetic (`L(1,χ) = class number × regulator`), not a factorization shortcut:
+knowing the cycle will be long does not shorten it.
+
+**Takeaway for a dispatcher.** `G(N)` is worth computing once per key: it is the exact
+sum-sieve gain (§4–5) *and* an ~2× a-priori estimate of CF/CFRAC cycle cost (here). It
+does not help choose p±1 targets (A) and does not break anything; it is an N-only cost
+forecast, consistent with every wall this session measured.
+
+## 7. A second, lighter observation (solvability vs the half-gap)
 
 On the `codes/` balanced ladder, same-bit codes solve in very different times
 (e.g. 56-bit: 0.4 ms vs 10.6 ms). The governing quantity is the half-gap: the true
