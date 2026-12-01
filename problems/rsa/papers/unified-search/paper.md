@@ -147,8 +147,13 @@ randomized polynomial time.
 
 - **[ORACLE]** — *computing it is factoring.* The exact hilo comparator
   $\chi_R(N)=[\,p>R\,]$, $\sigma(N)$, $\varphi(N)$, $p+q$, the class number
-  $h(-4N)$, the order of a random unit, a single abundance bit, and $\sqrt{-1}\bmod
-  N$ all lie here (Bach–Miller–Shallit 1986 ff.; Cornacchia for $\sqrt{-1}$).
+  $h(-4N)$, the order of a random unit, a single abundance bit, $\sqrt{-1}\bmod
+  N$, and the Dedekind-sum combination $s(p,q)+s(q,p)$ all lie here
+  (Bach–Miller–Shallit 1986 ff.; Cornacchia for $\sqrt{-1}$). The last is an
+  **exact sawtooth cancellation**: Dedekind reciprocity gives
+  $s^2=12N\,(s(p,q)+s(q,p))+5N-1$, pinning $s=p+q$ exactly — but the Dedekind sum
+  $s(a,N)$ with *known* $a$ is in $P$ (Euclid recursion), so the oracle lives on
+  the secret pair, not a free computation ([`EXACT-CANCELLATION.md`](../../code/atlas-maps/EXACT-CANCELLATION.md)).
 - **[GEOMETRIC]** — localizable $\sqrt{\cdot}$ search, $\widetilde O(N^{\sigma/2})$:
   box, SQUFOF, $\rho$ at $\sigma=\tfrac12$ ($N^{1/4}$). Harvey’s $N^{1/5}$ belongs
   to the geometric law but is a **global** sweep, not a per-cut comparator.
