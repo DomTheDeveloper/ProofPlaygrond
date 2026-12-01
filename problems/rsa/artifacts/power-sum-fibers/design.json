@@ -1,0 +1,29 @@
+{
+  "contract": "Distinct odd primes in the two public factor bounds. Candidate square cap is global per product. The initial isqrt(N), modular screens and final divisibility are accounted separately.",
+  "word_block_positions": 4096,
+  "max_blocks": 256,
+  "max_candidate_square_tests": 16,
+  "previous_endpoints": {"positions_per_end": 256, "survivors_per_end": 8},
+  "policies": {
+    "empty": {"primes": [], "lift": "prime", "dyadic": false},
+    "seven": {"primes": [3,5,7,11,13,17,19], "lift": "prime", "dyadic": false},
+    "seven_2adic": {"primes": [3,5,7,11,13,17,19], "lift": "prime", "dyadic": true},
+    "seven_lift": {"primes": [3,5,7,11,13,17,19], "lift": "sparse", "dyadic": true},
+    "seven_dense": {"primes": [3,5,7,11,13,17,19], "lift": "dense", "dyadic": true},
+    "wide_prime": {"primes": [3,5,7,11,13,17,19,23,29,31,37,41,43,47], "lift": "prime", "dyadic": true},
+    "wide_lift": {"primes": [3,5,7,11,13,17,19,23,29,31,37,41,43,47], "lift": "sparse", "dyadic": true}
+  },
+  "primary": "wide_lift",
+  "cohorts": [
+    {"id":"historical20","factor_bits":20,"inputs":1024,"seed":2026113007,"generation":"historical ranked sample"},
+    {"id":"fresh20","factor_bits":20,"inputs":2048,"seed":4811076301,"generation":"odd rejection with exact trial-prime labels, excluding historical products"},
+    {"id":"fresh24","factor_bits":24,"inputs":512,"seed":4811076302,"generation":"odd rejection with exact trial-prime labels"},
+    {"id":"fresh28","factor_bits":28,"inputs":256,"seed":4811076303,"generation":"odd rejection with exact trial-prime labels"},
+    {"id":"fresh32","factor_bits":32,"inputs":256,"seed":4811076304,"generation":"odd rejection with exact trial-prime labels"}
+  ],
+  "ablations": "all methods on historical20, fresh20 and fresh24; previous endpoints, empty, seven, wide_prime and wide_lift on larger cohorts",
+  "independent_baselines": "first 64 fresh20 and first 32 fresh24 products, unbounded Fermat, and bounded odd trial. Run the same inputs through wide_lift with actual trial fallback on abstention.",
+  "complete_descent": "Numerically bisect larger-prime tooth labels. No factor labels enter the online call. Count only product-verified leaves.",
+  "midpoint_scoring": "All emitted answers are scored; strict coverage divides certified path decisions by the total decisions on the correct teacher path, including unvisited suffixes.",
+  "repetitions": "One coverage pass per entire cohort and method. Separate rotating three-round timing on the first 256 fresh20; heap estimates from a separate traced run. Seeds and rules fixed before scoring the fresh cohorts."
+}

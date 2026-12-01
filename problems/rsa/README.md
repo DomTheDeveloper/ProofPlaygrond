@@ -21,6 +21,7 @@ The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` de
 - [Residue crossings and the factor sum modulo eight](papers/residue-crossings/) · [PDF](papers/residue-crossings/paper.pdf) · [LaTeX](papers/residue-crossings/paper.tex) · [Solver and checks](code/atlas-maps/#residue-crossings)
 
 - [What a product determines about its factor sum](papers/sum-residues/) · [PDF](papers/sum-residues/paper.pdf) · [75 residue rows](artifacts/sum-residues/residues.csv) · [Costs and measurements](artifacts/sum-residues/)
+- [What Survives the Product?](papers/power-sum-fibers/) · [PDF](papers/power-sum-fibers/paper.pdf) · [LaTeX](papers/power-sum-fibers/paper.tex) · [480 residue rows](artifacts/power-sum-fibers/quadratic-residues.csv) · [Costed holdouts](artifacts/power-sum-fibers/)
 - [The fourth-root limit for Eisenstein arc certificates](papers/eisenstein-arcs/) · [PDF](papers/eisenstein-arcs/paper.pdf) · [TeX](papers/eisenstein-arcs/paper.tex) · [Atlas solver](code/atlas-maps/)
 - [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
 - [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)

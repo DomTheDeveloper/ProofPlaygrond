@@ -32,9 +32,9 @@ for line in sys.stdin:
     a = time.perf_counter_ns()
     out = solve(n, sieve_index_limit=0, minus3_blocks=0)
     b = time.perf_counter_ns()
-    for field in ('sum_gap_residues', 'sum_window'):
+    for field in ('sum_gap_residues', 'sum_window', 'power_sum_congruences', 'tooth_search'):
         out.pop(field, None)
-    for field in ('sum_gap_residues', 'sum_window', 'affine_sets'):
+    for field in ('sum_gap_residues', 'sum_window', 'affine_sets', 'power_sum_congruences', 'tooth_search'):
         out['costs'].pop(field, None)
     hashes.append(hashlib.sha256(json.dumps(out,sort_keys=True,separators=(',',':')).encode()).hexdigest())
     c = time.perf_counter_ns()

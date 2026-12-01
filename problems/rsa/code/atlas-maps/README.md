@@ -77,3 +77,25 @@ print(profile["sum_window"]["compatible_sums"])  # [438]
 ~~~
 
 The CLI accepts `python geniustree.py 47897 --sieve-index-limit 0 --sum-window 430 446`. To stream a large interval without retaining its output list, import `candidate_sums` from `residues`. A candidate sum yields factors when its integer discriminant passes the square, parity and product checks. [Proof](../../papers/sum-residues/) · [Tables, six-part cost records and reproduction](../../artifacts/sum-residues/)
+
+## Sharp power-sum residues and higher/lower search
+
+For any positive degree, `solve(N)["power_sum_congruences"]` gives the largest modulus coprime to N on whose local product equation the sum of the two kth powers is constant. Degree one and degree two are computed by default. The degree-two row also yields the squared sum and gap. The public formula, the 480-row table, its minimal period, and the saturation proof for all degrees at a fixed prime are in the [paper](../../papers/power-sum-fibers/paper.pdf). Per-input evidence and [reproduction commands](../../artifacts/power-sum-fibers/) accompany the implementation.
+
+```python
+from geniustree import solve
+
+profile = solve(77, power_degrees=(1, 2, 6))
+print(profile["power_sum_congruences"]["squared_factor_coordinates"])
+# {'modulus': 5760, 'sum_squared': 324, 'gap_squared': 16}
+
+profile = solve(577208518057, tooth_bounds=(2**19, 2**20 - 1), tooth_trace=True,
+                sieve_index_limit=0, minus3_blocks=0, two_square_steps=0)
+search = profile["tooth_search"]
+print(search["pair"], search["certified_steps"], search["square_tests"])
+# (687473, 839609) 18 0
+```
+
+The CLI accepts repeatable `--power-degree K` and optional `--tooth-bounds LOW HIGH`, `--tooth-max-blocks H`, `--tooth-max-squares Z`, and `--tooth-trace`. The tooth call receives N and the public promise LOW ≤ q < p ≤ HIGH. A factor result verifies order, bounds and multiplication. A block or square budget can yield an abstention. The block budget covers the entire input and the square budget covers the entire binary search. `half_sum_positions` counts the original integer interval, `projected_cells` counts positions after the chosen progression prefix, and `blocks` counts the blocks actually screened. Public-bound square roots, modular work and the final product check are outside the candidate-square counter and included in elapsed time.
+
+For the residue measurement alone, `from power_congruences import quadratic_residues` and `quadratic_residues(N)` return the triple (modulus, squared sum, squared gap). For the search alone, `from progression_fibers import search_progressions` and `search_progressions(N, LOW, HIGH)` use the same implementation invoked by the profile.
