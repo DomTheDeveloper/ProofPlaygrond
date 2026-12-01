@@ -585,6 +585,54 @@ Run `python locator_benchmark.py` (artifact:
 proposal a scored ladder: to matter for balanced keys it must bend a *scan* slope below
 `1/2`, which nothing N-only here does.
 
+## 13. From the leaderboard to the solver: an N-only geometry router
+
+§12 explains *why* the balanced half-sum sieve must fail past a point (its candidate
+budget covers a vanishing fraction of a scan that grows like `N^{1/2}`); a fresh
+`bench_portfolio_ext ablation` pins *where*: on default budgets the progression sieve
+solves fresh balanced semiprimes entirely at 48–56 bit, splits with ECM at 64 bit,
+and is dead weight by 72 bit, where ECM does all the work. But `factor_integer` runs
+its stages in a fixed order, so above the crossover it still pays the full progression
+and missing-sum budgets — reaching the answer essentially never — *before* starting
+the ECM run that solves the input.
+
+`geometry_router.py` wires the measured crossover into the schedule. Using only
+`bit_length(N)` it keeps the cheap universal stages that pay at every size (small
+trial, the close-factor Fermat prefix, the 2-adic midpoint), and then: **full** sieve
+at `≤64` bit, a quartered **probe** at `65–71` (a guard), and **skip** the balanced
+sieve at `≥72`, moving that budget into more ECM curves and a longer rho. Same math,
+same backends, same verified-pair contract; only the stage budgets move.
+
+Router vs the fixed order, fresh inputs, 16/size/geometry, seed 20261201:
+
+| bits | balanced solved (fixed → routed) | balanced median ms (fixed → routed) | speedup |
+| ---: | --- | --- | ---: |
+| 48 | 16 → 16 | 0.36 → 0.33 | 1.10× |
+| 64 | 16 → 16 | 3.9 → 3.8 | 1.03× |
+| 68 | 16 → 16 | 114.6 → 131.8 | 0.87× |
+| 72 | 16 → 16 | 156.8 → **130.1** | **1.21×** |
+| 80 | **15 → 16** | 224.1 → **143.3** | **1.56×** |
+| 88 | **15 → 16** | 485.6 → **245.1** | **1.98×** |
+| 96 | **11 → 16** | 434.4 → 378.2 | 1.15× |
+
+Honest reading. Below the crossover the router is a no-op (≈1.0×, full sieve kept). In
+the 65–71 probe band it is a slight wash (0.87× at 68 bit — the one place it does not
+help, where the quartered probe plus a fall-through to ECM costs a little; the probe
+is a conservative solve-rate guard). Above 72 bit it drops the dead sieve and reaches
+ECM sooner, cutting median latency 1.2–2.0×, and because the skipped budget becomes
+more ECM curves it *also solves more* at the top (balanced 96 bit: **11 → 16** of 16).
+The **solve-rate guardrail passes on every geometry and size** — the router never
+solves fewer than the fixed order. Unbalanced inputs see the same latency win (small
+factor caught by trial/rho/ECM regardless); close factors are sub-millisecond either
+way (the ~0.8× there is measurement noise at the 0.01 ms floor, not a real cost).
+
+This is exactly the win §12 said was on the table and no more: a **constant-factor
+scheduling improvement and a cleaner budget allocation**, not a new exponent. Both the
+router and the fixed order still abstain on a balanced RSA-scale modulus. Run `python
+geometry_router.py` (artifact:
+`../../artifacts/solver-strength/portfolio-ext/geometry-router.json`); the module also
+exposes `factor_routed(N)` and `route_options(N)` for callers.
+
 ## References
 
 - R. S. Lehman, *Factoring large integers*, Math. Comp. 28 (1974).

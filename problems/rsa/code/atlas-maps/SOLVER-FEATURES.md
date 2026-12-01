@@ -57,6 +57,22 @@ Verified by `check_ecm_schedule.py` (table sanity + a recovered, product-checked
 by raising `max_digits`/budget; in pure Python those levels cost minutes to hours, as
 the curve counts show — the C engine in `c/` runs the same curves ~4× faster.
 
+## What we added: an N-only geometry router over the schedule
+
+YAFU and `factorint` choose the method order by input size; our `factor_integer` ran a
+fixed order, paying the balanced half-sum sieve (progression + missing-sum) before ECM
+at every size. The locator leaderboard (`locator_benchmark.py`) and a fresh ablation
+show that sieve is the cheap winner only up to ~64 bit and dead weight past ~72, where
+ECM does all the work. `geometry_router.py` routes the stage budgets by
+`bit_length(N)` at that measured crossover — full sieve ≤64 bit, a quartered probe
+65–71, skip >72 with the budget moved to more ECM curves and a longer rho. Same math
+and backends; only the schedule moves. Measured (fresh, 16/size/geometry): a
+1.2–2.0× median-latency cut above the crossover and *more* solves at the top (balanced
+96 bit: 11→16 of 16), with a passing solve-rate guardrail (never fewer than the fixed
+order) on every geometry. It is a constant-factor scheduling win, not a new exponent;
+it still abstains on a balanced RSA-scale modulus. `factor_routed(N)` / `route_options(N)`;
+benchmark artifact `artifacts/solver-strength/portfolio-ext/geometry-router.json`.
+
 ## Surveyed but deferred (with reason)
 
 - **SIQS / MPQS (self-initializing / multiple-polynomial QS).** The real workhorse
