@@ -86,6 +86,8 @@ def catalogue():
 
 
 def spectrum():
+    for prefix in range(1, 257):
+        assert maximum_constant_floor(F(prefix+1, prefix)) == 16*prefix*(prefix+1)
     assert maximum_constant_floor(2) == 32
     assert maximum_constant_floor(9) == 3
     assert maximum_constant_floor(100) == 0

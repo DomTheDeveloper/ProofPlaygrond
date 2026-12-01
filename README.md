@@ -106,7 +106,7 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
-- [The Missing Two and the Last Constant Floor](problems/rsa/papers/constant-floors/) · [PDF](problems/rsa/papers/constant-floors/paper.pdf) · [LaTeX](problems/rsa/papers/constant-floors/paper.tex) · [Exact verifier](problems/rsa/papers/constant-floors/verify.py)
+- [The Geometry of Semiprime Factorization](problems/rsa/papers/constant-floors/) · [PDF](problems/rsa/papers/constant-floors/paper.pdf) · [LaTeX](problems/rsa/papers/constant-floors/paper.tex) · [Exact verifier](problems/rsa/papers/constant-floors/verify.py)
 
 - [Where the Sieve Stops: Exact residue barriers and the one-fifth factoring search](problems/rsa/papers/sieve-barriers/) · [PDF](problems/rsa/papers/sieve-barriers/paper.pdf) · [LaTeX](problems/rsa/papers/sieve-barriers/paper.tex) · [Exact checks](problems/rsa/artifacts/hh-sieve/verification.json) · [Batch code](problems/rsa/code/atlas-maps/hh_collision.py) · [Batch checks](problems/rsa/artifacts/hh-batch/collision-verification.json) — Complete proofs of residue-list costs over every modulus and redundant tests in stationary Harvey–Hittmeir rows, with a verified weighted sieve over finite windows. Includes exact mask orbits, an N-only HH cover generator, a certified union hierarchy, aligned batched collisions, and an order guard using block products. The $N^{1/5-o(1)}$ lower bound applies to complete explicit construction of the specified HH cell records and baby lists. No general factoring lower bound or factoring exponent improvement is claimed.
 

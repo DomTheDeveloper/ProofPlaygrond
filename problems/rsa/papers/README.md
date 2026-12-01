@@ -2,7 +2,7 @@
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
-| [The Missing Two and the Last Constant Floor](constant-floors/) | [PDF](constant-floors/paper.pdf) · [TeX](constant-floors/paper.tex) | [Exact verifier](constant-floors/verify.py) |
+| [The Geometry of Semiprime Factorization](constant-floors/) | [PDF](constant-floors/paper.pdf) · [TeX](constant-floors/paper.tex) | [Exact verifier](constant-floors/verify.py) |
 | [A Window for Every Factor Pair](coverage-core/) | [PDF](coverage-core/paper.pdf) · [TeX](coverage-core/paper.tex) | [Lean](../lean/RSA/CoverageCore.lean) · [Kernel audit](../lean/receipts/coverage-core.txt) |
 | The Residue Engine: Prime-Power Lifts, Compressed Sieves, and Rounded Factor Hints | [PDF](residue-lifts/paper.pdf) · [TeX](residue-lifts/paper.tex) | [Written proofs](residue-lifts/) · [Python](../code/residue-lifts/) · [Measurements](../artifacts/residue-lifts/) |
 | One Product, Many Characters | [PDF](index-map/paper.pdf) · [TeX](index-map/paper.tex) · [Markdown](index-map/paper.md) | [Exact verifier](../code/index-map/) · [Measured evidence](../artifacts/index-map/) |
