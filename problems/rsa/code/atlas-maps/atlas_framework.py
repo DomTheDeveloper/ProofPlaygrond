@@ -85,6 +85,17 @@ def icbrt(n):
         if y >= x: return x
         x = y
 
+def bit_reverse(n):
+    b = n.bit_length()
+    return int(bin(n)[2:][::-1], 2) if b else 0
+
+def longest_run_ones(n):
+    best = cur = 0
+    while n:
+        cur = cur + 1 if n & 1 else 0
+        best = max(best, cur); n >>= 1
+    return best
+
 def _is_prime(n):
     if n < 2: return False
     for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
@@ -203,6 +214,32 @@ def generate_quantities():
     T("p/q x1000 (float)", "ratio", lambda N, p, q: (1000 * max(p, q)) // min(p, q))
     for m in (8, 12, 16, 24):
         T(f"p mod {m}", "p mod m", (lambda N, p, q, m=m: max(p, q) % m))
+    # ---- bit-transformations of N (how the bits move/reshuffle) --------------
+    Q.append(_mk("Gray code N^(N>>1)", "bit-transform", poly(1), (lambda N: N ^ (N >> 1))))
+    Q.append(_mk("N & (N-1) (clear lowest set bit)", "bit-transform", poly(1), (lambda N: N & (N - 1))))
+    Q.append(_mk("N | (N+1) (fill lowest zero)", "bit-transform", poly(1), (lambda N: N | (N + 1))))
+    Q.append(_mk("bit-reversal of N", "bit-transform", poly(1), (lambda N: bit_reverse(N))))
+    Q.append(_mk("trailing ones of N (carries in N+1)", "bit-transform", poly(1),
+                 (lambda N: ((N + 1) & -(N + 1)).bit_length() - 1)))
+    Q.append(_mk("longest run of 1-bits", "bit-transform", poly(1), (lambda N: longest_run_ones(N))))
+    Q.append(_mk("popcount(N^2)", "bit-transform", poly(2), (lambda N: bin(N * N).count("1"))))
+    Q.append(_mk("Hamming dist N vs N>>1", "bit-transform", poly(1), (lambda N: bin(N ^ (N >> 1)).count("1"))))
+    Q.append(_mk("popcount(N) - popcount(isqrt N)", "bit-transform", poly(2),
+                 (lambda N: bin(N).count("1") - bin(isqrt(N)).count("1"))))
+    # ---- bit-complexity / "number of bit transformations needed" -------------
+    Q.append(_mk("schoolbook partial-products ~(b/2)^2", "complexity", poly(2),
+                 (lambda N: (N.bit_length() // 2) ** 2)))
+    Q.append(_mk("mult circuit depth (carry chain) ~b", "complexity", poly(1),
+                 (lambda N: 2 * (N.bit_length() // 2))))
+    Q.append(_mk("factoring-graph treewidth ~b/2", "complexity", poly(1),
+                 (lambda N: N.bit_length() // 2)))
+    Q.append(_mk("Karatsuba bit-ops ~(b/2)^1.585", "complexity", poly(2),
+                 (lambda N: int((N.bit_length() // 2) ** 1.585))))
+    Q.append(_mk("Toom-3 bit-ops ~(b/2)^1.465", "complexity", poly(2),
+                 (lambda N: int((N.bit_length() // 2) ** 1.465))))
+    Q.append(_mk("Schonhage-Strassen ~b log b loglog b", "complexity", poly(1),
+                 (lambda N: int(N.bit_length() * max(1, N.bit_length().bit_length()) * max(1, N.bit_length().bit_length().bit_length())))))
+    Q.append(_mk("bit length b", "complexity", poly(1), (lambda N: N.bit_length())))
     return Q
 
 
@@ -245,6 +282,21 @@ ALGORITHMS = [
     {"name": "Quadratic Sieve", "cost": "L_N[1/2, 1]", "exp": "1/2", "family": "sieve+linalg"},
     {"name": "GNFS", "cost": "L_N[1/3, (64/9)^{1/3}]", "exp": "1/3", "family": "sieve+linalg"},
     {"name": "Shor (quantum)", "cost": "poly(b)", "exp": "poly", "family": "quantum-period"},
+    {"name": "SQUFOF", "cost": "O(N^{1/4})", "exp": "1/4", "family": "cfrac-forms"},
+    {"name": "CFRAC", "cost": "L_N[1/2, sqrt2]", "exp": "1/2", "family": "sieve+linalg"},
+    {"name": "Dixon random squares", "cost": "L_N[1/2, 2]", "exp": "1/2", "family": "sieve+linalg"},
+    {"name": "column-carry 2-adic search", "cost": "~2^{0.9 b/2}", "exp": "1 (bitwise)", "family": "graph/constraint"},
+    {"name": "treewidth junction-tree DP", "cost": "2^{Theta(b/2)}", "exp": "1 (bitwise)", "family": "graph/constraint"},
+    {"name": "Fermat + residue wheel", "cost": "O(gap) x density", "exp": "1/2", "family": "diff-of-squares"},
+]
+# ----- sieves (exact residue filters; cost-annotated, all N-only, verified) ----
+SIEVES = [
+    {"name": "Fermat wheel mod 144 (sharp midpoint)", "modulus": "144", "filters": "midpoint M: M^2 == ((N+1)/2)^2 (subset of M^2-N square)", "density": "8-12/144 ~ .06-.08", "cost": "O(b)", "verified": "found_two_verify.py, rsa1024_deep_dive.py"},
+    {"name": "gap sieve mod 576", "modulus": "576", "filters": "(p-q)^2 == (N-1)^2 (mod 576); 576 maximal", "density": "exact congruence", "cost": "O(b)", "verified": "found_two_verify.py"},
+    {"name": "Fermat wheel mod 5040", "modulus": "5040", "filters": "midpoint square test M^2-N in QR", "density": "~0.017", "cost": "O(b)", "verified": "rsa1024_deep_dive.py"},
+    {"name": "power-sum residue count", "modulus": "ell", "filters": "#{p^2+q^2 mod ell}=(|Q|+[N in Q]+[-N in Q])/2", "density": "~1/2", "cost": "O(b^2)", "verified": "found_two_verify.py"},
+    {"name": "HH weighted-sum residue sieve", "modulus": "ell^2", "filters": "a^2-N square mod ell^2 (two lifted roots)", "density": "~1/2 per prime", "cost": "O(b^2)", "verified": "power_fiber_search.py"},
+    {"name": "mod-3/mod-4 sum congruence", "modulus": "3,4", "filters": "p+q class from N mod 3,4", "density": "fixed classes", "cost": "O(b)", "verified": "found_two_verify.py"},
 ]
 CANDIDATE_MAPS = [
     {"name": "sigma-route N->sigma(N)->p+q", "output_exposes": "p+q", "claimed_poly": True, "cost_claim_line": "evaluate sigma(N) in O(b^k)", "obstruction": "sigma(N) from N is factoring; 2^{O(b)}"},
@@ -542,7 +594,7 @@ def export_viz_data(count=48):
         "leakage_search": leakage_search(samples, nonly),
         "relationship_miner": relationship_miner(samples, out_q),
         "algorithm_trajectories": algorithm_trajectories(samples),
-        "patterns": PATTERNS, "heuristics": HEURISTICS, "algorithms": ALGORITHMS,
+        "patterns": PATTERNS, "heuristics": HEURISTICS, "algorithms": ALGORITHMS, "sieves": SIEVES,
         "equivalence_classes": equivalence_classes(), "exponent_pattern": exponent_pattern(),
         "crossing_audit": [audit_crossing(c) for c in CANDIDATE_MAPS],
         "invariant": "every quantity/map carries an explicit cost; 0 poly N->(p,q) crossings survive the audit",
