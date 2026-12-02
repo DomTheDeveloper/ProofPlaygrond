@@ -1,12 +1,14 @@
-# Algebraic sequences: a narrow Lean companion
+# Algebraic sequences and conditional residue lifts: a narrow Lean companion
 
 By **Dom the Developer**.
 
 This companion contains compiled proofs for precisely specified parts of the
 sequence and transport work. It uses **Lean 4.35.0 and its bundled `Std`**.
 There is no mathlib dependency and no external package requirement.
-There are **36 theorems**: 18 about cutoff sequences and geometric segments,
-7 about supplied-word XOR transport, and 11 about product residues.
+There are **44 theorems**: 18 about cutoff sequences and geometric segments,
+7 about supplied-word XOR transport, 11 about product residues, and 8 about
+conditional higher-precision residue identities. The three earlier Lean
+source files are copied unchanged from the round16 companion.
 
 ## Formalized statements
 
@@ -72,6 +74,35 @@ establish the congruences and the low-three-bit XOR identity; bit positions
 and graph joining layers are outside their formalized scope. Product
 residues constrain the operands without determining their values.
 
+`ProductResidueLifts.lean` adds eight theorems. Two enumerate the possible
+odd residues modulo 16 and 32. Four prove these two conditional identities,
+each in an operand-residue form and a full-XOR form:
+
+| Product condition | Exact low-XOR identity |
+| --- | --- |
+| `(p * q) % 8 = 3` or `(p * q) % 8 = 5` | `(p XOR q) % 16 = (p * q) % 16 - 1` |
+| `(p * q) % 16 = 3` or `(p * q) % 16 = 13` | `(p XOR q) % 32 = (p * q) % 32 - 1` |
+
+Those forms assume odd operands. The final two theorems derive oddness from
+the product condition itself, so their only hypotheses are the displayed
+product conditions. They hold for arbitrary natural operands satisfying
+those conditions; primality, distinctness, and equal bit width are not
+needed. The positive odd product residues make the natural subtraction
+non-underflowing.
+
+The proofs split the finite odd operand residues and use
+`Nat.xor_mod_two_pow` to connect residue XOR to full XOR. They are uniform
+in the magnitude of the operands. The first identity determines four low
+XOR bits on its stated classes; the second determines five low XOR bits on
+its more restrictive classes, in both cases including the known zero low
+bit. Neither identity is asserted for all odd product residues.
+
+These are positive conditional refinements of the unconditional modulo-8
+identity. They do not establish a lift to every precision, a general
+residue-classification theorem, an efficient construction of factor labels,
+or any graph or factor recovery procedure. They also do not establish a
+new join-coordinate conclusion in the product-residue-one branch.
+
 ## Explicit limits
 
 The least-divisor property is a visible hypothesis, not an axiom declaration
@@ -101,12 +132,14 @@ With the pinned toolchain available, run from this directory:
 lake build
 ```
 
-Each source can also be checked directly:
+After `lake build` has built the local dependency, the sources can also
+be checked directly (`ProductResidueLifts` imports `ProductResidues`):
 
 ```bash
 lean CutoffSequence.lean
 lean GraphTransport.lean
 lean ProductResidues.lean
+lake env lean ProductResidueLifts.lean
 ```
 
 The source files print the axiom dependencies of every stated theorem.

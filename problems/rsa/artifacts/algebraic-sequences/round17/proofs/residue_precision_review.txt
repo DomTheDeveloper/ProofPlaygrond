@@ -1,0 +1,62 @@
+INTERNAL MATHEMATICAL AND EXPERIMENT REVIEW
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+Reviewed complete proof: residue_precision_and_distribution.txt
+SHA256 e299893cee8e6e2320bca53f1f938c799c4a33c4644b57e03e67852c347f9516
+Reviewed predictor: feature.py
+SHA256 40ad06842afc161b5880c2a94d0fca63558d2e9f7635a33b2727834675f65c0c
+
+No blocking mathematical or implementation defect was found.
+
+The seed identity u(u XOR 2)=3 modulo32 follows in both odd residue
+cases from (4t+2)^2-1. Highest-bit toggling and negation are bijections
+on the odd representatives and preserve singleton status with the stated
+XOR transformations. The operand-3 test forces r=+/-3 modulo2^(k-1).
+The four surviving modulo64 cases all fail the operand-5 test. Every
+odd modulo64 decomposition lifts to a decomposition of any specified
+higher product residue, so the non-singleton conclusion extends to all
+higher precisions. This classification is over all odd decompositions
+in the finite unit group, not over a restricted fixed-width prime family.
+
+Independent fixed enumeration checks 21,845 ordered odd-residue pairs
+for moduli 2 through256. It agrees with every listed singleton class,
+records two different XOR witnesses for each of the 32 modulo64 product
+classes, and confirms the eight guaranteed-precision descriptors.
+Those finite records support the base cases; the written lifting proof
+is what establishes the statement for every k>=6.
+
+The exact distribution proof counts distinct ordered pairs in a set of
+M=2^(b-2) odd b-bit integers. Its M(M-1) denominator, valuation range,
+finite correction, expectations, and descriptor probabilities check.
+The independent uniform-residue model and conditioned odd-integer model
+are separate; neither is asserted as an exact RSA-generator distribution.
+
+The positive modulo16 and modulo32 implications were additionally
+compiled in Lean, without size restrictions on their natural operands.
+The full companion has 44 theorems. The complete singleton classification,
+probability statements, graph indexing, and bit-cost argument remain
+written mathematics rather than claims of Lean formalization.
+
+The predictor inspects only N. Suffix masking precedes subtraction, and
+its output contains only small metadata and conditional feature values.
+It returns unavailable outside the proved four/five-bit classes and a
+bound rather than an exact join in the residue-one case. Code bounds
+restrict this fixture to 64..4096-bit products. The domain promise is
+assumed by the predictor and checked using known labels by the validator.
+
+The repository-layout run generated 205 fresh products under a fixed
+size/count schedule. All recorded N-only predictions preceded feature
+validation with labels. The read-only replay passed every row and summary.
+Generation methods and primality-certification limits are explicit. The
+feature theorems themselves require oddness, not primality.
+
+Timing uses nine batches of 100,000 stored-integer calls per size. The
+reported statistic is the median of batch means, with interpreter and
+output-allocation overhead. It is not an individual-call percentile or
+a factorization timing. Generation, validation, and input-reading costs
+are distinguished; full input scanning is charged in the streaming proof.
+
+The additional precision does not expand exact-join coverage: its residue
+classes already had valuations one or two. Neither a complete labelled
+graph nor either operand is recovered by this limited feature calculation.

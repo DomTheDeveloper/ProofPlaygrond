@@ -61,9 +61,39 @@ The streaming construction in the proof uses one scan of a binary input of lengt
 
 The [separate fixed predictor](../../code/algebraic-sequences/round16/product_join/predictor.py) receives only $N$. Across the existing 33-case catalogue it correctly predicts all 33 widths and low-three-XOR residues, gives 28 exact joins, and gives valid bounds on the remaining five. These counts concern structural predictions, not factor recoveries. [All prediction records](../../artifacts/algebraic-sequences/round16/product_join/results.json) are included. This follow-up accompanies the seven-page paper; its full proof is in the linked note.
 
+## Larger products and stronger residue identities
+
+The next [complete proof note](../../artifacts/algebraic-sequences/round17/proofs/residue_precision_and_distribution.txt) extends the product-only feature:
+
+$$
+N\bmod8\in\{3,5\}\ \Longrightarrow\ (p\mathbin{\mathrm{XOR}}q)\bmod16=(N-1)\bmod16,
+$$
+
+$$
+N\bmod16\in\{3,13\}\ \Longrightarrow\ (p\mathbin{\mathrm{XOR}}q)\bmod32=(N-1)\bmod32.
+$$
+
+These congruences hold at every operand width. They increase the number of known low path-difference bits in the qualifying classes. They do not extend exact-join coverage, because those classes already have difference valuation one or two. The key constructive seed is $u(u\mathbin{\mathrm{XOR}}2)\equiv3\pmod{32}$ for every odd $u$.
+
+The note also classifies when a fixed product residue modulo $2^k$ uniquely determines the entire $k$-bit XOR across all odd decompositions in that finite ring. All odd classes work through three bits, four classes work at four bits, four at five bits, and none at six or more bits in that observation model. This does not establish a limitation on full-product methods or restricted prime families. Exact probability laws are proved for explicitly stated uniform residue and odd-integer models, separately from generated-prime frequencies.
+
+The [larger synthetic experiment](../../artifacts/algebraic-sequences/round17/experiment/README.txt) uses 205 fresh products from 64 through 4096 bits, including 100 exactly-1024-bit products. Every claimed feature passed. Its predictor receives only N; validation uses the known generated operands afterwards. The 1024-bit and larger groups use standard RSA key generation. Generation methods and primality-certification limits are recorded.
+
+| Product bits | Cases | Exact joins | Valid bounds | Feature latency, microseconds |
+| ---: | ---: | ---: | ---: | ---: |
+| 64 | 20 | 17 | 3 | 0.455 |
+| 128 | 20 | 16 | 4 | 0.693 |
+| 256 | 20 | 14 | 6 | 0.479 |
+| 512 | 20 | 11 | 9 | 0.462 |
+| 1024 | 100 | 71 | 29 | 0.710 |
+| 2048 | 20 | 15 | 5 | 0.480 |
+| 4096 | 5 | 3 | 2 | 0.475 |
+
+Latency is the median of nine batch means, each with 100,000 calls on already-stored Python integers. It includes the low-three-bit feature, join classification, both conditional extensions, interpreter overhead, and result allocation. It excludes input parsing, generation, validation, full graph construction, and factor recovery. These diagnostic timings do not establish an asymptotic scaling law. All raw timings and numbers are retained in [results.json](../../artifacts/algebraic-sequences/round17/experiment/results.json); [summary.json](../../artifacts/algebraic-sequences/round17/experiment/summary.json) provides a smaller overview.
+
 ## Verification
 
-The [Std-only Lean 4.35.0 companion](../../lean/projects/algebraic-sequences/) contains **36 checked theorems**: 18 for conditional cutoff/extraction and geometric identities, seven for supplied-word XOR transport, and 11 for product residues, including the low-three-XOR-bit identity. Its least-divisor hypothesis is explicit. It does not formalize the entire paper, prime-domain reduction, bit complexity, graph classification, or the interpretation of residues as graph positions.
+The [Std-only Lean 4.35.0 companion](../../lean/projects/algebraic-sequences/) contains **44 checked theorems**: 18 for conditional cutoff/extraction and geometric identities, seven for supplied-word XOR transport, 11 for product residues, and eight for the conditional four/five-bit refinements. Its least-divisor hypothesis is explicit. It does not formalize the entire paper, prime-domain reduction, bit complexity, graph classification, probability laws, complete singleton classification, or the interpretation of residues as graph positions.
 
 The fixed Python checks verify:
 
@@ -72,6 +102,8 @@ The fixed Python checks verify:
 - All 33 distinct prime pairs in the fixed 3-, 4-, 5-, and 6-bit operand intervals.
 - 96,576 exhaustive language checks, 255 same-width graph comparisons, and 32 consecutive-product transitions.
 - 33 N-only low-XOR predictions, 28 exact join predictions, and five valid join bounds.
+- 205 larger synthetic cases: all low-three-bit predictions, 147 exact joins, 58 valid bounds, 98 conditional four-bit predictions, and 45 conditional five-bit predictions passed.
+- 21,845 ordered odd-residue pairs across eight fixed moduli, supporting the written residue classification and its modulo-64 base case.
 
 The graph census has 18 unlabelled topologies and 33 different labelled languages. Of 28 same-topology comparisons, nine admit a common layerwise XOR mask and 19 do not. All use known forward-generated factors. No RSA-sized recovery or arbitrary-target solver is included.
 

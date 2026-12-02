@@ -1,0 +1,334 @@
+PRODUCT-ONLY XOR PRECISION AND THE DISTRIBUTION OF GRAPH JOINS
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+Scope
+=====
+This note proves arithmetic features of odd operands from their product.
+The congruences need no primality assumption. They do not construct the
+complete operand bitstrings or recover factors. Probability statements
+explicitly identify their sampling models; they are not asserted as exact
+distributions of generated primes.
+
+The positive extension is that selected product residue classes reveal
+four or five low operand-XOR bits, beyond the universal three-bit identity.
+A complete classification states when a product residue modulo a power
+of two determines the entire XOR residue for all odd decompositions in
+that finite ring. This concerns the specified observation model only.
+
+1. DEFINITIONS
+==============
+For k>=1, put M=2^k and U_k={1,3,...,M-1}. For r in U_k define
+
+  S_k(r)={u XOR v : u,v in U_k and uv=r modulo M}.          (1)
+
+The product residue determines the full k-bit XOR residue exactly when
+S_k(r) is a singleton. Such a singleton must be {r-1}: the allowed pair
+(1,r) has 1 XOR r=r-1.
+
+Truncation commutes with XOR. Thus for odd positive integers p,q, N=pq,
+and H=p XOR q,
+
+  H mod M belongs to S_k(N mod M).                         (2)
+
+Every singleton class therefore gives a product-only formula for H mod M.
+
+2. COMPLETE SINGLETON CLASSIFICATION
+====================================
+THEOREM 1. The complete classification is:
+
+  k           Residues r with S_k(r)={r-1}
+  1,2,3       Every odd residue modulo 2^k
+  4           3,5,11,13 modulo16
+  5           3,13,19,29 modulo32
+  k>=6        None
+
+Consequently, for all odd p,q,
+
+  H mod8  = (N-1) mod8;                                  (3)
+  H mod16 = (N-1) mod16 if N mod8 is3 or5;                 (4)
+  H mod32 = (N-1) mod32 if N mod16 is3 or13.               (5)
+
+PART A: THE UNIVERSAL THREE-BIT IDENTITY.
+Write p=1+2a+4b and q=1+2c+4d modulo8, with Boolean digits a,b,c,d.
+Multiplication gives
+
+  pq=1+2(a+c)+4(b+d+ac) modulo8.
+
+Since a+c=(a XOR c)+2ac, the two terms 4ac add to8ac and vanish.
+Also 4(b+d)=4(b XOR d) modulo8. Thus
+
+  pq=1+2(a XOR c)+4(b XOR d) modulo8.
+
+Subtracting one proves (3). Reduction proves k=1,2 as well.
+
+PART B: A SEED IDENTITY THROUGH FIVE BITS.
+For every odd positive integer u,
+
+  u(u XOR2)=3 modulo32.                                  (6)
+
+If u=1 modulo4, its bit of weight two is zero, so u XOR2=u+2.
+Then u(u+2)=(u+1)^2-1 with u+1=4t+2. If u=3 modulo4, then
+u XOR2=u-2, and u(u-2)=(u-1)^2-1 with u-1=4t+2. In either case,
+
+  (4t+2)^2=16t(t+1)+4=4 modulo32,
+
+because t(t+1) is even. This proves (6).
+
+For k=4 or5, if uv=3 modulo M, invertibility of odd u together with
+(6) forces v=u XOR2 modulo M. With both representatives in U_k,
+this is an equality of representatives, so u XOR v=2.
+Therefore S_k(3)={2} at both precisions.
+
+PART C: TWO SYMMETRIES.
+For k>=2 the singleton property is preserved by
+
+  r -> r+M/2 modulo M,                                   (7)
+  r -> -r modulo M.                                      (8)
+
+Replacing v by v XOR(M/2) changes its value by +/-M/2. Since u is
+odd, the product changes by M/2 modulo M, while the XOR changes by
+toggling its highest bit. This bijection gives
+
+  S_k(r+M/2)={h XOR(M/2): h in S_k(r)}.                   (9)
+
+For odd x in U_k, complementing every bit except the low one gives
+
+  x XOR(M-2)=M-x.                                        (10)
+
+Replacing v by M-v negates the product and XORs the result with M-2.
+This bijection gives
+
+  S_k(-r)={h XOR(M-2): h in S_k(r)}.                      (11)
+
+Starting with r=3, the two symmetries give 3,M/2+3,M-3,M/2-3.
+For M=16 these are3,11,13,5; for M=32 they are3,19,29,13.
+The singleton value must be r-1 by Section1. This proves sufficiency
+of all listed k=4 and k=5 classes.
+
+PART D: NECESSITY FROM ONE OPERAND TEST.
+Suppose k>=3 and S_k(r) is a singleton. Its value is h=r-1. For any
+odd u, the unique v with uv=r modulo M must equal u XOR h. Hence
+
+  3(3 XOR(r-1))=r modulo M.                              (12)
+
+If r=1 modulo4, r-1 has low bits00 and 3 XOR(r-1)=r+2. Equation
+(12) becomes 2(r+3)=0 modulo M, so r=-3 modulo M/2.
+If r=3 modulo4, r-1 has low bits10 and 3 XOR(r-1)=r-2. Equation
+(12) becomes 2(r-3)=0 modulo M, so r=3 modulo M/2.
+
+Thus a necessary condition is
+
+  r=3 or -3 modulo2^(k-1).                               (13)
+
+At k=4 and5 these are precisely the four already-proved classes.
+
+PART E: SIX BITS AND ALL HIGHER PRECISIONS.
+At k=6, (13) leaves r=3,29,35,61 modulo64. Testing u=5 gives
+
+  r     h=r-1     5 XOR h     5(5 XOR h) mod64
+  3         2           7                   35
+  29       28          25                   61
+  35       34          39                    3
+  61       60          57                   29
+
+Every result differs from r by32 modulo64. No S_6(r) is a singleton.
+
+For k>6, reduction of decompositions modulo2^k to decompositions
+modulo64 is surjective. Given odd u_0,v_0 with u_0 v_0=r modulo64,
+choose the same odd representative u=u_0 modulo2^k and set
+v=r u^(-1) modulo2^k. Then v reduces to v_0 modulo64. If S_k(r)
+were a singleton, truncating its XOR to six bits would force
+S_6(r mod64) to be a singleton, a contradiction. QED.
+
+3. COMPLETE MODULO-SIXTEEN AMBIGUITY
+====================================
+COROLLARY 2. For r in {3,5,11,13}, S_4(r)={r-1}. For r in
+{1,7,9,15},
+
+  S_4(r)={r-1, (r-1) XOR8}.                              (14)
+
+PROOF. Equation (3) fixes the lowest three bits. There are exactly
+two four-bit values with those bits, differing by the bit of weight
+eight. The pair(1,r) shows r-1 occurs. Theorem1 proves nonsingleton
+status in the second group, so its other possible value also occurs.
+QED.
+
+4. A PRODUCT-ONLY GUARANTEED-PRECISION FEATURE
+=============================================
+For an odd product N define K(N) by
+
+  K(N)=5 if N mod16 is3 or13;
+       4 otherwise, if N mod8 is3 or5;
+       3 otherwise.
+
+The first condition implies the second before the word 'otherwise'.
+Theorem1 proves
+
+  (p XOR q) mod2^K(N)=(N-1) mod2^K(N).                    (15)
+
+This reports three, four, or five guaranteed low XOR bits, including
+the already-known zero lowest bit. It remains a small feature, not a
+complete route word or a factor.
+
+A streaming construction retains the five-bit suffix of N and counts
+the B input bits. It subtracts one only from the retained small
+residue, then selects K by the fixed conditions. The length counter
+takes O(log B) auxiliary space and amortized O(B) bit updates. Thus
+the feature with length metadata costs O(B) bit work and O(log B)
+auxiliary space. With length already provided, the new residue feature
+needs only constant-size suffix data. These bounds describe that
+streaming construction, not an unbounded Python expression that first
+materializes N-1 or a measured asymptotic speedup.
+
+Additional XOR precision does not increase the existing exact-join
+coverage: the strengthened classes already have difference valuation
+one or two. The N mod8=1 class still gives only a join bound here.
+What improves is knowledge of additional path-difference bits.
+
+5. WIDTH-INDEPENDENT JOIN IDENTITIES
+===================================
+Let p>q be distinct odd b-bit integers, N=pq, and H=p XOR q. Put
+ell=v_2(p-q). The least significant differing operand bit proves
+
+  ell=v_2(H),
+  d=2b-ell,                                               (16)
+
+where d is the last differing position of p||q and q||p, counted
+from one at the left, and their final joining layer in the two-word
+live-graph convention. The equal-width promise also gives
+
+  b=ceil(bit_length(N)/2).                                (17)
+
+Indeed 2^(2b-2)<=N<2^(2b), so its bit length is2b-1 or2b.
+From (3), at every width,
+
+  N mod4=3 iff ell=1,  hence d=2b-1;
+  N mod8=5 iff ell=2,  hence d=2b-2;
+  N mod8=1 iff ell>=3, hence d<=2b-3.                     (18)
+
+Increasing b preserves all these identities. It does not expand the
+bounded number of observed XOR bits into the complete b-bit word H.
+The uncomputed labels and first differing position remain separate
+construction questions.
+
+6. INDEPENDENT UNIFORM ODD-RESIDUE MODEL
+========================================
+THEOREM 3. Suppose U,V are independent uniform odd residues modulo8.
+Then R=UV modulo8 is uniform on {1,3,5,7}. The exact-join classes in
+(18) have probability3/4 and the bound-only class probability1/4.
+
+PROOF. For each fixed unit U=u, multiplication by u permutes the
+four odd residues, so UV is uniform. Averaging over U preserves
+uniformity. Residues3,7 give ell=1, residue5 gives ell=2, and
+residue1 gives the remaining bound class. Their probabilities are
+1/2,1/4,1/4 respectively. QED.
+
+The same argument modulo32 makes the product uniform on its sixteen
+odd residues. Four classes satisfy (5); eight satisfy (4), including
+those four. Therefore
+
+  Pr[K=5]=1/4, Pr[K=4]=1/4, Pr[K=3]=1/2.                 (19)
+
+For the complete descriptor (K, H mod2^K), the possible outputs and
+their individual probabilities in this model are
+
+  K     Possible XOR values     Probability of each output
+  3     0,6                     1/4
+  4     4,10                    1/8
+  5     2,12,18,28              1/16
+
+There are eight descriptor values, so its maximum possible entropy
+is log2(8)=3 bits. In the uniform-residue model its entropy is
+
+  2*(1/4)*2 + 2*(1/8)*3 + 4*(1/16)*4 = 11/4 bits.        (20)
+
+The previous three-bit descriptor had four equally likely values
+and entropy2 in this model. These descriptor entropies are not claims
+about a reduction in factoring security, information-theoretic
+uncertainty of a uniquely determined factor, or bits recovered from
+a private key. They describe this finite observable's distribution.
+
+All probabilities in this section belong to the stated finite model.
+They are not automatically exact for a finite prime set, prime
+generator, RSA key generator, or observed experiment. Empirical
+frequencies must be reported separately.
+
+7. EXACT FINITE-WIDTH UNIFORM ODD-INTEGER MODEL
+==============================================
+THEOREM 4. Let b>=3 and M=2^(b-2). Choose two b-bit odd integers
+independently and uniformly, conditioned on distinctness. Order them
+as p>q if desired. Then, for 1<=j<=b-2,
+
+  Pr[v_2(p-q)=j]=M/(M-1)*2^(-j).                         (21)
+
+Outside that range the probability is zero. Equivalently,
+
+  Pr[v_2(p-q)>=j]=(M/2^(j-1)-1)/(M-1)                   (22)
+
+for 1<=j<=b-1, with zero at j=b-1.
+
+PROOF. Every b-bit odd integer is uniquely
+
+  2^(b-1)+1+2x, 0<=x<M.
+
+Thus p-q is twice a nonzero difference of uniform x,y in
+{0,...,M-1}. There are M(M-1) distinct ordered pairs. For
+0<=s<=b-2 each class modulo2^s has M/2^s members, so the number
+of distinct ordered pairs with x=y modulo2^s is
+
+  2^s*(M/2^s)*(M/2^s-1)=M(M/2^s-1).                    (23)
+
+Subtracting the count for s+1 gives M^2/2^(s+1) pairs having
+v_2(x-y)=s for 0<=s<=b-3. Since v_2(p-q)=1+v_2(x-y), divide
+by M(M-1) to obtain (21). Equation (23) directly gives (22).
+Sorting divides both counts and the sample space by two, preserving
+the distribution. QED.
+
+COROLLARY 5. For b>=4 the exact-join and bound-only probabilities are
+
+  Pr[ell<=2]=3M/(4(M-1)),                                (24)
+  Pr[ell>=3]=(M-4)/(4(M-1)).                              (25)
+
+At b=3 every distinct pair has ell=1, so exact coverage is one.
+At b=4 it is also one. As b grows, (24) tends to3/4 and (25) to1/4.
+This small-width correction comes from conditioning on distinctness.
+
+COROLLARY 6. In the same model,
+
+  E[ell]=2-(b-2)/(2^(b-2)-1),                             (26)
+  E[d]=2b-2+(b-2)/(2^(b-2)-1).                            (27)
+
+PROOF. Put n=b-2 and M=2^n. The finite sum
+sum_(j=1)^n j/2^j=2-(n+2)/2^n follows by subtracting half the
+sum from itself. Multiplication by M/(M-1) gives2-n/(M-1),
+and d=2b-ell gives the second equation. QED.
+
+Thus the final join remains near the last two positions in the
+uniform odd-integer model. This regularity describes one coordinate;
+it does not specify the long path labels before that coordinate.
+
+For completeness, when b>=6 the unconditioned b-bit odd integers
+are uniform modulo32. Diagonal pairs p=q always have N mod8=1
+and K=3. Conditioning on distinctness therefore gives
+
+  Pr[K=5]=M/(4(M-1)),
+  Pr[K=4]=M/(4(M-1)),
+  Pr[K=3]=(M-2)/(2(M-1)).                                 (28)
+
+Equations (21)-(28) concern uniform odd integers, not prime pairs.
+
+8. INTERPRETATION
+=================
+The positive identities (3)-(5) hold for every pair of odd positive
+integers, including arbitrarily large primes. They provide additional
+product-only path-difference bits on specified residue classes at the
+same asymptotic streaming cost. The graph-coordinate rules hold at
+every width under the distinct, equal-width promise.
+
+The negative classification ranges over all odd decompositions in
+a finite ring. For k>=6, the product residue modulo2^k alone cannot
+determine the entire k-bit XOR for every such decomposition. This
+does not prove a limitation on full-product computations, restricted
+prime families, extra observations, complete graph construction, or
+factoring algorithms. No reconstruction search is part of this work.

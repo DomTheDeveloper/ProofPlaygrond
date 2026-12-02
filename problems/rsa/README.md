@@ -2,7 +2,13 @@
 
 ## Algebraic sequences and exact compression
 
-[Algebraic Sequences for Prime Products](papers/algebraic-sequences/) proves an exact cutoff sequence, its run-length compression, an eventually correct rational-polynomial family, and precise construction-cost distinctions. [PDF](papers/algebraic-sequences/paper.pdf) · [TeX](papers/algebraic-sequences/paper.tex) · [Lean core](lean/projects/algebraic-sequences/) · [Fixed checks](code/algebraic-sequences/) · [Exact records](artifacts/algebraic-sequences/). Existence and compression are proved; a fast general constructor remains open.
+[Algebraic Sequences for Prime Products](papers/algebraic-sequences/) proves an exact cutoff sequence, its run-length compression, an eventually correct rational-polynomial family, and precise construction-cost distinctions. [PDF](papers/algebraic-sequences/paper.pdf) · [TeX](papers/algebraic-sequences/paper.tex) · [Lean core](lean/projects/algebraic-sequences/) · [Fixed checks](code/algebraic-sequences/) · [Exact records](artifacts/algebraic-sequences/). Existence and compression are proved. Follow-up notes add product-only XOR features through five bits on specified residue classes, 44 Lean theorems, and synthetic feature checks through 4096 product bits. A fast general constructor remains open.
+
+## Exact routes and the next-bit equation
+
+[Exact Routes for Reverse Prime Multiplication](papers/reverse-route-atlas/) · [PDF](papers/reverse-route-atlas/paper.pdf) · [LaTeX](papers/reverse-route-atlas/paper.tex) · [Lean project](lean/projects/reverse-route-atlas/) · [Reproduction code](code/reverse-route-atlas/) · [Data and receipts](artifacts/reverse-route-atlas/)
+
+The low-bit atlas explicitly lists 1,632,333 shortest paths through operand width five and gives exact compact catalogs through width eight. A complete three-bit decoder uses only the current six-bit word, reaches all six factor encodings in at most four steps, and attains the minimum total of 17 route edges. Lean verifies the shortest-path count, decoder, unique-mask equation, separated-encoding cost, all-width next-bit recurrence, and modular-partner nonlinearity. The branch selector required for efficient general recovery remains open; the claim register distinguishes formal proofs from measured patterns.
 
 ## Reversible prime-pair graphs
 

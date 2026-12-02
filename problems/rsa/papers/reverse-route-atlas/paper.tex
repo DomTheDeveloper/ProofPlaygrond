@@ -1,0 +1,840 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,
+  urlcolor=MidnightBlue,pdftitle={Exact Routes for Reverse Prime Multiplication: A Low-Bit Atlas and Verified Next-Bit Structure},pdfauthor={Dom the Developer}}
+\urlstyle{same}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Exact Routes for Reverse Prime Multiplication}
+\fancyhead[R]{\small Dom the Developer}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\modu}[1]{\pmod{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{\LARGE\bfseries Exact Routes for Reverse Prime Multiplication:\\[4pt]
+  A Low-Bit Atlas and Verified Next-Bit Structure}
+\author{Dom the Developer}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+We study one-bit graph routes from a product of two distinct primes to a word
+containing its factors, with no additional data bit. For a specified terminal,
+all shortest routes are exactly the permutations of the differing bit
+positions. This gives a complete atlas for operand widths two through eight,
+representing 1,796,359,458,165 routes in two encodings. A separated encoding
+adds exactly one required flip and avoids product/terminal overlap.
+For three-bit operands we construct a single deterministic transition function
+of the current six-bit word that decodes every promised product: six disjoint
+shortest routes use 17 active edges and 23 words, with at most four steps.
+The total of 17 edges is optimal in this model.
+
+We also prove all-width multiplication identities through the fifth bit, an
+explicit unique-partner extension formula for every next bit, uniqueness of a
+Boolean route-mask solution, and non-affinity of every odd modular-partner map
+at widths at least seven. Lean checks these structural statements, the exact
+shortest-route classification and count, and the finite decoder. Separate
+exhaustive experiments test fixed schedules and fitted Boolean equations.
+The results establish exact graph geometry and local inverse structure; they
+do not establish a uniformly efficient selector for the factors from the
+product alone. A written polynomial-degree obstruction and the remaining
+degree-growth conjecture are stated with their precise scope.
+\end{abstract}
+
+\section{Problem and representation}
+Fix an operand-slot width $n\ge2$ and let $b=2^n$. The promised inputs are
+\[
+  N=pq,\qquad p>q\ge2,\qquad p,q\text{ prime},\qquad p,q<b.
+\]
+Both operands are zero-padded to $n$ bits. Every graph vertex is one word
+$z\in\{0,\ldots,b^2-1\}$; an edge flips one of its $2n$ bits. We compare
+the raw terminal and a separated terminal:
+\begin{align}
+ E_n(p,q)&=bp+q,\label{eq:raw}\\
+ A_n(p,q)&=bp+c(q),&
+ c(q)&=\begin{cases}0,&q=2,\\q-1,&q\text{ odd}.\end{cases}
+ \label{eq:sep}
+\end{align}
+Bit positions start at zero, the least significant bit. The operator $\xor$
+denotes bitwise XOR, or addition in $\F$ when its arguments are single bits.
+For a word $z$, its bit $i$ is $z_i$ and its Hamming weight is $\wt(z)$.
+
+Three distinct questions must be kept separate. Given a product \emph{and its
+terminal}, what are all shortest routes? Can routes for different products be
+combined into one autonomous function $T(z)$ of the current word? Finally, can
+such a function be constructed and evaluated uniformly and efficiently from
+the width and the product, with its preprocessing and representation costs
+included? A short route answers the first question. The three-bit construction
+below also answers the second on its complete finite domain. The general
+efficiency question remains open here.
+
+A companion publication gives an all-width permutation extension for the
+same packed prime-pair relation~\cite{prior}. A timed reversible circuit and an
+autonomous graph have different control models: a circuit's gate position
+provides a phase, whereas the autonomous transition considered here receives
+only the current word. We make no priority claim for elementary hypercube
+geometry, finite permutation extension, or Boolean interpolation.
+
+\section{All shortest routes by construction}
+Let $T$ be either specified terminal, and put
+\[
+ D=N\xor T,\qquad B=\{i:D_i=1\},\qquad h=|B|.
+\]
+\begin{theorem}[Complete shortest-route description]\label{thm:geodesic}
+The shortest one-bit distance from $N$ to $T$ is $h$. Its shortest routes are
+in bijection with the permutations of $B$, so there are exactly $h!$ distinct
+word sequences. Their complete directed acyclic graph has vertices
+\[
+ z(S)=N\xor\sum_{i\in S}2^i,\qquad S\subseteq B,
+\]
+and an edge from $z(S)$ to $z(S\cup\{i\})$ whenever $i\in B\setminus S$.
+It has $2^h$ vertices and, for $h>0$, $h2^{h-1}$ edges.
+\end{theorem}
+\begin{proof}
+Every bit on which the endpoints differ must be flipped an odd number of
+times, hence at least once. Every other bit must be flipped an even number
+of times. Thus every route uses at least $h$ edges. Flipping the bits of $B$
+once each, in any order, reaches $T$ in exactly $h$ steps.
+
+Equality in the lower bound forces precisely these flips and no others.
+Consequently each shortest route specifies a permutation of $B$. Conversely
+each permutation specifies a shortest route. Two different permutations have
+a first differing position; after that flip their next words differ. They
+therefore give distinct word sequences, proving the exact $h!$ count.
+
+A visited word records exactly the set of differing positions already
+flipped, so its subset $S$ is unique. There are $2^h$ subsets. For each fixed
+$i\in B$, the $2^{h-1}$ subsets omitting $i$ each give one edge adding $i$.
+Summing over $i$ gives the edge count. When $h=0$, the graph consists of one
+vertex, no edges, and one empty route, in agreement with $0!=1$.
+\end{proof}
+
+For a permutation $\pi(0),\ldots,\pi(h-1)$, the same route has the ordinary
+integer expression
+\begin{equation}\label{eq:signed-route}
+ z_j=N+\sum_{t<j}(1-2N_{\pi(t)})2^{\pi(t)},\qquad 0\le j\le h.
+\end{equation}
+Every bit is changed at most once, so the sign of its change is determined
+by its initial value. This equation gives the route once its mask is known;
+it does not recover the mask from $N$.
+
+The Lean development checks the shortest-path/permutation equivalence and a
+complete, duplicate-free list of actual word sequences with length $h!$.
+The subset-graph cardinalities above also have the elementary written proof
+just given; they are not inferred merely from a finite atlas.
+
+\section{A terminal encoding that costs exactly one additional flip}
+Define $r(N)=0$ when $N$ is odd and $r(N)=1$ when $N$ is even.
+\begin{theorem}[Separated encoding]\label{thm:separated}
+For every promised prime pair,
+\[
+ A_n(p,q)=E_n(p,q)\xor2^{r(N)},\qquad
+ \wt(N\xor A_n)=\wt(N\xor E_n)+1.
+\]
+Moreover, no separated terminal is a promised product root of the same width.
+\end{theorem}
+\begin{proof}
+If $N$ is odd, both factors are odd. Replacing $q$ by $q-1$ changes only
+bit zero, and both $N$ and $E_n$ initially have that bit equal to one.
+If $N$ is even, the smaller prime is $q=2$ and the larger prime is odd.
+Replacing $q=2$ by zero changes only bit one. Both $2p$ and $bp+2$ have bit
+one equal to one; here $4\mid b$ is used. In both cases a bit on which the
+raw endpoints agree becomes one on which they differ. This proves both
+identities.
+
+Every separated terminal is even and at least $3b$, since $p\ge3$.
+An odd prime product is odd, and an even promised product $2p$ is less than
+$2b$. Neither can equal a separated terminal.
+\end{proof}
+If the raw route has $h$ differing positions, the separated interval is its
+subset graph times one additional Boolean coordinate. Its vertex count
+doubles, and its route count is $(h+1)!$: insert the additional flip into any
+of $h+1$ positions in each of the $h!$ raw routes. Separation uses the same
+$2n$ data bits. It prevents root/terminal overlap, but does not by itself
+prevent two paths from meeting at an internal word.
+
+\section{The complete low-bit atlas}
+The catalog uses every distinct descending pair of primes below $2^n$, for
+$2\le n\le8$. Thus a numeric pair may occur at more than one slot width.
+Each row in Tables~\ref{tab:paths} and~\ref{tab:dag} sums \emph{separate
+endpoint-pair intervals}; vertex and edge totals are not counts in a merged
+global graph.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & Primes & Pairs & Raw shortest routes & Separated routes & Max. raw $h$\\
+\midrule
+2&2&1&1&2&1\\
+3&4&6&63&296&4\\
+4&6&15&1,082&7,038&6\\
+5&11&55&168,051&1,455,800&8\\
+6&18&153&9,103,034&97,306,494&10\\
+7&31&465&1,989,733,050&25,213,476,480&12\\
+8&54&1,431&113,331,479,914&1,655,716,726,860&14\\
+\midrule
+Total&&2,126&115,330,485,195&1,681,028,972,970&\\
+\bottomrule
+\end{tabular}
+\caption{Complete shortest-route counts, computed using the exact $h!$ formula.}
+\label{tab:paths}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & Raw vertices & Raw edges & Separated vertices & Separated edges\\
+\midrule
+2&2&1&4&4\\
+3&54&93&108&240\\
+4&244&548&488&1,340\\
+5&2,982&9,669&5,964&22,320\\
+6&14,964&55,876&29,928&126,716\\
+7&116,936&539,940&233,872&1,196,816\\
+8&677,728&3,381,604&1,355,456&7,440,936\\
+\bottomrule
+\end{tabular}
+\caption{Per-pair subset-DAG sizes. Each shared integer word is counted again
+when it occurs in another pair's interval.}
+\label{tab:dag}
+\end{table}
+
+The combined route count is exactly 1,796,359,458,165. This is a compact,
+exact representation of those routes, not a claim that every route was
+materialized. The artifacts contain all 2,126 endpoint records through width
+eight, all 1,632,333 explicit routes through width five, and all 460 per-pair,
+per-encoding DAGs through width six. The last collection has 54,738 vertex
+instances and 216,807 edge instances. Explicit routes comprise 169,197 raw
+and 1,463,136 separated routes.
+
+At width two the only pair is $(3,2)$. The raw route is $6\to14$. The
+separated terminal is 12, reached by the two shortest routes
+$6\to4\to12$ and $6\to14\to12$. The full raw width-three mask atlas is:
+\begin{center}\small
+\begin{tabular}{rrrrlr}
+\toprule
+$p$&$q$&$N$&$E_3$&Differing positions&Routes\\
+\midrule
+3&2&6&26&$\{2,3,4\}$&6\\
+5&2&10&42&$\{5\}$&1\\
+7&2&14&58&$\{2,4,5\}$&6\\
+5&3&15&43&$\{2,5\}$&2\\
+7&3&21&59&$\{1,2,3,5\}$&24\\
+7&5&35&61&$\{1,2,3,4\}$&24\\
+\bottomrule
+\end{tabular}
+\end{center}
+The counts are reproducible Python measurements over the specified finite
+domain. Lean supplies the general counting theorem; it does not formally
+re-enumerate every numeric total in the atlas.
+
+\section{A complete autonomous decoder at width three}
+\begin{proposition}[Collision criterion]\label{prop:collision}
+Suppose a deterministic function $T$ fixes each terminal, and two forward
+orbits eventually reach distinct terminals. The two orbits cannot share a
+word. Conversely, pairwise vertex-disjoint finite routes with distinct
+terminals define such a function by assigning each internal word its next
+word and fixing the terminals and all unused words.
+\end{proposition}
+\begin{proof}
+After a shared word, determinism gives the same future iterates. An orbit
+that has reached a fixed terminal stays there, so the two eventual terminals
+must agree. For the converse, disjointness makes every prescribed successor
+unambiguous. The specified iterations then follow the routes and stop.
+\end{proof}
+
+This criterion is stronger than checking that every individual route is
+shortest. For example, raw shortest routes $6\to2\to10\to26$ and
+$10\to42$ cannot coexist under one such function. At word 10 they demand
+incompatible futures. Nor does separation automatically solve the problem:
+the routes $6\to4\to0\to8\to24$ and $10\to8\to40$ meet at 8.
+
+\begin{theorem}[Optimal six-bit current-word decoder]\label{thm:decoder}
+There is a function on the 64 six-bit words, using only the current word,
+whose orbits decode every promised width-three product to $8p+q$ in at most
+four one-bit steps. Its six active routes contain 17 edges and 23 distinct
+words. Among autonomous one-bit decoders with distinct fixed terminals,
+17 is the minimum total number of active edges used by these six inputs.
+Four is also the minimum possible maximum route length.
+\end{theorem}
+\begin{proof}
+Use the effective bit order $(1,4,5,2,3)$, omitting a position whenever the
+endpoints agree there. This gives the following complete table:
+\begin{center}\small
+\begin{tabular}{rrllr}
+\toprule
+$p$&$q$&Root-to-terminal route&Flipped positions&Length\\
+\midrule
+3&2&$6\to22\to18\to26$&$4,2,3$&3\\
+5&2&$10\to42$&$5$&1\\
+7&2&$14\to30\to62\to58$&$4,5,2$&3\\
+5&3&$15\to47\to43$&$5,2$&2\\
+7&3&$21\to23\to55\to51\to59$&$1,5,2,3$&4\\
+7&5&$35\to33\to49\to53\to61$&$1,4,2,3$&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+The 23 displayed words are distinct. Define $T$ on the 17 internal words
+by the displayed arrows, and set $T(z)=z$ on all other words. Every active
+edge flips one bit, all terminals are correct, and $T^4(pq)=8p+q$ for all
+six prime pairs. This construction retains no origin label, mask, or counter
+along a trajectory; the table defines a fixed function of the current word.
+
+The six endpoint distances are $3,1,3,2,4,4$. Every valid route must be at
+least that long by Theorem~\ref{thm:geodesic}. Distinct-terminal orbits cannot
+share edges, by Proposition~\ref{prop:collision}. Their total is therefore
+at least $3+1+3+2+4+4=17$, which the construction attains. A route of length
+at least four is necessary for either of the last two inputs, proving the
+maximum-length bound as well.
+\end{proof}
+
+The Lean proof checks the actual prime-domain enumeration, the disjointness,
+the one-bit edges, width preservation, the transition function, recovery,
+and the total-edge lower bound. The number 17 measures edges used by these
+six autonomous routes, not reversible circuit gates or the cost of compiling
+or implementing an arbitrary transition table.
+
+\paragraph{Exhaustive fixed-order audit.}
+For each permutation of all $2n$ positions, construct the route for each pair
+by flipping its differing positions in that order. Accept the permutation
+only if the resulting routes are vertex-disjoint. Python exhaustively gives:
+\begin{center}\small
+\begin{tabular}{llrr}
+\toprule
+Width&Encoding&Orders tested&Accepted orders\\
+\midrule
+3&Raw&720&42\\
+3&Separated&720&0\\
+4&Raw&40,320&0\\
+4&Separated&40,320&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+At width three, raw bit zero never changes; the 42 permutations correspond
+to seven effective orders and six placements of that inactive bit. These
+schedule counts are measured exhaustive results, not a Lean enumeration
+theorem. The width-four result excludes this one common-order strategy on
+that finite domain. It does not exclude arbitrary current-word transition
+tables or paths using different orders for different inputs.
+
+There is a further raw-encoding obstruction at width five:
+$E_5(17,7)=551=29\cdot19$. An autonomous decoder required to stop at every
+raw terminal must fix 551 for one input and continue from it for another.
+The separated encoding removes this particular root/terminal obstruction.
+Neither this example nor the fixed-order audit proves an impossibility
+result for every graph construction.
+
+\section{Multiplication bits and the first nonlinear partner term}
+Let $p,q$ be arbitrary odd nonnegative integers and $N=pq$; primality is
+unnecessary in this section. All displayed bit products are AND, and all
+$\xor$ sums are in $\F$.
+
+\begin{theorem}[First four product bits]\label{thm:four}
+At every operand width,
+\begin{align}
+N_0&=1,& N_1&=p_1\xor q_1,& N_2&=p_2\xor q_2,\nonumber\\
+N_3&=p_3\xor q_3\xor(p_1\xor p_2)(q_1\xor q_2).\label{eq:four}
+\end{align}
+\end{theorem}
+\begin{proof}
+Work modulo 16 and write $p=1+2a+4c+8e$ and $q=1+2d+4f+8g$.
+Expansion gives
+\[
+pq\equiv1+2(a+d)+4(c+f+ad)+8(e+g+af+cd)\modu{16}.
+\]
+Using $a+d=(a\xor d)+2ad$, the coefficient of four becomes
+$c+f+2ad$. Its bit is $c\xor f$ and its carry contributes $cf+ad$
+to bit three. Thus bit three is
+$e\xor g\xor af\xor cd\xor cf\xor ad
+=e\xor g\xor(a\xor c)(d\xor f)$.
+Higher operand bits cannot change a residue modulo 16.
+\end{proof}
+
+For a raw route mask $D=N\xor E_n$, this implies
+\[
+D_0=0,\qquad D_1=p_1,\qquad D_2=p_2\quad(n\ge3).
+\]
+These mask bits already contain information about the larger factor. They
+cannot be selected from $N\bmod8$ alone: $15=5\cdot3$ and $55=11\cdot5$
+both have residue seven, but their low three raw mask bits are respectively
+$100$ and $010$ at widths accommodating the pairs. This observation concerns
+only a restricted low-bit selector, not a rule using all of $N$.
+
+For fixed odd $N$, define $\gamma=1\xor N_1\xor N_2$. Solving
+\eqref{eq:four} for partner bits gives
+\begin{equation}\label{eq:partner-four}
+\begin{split}
+q_1&=N_1\xor p_1,\qquad q_2=N_2\xor p_2,\\
+q_3&=N_3\xor p_3\xor\gamma(p_1\xor p_2).
+\end{split}
+\end{equation}
+These are affine in the free bits of $p$. The next bit has an exact
+all-width formula as well.
+
+\begin{theorem}[Fifth partner bit]\label{thm:fifth}
+Define
+\begin{align*}
+ a_1&=N_2\xor N_1N_2\xor N_1N_3\xor N_2N_3,\\
+ a_2&=N_1N_2\xor N_3\xor N_1N_3\xor N_2N_3,\\
+ a_3&=1\xor N_1\xor N_3.
+\end{align*}
+Then, for arbitrary odd $p,q$ with $N=pq$,
+\begin{equation}\label{eq:fifth}
+\begin{split}
+ q_4={}&N_4\xor p_4\xor a_1p_1\xor a_2p_2\xor a_3p_3\\
+       &\xor\gamma(p_1p_2\xor p_1p_3\xor p_2p_3).
+\end{split}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Both sides depend only on $p\bmod32$ and $q\bmod32$. In \code{NextStep},
+Lean proves the identity on all five-bit words with low bit one by kernel
+reduction. There are $16^2$ such ordered
+pairs. For arbitrary natural $p,q$, reduction to five-bit words preserves
+their low bits and multiplication modulo 32. Applying the certificate and
+this homomorphism proves \code{fifth\_partner\_bit\_of\_odd} for all widths.
+This is a finite symbolic certificate plus a universal reduction argument,
+not an extrapolation from large sample values.
+\end{proof}
+
+For fixed odd $N$, the unique squarefree Boolean polynomial for $q_4$ is
+quadratic exactly when $\gamma=1$, equivalently $N\bmod8\in\{1,7\}$.
+For example, $N\equiv1\modu{32}$ gives
+\[
+ q_4=p_4\xor p_3\xor p_1p_2\xor p_1p_3\xor p_2p_3.
+\]
+The appearance of quadratic terms is an exact limit on extending the initial
+XOR-only pattern. It does not prevent a compact nonlinear representation.
+
+\section{An explicit next-bit equation at every width}
+\begin{theorem}[Unique partner extension]\label{thm:lift}
+Let $m>0$ be even, let $p,q$ be odd, and suppose $pq\equiv N\modu m$.
+For any $a\ge0$ and $b\in\{0,1\}$,
+\begin{equation}\label{eq:forced}
+ (p+am)(q+bm)\equiv N\modu{2m}
+ \quad\Longleftrightarrow\quad
+ b=\left(\left\lfloor\frac Nm\right\rfloor+
+          \left\lfloor\frac{pq}m\right\rfloor+a\right)\bmod2.
+\end{equation}
+In particular, once the next bit $a\in\{0,1\}$ of one operand is chosen,
+the partner bit is uniquely determined.
+\end{theorem}
+\begin{proof}
+Since $p,q$ are odd and $m$ is even, exact integer expansion gives
+\begin{align*}
+(p+am)(q+bm)
+ &=pq+(a+b)m\\
+ &\quad+2m\left(a\left\lfloor\frac q2\right\rfloor+
+ b\left\lfloor\frac p2\right\rfloor+
+ ab\left\lfloor\frac m2\right\rfloor\right).
+\end{align*}
+The lower residue modulo $m$ is unchanged. The quotient by $m$, reduced
+modulo two, is $(\lfloor pq/m\rfloor+a+b)\bmod2$. Thus agreement modulo
+$2m$ is equivalent to its equality with $\lfloor N/m\rfloor\bmod2$.
+In parity arithmetic subtraction equals addition. Solving for the bit $b$
+gives \eqref{eq:forced}, whose right side is always zero or one.
+\end{proof}
+
+Taking $m=2^k$ proves the recurrence for every $k\ge1$. If $p,q$ are the
+current residues below $2^k$, the two choices for $a$ give exactly two
+distinct compatible ordered extensions. There is one free bit, not two;
+the theorem does not choose that free bit from $N$.
+
+An equivalent closed parameterization follows from a finite geometric sum.
+For odd $p=1+2u$, set
+\begin{equation}\label{eq:geom}
+ S_k(u)=\sum_{j=0}^{k-1}(-2u)^j.
+ \qquad (1+2u)S_k(u)=1-(-2u)^k\equiv1\modu{2^k}.
+\end{equation}
+Hence the unique partner is
+\begin{equation}\label{eq:partner}
+ T_{N,k}(p)=Np^{-1}\bmod2^k
+          =NS_k((p-1)/2)\bmod2^k.
+\end{equation}
+For odd $N$, this parameterizes all $2^{k-1}$ ordered odd residue pairs
+satisfying $pq\equiv N\modu{2^k}$. The map is an involution, and
+\[
+ T_{N,k}(p)-T_{N,k}(r)\equiv N(r-p)(pr)^{-1}\modu{2^k}.
+\]
+The multiplier is odd, so the map preserves agreement of low prefixes:
+$p\equiv r\modu{2^j}$ if and only if
+$T_{N,k}(p)\equiv T_{N,k}(r)\modu{2^j}$ for $j\le k$.
+
+This is an exact compatible permutation of the odd-residue tree. At
+$k=2n$, imposing $p,q<2^n$ turns the modular product constraint into exact
+equality, because both $pq$ and the promised $N$ lie below $2^{2n}$.
+Choosing the residue that satisfies the terminal bounds remains the
+factor-selection problem. The local two-extension rule is not a lower bound
+against every way of using the full product.
+
+\section{Every sufficiently wide modular-partner map is nonlinear}
+An affine map between Boolean word spaces preserves every XOR rectangle:
+if $x_1\xor x_2\xor x_3\xor x_4=0$, its four output words XOR to zero.
+The odd inputs form an affine subspace, so the same property is necessary
+for an affine partner map on that domain.
+
+\begin{theorem}[No affine modular partner at widths at least seven]
+\label{thm:noaffine}
+For every odd $N$ and every $k\ge7$, the map $p\mapsto Np^{-1}\bmod2^k$
+on odd $k$-bit residues is not affine over $\F$.
+\end{theorem}
+\begin{proof}
+It suffices to project the output to seven bits. Modulo 128, the inverses of
+$1,3,5,7,17,19$ are respectively $1,43,77,55,113,27$.
+For an odd residue $v\bmod128$, define
+\begin{align*}
+ R_1(v)&=v\xor(43v\bmod128)\xor(77v\bmod128)\xor(55v\bmod128),\\
+ R_2(v)&=v\xor(43v\bmod128)\xor(113v\bmod128)\xor(27v\bmod128).
+\end{align*}
+The exact finite certificate
+\[
+ \forall v\in\{1,3,\ldots,127\},\qquad R_1(v)\ne0\ \text{or}\ R_2(v)\ne0
+\]
+is proved by kernel reduction in
+\code{seven\_bit\_rectangle\_certificate}. These are only 64 target cases;
+the certificate uses the explicit constants displayed above.
+
+But $1\xor3\xor5\xor7=0$ and $1\xor3\xor17\xor19=0$. If a partner
+map were affine, both associated output rectangles would vanish. Their
+seven-bit projections are exactly $R_1(N\bmod128)$ and $R_2(N\bmod128)$,
+contradicting the certificate. Since $128\mid2^k$, every $k$-bit modular
+partner has these same seven-bit values, proving the result for all $k\ge7$.
+\end{proof}
+
+The universal conclusion is formally checked, not just the 64-case
+certificate. It concerns the partner as a function of a \emph{free operand}
+with fixed $N$. It does not prove non-affinity or a complexity bound for
+the distinct map from a promised product to its selected prime factor.
+
+\paragraph{A remaining degree pattern.}
+An independent truth-table M\"obius-transform audit covers every odd $N$ and
+$p$ modulo $2^k$ for $k=3,\ldots,8$: 21,840 target/operand pairs. In that
+range the maximum ANF degree of any output bit of $T_{N,k}$ is
+\begin{equation}\label{eq:degree-conjecture}
+ \begin{cases}
+ \max(1,k-3),&N\bmod8\in\{1,7\},\\
+ \max(1,k-4),&N\bmod16\in\{5,11\},\\
+ \max(1,k-5),&N\bmod16\in\{3,13\}.
+ \end{cases}
+\end{equation}
+These exact degree-growth formulas are observed finite patterns and remain
+conjectural beyond the audited range. Theorem~\ref{thm:noaffine} proves an
+all-width lower bound of two from width seven onward; it does not prove
+the full formulas in \eqref{eq:degree-conjecture}.
+
+\section{A unique Boolean equation for the route mask}
+Write the known product as $N=bH+L$, with $0\le H,L<b$. For Boolean
+unknowns $x_i,y_i$, $0\le i<n$, let
+\begin{align*}
+ X&=\sum_i2^ix_i,&Y&=\sum_i2^iy_i,\\
+ \alpha_i&=(1-2H_i)2^i,&\beta_i&=(1-2L_i)2^i,\\
+ P&=H+\sum_i\alpha_ix_i=H\xor X,&
+ Q&=L+\sum_i\beta_iy_i=L\xor Y.
+\end{align*}
+The signs express exactly what changing a bit does to the integer value.
+All coefficients are computable from $N$ and the public width.
+
+\begin{theorem}[Unique proper route mask]\label{thm:mask}
+For a promised distinct-prime product, the Boolean system
+\begin{equation}\label{eq:bilinear}
+ \left(H+\sum_i\alpha_ix_i\right)
+ \left(L+\sum_i\beta_iy_i\right)=N,
+ \qquad 2\le Q<P<b
+\end{equation}
+has exactly one solution. It is
+$X=H\xor p$, $Y=L\xor q$. Its full raw route mask is $D=bX+Y$.
+\end{theorem}
+\begin{proof}
+The indicated values give $P=p$ and $Q=q$, so a solution exists. Conversely,
+any solution gives a proper ordered factor pair $P,Q$ of $pq$. The prime
+divisor property implies the only such pair with $P>Q\ge2$ is $(p,q)$.
+XOR by a fixed word is its own inverse, so $X$ and $Y$ are uniquely fixed.
+The high and low fields are disjoint, yielding
+$N\xor(bp+q)=b(H\xor p)+(L\xor q)$.
+\end{proof}
+The formal development establishes the signed-mask identity, equivalence
+with the product equation, and uniqueness using its prime foundation.
+The variables in \eqref{eq:bilinear} describe a mathematical constraint
+system; they do not by themselves define an extra runtime register or an
+allowed transition controller. Existence of one solution is not an efficient
+method for finding it.
+
+For odd factors, some low equations simplify immediately. With $n\ge4$,
+\begin{align*}
+ y_0&=0,& x_0&=1\xor H_0,\\
+ x_1\xor y_1&=H_1,&x_2\xor y_2&=H_2,\\
+ x_3\xor y_3&=H_3\xor(1\xor L_1\xor L_2)(y_1\xor y_2).
+\end{align*}
+They are consequences of the exact product bits, and give constraints on
+the unknown mask without selecting all of its bits.
+
+\section{Complete worked example: \texorpdfstring{$143=13\cdot11$}{143 = 13 times 11}}
+Take $n=4$, so $b=16$, and suppose only that 143 is a product of two
+distinct descending primes below 16. Since $143>8\cdot15$, both factors
+exceed eight. They are odd, so each has its top and low bits equal to one.
+The product has $N_1=N_2=1$, forcing complementary operand bits in positions
+one and two. Set $a=p_1$, $c=p_2$. Then
+\[
+ p=9+2a+4c,\qquad q=15-2a-4c,\qquad a,c\in\{0,1\}.
+\]
+Using $a^2=a$ and $c^2=c$ gives
+\[
+ pq=135+8a+8c-16ac=135+8(a\xor c).
+\]
+Thus $pq=143$ forces $a\xor c=1$. The descending order selects
+$(a,c)=(0,1)$, hence $p=13$, $q=11$, and $p+q=24$.
+
+The raw terminal and mask are
+\[
+N=(10001111)_2=143,\quad E=(11011011)_2=219,\quad
+D=(01010100)_2=84.
+\]
+The differing positions are $\{2,4,6\}$. The complete shortest-route DAG
+therefore has eight vertices, twelve edges, and the following six routes:
+\begin{center}\small
+\begin{tabular}{cl}
+\toprule
+Flip order&Word sequence\\
+\midrule
+$2,4,6$&$143\to139\to155\to219$\\
+$2,6,4$&$143\to139\to203\to219$\\
+$4,2,6$&$143\to159\to155\to219$\\
+$4,6,2$&$143\to159\to223\to219$\\
+$6,2,4$&$143\to207\to203\to219$\\
+$6,4,2$&$143\to207\to223\to219$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The separated terminal is $218=(11011010)_2$. It adds bit zero to the
+mask, giving 16 vertices, 32 edges, and $4!=24$ shortest routes. The small
+algebraic reduction for 143 is exact, but its favorable fixed top bits and
+two-variable residual equation are not an all-width selection theorem.
+
+\section{What fitted equations do and do not establish}
+\subsection{Finite Boolean fits}
+An algebraic normal form (ANF) is a squarefree polynomial over $\F$:
+an XOR of AND monomials. We use the standard terminology documented by
+SageMath~\cite{sage}; the numeric findings here come from the accompanying
+code. Fit each bit of $q$ as a function of the $2n$ bits of $N$, leaving
+inputs outside the promised prime-product domain unconstrained.
+
+At width three, one exact expression is
+\begin{equation}\label{eq:smallq}
+ q=N_0+2(N_1\xor N_4\xor N_5)+4N_5.
+\end{equation}
+It is correct on all six products $6,10,14,15,21,35$. At $N=55$, however,
+it returns seven while the smaller prime is five. Both the finite correctness
+and this counterexample are checked in Lean.
+
+The complete-domain fitting audit finds:
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$&Pairs&Minimum degree&Available monomials&Row rank&Nonzero word terms\\
+\midrule
+3&6&1&7&6&4\\
+4&15&2&37&15&14\\
+5&55&3&176&55&50\\
+6&153&3&299&153&143\\
+7&465&4&1,471&465&448\\
+8&1,431&4&2,517&1,431&1,409\\
+\bottomrule
+\end{tabular}
+\end{center}
+The basis contains every monomial up to the stated degree. A word term
+counts a monomial with at least one nonzero output-bit coefficient.
+Every fitted output is evaluated on every promised case. For every smaller
+degree, stored and independently checked $\F$-linear inconsistency
+certificates show that no fit exists in that basis. These minimum-degree
+results and their certificates are Python-verified, not Lean theorems.
+
+At the first successful degree the feature matrix has full row rank in
+every row of the table. Thus that basis can fit \emph{arbitrary} assigned
+labels on the same products. A low finite interpolation degree alone does
+not demonstrate a rule specific to factorization.
+
+For a held-out audit, shuffle each sorted catalog with seed $20261202+n$,
+train on the first $\lfloor0.8K\rfloor$ cases, and choose the first feasible
+degree. Under the documented pivot convention, set free coefficients to
+zero. Test raw predictions without correction, divisibility checks, or
+candidate search:
+\begin{center}\small
+\begin{tabular}{rrrr}
+\toprule
+$n$&Training cases&Exact held-out matches&Accuracy\\
+\midrule
+5&44&2/11&18.18\%\\
+6&122&2/31&6.45\%\\
+7&372&2/93&2.15\%\\
+8&1,144&7/287&2.44\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+These findings limit confidence in this particular interpolation method as
+a generalization rule. They do not exclude other Boolean formulas, other
+fitting conventions, or graph mappings.
+
+\subsection{An ordinary-polynomial obstruction}
+The next theorem is an ordinary polynomial statement over $\mathbb Q$,
+not an ANF degree statement. It is supplied with a written proof and is
+outside the Lean scope of this release.
+
+\begin{theorem}[Sharp bivariate degree bound]\label{thm:poly}
+Let $r_1<\cdots<r_m$ be distinct primes, $m\ge2$. If a nonzero polynomial
+$H(X,Y)\in\mathbb Q[X,Y]$ vanishes at every $(pq,p)$ with $p>q$ selected
+from these primes, then its total degree is at least $m-1$. The same sharp
+bound holds with output $q$ or output $p+q$ in place of $p$.
+\end{theorem}
+\begin{proof}
+First consider output $p$, and induct on $m$. For $m=2$, a nonzero constant
+cannot vanish even at the one required point. Suppose a counterexample for
+$m>2$ has degree at most $m-2$. Its restriction
+$H(r_1t,t)$ has the $m-1$ distinct roots $t=r_2,\ldots,r_m$ but degree at
+most $m-2$, so it is identically zero. Polynomial division in $X$ shows that
+$X-r_1Y$ divides $H$. Write $H=(X-r_1Y)G$. For every remaining pair
+$p>q>r_1$, the removed factor evaluates to $p(q-r_1)\ne0$. Hence $G$
+vanishes on the corresponding pairs from $m-1$ primes, while its degree is
+at most $m-3$, contradicting induction. Sharpness is attained by
+$\prod_{i=2}^{m}(Y-r_i)$.
+
+For output $q$, restrict $H(r_1t,r_1)$, obtaining the factor $Y-r_1$.
+It is nonzero on all remaining pairs, so the same induction applies.
+The sharp example is $\prod_{i=1}^{m-1}(Y-r_i)$.
+
+For output $p+q$, restrict $H(r_1t,t+r_1)$. The forced factor is
+$X-r_1Y+r_1^2$; on remaining pairs it evaluates to
+$(p-r_1)(q-r_1)\ne0$. Induction again gives the bound. It is attained by
+$\prod_{i=1}^{m-1}(X-r_iY+r_i^2)$, because every allowed pair contains
+a prime among $r_1,\ldots,r_{m-1}$.
+\end{proof}
+
+As $m$ can be arbitrarily large, no single fixed nonzero ordinary bivariate
+polynomial $H(N,p)$, $H(N,q)$, or $H(N,p+q)$ can vanish on every distinct
+prime product. A fixed ordinary polynomial or rational function of $N$
+returning one of these outputs would yield such a relation after clearing
+its denominator, so it is excluded as well.
+
+The theorem does not concern bitwise or modular formulas, floor functions,
+width-dependent equations, recurrences, additional variables, or general
+algorithms. In particular it does not contradict the Boolean mask system
+\eqref{eq:bilinear}, whose number of variables and coefficients depend on
+the width and the bits of $N$. Ordinary degree is not a circuit-size lower
+bound. A separate exact rational interpolation audit at widths two through
+six obtains degrees $0,5,14,54,152$ for each of $p,q,p+q$, equal to $K-1$
+for $K$ samples. Those are finite measured degrees of that representation.
+
+\section{Formal scope, reproducibility, and remaining questions}
+The accompanying Lean 4.35.0 development uses the standard library.
+Its verification receipt records source hashes, compilation results, and
+declaration-level axiom dependencies. The proofs contain no \code{sorry},
+\code{admit}, or added mathematical axioms. Finite certificates used in the
+fifth-bit and rectangle proofs are ordinary kernel-checked reductions.
+Lean's foundational treatment of axioms and computation is described in its
+official reference~\cite{lean}. The following summarizes the substantive
+division of work; the receipt is authoritative for the full declaration audit.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Module&Checked content\\
+\midrule
+\code{PrimeFoundation}&Prime divisor facts and uniqueness of a proper ordered
+factor pair for the promised semiprime.\\
+\code{RouteGeometry}&Shortest paths, permutation characterization,
+deterministic-orbit collision criterion, and the complete width-three
+decoder with its 17-edge optimum.\\
+\code{RouteCount}&Enumeration of actual shortest word traces, completeness,
+absence of duplicates, and the exact factorial count.\\
+\code{Encoding}&The additional separated bit and Hamming distance,
+including the bridge to shortest-path distance.\\
+\code{Algebra}&First four bits, geometric inverse identities, unique mask
+equation, the 143 reduction, finite factor formula, and lifting statements.\\
+\code{NextStep}&Universal fifth-bit identity, exact unique next-bit formula,
+seven-bit rectangle certificate, and all-width non-affinity.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The atlas totals, fixed-order enumeration, ANF fits and lower-degree
+certificates, held-out evaluations, and rational interpolation degrees are
+separate reproducible finite computations. The ordinary-bivariate degree
+theorem is a written proof. Formula~\eqref{eq:degree-conjecture} remains a
+conjecture outside its measured range. These distinctions prevent a checked
+finite calculation from being mistaken for an unproved uniform claim.
+
+The publication includes the catalog generator, complete compressed
+endpoint records, explicit low-width routes and DAGs, the worked example,
+schedule audits, algebra audits, Lean sources, and verification receipts.
+The fixed-order results are in \code{order\_search.json}; the positive decoder
+is in \code{positive\_schedule.json}. The source bundle documents regeneration
+commands and artifact hashes. Numeric atlas counts refer to the original
+slot-width domains, without silently discarding leading-zero operands.
+
+\paragraph{What would close the efficiency gap?}
+A general positive result must specify one uniform rule for building or
+evaluating the transition from $N$ and the public width, and account for
+preprocessing, storage, total work, and any control phase. It must show that
+the chosen trajectories remain distinguishable where distinct fixed
+terminals are required. Giving the correct mask as an input, enumerating
+known prime pairs to build a lookup table, or choosing a free operand residue
+does not establish that missing selector.
+
+The established structure provides concrete next targets: prove or refute
+the exact partner-degree growth in \eqref{eq:degree-conjecture}; find a
+uniform description of disjoint current-word routes beyond the successful
+three-bit case; or find a representation of the unique mask equation that
+selects its solution with a justified resource bound. Failure of one fixed
+bit order or one interpolation scheme does not settle these questions.
+Conversely, a graph that already contains a chosen factor pair demonstrates
+existence without establishing efficient recovery from an unseen product.
+No general impossibility theorem for efficient graph factoring, and no fast
+general factoring algorithm, is claimed in this work.
+
+\begin{thebibliography}{9}
+\bibitem{prior}
+Dom the Developer.
+\emph{Reversible Prime-Pair Graphs: All-Width Existence and the Cost of Recovery}.
+December 2, 2026. Companion source, paper, and verification artifacts.
+\url{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/reversible-prime-graphs}.
+
+\bibitem{sage}
+The Sage Developers.
+\emph{SageMath Reference Manual: Boolean Functions}.
+Official documentation, accessed December 2, 2026.
+\url{https://doc.sagemath.org/html/en/reference/cryptography/sage/crypto/boolean_function.html}.
+
+\bibitem{lean}
+Jeremy Avigad, Leonardo de Moura, Soonho Kong, and Sebastian Ullrich.
+\emph{Theorem Proving in Lean 4}, chapter ``Axioms and Computation.''
+Official documentation, accessed December 2, 2026.
+\url{https://lean-lang.org/theorem_proving_in_lean4/Axioms-and-Computation/}.
+\end{thebibliography}
+\end{document}

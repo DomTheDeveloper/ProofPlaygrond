@@ -36,8 +36,12 @@
 <p>The streaming construction in the proof takes one scan of the binary product, with logarithmic auxiliary space. The operand-width promise is assumed. The calculation supplies a structural feature; full path labels and factor recovery remain outside this result.</p>
 <p><a href="../../artifacts/algebraic-sequences/round16/proofs/product_join.txt">Complete follow-up proof</a> · <a href="../../code/algebraic-sequences/round16/product_join/predictor.py">Separate N-only predictor</a> · <a href="../../artifacts/algebraic-sequences/round16/product_join/results.json">All prediction records</a></p>
 <h2>Checked evidence</h2>
+<p>The four-bit identity holds when N mod 8 is 3 or 5; the five-bit identity holds when N mod 16 is 3 or 13. In each case the XOR residue equals (N − 1) at that modulus. These positive refinements hold at every operand width and have compiled Lean proofs.</p>
+<p>A larger fixed experiment checked 205 newly generated products from 64 through 4096 bits, including 100 exactly-1024-bit products. Every claimed feature passed: 147 exact joins, 58 valid bounds, 98 conditional four-bit predictions, and 45 conditional five-bit predictions. These additional XOR bits do not expand the exact-join residue classes.</p>
+<p>The measured combined feature latency ranged from 0.455 to 0.710 microseconds per call on already-stored Python integers. The statistic is the median of nine batch means, with 100,000 calls per batch. It includes interpreter and allocation overhead and excludes reading, generation, validation, full graph construction, and factor recovery. The measurements do not establish an asymptotic law.</p>
+<p><a href="../../artifacts/algebraic-sequences/round17/proofs/residue_precision_and_distribution.txt">Complete refinement and classification proof</a> · <a href="../../artifacts/algebraic-sequences/round17/experiment/README.txt">Larger-product experiment</a> · <a href="../../artifacts/algebraic-sequences/round17/experiment/summary.json">Measured results</a></p>
 <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
-<tr><td>Scoped Lean theorems</td><td>36 compiled</td></tr>
+<tr><td>Scoped Lean theorems</td><td>44 compiled</td></tr>
 <tr><td>Fixed forward prime pairs</td><td>33</td></tr>
 <tr><td>Unlabelled graph shapes</td><td>18</td></tr>
 <tr><td>Distinct labelled languages</td><td>33</td></tr>
@@ -45,7 +49,9 @@
 <tr><td>Same-width graph comparisons</td><td>255</td></tr>
 <tr><td>N-only low-XOR predictions</td><td>33 correct</td></tr>
 <tr><td>N-only join predictions</td><td>28 exact; 5 valid bounds</td></tr>
+<tr><td>Larger synthetic feature checks</td><td>205 passed through 4096 bits</td></tr>
+<tr><td>Fixed odd-residue comparisons</td><td>21,845</td></tr>
 </tbody></table>
-<p>The formal companion covers explicit cutoff hypotheses, run arithmetic, geometric identities, XOR transport, and the product-residue identities. The interpretation of residues as graph positions is proved in the written note. The experiments use fixed small, known prime pairs; their counts measure structural predictions, not factor recoveries. The seven-page paper and the linked follow-up notes state their respective scopes.</p>
+<p>The formal companion covers explicit cutoff hypotheses, run arithmetic, geometric identities, XOR transport, and the positive product-residue identities. The graph-position interpretation, complete residue classification, and probability models have written proofs. The fixtures use known forward-generated operands; counts measure structural predictions rather than factor recoveries. The seven-page paper and the linked follow-up notes state their respective scopes.</p>
 <footer><a href="https://domthedeveloper.com/">Dom the Developer</a> · <a href="https://github.com/DomTheDeveloper/math">Mathematics repository</a></footer>
 </main></body></html>

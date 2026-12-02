@@ -1,0 +1,237 @@
+LARGER PRODUCTS: CORRECTNESS, INFORMATION, AND MEASUREMENT SCOPE
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+Scope. This note independently reviews the proposed larger-input experiment
+for a product-only structural feature. It supplies a precise correctness
+statement, an information-classification theorem, a storage-sensitive cost
+argument, and a measurement protocol. It does not construct factor labels,
+recover factors, or supply a general graph inversion procedure.
+
+Reviewed prior sources:
+  round16/proofs/product_join.txt
+  round16/product_join/predictor.py
+
+1. THE WIDTH-INDEPENDENT CORRECTNESS STATEMENT
+=============================================
+For all odd positive integers p,q, put N=pq and H=p XOR q. Then
+
+  H mod 8 = (N-1) mod 8 = (N mod 8)-1.                    (1)
+
+The last equality uses oddness: N mod 8 is one of 1,3,5,7, so subtracting
+one from that residue neither underflows nor needs a wraparound correction.
+Equation (1) requires neither primality nor equal operand widths.
+
+For the graph interpretation, additionally assume p>q and that both have
+exactly b binary digits. Let B=bit_length(N). The prior proof establishes
+
+  b=ceil(B/2),
+  ell=v_2(p-q)=v_2(H),
+  d=2b-ell,                                               (2)
+
+where d is the last differing position of p||q and q||p, numbered from
+the left starting at one, and hence the final joining layer of the stated
+two-word graph. Therefore the conditional feature rule is exactly
+
+  N mod 8    H mod 8    ell conclusion    output for d
+      1          0       ell>=3          d<=2b-3
+      3          2       ell=1           d=2b-1
+      5          4       ell=2           d=2b-2
+      7          6       ell=1           d=2b-1.
+
+All identities are independent of operand size. Larger inputs do not
+introduce a new approximation parameter or an unproved extrapolation.
+For any generated instance satisfying the hypotheses, failure of this
+feature test indicates a generation, representation, indexing, or
+implementation defect; it does not weaken the proved number-theoretic
+statement.
+
+The feature rule assumes its domain promise. It does not certify that an
+arbitrary supplied N is semiprime or has equal-width operands. If a library
+generates probable primes rather than certified primes, the experimental
+description must say so. The general odd-operand identity still applies;
+the claim that the samples are prime products has separate provenance.
+
+2. EXACT INFORMATION-CLASSIFICATION THEOREM
+===========================================
+Fix an input bit length B for which the promised domain is nonempty.
+Consider the reported structural output consisting of
+
+  inferred b, H mod 8, exact-versus-bound tag, join value or bound.
+
+THEOREM. This output is equivalent to the residue N mod 8, with B held
+fixed: it is a deterministic function of that residue, and the residue
+is recoverable from the output by adding one to H mod 8.
+
+PROOF. Fixed B determines b through (2). The displayed four-row table
+determines every remaining output field from the odd residue. Conversely,
+the H mod 8 field has value r-1 for r=N mod 8, so r is recovered exactly
+as that field plus one. QED.
+
+COROLLARY 1. At any fixed product bit length, this entire feature output
+has at most four possible values. Its variable residue component can be
+encoded in two bits, independently of B. Larger operands do not increase
+the number of operand-difference bits determined by this particular rule.
+
+COROLLARY 2. If the low-XOR field is discarded and only the join conclusion
+is retained, the observation has three classes: residues 3 and 7 coalesce,
+while residues 1 and 5 remain distinct. The join classifier therefore
+forgets some information that the low-XOR output retains.
+
+This is a claim about the capacity of a specified compressed observation,
+not a lower bound for factoring or a claim that all algorithms can learn
+only two bits. N itself is already the input. Conditional on the full N,
+any deterministic feature adds zero new Shannon information. The useful
+point is that (1) gives an efficiently calculable interpretation of that
+public residue in the otherwise unknown operand-difference pattern.
+
+In particular, this four-valued classification concerns the original
+modulo-eight output just listed. It does not apply to a refined output
+that also uses additional product bits and returns a separately proved
+conditional higher-precision XOR value; see Section 6.
+
+The join coordinate is numerically of order B, but that does not mean it
+reveals log(B) independently variable bits of the operands. At fixed B,
+the two exact outputs are the known baseline 2b minus 1 or 2; the third
+output is a bound with a fixed correction of 3.
+
+If one adopts the separate model in which N mod 8 is uniform on the four
+odd residues, the low-XOR field has entropy 2 bits and the join classifier
+has class probabilities 1/2,1/4,1/4, hence entropy 3/2 bits. This is a
+model calculation, not a guarantee for a particular prime generator,
+conditioning rule, or finite sample. Actual frequencies must be reported.
+
+3. AVOIDING A LARGE SUBTRACTION TEMPORARY
+========================================
+The prior bounded Python fixture used (N-1)%8. That expression is correct
+but, if extended to arbitrary large Python integers, first materializes
+N-1 as another large integer. It must not be used to justify a logarithmic
+auxiliary-space claim for that particular unbounded implementation.
+
+Equation (1) permits reducing before subtracting:
+
+  first obtain r=N mod 8;
+  then obtain the low-XOR value r-1.
+
+For a nonnegative binary integer, the residue is its lowest three bits.
+In an indexed stored-integer implementation, this can be expressed by
+masking with 7 before the subtraction. The latter subtraction then has
+only a constant-size operand. Compute the residue once and use it for
+both the low-XOR output and the join classification.
+
+There are three distinct cost conventions:
+
+STREAMED BINARY INPUT. Count B while retaining a three-bit suffix. A binary
+length counter needs O(log B) workspace. Binary counter increments have
+O(B) amortized total bit-update cost over B input positions. The remaining
+metadata arithmetic and output require O(log B) bit work. Total work is
+O(B), auxiliary space O(log B), excluding the read-only input and any
+external serialization of the original N.
+
+STORED RANDOM-ACCESS INPUT. If a positive integer is already stored with
+its length metadata and its lowest storage limb directly accessible,
+the suffix can be inspected without scanning all B bits. The arithmetic
+on B, b, and d still has O(log B) bit size. Machine-word timings can appear
+flat over a finite tested range because those metadata fit in one word.
+This observation is consistent with, but does not prove, an asymptotic
+bit-cost theorem. It must not be described as reading an arbitrarily long
+fresh input in constant time.
+
+TEXT INPUT. Parsing a decimal or binary text representation, allocating
+the integer, and formatting it again are separate tasks. A timing that
+starts with an already-materialized Python integer excludes those tasks.
+If end-to-end latency is claimed, include them with the format specified.
+
+Language-level remainder, bit-mask, and bit-length operations have concrete
+runtime implementations. State the Python/library versions and measure
+the actual selected code; do not infer portable constant-time behavior
+merely because the source has a fixed number of arithmetic expressions.
+
+If the feature function echoes N in a dictionary, retaining a reference is
+different from duplicating or serializing the B-bit value. For a clean
+structural benchmark, return only small metadata and keep sample IDs and
+full numbers in the surrounding record writer.
+
+4. MEASUREMENT AND VALIDATION PROTOCOL
+======================================
+Maintain separate timing fields for:
+
+  T_generate: generation of the known forward operands and product;
+  T_prepare: input formatting/parsing or loading, if included;
+  T_feature: the N-only feature calculation;
+  T_validate: checking against the known forward operand labels;
+  T_record: serialization and writing, if measured.
+
+Generate operands first and keep the validator's factors outside the
+feature function. The feature accepts only N and produces all predictions
+before any reference comparison. Validate the domain promise, width,
+residue identity, valuation relation, and exact/bound status separately.
+The validation step may use the known factors; it must not be called
+factor recovery.
+
+Use a declared fixed size/count schedule and report actual product bit
+lengths. Equal-b-bit operands can produce either 2b-1 or 2b product bits.
+If a generator rejects products to force an exact product width, record
+that rule and any generation cost, because it changes the sampling model.
+Record residue populations rather than assuming a 75% exact-join rate.
+
+These feature calls may be much shorter than reliable single-call timing.
+Use a monotonic high-resolution clock and repeated batches over stored
+inputs. Report the repetition count, batch size, total measured calls,
+and whether the reported number is a median of batch means. That statistic
+is not a percentile of individual-call latency. Keep validation, printing,
+number generation, and result serialization outside the timed region.
+Retain a checksum of returned metadata to verify the calls were executed.
+Include warmup and interpreter/function-call overhead in the description.
+Timing noise and environment effects prevent tiny differences between
+nearby input sizes from establishing an asymptotic scaling law.
+
+Large inputs do not require enumerating every possible word or constructing
+an exponentially large language census. Correctness of this limited
+feature can be checked directly against the forward-generated operands.
+The prior exhaustive tiny-word census and the larger feature check measure
+different tasks and should not be plotted as if they were the same work.
+
+5. REPORTING CONCLUSIONS
+========================
+Supported positive conclusion if all prescribed checks pass:
+
+  The proven product-only low-XOR and join-feature rules remain exact on
+  every tested larger generated instance, and their observed feature-only
+  latency is recorded separately from generation and validation. The
+  theorem already covers every operand width satisfying its hypotheses.
+
+Unsupported conclusions from this experiment alone include recovery of
+either factor, construction of the full labelled graph, a probability of
+factoring success equal to the exact-join rate, a growing fraction of all
+operand bits determined as width grows, or a general factoring speedup.
+
+The mathematically meaningful next extension must determine an additional
+graph invariant from N, with a proved information content and construction
+cost. Repeating the same four-valued observation on larger inputs improves
+implementation evidence, but does not enlarge the observation itself.
+
+6. SEPARATE POSITIVE CONDITIONAL REFINEMENTS
+============================================
+The new ProductResidueLifts Lean module proves two additional observables:
+
+  N mod 8 in {3,5}  implies H mod 16 = (N mod 16)-1;
+  N mod 16 in {3,13} implies H mod 32 = (N mod 32)-1.
+
+These are conditional identities for arbitrary natural operands satisfying
+the stated product condition, which itself forces both operands to be odd.
+They determine four or five low XOR bits respectively, including the zero
+lowest bit. They do not assert the unqualified modulo-16 identity disproved
+by the earlier counterexample, and do not assert a lift to all precisions.
+
+These refined outputs use additional product bits. Their output capacity
+is therefore not restricted by Section 2's four-class theorem about the
+original modulo-eight observation. Their hypotheses lie within the two
+classes where the join coordinate was already exact, so they increase the
+known XOR precision without creating a new exact-join conclusion for the
+residue-one branch.
+
+If included in the larger-input experiment, record eligible case counts
+and correctness separately for each conditional identity. Do not score an
+ineligible sample as a failure or silently extend the rule to that sample.
+Feature timings should state whether they include these additional checks.

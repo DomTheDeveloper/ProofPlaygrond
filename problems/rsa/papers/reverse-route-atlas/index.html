@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Dom the Developer">
+<meta name="description" content="A complete low-bit reverse-route atlas, Lean-verified shortest-path theorems, and an optimal finite three-bit decoder.">
+<title>Exact Routes for Reverse Prime Multiplication | Dom the Developer</title>
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/reverse-route-atlas/">
+<style>
+:root{color-scheme:light;--ink:#202b38;--muted:#536070;--blue:#164b72;--rule:#d6dce1}
+*{box-sizing:border-box}body{max-width:58rem;margin:auto;padding:2rem 1.25rem 3rem;color:var(--ink);background:#fff;font:1.08rem/1.65 Georgia,serif}
+a{color:var(--blue);text-underline-offset:.2em}a:focus-visible{outline:2px solid;outline-offset:4px}h1,h2{line-height:1.18}h1{font-size:clamp(2rem,5vw,3.1rem);margin:1.2rem 0 .7rem}h2{font-size:1.55rem;margin-top:2rem}header{border-bottom:2px solid var(--rule);padding-bottom:1.3rem}.byline{color:var(--muted);font-style:italic}.files{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;font-family:system-ui,sans-serif;font-size:.95rem}.lead{font-size:1.2rem}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;border-block:1px solid var(--rule);padding:1rem 0;margin:1.5rem 0}.facts strong{display:block;font:700 1.7rem/1.25 system-ui,sans-serif}.facts span{font-size:.95rem;color:var(--muted)}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:1rem}th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--rule)}.table{overflow-x:auto}code{font-size:.93em}li{margin:.5rem 0}footer{border-top:1px solid var(--rule);margin-top:2rem;padding-top:1rem;font-size:.95rem} @media(max-width:36rem){.facts{grid-template-columns:1fr}.facts strong{display:inline-block;min-width:5rem}}
+</style>
+</head>
+<body>
+<nav class="files" aria-label="Breadcrumb"><a href="../../">RSA research</a><a href="../../../../">Mathematics work</a><a href="https://domthedeveloper.com/">Dom the Developer</a></nav>
+<header>
+<h1>Exact Routes for Reverse Prime Multiplication</h1>
+<p class="byline">A low-bit atlas and verified next-bit structure<br>by Dom the Developer · December 2, 2026</p>
+<p class="lead">Every shortest route is a permutation of its differing bits. The complete atlas turns that structure into exact small graphs, formal proofs, and a current-word-only decoder for all distinct prime pairs below eight.</p>
+<nav class="files" aria-label="Publication files">
+<a href="paper.pdf">Read the paper</a><a href="paper.tex">LaTeX source</a>
+<a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/lean/projects/reverse-route-atlas">Lean proofs</a>
+<a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/code/reverse-route-atlas">Reproduce</a>
+<a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/artifacts/reverse-route-atlas">Data and verification</a>
+</nav>
+</header>
+<main>
+<div class="facts"><div><strong>1,632,333</strong><span>explicit shortest paths</span></div><div><strong>132</strong><span>public Lean theorems audited</span></div><div><strong>17</strong><span>edges in the three-bit decoder</span></div></div>
+<h2>What is proved</h2>
+<p>The Lean 4.35.0 development proves the exact <code>h!</code> count of distinct shortest vertex paths, the unique valid mask under the prime-product promise, the separated encoding's one-extra-flip overhead, and all-width low-bit multiplication and lifting identities. It includes a complete finite decoder and its minimum total traversal length.</p>
+<p>The build has 141 theorem declarations, including private supporting lemmas. All 132 public declarations are audited, with only Lean's standard logical foundations among their dependencies. Seven public foundation theorems are reused from the earlier prime-graph paper.</p>
+<h2>A complete three-bit decoder</h2>
+<p>The coordinate order <strong>1, 4, 5, 2, 3</strong> gives disjoint shortest routes. One fixed function of the current six-bit word follows these edges and fixes their terminals.</p>
+<div class="table"><table><thead><tr><th>Product</th><th>Factors</th><th>Route</th></tr></thead><tbody>
+<tr><td>6</td><td>3, 2</td><td>6 → 22 → 18 → 26</td></tr>
+<tr><td>10</td><td>5, 2</td><td>10 → 42</td></tr>
+<tr><td>14</td><td>7, 2</td><td>14 → 30 → 62 → 58</td></tr>
+<tr><td>15</td><td>5, 3</td><td>15 → 47 → 43</td></tr>
+<tr><td>21</td><td>7, 3</td><td>21 → 23 → 55 → 51 → 59</td></tr>
+<tr><td>35</td><td>7, 5</td><td>35 → 33 → 49 → 53 → 61</td></tr>
+</tbody></table></div>
+<p>There are 23 used words and 17 active edges. Every promised input finishes within four one-bit steps. The terminal is <code>8p + q</code>, so both factors fit in the original word. Lean proves that any competing six-path family between these endpoints needs at least 17 total edges.</p>
+<h2>The next proved step</h2>
+<p>For every bit depth, choosing the next bit of one compatible odd operand prefix uniquely determines the next bit of its partner by an explicit formula. The fifth partner-bit identity is now proved at arbitrary operand sizes. A separate theorem shows that the full modular partner map is non-affine at every width of at least seven bits.</p>
+<h2>Measured scope and remaining conjectures</h2>
+<p>The catalog covers all 2,126 width-specific distinct prime pairs with operand slots of two through eight bits. It lists every path through width five, every shortest-interval vertex and edge through width six, and exact subset descriptions at the larger widths.</p>
+<p>The complete schedule audit finds 42 successful raw three-bit coordinate orders out of 720; no fixed order succeeds at width four. Those are Python measurements. The positive decoder itself is Lean checked.</p>
+<p>The exact all-width Boolean-degree pattern and a uniformly efficient general selector of the factor mask remain open. The finite decoder was constructed from known small pairs. Its product-only runtime input does not establish an efficient all-width construction.</p>
+<p><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/papers/reverse-route-atlas/CLAIMS.md">Read the claim-by-claim scope register</a> · <a href="../../artifacts/reverse-route-atlas/lean-verification.json">Lean verification receipt</a></p>
+</main>
+<footer><p>Prepared with AI assistance. Public byline: Dom the Developer.</p><a href="https://github.com/DomTheDeveloper/math">Repository</a> · <a href="../reversible-prime-graphs/">Earlier reversible existence theorem</a></footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+import SmallWidthCircuits
+
+#print axioms SmallWidthCircuits.width_two_one_gate
+#print axioms SmallWidthCircuits.width_two_forward
+#print axioms SmallWidthCircuits.width_two_backward
+#print axioms SmallWidthCircuits.width_two_zero_gates_fail
+#print axioms SmallWidthCircuits.width_three_eight_gates
+#print axioms SmallWidthCircuits.width_three_all_gates_valid
+#print axioms SmallWidthCircuits.width_three_forward_check
+#print axioms SmallWidthCircuits.width_three_backward_check
+#print axioms SmallWidthCircuits.width_three_output_bound
+#print axioms SmallWidthCircuits.width_three_backward_forward
+#print axioms SmallWidthCircuits.width_three_forward_backward
+#print axioms SmallWidthCircuits.required_bit_two_flip
+#print axioms SmallWidthCircuits.only_all_ones_covers_required_flip
+#print axioms SmallWidthCircuits.unconditional_flip_is_different
