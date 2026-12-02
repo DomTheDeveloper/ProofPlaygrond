@@ -1,0 +1,82 @@
+ALGEBRAIC PATTERNS AND FINITE FIT AUDIT
+By Dom the Developer
+
+1. Exact low-bit equations for odd operands
+
+Write p=1+2a+4b+8c and q=1+2d+4e+8f modulo16, with all six variables
+bits. Multiplication gives
+pq=1+2(a+d)+4(b+e+ad)+8(c+f+ae+bd) modulo16.
+Use a+d=(a XOR d)+2ad. The two contributions4ad add to8ad. Then use
+b+e=(b XOR e)+2be. Therefore
+pq=1+2(a XOR d)+4(b XOR e)
+   +8(c XOR f XOR ((a XOR b) AND (d XOR e))) modulo16.
+Consequently, for arbitrary odd integers and LSB-indexed bits,
+N1=p1 XOR q1,
+N2=p2 XOR q2,
+N3=p3 XOR q3 XOR ((p1 XOR p2) AND (q1 XOR q2)).
+These equations are exact, but still relate unknown factor bits.
+
+2. An affine reversible map already fails on four odd-prime pairs
+
+At slot width4, use (7,3),(7,5),(11,3),(11,5). The packed input words
+115,117,179,181 XOR to0. Products21,35,33,55 XOR to32. Any affine map
+A*x+c over GF(2) preserves an even-length zero-XOR relation. Therefore
+no affine map sends all these packed inputs to their products. In
+particular, a reversible NOT/CNOT-only circuit cannot realize the full
+prime promise at width4. Some nonlinear operation is necessary. The
+same rectangular argument applies to the modified lower-field encoding.
+
+3. Sharp ordinary-polynomial relation degree bound
+
+Let r1<...<rm be distinct positive primes. If nonzero H(X,Y) in Q[X,Y]
+vanishes at every (p*q,p) for p>q chosen from this set, then its total
+degree is at least m-1. This is sharp: product(Y-r_i, i=2,...,m) works.
+
+Proof by induction. Assume deg(H)<=m-2. The univariate polynomial
+H(r1*t,t) has m-1 distinct roots r2,...,rm and degree at most m-2, so it
+is identically zero. Thus X-r1*Y divides H. Write H=(X-r1*Y)*G. At every
+remaining pair p>q>r1, the removed factor is p*(q-r1), which is nonzero,
+so G vanishes on all pairs from the remaining m-1 primes. But G has
+degree at most m-3, contradicting induction. The one-prime base case
+has no constraints and minimum degree0. QED.
+
+For the smaller factor Y=q, the same proof peels factors Y-r1. For the
+sum Y=p+q, it peels factors X-r1*Y+r1^2; their value on a remaining pair
+is (p-r1)*(q-r1), nonzero. Both variants have the same sharp lower bound
+m-1. A sharp sum relation is product(X-r_j*Y+r_j^2, j=1,...,m-1).
+
+Choosing arbitrarily many primes proves there is no fixed nonzero
+bivariate polynomial H(N,p)=0, H(N,q)=0, or H(N,p+q)=0 valid for every
+distinct prime pair. Fixed rational formulas are excluded as a special
+case. This does not exclude bitwise, modular, floor, recursive, or
+width-dependent formulas, or equations retaining both unknown factors.
+
+The prime number theorem gives m~2^n/(n*ln2) for primes below2^n.
+Primary reference: https://dlmf.nist.gov/27.12, equations27.12.4-5.
+Thus the ordinary-polynomial relation degree bound grows exponentially
+with slot width. Polynomial degree is NOT a lower bound on arithmetic
+circuit size: repeated squaring can represent enormous degree compactly.
+
+4. Exact finite interpolation
+
+For K distinct products N_i and known outputs y_i, Lagrange interpolation
+produces P(X)=sum_i y_i product_{j!=i}((X-N_j)/(N_i-N_j)), degree<=K-1.
+It uses all K known input-output records. A finite fit is not evidence
+for an efficient N-only rule or extrapolation beyond its data domain.
+
+For slot widths n=3,4,5,6, the complete domains have K=6,15,55,153 pairs.
+Exact rational interpolation of the larger factor, smaller factor, and
+sum has degree K-1 in every case. The checker verifies every fitted
+value and records exact Newton-basis coefficient sizes. At n=6, the
+larger-factor fit has Newton denominators up to5038 bits; this describes
+that representation, not a universal storage lower bound.
+
+If N_i<2^(2n), each individual Lagrange denominator is at most
+2^(2n*(K-1)) in absolute value. The Vandermonde product is a common
+denominator with O(n*K^2) bits. Polynomial evaluation and construction
+must charge coefficient bit lengths, not just a count of arithmetic
+symbols. These are safe upper bounds, not mandatory representation costs.
+
+Files: check_polynomial_patterns.py and polynomial_audit_results.json.
+These are bounded exact checks on known small prime pairs, not large
+factor recovery or an efficiency breakthrough.
