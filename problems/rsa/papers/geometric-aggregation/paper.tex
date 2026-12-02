@@ -1,0 +1,1333 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr,placeins}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Geometric aggregation}\rhead{\small Proofs and bounded evidence}\cfoot{\thepage}
+\setlength{\headheight}{14pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\MR}{\mathsf M_R}
+\newcommand{\mi}{\mathsf M_{\mathrm{int}}}
+\hypersetup{pdftitle={Geometric Aggregation and the Cost of Curved Centers},pdfauthor={Dom the Developer}}
+\title{\textbf{Geometric Aggregation and the Cost of Curved Centers}\\[0.3em]
+\large Exact box products, measured rectangular gains, and quadratic phases}
+\author{Dom the Developer}\date{December 2, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+We develop scalar products that aggregate several coefficient directions
+from a short algebraic description. A rectangular geometric product of
+$K$ terms reduces to polynomial construction and evaluation at size
+$O(\sqrt K)$, including arbitrary aspect ratios. An implementation over
+a 40-bit composite modulus evaluates a $1024\times1024$ product in a
+median $8.511633$ ms, versus $163.084209$ ms for independent row-wise
+compressed products, with complete fresh construction charged.
+We extend the construction to geometric boxes, prove exact affine
+enclosures of square-root centers, and charge their window inflation.
+A separate reduction to published multivariate evaluation yields
+$K^{3/4+o(1)}\operatorname{poly}(\log N)$ bit time for quadratic-phase
+products; that imported evaluator is not implemented or timed here.
+The proofs and finite checks address scalar algebra and local coverage.
+A global coefficient cover with a competitive total cost, together with
+proper-divisor localization, remains to be established.
+\end{abstract}
+
+\section{The question resolved by this note}
+The preceding study compressed a long geometric row, but independent
+calls on many rows still paid for each row's construction. Here the
+input is a compact description of an entire family. We ask when its
+scalar product can be computed without expanding all its factors.
+The relevant products occur when weighted sums and dense offsets are
+converted into modular collision factors. The equality of a scalar
+product and the cost of finding a proper divisor from that product are
+different assertions.
+
+The following distinction governs every result below.
+\begin{center}
+\begin{tabular}{p{0.28\textwidth}p{0.62\textwidth}}
+\toprule
+Object & Result and evidence \\
+\midrule
+Geometric rectangle & Complete construction, bounded implementation,
+independent oracle checks, and three-method full-call measurements. \\
+Geometric box & Complete construction by balanced splitting and monic
+evaluation; bounded exact implementation and correctness evidence. \\
+Curved center patch & Public affine enclosure preserving every original
+dense window; construction, rounding and enlarged volume charged. \\
+Quadratic-phase product & Complete reduction to an explicitly cited
+multivariate bit algorithm; bounded reduction checks only. \\
+Global RSA recovery & No new recovery result is asserted. The previous
+ten fixed-budget 1024-bit trials remain a separate report. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The general polynomial and multipoint tools are established prior work.
+The purpose is to give complete reductions and cost accounting for the
+specific compact products considered here, and to record what the bounded
+implementation actually achieved. No claim of publication priority is made.
+The source and receipts accompany this note under the repository's
+\path{problems/rsa/code/geometric-aggregation/} and
+\path{problems/rsa/artifacts/geometric-aggregation/} directories.
+
+
+\section{Geometric rectangles with arbitrary aspect ratios}
+\subsection{Exact identity and construction}
+Let $R$ be a commutative ring with identity, let $u,v\in R^\times$, and
+let $c\in R$ be arbitrary. For nonnegative integers $A,B$, define
+\[
+ \mathcal R(c,u,v;A,B)
+ =\prod_{i=0}^{A-1}\prod_{j=0}^{B-1}(1-cu^iv^j).
+\]
+An empty product is one. Interchanging $(A,u)$ with $(B,v)$ preserves the
+product, so assume $1\le A\le B$ in the nonempty case. Put
+\[
+ s=\left\lfloor\sqrt{B/A}\right\rfloor,\qquad
+ t=\lfloor B/s\rfloor,\qquad r=B-st,\qquad d=As.
+\]
+The implementation obtains $s$ exactly as
+$\operatorname{isqrt}(\lfloor B/A\rfloor)$.
+
+\begin{theorem}[Rectangular blocking]
+Define the degree-$d$ polynomial and the unit ratio
+\[
+ P(X)=\prod_{i=0}^{A-1}\prod_{j=0}^{s-1}(1-u^iv^jX),
+ \qquad \gamma=v^s.
+\]
+Then
+\begin{equation}\label{rectangle:eq:partition}
+ \mathcal R(c,u,v;A,B)=
+ \left(\prod_{k=0}^{t-1}P(c\gamma^k)\right)
+ \left(\prod_{i=0}^{A-1}\prod_{j=0}^{r-1}
+       (1-cu^iv^{st+j})\right).
+\end{equation}
+This identity requires neither an inverse of $c$ nor distinct geometric
+evaluation points.
+\end{theorem}
+\begin{proof}
+In the first product, each block index $k$ supplies exactly the factors
+with long-axis exponents $sk,\ldots,sk+s-1$, for every short-axis
+index $i$. These disjoint intervals partition $0,\ldots,st-1$.
+The second product supplies $st,\ldots,B-1$ once each. This partitions
+the original rectangle without overshoot, including $r=0$.
+\end{proof}
+
+The polynomial is constructed without first listing its roots. For a seed
+polynomial $F$, a unit $w$, and an integer $h\ge0$, set
+\[
+ T_h(X)=\prod_{i=0}^{h-1}F(w^iX).
+\]
+With $T_0=1$ and $T_1=F$, the recurrences
+\[
+ T_{2h}(X)=T_h(X)T_h(w^hX),\qquad
+ T_{2h+1}(X)=T_{2h}(X)F(w^{2h}X)
+\]
+construct $T_h$ by recursive doubling and one possible odd extension.
+Every scaling $F(zX)$ multiplies coefficient $F_\ell$ by $z^\ell$;
+successive powers use counted ring products. Apply this routine first
+to $F(X)=1-X$, $w=v$, $h=s$, and then to that result with $w=u$, $h=A$.
+The leading coefficient is a unit, so the constructed polynomial has
+exactly degree $d$ even over a composite ring.
+
+To absorb $c$, form $P(cX)$ by coefficient scaling. Its degree may drop
+when $c$ is a nonunit; its values remain correct. Geometric evaluation
+uses the existing chirp-convolution identity and inverts only $\gamma$.
+The algorithm does not invert $c$, leading coefficients, or point
+differences. It therefore handles $c=0$, repeated points, $u=1$, $v=1$,
+even moduli, and zero divisors. There is no early return on a zero result.
+
+\subsection{Unbalanced dimensions and exact implementation caps}
+\begin{proposition}\label{rectangle:prop:bounds}
+For $K=AB>0$, the preceding parameters satisfy
+\[
+ d\le\sqrt K,\qquad t\le2\sqrt K,\qquad Ar<d.
+\]
+Under $K\le2^{20}$ this gives $d\le1024$ and $t\le2048$.
+The complete full-block evaluation can use at most two calls to the
+unchanged evaluator with degree plus point count at most $2048$.
+\end{proposition}
+\begin{proof}
+Write $x=\sqrt{B/A}\ge1$. Since $\lfloor x\rfloor\le x$, we have
+$d=A\lfloor x\rfloor\le\sqrt{AB}$. Also
+$\lfloor x\rfloor\ge x/2$ for $x\ge1$, giving
+$t\le B/s\le2\sqrt{AB}$. Finally $0\le r<s$ implies $Ar<As=d$.
+Each call allows $2048-d\ge1024$ points. A list of at most $2048$
+block values therefore needs at most two chunks.
+\end{proof}
+
+For a chunk beginning at block offset $o$, evaluate
+$P(c\gamma^oX)$ at $1,\gamma,\ldots,\gamma^{h-1}$.
+After a chunk of length $h$, coefficient scaling by $\gamma^h$ prepares
+the next one. These powers and scalings are charged. The nominal degree
+$d$ fixes chunk sizes even if a nonunit $c$ lowers the effective degree.
+The tail uses the exact initial argument $c\gamma^t$, then recurrences
+in $u$ and $v$, and contains fewer than $\sqrt K$ factors.
+
+In particular $A=1$, $B=2^{20}$ uses a degree-$1024$ block and $1024$
+evaluations, rather than constructing a polynomial of degree $2^{20}$.
+The same bound holds after swapping an initially longer first axis.
+Some intermediate rectangles require two capped evaluation calls; this
+does not change the asymptotic size of the constructed objects.
+
+If polynomial multiplication of size $z$ costs $M_R(z)$, with the usual
+regularity $M_R(z)/z$ nondecreasing, the construction recurrences sum to
+$O(M_R(d))$ ring work. The two evaluations and all scalings cost
+$O(M_R(d+t)+d+t+\log K)$, plus unit-inversion and input-validation work;
+the tail adds $O(d)$ ring operations. Consequently the arithmetic size is
+$O(\sqrt K)$ rather than $K$, with multiplication costs charged at that
+size. For the actual packed backend, operand sizes are
+$O(\sqrt K(\log N+\log K))$ bits; their integer multiplication,
+packing, coefficient reductions, and scalar operations must be charged.
+No quasi-linear bound for Python's bigint implementation is asserted.
+
+\subsection{Audit, counters, and frozen measurement design}
+The implementation is \path{rectangular_product.py}. It enforces
+$2\le N\le2^{40}$, $0\le A,B\le2^{20}$, $AB\le2^{20}$, and unit
+$u,v$, including for an empty rectangle. It imports the existing
+polynomial and geometric kernels unchanged. Every call constructs a
+fresh block polynomial; there is no cache between calls.
+
+The audit in \path{rectangular_audit.py} compares the result with an
+independent oracle using modular powers for each pair $(i,j)$. It passed
+7,154 exhaustive small product cases, 300 signed random cases and axis
+swaps, 120 independent coefficient-construction checks, ten near-cap
+rectangles, four targeted boundary cases, and thirty invalid-input
+rejections. These counts overlap where explicitly stated. The small
+suite includes 2,548 nonunit-$c$ cases and 1,898 empty rectangles.
+All 314 instrumented calls reconcile independently traced scalar calls
+with the construction, setup, scaling, geometric, and tail categories.
+The results and source hashes are in \path{rectangular_audit_results.json}.
+
+Kernel counters record actual modular products, polynomial multiplications,
+packed operand sizes, and packing/unpacking bytes. Geometric counters
+record inversions, chirps, powers, and output weights. Rectangle counters
+record construction and argument scaling, block layout, both chunks,
+setup powers, and every tail factor. Category counts partition scalar
+products already in the kernel total and must not be added a second time.
+These are arithmetic-work counters, not counts of every interpreter
+instruction or memory allocation.
+
+The fixed plan \path{rectangular_benchmark_plan.json} uses ten rectangles
+at or just below $2^{20}$ factors, ranging from $1\times2^{20}$ to
+$1024\times1024$, including nonempty tails and two-chunk cases.
+All methods receive the same public constants
+\[
+ N=1000003\cdot1000033=1000036000099,\quad c=5,\quad u=4,\quad v=9.
+\]
+The two small primes are checked by direct trial division in the audit.
+Both are $3$ modulo $5$, and Euler's criterion is checked to show that
+$5$ is a nonresidue modulo each. Since $4$ and $9$ are unit squares,
+every $1-5\cdot4^i9^j$ is a unit. The unit $c$ also prevents polynomial
+degree collapse. These known-factor constants define an algebra test;
+they are not recovered factors.
+
+One warmup per method precedes three paired repetitions, rotating the
+three-method order so that each method is measured first once.
+The timed public calls include fresh validation and all construction,
+setup, evaluation, output multiplication, and tail work. The direct
+streaming baseline is an inlined recurrence with the same bounds and validation,
+performing $2AB-1$ modular products for nonempty input. No method
+stops on a zero result. A third control aggregates $A$ independent calls
+to the unchanged \path{q_pochhammer_value}, each of length $B$.
+Every row's fresh polynomial, input validation, and geometric setup is
+included, as are the outer product and successive row arguments.
+This control is independent row-wise batching; it is not claimed to be
+an optimized baseline that shares construction globally across rows.
+It is checked against 300 independent small oracles and all ten large
+benchmark products. Counters and correctness comparisons occur outside
+timed intervals; raw samples, medians, paired ratios, and source hashes
+are retained by \path{rectangular_benchmark.py}. Timing begins only after
+the coordinator releases the shared computational window. The recorded run
+used Python 3.12.16 on the shared Linux host; no competing team experiment
+or compilation was run during its timing window.
+
+\subsection{Recorded results}
+All three implementations returned the same scalar on every measured
+rectangle. Table~\ref{rectangle:tab:measurements} reports the actual measurements,
+with raw nanosecond samples and per-repetition ratios retained in
+\path{rectangular_benchmark_results.json}. The rectangular method's
+medians range from $8.511633$ to $10.795166$ milliseconds.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rr rrr rr}
+\toprule
+$A$ & $B$ & Rectangle (ms) & Row-wise (ms) & Stream (ms) & Row/rect. & Stream/rect. \\
+\midrule
+1 & 1,048,576 & 8.986058 & 9.036945 & 257.841046 & 1.006 & 28.693 \\
+2 & 524,288 & 9.094262 & 12.636743 & 244.748460 & 1.390 & 26.912 \\
+16 & 65,536 & 9.125959 & 25.620228 & 249.896362 & 2.807 & 27.383 \\
+64 & 16,384 & 8.781630 & 48.737522 & 235.797715 & 5.550 & 26.851 \\
+256 & 4,096 & 9.311709 & 99.645001 & 245.165419 & 10.701 & 26.329 \\
+512 & 2,048 & 8.976854 & 136.082313 & 265.889710 & 15.159 & 29.619 \\
+700 & 1,497 & 10.795166 & 168.428171 & 226.671395 & 15.602 & 20.997 \\
+513 & 2,044 & 8.957704 & 135.759936 & 229.622130 & 15.156 & 25.634 \\
+37 & 28,339 & 9.449656 & 42.095873 & 233.853679 & 4.455 & 24.747 \\
+1,024 & 1,024 & 8.511633 & 163.084209 & 226.296099 & 19.160 & 26.587 \\
+\bottomrule
+\end{tabular}
+\caption{Median of three full calls on the frozen 40-bit algebra corpus. All construction and setup are charged; the row-wise control performs independent unchanged $q$-Pochhammer calls.}
+\label{rectangle:tab:measurements}
+\end{table}
+
+
+At $1024\times1024$, aggregation across both axes reduced the measured
+median from $163.084209$ milliseconds for independent row-wise batching
+to $8.511633$ milliseconds, a ratio of $19.16$. The streaming median was
+$226.296099$ milliseconds, a ratio of $26.59$. At $1\times2^{20}$,
+the rectangular and row-wise methods perform essentially the same
+algebra: $8.986058$ and $9.036945$ milliseconds are effectively equal
+at the precision warranted by three repetitions. A tiny difference there
+is not evidence of a distinct algorithmic advantage.
+
+The near-cap $700\times1497$ and $513\times2044$ cases actually used
+two geometric chunks. The $37\times28339$ case actually processed
+$592$ tail factors. Thus the measured comparison includes both rounding
+effects and the charged tail, not only exact square blockings.
+For the $1024\times1024$ case, the rectangular call recorded $15{,}446$
+scalar modular products and eight packed integer products, versus
+$556{,}031$ scalar products and $3{,}072$ packed products across the
+independent row calls. Packed products have different operand sizes;
+these counts are not a unit-cost arithmetic speedup claim.
+
+The source, plan, runner, audit, and three unchanged imported kernels
+were hash-frozen before the first timing measurement. The rectangular
+source SHA-256 is
+\begin{center}\footnotesize\ttfamily
+f8fbfb4d0f6c8a08010eeb3a3865270e85807c2dc1116f7e39c95610c8e42daf
+\end{center}
+These results establish an advantage for this scalar rectangular algebra
+on the declared corpus. Three repetitions on one shared host do not
+establish hardware-independent performance or scalability beyond the
+implementation's explicit bounds.
+
+\paragraph{Scope.}
+The rectangle construction is a scalar algebra primitive. The following
+sections give geometric-box extensions and certified local enclosures of
+curved centers. A globally economical coefficient decomposition and
+proper-divisor localization remain separate requirements.
+
+\FloatBarrier
+
+\section{Geometric boxes over composite rings}
+\subsection{Statement and corner conventions}
+Let $R$ be a commutative ring with identity, and fix a dimension $h$.
+For arbitrary $c,u_1,\ldots,u_h\in R$ and nonnegative integer lengths
+$n_1,\ldots,n_h$, define
+\[
+ \mathcal B(c;\mathbf u,\mathbf n)
+ =\prod_{0\le k_i<n_i}\left(1-c\prod_{i=1}^h u_i^{k_i}\right),
+ \qquad V=\prod_{i=1}^h n_i.
+\]
+No $u_i$ or $c$ is required to be invertible. Exponent zero has the
+usual ring meaning $u^0=1$, including $u=0$.
+If any side length is zero, the index set is empty, $V=0$, and the
+answer is $1$. If $h=0$, the index set has one empty tuple, $V=1$, and
+the answer is $1-c$. More generally $V=1$ also gives $1-c$ because all
+positive side lengths then equal one.
+
+Write $\MR(z)$ for the ring-operation cost of multiplying polynomials
+of size $O(z)$. Assume the usual regularity: $\MR(z)/z$ is nondecreasing,
+$\MR(z)\ge z$, and $\MR(Cz)=O_C(\MR(z))$ for every fixed $C$.
+This notation charges polynomial multiplication; it does not regard a
+packed integer product as a unit-cost operation.
+
+\begin{theorem}\label{box:thm:box}
+For fixed $h$ and $V\ge2$, the box product can be computed without
+ring-element inversion in
+\[
+ O\!\left(\MR(\lceil\sqrt V\rceil)\log(V+1)
+       +h\sqrt V+\log^2(V+1)\right)
+\]
+ring operations, plus integer work for the side-length parameters.
+The total number of explicitly enumerated baby weights and giant
+evaluation points is $O(\sqrt V)$. Storage of full product trees can be
+bounded by $O(\sqrt V\log(V+1))$ ring elements for fixed $h$.
+If $\MR(z)=\widetilde O(z)$ is available over the ring, the ring cost
+is $\widetilde O(\sqrt V)$. The theorem includes composite modular
+rings, repeated points, zero divisors, and zero bases.
+\end{theorem}
+
+\subsection{An exact split of the index box}
+Assume $V>1$ and every side length is positive. Put $L=\lfloor\sqrt V\rfloor$.
+Choose the first axis $j$ for which
+\[
+ P=\prod_{i<j}n_i\le L,
+ \qquad Pn_j>L.
+\]
+Such an axis exists because the complete prefix product is $V>L$.
+Define
+\[
+ s=\lfloor L/P\rfloor,\quad t=\lfloor n_j/s\rfloor,
+ \quad r=n_j-st,\quad Q=\prod_{i>j}n_i,\quad D=Ps,\quad J=tQ.
+\]
+Here $1\le s<n_j$, $t\ge1$, and $0\le r<s$.
+The baby index set uses every earlier axis and $0\le e<s$ on axis $j$.
+For each baby index $\beta$, let
+\[
+ w_\beta=c\left(\prod_{i<j}u_i^{k_i}\right)u_j^e,
+ \qquad
+ F(X)=\prod_\beta(1-w_\beta X).
+\]
+There are $D$ baby indices. The giant points, with their multiplicities,
+are
+\[
+ g_{\ell,\mathbf k}=u_j^{s\ell}\prod_{i>j}u_i^{k_i},
+ \qquad 0\le\ell<t,\quad 0\le k_i<n_i\ (i>j),
+\]
+and number $J$.
+
+\begin{lemma}[Full blocks and remainder strip]\label{box:lem:split}
+With $\mathbf n'$ obtained by replacing $n_j$ by $r$, the exact identity is
+\[
+ \mathcal B(c;\mathbf u,\mathbf n)
+ =\left(\prod_{\ell,\mathbf k}F(g_{\ell,\mathbf k})\right)
+   \mathcal B(cu_j^{st};\mathbf u,\mathbf n').
+\]
+The last factor can be omitted when $r=0$. If $r>0$, its volume
+$V'=PrQ$ satisfies $V'<V/2$.
+\end{lemma}
+\begin{proof}
+Multiplying one baby weight by one giant point yields
+$c\prod_{i\ne j}u_i^{k_i}u_j^{s\ell+e}$.
+The unique quotient--remainder representation $s\ell+e$ partitions
+axis-$j$ indices $0,\ldots,st-1$ into complete blocks. The shifted
+box supplies indices $st,\ldots,n_j-1$ once each. Every other axis is
+retained over its full range, so there is neither overlap nor overshoot.
+Since $r<s$ and $n_j=st+r\ge s+r$, one has $2r<n_j$, hence
+$V'/V=r/n_j<1/2$.
+\end{proof}
+
+The construction enumerates only $D$ baby weights and $J$ giant points.
+It never enumerates their $DJ$ pairwise products. Powers needed for
+$\gamma=u_j^s$ and the remainder shift $u_j^{st}=\gamma^t$ are
+computed by binary powering and charged explicitly.
+
+\subsection{Monic trees remove every unit-base assumption}
+Build the monic polynomial
+\[
+ H(Y)=\prod_\beta(Y-w_\beta)=\sum_{a=0}^D h_aY^a
+\]
+by a product tree, and reverse its $D+1$ coefficients:
+\[
+ F(X)=\sum_{a=0}^D h_{D-a}X^a
+     =\prod_\beta(1-w_\beta X).
+\]
+This is an identity of coefficients. It does not evaluate $X^{-1}$ or
+invert a baby weight. The monic $H$ has degree $D$; the reversed $F$
+may have smaller degree when weights are zero divisors, which causes
+no difficulty.
+
+For the giant points, build a separate tree of the monic factors $X-g$.
+Reduce $F$ modulo the root polynomial and then modulo each child
+polynomial down the tree. At a leaf $X-g$, the constant remainder is
+exactly $F(g)$. These steps remain valid if points coincide or if their
+differences are nonunits.
+
+For completeness, division by a monic polynomial needs no inversion of
+a ring element. Its reversed coefficient series has constant term one.
+Starting from $I=1$, the Newton update
+\[
+ I\longmapsto I(2-G_{\mathrm{rev}}I)\pmod{X^{2m}}
+\]
+doubles the known inverse-series precision $m$. The new error is the
+square of the old error, so this also works in characteristic two;
+there is no division by $2$. Reversed quotient multiplication, exact
+zero padding to the quotient length, and reversal then give the monic
+quotient and remainder. This uses only ring additions and products.
+The formal series inversion is different from requiring the inverse
+of an arbitrary residue. The implemented kernel performs the former,
+and the box algorithm never requests the latter.
+
+\subsection{Complete size and cost bounds}
+\begin{lemma}\label{box:lem:sizes}
+At every nontrivial recursive node,
+\[
+ \frac{L}{2}\le D\le L\le\sqrt V,
+ \qquad J\le\frac VD\le4\sqrt V.
+\]
+Consequently $D+J\le5\sqrt V$.
+\end{lemma}
+\begin{proof}
+Since $P\le L$, the real number $x=L/P$ is at least one and
+$\lfloor x\rfloor\ge x/2$. Hence
+$D=P\lfloor L/P\rfloor\ge L/2$, while $D\le L$ is immediate.
+The full blocks contain $DJ=PstQ\le Pn_jQ=V$ indices, giving
+$J\le V/D$. For $V\ge2$, $L\ge\sqrt V/2$, so
+$D\ge\sqrt V/4$ and $J\le4\sqrt V$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{box:thm:box}]
+Product-tree construction and monic multipoint evaluation at a node cost
+\[
+ O\bigl(\MR(D+J)\log(D+J+1)\bigr).
+\]
+This includes constructing both trees and their coefficients. Enumerate
+a geometric Cartesian box by walking each axis with successive
+multiplications, carrying the current partial weight to the next axis.
+For positive lengths $m_1,\ldots,m_a$, the number of such multiplication
+updates is exactly
+\[
+ \sum_{i=1}^a (m_i-1)\prod_{b<i}m_b
+ =\prod_{i=1}^a m_i-1.
+\]
+Thus baby and giant enumeration use $D-1$ and $J-1$ ring products,
+respectively, and $O(h(D+J))$ traversal work. Multiplying the evaluated
+values costs $J$ further products. Reversing coefficients is linear
+data movement. The two possible binary powers and the shifted remainder
+argument cost $O(\log(V+1))$ ring products per node.
+
+Only one remainder strip recurses. By Lemma~\ref{box:lem:split}, successive
+nonzero volumes satisfy $V_a<V/2^a$. Therefore
+\[
+ \sum_a\sqrt{V_a}\le
+ \frac{\sqrt V}{1-2^{-1/2}},
+ \qquad \text{number of nodes}=O(\log(V+1)).
+\]
+Lemma~\ref{box:lem:sizes} proves the claimed total enumeration bound.
+The regularity of $\MR$ bounds the geometric sum of the polynomial
+costs by $O(\MR(\lceil\sqrt V\rceil)\log(V+1))$.
+All binary-power work sums to $O(\log^2(V+1))$. Prefix selection
+uses $O(h)$ integer operations per node, including an integer square
+root and exact quotient/remainder operations on $O(\log V)$-bit
+parameters; these are additional charged integer work. The tree storage
+bound follows by summing the polynomial lengths at each tree level.
+Retaining parent coefficient arrays during the remainder recursion
+adds only another geometrically decreasing $O(\sqrt V)$ term.
+\end{proof}
+
+Over $R=\mathbb Z/N\mathbb Z$, carry-safe Kronecker packing represents
+degree-$z$ polynomial products by integers of
+$O(z(\log N+\log z))$ bits. A valid backend cost must include
+\[
+ \mi\bigl(O(z(\log N+\log z))\bigr)
+\]
+and all packing, unpacking, coefficient reductions, and scalar ring
+operations. With appropriate asymptotically fast integer multiplication
+and division, the complete bit bound is
+$\widetilde O(\sqrt V(\log N+\log V))$ for fixed dimension and
+residue-form input. Normalizing larger input representatives is an
+additional input-size cost. The implemented Python bigint backend
+does not, by its mere use, establish this asymptotic fast-backend bound.
+No Python timing claim is made for the box implementation.
+
+\subsection{The coefficient--coefficient--offset connection}
+\begin{corollary}[One supplied three-dimensional patch]
+For side lengths $A,B,C$, the scalar product
+\[
+ \prod_{0\le i<A}\prod_{0\le j<B}\prod_{0\le k<C}
+   (1-cu^iv^jw^k)
+\]
+has the bound of Theorem~\ref{box:thm:box} with $V=ABC$.
+The offset axis is included in this volume; all three axes are aggregated
+in one invocation of the recursive construction.
+\end{corollary}
+
+For example, suppose an exact coefficient--coefficient--offset patch has
+an integral affine exponent
+$e(i,j,k)=e_0+\rho i+\sigma j+\tau k$.
+Its factors $1-\alpha^{e(i,j,k)}$ have the required form with
+\[
+ c=\alpha^{e_0},\quad u=\alpha^\rho,\quad
+ v=\alpha^\sigma,\quad w=\alpha^\tau.
+\]
+Negative exponents in this \emph{encoding} require a unit $\alpha$;
+all associated powering or inversion is preprocessing to be charged.
+The box evaluator itself takes the resulting ring values and needs no
+unit assumptions. For nonnegative exponents the same encoding is valid
+even for a nonunit $\alpha$.
+
+This corollary addresses evaluation of a supplied exact box. A nonlinear
+coefficient-dependent center is not thereby affine. Establishing the
+number and volume of boxes needed to represent or safely cover that
+family, proving lattice or residue-coordinate transformations, and
+charging their construction remain separate tasks. A scalar product also
+does not by itself specify how to locate a useful individual collision
+or resolve a trivial greatest common divisor. No global factoring bound
+or successful factor recovery follows from this box corollary alone.
+
+\subsection{Bounded implementation and verification}
+The separate source \path{box_product.py} imports the existing
+\path{PolynomialKernel} unchanged. Its interface enforces
+\[
+ 2\le N\le2^{40},\qquad 0\le h\le3,\qquad
+ 0\le n_i\le2^{20},\qquad V\le2^{20}.
+\]
+It accepts signed integer representatives, normalizes them modulo $N$,
+and performs no gcd-based unit tests. It distinguishes an empty axis
+from an empty axis list exactly as specified in the first section.
+
+At every node $D\le1024$ and $J\le4096$ by the conservative bounds
+above. Evaluation points are consumed in chunks of at most $2048$,
+the unchanged kernel's degree cap. Each chunk builds its own monic
+evaluation tree inside the call. Thus at most two chunks suffice per
+node, and no oversized polynomial or point list is passed to the
+kernel. Both chunk construction and repeated reduction of the baby
+polynomial are charged. The generic chunk helper is also independently
+checked at smaller artificial boundaries.
+
+The audit \path{box_product_audit.py} compares small inputs with direct
+modular powers at every index tuple. A separately written three-loop
+recurrence checks full-cap cases without polynomial arithmetic or the
+recursive partition. The saved \path{box_product_audit.json} records:
+\begin{itemize}
+ \item 2,040 exhaustive small modular-power cases, including 976 cases
+ with a nonunit base, 850 with a nonunit $c$, 1,248 empty index sets,
+ and 24 zero-dimensional cases; these categories overlap;
+ \item 300 signed random cases and 300 axis-reversal checks;
+ \item 40 agreements with the unchanged two-dimensional rectangle
+ implementation on its unit-base domain;
+ \item 20 arbitrary-point chunk checks with repeated and nonunit points;
+ \item eight full-cap or near-cap shapes and five targeted nonunit,
+ empty, and zero-dimensional boundary cases;
+ \item twelve public-input and two chunk-limit rejection checks.
+\end{itemize}
+All cases passed. All 313 instrumented calls reconcile independently
+traced scalar products with the baby enumeration, giant enumeration,
+powering, output aggregation, and remainder categories. Product-tree
+builds and leaves reconcile with those categories as well. The deepest
+targeted example used four remainder steps. Kernel gcd counts were zero.
+Kernel formal inverse-series counters can be nonzero because monic
+division uses the division-safe Newton construction described above.
+
+The audit checks every source hash in the existing rectangle freeze
+manifest; all frozen rectangle, q-Pochhammer, geometric, and polynomial
+files remain unchanged. The audited box source SHA-256 is
+\begin{center}\footnotesize\ttfamily
+bf21767f42e98be631c3f0b8798181425336ec0ee2094327209dc517eca6f619
+\end{center}
+There are no timing results for this implementation, no large-input
+fallback, no factor-recovery attempt, and no use of private factor data.
+
+\FloatBarrier
+
+\section{Certified affine replacements for curved centers}
+\subsection{Exact curvature and public bounds}
+Fix positive integers $N,a_0,b_0,A,B$ and integer vectors
+$v_1=(r_1,s_1),v_2=(r_2,s_2)$. The block is
+\[
+ a_{ij}=a_0+ir_1+jr_2,\qquad b_{ij}=b_0+is_1+js_2,
+ \qquad0\le i<A,\quad0\le j<B.
+\]
+Require positivity throughout its real rectangle; checking four corners
+suffices. Determinant $\pm1$ gives a unimodular lattice block. Set
+\[
+ f=2\sqrt{Nab},\quad\gamma=\sqrt{N/(a_0b_0)},\quad
+ T=\gamma(b_0a+a_0b).
+\]
+Let $a_-,b_-$ be the corner minima of $a,b$ and $\Delta_*$ the corner
+maximum of $|b_0a-a_0b|$.
+\begin{theorem}[Exact tangent certificate]\label{affine:aff:tangent}
+Throughout the block,
+\[
+ 0\le T-f=\frac{N(b_0a-a_0b)^2}{a_0b_0(T+f)}
+ \le\frac{\sqrt N\Delta_*^2}{4a_0b_0\sqrt{a_-b_-}}\le K,
+\]
+where $K$ is the least nonnegative integer with
+$16a_0^2b_0^2a_-b_-K^2\ge N\Delta_*^4$.
+\end{theorem}
+\begin{proof}
+Arithmetic--geometric mean gives $T\ge f>0$. Expansion gives
+$T^2-f^2=N(b_0a-a_0b)^2/(a_0b_0)$. Divide by $T+f$ and use
+$T+f\ge4\sqrt{Na_-b_-}$. A linear function and its negative attain
+rectangle maxima at corners. Squaring the resulting nonnegative bound
+gives the integer certificate, computable by exact square-root comparisons.
+\end{proof}
+\subsection{Directional rounding and exact window transfer}
+Write $T_{ij}=f_0+\beta_1i+\beta_2j$, where
+$f_0=2\sqrt{Na_0b_0}$ and $\beta_k=\gamma(b_0r_k+a_0s_k)$.
+Choose a nearest integer $c_0$ to $f_0$ and nearest integers $c_k$ to
+$\beta_k$, with a fixed tie rule. Define
+\[
+ L_{ij}=c_0+c_1i+c_2j,\quad
+ \epsilon_0=c_0-f_0,\quad\epsilon_k=c_k-\beta_k.
+\]
+Then $|\epsilon_0|\le1/2$, $|\epsilon_k|\le1/2$. Rounding directions
+directly avoids multiplying rounding errors by the lengths of basis vectors.
+Put
+\begin{align*}
+ e_-&=\epsilon_0+(A-1)\min(0,\epsilon_1)+(B-1)\min(0,\epsilon_2),\\
+ e_+&=\epsilon_0+(A-1)\max(0,\epsilon_1)+(B-1)\max(0,\epsilon_2)+K,\\
+ d_-&=\lceil-e_+\rceil,\qquad d_+=\lceil-e_-\rceil,\qquad D=d_+-d_-.
+\end{align*}
+\begin{theorem}[Coverage-preserving affine inflation]\label{affine:aff:transfer}
+Every block point satisfies
+\[
+ e_-\le L_{ij}-f(a_{ij},b_{ij})\le e_+,
+ \qquad d_-\le C(a_{ij},b_{ij})-L_{ij}\le d_+.
+\]
+For any integer $W\ge1$, every candidate of
+$[C(a_{ij},b_{ij}),C(a_{ij},b_{ij})+W-1]\cap\mathbb Z$ belongs to
+the window with integer affine center and common length
+\[
+ \boxed{C'_{ij}=L_{ij}+d_-,\qquad W'=W+D.}
+\]
+Moreover
+\[
+ 0\le D\le K+\left\lceil(A-1)|\epsilon_1|+(B-1)|\epsilon_2|\right\rceil
+ \le K+\left\lceil\frac{A+B-2}{2}\right\rceil.
+\]
+Varying original lengths $W_{ij}\le W$ are also preserved.
+\end{theorem}
+\begin{proof}
+The affine rounding error is $L-T=\epsilon_0+i\epsilon_1+j\epsilon_2$;
+its extrema are exactly the corner expressions above. Add $0\le T-f\le K$.
+Since $L$ is integral, $C-L=\lceil f-L\rceil$, giving the displayed
+integer bounds. An original candidate $S$ satisfies
+$C'\le S\le L+d_++W-1=C'+W'-1$.
+Finally $e_+-e_-=K+(A-1)|\epsilon_1|+(B-1)|\epsilon_2|$ and
+$\lceil x\rceil-\lceil y\rceil\le\lceil x-y\rceil$ for $x\ge y$.
+\end{proof}
+For a simpler universal enclosure, put $\rho=(A+B-1)/2$.
+Nearest-integer rounding of all three affine coefficients gives
+$-\rho\le L-T\le\rho$, hence one may instead use
+$e_-=-\rho$, $e_+=\rho+K$. Any sharper certified nonnegative upper
+bound for $T-f$ may replace $K$ in this universal enclosure and in the
+ceiling transfer, with its own charged exact construction.
+All slopes and errors lie in the real quadratic field generated by
+$\sqrt{Na_0b_0}$. Signs, nearest integers and ceilings can be certified
+by integer comparisons and squaring with sign checks. With intermediate
+bit height $\tau$, binary search gives the conservative per-block setup
+bound $O(\tau\mathsf M_{\rm int}(\tau))$. No floating-point estimate or
+factor certificate is needed. Reading every block description is charged.
+
+For the prior public family with multiplier bound $r$ and baby length
+$\ell$, the old dense length is
+$W_{ab}=\ell\lceil\sqrt N/(4r\ell\sqrt{ab})\rceil$.
+A safe common length is
+\[
+ W=\ell\left\lceil\frac{\sqrt N}{4r\ell\sqrt{a_-b_-}}\right\rceil.
+\]
+This ceiling uses an integer-square comparison. Extra coefficient points
+outside $ab\le r$ may be retained, but their costs are counted.
+
+\subsection{The offset axis and charged block volume}
+Let $\alpha$ be a supplied unit modulo $N$, with its construction and
+inverse charged. Define
+\begin{align*}
+ c&=\alpha^{a_0N+b_0-c_0-d_-},&u&=\alpha^{r_1N+s_1-c_1},\\
+ v&=\alpha^{r_2N+s_2-c_2},&z&=\alpha^{-1}.
+\end{align*}
+Then exactly
+\begin{equation}\label{affine:aff:box}
+ \prod_{i=0}^{A-1}\prod_{j=0}^{B-1}\prod_{k=0}^{W'-1}
+ (1-\alpha^{a_{ij}N+b_{ij}-C'_{ij}-k})
+ =\prod_{i,j,k}(1-cu^iv^jz^k).
+\end{equation}
+The full three-dimensional box volume is
+\[
+ \boxed{V=ABW',\qquad W'\le W+K+\left\lceil\frac{A+B-2}{2}\right\rceil.}
+\]
+Counting only $AB$ omits the inflated candidate-offset axis.
+
+The companion geometric-box theorem constructs a balanced baby polynomial,
+evaluates it at the giant weights by monic multipoint evaluation, and
+recurses on a tail of volume less than $V/2$. Let $\mathsf P_N(d)$ be the
+actual bit cost of degree-$O(d)$ polynomial multiplication modulo $N$.
+Its charged scalar-product bound is
+$O(\mathsf P_N(\lceil\sqrt V\rceil)\log(V+2))$ under the companion's
+regularity assumptions. For $J$ supplied blocks the resulting cost is
+\begin{equation}\label{affine:aff:cost}
+ C_{\rm cover}+C_\alpha+
+ O\!\left(J\tau\mathsf M_{\rm int}(\tau)+
+ \sum_{t=1}^J\mathsf P_N(\lceil\sqrt{A_tB_tW'_t}\rceil)
+                  \log(A_tB_tW'_t+2)\right).
+\end{equation}
+Here $C_{\rm cover}$ includes constructing the public block cover, and
+$C_\alpha$ includes any needed base/order construction. The height $\tau$
+includes $\log N$, all exponent lengths and dimensions, so the per-block
+allowance includes the fixed number of modular exponentiations.
+A quasi-linear backend makes the product part soft-linear in
+$\sum_t\sqrt{A_tB_tW'_t}$; this is not a claim about Python's asymptotic
+multiplication cost.
+
+The exact identity and candidate preservation do not themselves resolve
+product gcd $N$, globally zero leaves, or collisions from different
+coefficient pairs. A complete recovery algorithm must prove and charge
+those steps separately. No such oracle is included in this scalar-product bound.
+\subsection{A precise lattice alternative}
+\begin{proposition}[Radial unimodular blocks]\label{affine:aff:radial}
+Let $r,s>0$ be coprime and $g\ge1$. Extended Euclid supplies $u,v$ with
+$rv-su=1$. Take $(a_0,b_0)=(gr,gs)$, $v_1=(r,s)$, $v_2=(u,v)$.
+Then $a=(g+i)r+ju$, $b=(g+i)s+jv$ satisfy $b_0a-a_0b=-gj$.
+If throughout the block $a\ge\zeta gr$ and $b\ge\zeta gs$ for public
+$\zeta>0$, then
+\[
+ 0\le T-f\le\frac{\sqrt N(B-1)^2}{4\zeta g(rs)^{3/2}}.
+\]
+The curvature bound is independent of radial length $A$. The directional
+rounding contribution in Theorem~\ref{affine:aff:transfer} is still charged.
+\end{proposition}
+\begin{proof}
+Substitution gives $b_0a-a_0b=gj(su-rv)=-gj$. Apply
+Theorem~\ref{affine:aff:tangent} with $a_0b_0=g^2rs$ and
+$\sqrt{a_-b_-}\ge\zeta g\sqrt{rs}$.
+\end{proof}
+This publicly constructible orientation avoids radial curvature. It does
+not yet supply a low-cost cover of the hyperbolic coefficient domain.
+The number of slopes and blocks, overlaps, boundary truncations, rounding,
+and the sum in \eqref{affine:aff:cost} remain charged obligations.
+
+\subsection{Why narrow Cartesian patches do not compress this family}
+\begin{proposition}[A scoped affine obstruction]\label{affine:aff:obstruction}
+Fix an integer $T\ge2$ and the coefficient square $T\le a,b\le2T$.
+For any integer affine $\Lambda(a,b)$, if an axis-aligned integer
+rectangle in this square contains at least three coefficient points,
+the range of $C(a,b)-\Lambda(a,b)$ on it has length at least
+\[
+ E_T=\frac{\sqrt N}{8\sqrt2\,T}-1.
+\]
+Hence an affine rectangle with error range less than $E_T$ contains at
+most two coefficient points.
+\end{proposition}
+\begin{proof}
+Such a rectangle contains a $2$ by $2$ unit square or three consecutive
+row or column points. On the unit square the mixed difference of $f$ is
+\[
+ 2\sqrt N(\sqrt{a+1}-\sqrt a)(\sqrt{b+1}-\sqrt b)
+ =\frac{2\sqrt N}{(\sqrt{a+1}+\sqrt a)(\sqrt{b+1}+\sqrt b)}
+ \ge\frac{\sqrt N}{4T}.
+\]
+The mixed difference of an affine function is zero. Four error values
+in an interval of length $D$ have mixed difference of magnitude at most
+$2D$. Replacing $f$ by $C=\lceil f\rceil$ changes this difference by
+less than $2$. Consequently $D\ge\sqrt N/(8T)-1$.
+
+On three consecutive row points, the magnitude of the second difference
+of $f$ is the integral of $|f_{aa}|$ over the unit square of shifts.
+Throughout the segment,
+\[
+ |f_{aa}|=\frac{\sqrt{Nb}}{2a^{3/2}}
+ \ge\frac{\sqrt N}{4\sqrt2\,T}.
+\]
+An affine second difference is zero; three errors in an interval of
+length $D$ have second difference of magnitude at most $2D$.
+Ceiling changes it by less than $2$, giving the claimed threshold.
+The column case is identical.
+\end{proof}
+
+\begin{corollary}[Constant-factor inflation requires linearly many patches]
+Let $r=\lceil N^{1/5}\rceil\ge16$, $T=\lfloor\sqrt r/2\rfloor$, and
+use baby length $r$ in the prior public family. All coefficient points
+in $[T,2T]^2$ lie in $ab\le r$ and have original window length $r$.
+Fix $\kappa>0$. Suppose every Cartesian affine patch preserves
+\emph{every original length-$r$ window} in a common window of length
+at most $(1+\kappa)r$. If $r^2/32-1>\kappa r$, each patch covers at
+most two points of this square, and at least $(T+1)^2/2\ge r/32$
+patches are required.
+\end{corollary}
+\begin{proof}
+We have $\sqrt r/4\le T\le\sqrt r/2$, so $ab\le4T^2\le r$ and
+$ab\ge T^2$. Since $N\le r^5$,
+$\sqrt N/(4r^2\sqrt{ab})\le\sqrt r/(4T)\le1$.
+Therefore the prior family has $J_{ab}=1$ and dense length $r$ there.
+Also $N>(r-1)^5\ge(r/2)^5$, so
+$E_T>r^2/32-1$. Containing all original length-$r$ windows in a common
+affine-centered window of length at most $(1+\kappa)r$ forces the range
+of $C-\Lambda$ to be at most $\kappa r$. The proposition gives the
+two-point bound, and counting the square proves the result.
+\end{proof}
+
+This is an obstruction to full-window preservation by Cartesian affine
+patches with constant-factor inflation. It is not a factoring lower bound,
+nor a bound for different sufficient coefficient families, slanted lattice
+blocks, or schemes willing to pay larger inflation and prove a better
+total product cost. It identifies precisely why affine Cartesian centers
+alone do not remove the coefficient-family construction cost.
+
+\FloatBarrier
+
+\section{Products with quadratic exponents}
+\subsection{The imported theorem and its hypotheses}
+Bhargava--Ghosh--Guo--Kumar--Umans, Theorem 5.1 in the author manuscript,
+evaluate a homogeneous $m$-variate polynomial over $\mathbb Z/N\mathbb Z$,
+of individual degree less than $d$, at $J$ arbitrary points in time
+\begin{equation}\label{phase:eq:mme}
+ (d^m+J)C_0^m\operatorname{poly}(m,d,\log N),
+\end{equation}
+with an absolute constant $C_0$ \cite{BGGKU2024}. This is their first
+modular ring algorithm, using integer lifting and auxiliary primes. It
+requires no factorization of $N$. Its asymptotic construction uses
+sufficiently large $d$ and the Bombieri--Vinogradov theorem. The
+iterated-logarithm restriction on the modulus belongs to their separate
+second algorithm, Theorem 7.1, and is not used here.
+
+The polynomial factors in $m,d$ cannot be discarded. The digit reduction
+below makes them subpolynomial in the number of original factors and
+also charges homogeneous decomposition and coefficient padding.
+Nogneng--Schost, Proposition 1, instead concerns the sum
+$\sum_{k<K}p^kq^{ak^2+bk}$ for a fixed admissible pair $(a,b)$:
+$O(M(\sqrt K)\log K)$ fraction-free ring operations, or
+$O(M(\sqrt K))$ when $q$ is a unit and its inverse is supplied
+\cite{NS2018}. Bostan--Yurkevich's Theorem 1 treats $q$-Pochhammer
+products and Theorem 3 fixed-size linear $q$-recurrences with a
+nonvanishing leading coefficient \cite{BY2023}. Neither result
+automatically applies to the indefinite product below.
+
+\subsection{A formal recurrence obstruction}
+\begin{proposition}\label{phase:prop:nonholonomic}
+For algebraically independent $z,q$, the sequence
+\[
+ F_K(z,q)=\prod_{k=0}^{K-1}(1-zq^{k^2})
+\]
+has no nonzero fixed-order linear recurrence with coefficients rational
+in $q^K,q,z$. In particular it is not $q$-holonomic over
+$\mathbb Q(z,q)$.
+\end{proposition}
+\begin{proof}
+For $K\ge1$ its maximal $q$-degree is
+$D(K)=(K-1)K(2K-1)/6$, with nonzero leading coefficient
+$(1-z)(-z)^{K-1}$. Suppose, after clearing denominators, that
+\[
+ \sum_{j=0}^r a_j(q^K,q,z)F_{K+j}(z,q)=0,\qquad a_r\ne0,
+\]
+with polynomial coefficients and fixed $r$. For each nonzero $a_j$,
+its substituted degree is $d_jK+e_j$ for sufficiently large $K$:
+the greatest power $d_j$ of its first variable eventually dominates.
+For $j<r$,
+\[
+ D(K+r)-D(K+j)=\sum_{k=K+j}^{K+r-1}k^2=(r-j)K^2+O(K).
+\]
+The largest shifted term therefore has uniquely greatest $q$-degree,
+which cannot cancel in the domain $\mathbb Q(z)[q]$.
+\end{proof}
+
+This restricts one symbolic representation, not scalar evaluation after
+specialization. For example, $z=0$ gives a constant product, $z=1$ makes
+nonempty products zero, and roots of unity or finite rings can introduce
+periodicity. Garoufalidis's Theorem 1.1 gives a related general quadratic
+quasi-polynomial degree theorem \cite{Gar2011}. His degree convention is
+valuation at $q=0$; replacing $q$ by $q^{-1}$ addresses maximal degree.
+The direct proof above avoids any convention ambiguity.
+
+\subsection{The exact block and its construction}
+Set $P_s(X,Y)=\prod_{i=0}^{s-1}(1-Xq^{i^2}Y^i)$ and write
+$K=Js+r$, $0\le r<s$. Then
+\begin{equation}\label{phase:eq:block}
+ F_K(z,q)=\left[\prod_{j=0}^{J-1}
+ P_s(zq^{s^2j^2},q^{2sj})\right]
+ \left[\prod_{k=Js}^{K-1}(1-zq^{k^2})\right].
+\end{equation}
+This is $(sj+i)^2=s^2j^2+2sji+i^2$. Partial degrees are at most
+$s$ in $X$ and $s(s-1)/2$ in $Y$. For formal $q$, the exact number
+of nonzero coefficient positions is
+\[
+ \sum_{a=0}^s(a(s-a)+1)=\frac{s^3+5s+6}{6}.
+\]
+An $a$-element subset of $\{0,\ldots,s-1\}$ has every integer sum
+between $a(a-1)/2$ and $a(2s-a-1)/2$. Coefficients at a fixed $a$
+have a common sign, hence no formal cancellation. Specialization can
+only reduce the support.
+For $a>0$, every excess $t\in[0,a(s-a)]$ is a sum of a nondecreasing
+list of $a$ entries taking $\lfloor t/a\rfloor$ and $\lceil t/a\rceil$.
+Adding $0,1,\ldots,a-1$ gives the required strictly increasing subset;
+$a=0$ is the empty-subset case.
+
+A balanced product tree with fast dense multiplication constructs $P_s$
+in $\softO(s^3\log N)$ bit operations over $\mathbb Z/N\mathbb Z$.
+A node of $m$ factors has partial degrees at most $m,(s-1)m$, and
+therefore $O(sm^2)$ dense cells. There are $O(s/m)$ nodes at that
+scale; their coefficient-array sizes total $O(s^2m)$ at that level
+and $O(s^3)$ over the levels, before logarithmic arithmetic factors.
+Kronecker multiplication uses a radix larger than the output $X$-degree
+to prevent exponent collisions. Over $\mathbb Z/N\mathbb Z$, integer
+packing and fast integer multiplication give $\softO(s^3\log N)$ bit
+construction. Coefficients are reduced modulo $N$. The values $q^{i^2}$
+are generated by modular powering or recurrences, without storing enormous
+unreduced symbolic powers.
+
+\subsection{A fully charged three-quarter-power bit bound}
+\begin{theorem}\label{phase:thm:quadratic}
+Given $N\ge2$, canonical residues $z,q\in\mathbb Z/N\mathbb Z$ and
+$K\ge1$, the scalar $F_K(z,q)$ can be computed deterministically in
+\[
+ K^{3/4}\exp(O(\sqrt{\log(K+2)}))\operatorname{poly}(\log N)
+ =K^{3/4+o(1)}\operatorname{poly}(\log N)
+\]
+bit operations. No factorization of $N$ and no inverse of $z$ or $q$
+is required. This imports \eqref{phase:eq:mme}; it is not a claim of
+$\softO(K^{3/4})$ ring operations or measured practical speed.
+\end{theorem}
+\begin{proof}
+Choose $s=\lceil K^{1/4}\rceil$, $J=\lfloor K/s\rfloor$, and
+$r=K-Js$. Construct $P_s$ as above. To evaluate it at the $J$ points
+of \eqref{phase:eq:block}, first reduce individual degrees. Set
+\[
+ \begin{gathered}
+ L=\lceil\log_2(K+2)\rceil,\qquad d=2^{\lceil\sqrt L\rceil},\\
+ a=\lceil\log_d(s+1)\rceil,\quad
+ b=\left\lceil\log_d\bigl(s(s-1)/2+1\bigr)\right\rceil,\quad m=a+b.
+ \end{gathered}
+\]
+The digit base is determined exactly by integer bit lengths and an integer
+square root, with no floating-point rounding.
+Write exponents $u,v$ in base $d$ and replace each already-constructed
+monomial $X^uY^v$ by
+\[
+ \prod_{i=0}^{a-1}X_i^{u_i}\prod_{j=0}^{b-1}Y_j^{v_j}.
+\]
+The resulting polynomial $\widehat P_s$ has individual degree less
+than $d$, and its full dense coefficient vector has length
+\[
+ d^m\le d^2(s+1)\bigl(s(s-1)/2+1\bigr)=O(d^2s^3),
+ \qquad m=O(\sqrt{\log(K+2)}).
+\]
+Zero padding and coefficient copying are included. This map is applied
+after polynomial multiplication; it is not an assumed multiplication
+homomorphism ignoring exponent carries.
+
+For a point $(x,y)$ use coordinates
+\[
+ (x,x^d,\ldots,x^{d^{a-1}},y,y^d,\ldots,y^{d^{b-1}}).
+\]
+Evaluation of $\widehat P_s$ there equals $P_s(x,y)$. All digit
+coordinates use $J\operatorname{poly}(\log K)$ ring products.
+Repeated or nonunit coordinates are allowed in \eqref{phase:eq:mme}.
+
+Split $\widehat P_s$ into at most $m(d-1)+1$ homogeneous components.
+For each, construct its dense coefficient vector, invoke \eqref{phase:eq:mme},
+and add the output values. Homogeneous splitting, repeated reading, and
+output addition are charged polynomial factors in $m,d$. Both $d$ and
+$C_0^m$ are $\exp(O(\sqrt{\log(K+2)}))$. Thus total evaluation cost is
+\[
+ (s^3+J)\exp(O(\sqrt{\log(K+2)}))\operatorname{poly}(\log N).
+\]
+Original block-start powers require only $O(\log K)$-bit exponents,
+so modular powering or quadratic recurrences fit this budget. Multiply
+the $J$ outputs and stream the $r<s$ tail factors. Construction costs
+$\softO(s^3\log N)$; normalization and tail work are included.
+Now $s^3=O(K^{3/4})$ and $J\le K^{3/4}$. Direct multiplication
+handles the finitely many small $K$ below the asymptotic theorem's
+threshold, absorbed in the constant.
+\end{proof}
+
+The construction bypasses Proposition~\ref{phase:prop:nonholonomic} by
+materializing a smaller multivariate block and using a different
+evaluation theorem. It does not produce a fixed symbolic recurrence.
+
+\subsection{Quadratic boxes, including an offset axis}
+\begin{theorem}\label{phase:thm:box}
+Fix $1\le d_0\le4$. Let $Q$ be an integer polynomial of total degree
+at most two in $d_0$ variables, with coefficient bit lengths at most $H$.
+For a unit $\alpha$ modulo $N$, any residue $c$, and positive side
+lengths $n_1,\ldots,n_{d_0}$ of volume $V=\prod_i n_i$, the scalar
+\[
+ \prod_{0\le x_i<n_i}\bigl(1-c\alpha^{Q(x_1,\ldots,x_{d_0})}\bigr)
+\]
+is deterministically computable in
+$V^{3/4+o(1)}\operatorname{poly}(H,\log N)$ bit operations using the
+imported multivariate algorithm. All shifts, points, block coefficients,
+and residual strips are charged.
+\end{theorem}
+\begin{proof}
+Choose a longest side $n\ge V^{1/d_0}\ge V^{1/4}$ and set
+$s=\lfloor V^{1/4}\rfloor\ge1$, so $s\le n$. Write its variable
+as $x$, the others as $\boldsymbol y$, and
+\[
+ Q(\boldsymbol y,x)=a x^2+L(\boldsymbol y)x+Q_0(\boldsymbol y),
+\]
+with $L$ affine linear and $Q_0$ quadratic. For each full block
+$x=sj+i$, $0\le i<s$, use the common polynomial
+\[
+ P_s(X,Y)=\prod_{i=0}^{s-1}(1-X(\alpha^a)^{i^2}Y^i)
+\]
+at $X=c\alpha^{Q(\boldsymbol y,sj)}$ and
+$Y=\alpha^{2asj+L(\boldsymbol y)}$. There are at most
+$V/s=O(V^{3/4})$ points and $O(s^3)=O(V^{3/4})$ block coefficient
+positions. Apply the digit-lifting and homogeneous-component proof above.
+Enumerating these point indices and computing their modular coordinates
+costs that many times a polynomial in $H,\log V,\log N$.
+Signed exponents use one computed inverse of the promised unit $\alpha$;
+the argument $c$ is never inverted.
+
+Do not stream the whole residual strip in dimensions three or four.
+Let $r=n\bmod s$. If $r=0$, this box is complete. Otherwise $r<s$
+and $n\ge s+r$, so $r<n/2$. Recurse only on that strip, of volume
+less than $V/2$. Track its offset relative to the original box. Each
+offset is bounded by its original side length, so substituting into the
+fixed quadratic polynomial increases coefficient bit lengths by only
+$O(\log V)$ in fixed dimension.
+
+Successive residual volumes satisfy $V_i<V/2^i$. Their total cost is
+bounded by
+\[
+ \sum_i V_i^{3/4}\exp(O(\sqrt{\log(V_i+2)}))
+       \operatorname{poly}(H+\log V,\log N)
+ \le V^{3/4+o(1)}\operatorname{poly}(H,\log N).
+\]
+There is one residual branch per stage. Constant-volume boxes are handled
+directly. The original coefficient bit bound and box volume dominate all
+recursive calls; coefficient growth is not accumulated as repeated
+independent worst-case shifts.
+\end{proof}
+
+The three-dimensional phase
+$Q(k,\ell,t)=Nk^2+\ell^2-2Tk\ell-t$ is a direct instance.
+The theorem computes a scalar product. It does not prove coverage of a
+true factor sum, nor bound the work required to remove an arbitrary
+collection of individually zero factors after an aggregate gcd of $N$.
+Those are additional recovery problems.
+
+\subsection{Square coefficients and their exact geometric cost}
+Return to $N=pq$, $p>q$, and let $T=\lfloor\sqrt N\rfloor$ and
+$R=N-T^2$. For $a=k^2$, $b=\ell^2$, and center $C=2Tk\ell$,
+\begin{equation}\label{phase:eq:norm}
+ aN+b-C=Nk^2+\ell^2-2Tk\ell=(\ell-Tk)^2+Rk^2.
+\end{equation}
+For nonsquare $N$, $1\le R\le2T$. This is a positive definite
+primitive binary quadratic form with discriminant $-4R$. The unimodular
+change $x=\ell-Tk$, $y=-k$ transforms it into the principal form
+$x^2+Ry^2$. These are direct determinant and change-of-variable facts;
+they supply no class-group computation or factorization of $N$.
+
+The true sum has the exact height
+\begin{equation}\label{phase:eq:height}
+ k^2q+\ell^2p-2Tk\ell
+ =(k\sqrt q-\ell\sqrt p)^2+2k\ell(\sqrt N-T),
+ \qquad \sqrt N-T=\frac{R}{\sqrt N+T}.
+\end{equation}
+The nonnegative second term must be paid in a coverage window. The
+restriction $ab=(k\ell)^2$ also means unrestricted multiplier coverage
+cannot be imported unchanged. For $N=15$, $k=\ell=1$, the true sum
+is $8$ and the new center is $6$; a one-integer window at that center
+misses the true sum.
+
+This connects the phase to binary quadratic forms, lattice shears and
+theta sums. It does not turn the original coordinates into an affine
+geometric grid: for $A_{k,\ell}=\alpha^{Nk^2+\ell^2-2Tk\ell}$,
+\[
+ \frac{A_{k+1,\ell+1}A_{k,\ell}}
+ {A_{k+1,\ell}A_{k,\ell+1}}=\alpha^{-2T},
+\]
+whereas an affine geometric grid has mixed ratio one. Even in a special
+case where it is one, individual axes may still carry quadratic phases.
+The shear diagonalizes the form but changes a rectangle to a slanted
+domain whose $\ell-Tk$ bounds depend on $k$. Theorem~\ref{phase:thm:box}
+provides product aggregation on actual boxes; theta-sum results alone
+would not supply it.
+
+\subsection{Status of the constructive deduction}
+The finite reduction checks verify blocking, Kronecker coefficient
+encoding, exponent digit lifting, homogeneous decomposition, and the
+shrinking residual strip. They do not implement or time the imported
+multimodular evaluator. The bound above is an asymptotic bit theorem,
+not a fast ring-operation claim, a practical timing prediction, a new
+factoring exponent, or an originality assertion.
+
+\FloatBarrier
+
+\section{The charged connection to the centered coefficient family}
+Let $N=pq$ with $q<p$, and take positive coefficients $a,b$. The
+weighted sum and difference satisfy
+\[
+ S=aq+bp,\qquad D=aq-bp,\qquad S^2-D^2=4abN.
+\]
+The equality depends on the coefficient product $ab$ on its right-hand
+side, but locating the appropriate sum still depends on the particular
+coefficient pair. A useful local batch must preserve all of the windows
+assigned to its pairs and charge the work used to represent that batch.
+
+Suppose a lattice patch is parametrized by
+\[
+ a(i,j)=a_0+r_1i+r_2j,\qquad
+ b(i,j)=b_0+s_1i+s_2j,
+ \qquad 0\le i<A,\quad0\le j<B,
+\]
+and the preceding enclosure gives integer affine starting points
+$C(i,j)=C_0+L_1i+L_2j$ and a common enlarged width $W'$. For a unit
+$\alpha$ modulo $N$, the full public scalar product over this enlarged
+patch is
+\[
+ \prod_{i<A,j<B,t<W'}
+ \left(1-\alpha^{a(i,j)N+b(i,j)-C(i,j)-t}\right).
+\]
+This is exactly a three-axis geometric box with
+\[
+ c=\alpha^{a_0N+b_0-C_0},\quad
+ u=\alpha^{r_1N+s_1-L_1},\quad
+ v=\alpha^{r_2N+s_2-L_2},\quad w=\alpha^{-1}.
+\]
+Signed exponents use the inverse of the assumed unit $\alpha$; no
+unknown prime factor, prime-field coordinate, or factor-dependent
+certificate is an input to this identity. Computing and checking the
+unit and these powers is part of setup, not free preprocessing.
+
+For $W>0$, write $W'=W+\Delta$, with $\Delta\ge0$. Independent
+row products have nominal arithmetic scale $AB\sqrt W$, whereas the
+box product has scale
+\begin{equation}\label{eq:charged-patch}
+ \sqrt{AB(W+\Delta)}.
+\end{equation}
+Up to multiplication and logarithmic costs, the squared ratio of these
+scales is $ABW/(W+\Delta)$. Thus a larger patch is useful only when
+the cost of its extra windows remains controlled. In a one-dimensional
+transverse patch of $L$ rows, inflation proportional to $WL^2$ would
+change the box scale to $\sqrt W\,L^{3/2}$, exceeding the independent
+scale $\sqrt W\,L$. This conditional comparison is elementary cost
+algebra; it does not assert such inflation for every patch or provide
+a lower bound on all factoring algorithms.
+
+If an integer quadratic center can be certified instead, its two
+coefficient axes and its offset axis give a quadratic-phase box.
+The preceding multivariate reduction then supplies a scalar bit bound
+in the enlarged volume, with exponent $3/4+o(1)$. This option can be
+compared with the affine bound only after charging its own approximation
+error, coefficient sizes, construction, and larger asymptotic exponent.
+
+\subsection{An explicit square-coefficient cover and its cost}
+The quadratic-phase theorem gives a concrete test of a tempting
+square-coefficient construction. Its cost can be settled without
+predicting performance.
+
+\begin{proposition}[A dense public cover for balanced ratios]
+Suppose $N=pq$, $q<p\le4q$, and $H\ge1$ is an integer. Put
+\[
+ T=\floor{\sqrt N},\qquad
+ W=\ceil{\sqrt N/H^2+6H^2}+1.
+\]
+There are integers $1\le l\le H$ and $1\le k\le2H+1$ such that
+\[
+ 0\le qk^2+pl^2-2Tkl<W.
+\]
+The public coefficient/offset box with side lengths $2H+1,H,W$
+therefore contains this weighted-sum offset. Its volume is
+\[
+ V=(2H+1)HW=\Theta(\sqrt N+H^4).
+\]
+\end{proposition}
+\begin{proof}
+Set $x=\sqrt{p/q}\in(1,2]$. Divide $[0,1)$ into $H$ intervals and
+place the $H+1$ fractional parts of $0,x,\ldots,Hx$ in them. Two lie
+in one interval, giving $1\le l\le H$ and an integer $k$ with
+$|k-lx|\le1/H$. Taking the difference of the corresponding integer
+parts gives $1\le k\le2H+1$. The identity
+\[
+ qk^2+pl^2-2Tkl
+ =q(k-lx)^2+2kl(\sqrt N-T)
+\]
+shows nonnegativity and the upper bound
+$\sqrt N/H^2+2(2H+1)H\le\sqrt N/H^2+6H^2<W$.
+Since $2H^2\le(2H+1)H\le3H^2$ and rounding adds less than two
+to the displayed width, the asserted volume estimate follows with
+absolute constants. All box bounds use $N$ and $H$ alone; $p,q$ occur
+only in the existence proof.
+\end{proof}
+
+Translate the positive indices by $k=i+1$, $l=j+1$, with
+$0\le i<2H+1$ and $0\le j<H$; this retains both upper endpoints.
+For this box the public exponent, before this affine translation, is
+the quadratic polynomial
+\[
+ Nk^2+l^2-2Tkl-t.
+\]
+Applying the quadratic-phase scalar theorem to the \emph{complete}
+box gives a bound
+\[
+ (\sqrt N+H^4)^{3/4+o(1)}\operatorname{poly}(\log N,\log H).
+\]
+For $H\le N^{1/8}$, the exponent certified by this substitution is
+$3/8$ in $N$, before any further localization cost. It therefore does
+not establish an improvement over the previously studied one-fifth
+family~\cite{Har20}. This is a limitation of the displayed dense cover and cost
+bound; it is not a lower bound on every representation or on the
+actual optimum for this product. The calculation identifies the
+remaining task: obtain a much smaller covered family, or a stronger
+evaluator for the specific family, and charge every additional step.
+
+\paragraph{What must still be proved globally.}
+For any proposed collection of patches $\mathcal B$, a complete cost
+statement must bound
+\[
+ T_{\rm cover}+T_{\rm setup}+T_{\rm scalar}+T_{\rm isolate}.
+\]
+Here $T_{\rm cover}$ includes construction and certification of a family
+covering every required coefficient window. For affine boxes,
+$T_{\rm scalar}$ is charged through the actual enlarged volumes
+$V_B=A_BB_BW'_B$ and a sum of polynomial costs at scale $\sqrt{V_B}$.
+The final term includes handling products that vanish modulo all of
+$N$, repeated leaves, and locating a proper divisor rather than only
+reporting a vanishing product. Supersets preserve coverage, but they
+can create extra collisions and consume work. None of these terms is
+eliminated merely by having a fast scalar-product primitive.
+
+\section{Reproducibility and paths forward}
+The rectangular measurements use ten frozen shapes, one warmup per
+method and three full-call repetitions. The order of the three methods
+rotates between repetitions. The code, plan, runner and imported kernels
+were hashed before measurement. Raw samples, exact returned residues,
+arithmetic counters and source hashes are supplied. These timings concern
+the declared 40-bit algebra test and are not extrapolated to 1024-bit
+factor recovery.
+
+The affine enclosure audit accepts 787 positive patches and checks
+31,709 coefficient points using exact rational and integer arithmetic.
+It includes 350 ordinary patches, 332 signed lattice patches and 105
+radial unimodular patches; 56 proposed patches were excluded because
+their real rectangles were not entirely positive. The audit uses the
+universal rounding envelope and the certified rational curvature bound
+\[
+ \overline K=\frac{N\Delta_*^2}{a_0b_0D_{\min}},\qquad
+ D_{\min}=\floor{T_{\min}}+\floor{2\sqrt{Na_-b_-}}>0.
+\]
+The tangent minimum is taken over the corners. Since
+$T+f\ge D_{\min}$ throughout the patch, the tangent identity certifies
+this bound. Every original integer window is checked for inclusion in
+its replacement. No factors of $N$ are inputs to these checks.
+
+The quadratic-phase audit verifies the algebraic reduction on 1,140
+products, including 18,985 bivariate block evaluations, digit lifts and
+homogeneous decompositions. It checks 1,140 coefficient encodings and
+665 nonempty tails. A further 304 quadratic-grid cases in one through
+four dimensions check 9,329 block evaluations and 100 recursive tails;
+the maximum tested volume is 2,560. These checks use direct polynomial
+evaluation. They do not implement or measure the imported fast
+multivariate evaluator, and finite checks do not replace the proofs.
+
+Three concrete next questions follow from the results.
+First, construct a full public patch cover and minimize its \emph{charged}
+cost, including every enlarged window. Second, compare affine and
+quadratic center enclosures on the same bounded family, retaining exact
+coverage certificates and actual coefficient sizes. Third, establish
+proper-divisor localization with a cost compatible with the scalar
+batch, including globally vanishing products and duplicate leaves.
+These are explicit mathematical obligations. The rectangle speedup and
+quadratic-phase reduction establish useful primitives, while the total
+recovery complexity remains open.
+
+
+\begin{thebibliography}{99}
+\bibitem{Har20} D. Harvey,
+\emph{An exponent one-fifth algorithm for deterministic integer factorisation},
+2020 preprint. \url{https://arxiv.org/abs/2010.05450}.
+\bibitem{BGGKU2024} V. Bhargava, S. Ghosh, Z. Guo, M. Kumar, and C. Umans,
+\emph{Fast Multivariate Multipoint Evaluation over All Finite Fields},
+Journal of the ACM 71(3) (2024), Article 22, 1--32.
+\href{https://doi.org/10.1145/3652025}{doi:10.1145/3652025}.
+\url{https://arxiv.org/abs/2205.00342}.
+Theorem 5.1 in the author manuscript:
+\url{https://zeyuguo.bitbucket.io/papers/MME.pdf}.
+\bibitem{NS2018} D. Nogneng and E. Schost, \emph{On the evaluation of some sparse
+polynomials}, Mathematics of Computation 87 (2018), 893--904.
+\href{https://doi.org/10.1090/mcom/3231}{doi:10.1090/mcom/3231}.
+\url{https://cs.uwaterloo.ca/~eschost/publications/SparseEvaluation.pdf}.
+\bibitem{BY2023} A. Bostan and S. Yurkevich, \emph{Fast computation of the $N$-th term
+of a $q$-holonomic sequence and applications}, Journal of Symbolic
+Computation 115 (2023), 96--123.
+\href{https://doi.org/10.1016/j.jsc.2022.07.008}{doi:10.1016/j.jsc.2022.07.008}.
+\url{https://arxiv.org/abs/2012.08656}.
+\bibitem{Gar2011} S. Garoufalidis, \emph{The degree of a $q$-holonomic sequence is a
+quadratic quasi-polynomial}, Electronic Journal of Combinatorics
+18(2) (2011), P4.
+\href{https://doi.org/10.37236/2000}{doi:10.37236/2000}.
+\url{https://arxiv.org/abs/1005.4580}.
+\end{thebibliography}
+\end{document}

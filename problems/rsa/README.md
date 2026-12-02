@@ -15,6 +15,17 @@ The [certified-block extension](lean/projects/quadratic-residue-structure/EVALUA
 The guide distinguishes the incomplete character sum needed for a structured quadratic interval from the query lower bound for a deterministic tree that must count **every arbitrary Boolean predicate**. That oracle hypothesis is essential and supplies no lower bound for structured arithmetic evaluators or factoring. [Verified sources and inventory](lean/projects/quadratic-residue-structure/receipts/verification.json) · [501-case modular count/period checks](lean/projects/quadratic-residue-structure/receipts/bounded-checks.json). This package changes no Std dependency and establishes no novel factoring algorithm or practical speedup.
 
 The [separate external proof and rate audits](lean/projects/generalized-sieve/SOURCES.md#completed-explicit-rate-audit) now contain 29 theorems and 42 public declarations: 20 rate-audit theorems and nine sufficient-cutoff growth theorems. The growth lower bound concerns one particular sufficient binary-input-length cutoff; it is neither a necessary threshold nor a lower bound on actual running time. These inventories remain separate from both packages. [Growth replay](lean/projects/generalized-sieve/receipts/external-growth-verification.json)
+
+## Reversible prime-pair graphs
+
+[All-Width Existence and the Cost of Recovery](papers/reversible-prime-graphs/) proves a reversible realization for every distinct prime pair with p > q. [PDF](papers/reversible-prime-graphs/paper.pdf) · [LaTeX](papers/reversible-prime-graphs/paper.tex) · [Lean](papers/reversible-prime-graphs/lean/) · [C++ verification](papers/reversible-prime-graphs/verification/) · [Current comparison](papers/reversible-prime-graphs/SOURCES.md). Explicit construction is exponential; efficient uniform routing remains open.
+
+## Geometric aggregation and curved centers
+
+[Geometric Aggregation and the Cost of Curved Centers](papers/geometric-aggregation/) · [PDF](papers/geometric-aggregation/paper.pdf) · [LaTeX](papers/geometric-aggregation/paper.tex) · [Code](code/geometric-aggregation/) · [Evidence](artifacts/geometric-aggregation/)
+
+Complete rectangular and box-product constructions, exact affine center enclosures, and a quadratic-phase reduction to published multivariate evaluation. The bounded 1024 × 1024 algebra test measured **19.16×** over independent row-wise compressed products. The quadratic-phase bit bound is theoretical; a competitive global cover and proper-divisor localization remain open.
+
 ## Batched evaluation and ten 1024-bit trials
 
 [Batched Public Evaluation and the Remaining Factoring Bottlenecks](papers/batched-evaluation/) · [PDF](papers/batched-evaluation/paper.pdf) · [LaTeX](papers/batched-evaluation/paper.tex) · [Code](code/batched-evaluation/) · [Evidence](artifacts/batched-evaluation/)

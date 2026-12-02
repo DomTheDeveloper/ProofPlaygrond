@@ -1,0 +1,141 @@
+{
+  "byline": "Dom the Developer",
+  "status": "passed",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "python": "3.12.16",
+  "compile_seconds": 0.8653903880003782,
+  "model": "Positive NOT/CNOT/Toffoli; unit sequential gate cost; 2n wires; no ancilla; fixed external schedule",
+  "promise": "All primes 2 <= q < p < 2**n; E=(p<<n)|q maps to p*q; other inputs unspecified",
+  "timing_note": "elapsed_ns times exhaustive search only; full_process_elapsed_seconds includes startup and specification construction; compilation is separate. These are not factor-recovery benchmarks.",
+  "source_sha256": {
+    "exhaustive_nct.cpp": "bde646c4ec3c035815e1ae24fe97c82d1841e3d5df72bb87d1885376564d24f2",
+    "verify_circuits.py": "eaab8941279ac1cffe0325797006ef67ca9d67b15773903c750223e7c6c02c8d",
+    "circuits.json": "85c3e94271edad3ce077e45df0ef548f74e7f1261f6e1fcbf89065d0caa94a82"
+  },
+  "runs": [
+    {
+      "operand_bits": 2,
+      "data_wires": 4,
+      "promised_rows": 1,
+      "allowed_gates": 28,
+      "max_gates": 0,
+      "status": "UNSAT",
+      "initial_column_lower_bound": 1,
+      "recursive_calls": 1,
+      "expanded_calls": 0,
+      "candidate_transitions": 0,
+      "cached_failed_states": 0,
+      "elapsed_ns": 110,
+      "circuit": [],
+      "full_process_elapsed_seconds": 0.0021433210022223648
+    },
+    {
+      "operand_bits": 2,
+      "data_wires": 4,
+      "promised_rows": 1,
+      "allowed_gates": 28,
+      "max_gates": 1,
+      "status": "SAT",
+      "initial_column_lower_bound": 1,
+      "recursive_calls": 2,
+      "expanded_calls": 1,
+      "candidate_transitions": 22,
+      "cached_failed_states": 0,
+      "elapsed_ns": 831,
+      "circuit": [
+        {
+          "target": 3,
+          "controls_mask": 0
+        }
+      ],
+      "full_process_elapsed_seconds": 0.002101709000271512
+    },
+    {
+      "operand_bits": 3,
+      "data_wires": 6,
+      "promised_rows": 6,
+      "allowed_gates": 96,
+      "max_gates": 7,
+      "status": "UNSAT",
+      "initial_column_lower_bound": 5,
+      "recursive_calls": 8190,
+      "expanded_calls": 2826,
+      "candidate_transitions": 271296,
+      "cached_failed_states": 2776,
+      "elapsed_ns": 1981647,
+      "circuit": [],
+      "full_process_elapsed_seconds": 0.0035891359984816518
+    },
+    {
+      "operand_bits": 3,
+      "data_wires": 6,
+      "promised_rows": 6,
+      "allowed_gates": 96,
+      "max_gates": 8,
+      "status": "SAT",
+      "initial_column_lower_bound": 5,
+      "recursive_calls": 7296,
+      "expanded_calls": 2686,
+      "candidate_transitions": 257544,
+      "cached_failed_states": 2662,
+      "elapsed_ns": 1830469,
+      "circuit": [
+        {
+          "target": 1,
+          "controls_mask": 1
+        },
+        {
+          "target": 3,
+          "controls_mask": 48
+        },
+        {
+          "target": 5,
+          "controls_mask": 10
+        },
+        {
+          "target": 2,
+          "controls_mask": 32
+        },
+        {
+          "target": 3,
+          "controls_mask": 6
+        },
+        {
+          "target": 4,
+          "controls_mask": 34
+        },
+        {
+          "target": 1,
+          "controls_mask": 9
+        },
+        {
+          "target": 5,
+          "controls_mask": 4
+        }
+      ],
+      "full_process_elapsed_seconds": 0.00355431899879477
+    },
+    {
+      "operand_bits": 4,
+      "data_wires": 8,
+      "promised_rows": 15,
+      "allowed_gates": 232,
+      "max_gates": 10,
+      "status": "UNSAT",
+      "initial_column_lower_bound": 7,
+      "recursive_calls": 4617141,
+      "expanded_calls": 1823157,
+      "candidate_transitions": 422972424,
+      "cached_failed_states": 1809379,
+      "elapsed_ns": 4427903539,
+      "circuit": [],
+      "full_process_elapsed_seconds": 4.663497120000102
+    }
+  ],
+  "conclusions": {
+    "n2_optimum": 1,
+    "n3_optimum": 8,
+    "n4_lower_bound": 11
+  },
+  "proof_scope": "Computational exhaustion with a written completeness argument. Lean verifies the bounded circuit, not the exhaustive lower-bound search."
+}
