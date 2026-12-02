@@ -1,5 +1,21 @@
 # RSA, factorization and cryptography
 
+[Generated 20-bit semiprimes: a fixed recovery experiment](experiments/bounded-semiprimes/README.md) — 100 separately labelled products, public-input-only elementary scans, and independent replay. Plain and modular-filtered scans each recover 66/100 within the same finite window. Filtering reduces exact square-root calls from 81,727 to 2,729 but takes 1.95 times as long in the instrumented Python run. Shared-product reuse is tested separately as a component identity; no cryptographic-size performance claim is made.
+
+[Generalized finite sieves and equation families](lean/projects/generalized-sieve/README.md) — 337 completed public Lean theorems in twenty Std-only modules for certified filtering, weighted equations, exact floor crossings, reconstruction, periodic aggregation, and explicit cost accounting. [Kernel audit](lean/projects/generalized-sieve/receipts/axioms.txt) · [Source mapping](lean/projects/generalized-sieve/SOURCES.md)
+
+The Std-only arithmetic proofs give the sharp positive shared-coordinate collision threshold under coprime natural factor parameters, the exact support endpoint for integer discriminant squareness, and the least raw residue period for every positive modulus. The integrated result rules out a positive global period for an exact squareness test with positive discriminant product. These statements distinguish raw residues, modular necessary conditions, and exact integer acceptance; they establish no factoring speedup. [Completed results and assumptions](lean/projects/generalized-sieve/README.md#13-arithmetic-restrictions-on-coordinate-and-period-reuse)
+
+[Quadratic residue counts, periods, and interval information](lean/projects/quadratic-residue-structure/README.md) — 220 completed public theorems in a separate twenty-three-module Mathlib project. The classical prime-field count is `(p + χ(K))/2` for odd prime `p` and nonzero `K`. CRT gives exact product counts, and the Boolean square-acceptance predicate has least positive period `m` for every odd squarefree modulus `m` with unit `K`. Exact interval identities retain their residual boundary terms, with sharp count-only bounds. An actual modulo-seven example proves that equal complete-period counts can conceal different prefix counts.
+
+The [exact-decision extension](lean/projects/quadratic-residue-structure/DECISION_CRITERIA.md) proves that neighboring floor sums count actual divisors, certified paired-error precision gives exact divisor decisions, and supplied genuine-witness interval decisions support logarithmic isolation with construction and verification costs retained. These conditional results do not supply an efficient evaluator.
+
+The [certified-block extension](lean/projects/quadratic-residue-structure/EVALUATOR_AUDIT.md) proves finite affine progression exclusions, including arbitrarily long blocks in a constructed family, and identifies the limits of equal-quotient grouping and harmonic substitution. The [implicit-family extension](lean/projects/quadratic-residue-structure/IMPLICIT_FAMILIES.md) supplies endpoint interpolation and exact distinct-image counting. A common-step, common-drop group still has clipped distinct cardinality squared below `16*t`; the [varying-family extension](lean/projects/quadratic-residue-structure/VARYING_FAMILIES.md) now proves finite changing-step certificates, bilinear block-product identities, and balanced construction size bounds. Inexpensive useful-family construction and global coverage remain separate obligations.
+
+The guide distinguishes the incomplete character sum needed for a structured quadratic interval from the query lower bound for a deterministic tree that must count **every arbitrary Boolean predicate**. That oracle hypothesis is essential and supplies no lower bound for structured arithmetic evaluators or factoring. [Verified sources and inventory](lean/projects/quadratic-residue-structure/receipts/verification.json) · [501-case modular count/period checks](lean/projects/quadratic-residue-structure/receipts/bounded-checks.json). This package changes no Std dependency and establishes no novel factoring algorithm or practical speedup.
+
+The [separate external proof and rate audits](lean/projects/generalized-sieve/SOURCES.md#completed-explicit-rate-audit) now contain 29 theorems and 42 public declarations: 20 rate-audit theorems and nine sufficient-cutoff growth theorems. The growth lower bound concerns one particular sufficient binary-input-length cutoff; it is neither a necessary threshold nor a lower bound on actual running time. These inventories remain separate from both packages. [Growth replay](lean/projects/generalized-sieve/receipts/external-growth-verification.json)
+
 ## Main papers
 
 [The seven-paper collection](main/) brings together binary restoration, prime-product hulls, power-sum fibers, small-width reversible circuits, full-period barriers, geometric aggregation, and known-product reversible dynamics. Each has a PDF, editable LaTeX, and an explicit account of its proof and evidence scope. [Download all seven](main/rsa-main-papers.zip) · [Reading page](https://domthedeveloper.com/math/problems/rsa/main/)
@@ -197,6 +213,3 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 [Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)
 
 [Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)
-
-
-

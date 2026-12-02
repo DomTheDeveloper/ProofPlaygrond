@@ -2,7 +2,7 @@
 
 [Paper (PDF)](../papers/tooth-midpoint/paper.pdf) · [Equation text](../papers/tooth-midpoint/paper.md) · [Evidence and provenance](../artifacts/tooth-midpoint/README.md) · [Executable audit](ToothAudit.lean)
 
-The source uses the repository’s Lean 4.35.0 standard-library project. All new declarations live under `RSA.Tooth…`. A theorem has an explicit proof term or tactic proof. A `def … : Prop` records a statement or an open specification and carries no assertion of truth. Numeric observations are stored as data. A replay checks the recorded finite calculation. These distinctions matter especially for the all-prime-power count and its possible use in a binary search.
+The source uses the repository’s Lean 4.35.0 standard-library project. The tooth-study declarations live under `RSA.Tooth…`. A theorem has an explicit proof term or tactic proof. A `def … : Prop` records a statement or an open specification and carries no assertion of truth. Numeric observations are stored as data. A replay checks the recorded finite calculation. These distinctions matter especially for the all-prime-power count and its possible use in a binary search.
 
 | Subject in the paper or discussion | Lean declarations and scope |
 | --- | --- |
@@ -28,5 +28,20 @@ lake env lean ToothAudit.lean
 ```
 
 ## Related formal developments already in the repository
+
+The [generalized-sieve arithmetic extension](projects/generalized-sieve/README.md#13-arithmetic-restrictions-on-coordinate-and-period-reuse) adds the following completed results in separate modules. They are additional to the 119-theorem tooth audit described above.
+
+| Related equation family | Completed theorem and assumptions |
+| --- | --- |
+| Fixed-product weighted coordinates | [SharedCoordinateInjectivity](RSA/SharedCoordinateInjectivity.lean), `coordinate_injective_below_twice_product`: for positive coprime natural `p,q` and `0 < M < 2pq`, equal coordinates of rows with product `M` force equal rows. `exists_collision_at_twice_product` attains the threshold. The two-row fibre theorem counts distinct pairs at one fixed product and coordinate. |
+| Raw quadratic residues | [QuadraticPeriods](RSA/QuadraticPeriods.lean), `quadratic_period_iff`: a translation `h` preserves `(A*x²+B*x+C) % m` at every integer input exactly when `m ∣ 2*A*h` and `m ∣ A*h²+B*h`. `discriminant_least_period` gives `m/2` when `4 ∣ m`, and `m` otherwise, for every `m > 0`. |
+| Exact integer discriminant squareness | [DiscriminantSupport](RSA/DiscriminantSupport.lean), `accepted_bounded` and `accepted_endpoint`: for `K > 0`, acceptance of `s²-4K` lies in `[-(K+1),K+1]`, and the endpoints are attained. The exact predicate has no positive global period on all nonnegative inputs. |
+| Cached periodic aggregation premise | [GeneralizedFramework](RSA/GeneralizedFramework.lean), `exact_discriminant_not_periodic`: when `0 < multiplier*N`, a Boolean test exactly representing integer discriminant squareness cannot provide the positive global period required by `PeriodicAggregate`. Modular necessary conditions and finite windows remain separate cases. |
+
+These results do not change the status of the tooth study's open local-decomposition or fast-evaluator specifications. They do not bound scan-window unions or establish a factoring speedup.
+
+The separate [quadratic-residue structure project](projects/quadratic-residue-structure/README.md) contains 79 completed public theorems in eight Mathlib modules. It formalizes the classical odd-prime acceptance count, exact CRT product counts, and least Boolean period `m` for every odd squarefree modulus with a unit parameter. [IntervalCounts](projects/quadratic-residue-structure/IntervalCounts.lean) retains the exact residual prefix term and proves sharp count-only bounds. [IncompleteSums](projects/quadratic-residue-structure/IncompleteSums.lean) identifies the missing incomplete character sum and zero correction; its actual modulo-seven example has equal complete totals but different proper-prefix counts.
+
+The complete-list length bounds apply only to explicit enumeration outputs. The adaptive [oracle-count theorem](projects/quadratic-residue-structure/OracleCount.lean) assumes exactness for every arbitrary Boolean predicate, so it does not establish a lower bound for structured quadratic evaluators. These results do not discharge the tooth study's truncated prime-power `localDecomposition` or fast prefix-evaluator requirements. The unit example `m = 9, K = 2` has period three in the bounded checks, so the full-period theorem's squarefree hypothesis is essential.
 
 The [factor-error formalization](projects/factor-error/README.md) gives the signed log-error V, the minimax grid, the exact conditional rounding statements and the case-21 measurements. The [signed midpoint formalization](projects/signed-midpoints/README.md) covers integer cuts, harmonic identities, signed observations and their hypotheses. The [sawtooth evidence index](../artifacts/sawtooth/README.md) links the ten companion studies on ratio calibration, row ambiguity and binary turns. The [factoring-exponent formalization](projects/factoring-exponents/README.md) gives the small-factor size promises and distinguishes the sixth-root parameter regime from a balanced full-width input.

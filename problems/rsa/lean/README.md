@@ -1,72 +1,12 @@
 # Lean proofs and conjectures
 
-## Faster Bounded Factor Recovery
+[Generalized finite sieves and equation families](projects/generalized-sieve/README.md): 337 completed public theorems in twenty Std-only modules, with 437 public named declarations and nine private helpers. The package covers certified filtering and costs, sharp shared-coordinate collision thresholds, exact discriminant support, and complete raw residue-period classification. [Replay and source hashes](projects/generalized-sieve/receipts/verification.json) · [Axiom audit](projects/generalized-sieve/receipts/axioms.txt)
 
-The main [RSA.lean](RSA.lean) entry point now includes the complete shared
-[bounded-recovery formalization](RSA/BoundedRecovery/README.md), with
-**172 public theorems: 151 additions and 21 ported arithmetic certificates**.
-Four summary theorems are defined directly in the main file.
+[Quadratic residue counts, periods, and interval information](projects/quadratic-residue-structure/README.md): 79 completed public theorems in eight separate Mathlib modules, with 100 public declarations and four private helpers. Exact prime-field and CRT counts, full periods for odd squarefree unit parameters, exact interval decompositions, and incomplete character-sum identities have complete proofs. Equal full-cycle counts do not determine proper-prefix counts, including within the quadratic family modulo seven. [Replay and source hashes](projects/quadratic-residue-structure/receipts/verification.json) · [Bounded modular validation](projects/quadratic-residue-structure/receipts/bounded-checks.json). This independently pinned project does not change the Std-only library below.
 
-- Exact recovery by both finite reference procedures from **`N` alone**, under
-  the same-width odd-prime promise; the modular inverse is constructed.
-- First-answer square-test domination of the 128-wheel over parity filtering,
-  exact periodic counts, and fixed-wheel linear-distance bounds.
-- Explicit separated-ratio lower bounds on the actual N-only reference scan's
-  square-test work, together with affine row and dyadic-tree count bounds.
-- The published arithmetic-model complexity envelopes, with explicit constants.
+The complete-list length bounds require explicit enumeration outputs. The adaptive oracle lower bound requires exactness for all arbitrary Boolean predicates in a finite deterministic query-tree model; it does not bound structured quadratic evaluators, randomized methods, or factoring time.
 
-[Verification receipt](receipts/bounded-recovery.json) ·
-[Full axiom audit](BoundedRecoveryAudit.lean) ·
-[Reproduce](verify_bounded_recovery.py) ·
-[Paper and PDF](../papers/reverse-route-speed/)
-
-The arithmetic charges do not certify operational costs for the Lean or Python
-programs. The finite correctness specifications, operation counts, and declared
-model are distinguished explicitly. Historical timings, wheel-table construction
-and prior-work attribution remain separate evidence. The
-[original standalone 21-theorem project](projects/reverse-route-speed/) and
-[its historical receipt](../artifacts/reverse-route-speed/formal/lean-verification.json)
-are preserved. The [code](../code/reverse-route-speed/) and
-[fixed experiments](../artifacts/reverse-route-speed/) are bounded below
-`2^32`; no polynomial-time or cryptographic-scale recovery is claimed.
-
-## Euclidean Descent in Reverse Multiplication
-
-The [paper](../papers/reverse-route-blocks/) has a separate Lean 4.35.0
-[project](projects/reverse-route-blocks/) with **43 new public theorems**.
-The [integrated receipt](../artifacts/reverse-route-blocks/lean-verification.json)
-records all axiom audits, frozen source hashes, and the ordinary Lake build.
-
-- [AffineCount.lean](projects/reverse-route-blocks/AffineCount.lean) and [AffineMoments.lean](projects/reverse-route-blocks/AffineMoments.lean): exact finite-list count and moment formulas, with conditional singleton extraction.
-- [ProductWindows.lean](projects/reverse-route-blocks/ProductWindows.lean) and [BlockRectangles.lean](projects/reverse-route-blocks/BlockRectangles.lean): narrow product-window certificates and their connection to the actual multiplication-block map.
-- [ScanGeometry.lean](projects/reverse-route-blocks/ScanGeometry.lean): a specific equal-grid envelope update fixes exact products and otherwise advances by one grid step under its stated hypotheses.
-
-The [code and experiments](../code/reverse-route-blocks/) separately evaluate
-exact affine rectangle counting and direct selection of the least compatible
-witness through 4096-bit coordinate precision. All 4,042 fixed small `N`-only controls
-recover their factors. The Lean proofs do not certify the Euclidean
-implementations or their running times. No 4096-bit factorizer or
-polynomial-cost global selector is claimed.
-
-## Completed reverse-route scaling project
-
-[Precision Doubling and the Cost of Reverse Multiplication](../papers/reverse-route-scaling/)
-adds **196 public theorems: 128 degree, 37 routing, and 31 precision**, all
-compiled and axiom-audited in the separate Lean 4.35.0
-[scaling project](projects/reverse-route-scaling/).
-The [integrated receipt](../artifacts/reverse-route-scaling/lean-verification.json)
-records exact source hashes and the ordinary Lake build.
-
-- [OddPartnerDegree.lean](projects/reverse-route-scaling/OddPartnerDegree.lean): the actual all-width degree law, end to end, with its 8192-bit corollary.
-- [FourBitTopObstruction.lean](projects/reverse-route-scaling/FourBitTopObstruction.lean) and [FourBitTopRemedy.lean](projects/reverse-route-scaling/FourBitTopRemedy.lean): the four-bit top-slot code-14 shortest-route obstruction and exact 64-edge repair.
-- [BlockLifting.lean](projects/reverse-route-scaling/BlockLifting.lean), [BlockFormula.lean](projects/reverse-route-scaling/BlockFormula.lean), and [NewtonPartner.lean](projects/reverse-route-scaling/NewtonPartner.lean): exact modular-compatible block families, the affine doubling formula, and supplied-operand Newton evaluation.
-
-The [verifier](projects/reverse-route-scaling/verify.py) checks this standalone
-project; it is separate from the shared edition below. Measurements through
-8192-bit precision concern the modular partner of a supplied odd operand.
-An efficient uniform factor selector from `N` alone remains open.
-
-## Other projects
+The [external proof and rate-audit source map](projects/generalized-sieve/SOURCES.md#completed-explicit-rate-audit) separately records 29 theorems and 42 public declarations: 20 theorems/33 declarations in `ExternalRateAudit`, and nine theorems/nine declarations in `ExternalThresholdGrowth`. The latter bounds the growth of a particular sufficient cutoff, not a necessary input threshold or actual running time. [Growth replay](projects/generalized-sieve/receipts/external-growth-verification.json). Both audits are outside the package totals above.
 
 [Certified sawtooth search, real-quadratic regulators, and unconditional midpoint bands](projects/sawtooth-regulator/)
 
@@ -91,6 +31,10 @@ The default library pins Lean 4.35.0 and uses only its standard library. The ori
 
 | Module | Examples of its coverage |
 | --- | --- |
+| [GeneralizedFramework](RSA/GeneralizedFramework.lean) | Twenty-module certified finite-sieve library. The terminal `exact_discriminant_not_periodic` rules out a positive global period for an exact natural-index squareness test when `0 < multiplier * N`. [Theorem guide and targeted replay](projects/generalized-sieve/README.md) |
+| [QuadraticPeriods](RSA/QuadraticPeriods.lean) | Exact integer quadratic translation criterion. For every positive modulus, the raw residue sequence `(x² - 4K) % m` has least positive period `m/2` if `4 ∣ m`, and `m` otherwise. Boolean square-residue acceptance can have a smaller period. |
+| [DiscriminantSupport](RSA/DiscriminantSupport.lean) | For `K > 0`, integer squareness of `s² - 4K` implies `−(K+1) ≤ s ≤ K+1`, with the endpoints attained. No positive global exact period exists; `K = 0` and the constantly false tail are handled separately. |
+| [SharedCoordinateInjectivity](RSA/SharedCoordinateInjectivity.lean) | For positive coprime natural `p,q` and positive row product `M`, a distinct coordinate collision requires `M ≥ 2pq`, sharply. The separate two-row fibre bound does not bound the total row list or scan overlap. |
 | [CoverageCore](RSA/CoverageCore.lean) | Exact Gauss reduction, full-family row-window coverage and recovery of the original factor pair. [Axiom report](receipts/coverage-core.txt) |
 | [CongruenceOfSquares](RSA/CongruenceOfSquares.lean) | The shared final step of every sieve (QS/CFRAC/MPQS/SIQS/NFS): from `N ∣ (x−y)(x+y)` with `N ∤ (x±y)`, the value `gcd(x−y, N)` is a proper nontrivial divisor (`1 < gcd < N`). The extraction half; the algebraic identity is in ToothIdentities. [Axiom report](receipts/congruence-of-squares.txt) |
 | [Restoration](RSA/Restoration.lean) | Target-digit identity and uniqueness in the two-selector instance. |

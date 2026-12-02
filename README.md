@@ -23,6 +23,8 @@ by Dom the Developer
 
 ## Number theory
 
+- [Generalized finite sieves and equation families](problems/rsa/lean/projects/generalized-sieve/README.md) · [Lean entry point](problems/rsa/lean/RSA/GeneralizedFramework.lean) · [Kernel audit](problems/rsa/lean/projects/generalized-sieve/receipts/axioms.txt) — 283 completed theorems for preservation, exact representative reconstruction, shared tests, periodic aggregates, and explicit cost accounting.
+
 - [The Geometry of Empty Cavities](problems/rsa/papers/cavity-lattice/) · [Complete paper](problems/rsa/papers/cavity-lattice/paper.md) · [C/GMP](problems/rsa/papers/cavity-lattice/count.c) · [Measured evidence](problems/rsa/papers/cavity-lattice/results.json) — Exact modular lattice counts and ranked local recovery; no general factoring exponent improvement.
 
 - [Locating the Sawtooth](problems/rsa/papers/candidate-location/) · [PDF](problems/rsa/papers/candidate-location/paper.pdf) · [LaTeX](problems/rsa/papers/candidate-location/paper.tex) · [C/GMP](problems/rsa/code/candidate-location/) · [Exact checks](problems/rsa/artifacts/candidate-location/) — Sharp partial lifts, exact progression bounds, and factor windows derived from a candidate budget.

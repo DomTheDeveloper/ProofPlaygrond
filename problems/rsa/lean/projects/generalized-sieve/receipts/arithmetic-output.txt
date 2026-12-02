@@ -1,0 +1,206 @@
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python projects/generalized-sieve/arithmetic_checks.py
+{
+  "status": "passed",
+  "scope": "Small supplied integer parameters and generic identities; not a factoring benchmark, recovery program, or timing experiment.",
+  "proof_status": "Bounded independent checks; universal claims require the separate Lean proofs.",
+  "randomness": "None. Every stated finite parameter range is exhaustively checked.",
+  "python_version": "3.12.16",
+  "quadratic_translation_criterion": {
+    "parameter_cases_tested": 160720,
+    "full_residue_comparisons": 1366120,
+    "period_cases": 46500,
+    "nonperiod_cases": 114220,
+    "cases_skipped": 0,
+    "bounds": {
+      "A_inclusive": [
+        -3,
+        3
+      ],
+      "B_inclusive": [
+        -3,
+        3
+      ],
+      "C_inclusive": [
+        -2,
+        2
+      ],
+      "modulus_inclusive": [
+        1,
+        16
+      ],
+      "shift_inclusive": [
+        -20,
+        20
+      ],
+      "x": "every integer from 0 through modulus-1"
+    },
+    "criterion": "modulus divides 2*A*shift and A*shift^2+B*shift",
+    "modulus_scope": "Only positive moduli are checked by this Python enumeration."
+  },
+  "least_raw_discriminant_periods": {
+    "modulus_constant_cases_tested": 720,
+    "positive_shifts_tested": 29160,
+    "full_residue_comparisons": 1564920,
+    "cases_skipped": 0,
+    "modulus_class_counts": {
+      "odd": 360,
+      "two_mod_four": 180,
+      "divisible_by_four": 180
+    },
+    "bounds": {
+      "modulus_inclusive": [
+        1,
+        80
+      ],
+      "K_inclusive": [
+        0,
+        8
+      ],
+      "shift": "every integer from 1 through modulus",
+      "x": "0 through modulus-1"
+    },
+    "expected_least_raw_period": "modulus/2 when 4 divides modulus; modulus otherwise",
+    "two_mod_four_status": "The separate Lean statements discriminant_twice_odd_period_iff and discriminant_least_period cover this case; this script supplies only finite consistency checks.",
+    "raw_vs_boolean_example": {
+      "K": 1,
+      "modulus": 4,
+      "raw_residues": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "square_residues": [
+        0,
+        1
+      ],
+      "square_residue_acceptance": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "least_raw_period": 2,
+      "least_boolean_square_residue_period": 1
+    }
+  },
+  "shared_coordinate_collisions": {
+    "supplied_ordered_pairs_considered": 225,
+    "coprime_pairs_tested": 128,
+    "noncoprime_pairs_skipped": 97,
+    "coefficient_row_divisibility_trials": 7260,
+    "valid_positive_rows_across_products": 602,
+    "nondivisor_positions_skipped": 6658,
+    "pair_product_row_sets_tested": 15360,
+    "row_sets_with_no_distinct_pair": 128,
+    "unordered_distinct_row_pairs_compared": 219904,
+    "collision_pairs_checked": 272,
+    "noncollision_pairs_compared": 219632,
+    "fibre_size_bound_cases": 15360,
+    "bounds": {
+      "supplied_p_inclusive": [
+        2,
+        16
+      ],
+      "supplied_q_inclusive": [
+        2,
+        16
+      ],
+      "M_inclusive": [
+        1,
+        120
+      ],
+      "a": "1 through M, retaining a only when it divides M",
+      "rows": "(a, M/a), with both entries positive",
+      "pair_selection": "all unordered distinct row pairs"
+    },
+    "input_scope": "p and q are supplied parameters. No unknown-coordinate recovery is attempted or output.",
+    "sharp_collision_example": {
+      "supplied_p": 2,
+      "supplied_q": 3,
+      "M": 12,
+      "rows": [
+        [
+          2,
+          6
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "coordinates": [
+        18,
+        18
+      ]
+    },
+    "distinct_coordinate_example": {
+      "supplied_p": 3,
+      "supplied_q": 5,
+      "M": 6,
+      "rows": [
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          6,
+          1
+        ]
+      ],
+      "coordinates": [
+        23,
+        19,
+        21,
+        33
+      ]
+    }
+  },
+  "exact_square_support": {
+    "positive_K_coordinate_cases_tested": 31560,
+    "accepted_cases": 612,
+    "rejected_cases": 30948,
+    "negative_discriminants_rejected_without_isqrt": 3510,
+    "nonnegative_discriminants_checked_by_isqrt": 28050,
+    "positive_endpoint_identity_cases": 120,
+    "zero_K_cases_all_accepted": 501,
+    "cases_skipped": 0,
+    "support_bounds": {
+      "K_inclusive": [
+        1,
+        120
+      ],
+      "coordinate": "all integers with |s| <= 2*K+10",
+      "maximum_absolute_coordinate": 250,
+      "zero_K_coordinate_inclusive": [
+        -250,
+        250
+      ]
+    },
+    "checked_support_implication": "Integer square s^2-4*K implies |s|<=K+1 within the stated samples.",
+    "positive_shift_endpoint_pairs_tested": 1200,
+    "shift_witness_bounds": {
+      "K_inclusive": [
+        1,
+        60
+      ],
+      "positive_shift_inclusive": [
+        1,
+        20
+      ],
+      "start": "K+1",
+      "end": "start+(K+1)*shift",
+      "maximum_end": 1281
+    },
+    "witness_scope": "These specified finite endpoint pairs are consistency checks; the script does not prove universal nonperiodicity."
+  },
+  "script_sha256": "0a5f7fb47676e8abda27a6e215d1a5f709a391763c9d254f22d02d582ba205c8"
+}
