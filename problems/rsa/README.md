@@ -12,6 +12,8 @@ Complete orbit classification, a public seed with factor coverage, efficient jum
 
 ## Faster Bounded Factor Recovery
 
+[Paper and web page](papers/reverse-route-speed/) · [PDF](papers/reverse-route-speed/paper.pdf) · [LaTeX](papers/reverse-route-speed/paper.tex) · [Recomputed evidence](papers/reverse-route-speed/evidence.json)
+
 [Code](code/reverse-route-speed/) · [Fixed experiments and receipts](artifacts/reverse-route-speed/) · [Lean project](lean/projects/reverse-route-speed/) · [21-theorem verification receipt](artifacts/reverse-route-speed/formal/lean-verification.json)
 
 Faster affine-row traversal is evaluated alongside a separate classical Fermat residue-wheel control. The fixed synthetic experiments extend through **32 product bits**, with only `N` passed to each solver. The **21 new Lean theorems** establish arithmetic identities and local invariants; complete program timings are separate computational evidence. No polynomial-time or cryptographic-scale factor recovery is claimed.

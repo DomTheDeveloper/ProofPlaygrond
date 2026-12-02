@@ -1,0 +1,368 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage{xcolor,microtype,enumitem,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black,pdftitle={Faster Bounded Factor Recovery: Proofs, Measurements, Prior Work, and Limits},pdfauthor={Dom the Developer}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.48em}
+\setlist{nosep,leftmargin=*}
+\emergencystretch=2em
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\bits}{\operatorname{bitlength}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\repo}{\url{https://github.com/DomTheDeveloper/math}}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{\textbf{Faster Bounded Factor Recovery}\\[0.35em]\large Proofs, Measurements, Prior Work, and Limits}
+\author{Dom the Developer}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper documents a bounded comparison between direct affine traversal and an earlier recursive box search for recovering two equal-width odd prime factors from their product. A separately evaluated classical Fermat implementation uses a fixed square-residue wheel. The historical experiment reports correct recovery of 4,417 distinct synthetic products, with a largest recovered product of 32 bits. On 100 held-out 32-bit products, the affine method's group median is 155.4195 microseconds, versus 1,911.4475 for the uninstrumented box control, a ratio of 12.299. Refined trial division is faster than the affine method by group median; the separate Fermat wheel is faster still at 7.311 microseconds. Recalculation of the retained 212,758 durations confirms the published summary statistics.
+
+We give complete written coverage and cost arguments, prove that the wheel performs no more exact square tests than parity-only Fermat on the same interval, and prove that a fixed periodic wheel preserves the order of the midpoint-distance dependence. We identify the classical ingredients, state the boundary of the existing 21 Lean arithmetic theorems, and distinguish a finite measured speedup from universal runtime dominance. No improved general factoring exponent, cryptographic-scale recovery, or priority for Fermat factorization or modular square screening is established.
+\end{abstract}
+
+\section{What this publication establishes}
+The title means faster than the repository's preceding box implementation on the specified recorded workload. It does not mean faster than every established factoring method. Two programs must be kept distinct:
+\begin{center}
+\begin{tabular}{p{0.22\linewidth}p{0.30\linewidth}p{0.36\linewidth}}
+\toprule
+Method & Entry point & Role \\
+\midrule
+Direct affine rows & \code{affine\_recovery.solve} & Replacement for the earlier box traversal \\
+Fermat wheel & \code{factor\_pair.getPair} & Separate classical difference-of-squares control \\
+\bottomrule
+\end{tabular}
+\end{center}
+The released callables accept odd integers satisfying $15\le N<2^{32}$. Their completeness promise concerns products $N=pq$ of distinct odd primes of the same bit length, with output ordered $p>q$. Accepted integers outside that promise may yield another equal-width integer factor pair, a square pair, or no pair. A returned ordinary product is checked; primality is not certified by these interfaces.
+
+The preceding release contained source, proof notes, timing records, and a Lean project, but no dedicated paper or PDF. This manuscript supplies that missing publication layer. The numerical audit accompanying it recomputes existing records; it does not report a new timing experiment or enlarge the input limit. The audited repository snapshot is commit
+\begin{center}\small\code{8eb63422697f463ee6c6bc84f14cac7b2a7d7da3}.\end{center}
+The original implementation and benchmark entered the repository through pull request 310, merge commit \code{bd52d3ff95d5217e04e8ad094b9d38eaccc86e60} \cite{release}.
+
+\section{Prior work and the contribution boundary}
+The fastest measured control uses Fermat's classical representation $N=x^2-y^2$. Modular rejection of nonsquares is also established prior work: McKee explicitly discusses screening square candidates modulo small prime powers in Section 5, page 1733, of his 1999 paper \cite{mckee}. His complete factoring method differs from the fixed-modulus wheel studied here; neither his algorithm nor its complexity claims should be conflated with this implementation.
+
+The predecessor's counting machinery uses Euclidean floor sums. The official AtCoder Library documents the primitive
+\[
+\sum_{i=0}^{t-1}\floor{\frac{ai+b}{m}}
+\]
+and an $O(\log m)$ operation bound for its documented machine-word domain \cite{atcoder}. That statement is not automatically an arbitrary-precision bit bound. We separately account for the size of the integers below. Brent and Zimmermann provide arithmetic foundations for multiplication, division, inversion, and integer square roots \cite{mca}; their Theorem 1.6 supplies a quadratic square-root implementation under naive arithmetic. This is a model reference, not a proof of CPython's internal runtime.
+
+\begin{center}
+\begin{tabular}{p{0.30\linewidth}p{0.58\linewidth}}
+\toprule
+Ingredient & Attribution and scope \\
+\midrule
+Difference of squares & Classical Fermat factorization; not introduced here. \\
+Square-residue rejection & Predates this project; McKee gives a published example. \\
+Euclidean floor sums & Established primitive, documented by AtCoder. \\
+Integer-arithmetic charges & Standard arithmetic algorithms, as in Brent--Zimmermann. \\
+Present contribution & The specified traversal comparison, bounded proofs, retained evidence, arithmetic formalization, and explicit limitations. \\
+\bottomrule
+\end{tabular}
+\end{center}
+These sources establish concrete antecedents. They do not constitute an exhaustive priority search. We claim no novelty theorem for the elementary algebra or fixed-wheel idea, and no benchmark superiority to McKee's method, Lehman's method, optimized general-purpose libraries, or the number field sieve: those comparisons were not performed.
+
+\section{Input model and sound bounds}
+Assume throughout the correctness arguments that $N=pq$, where $p\ge q\ge3$ are positive odd integers of the same bit length $n$. Primality and distinctness will be used only when uniqueness of the promised answer is needed. Let
+\[
+L=\bits(N),\quad \ell=2^{n-1},\quad h=2^n-1,\quad
+m=\ceil{n/2},\quad M=2^m.
+\]
+\begin{lemma}[Width from the product]
+The common factor width is $n=\ceil{L/2}$, and both factors are less than $M^2$.
+\end{lemma}
+\begin{proof}
+The inequalities $2^{n-1}\le q\le p<2^n$ give $2^{2n-2}\le N<2^{2n}$. Hence $L$ is either $2n-1$ or $2n$, and in both cases $\ceil{L/2}=n$. Also $2^n\le2^{2\ceil{n/2}}=M^2$, so $p,q<M^2$.
+\end{proof}
+Define public bounds
+\[
+q_l=\max\left(\ell,\ceil{N/h}\right),\qquad
+q_h=\floor{\sqrt N},\qquad
+p_l=\max\left(\ell,\ceil{N/q_h}\right).
+\]
+The promised smaller factor lies in $[q_l,q_h]$, and the larger lies in $[p_l,h]$. Indeed, $q\le\sqrt N$, $p\le h$ implies $q=N/p\ge N/h$, and $q\le q_h$ implies $p=N/q\ge N/q_h$. All denominators are positive on the promised domain.
+
+The refined trial-division control uses the same smaller-factor lower bound as the affine method. That control is essential: an improvement caused by a tighter interval must not be attributed entirely to the graph representation.
+
+\section{Direct affine traversal: coverage and cost}
+For each odd $a$ with $1\le a<M$, let
+\[
+z=a^{-1}\pmod M,\qquad b=Nz\bmod M,\qquad c=(N-ab)/M,
+\]
+and let $A=zc\bmod M$, $B=-zb\bmod M$ be canonical residues. The inverse exists because $M$ is a power of two and $a$ is odd. The definition of $b$ makes $c$ integral.
+
+\begin{theorem}[Unique modular candidate per row]
+If a true pair has $q=a+Mu$ and $p=b+Mv$ with $0\le u,v<M$, then
+\[
+v=(A+Bu)\bmod M.
+\]
+Thus every fixed row $u$ has at most one compatible canonical block $v$.
+\end{theorem}
+\begin{proof}
+Expanding $N=(a+Mu)(b+Mv)$ and dividing $N-ab$ by $M$ gives $c=av+bu+Muv$. Reduction modulo $M$, followed by multiplication by $z$, yields $v\equiv A+Bu\pmod M$. A congruence has exactly one representative in $[0,M)$.
+\end{proof}
+The traversal begins each nonempty prefix class at the least integer $q\ge q_l$ congruent to $a$ modulo $M$, and visits that arithmetic progression through $q_h$. Its modular block update is
+\[
+q\gets q+M,\qquad v\gets(v+B)\bmod M.
+\]
+Candidates outside the larger-factor interval are discarded. Retained candidates are accepted only after the ordinary equality $pq=N$ is checked.
+
+\begin{theorem}[Completeness and soundness on the promise]
+The finite affine traversal reaches a verified factor pair on every promised input. Every returned pair satisfies the ordinary product equation and the stated size bounds. For distinct prime factors, the ordered nontrivial answer is unique.
+\end{theorem}
+\begin{proof}
+The true smaller factor has a unique odd residue $a=q\bmod M$ and a unique quotient $u$. The public interval retains it, and the progression in that class visits it exactly once. The preceding theorem reconstructs its true canonical $v$, because both true factors are below $M^2$. The true larger factor satisfies the vertical bounds, so the final product check accepts the pair. Conversely, acceptance requires that exact equality and the bounds. For two distinct primes the only nontrivial unordered pair is $\{p,q\}$, and the output ordering fixes the order. The loops are finite because both the residue classes and their bounded progressions are finite.
+\end{proof}
+
+\subsection{Declared arithmetic model}
+For the mathematical traversal family, charge an addition, comparison, or mask on $O(L)$ bits $O(L)$ work; multiplication and division $O(L^2)$; and an ordinary Euclidean inverse at most $O(L^3)$. The latter is a deliberately conservative charge from $O(L)$ Euclidean steps. These are upper bounds, not cycle counts or a verified model of the Python interpreter.
+
+\begin{theorem}[Conservative affine bit-cost bound]
+The selected traversal using ordinary product checks admits
+\[
+\boxed{T_{\mathrm{affine}}(L)=O\left(2^{L/4}L^3+2^{L/2}L^2\right).}
+\]
+\end{theorem}
+\begin{proof}
+There are at most $M/2$ odd prefixes. Per-prefix initialization, including inversion, costs $O(L^3)$. There are at most $M$ canonical rows per prefix, hence at most $M^2/2$ rows in total; the sharper interval bounds can only reduce this number. Each row performs $O(1)$ updates and at most one $O(L^2)$ product check. Total work is therefore $O(ML^3+M^2L^2)$. Since $n=\ceil{L/2}$ and $m=\ceil{n/2}$, rounding changes only constant factors: $M=O(2^{L/4})$ and $M^2=O(2^{L/2})$.
+\end{proof}
+The exponential candidate term remains. A cheap row transition does not by itself make the number of rows polynomial. The released program remains capped below $2^{32}$; the asymptotic expression describes its parameterized mathematical traversal, not an implemented unlimited factorizer.
+
+\subsection{What the predecessor bound does and does not prove}
+In a fixed prefix rectangle, let $K\le M$ be its number of affine points. The predecessor bisects a longest side only when its count exceeds one. A root-to-leaf path has at most $2m$ splits. At any fixed depth the rectangles are disjoint, so at most $K/2$ of them can expand. There are at most $mK$ expansions, at most $1+2mK$ visited rectangles, and at most $K$ singleton witness queries. Charging the Euclidean count/witness primitive $O(L^3)$ gives the prior conservative envelope
+\[
+T_{\mathrm{boxes}}(L)=O(M^2L^4)=O(2^{L/2}L^4),
+\]
+as detailed in the retained cost note \cite{costnote}.
+
+\textbf{Comparing these two upper bounds is not a proof of runtime dominance.} An upper bound is not a matching lower bound. The algorithms prune differently and may stop before completing their whole finite search. The valid mathematical result is a smaller derived upper-bound expression under the stated accounting, together with the measured finite comparison in Section~\ref{sec:results}.
+
+The cost note also describes an optional additive product recurrence with bound $O(2^{L/4}L^3+2^{L/2}L)$. The selected timed implementation does not use it. That bound must not be assigned to the published affine timings.
+
+\section{The classical Fermat control}
+Let
+\[
+x_*=(p+q)/2,\qquad y_*=(p-q)/2.
+\]
+Oddness makes these integers, and $x_*^2-y_*^2=pq=N$. Conversely, if integers $x,y$ satisfy $y\ge0$, $x-y\ge2$, and $y^2=x^2-N$, then $(x+y)(x-y)=N$ gives a nontrivial ordered factor pair. The final exact product check remains part of the implementation.
+
+Let $q_0$ be the smallest odd integer at least $q_l$. Define
+\[
+s=\ceil{\sqrt N},\qquad
+t=\floor{\frac{\floor{N/q_0}+q_0}{2}}.
+\]
+\begin{theorem}[A complete finite midpoint interval]
+On the promised domain, $s\le x_*\le t$.
+\end{theorem}
+\begin{proof}
+The identity $x_*^2-N=y_*^2\ge0$ gives the lower bound. The true factors obey $p,q\ge q_0>0$, so
+\[
+N+q_0^2-q_0(p+q)=(p-q_0)(q-q_0)\ge0.
+\]
+Consequently the integer $p+q-q_0$ is at most $\floor{N/q_0}$. Dividing by two and taking floors proves $x_*\le t$.
+\end{proof}
+For a positive modulus $k$, write
+\[
+S_k=\{r^2\bmod k:0\le r<k\},\qquad
+A_{N,k}=\{a\in\{0,\ldots,k-1\}:(a^2-N)\bmod k\in S_k\}.
+\]
+The released wheel uses $k=128$. It stores the first allowed offset and the next positive allowed jump for each midpoint residue and odd target residue. The table concerns arithmetic residue classes, not stored input-factor pairs.
+
+\begin{theorem}[Wheel coverage and termination]
+Scanning the allowed midpoints in increasing order from $s$ through $t$, with exact square and product checks, cannot skip the true midpoint and terminates with a verified pair on a promised input.
+\end{theorem}
+\begin{proof}
+If $x^2-N=y^2$, then $x\bmod k\in A_{N,k}$, so $x_*$ is allowed. For every odd target residue this set is nonempty: for any odd integer representative $z$,
+\[
+\left(\frac{z+1}{2}\right)^2-\left(\frac{z-1}{2}\right)^2=z.
+\]
+Therefore a first nonnegative offset and a next positive jump always exist within a period. By their definitions these jumps enumerate all allowed integers in order. A positive jump $d$ preserves the exact gap by
+\[
+(x+d)^2-N=(x^2-N)+d(2x+d).
+\]
+The interval is finite, every jump is positive, and the true midpoint lies inside it. The square check succeeds there and the factor bounds and product check accept it. This proves mathematical coverage; fidelity of the byte representation is a separate implementation-audit obligation.
+\end{proof}
+
+\section{Two precise speed and limitation theorems}
+The following results are written proofs supplied in this paper. They are not additions to the existing Lean theorem count.
+
+\begin{theorem}[Square-test domination over parity Fermat]\label{thm:subset}
+On the same promised input and midpoint interval, the modulus-128 wheel performs no more exact square tests through the first factor answer than a parity-only Fermat traversal. Strict improvement on every input does not hold.
+\end{theorem}
+\begin{proof}
+Squares modulo four are $0$ and $1$. Since $N$ is odd, $x^2-y^2\equiv N\pmod4$ implies that $x$ is odd when $N\equiv1\pmod4$ and even when $N\equiv3\pmod4$. Any congruence modulo 128 implies its reduction modulo four, so every wheel-allowed midpoint belongs to the parity-only candidate set. Both schedules retain the true midpoint and scan in increasing order. Thus the wheel's tested set through that answer is a subset of the parity-tested set. For $N=35=7\cdot5$, the first midpoint is $6$, its gap is $1$, and both methods make exactly one square test. Hence universal strict inequality is false.
+\end{proof}
+For a small strict example, $8509=127\cdot67$ has same-width factors. Parity Fermat considers $93,95,97$. The gaps are $140,516,900$. The first gap has residue 12 modulo 128, which is not a square residue; the second has square residue 4 but is not an integer square; the third is $30^2$. The wheel therefore uses two square tests instead of three. The theorem concerns operation counts, not elapsed time: table access, startup, and arithmetic overhead still have costs.
+
+\begin{theorem}[A fixed wheel preserves midpoint-distance order]\label{thm:period}
+Let $D=x_*-s$ and $W=D+1$. For fixed $k$ and odd $N$, let $a=|A_{N,k}|\ge1$. The number $C_k(N)$ of allowed midpoints in the interval $[s,x_*]$ satisfies
+\[
+C_k(N)=\frac{a}{k}W+E,\qquad |E|\le k.
+\]
+For the fixed modulus 128, $C_{128}(N)=\Theta(D+1)$, uniformly over promised inputs, with constants independent of $L$.
+\end{theorem}
+\begin{proof}
+Write $W=uk+r$, where $0\le r<k$. Split the interval into $u$ complete blocks of $k$ consecutive integers and a remainder of length $r$. Each complete block contains each residue exactly once and therefore exactly $a$ allowed values. If the remainder contains $b$ allowed values, then $0\le b\le r$ and
+$C_k=ua+b=(a/k)W+(b-ar/k)$. Both terms in the final parentheses lie between 0 and $k$, giving the claimed error bound. Also $C_k\le W$. If $W\ge2k$, then $C_k\ge\floor{W/k}\ge W/(2k)$. If $W<2k$, the true endpoint is allowed, so $C_k\ge1>W/(2k)$. For fixed $k$, these inequalities prove the uniform two-sided order bound.
+\end{proof}
+This proves that the particular fixed periodic filter changes constants in the scan length. It does not assert a lower bound for arbitrary factoring algorithms, nor does it cover a different algorithm that compresses many periods without enumerating their allowed candidates.
+
+\subsection{The factor-gap barrier for this method}
+Exactly,
+\begin{align*}
+\delta&=\frac{p+q}{2}-\sqrt{pq}
+ =\frac{(\sqrt p-\sqrt q)^2}{2}
+ =\frac{(p-q)^2}{2(\sqrt p+\sqrt q)^2},\\
+D&=\delta-\bigl(\ceil{\sqrt N}-\sqrt N\bigr),\qquad |D-\delta|<1.
+\end{align*}
+For $r=p/q$ this is also
+\[
+\delta=\left(\frac{\sqrt r+1/\sqrt r}{2}-1\right)\sqrt N.
+\]
+On any family with $1+\varepsilon\le r<2$ for a fixed $\varepsilon>0$, the coefficient is bounded above and below by positive constants. Thus $D=\Theta(\sqrt N)$ on such a growing family. The same-width promise implies $r<2$, but supplies no positive information forcing $r$ close to 1. These identities specify the additional factor-gap control that a polynomial bound on this scan would require. The statement about a growing separated-ratio family is conditional; it is not a prediction of the difficulty of every input or a lower bound for general factorization.
+
+Under the elementary model with $O(L^2)$ integer square roots and products, the work through the answer is bounded by
+\[
+\boxed{T_{\mathrm{wheel}}(N)=O((D+1)L^2)+T_{\mathrm{preparation}}.}
+\]
+An $O(L^2)$ square-root algorithm exists in this model \cite[Section 1.5.1]{mca}; the equation is not a verified complexity theorem for Python's particular \code{isqrt} implementation. The equal-width envelope is $O(2^{L/2}L^2)$, plus preparation. Theorem~\ref{thm:period} shows that the fixed wheel does not change the order of the number of midpoint square tests.
+
+\section{Recorded experiment and independent recalculation}\label{sec:results}
+The historical dataset comprises 4,042 complete small controls, 75 training products, and 300 held-out products. The small controls enumerate distinct odd-prime pairs of equal factor widths 3 through 10. Training has 25 inputs at each exact product width 24, 28, and 32; testing has 100 disjoint inputs at each width. All 4,417 distinct products are reported recovered correctly. The largest is
+\[
+\boxed{4{,}134{,}093{,}077=64{,}817\cdot63{,}781,}
+\]
+a 32-bit product with two 16-bit factors.
+
+The final timing dataset excludes the 75 training cases. It contains 4,342 inputs, seven methods, and seven calls per method per input, retaining all $4342\cdot7\cdot7=212{,}758$ durations. Each reported group time is the median across inputs of the median of seven calls on that input. It is neither a worst-case bound nor a cold first-answer time.
+
+\begin{center}
+\small Group median, microseconds; 100 held-out cases per column.\par\medskip
+\begin{tabular}{lrrr}
+\toprule
+Method & 24-bit & 28-bit & 32-bit \\
+\midrule
+Old boxes, no counters & 213.5870 & 599.8390 & 1911.4475 \\
+Direct affine rows & 19.7350 & 45.9395 & 155.4195 \\
+Refined trial division & 5.8740 & 14.0865 & 73.0150 \\
+Parity-only Fermat & 2.0580 & 5.0280 & 18.0225 \\
+Fermat wheel 128 & 1.4320 & 2.9750 & 7.3110 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The 32-bit instrumented box control has group median 2042.119 microseconds; plain trial division has 279.301. Thus removing counters alone does not explain the graph improvement, and the choice of trial-division bounds materially affects its comparison.
+
+For the 32-bit group,
+\[
+\frac{\operatorname{median}_i\,\operatorname{median}_j t_{\mathrm{boxes}}(i,j)}
+{\operatorname{median}_i\,\operatorname{median}_j t_{\mathrm{affine}}(i,j)}
+=\frac{1911.4475}{155.4195}=12.2986337\ldots.
+\]
+The median of the paired per-input ratios is instead 13.406. These are different statistics. The corresponding wheel gains as ratios of group medians are 2.465 over parity Fermat and 9.987 over refined trial division.
+
+\subsection{What recomputation verifies}
+The accompanying \code{verify.py} reads the existing compressed record and summary, verifies their recorded raw hashes, recomputes case medians and published method/group summaries, and produces \code{evidence.json}. The audit confirms all 77 method/group summaries and all 44 paired-speedup medians. Recorded factor tuples multiply to their recorded products. This is a numerical integrity check of the retained data; it does not independently reproduce the original solver executions, hardware conditions, or elapsed times.
+
+The affine case median is lower than the uninstrumented box median on all 4,342 timed cases, including all 300 held-out cases. That is a stronger finite observation than the group-median ratio, but remains a statement about these records.
+
+\subsection{Counterexamples to unrestricted speed claims}
+Refined trial division beats the affine method on 82 of the 100 held-out 32-bit case medians; affine wins on the remaining 18. The wheel beats parity Fermat on 99 of those 100 cases, not all of them. For case \code{test-w32-067}, $N=2{,}911{,}426{,}759$, parity's case median is 3.916 microseconds and the wheel's is 4.066. For \code{test-w32-093}, $N=2{,}232{,}008{,}011$, refined trial division takes 5.938 microseconds while the wheel takes 92.780. The wheel wins against refined trial on 80 of the 100 cases.
+
+These records directly refute universal elapsed-time dominance over the tested classical controls. They are consistent with Theorem~\ref{thm:subset}: fewer square tests need not imply less total time.
+
+\subsection{Why direct rows helped the predecessor}
+Across the 100 held-out 32-bit inputs, the recorded work is:
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Operation category & Old boxes & Affine rows \\
+\midrule
+Rectangle count queries & 85,240 & 0 \\
+Witness queries & 23,991 & 0 \\
+Candidate rows & --- & 247,224 \\
+Exact product checks & 23,991 & 52,774 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The replacement checks more ordinary products while eliminating count/witness machinery. These categories have different costs, so the numbers cannot be added as equivalent unit operations. They support the specific engineering explanation, not a theorem that fewer candidates were examined.
+
+\section{Preparation, memory, and measurement qualifications}
+The modulus-128 table has 16,384 payload bytes and occupies 24,744 bytes as the recorded Python objects. Historical arithmetic regeneration has median 1.525430 milliseconds; decoding and tuple construction have median 23.296 microseconds. These costs are separate from the warm queries.
+
+On one post hoc selected input, seven fresh-process totals have medians 31.992768 milliseconds for old boxes, 11.485767 for affine rows, and 11.940163 for the wheel. They include interpreter startup, imports, and a complete query. Filesystem caches were not flushed. The wheel does not beat affine in this one cold-process example. It is not a population-wide first-answer comparison.
+
+The wheel's traced evaluation allocation peak on the same disclosed case is 284 bytes after the input and table already exist. It excludes process RSS, preparation, and preexisting objects. It is neither total memory nor a worst-case all-input maximum. Mathematically the iteration retains a constant number of $O(L)$-bit values plus arithmetic scratch space and the fixed table.
+
+The retained actual-run addendum \cite{runaddendum} discloses the following qualifications:
+\begin{enumerate}
+\item Every test input was warmed before its seven measurements. These are warm-per-input timings, although only $N$ was supplied to each solver.
+\item Cases were shuffled once; seven adjacent method-order rotations were used per input. This differs from the prospective schedule of a fresh permutation per repetition.
+\item Startup and memory use one post hoc selected difficult wheel input, instead of the prospective three-input panel.
+\item Final source hashes are recorded, but the timing runner did not perform its own before/after hash comparison. Separate frozen records and a subsequent audit support integrity.
+\item The cold parity control imports a shared helper that initializes an unused wheel table. Its cold timing therefore does not isolate a table-free parity implementation.
+\item The environment records Python 3.12.16 and Linux/platform information, but no CPU model or timer resolution. Timing outliers are retained.
+\end{enumerate}
+The benchmark runner reports exact-answer assertions after timed calls. The raw record stores one factor tuple per case, not 49 separately stored return tuples, so the timing file alone cannot reconstruct every returned value. No failed or budget-truncated case is disclosed within this completed matched workload. All conclusions remain restricted to that workload and environment.
+
+\section{What is and is not formalized in Lean}
+The existing standalone project is pinned to Lean 4.35.0 and imports only \code{Std}. Its recorded clean-build and axiom receipt covers 21 public results:
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+Module & Count & Coverage \\
+\midrule
+\code{DifferenceSquares.lean} & 15 & Certificates, parity, gaps, stop, residues \\
+\code{AffineScan.lean} & 6 & Local arithmetic updates and invariants \\
+\bottomrule
+\end{tabular}
+\end{center}
+The receipt reports only ordinary Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound} where used \cite{leanreceipt}. This paper cites that recorded verification; it does not claim a new Lean build or a newly formalized runtime theorem.
+
+The full Python loops, the table's byte encoding, Python's square-root implementation, end-to-end extraction correspondence, and runtime bounds are outside that Lean scope. Complete finite-search coverage and the cost analysis are written mathematics. The wheel comparison and periodicity theorems above are also written proofs. A local arithmetic invariant is valuable evidence, but is not interchangeable with a verified whole program or a bound on its total work.
+
+\section{Limits and explicit next proof obligations}
+The largest verified recovered product in this publication is 32 bits. Experiments elsewhere at 4096- or 8192-bit \emph{arithmetic precision} do not extend this factor-recovery result. Raising a software cap would change an accepted range, not prove practical scalability or polynomial work.
+
+The next obligations are concrete:
+\begin{enumerate}
+\item Formalize a full bounded scan, its coverage, and termination; connect the implementation to that specification and count its actual expensive operations.
+\item Retain separate cold and warm measurements on a predeclared bounded synthetic workload, with CPU/timer metadata, repeated independent schedules, failures, and tails.
+\item Compare any implementation change against equally bounded classical controls, and report setup, online work, verification, and memory separately.
+\item A better asymptotic factoring claim must bound the total candidate or midpoint work by the proposed function of $L$. A cheap transition or a fixed periodic mask does not meet that obligation.
+\end{enumerate}
+An ambitious open question is whether an efficiently computable global selection rule can replace the remaining enumeration while preserving correctness and explicit cost accounting. No such selector is constructed or proved here. The established achievement is a documented bounded implementation gain with verifiable arithmetic and transparent limitations.
+
+\appendix
+\section{Publication and reproduction map}
+The paper, PDF, landing page, numerical audit, and evidence receipt are in
+\begin{center}\small\code{problems/rsa/papers/reverse-route-speed/}.\end{center}
+Run the accompanying numerical audit with:
+\begin{quote}\small\code{python problems/rsa/papers/reverse-route-speed/verify.py}\end{quote}
+This command checks existing benchmark records; it does not invoke the factor-recovery implementations. The distributed PDF is rendered from this LaTeX source by the companion \code{build\_pdf.py} using Pandoc and Typst. A full TeX installation can alternatively rebuild it with two ordinary \code{pdflatex paper.tex} passes; pagination may differ. The algorithm sources, benchmark raw record, written notes, and Lean project remain in their existing directories:
+\begin{itemize}
+\item \code{problems/rsa/code/reverse-route-speed/}
+\item \code{problems/rsa/artifacts/reverse-route-speed/}
+\item \code{problems/rsa/lean/projects/reverse-route-speed/}
+\end{itemize}
+The raw compressed timing record has SHA-256
+\begin{quote}\footnotesize\code{7c4bf688b725c28e8b30d3b88b394e87cdea0902c9d7050ddc60b0c8453a1634}.\end{quote}
+The numerical audit records provenance and all recomputed comparisons in a machine-readable form. For stable external inspection, use the source snapshot cited in Section 1.
+
+\begin{thebibliography}{9}
+\bibitem{mckee} James McKee, \emph{Speeding Fermat's factoring method}, Mathematics of Computation 68 (228), 1729--1737, 1999. Section 5, p.~1733. DOI: \href{https://doi.org/10.1090/S0025-5718-99-01133-3}{10.1090/S0025-5718-99-01133-3}. Institutional record: \url{https://pure.royalholloway.ac.uk/en/publications/speeding-fermats-factoring-method/}.
+\bibitem{atcoder} AtCoder Library, \emph{Math: floor\_sum and inv\_mod}, official documentation and implementation. Accessed December 2, 2026. \url{https://atcoder.github.io/ac-library/production/document_en/math.html}. Source: \url{https://github.com/atcoder/ac-library/blob/master/atcoder/internal_math.hpp}.
+\bibitem{mca} Richard P. Brent and Paul Zimmermann, \emph{Modern Computer Arithmetic}, version 0.5.5, September 8, 2010. Sections 1.3--1.6, especially Theorem 1.6. \url{https://members.loria.fr/PZimmermann/mca/mca-cup-0.5.5.pdf}.
+\bibitem{release} Dom the Developer, \emph{Speed up bounded N-only recovery with affine traversal and a Fermat wheel}, repository pull request 310, December 2, 2026. \url{https://github.com/DomTheDeveloper/math/pull/310}. Source and evidence at \repo.
+\bibitem{costnote} Dom the Developer, \emph{Exact recovery certificates and traversal costs}, retained written proof note, December 2, 2026. \url{https://github.com/DomTheDeveloper/math/blob/8eb63422697f463ee6c6bc84f14cac7b2a7d7da3/problems/rsa/artifacts/reverse-route-speed/formal/COST_AND_SCOPE.md}.
+\bibitem{runaddendum} Dom the Developer, \emph{Actual run and prospective-protocol departures}, December 2, 2026. \url{https://github.com/DomTheDeveloper/math/blob/8eb63422697f463ee6c6bc84f14cac7b2a7d7da3/problems/rsa/artifacts/reverse-route-speed/benchmark/RUN_ADDENDUM.md}.
+\bibitem{leanreceipt} Dom the Developer, \emph{Reverse-route-speed Lean verification receipt}, December 2, 2026. \url{https://github.com/DomTheDeveloper/math/blob/8eb63422697f463ee6c6bc84f14cac7b2a7d7da3/problems/rsa/artifacts/reverse-route-speed/formal/lean-verification.json}.
+\end{thebibliography}
+\end{document}

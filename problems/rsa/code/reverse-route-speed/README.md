@@ -2,6 +2,8 @@
 
 By **Dom the Developer**. December 2, 2026.
 
+[Paper and web page](../../papers/reverse-route-speed/) · [PDF](../../papers/reverse-route-speed/paper.pdf) · [LaTeX](../../papers/reverse-route-speed/paper.tex) · [Recomputed timing evidence](../../papers/reverse-route-speed/evidence.json)
+
 This iteration accelerates complete recovery from **only `N`** and extends
 the measured synthetic inputs from 20 to 32 bits. Direct affine traversal
 improves the earlier reverse-route graph search. A separate classical Fermat
