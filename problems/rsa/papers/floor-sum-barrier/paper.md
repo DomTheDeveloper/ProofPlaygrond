@@ -257,6 +257,19 @@ If such a counter is ever constructed and checked against brute force, it must b
 **halt-and-verify** event: emit the exact cost-claim line `(method, input bit-length, measured
 exponent)` and audit it against the `N^{1/5}` record before any public claim.
 
+**Why the obvious candidate does not already settle it.** The literature's exact `O(n^{1/3})`
+lattice counter (Sladkey's divisor summatory; the convex-hull hull-walk) is tantalizing — a
+`W^{1/3}` *strip* counter would give factoring `→ N^{1/6}`, below `N^{1/5}`. But that algorithm
+computes the **smooth area count** `D(n) = Σ⌊n/i⌋` (all lattice points under the hyperbola),
+which is **blind to divisors**: `D_N − D_{N-1} = d(N)` (verified 200/200), and at a divisor the
+column value `⌊N/x⌋ ≈ N/x` carries only a single `O(1)` divisibility step. So the fast counter
+is an *area* counter, not a *crossing/strip* counter. The factoring-relevant object is the thin
+strip (the crossings), and that is the class-number-hard quantity of §3. The open problem is
+therefore sharper than "a sub-`√` curved counter": it is **a sub-`√` counter for the thin
+crossing strip specifically** — one that would have to beat the `h(−D)` barrier. That is why the
+`n^{1/3}` area result does not transfer, and why §5 remains genuinely open rather than already
+closed by known technology. (`code/curved_counter_frontier.py`.)
+
 ---
 
 ## 6. Novelty and credit
