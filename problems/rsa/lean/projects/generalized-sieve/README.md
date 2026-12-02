@@ -2,9 +2,11 @@
 
 This completed formalization provides a common interface for necessary conditions, exact exclusion certificates, shared tests, finite coverage, and predicate-call accounting. It connects the weighted equation families to the interface by proved coordinate maps.
 
-**Verification:** Lean **4.35.0**, standard library only; **8 new modules, 129 theorems, and 178 named declarations audited**. All proofs compile without warnings. The transitive axiom audit reports only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. There are no added axioms, proof placeholders, or native-evaluation proof shortcuts. Nine terminal theorems from the existing coverage and window-geometry modules were separately replayed and audited.
+**Verification:** Lean **4.35.0**, standard library only; **12 new modules, 192 theorems, and 255 named declarations audited**. All proofs compile without warnings. The transitive axiom audit reports only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. There are no added axioms, proof placeholders, or native-evaluation proof shortcuts. Nine terminal theorems from the existing coverage and window-geometry modules were separately replayed and audited.
 
 [Verification record and source hashes](receipts/verification.json) · [New declaration axiom report](receipts/axioms.txt) · [Existing theorem axiom report](receipts/existing-axioms.txt) · [Source and literature mapping](SOURCES.md)
+
+The second extension adds **63 completed theorems**: exact removal costs for redundant tests, actual predicate-call nonincrease under stable key sharing, mixed-power evaluation normal forms, signed point-dependent floor increments, a complete closed-endpoint criterion, and observation-fibre separation rules. [Bounded independent checks](receipts/toy-checks.json) accompany the universal Lean proofs.
 
 ## Reproduce this result
 
@@ -14,7 +16,7 @@ From `problems/rsa/lean`, using the repository's pinned toolchain:
 python3 projects/generalized-sieve/verify.py
 ```
 
-The replay builds only `RSA.GeneralizedFramework`, `RSA.CoverageCore`, and `RSA.WindowGeometry`. It audits every new named definition, structure, and theorem, checks the declared standard-axiom allowlist, and records source hashes. It does not run a repository-wide build. The supplementary source-token scan is separate from the kernel axiom audit.
+The replay builds only `RSA.GeneralizedFramework`, `RSA.CoverageCore`, and `RSA.WindowGeometry`. It audits every explicit named definition, structure, inductive type, and theorem, checks the declared standard-axiom allowlist, and records source hashes. It also runs the bounded Python identity checks. It does not run a repository-wide build. The supplementary source-token scan is separate from the kernel axiom audit.
 
 For the new library alone:
 
@@ -34,7 +36,11 @@ lake env lean projects/generalized-sieve/Audit.lean
 | [FloorCrossing](../../RSA/FloorCrossing.lean) | 12 | Exact signed floor increments and finite crossing counts for arbitrary integer-valued functions, with correct endpoints. |
 | [PredicateCost](../../RSA/PredicateCost.lean) | 14 | Instrumented predicate applications, exact retained lists, and finite call bounds. |
 | [FiniteCoverage](../../RSA/FiniteCoverage.lean) | 14 | Exact overlap accounting, union gains, monotonicity, and diminishing marginal gains. |
-| [GeneralizedFramework](../../RSA/GeneralizedFramework.lean) | 4 | Integrated shared-pipeline correctness, distinct-key call bounds, and singleton correctness. |
+| [SymmetricNormalForm](../../RSA/SymmetricNormalForm.lean) | 15 | Arbitrary swap-invariant functions, executable mixed-power normal forms, and finite symmetric-expression evaluation. |
+| [VariableFloorCrossing](../../RSA/VariableFloorCrossing.lean) | 14 | Signed point-dependent increments and denominators, exact zero-total criteria, and closed-interval boundaries. |
+| [RedundantFilters](../../RSA/RedundantFilters.lean) | 17 | Exact savings from redundant-test removal and actual predicate-call nonincrease under stable deduplication. |
+| [ObservationFibres](../../RSA/ObservationFibres.lean) | 15 | Fibre-preserving derived observations and the exact limits of tests restricted to those observations. |
+| [GeneralizedFramework](../../RSA/GeneralizedFramework.lean) | 6 | Integrated shared-pipeline correctness, actual call comparison, bounds, singleton correctness, and an ordering counterexample. |
 
 The theorem totals exclude definitions, structures, previously existing results, and historical versions.
 
@@ -129,6 +135,16 @@ $$
 
 `powerSum_eq_of_sum_product` proves that the sum and product determine every $P_k$. Its weighted specialization uses coefficients $S_{a,b}$ and $abpq$. Consequently, additional symmetric powers are algebraically dependent on the same two invariants. Whether a representation makes them cheaper to compute is a separate question.
 
+`SymmetricNormalForm` strengthens this in two ways. First, every function unchanged by swapping its two integer inputs agrees on pairs with equal sum and product. This is a semantic theorem and supplies no algorithm for an arbitrary such function. Second, the executable recurrence `traceRecurrence S N k` computes adjacent values together and is proved equal to the power sum when the invariants are supplied. For all natural exponents, it gives the evaluation normal form
+
+$$
+p^i q^j+p^j q^i
+=N^{\min(i,j)}Q(S,N,\max(i,j)-\min(i,j)),
+\qquad S=p+q,\quad N=pq.
+$$
+
+The finite expression language has separately represented diagonal monomials and paired off-diagonal monomials with integer coefficients. Evaluation agrees exactly with the invariant-based evaluator for every supplied expression. This is not a canonical-syntax uniqueness theorem or an automatic representation theorem for arbitrary bivariate polynomials. In particular, the evaluator takes the sum as an input; it does not construct the unknown sum from the product.
+
 The stationary-distance theorem clears every denominator. If $N=pq$ and $au^2=bNv^2$, then
 
 $$
@@ -150,6 +166,27 @@ $$
 For an arbitrary finite list and arbitrary function $f:\alpha\to\mathbb Z$, the sum of these differences equals the number of threshold crossings, counted with list multiplicity. This includes polynomial functions as a specialization without restricting the degree.
 
 The corresponding geometric interval is $(x,x+E]$. Equality at the upper threshold counts as a crossing. A multiple at the lower endpoint is excluded. `zero_gap_with_closed_interval_multiple` proves a concrete counterexample: the floor gap at $x=0,D=2,E=1$ is zero, yet the closed interval $[0,1]$ contains the multiple $0$. Therefore the block-exclusion interface requires its own nonsquareness certificate rather than accepting a zero floor gap as a closed-region certificate.
+
+The extension `VariableFloorCrossing` permits arbitrary signed increments:
+
+$$
+\left\lfloor\frac{x+E}{D}\right\rfloor-\left\lfloor\frac{x}{D}\right\rfloor
+=\left\lfloor\frac{E}{D}\right\rfloor+
+\mathbf1_{D\le (x\bmod D)+(E\bmod D)},\qquad D>0.
+$$
+
+Its finite-sum theorem allows the numerator, increment, and positive denominator to vary at every listed point. For nonnegative increments of unrestricted size, a zero sum is equivalent to the absence of multiples in every listed half-open interval. Signed terms may cancel, so the zero-total exclusion theorem explicitly retains nonnegativity.
+
+For a single nonnegative increment, `closed_interval_empty_iff` proves the complete correction:
+
+$$
+[x,x+E]\cap D\mathbb Z=\varnothing
+\quad\Longleftrightarrow\quad
+\left\lfloor\frac{x+E}{D}\right\rfloor-\left\lfloor\frac{x}{D}\right\rfloor=0
+\quad\text{and}\quad D\nmid x.
+$$
+
+The quotient/carry decomposition is an exact identity. Evaluating the remaining finite carry count quickly is a separate algorithmic requirement.
 
 ## 6. Overlap and submodularity
 
@@ -187,7 +224,11 @@ $$
 
 For two filters, the exact total is $|C|+|f(C)|$. Hence a more selective first filter uses fewer unit predicate calls in this two-pass model. A fully reduced example on $[0,1,2]$ retains $[0]$ in both orders but uses four versus five calls.
 
-The integrated shared pipeline has the same output as the per-index pipeline, and its predicate-call bound uses the number of distinct represented keys. This proves a tighter upper bound on this explicit counter; it does not claim a measured machine-time speedup or a general factoring exponent.
+The integrated shared pipeline has the same output as the per-index pipeline, and its predicate-call bound uses the number of distinct represented keys. The extension now also proves that stable first-occurrence key deduplication cannot increase the actual instrumented call count.
+
+More precisely, if an extra test already passes every survivor after a prefix, removing it before any suffix preserves the entire output and saves exactly the number of prefix-survivor occurrences. This includes duplicate tests and tests implied by earlier conditions. Equal keys must determine the complete predicate on the same candidate input: equal products alone do not identify distinct weighted-row pullbacks.
+
+Retaining first occurrences matters. `keeping_last_duplicate_can_cost_more` checks a three-candidate example in Lean: the repeated pipeline uses five calls, retaining the first occurrence uses four, and retaining the last uses six. All three return the same singleton. These comparisons concern the predicate counter and do not include preparation, key comparison, or machine-time costs.
 
 For practical measurements, the remaining resources must be accounted for separately:
 
@@ -200,6 +241,36 @@ For practical measurements, the remaining resources must be accounted for separa
 | `S_index`, `S_peak` | No storage or peak-memory theorem is asserted. |
 
 First-answer work includes construction and setup. Amortization requires an explicit reuse workload and cannot be inferred from equal discriminant signatures alone.
+
+## 8. Observation fibres and independent constraints
+
+`ObservationFibres.Respects observe test` states that the test is constant on every fibre of the chosen observation. Two listed candidates with the same observation then survive together. If one is genuine and the other is false, no certified filter respecting that observation can separate them on the supplied domain.
+
+Appending a deterministic function of an observation leaves its fibres unchanged:
+
+$$
+(O(x),g(O(x)))=(O(y),g(O(y)))\quad\Longleftrightarrow\quad O(x)=O(y).
+$$
+
+This does not prove that a derived value is computationally useless, and it is not a factoring lower bound. A test that also inspects a candidate-dependent quantity may not respect the proposed observation. The theorem gives a precise condition to check before counting a derived formula as an independent candidate constraint.
+
+## Bounded independent checks
+
+The Python checks use small signed integers, supplied coordinate pairs, and four-element Boolean tables. They check representations independently of the Lean tactics. They are not factoring experiments or asymptotic performance evidence.
+
+| Check | Cases passing |
+| --- | ---: |
+| Signed quotient-plus-carry identity | 64,233 |
+| Explicit half-open and closed lattice intervals, a subset of the preceding cases | 32,643 |
+| Point-dependent finite sums | 2,000 |
+| Signed cocycle identities | 17,787 |
+| Mixed symmetric powers | 23,409 |
+| Finite symmetric expressions | 2,000 |
+| Exact redundant-test removal, including duplicate candidate occurrences | 54,166 |
+| Stable test deduplication | 9,362 |
+| Derived-observation fibres | 720 |
+
+Among the bounded interval cases, 1,079 had zero floor gap but a nonempty closed interval, confirming why the lower endpoint must be checked. Among the specified deduplication cases, 5,200 had strictly fewer predicate calls. These frequencies describe only the constructed finite checks. One four-candidate example reduced calls from 12 to 8 with identical output. [Full parameters and results](receipts/toy-checks.json) · [Independent checker](toy_checks.py)
 
 ## Relationship to the existing formal work
 

@@ -21,11 +21,12 @@ ROOT = HERE.parent.parent
 MODULES = (
     "GeneralizedSieve", "EquationFamilies", "SharedSignature",
     "ArithmeticCertificates", "FloorCrossing", "PredicateCost",
-    "FiniteCoverage", "GeneralizedFramework",
+    "FiniteCoverage", "SymmetricNormalForm", "VariableFloorCrossing",
+    "RedundantFilters", "ObservationFibres", "GeneralizedFramework",
 )
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 DECLARATION = re.compile(
-    r"^(?:@\[[^\n]*\]\s*)?(theorem|def|structure)\s+([A-Za-z_][A-Za-z_0-9]*)",
+    r"^(?:@\[[^\n]*\]\s*)?(theorem|def|structure|inductive)\s+([A-Za-z_][A-Za-z_0-9]*)",
     re.MULTILINE,
 )
 FORBIDDEN = re.compile(
@@ -131,7 +132,7 @@ def main() -> None:
 
     names = {record["name"] for record in records}
     audit_text = "import RSA.GeneralizedFramework\n\n"
-    audit_text += "/- Every new named definition, structure, and theorem. -/\n"
+    audit_text += "/- Every explicit named definition, structure, inductive type, and theorem. -/\n"
     audit_text += "".join(f"#print axioms {record['name']}\n" for record in records)
     if (HERE / "Audit.lean").read_text() != audit_text:
         raise RuntimeError("Audit.lean does not enumerate the current declaration list")
@@ -154,7 +155,13 @@ def main() -> None:
     for relative in ("RSA/CoverageCore.lean", "RSA/WindowGeometry.lean"):
         hashes[relative] = hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
 
-    for path in (HERE / "Audit.lean", HERE / "ExistingAudit.lean", Path(__file__)):
+    run([sys.executable, "projects/generalized-sieve/toy_checks.py"],
+        receipts / "toy-output.txt")
+    toy = json.loads((receipts / "toy-checks.json").read_text())
+    if toy["status"] != "passed":
+        raise RuntimeError("Bounded checks did not pass")
+    for path in (HERE / "Audit.lean", HERE / "ExistingAudit.lean", Path(__file__),
+                 HERE / "toy_checks.py", receipts / "toy-checks.json"):
         hashes[path.relative_to(ROOT).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     summary = {
         "verified_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -167,6 +174,7 @@ def main() -> None:
         "existing_terminal_theorems_audited": sorted(existing_names),
         "existing_axioms_used": sorted(existing_used),
         "source_token_scan": "passed; supplementary to kernel axiom audit",
+        "bounded_checks": "passed; see toy-checks.json; not a factoring benchmark",
         "repository_wide_build": False,
         "source_sha256": hashes,
         "declarations": records,

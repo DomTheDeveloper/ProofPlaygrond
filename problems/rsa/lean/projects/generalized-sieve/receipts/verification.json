@@ -1,12 +1,12 @@
 {
-  "verified_at_utc": "2026-12-02T04:39:11.505823+00:00",
+  "verified_at_utc": "2026-12-02T05:03:16.444485+00:00",
   "lean_version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
   "project_dependencies": [
     "Lean standard library"
   ],
-  "new_module_count": 8,
-  "new_theorem_count": 129,
-  "new_named_declaration_count": 178,
+  "new_module_count": 12,
+  "new_theorem_count": 192,
+  "new_named_declaration_count": 255,
   "new_axioms_used": [
     "Classical.choice",
     "Quot.sound",
@@ -29,6 +29,7 @@
     "propext"
   ],
   "source_token_scan": "passed; supplementary to kernel axiom audit",
+  "bounded_checks": "passed; see toy-checks.json; not a factoring benchmark",
   "repository_wide_build": false,
   "source_sha256": {
     "RSA/GeneralizedSieve.lean": "c039d388239e20b5216eb57f883358d59317212cff96738f89e839128b4005e4",
@@ -38,12 +39,18 @@
     "RSA/FloorCrossing.lean": "61227145fec5958cb42f9f892c0dcc5c169acfb806a94d939577d17730fdb414",
     "RSA/PredicateCost.lean": "9103ec3995596c6bb3862c6bd06e7e238fa6f7be93608b3b4a4aa663e814ec7f",
     "RSA/FiniteCoverage.lean": "4f82a2b09720f3421744816f39a75abad29ce341076c94621f90fccecee0c8d8",
-    "RSA/GeneralizedFramework.lean": "4f325b3f86703e7c5f4873e57030379dec911d9179d28691638e3fba8fd6c6db",
+    "RSA/SymmetricNormalForm.lean": "bb26bf449c7793a61e18b337807a701984106f867cacee6a1be730de0866434a",
+    "RSA/VariableFloorCrossing.lean": "6fc2e02816dd0750eb2f8db26f264d24c29132f473f817e09901cb818741d64c",
+    "RSA/RedundantFilters.lean": "e191106deda5283d96eeb7456ab08098548fd2663abe00a27f22a10d24d04fb7",
+    "RSA/ObservationFibres.lean": "3c5b793a2f1726965808dbe62279250f218b92b10e72aaa41ed56548ccd32d11",
+    "RSA/GeneralizedFramework.lean": "a1f0fb2145a6a325846311211abe0397c33e6494f9f61995eb8fecbca6390257",
     "RSA/CoverageCore.lean": "abf26daebae4564974960c501ba943a82c9d74d9c3745805449181384f490faf",
     "RSA/WindowGeometry.lean": "7dff679df48fcd8595a31e85859c27a3e611ef57ca28acd783b6290c0cd2517c",
-    "projects/generalized-sieve/Audit.lean": "4d818f27d7c9083e1a50eb5bd26ccbd7de66c9a814c8e54466a4fe1d81c2a6bd",
+    "projects/generalized-sieve/Audit.lean": "f893969c8a9c3c06d9d39e9f9aefd654fcce89c844854d3b899bab3cf50de6b0",
     "projects/generalized-sieve/ExistingAudit.lean": "0ee6719991f1138bdd769dabaf1dc4075a000dcdefedc09ff6eaa6f12c651b1d",
-    "projects/generalized-sieve/verify.py": "2de8d6ed708550ccf483f536fa357bb3e3182af64af6c566f07b746deb6fcbd6"
+    "projects/generalized-sieve/verify.py": "20dd07ccd6510915e5ede455ac5b946c8c8e2a1cb47d16c67876913590947b7b",
+    "projects/generalized-sieve/toy_checks.py": "9dc68b9a2fef02b5737fa354193fa4b1379c9cfe63e476953adfcead71f5ffe9",
+    "projects/generalized-sieve/receipts/toy-checks.json": "06b546533da138909fdad77185797a7aaade1b5a4c0666be00348e3925986b31"
   },
   "declarations": [
     {
@@ -1265,32 +1272,571 @@
       "line": 155
     },
     {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "def",
+      "name": "RSA.SymmetricNormalForm.SwapInvariant",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 25
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.swap_invariant_eq_of_sum_product",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 30
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "def",
+      "name": "RSA.SymmetricNormalForm.traceState",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 42
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "def",
+      "name": "RSA.SymmetricNormalForm.traceRecurrence",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 49
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.traceRecurrence_zero",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 51
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.traceRecurrence_one",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 54
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.traceRecurrence_step",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 57
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.traceRecurrence_eq_powerSum",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 62
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "def",
+      "name": "RSA.SymmetricNormalForm.symmetricMixedPower",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 76
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.symmetricMixedPower_swap_exponents",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 79
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.symmetricMixedPower_offset",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 85
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.symmetricMixedPower_of_le",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 92
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.symmetricMixedPower_normalForm",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 100
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.diagonalPower_normalForm",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 112
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.symmetricMixedPower_diagonal",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 116
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "inductive",
+      "name": "RSA.SymmetricNormalForm.SymmetricBasis",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 124
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "def",
+      "name": "RSA.SymmetricNormalForm.evalBasis",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 128
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "def",
+      "name": "RSA.SymmetricNormalForm.evalNormalBasis",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 133
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.evalBasis_normalForm",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 137
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "def",
+      "name": "RSA.SymmetricNormalForm.evalExpression",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 144
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "def",
+      "name": "RSA.SymmetricNormalForm.evalNormalExpression",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 149
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.evalExpression_normalForm",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 156
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.evalExpression_eq_of_sum_product",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 164
+    },
+    {
+      "module": "RSA.SymmetricNormalForm",
+      "kind": "theorem",
+      "name": "RSA.SymmetricNormalForm.evalExpression_swap_invariant",
+      "file": "RSA/SymmetricNormalForm.lean",
+      "line": 170
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.floor_difference_eq_quotient_add_indicator",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 23
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.floor_difference_quotient_bounds",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 30
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.floor_difference_cocycle",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 37
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.floor_difference_reverse",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 45
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.floor_difference_nonnegative",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 52
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.floor_difference_nonpositive",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 57
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.floor_difference_pos_iff_half_open_multiple",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 65
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.floor_difference_eq_zero_iff_no_half_open_multiple",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 80
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.closed_interval_empty_iff",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 99
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.sum_floor_difference_eq_quotients_add_count",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 124
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.sum_floor_difference_common_denominator",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 145
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.sum_floor_difference_eq_count_of_short_steps",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 153
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.sum_floor_difference_nonnegative",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 176
+    },
+    {
+      "module": "RSA.VariableFloorCrossing",
+      "kind": "theorem",
+      "name": "RSA.VariableFloorCrossing.sum_floor_difference_eq_zero_iff_no_half_open_multiples",
+      "file": "RSA/VariableFloorCrossing.lean",
+      "line": 193
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "def",
+      "name": "RSA.RedundantFilters.Implies",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 28
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "def",
+      "name": "RSA.RedundantFilters.RedundantAfter",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 32
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.pipeline_append_output",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 36
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.pipeline_append_calls",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 47
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.run_eq_self_of_passes",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 59
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.redundant_output",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 64
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.redundant_calls",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 73
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.redundant_calls_le",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 83
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.redundant_calls_lt_iff",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 92
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.redundant_of_implication",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 102
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.redundant_of_earlier",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 111
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.duplicate_redundant",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 120
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.duplicate_output",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 125
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.duplicate_calls",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 132
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.same_key_elimination",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 141
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.pipeline_filter_passed",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 165
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.pipeline_eraseDups_output",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 203
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.pipeline_eraseDups_calls_le",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 214
+    },
+    {
+      "module": "RSA.RedundantFilters",
+      "kind": "theorem",
+      "name": "RSA.RedundantFilters.pipeline_shared_keys",
+      "file": "RSA/RedundantFilters.lean",
+      "line": 240
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "def",
+      "name": "RSA.ObservationFibres.Respects",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 27
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "def",
+      "name": "RSA.ObservationFibres.Refines",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 31
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.composed_test_respects",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 34
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.respects_and",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 39
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.refines_refl",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 46
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.refines_trans",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 49
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.respects_of_refines",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 54
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "def",
+      "name": "RSA.ObservationFibres.augment",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 60
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.augmented_same_fibre_iff",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 63
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.augment_refines_original",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 70
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.original_refines_augment",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 74
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.respects_augment_iff",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 78
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.allFilters_respects",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 89
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.same_fibre_membership_iff",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 105
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.alias_of_solution_survives",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 113
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.bad_alias_prevents_separation",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 124
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.constant_observation_keeps_all",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 136
+    },
+    {
+      "module": "RSA.ObservationFibres",
+      "kind": "theorem",
+      "name": "RSA.ObservationFibres.constant_observation_run_identity",
+      "file": "RSA/ObservationFibres.lean",
+      "line": 144
+    },
+    {
       "module": "RSA.GeneralizedFramework",
       "kind": "theorem",
       "name": "RSA.GeneralizedFramework.shared_pipeline_output_eq",
       "file": "RSA/GeneralizedFramework.lean",
-      "line": 31
+      "line": 36
     },
     {
       "module": "RSA.GeneralizedFramework",
       "kind": "theorem",
       "name": "RSA.GeneralizedFramework.shared_pipeline_calls_le",
       "file": "RSA/GeneralizedFramework.lean",
-      "line": 42
+      "line": 47
     },
     {
       "module": "RSA.GeneralizedFramework",
       "kind": "theorem",
       "name": "RSA.GeneralizedFramework.shared_pipeline_calls_le_index_bound",
       "file": "RSA/GeneralizedFramework.lean",
-      "line": 51
+      "line": 56
+    },
+    {
+      "module": "RSA.GeneralizedFramework",
+      "kind": "theorem",
+      "name": "RSA.GeneralizedFramework.shared_pipeline_calls_le_original",
+      "file": "RSA/GeneralizedFramework.lean",
+      "line": 66
+    },
+    {
+      "module": "RSA.GeneralizedFramework",
+      "kind": "theorem",
+      "name": "RSA.GeneralizedFramework.keeping_last_duplicate_can_cost_more",
+      "file": "RSA/GeneralizedFramework.lean",
+      "line": 78
     },
     {
       "module": "RSA.GeneralizedFramework",
       "kind": "theorem",
       "name": "RSA.GeneralizedFramework.shared_pipeline_singleton_correct",
       "file": "RSA/GeneralizedFramework.lean",
-      "line": 61
+      "line": 89
     }
   ]
 }

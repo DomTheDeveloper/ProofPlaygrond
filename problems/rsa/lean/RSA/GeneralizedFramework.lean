@@ -5,6 +5,10 @@ import RSA.ArithmeticCertificates
 import RSA.FloorCrossing
 import RSA.PredicateCost
 import RSA.FiniteCoverage
+import RSA.SymmetricNormalForm
+import RSA.VariableFloorCrossing
+import RSA.RedundantFilters
+import RSA.ObservationFibres
 
 /-!
 # Generalized finite sieve: integrated correctness and predicate-call bounds
@@ -15,8 +19,9 @@ and the additional coverage/existence assumptions required for a singleton.
 
 The call bound does not include signature construction, duplicate removal,
 predicate internals, certificate generation, domain construction, or decoding.
-It is not a bit-complexity bound. No assertion is made here that the actual
-running time decreases merely because its proved upper bound is smaller.
+It is not a bit-complexity bound. Stable first-occurrence sharing additionally
+has a proved nonincrease of the actual predicate counter, which still does not
+assert a decrease in total running time after preparation is included.
 -/
 
 namespace RSA.GeneralizedFramework
@@ -55,6 +60,29 @@ theorem shared_pipeline_calls_le_index_bound [BEq κ]
         candidates).calls ≤ indices.length * candidates.length := by
   exact Nat.le_trans (shared_pipeline_calls_le key test indices preserve candidates)
     (Nat.mul_le_mul_right candidates.length (distinctKeys_length_le key indices))
+
+/-- Stable sharing improves on the earlier upper-bound comparison: the actual
+instrumented predicate counter cannot increase. Preparation remains uncharged. -/
+theorem shared_pipeline_calls_le_original [BEq κ] [LawfulBEq κ]
+    (key : ι → κ) (test : κ → α → Bool) (indices : List ι)
+    (preserve : ∀ k x, Good x → test k x = true) (candidates : List α) :
+    (pipeline ((distinctKeys key indices).map (keyFilter test preserve))
+        candidates).calls ≤
+      (pipeline (indices.map (fun i => keyFilter test preserve (key i)))
+        candidates).calls :=
+  (RSA.RedundantFilters.pipeline_shared_keys key (keyFilter test preserve)
+    indices candidates).2
+
+/-- Removing a first occurrence and retaining a later one can delay a selective
+test. All outputs here are identical, but the call counts are five, four, six. -/
+theorem keeping_last_duplicate_can_cost_more :
+    (pipeline [zeroOnly, acceptAll, zeroOnly] [0, 1, 2]).calls = 5 ∧
+    (pipeline [zeroOnly, acceptAll] [0, 1, 2]).calls = 4 ∧
+    (pipeline [acceptAll, zeroOnly] [0, 1, 2]).calls = 6 ∧
+    (pipeline [zeroOnly, acceptAll, zeroOnly] [0, 1, 2]).output = [0] ∧
+    (pipeline [zeroOnly, acceptAll] [0, 1, 2]).output = [0] ∧
+    (pipeline [acceptAll, zeroOnly] [0, 1, 2]).output = [0] := by
+  decide
 
 /-- A final singleton is genuine only after existence and domain coverage have
 been supplied. Distinct-key evaluation alone does not provide either premise. -/
