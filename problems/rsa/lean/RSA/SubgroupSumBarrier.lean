@@ -14,8 +14,8 @@ map x ↦ x^d on the cyclic group F_ℓ^*, which is gcd(d,ℓ-1)-to-1 onto the s
 
     ∀ prime ℓ, ∀ d ≥ 1,  powerSum d ℓ = Nat.gcd d (ℓ-1) * subgroupSum ℓ (Nat.gcd d (ℓ-1)).
 
-We machine-check this identity on finite instances with `decide` / `native_decide`, and the
-degree-2 specialization to Dirichlet's class number (h(-ℓ) supplied as a cited literal, exactly
+We machine-check this identity on finite instances with `decide` (pure kernel, axiom-free), and
+the degree-2 specialization to Dirichlet's class number (h(-ℓ) supplied as a cited literal, exactly
 as `ClassNumberMoments.lean` cites the analytic trace formulas).
 
 SCOPE / HONEST CAVEAT. This certifies only the elementary IDENTITY. It does NOT, and cannot,
@@ -70,8 +70,8 @@ theorem classNumber_l11 : powerSum 2 11 = 11 * (11 - 1) / 2 - 11 * 1 := by decid
 /-- `h(-23) = 3`. -/
 theorem classNumber_l23 : powerSum 2 23 = 23 * (23 - 1) / 2 - 23 * 3 := by decide
 
-/-- `h(-83) = 3` (larger instance; kernel-reduced via the compiler). -/
-theorem classNumber_l83 : powerSum 2 83 = 83 * (83 - 1) / 2 - 83 * 3 := by native_decide
+/-- `h(-83) = 3` (larger instance; still plain `decide`, axiom-free). -/
+theorem classNumber_l83 : powerSum 2 83 = 83 * (83 - 1) / 2 - 83 * 3 := by decide
 
 /-! ## Degree does not escape: the cubic/quartic instances are nontrivial subgroup sums
 (i.e. `gcd(d, ℓ-1) > 1`, so the value is a proper power-residue sum, not the trivial bijection). -/
