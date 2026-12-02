@@ -14,8 +14,9 @@ exp(c (log N)^alpha (log log N)^(1-alpha)). Total real operations give a harmles
 small-input extension; rate bounds here are eventual. A strict margin below a
 reference constant absorbs lower-order terms.
 
-These are OPEN propositions. This module supplies no new factoring machine and
-does not prove equivalence of the discrete and continuous rate predicates.
+The algorithm-existence targets remain OPEN. This module supplies the bridge
+contracts; Research.DiscreteToReal and Research.RealToDiscrete prove them for
+the same machine and actual executions. No factoring machine is supplied.
 -/
 
 namespace Better.RealTargets
@@ -52,14 +53,16 @@ def EveryPositiveL13Constant : Prop :=
 def NoBetterThanConventionalL13 : Prop := ¬ BetterThanConventionalL13
 def NoSmallerLExponent : Prop := ¬ SmallerLExponent
 
-/-- OPEN bridge: a discrete envelope implies a literal real envelope. -/
+/-- Bridge contract, proved in Research.DiscreteToReal: a discrete envelope
+implies a literal real envelope for the same machine. -/
 def DiscreteToRealBridge : Prop :=
   ∀ (M : Machine) (T : Nat → Nat),
     FactorsWithin M T → FasterThanConventionalGNFS T →
       ∃ c : ℝ, 0 < c ∧ c ^ (3 : Nat) < (64 : ℝ) / 9 ∧
         FactorsWithinRealL M (1 / 3) c
 
-/-- OPEN converse bridge, preserving the same machine. -/
+/-- Converse bridge contract, proved in Research.RealToDiscrete, preserving
+the same machine. -/
 def RealToDiscreteBridge : Prop :=
   ∀ (M : Machine) (c : ℝ),
     0 < c → c ^ (3 : Nat) < (64 : ℝ) / 9 →
