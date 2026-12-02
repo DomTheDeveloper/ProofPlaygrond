@@ -1,0 +1,108 @@
+# Master mathematics research in Lean
+
+By **Dom the Developer**.
+
+This is the common proof and conjecture entry point for the RSA research papers,
+ATLAS, generalized sieves, sawtooth/Hilo, bitmaps, graph representations,
+compression, transformations and reverse multiplication.
+
+**Start with [better.lean](better.lean) for the main efficiency questions and
+[Master.lean](Master.lean) for the checked import graph.** An unresolved question
+is a definition of type `Prop`, never an added mathematical axiom or an unfinished
+theorem presented as a result.
+
+The integrated check freshly compiled **123 modules** and audited **2,035 public
+theorem declarations**, with exact returned-name coverage. See the
+[verification summary](audit/master/summary.json),
+[complete receipt](audit/master/verification.json), and
+[searchable theorem index](audit/theorem-index.json). These are declaration
+counts, including helper lemmas and reused foundations, rather than counts of
+independent discoveries.
+
+## Reading the evidence
+
+The [result map](RESULTS.md) records what each theorem actually proves and the
+hypotheses it retains. [The source crosswalk](SOURCE-CROSSWALK.md) connects the
+sieve, bitmap and graph developments to their sources. The [ATLAS source map](ATLAS_SOURCE_COVERAGE.md)
+tracks the recurrence and moment results. [The paper inventory](audit/paper-inventory.json)
+covers every TeX paper in the RSA subtree at the recorded source commit.
+
+There are three distinct evidence categories:
+
+- **Checked master imports:** source in the active import graph, with the exact
+  compiler, file hashes and axiom reports in [audit](audit/).
+- **Preserved source:** the [archive](archive/rsa/) contains all 483 RSA Lean
+  sources found at the pinned repository snapshot, plus their available build
+  configuration. Copying a historical file does not certify that file, its
+  dependencies or its informal claims.
+- **Open obligations:** algorithm existence, missing public-input constructions,
+  unproved model coverage, source claims not yet ported, and asymptotic bridges
+  remain explicit questions. Their presence does not add facts to Lean's logic.
+
+The source snapshot is `5a551c3e328ff432b8ea5e566426f34a97748a98`.
+Historical duplicate declarations and concatenated transport files are not
+counted again as distinct new results.
+
+## What “efficiency” means here
+
+The input length is the length of the canonical binary encoding of `N`.
+`better.lean` quantifies over one fixed finite-control bit-machine before all
+inputs. Its transition relation is allowed bounded access to its stacks and
+bounded output per step. A proposed result must prove correct halting executions
+and bound their lengths. An arbitrary function accompanied by a claimed cost is
+insufficient.
+
+The agenda distinguishes a smaller leading constant in literal real
+`L_N[1/3,c]`, a smaller `L` exponent, polynomial bit time, linear bit time, and
+speedup over a named correct baseline. The reference `c³ = 64/9` is a fixed
+conventional GNFS comparison target, not a proved runtime guarantee for GNFS or
+a claim that it identifies the latest best algorithm.
+
+First-answer cost includes contiguous build, setup, online and verification
+phases. Repeated-query accounting shares preprocessing only where the actual
+execution model permits it. The generic pattern questions require a correct
+implementation of the declared input/output relation. Negative results about a
+restricted representation are kept separate from negative results about every
+machine.
+
+Query counts, structural graph events, list visits and arithmetic-operation
+counts are labelled separately from machine bit time. Supplied factors, supplied
+factor sums, supplied labels and supplied oracles remain visible hypotheses.
+
+## Reproduce the active checks
+
+The master package pins Lean 4.35.0 and mathlib commit
+`56a005855ea17e0b0958f73ec801ae140b0a1679`.
+
+```sh
+cd lean
+lake update
+lake exe cache get
+lake build Master
+lake env python3 check_master.py --target Master --output /tmp/math-master-audit
+```
+
+`check_master.py` compiles only the requested local import closure, writes fresh
+objects outside the source tree, scans it for forbidden proof shortcuts, and
+prints axioms for its public named theorems. Its `--lean` and
+`--dependency-path` options support a prepared pinned environment. It does not
+compile the entire repository or silently import the historical archive.
+
+An interrupted run can use `--resume` with the same output directory. Reuse
+requires matching compiler, pin-file, source, object and transitive local
+dependency fingerprints. The axiom audit still runs again. External dependency
+artifacts must match the pinned packages; the prepared environment's nine
+dependency commits are recorded in [dependency-pins.json](audit/dependency-pins.json).
+The cache driver has a separate [12-case regression receipt](audit/checker-resume-regression.json).
+
+Isolated projects under [projects](projects/) retain their separate entry points
+and original toolchains. Their receipts specify whether a result was freshly
+compiled or checked using hash-matched previously compiled dependencies.
+
+## Honest completion boundary
+
+An inventory is not a claim that every sentence of every paper has been
+formalized. In particular, measured timing tables, inferred OEIS matches,
+prime-ratio density arguments, and a global optimality claim require the
+specific additional obligations recorded in the result map. No polynomial or
+linear general factoring algorithm is asserted by this consolidation.

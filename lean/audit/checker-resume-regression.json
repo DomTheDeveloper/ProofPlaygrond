@@ -1,0 +1,42 @@
+{
+  "public_byline": "Dom the Developer",
+  "status": "passed",
+  "scope": "Resume-cache driver regression with deterministic compiler stub; no Lean proof rebuild.",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "lean/tests",
+    "-p",
+    "test_check_master_resume.py",
+    "-v"
+  ],
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "exit_code": 0,
+  "tests_run": 12,
+  "reported_seconds": 3.607,
+  "passed_cases": [
+    "test_changed_compiler_identity_invalidates_resume",
+    "test_changed_manifest_invalidates_resume",
+    "test_corrupted_object_is_recompiled_before_importer_reuse",
+    "test_legacy_receipt_without_schema_is_not_reused",
+    "test_manifest_presence_and_absence_invalidate_resume",
+    "test_missing_local_import_rejected_despite_cached_object",
+    "test_missing_object_is_recompiled",
+    "test_record_without_lineage_is_not_reused",
+    "test_source_change_propagates_even_when_all_object_bytes_match",
+    "test_toolchain_file_digest_is_checked_beyond_stripped_pin_text",
+    "test_transitive_change_crosses_unchanged_import_only_object",
+    "test_unchanged_resume_reuses_all_objects"
+  ],
+  "source_sha256": {
+    "checker": "a198b7e28abe7ec3c5386149a32b5777971c2e0bd6fa67a3d64ed152c5cfd96a",
+    "regression_harness": "5f0372fd703b41653cc29345289d2569a78dd081b51453aa50e0c218dc067e14"
+  },
+  "exact_case_coverage": true,
+  "trust_boundary": "The environment fingerprint includes compiler version, dependency paths, lean-toolchain SHA-256, and lake-manifest.json SHA-256. External dependency artifacts are assumed to match the pinned package versions; the whole external object tree is not hashed."
+}

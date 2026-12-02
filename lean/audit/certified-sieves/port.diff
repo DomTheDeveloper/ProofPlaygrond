@@ -1,0 +1,291 @@
+--- original-4.19-bundle-plus-extension
++++ Research/CertifiedSieves.lean
+@@ -1,4 +1,17 @@
+ import Std
++
++/-!
++# Certified arithmetic sieves: complete master port
++
++By Dom the Developer.
++
++This Lean4.35 source preserves the theorem statements of the original445
++theorem release and the17-theorem aggregate-period extension. Compiler
++compatibility edits update division lemmas, explicit simplification and
++deprecated names; they add no hypotheses, axioms, or admitted proofs.
++The original Lean4.19 sources remain in projects/certified-sieves.
++-/
++
+ 
+ /-! Generated from the Sieve/*.lean source modules. -/
+ 
+@@ -124,7 +137,7 @@
+     run (p :: p :: ps) candidates = run (p :: ps) candidates := by
+   apply run_congr
+   intro x
+-  simp [accept_cons, and_assoc]
++  simp [accept_cons]
+ 
+ theorem duplicate_family_invariant {α : Type} (tests : List (Test α))
+     (candidates : List α) :
+@@ -782,7 +795,7 @@
+   | nil => simp [pipeline]
+   | cons p ps ih =>
+     rw [pipeline_cons]
+-    simp only [List.length_cons, Prod.snd]
++    simp only [List.length_cons]
+     have hs : (xs.filter p).length ≤ xs.length := List.length_filter_le p xs
+     have hm : ps.length * (xs.filter p).length ≤ ps.length * xs.length :=
+       Nat.mul_le_mul_left ps.length hs
+@@ -800,13 +813,13 @@
+ theorem duplicate_same_survivors {α : Type} (p : α → Bool)
+     (ps : List (α → Bool)) (xs : List α) :
+     (pipeline (p :: p :: ps) xs).1 = (pipeline (p :: ps) xs).1 := by
+-  simp [pipeline_cons, filter_idempotent]
++  simp [pipeline_cons]
+ 
+ theorem duplicate_extra_work {α : Type} (p : α → Bool)
+     (ps : List (α → Bool)) (xs : List α) :
+     (pipeline (p :: p :: ps) xs).2 =
+       (pipeline (p :: ps) xs).2 + (xs.filter p).length := by
+-  simp [pipeline_cons, filter_idempotent, Nat.add_assoc,
++  simp [pipeline_cons,
+     Nat.add_comm, Nat.add_left_comm]
+ 
+ theorem remove_duplicate_never_more_work {α : Type} (p : α → Bool)
+@@ -829,8 +842,8 @@
+   have heq : (fun x => weak x && strong x) = strong := by
+     funext x
+     cases hs : strong x with
+-    | false => simp [hs]
+-    | true => simp [hs, implied x hs]
++    | false => simp
++    | true => simp [implied x hs]
+   rw [heq]
+ 
+ theorem implied_same_survivors {α : Type} (strong weak : α → Bool)
+@@ -846,7 +859,7 @@
+     (pipeline (strong :: weak :: rest) xs).2 =
+       (pipeline (strong :: rest) xs).2 + (xs.filter strong).length := by
+   simp [pipeline_cons, implied_filter_no_change strong weak implied,
+-    Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
++    Nat.add_comm, Nat.add_left_comm]
+ 
+ end CertifiedSieve.Cost
+ 
+@@ -1595,7 +1608,7 @@
+     · have hs : 0 ≤ P % D + j - D := by omega
+       have ht : P % D + j - D < D := by omega
+       have heq := Int.emod_eq_of_lt hs ht
+-      rw [Int.emod_sub_cancel] at heq
++      rw [Int.sub_emod_right] at heq
+       omega
+   · intro h
+     rw [h]
+@@ -1652,7 +1665,7 @@
+     floorDiff P 1 D = if (P + 1) % D = 0 then 1 else 0 := by
+   by_cases hD1 : D = 1
+   · subst D
+-    simp only [floorDiff, Int.ediv_one, Int.emod_one, if_true]
++    simp only [floorDiff, Int.ediv_one, Int.emod_one, ite_true]
+     omega
+   · have h1D : (1 : Int) < D := by omega
+     rw [small_offset_cancellation P 1 D hD (by omega) h1D]
+@@ -1838,7 +1851,7 @@
+   | succ n ih =>
+     rw [Int.pow_succ, ih]
+     simp only [powerRemainder, Int.natCast_succ, Int.pow_succ,
+-      Int.add_mul, Int.mul_add, Int.one_mul, Int.mul_one]
++      Int.add_mul, Int.mul_add, Int.one_mul]
+     ac_rfl
+ 
+ 
+@@ -1904,8 +1917,8 @@
+     (x + 2 * y) ^ 3 - 27 * x * y ^ 2 =
+       (x - y) ^ 2 * (x + 8 * y) := by
+   have rem : powerRemainder (3 * y) (x - y) 2 = x + 8 * y := by
+-    simp [powerRemainder, Int.pow_succ, Int.pow_zero, Int.add_mul,
+-      Int.mul_add, Int.mul_sub]
++    simp [powerRemainder, Int.pow_succ, Int.pow_zero]
++
+     omega
+   have h := weighted_power_identity x y 2
+   change (x + 2 * y) ^ 3 = 27 * x * y ^ 2 +
+@@ -1921,8 +1934,8 @@
+     (x + 3 * y) ^ 4 - 256 * x * y ^ 3 =
+       (x - y) ^ 2 * (x ^ 2 + 14 * x * y + 81 * y ^ 2) := by
+   have rem2 : powerRemainder (4 * y) (x - y) 2 = x + 11 * y := by
+-    simp [powerRemainder, Int.pow_succ, Int.pow_zero, Int.add_mul,
+-      Int.mul_add, Int.mul_sub]
++    simp [powerRemainder, Int.pow_succ, Int.pow_zero]
++
+     omega
+   have center : 4 * y + (x - y) = x + 3 * y := by omega
+   have expansion (a b c : Int) :
+@@ -2315,7 +2328,7 @@
+   induction exponent with
+   | zero => rfl
+   | succ exponent ih =>
+-    simp only [countedPowMod, powMod, ih, Prod.fst, Prod.snd]
++    simp only [countedPowMod, powMod, ih]
+     congr 1
+ 
+ /-- Exact count of the charged operations in one expression evaluation. -/
+@@ -2358,7 +2371,7 @@
+     simp only [countedEvalMod, evalMod, work, ihl, ihr]
+   | pow base exponent ih =>
+     simp only [countedEvalMod, evalMod, work, ih, countedPowMod_spec,
+-      Prod.fst, Prod.snd, Nat.add_assoc]
++      Nat.add_assoc]
+ 
+ theorem countedEvalMod_value {ν : Type} (modulus : Nat)
+     (assignment : ν → Nat) (expression : Expr ν) :
+@@ -2684,7 +2697,7 @@
+   induction p with
+   | nil => rfl
+   | cons c p ih =>
+-    simp only [shiftBy, eval_add, eval_constant, eval_shiftDegree,
++    simp only [shiftBy, eval_add, eval_shiftDegree,
+       eval_scale, ih, eval, Int.add_mul]
+     omega
+ 
+@@ -2740,7 +2753,7 @@
+ theorem eval_periodic_mod (p : Poly) (D n : Int) :
+     eval p (n + D) % D = eval p n % D := by
+   apply eval_congruent
+-  exact Int.add_emod_self
++  exact Int.add_emod_right _ _
+ 
+ /-- A kernel-evaluated certificate for a discrete antiderivative of x². -/
+ theorem square_antiderivative_certificate :
+@@ -3102,8 +3115,8 @@
+ /-- This Euclidean-division identity is valid even for signed offsets. -/
+ theorem floorDiff_correction (P E D : Int) :
+     D * Cancellation.floorDiff P E D = E + (P % D - (P + E) % D) := by
+-  have hP := Int.ediv_add_emod P D
+-  have hPE := Int.ediv_add_emod (P + E) D
++  have hP := Int.mul_ediv_add_emod P D
++  have hPE := Int.mul_ediv_add_emod (P + E) D
+   unfold Cancellation.floorDiff
+   rw [Int.mul_sub]
+   omega
+@@ -3132,7 +3145,7 @@
+       A n - A 0 + a * ((n / m : Nat) * «prefix» (correction P E D) m +
+         «prefix» (correction P E D) (n % m)) := by
+   have h := congrArg (fun z : Int => a * z) (prefix_floorDiff_correction P E D n)
+-  dsimp only at h
++
+   rw [Int.mul_add, scaled_telescoping a E A hA n,
+     prefix_periodic (correction P E D) m n hm hp] at h
+   simpa only [Int.mul_assoc] using h
+@@ -3202,7 +3215,7 @@
+     cases j with
+     | zero => simp [buildPrefixAux, «prefix»]
+     | succ j =>
+-      simp only [buildPrefixAux, Prod.fst, List.getElem?_cons_succ]
++      simp only [buildPrefixAux, List.getElem?_cons_succ]
+       rw [ih (start + 1) (acc + f start) j (by omega), prefix_shift_first]
+       congr 1
+       omega
+@@ -4133,7 +4146,7 @@
+ a nonzero coefficient. The zero case intentionally uses the factor 1 instead. -/
+ theorem contentCandidate_greatest (P : Poly) (nonzero : coefficientGcd P ≠ 0)
+     (d : Int) (divides : ∀ c, c ∈ P → d ∣ c) : d ∣ contentCandidate P := by
+-  simp only [contentCandidate, nonzero, if_false]
++  simp only [contentCandidate, nonzero, ite_false]
+   apply Int.ofNat_dvd_right.mpr
+   exact dvd_coefficientGcd P d.natAbs
+     (fun c hc => Int.natAbs_dvd_natAbs.mpr (divides c hc))
+@@ -4187,7 +4200,12 @@
+ 
+ theorem rootModTest_eq_true_iff (P : Poly) (modulus x : Int) :
+     rootModTest P modulus x = true ↔ eval P x % modulus = 0 := by
+-  simp [rootModTest, ExactTransform.equalityTest]
++  simp only [rootModTest, ExactTransform.equalityTest, Int.zero_emod]
++  constructor
++  · intro h
++    exact of_decide_eq_true h
++  · intro h
++    exact decide_eq_true h
+ 
+ theorem normalized_test_sound (P Q : Poly) (a : Int)
+     (accepted : factorCheck P Q a = true) (modulus x : Int)
+@@ -5036,7 +5054,8 @@
+     ?_ positive period
+   have identity : ((k : Int) + 1) * (2 * (1 : Int)) =
+       1 + ((2 * k + 1 : Nat) : Int) := by omega
+-  rw [identity, Int.add_emod_self]
++  rw [identity]
++  simp
+ 
+ /-- The obstruction is sharp for this family: D itself is a period and every
+ positive natural period is at least D. -/
+@@ -5128,14 +5147,14 @@
+       ((D - 1 : Nat) : Int) * ((D - 1 : Nat) : Int) - 1 := by
+     apply square_root_of_congruent (D : Int) (-1)
+     · have cast : ((D - 1 : Nat) : Int) = -1 + (D : Int) := by omega
+-      rw [cast, Int.add_emod_self]
++      rw [cast, Int.add_emod_right]
+     · simp
+   have minus_value : rootIndicator D (D - 1 + m) = 1 :=
+     (period (D - 1)).trans ((rootIndicator_eq_one_iff D (D - 1)).mpr minus_residue)
+   have minus : (D : Int) ∣ ((m : Int) - 1) * ((m : Int) - 1) - 1 := by
+     apply square_root_of_congruent (D : Int) ((D - 1 + m : Nat) : Int)
+     · have cast : ((D - 1 + m : Nat) : Int) = (m : Int) - 1 + (D : Int) := by omega
+-      rw [cast, Int.add_emod_self]
++      rw [cast, Int.add_emod_right]
+     · exact (rootIndicator_eq_one_iff D (D - 1 + m)).mp minus_value
+   have difference := Int.dvd_sub plus minus
+   have identity :
+@@ -5414,7 +5433,8 @@
+ theorem unitCarry_prefix (D : Int) (n : Nat) :
+     Periodic.prefix (unitCarry D) n = (n : Int) / D := by
+   have h := Periodic.telescoping (fun i => (i : Int) / D) n
+-  simpa [unitCarry, Cancellation.floorDiff, Int.natCast_add] using h
++  change Periodic.prefix (fun i => ((i : Int) + 1) / D - (i : Int) / D) n = (n : Int) / D
++  simpa using h
+ 
+ theorem unitCarry_period_requires_divisibility (D m : Nat) (positive : 0 < D)
+     (period : Periodic.HasPeriod (unitCarry (D : Int)) m) :
+@@ -5426,8 +5446,8 @@
+   have hstart : ((D - 1 : Nat) : Int) + 1 = (D : Int) := by omega
+   have hshift : ((D - 1 + m : Nat) : Int) + 1 = (D : Int) + (m : Int) := by omega
+   rw [hstart, hshift] at h
+-  simp only [Int.add_emod, Int.emod_self, Int.zero_add, Int.emod_emod,
+-    if_pos rfl] at h
++  simp only [Int.add_emod, Int.emod_self, Int.zero_add, Int.emod_emod] at h
++
+   by_cases hz : (m : Int) % (D : Int) = 0
+   · exact Int.dvd_iff_emod_eq_zero.mpr hz
+   · simp [hz] at h
+@@ -5464,8 +5484,7 @@
+ #print axioms CertifiedSieve.CollisionAccounting.unitCarry_period_requires_divisibility
+ #print axioms CertifiedSieve.CollisionAccounting.unitCorrection_period_requires_divisibility
+ 
+-import Sieve.CollisionAccounting
+-import Sieve.RootPeriod
++/-! ## Additional aggregate-period extension -/
+ 
+ /-!
+ # Aggregation preserves the full odd collision period
+@@ -5562,10 +5581,11 @@
+       apply rowIndicator_congruent
+       · rfl
+       · have cast : ((D - y : Nat) : Int) = -(y : Int) + (D : Int) := by omega
+-        rw [cast, Int.add_emod_self]
++        rw [cast, Int.add_emod_right]
+     _ = CollisionAccounting.rowIndicator (D : Int) (y : Int) x := by
+       simp only [CollisionAccounting.rowIndicator, CollisionAccounting.rowValue,
+         Int.neg_mul_neg]
++      rfl
+ 
+ /-- The unpaired y=0 term is the quadratic root indicator. -/
+ theorem rowIndicator_zero_eq_rootIndicator (D x : Nat) :
+@@ -5644,7 +5664,7 @@
+   intro x
+   apply rowIndicator_congruent
+   · simp only [Int.natCast_add]
+-    exact Int.add_emod_self
++    exact Int.add_emod_right _ _
+   · rfl
+ 
+ theorem aggregate_period (D : Nat) : Periodic.HasPeriod (aggregateCount D) D := by

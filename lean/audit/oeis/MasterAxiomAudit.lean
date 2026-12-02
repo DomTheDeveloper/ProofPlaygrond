@@ -1,0 +1,22 @@
+import Research.OEISQuadraticProducts
+
+#print axioms Research.OEISQuadraticProducts.A363410_all_primes
+#print axioms Research.OEISQuadraticProducts.A363412_all_primes
+#print axioms Research.OEISQuadraticProducts.A363414_all_primes
+#print axioms Research.OEISQuadraticProducts.A363416_all_primes
+#print axioms Research.OEISQuadraticProducts.block_eq_prod
+#print axioms Research.OEISQuadraticProducts.certificate_139
+#print axioms Research.OEISQuadraticProducts.coeff_ne_zero
+#print axioms Research.OEISQuadraticProducts.corrected_prefix_A363415
+#print axioms Research.OEISQuadraticProducts.evaluate_block
+#print axioms Research.OEISQuadraticProducts.finite_test
+#print axioms Research.OEISQuadraticProducts.mem_primePrefix_iff
+#print axioms Research.OEISQuadraticProducts.missing_prime_139
+#print axioms Research.OEISQuadraticProducts.nonzero_multiple
+#print axioms Research.OEISQuadraticProducts.prefix_A363409
+#print axioms Research.OEISQuadraticProducts.prefix_A363413
+#print axioms Research.OEISQuadraticProducts.prime_divides_some_term
+#print axioms Research.OEISQuadraticProducts.scan_spec
+#print axioms Research.OEISQuadraticProducts.triangular_factor
+#print axioms Research.OEISQuadraticProducts.two_mul_triangle
+#print axioms Research.OEISQuadraticProducts.valuation_at_divisor

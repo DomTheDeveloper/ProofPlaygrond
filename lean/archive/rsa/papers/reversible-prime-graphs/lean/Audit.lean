@@ -1,0 +1,26 @@
+import PrimePermutation
+
+#print axioms BitRouteCore.prime_irreducible
+#print axioms BitRouteCore.prime_dvd_mul
+#print axioms BitRouteCore.factor_options
+#print axioms BitRouteCore.ordered_factor_unique
+#print axioms BitRouteCore.canonical_factors_unique
+#print axioms BitRouteCore.canonical_factors_exist
+#print axioms BitRouteCore.canonical_factors_exist_unique
+#print axioms PrimePermutation.Permutation.forward_injective
+#print axioms PrimePermutation.swap_left
+#print axioms PrimePermutation.swap_twice
+#print axioms PrimePermutation.extend_finite_labelings
+#print axioms PrimePermutation.mem_allPairs
+#print axioms PrimePermutation.mem_primePairs
+#print axioms PrimePermutation.packed_div
+#print axioms PrimePermutation.packed_mod
+#print axioms PrimePermutation.packed_injective
+#print axioms PrimePermutation.descending_prime_pair_unique
+#print axioms PrimePermutation.product_injective
+#print axioms PrimePermutation.prescribed_edge_decreases
+#print axioms PrimePermutation.exists_prime_permutation
+#print axioms PrimePermutation.all_width_reversible_prime_multiplication
+#print axioms PrimePermutation.inverse_recovers_both_fields
+#print axioms PrimePermutation.word_space_size
+#print axioms PrimePermutation.recovery_for_every_promised_input

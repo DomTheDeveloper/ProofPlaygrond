@@ -6,6 +6,8 @@ by Dom the Developer
 
 ## Featured work
 
+- [Master Lean research project](lean/) · [Checked result map](lean/RESULTS.md) · [Better-algorithm conjectures](lean/better.lean) — ATLAS, recurrences, generalized sieves, sawtooth/Hilo, bitmaps, graphs and reverse multiplication, with explicit cost models and proof status.
+
 - [Main RSA papers: seven PDF and LaTeX editions](problems/rsa/main/) · [Complete download](problems/rsa/main/rsa-main-papers.zip)
 - [Binary Multiplication with Missing Digits Is NP-Complete](problems/rsa/binary-multiplication/) · [PDF](problems/rsa/binary-multiplication/paper.pdf)
 - [Perfect 2048](problems/perfect-2048/) · [PDF](problems/perfect-2048/paper.pdf)

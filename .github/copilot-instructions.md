@@ -3,6 +3,7 @@
 Keep the repository root limited to:
 
 - `.github/` — repository instructions, workflows, and maintenance tooling
+- `lean/` — the master proof and efficiency-question project, requested by the owner on December 2, 2026
 - `problems/` — all mathematical work and subject collections
 - `playground/` — exploratory or recreational material
 - `README.md` — repository catalogue

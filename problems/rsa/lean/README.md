@@ -1,5 +1,9 @@
 # Lean proofs and conjectures
 
+## Common master entry point
+
+Use the root [master Lean project](../../../lean/) for the current consolidation, [Master.lean](../../../lean/Master.lean) for its checked imports, and [better.lean](../../../lean/better.lean) for the main efficiency questions. The [result map](../../../lean/RESULTS.md) distinguishes active proofs from preserved historical projects. The editions below retain their original locations and toolchain histories.
+
 ## Faster Bounded Factor Recovery
 
 The separate [Lean 4.35.0 project](projects/reverse-route-speed/) adds

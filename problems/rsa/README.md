@@ -1,5 +1,9 @@
 # RSA, factorization and cryptography
 
+## Master proofs and efficiency questions
+
+The root [master Lean project](../../lean/) consolidates the active proof graph and preserves source provenance. [Master.lean](../../lean/Master.lean) imports the checked results; [better.lean](../../lean/better.lean) states open questions about faster algorithms, literal L[1/3], polynomial time and linear time. The [result map](../../lean/RESULTS.md) records proved statements, cost models and remaining obligations.
+
 ## Main papers
 
 [The seven-paper collection](main/) brings together binary restoration, prime-product hulls, power-sum fibers, small-width reversible circuits, full-period barriers, geometric aggregation, and known-product reversible dynamics. Each has a PDF, editable LaTeX, and an explicit account of its proof and evidence scope. [Download all seven](main/rsa-main-papers.zip) · [Reading page](https://domthedeveloper.com/math/problems/rsa/main/)
