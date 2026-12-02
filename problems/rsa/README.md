@@ -1,5 +1,7 @@
 # RSA, factorization and cryptography
 
+[Generalized finite sieves and equation families](lean/projects/generalized-sieve/README.md) — 129 completed Lean theorems for preservation, shared tests, weighted equations, exact floor crossings, overlapping coverage, and predicate-call bounds. [Kernel audit](lean/projects/generalized-sieve/receipts/axioms.txt) · [Source mapping](lean/projects/generalized-sieve/SOURCES.md)
+
 [The Geometry of Semiprime Factorization](papers/constant-floors/) · [PDF](papers/constant-floors/paper.pdf) · [LaTeX](papers/constant-floors/paper.tex) · [Exact verifier](papers/constant-floors/verify.py)
 
 Sharp floor spectra for shared prime prefixes, midpoint bounds, and local sieve equivalence.

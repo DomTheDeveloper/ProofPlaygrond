@@ -1,5 +1,7 @@
 # Lean proofs and conjectures
 
+[Generalized finite sieves and equation families](projects/generalized-sieve/README.md): 129 completed theorems in eight Std-only modules, covering preservation, shared signatures, exact arithmetic certificates, floor crossings, overlap accounting, and predicate-call bounds. [Replay and source hashes](projects/generalized-sieve/receipts/verification.json) · [Axiom audit](projects/generalized-sieve/receipts/axioms.txt)
+
 [Certified sawtooth search, real-quadratic regulators, and unconditional midpoint bands](projects/sawtooth-regulator/)
 
 [Factor-error formulas, proofs and the case 21 certificate checks](projects/factor-error/README.md)
@@ -22,6 +24,7 @@ The default library pins Lean 4.35.0 and uses only its standard library. The ori
 
 | Module | Examples of its coverage |
 | --- | --- |
+| [GeneralizedFramework](RSA/GeneralizedFramework.lean) | Eight-module certified finite-sieve library: exact sharing, covered branches, integer equation families, finite submodularity, and an explicit predicate-call model. [Theorem guide and targeted replay](projects/generalized-sieve/README.md) |
 | [CoverageCore](RSA/CoverageCore.lean) | Exact Gauss reduction, full-family row-window coverage and recovery of the original factor pair. [Axiom report](receipts/coverage-core.txt) |
 | [CongruenceOfSquares](RSA/CongruenceOfSquares.lean) | The shared final step of every sieve (QS/CFRAC/MPQS/SIQS/NFS): from `N ∣ (x−y)(x+y)` with `N ∤ (x±y)`, the value `gcd(x−y, N)` is a proper nontrivial divisor (`1 < gcd < N`). The extraction half; the algebraic identity is in ToothIdentities. [Axiom report](receipts/congruence-of-squares.txt) |
 | [Restoration](RSA/Restoration.lean) | Target-digit identity and uniqueness in the two-selector instance. |

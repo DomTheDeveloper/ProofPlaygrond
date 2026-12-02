@@ -1,0 +1,39 @@
+# Source mapping and formal scope
+
+This register accompanies the completed generalized-sieve formalization. A mathematical identity, a correctness theorem, a cardinality formula, and an algorithmic complexity theorem are different claims. The entries identify which ones have kernel-checked representatives in this project.
+
+## Repository results
+
+The existing-source inspection used repository base `fe1b7856cc0a01d0fa47400feb771a05ed0cd810`. The verification record stores hashes of the sources that were freshly replayed.
+
+| Family | Existing formal evidence | New completed connection | Boundary |
+| --- | --- | --- | --- |
+| Weighted quadratic rows | `RSA.CoverageCore.weighted_discriminant` and `weighted_factorisation`; freshly replayed. | `EquationFamilies` proves shared polynomial functions, coordinate differences, polarization, and power recurrences. `ArithmeticCertificates` supplies row pullbacks. | Sharing the polynomial at a common argument does not identify weighted coordinates or geometric regions. |
+| Full row-window family | `full_family_coverage`, `radius_spec`, `true_witness_decodes`, `full_family_recovery`; freshly replayed. | The generic sieve requires explicit completeness and branch coverage; finite coverage counts respect overlaps. | Completeness of an arbitrary compressed selection and its efficient construction are not implied. |
+| Ratio and balanced-window inequalities | `SawtoothWindowGeometry.ratioBound`, `balancedBound`, and `weightedResidue`; freshly replayed. | Exact denominator-cleared stationary-distance identity. | Real logarithms, inverse hyperbolic functions, analytic width estimates, and asymptotic coverage bounds are not formalized here. |
+| Spectral finite-ring count | Separate [Mathlib source](../../../papers/spectral-cancellation/lean/SpectralCancellation.lean): `SpectralCancellation.shifted_count` and `semiprime_decoder`. | No new proof of this count is claimed. | The count theorem is genuine, but an efficient evaluator is a different requirement. This separate project was inspected, not freshly replayed in this build. |
+| Collision, conic, Dedekind decoders | Same separate source: `collision_decoder`, `mixed_conic_decoder`, `dedekind_decoder`, and `norm_mul`. | General sum/product reconstruction and dependence of symmetric powers are now available in the Std project. | These decoder statements do not formalize every underlying collision count, character-sum identity, or Dedekind reciprocity formula. |
+| Paired floor cancellation | [Paper](../../../papers/paired-cancellation/paper.md); the spectral source contains a remainder-column lemma. | `FloorCrossing` proves the finite sum of carry indicators for arbitrary integer-valued functions, with common fixed denominator and increment satisfying `0 ≤ E < D`, and the exact half-open endpoint interpretation. | Variable increments, root-sum interchange, prime-power root counts, full reflected bands, and wider algorithmic claims are separate from this theorem. |
+| Subgroup-period claims | [Erratum](../../../papers/floor-sum-barrier/erratum.md); `RSA.SubgroupSumBarrier` has specific closed instances. | The generic framework does not import a universal obstruction. | Even-order image subgroups can give exact cancellation. Closed numeric examples do not prove a universally quantified subgroup theorem. |
+| Shared multiplier catalogues | Equal products in weighted algebra. | `SharedSignature` proves exact deduplication; `GeneralizedFramework` connects it to a predicate-call counter. | Deduplication work, signature construction, bit costs, and geometric coverage require their own accounting. |
+| Overlapping exclusion regions | Finite union logic. | `FiniteCoverage` proves exact union/overlap identities and diminishing marginal gains. | No greedy approximation factor, variable-cost optimizer, or infinite-domain coverage theorem is asserted. |
+
+The source [CongruenceOfSquares.lean](../../RSA/CongruenceOfSquares.lean) also proves a proper-divisor conclusion under its full divisibility and nontriviality hypotheses. This project does not weaken those hypotheses. In particular, truncated natural subtraction must not be treated as unconditional modular equality.
+
+## Published and preprint context
+
+The following primary sources were checked for the scope distinctions relevant to this library. Bibliographic inclusion is not a claim that the entire paper has been formalized.
+
+| Source | Relevant result | Formalization status here |
+| --- | --- | --- |
+| David Harvey, [*An exponent one-fifth algorithm for deterministic integer factorisation*](https://arxiv.org/abs/2010.05450), 2020. | A deterministic factoring algorithm with a proved $N^{1/5+o(1)}$ bit-operation bound. | The new work proves generic necessary-condition and equation-family infrastructure. It does not formalize this algorithm or its exponent. |
+| David Harvey and Markus Hittmeir, [*A log-log speedup for exponent one-fifth deterministic integer factorisation*](https://arxiv.org/abs/2105.11105), 2021 preprint. | A rigorous bound $O(N^{1/5}\log^{16/5}N/(\log\log N)^{3/5})$. | Existing repository full-family coverage is freshly replayed. The complete published algorithm and bit-complexity proof are not imported or re-proved here. |
+| Jonathon Hales and Ghaith Hiary, [*A generalization of Lehman's method*](https://doi.org/10.1007/s11139-024-00959-7), 2024. | Generalized $r$-power divisor methods; the discussion of Lehman's method already groups candidates through $k=ab$. | The polynomial-level sharing rule is formalized. It should not be described as a newly discovered factoring principle. The higher-power algorithms and approximation bounds are not formalized here. |
+| Yiming Gao, Yansong Feng, Honggang Hu, and Yanbin Pan, [*On Factoring and Power Divisor Problems via Rank-3 Lattices and the Second Vector*](https://eprint.iacr.org/2025/1004), revised 2025. | Refined complexity bounds using rank-three lattice methods, including a logarithmic improvement in the balanced semiprime case. | The new library contains no rank-three reduction implementation or proof of these bounds. |
+| David Harvey and Markus Hittmeir, [*Deterministic methods for finding elements of large multiplicative order*](https://arxiv.org/abs/2601.11131v2), 2026. | Removes a target-order threshold from a large-order-element subproblem. | This is an auxiliary algorithmic result. The appearance of $N^{1/6}$ in the prior threshold is not a new general factoring exponent theorem. No large-order algorithm is formalized here. |
+| Chris Umans and Siki Wang, [*A number-theoretic conjecture implying faster algorithms for polynomial factorization and integer factorization*](https://arxiv.org/abs/2511.10851), 2025. | Structured divisor-cover conjectures would imply stronger algorithmic bounds, including a conditional one-sixth exponent consequence. | A generic `Complete` or `BranchCover` premise does not discharge the paper's quantitative construction conjecture. No such conjecture is introduced as an axiom. |
+| Xinjie He and Amit Sahai, [*Refuting a Conjecture of Umans and Wang on Arithmetic-Progression Divisor Covers*](https://arxiv.org/abs/2608.06681), 2026. | Refutes a specified one-dimensional arithmetic-progression version; expressly leaves the higher-rank conjecture outside its conclusion. | This lower bound is not formalized here. Its scope must remain restricted when comparing coverage families. |
+
+## Status of the result
+
+The delivered Lean theorems are complete proofs of finite filtering, exact integer identities, certificate transport, finite overlap accounting, and explicitly defined predicate-call bounds. They provide no new general fast-factoring theorem. Broader analytic and asymptotic statements remain external mathematical claims rather than silently trusted Lean assumptions.

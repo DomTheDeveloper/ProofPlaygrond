@@ -31,3 +31,4 @@ import RSA.CoverageCore
 import RSA.CongruenceOfSquares
 
 import RSA.SubgroupSumBarrier
+import RSA.GeneralizedFramework
