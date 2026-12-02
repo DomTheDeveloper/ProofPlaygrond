@@ -270,6 +270,20 @@ crossing strip specifically** — one that would have to beat the `h(−D)` barr
 `n^{1/3}` area result does not transfer, and why §5 remains genuinely open rather than already
 closed by known technology. (`code/curved_counter_frontier.py`.)
 
+**The `h(−D)` obstruction is not special to degree 2 — it recurs at every degree.** The
+degree-`d` crossing strip's complete value over a prime period `ℓ` is
+`S_d(ℓ) = Σ_{i<ℓ}(i^d mod ℓ) = gcd(d, ℓ−1) · (sum of the index-gcd(d,ℓ−1) multiplicative subgroup
+of F_ℓ^*)` — verified 400/400. So the obstruction at *every* degree is "sum a nontrivial
+multiplicative subgroup of `F_ℓ^*`": at `gcd = 2` that subgroup sum is Dirichlet's class number
+(`S_2(ℓ) = ℓ(ℓ−1)/2 − ℓ·h(−ℓ)` for `ℓ ≡ 3 (mod 4)`, matched exactly, e.g. `h(−2399) = 59`); at
+`gcd = 3, 4, …` it is a cubic/quartic power-residue sum — a Jacobi-sum / higher-`L`-value
+invariant with no known classical polylog evaluation. Raising `d` does not escape to an easier
+invariant; it **relocates** the hardness to a different subgroup sum of the same character. With
+no descending reciprocity for `d ≥ 2`, and the exact-limit identity (the strip count becomes the
+divisor count), the evidence that **no finite-degree representation evades the barrier is strong
+and uniform** — though still not a proof, since a proof would settle the deterministic hardness
+of factoring. (`code/crossing_strip_barrier.py`.)
+
 ---
 
 ## 6. Novelty and credit
