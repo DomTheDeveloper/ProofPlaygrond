@@ -108,6 +108,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [Reversible Prime-Pair Graphs](problems/rsa/papers/reversible-prime-graphs/) · [PDF](problems/rsa/papers/reversible-prime-graphs/paper.pdf) · [LaTeX](problems/rsa/papers/reversible-prime-graphs/paper.tex) · [Lean](problems/rsa/papers/reversible-prime-graphs/lean/) — Universal reversible existence, complete cost accounting, and 21,488 bounded strict-prime-pair checks; no GNFS advantage claimed.
+
 - **[The Full-Period Barrier](problems/rsa/papers/full-period-barrier/)**: exact periods of quadratic collision rows and their aggregate; [PDF](problems/rsa/papers/full-period-barrier/paper.pdf) · [LaTeX](problems/rsa/papers/full-period-barrier/paper.tex) · [Lean](problems/rsa/papers/full-period-barrier/lean/FullPeriodBarrier.lean). The aggregate parity theorem applies to every odd modulus; it is not a general summation lower bound.
 
 - [The Geometry of Semiprime Factorization](problems/rsa/papers/constant-floors/) · [PDF](problems/rsa/papers/constant-floors/paper.pdf) · [LaTeX](problems/rsa/papers/constant-floors/paper.tex) · [Exact verifier](problems/rsa/papers/constant-floors/verify.py)
