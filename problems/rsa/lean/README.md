@@ -1,5 +1,34 @@
 # Lean proofs and conjectures
 
+## Carry certificates, Euclidean evaluator and directory audit
+
+The [carry-certificate project](projects/reverse-carry-certificates/) adds
+60 public theorems: exact product/carry and integral-square equivalences,
+gcd-compressed carry counts at every binary width, and a verified Euclidean
+floor-sum evaluator connected to the existing modular rectangle count.
+Its aligned stage counter proves at most 16,385 recursive stages per floor-sum
+call for a modulus at most `2^8192`.
+
+The [directory audit](receipts/lean-directory-audit-20261202/) inventories all
+445 tracked Lean paths at its pinned baseline (444 regular sources and one
+symbolic link), distinguishes source scanning from
+compiler checks, and records remaining environment and integration gaps.
+The historical `ExactCountBit` certificate now uses ordinary kernel `decide`
+with its original theorem statement preserved. Historical receipts continue
+to describe their original source versions.
+
+The shared library's new [AuditAll.lean](AuditAll.lean) checks all theorem
+constants by defining module, including private and generated helpers. It
+closes the 18 public-theorem omissions in the earlier manual audit lists.
+
+```sh
+lake --wfail build RSA
+lake env lean AuditAll.lean
+```
+
+The stage bound counts recursive calls, not individual bit operations. A
+polynomial-cost global selector of an ordinary factor from `N` remains open.
+
 ## Faster Bounded Factor Recovery
 
 The separate [Lean 4.35.0 project](projects/reverse-route-speed/) adds
