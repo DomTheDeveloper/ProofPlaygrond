@@ -2,9 +2,9 @@
 
 By **Dom the Developer**.
 
-This project adds **71 public theorems**. A fresh isolated compilation of every
+This project adds **73 public theorems**. A fresh isolated compilation of every
 current source and both local dependencies passed with **zero warnings**.
-The terminal audit checked **128 theorem constants**, including generated and
+The terminal audit checked **130 theorem constants**, including generated and
 private helpers, with only `propext`, `Classical.choice`, and `Quot.sound` as
 axiom dependencies. See the [receipt](verification/receipt.json) and
 [complete compiler output](verification/compiler.log).
@@ -16,6 +16,7 @@ axiom dependencies. See the [receipt](verification/receipt.json) and
 | [DyadicOrbitIsometry](DyadicOrbitIsometry.lean) | 19 | Actual modular permutation, explicit inverse, and congruence invariance through every finite iterate |
 | [DyadicMatrixBridge](DyadicMatrixBridge.lean) | 11 | Actual iterates represented by matrix powers; exact dyadic displacement with a proved unit denominator |
 | [DyadicReturnCriterion](DyadicReturnCriterion.lean) | 1 | Exact return criterion for every dyadic time, after cancelling both unit factors |
+| [DyadicReturnTimes](DyadicReturnTimes.lean) | 2 | Least period and all return times from the first scalar annihilation exponent |
 | [SignatureLists](SignatureLists.lean) | 13 | Exact candidate-list bound with existential attainment; finite-summary capacity |
 | [KernelResidueCertificate](KernelResidueCertificate.lean) | 6 | Algebraic bit exclusion and its full residue-class generalization |
 
@@ -29,25 +30,25 @@ The integer parameters satisfy `M > 0`, `0 ≤ B < M`, and `0 ≤ v₀ < M`.
 The state records residue `v`, operands `q,p`, product `F`, uncorrected first-difference accumulator `D`,
 and correction `C`. The simultaneous invariant is
 
-\[
+$$
 p=b+Mv,\qquad F=qp,\qquad D=Mp+MBq+M^2B,\qquad C=M^2(q+M).
-\]
+$$
 
 For the binary wrap decision `e`, one step updates the product by
 `F' = F + D - eC`. `advanceRow_invariant` proves all six state meanings are
 preserved; `iterateRow_invariant` extends this to every natural step count.
 Writing `Eₙ` for accumulated wrap decisions gives
 
-\[
+$$
 v_n=(v_0+nB)\bmod M,\qquad
 E_n=\left\lfloor\frac{v_0+nB}{M}\right\rfloor,\qquad 0\le E_n\le n,
-\]
-\[
+$$
+$$
 q_n=q_0+nM,\qquad p_n=p_0+nMB-E_nM^2,
-\]
-\[
+$$
+$$
 F_n=F_0+nD_0+n(n-1)M^2B-E_nM^2(q_0+nM).
-\]
+$$
 
 The no-wrap hypothesis `v₀+nB<M` removes the correction term. These are
 induction proofs for arbitrary finite prefixes, including zero steps. Their
@@ -60,24 +61,24 @@ remain separate tasks.
 For every width `k`, the state space is `(ZMod (2^k))ˣ`. For unit parameter `N`,
 the map and its inverse are
 
-\[
+$$
 T_N(x)=2+Nx^{-1},\qquad T_N^{-1}(y)=N(y-2)^{-1}.
-\]
+$$
 
 Closure and both inverse identities are proved. `stepEquiv` packages the map
 as a permutation. For every `j ≤ k` and every step count `n`,
 `iterate_lower_eq_iff` proves
 
-\[
+$$
 T_N^n(x)\equiv T_N^n(y)\pmod{2^j}
 \quad\Longleftrightarrow\quad x\equiv y\pmod{2^j}.
-\]
+$$
 
 The generic algebraic identity behind this is
 
-\[
+$$
 (T_N(x)-T_N(y))xy=-N(x-y).
-\]
+$$
 
 All three factors `x`, `y`, and `N` are units, so divisibility is preserved in
 both directions. For `h_N(x)=N+1-(x-1)^2`, vanishing modulo every lower power of
@@ -94,16 +95,16 @@ complexity claim.
 
 Use the centered coordinate `x-1` and matrix
 
-\[
+$$
 C=\begin{pmatrix}1&N+1\\1&1\end{pmatrix}.
-\]
+$$
 
 Let `(Uₙ,Dₙ)` be the result of applying `Cⁿ` to `(x-1,1)`. The proof establishes
 simultaneously
 
-\[
+$$
 (T_N^n(x)-1)D_n=U_n,\qquad D_n\text{ is a unit}.
-\]
+$$
 
 The key recurrence is `Dₙ₊₁=T_Nⁿ(x)Dₙ`. Since actual states are units,
 denominator invertibility follows by induction; it needs no extra denominator
@@ -112,17 +113,17 @@ hypothesis.
 For an odd natural parameter `N`, embedded into the dyadic ring, let
 `(aⱼ,bⱼ)` be the existing natural dyadic coefficients for `N+1`. The main bridge is
 
-\[
+$$
 \boxed{(T_N^{2^j}(x)-x)(a_j+b_j(x-1))=b_jh_N(x).}
-\]
+$$
 
 `dyadicDenominator_isUnit` proves that the displayed denominator is a unit.
 `iterate_dyadic_divisibility_iff` therefore gives, for every modular element `d`,
 
-\[
+$$
 d\mid T_N^{2^j}(x)-x
 \quad\Longleftrightarrow\quad d\mid b_jh_N(x).
-\]
+$$
 
 This closes the connection between actual iterates and the existing matrix
 coefficient development.
@@ -133,16 +134,39 @@ The existing coefficient theorem gives `bⱼ=2^j wⱼ`, with `wⱼ` odd. Its cas
 into the dyadic ring is therefore a unit. Cancelling this second unit in the
 new displacement identity proves `iterate_dyadic_return_iff`:
 
-\[
+$$
 \boxed{T_N^{2^j}(x)=x
 \quad\Longleftrightarrow\quad
 2^j h_N(x)=0\text{ in }\mathbb Z/2^k\mathbb Z.}
-\]
+$$
 
 This is an exact return test for the actual iterate, for every `k`, odd natural
-`N`, `j`, and unit state `x`. No period classification is assumed. Exact least
-periods, the classification of all return times, complete orbit cardinalities,
-and the stronger orbit-index valuation law are further formal obligations.
+`N`, `j`, and unit state `x`. No period classification is assumed.
+
+## Least period and all return times
+
+Let `h=h_N(x)` in the dyadic ring. For a natural exponent `r`, assume exactly
+
+$$
+2^r h=0,\qquad r>0\Longrightarrow 2^{r-1}h\ne0.
+$$
+
+`minimalPeriod_eq_two_pow_of_signature` and
+`iterate_return_iff_dvd_two_pow` prove
+
+$$
+\operatorname{minimalPeriod}(T_N,x)=2^r,\qquad
+T_N^n(x)=x\quad\Longleftrightarrow\quad 2^r\mid n
+\quad(n\in\mathbb N).
+$$
+
+These hypotheses concern scalar multiplication in the modular ring; they do
+not assume a period. The proof converts them to a return at `2^r` and a
+non-return at the preceding power, then applies the prime-power minimal-period
+lemma. The `r=0` case is a fixed point and the return-time theorem includes
+`n=0`. An explicit specialization using the truncated two-adic valuation of
+`h`, the full orbit census, and the stronger orbit-index valuation law remain
+further formal obligations.
 
 ## Candidate-list size in the specified information model
 
@@ -172,20 +196,20 @@ kernel checking and strengthens it to an entire residue class.
 
 The discriminant and fifteen modular squarings establish
 
-\[
+$$
 49686^2-4(15849)\equiv53021\pmod{65537},\qquad
 53021^{32768}\equiv-1\pmod{65537}.
-\]
+$$
 
 The prime modulus and the finite unit-group cardinality prove the needed
 Fermat identity. Hence 53021 cannot be a square. For all natural pairs,
 without primality assumptions,
 
-\[
+$$
 pq\equiv15849\pmod{65537}
 \Longrightarrow
 \left\lfloor\frac{((p+1)(q+1)\bmod65537)}{65536}\right\rfloor=0.
-\]
+$$
 
 `exactBitOfAnyFactorPair` recovers the exact historical numerical statement
 as a corollary. The new result has no native-evaluator axiom.
@@ -202,10 +226,10 @@ lake env lean Audit.lean
 ```
 
 The [ordinary Lake build](verification/lake-build.log) also passed, completing
-1,326 jobs. It reports five module-format advisories for the unchanged imported
+1,327 jobs. It reports five module-format advisories for the unchanged imported
 `KnownNReversibility` source. The isolated proof compilation reports zero warnings.
 
-The audit discovers every theorem constant defined by the seven mathematical
+The audit discovers every theorem constant defined by the eight mathematical
 modules, including private and generated helpers, and follows its axiom
 dependencies. Any dependency outside the three standard axioms fails the audit.
 
@@ -224,8 +248,8 @@ used; Mathlib itself is not independently rebuilt by this script.
 
 ## Remaining proof obligations
 
-1. Use the exact dyadic return criterion to determine least periods and all
-   return times, then establish the full orbit census.
+1. Identify the scalar annihilation exponent from the truncated two-adic
+   valuation of the signature, then establish the full orbit census.
 2. Prove the stronger relationship between orbit-index distance and state
    distance, with all congruence and nonzero hypotheses stated explicitly.
 3. Refine the mathematical recurrences into executable implementations and

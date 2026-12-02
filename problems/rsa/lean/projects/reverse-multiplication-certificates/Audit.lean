@@ -7,7 +7,7 @@ including private/generated helpers, and follow axiom dependencies transitively.
 open Lean Elab Command in
 run_elab do
   let environment ← getEnv
-  let modules : Array String := #["AffineScanRecurrence", "SignatureLists", "TranslatedIsometry", "KernelResidueCertificate", "DyadicOrbitIsometry", "DyadicMatrixBridge", "DyadicReturnCriterion"]
+  let modules : Array String := #["AffineScanRecurrence", "SignatureLists", "TranslatedIsometry", "KernelResidueCertificate", "DyadicOrbitIsometry", "DyadicMatrixBridge", "DyadicReturnCriterion", "DyadicReturnTimes"]
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let mut selected : Array Name := #[]
   for (declaration, information) in environment.constants do

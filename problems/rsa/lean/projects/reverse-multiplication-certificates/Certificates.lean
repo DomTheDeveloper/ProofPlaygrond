@@ -5,3 +5,4 @@ import KernelResidueCertificate
 import DyadicOrbitIsometry
 import DyadicMatrixBridge
 import DyadicReturnCriterion
+import DyadicReturnTimes
