@@ -32,7 +32,7 @@ searches and Python audits are identified separately.
 | Exact three-case degree formula for the actual partner map at every width | Complete written proof; not a fully connected Lean theorem | Paper, `degree/degree_theorem.md`, `degree/formal_scope.md` |
 | Degree formula matches all odd targets and operands at precisions 3–11 | Exhaustive finite Python audit, 1,398,096 input/output pairs | `degree/exhaustive_degree_audit.json` |
 | Further encoding searches and solver SAT/UNSAT reports | Bounded computational measurements | `alternative_results/`, compressed SMT models and hash manifest |
-| Top-slot shortest disjoint packing exists for every width | Open | Encoding correctness alone does not imply a route-packing theorem |
+| Top-slot shortest disjoint packing exists for every width | Not established; the four-bit case has a bounded UNSAT result | `alternative_results/n4_sentinel14/result.json`; this negative solver result has no separate Lean obstruction theorem |
 | Uniform efficient current-word decoder from `N` to its factors | Open | Finite known-pair synthesis and short paths do not bound general construction or evaluation cost |
 | General factoring impossibility or circuit lower bound | Not established | ANF degree is not a lower bound on arbitrary circuit size or algorithmic running time |
 

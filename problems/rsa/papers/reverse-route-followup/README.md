@@ -57,8 +57,14 @@ factor 2. Encode the other smaller factors by `q-1`. If `2 <= q < p < b`, then
 The packed word fits in the original `2n` bits and decodes both factors.
 For distinct primes, its terminals are separated from every product root.
 
-These are all-width encoding theorems. Existence of shortest disjoint routes
-for this encoding at every width is a separate, unresolved assertion.
+These are all-width encoding theorems. The routing evidence is width dependent:
+the archived four-bit search for the same top-slot rule (`c=14`) reports
+**UNSAT** for all-shortest disjoint packing, while the five-bit `c=30`
+construction is certified positive. The four-bit result is a bounded solver
+measurement, not a Lean obstruction theorem. Thus the encoding formula alone
+is not an all-width shortest-route construction; a general routing approach
+must address this negative case, for example through different width-specific
+codes or permitted detours.
 
 ## The exact degree pattern, proved for every width
 

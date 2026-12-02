@@ -29,6 +29,13 @@ The strongest finite construction is
 `alternative_results/n5_sentinel30/result.json`, also preserved as
 `packing/sentinel_30.json`: all 55 distinct prime pairs below 32, 316 active
 edges, 371 occupied words, maximum route length nine, and every route shortest.
+The top-slot encoding has different routing outcomes at the tested widths:
+`alternative_results/n4_sentinel14/result.json` records an UNSAT shortest-packing
+search, whereas the five-bit code-30 witness is positive and Lean certified.
+The four-bit UNSAT result is computational evidence without a separate Lean
+obstruction theorem. All-width validity of the endpoint encoding does not
+supply all-width shortest disjoint routing.
+
 Some witness files represent the same domain or encoding from different
 verification stages; file counts are not counts of distinct mathematical
 families.
