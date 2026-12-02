@@ -1,0 +1,62 @@
+name: Verify the A394543 disproof
+on:
+  push:
+    branches: [verification/a394543-project-pin]
+    paths: [.github/workflows/a394543-project-pin.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - name: Check out the pinned formal-conjectures release
+        uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/formal-conjectures
+          ref: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          path: fc
+          persist-credentials: false
+      - name: Check out the project checker and merged statement
+        uses: actions/checkout@v4
+        with:
+          repository: lefttosolve2/open-math-agents
+          ref: 0ff40e058c41fa48604898b3fa3af55ff23906da
+          path: project
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /data/
+            /statements/oeis-a394543.lean
+          persist-credentials: false
+      - name: Retrieve the exact Mathematics proof
+        working-directory: project
+        run: |
+          mkdir -p proofs
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/DomTheDeveloper/math/7fd4fd1421d840268355324f6fde0585e8d91121/problems/proofs/lean/oeis-a394543.lean -o proofs/oeis-a394543.lean
+          echo '2cd154d9f646339ab44a8bac954187aaa3c70163e30c3a132a3245798ac8a11d  proofs/oeis-a394543.lean' | sha256sum -c -
+          echo 'dceba3a74f97be8ce064dadef597a2c56dd1b7bea5ba688e9f34ec944f0f4029  statements/oeis-a394543.lean' | sha256sum -c -
+      - name: Install the pinned Lean and Mathlib
+        working-directory: fc
+        run: |
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          lake exe cache get
+      - name: Check the project statement and audit the proof
+        working-directory: project
+        run: |
+          export OMA_FC="$GITHUB_WORKSPACE/fc"
+          rc=0
+          tools/check.sh proofs/oeis-a394543.lean verdict.json || rc=$?
+          cat verdict.json
+          exit "$rc"
+      - name: Preserve the checker verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a394543-pinned-verdict
+          path: project/verdict.json
