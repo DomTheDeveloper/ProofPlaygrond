@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Reversible Prime-Pair Graphs: All-Width Existence and the Cost of Recovery},pdfauthor={Dom the Developer}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newcommand{\poly}{\operatorname{poly}}
+\title{\textbf{Reversible Prime-Pair Graphs}\\[5pt]\large All-Width Existence and the Cost of Recovery}
+\author{Dom the Developer\\\small\href{https://domthedeveloper.com}{domthedeveloper.com}}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every operand width, multiplication on distinct descending prime pairs extends to a permutation of the existing packed-word space. Its inverse returns both factors. We give an explicit construction by closing disjoint decreasing chains, distinguish its one packed-pair output from a graph with exactly two prime leaves, and describe a finite reversible realization without additional data wires. Explicit enumeration has exponential construction and storage costs, so this existence theorem does not establish efficient semiprime recovery. A universal Lean proof and bounded C++ verification accompany a dated comparison with modern factoring methods. The broad existence argument specializes classical finite-set and reversible-computation facts; no factoring breakthrough or publication-priority claim is made.
+\end{abstract}
+
+\section{Promise and computational model}
+Throughout, $p,q$ are primes with $p>q$. Fix $n\ge2$, set $b=2^n$, and define
+\[
+ W_n=\{0,\ldots,b^2-1\},\qquad
+ D_n=\{(p,q):2\le q<p<b,\ p,q\text{ prime}\}.
+\]
+The packed input $E_n(p,q)=bp+q$ uses exactly $2n$ data bits, with leading zeroes when necessary. The product also lies in $W_n$. Vertices are whole words, not individual bit positions; an abstract edge may change several bits. A sufficient width can be chosen from $N$ alone: its bit length bounds both factor widths.
+
+The data register is distinct from the circuit description, gate schedule, graph-construction workspace, and stored index. A theorem about data wires does not bound these other resources. In particular, naming an inverse permutation does not provide a fast evaluator.
+
+\section{The universal construction}
+\begin{theorem}[Prime-pair permutation extension]\label{thm:extension}
+For every $n\ge2$, a permutation $\Pi_n:W_n\to W_n$ exists such that, simultaneously for all $(p,q)\in D_n$,
+\[
+ \Pi_n(E_n(p,q))=pq,\qquad \Pi_n^{-1}(pq)=E_n(p,q).
+\]
+\end{theorem}
+\begin{proof}
+Prescribe the edges $E_n(p,q)\to pq$. Packing is injective because division by $b$ recovers the two fields. The product map is injective on descending prime pairs: unique factorization gives $pq=rs\Rightarrow p=r, q=s$. Hence every vertex has at most one prescribed predecessor and successor. Also
+\[
+ E_n(p,q)-pq=p(b-q)+q>0.
+\]
+Prescribed edges strictly decrease the label, so no directed cycle is possible. The nontrivial components are disjoint finite directed chains. Close every maximal chain $v_0\to\cdots\to v_k$ by adding $v_k\to v_0$, and fix every unused vertex. Every vertex now has exactly one predecessor and successor. The resulting permutation preserves every prescribed multiplication edge; its inverse gives the second identity.
+\end{proof}
+Alternatively, an injective partial map on a finite set is a bijection between its domain and image. Their complements have equal cardinality, so a bijection of the complements completes the permutation. The chain proof specifies such a completion using forward enumeration of prime pairs.
+
+Input and output labels may overlap. At width $n=5$,
+\[
+ 947=E_5(29,19)\ \longrightarrow\ 551=E_5(17,7)\ \longrightarrow\ 119.
+\]
+Here $29\cdot19=551$ and $17\cdot7=119$. Closing this chain yields
+\[
+ \Pi_5^{-1}(551)=947=E_5(29,19),\quad
+ \Pi_5^{-1}(119)=551=E_5(17,7).
+\]
+One inverse application returns the packed pair. Repeated iteration until a prime vertex appears is not the operation proved here.
+
+A different interface that makes every product word globally terminal, using only the current word, conflicts with this example: $551$ must be a terminal product for the first input and an active packed input for the second. This concerns that particular halting interface, not general reversible circuits, adaptive encodings, or other stopping semantics.
+
+\section{Exactly two prime leaves}
+\begin{proposition}[Two-leaf relation]
+For a finite set of $m$ primes, form a product vertex $pq$ for each unordered pair of distinct primes, and edges $pq\to p$, $pq\to q$. Prime vertices are leaves. Every product root has exactly two root-to-leaf paths. There are $K=\binom m2$ product roots and $2K=m(m-1)$ edges.
+\end{proposition}
+\begin{proof}
+Products are composite and distinct by unique factorization. Each root has exactly two distinct prime successors, each with no outgoing edge. Each path therefore has one edge.
+\end{proof}
+These edges already encode the factors. This relation differs from the permutation construction, which has one inverse transition returning a word with two output fields. One leaf alone does not determine the product: $3$ is a leaf below both $15$ and $21$. Both factors jointly determine it.
+
+\section{Bit-level realization without additional data wires}
+Every finite permutation is a product of transpositions. To exchange two distinct $2n$-bit words $u,v$, choose a shortest single-bit path $u=v_0,v_1,\ldots,v_h=v$, with $h\le2n$. Let $s_i$ exchange the adjacent words $v_i,v_{i+1}$, fixing all others. It flips their differing bit exactly when all other bits match their shared pattern. The sequence
+\[
+ s_0,s_1,\ldots,s_{h-1},s_{h-2},\ldots,s_0
+\]
+exchanges the endpoints and restores every other word. It uses $2h-1\le4n-1$ conditional bit flips. Both zero-controls and one-controls are allowed.
+
+\begin{corollary}[A construction-dependent bound]
+Writing $K_n=|D_n|$, the chain completion has an implementation with at most $(4n-1)K_n$ full-pattern-controlled single-bit flips on $2n$ data wires.
+\end{corollary}
+\begin{proof}
+A chain of $k$ prescribed edges becomes a cycle of length $k+1$, expressible by $k$ transpositions. The sum of these $k$ values is $K_n$. Apply the endpoint-exchange construction to each transposition.
+\end{proof}
+This counts gates with up to $2n-1$ controls, not constant-arity primitives. Evaluating their controls or decomposing the gates has an additional cost. It is an upper bound for this construction, not an optimality theorem or a lower bound on all specialized circuits. The looser arbitrary-permutation bound $(4n-1)(4^n-1)$ also follows.
+
+For ordinary NOT, CNOT, and Toffoli gates, the classical synthesis theorem of Shende et al. implements every even permutation without temporary storage~\cite{shende}. Our partial map has an even extension: if its completion is odd, exchange its outputs on unused inputs $0$ and $1$. Parity changes and every promised value remains intact. Thus a finite realization in that basis exists too. No polynomial gate bound follows.
+
+A circuit has a fixed gate schedule; eliminating data wires does not eliminate that schedule. Under the strict two-bit promise there is only $(3,2)$, and $1110_2\to0110_2$ needs one NOT. The earlier five-gate toy optimum concerned ascending pairs including prime squares, so it does not apply to this promise.
+
+\section{Construction, storage, and amortization}
+Let $m_n=\pi(2^n)$, the number of primes below $2^n$ for $n\ge2$. The explicit pair count is
+\[
+ K_n=\frac{m_n(m_n-1)}2
+ \sim\frac{4^n}{2n^2(\ln2)^2},
+\]
+where the asymptotic follows from the prime number theorem. Enumerating all pairs therefore writes exponentially many records. This requires at least $\Omega(K_n)$ record operations; an uncompressed list of $\Theta(n)$-bit records occupies $\Theta(nK_n)$ bits. These bounds concern that explicit representation, not every implicit graph or factoring algorithm.
+
+The dense verifier initializes $4^n$ word states. Its initialization alone costs $\Omega(4^n)$ word operations; its forward and inverse tables contain $\Theta(4^n)$ entries. For balanced $d$-bit products, $n=d/2+O(1)$ and the explicit pair count has scale $\Theta(2^d/d^2)$. This is exponential in input length.
+
+Use the cost record
+\[
+ (T_{\rm build},T_{\rm setup},T_{\rm online},T_{\rm verify},
+ S_{\rm index},S_{\rm peak}).
+\]
+The first answer includes all four time terms. For $Q$ queries sharing a built index, with setup and verification charged per query,
+\[
+ T_{\rm average}=T_{\rm build}/Q+T_{\rm setup}
+ +T_{\rm online}+T_{\rm verify}.
+\]
+Amortization does not remove the requirement to build and store the index. A direct-address lookup can use a constant number of word-RAM accesses; producing the factors still requires $\Omega(n)$ bit work. No constant bit-time recovery follows.
+
+\section{Verification and formal scope}
+The C++17 verifier checks the distinct descending convention at operand widths $2$ through $10$. It checks both inverse identities at every word, decodes every promised pair, independently checks decoded primality, and verifies the two-leaf counts and even-parity correction. The exact census is Table~\ref{tab:census}; numeric values can recur across widths.
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+Operand bits & Primes & Distinct pairs & Word states\\
+\midrule
+2 & 2 & 1 & 16\\
+3 & 4 & 6 & 64\\
+4 & 6 & 15 & 256\\
+5 & 11 & 55 & 1,024\\
+6 & 18 & 153 & 4,096\\
+7 & 31 & 465 & 16,384\\
+8 & 54 & 1,431 & 65,536\\
+9 & 97 & 4,656 & 262,144\\
+10 & 172 & 14,706 & 1,048,576\\
+\midrule
+Total & -- & 21,488 & 1,398,096\\
+\bottomrule
+\end{tabular}
+\caption{Width-specific bounded verification cases.}\label{tab:census}
+\end{table}
+At width 10 the inverse array payload is 4,194,304 bytes and the forward-plus-inverse payload is 8,388,608 bytes. Other arrays and process memory are accounted for separately. Recorded single-run toy timings are noisy and involve preconstructed query keys; they are not blind factoring benchmarks or evidence of a GNFS speedup.
+
+The Lean companion checks the universal permutation-existence and inverse-recovery statements, including the two packed output fields, under Lean 4.35.0 with Std only. Its general finite-labeling proof uses reversible swaps and need not coincide with the chain completion on unused inputs. The compiler receipt audits 24 declarations for axioms; only standard Lean logical principles occur. The written gate bound, prime-density asymptotic, external literature, and runtime measurements are outside that formal proof's scope.
+
+The Lean enumeration uses classical decidability and is marked noncomputable. The kernel checks existence and correctness; it does not produce a fast executable factorization routine.
+
+\section{Comparison with modern factoring}
+This comparison is dated December 2, 2026 and concerns the graph construction in this paper. It is not a benchmark of every separate solver in the wider repository. Define
+\[
+ L_N[\alpha,c]=\exp\!\left((c+o(1))(\ln N)^\alpha
+ (\ln\ln N)^{1-\alpha}\right).
+\]
+The input length is $d=\lceil\log_2(N+1)\rceil$. Table~\ref{tab:methods} distinguishes exact representation costs from heuristic algorithmic estimates and from quantum complexity.
+
+\begin{table}[ht]
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}p{0.29\textwidth}X@{}}
+\toprule
+Method & Cost scale & Qualification\\
+\midrule
+Explicit prime-pair index & $\Theta(2^d/d^2)$ entries & Balanced-width universal table; construction and storage precede lookup.\\[4pt]
+Dense permutation & $4^n$ entries & At least that many initialization operations in this implementation.\\[4pt]
+Trial division & $O(\sqrt N)$ divisions & Bit cost also includes each division.\\[4pt]
+Pollard--Brent rho & Heuristic $O(\sqrt q)$ iterations & $O(N^{1/4})$ scale for balanced pairs.\\[4pt]
+Quadratic sieve & $L_N[1/2,1]$ & Heuristic asymptotic work.\\[4pt]
+Standard GNFS & $L_N[1/3,1.923\ldots]$ & Practical large-input reference; heuristic work bound.\\[4pt]
+Multiple NFS & $L_N[1/3,1.9019\ldots]$ & Smaller theoretical heuristic constant.\\[4pt]
+Shor & $\poly(d)$ & Randomized quantum computational model.\\
+\bottomrule
+\end{tabularx}
+\caption{Resource models must be preserved when comparing methods. No stopwatch ratios are inferred from this table.}\label{tab:methods}
+\end{table}
+
+The standard GNFS constant is $(64/9)^{1/3}$; it is not a lower bound on all number-field variants. Coppersmith's multiple-number-field analysis lowers the theoretical heuristic constant to $((92+26\sqrt{13})/27)^{1/3}$~\cite{coppersmith}. The sieve estimates rely on smoothness heuristics. Lower-order terms can behave poorly at practical sizes, so leading expressions alone do not predict elapsed runtimes~\cite{nfsrefined}. Trial division, rho, and quadratic sieve provide additional reference scales~\cite{hac,brent,pomerance}.
+
+The explicit graph requires exponentially many records in $d$, while GNFS has subexponential heuristic work per target. Thus the present construction has no asymptotic first-answer advantage over GNFS. Its short lookup after exponential preparation is a distinct resource tradeoff. No matched end-to-end GNFS speedup is measured here.
+
+\subsection{Reported computational results in 2026}
+Eric Lu reports the RSA-260 factorization completed on September 3, 2026, using a GPU implementation derived from CADO-NFS and about 13.5 GPU-years of aggregate computation~\cite{lu}. Stephen Weis reports factoring RSA-896 on September 19 using a CADO-NFS GPU port, approximately ten elapsed days, up to 2,048 GPUs, and about 30 GPU-years~\cite{weis}. Both reports describe implementation gains rather than a new asymptotic factoring algorithm. These are the authors' published results; their compute accounting has not been reproduced in this paper. Aggregate hardware-years and elapsed days are different quantities. RSA-250 is therefore an outdated sole reference for the reported frontier as of this edition.
+
+\subsection{Shared preprocessing and recent theory}
+The November 5, 2026 \emph{Fan Factories} working paper reports $L_N[1/3,1.793]$ online work after shared preparation comparable to one standard GNFS factorization at the chosen size~\cite{fan}. It assumes the usual NFS heuristics; no fan factory is implemented in that paper. Concrete-size ratios are leading-order estimates, not measured speedups. This is a relevant preprocessing comparison: heavy preparation can be legitimate, but its full time and storage must be recorded alongside online cost.
+
+Recent deterministic manuscripts also report stronger theoretical bounds. Google Research's November 2026 manuscript reports a deterministic $O(\exp(3(\ln N)^{3/4}))$ bit-operation bound~\cite{google}. We record it as a manuscript claim, not an independently replayed proof or a practical GNFS benchmark. The source register distinguishes established references, experimental reports, and these recent claims. Harvey and Hittmeir's 2026 removal of a target-order restriction concerns finding a large-order element or a factor; the former restriction $D\ge N^{1/6}$ is not an $N^{1/6}$ general factoring bound~\cite{hh2026}.
+
+Shor proves polynomial-time factorization in the quantum model~\cite{shor}. The classical reversible permutations in this paper do not by themselves supply the quantum interference or order-finding procedure, nor a polynomial gate bound.
+
+\section{The outstanding efficiency theorem}
+\begin{conjecture}[Uniform compact reversible prime multiplication]
+A single algorithm, given $n$, constructs in $\poly(n)$ time a reversible circuit on $2n$ data bits with $\poly(n)$ explicitly inexpensive gates, satisfying
+\[
+ C_n(E_n(p,q))=pq\qquad\text{for every }(p,q)\in D_n.
+\]
+\end{conjecture}
+Reversing such a circuit would give polynomial-time semiprime recovery. This is a sufficient condition with an extra data-space restriction; no equivalence to unrestricted polynomial-time factoring is asserted.
+
+An implicit graph need not have polynomially many total vertices. A useful alternative is a uniform, efficiently generated transition rule with inexpensive steps, an unambiguous stopping condition, and a short route. A sufficient bound is
+\[
+ T_{\rm build}+T_{\rm setup}+L\,T_{\rm step}+T_{\rm verify}
+ =\poly(\log N),
+\]
+with every permitted input and preprocessing cost specified. Small-width checks can reveal failures in a proposed recurrence, but the universal bound needs a proof. The present exponential construction neither establishes such an evaluator nor rules one out.
+
+\paragraph{Preparation and attribution.} Public byline: Dom the Developer. Prepared with AI assistance. The general finite-set argument and reversible synthesis theorem are classical background. Formal theorem coverage and computational measurements are documented separately.
+
+\begin{thebibliography}{12}
+\bibitem{shende} V. V. Shende, A. K. Prasad, I. L. Markov, and J. P. Hayes. \emph{Synthesis of Reversible Logic Circuits}. IEEE TCAD 22(6), 710--722, 2003. \url{https://arxiv.org/abs/quant-ph/0207001}.
+\bibitem{hac} A. J. Menezes, P. C. van Oorschot, and S. A. Vanstone. \emph{Handbook of Applied Cryptography}, Chapter 3. CRC Press, 1996. \url{https://cacr.uwaterloo.ca/hac/about/chap3.pdf}.
+\bibitem{brent} R. P. Brent. \emph{An Improved Monte Carlo Factorization Algorithm}. BIT 20, 176--184, 1980. \url{https://maths-people.anu.edu.au/~brent/pub/pub051.html}.
+\bibitem{pomerance} C. Pomerance. \emph{A Tale of Two Sieves}. Notices AMS 43(12), 1473--1485, 1996. \url{https://math.dartmouth.edu/~carlp/PDF/paper109.pdf}.
+\bibitem{coppersmith} D. Coppersmith. \emph{Modifications to the Number Field Sieve}. Journal of Cryptology 6, 169--180, 1993. \url{https://doi.org/10.1007/BF00198464}.
+\bibitem{nfsrefined} A. Le Gluher, P.-J. Spaenlehauer, and E. Thom\'e. \emph{Refined Analysis of the Asymptotic Complexity of the Number Field Sieve}. 2021 revision. \url{https://arxiv.org/abs/2007.02730}.
+\bibitem{lu} E. Lu. \emph{Factoring RSA-260}. Cognition, September 9, 2026. \url{https://cognition.com/blog/factoring-rsa-260}.
+\bibitem{weis} S. A. Weis. \emph{RSA-896}. September 2026. \url{https://saweis.net/posts/rsa-896}.
+\bibitem{fan} K. Dvijotham et al. \emph{Fan Factories: Multiple Number Fields in Factorization Factories and Batch NFS}. Google DeepMind working paper, November 5, 2026. \href{https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf}{Primary working paper (PDF)}.
+\bibitem{google} Google Research. \emph{Unconditional Deterministic Subexponential Integer Factoring and Quadratic Nonresidue Construction}. November 2026 manuscript. \href{https://github.com/google-research/google-research/blob/master/cogentic_research_papers/deterministic_factoring_l34/README.md}{Primary publication page}.
+\bibitem{hh2026} D. Harvey and M. Hittmeir. \emph{Deterministic methods for finding elements of large multiplicative order}. arXiv:2601.11131v2, June 5, 2026. \url{https://arxiv.org/abs/2601.11131}.
+\bibitem{shor} P. W. Shor. \emph{Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer}. SIAM Journal on Computing 26(5), 1484--1509, 1997. \url{https://arxiv.org/abs/quant-ph/9508027}.
+\end{thebibliography}
+\end{document}

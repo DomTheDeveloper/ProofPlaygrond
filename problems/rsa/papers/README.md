@@ -3,6 +3,7 @@
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
 | [Reversible Ordered-Prime Multiplication](reversible-prime-multiplication/) | [PDF](reversible-prime-multiplication/paper.pdf) · [TeX](reversible-prime-multiplication/paper.tex) | [Verifier](../code/reversible-prime-multiplication/) · [Recorded checks](../artifacts/reversible-prime-multiplication/) |
+| [Reversible Prime-Pair Graphs](reversible-prime-graphs/) | [PDF](reversible-prime-graphs/paper.pdf) · [TeX](reversible-prime-graphs/paper.tex) | [Lean](reversible-prime-graphs/lean/) · [C++ checks and costs](reversible-prime-graphs/verification/) |
 | [Batched Public Evaluation and the Remaining Factoring Bottlenecks](batched-evaluation/) | [PDF](batched-evaluation/paper.pdf) · [TeX](batched-evaluation/paper.tex) · [1024-bit trials](batched-evaluation/validation_1024.pdf) | [Code](../code/batched-evaluation/) · [Recorded evidence](../artifacts/batched-evaluation/) |
 | [The Geometry of Semiprime Factorization](constant-floors/) | [PDF](constant-floors/paper.pdf) · [TeX](constant-floors/paper.tex) | [Exact verifier](constant-floors/verify.py) |
 | [A Window for Every Factor Pair](coverage-core/) | [PDF](coverage-core/paper.pdf) · [TeX](coverage-core/paper.tex) | [Lean](../lean/RSA/CoverageCore.lean) · [Kernel audit](../lean/receipts/coverage-core.txt) |
