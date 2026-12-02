@@ -10,6 +10,12 @@
 
 Complete orbit classification, a public seed with factor coverage, efficient jumps and inverse coordinates, and an exact low-bit correspondence. New conditional results give short-gap recovery and completion from mixed high-bit and low-bit boxes. A matching argument bounds candidate lists restricted to a low-product signature. The 26 Lean theorems certify the algebraic core and product-window certificate; full modular orbit formalization and efficient general selection remain open.
 
+## Faster Bounded Factor Recovery
+
+[Code](code/reverse-route-speed/) · [Fixed experiments and receipts](artifacts/reverse-route-speed/) · [Lean project](lean/projects/reverse-route-speed/) · [21-theorem verification receipt](artifacts/reverse-route-speed/formal/lean-verification.json)
+
+Faster affine-row traversal is evaluated alongside a separate classical Fermat residue-wheel control. The fixed synthetic experiments extend through **32 product bits**, with only `N` passed to each solver. The **21 new Lean theorems** establish arithmetic identities and local invariants; complete program timings are separate computational evidence. No polynomial-time or cryptographic-scale factor recovery is claimed.
+
 ## Euclidean Descent in Reverse Multiplication
 
 [Euclidean Descent in Reverse Multiplication](papers/reverse-route-blocks/) · [PDF](papers/reverse-route-blocks/paper.pdf) · [LaTeX](papers/reverse-route-blocks/paper.tex) · [Code](code/reverse-route-blocks/) · [Lean project](lean/projects/reverse-route-blocks/) · [Data and receipts](artifacts/reverse-route-blocks/)
