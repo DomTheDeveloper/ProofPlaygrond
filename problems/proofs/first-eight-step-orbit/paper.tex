@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\hypersetup{hidelinks}
+\title{The first eight-step orbit of the proper-factor iteration\\and a counterexample to OEIS A394543}
+\author{Dominic Aziz Dabish, with Codex}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Theorem.} OEIS A362684(8) is $W=15\,742\,220\,288$. This number does not belong to A394543. In particular, Ruud H. G. van Tol's proposed inclusion of A362684 in A394543 is false.
+
+\paragraph{Definitions.} Write $\sigma(n)=\sum_{d\mid n}d$. A proper factor in these entries excludes both $1$ and the number itself. Thus the signed step at positive $n$ is $F(n)=4n+1-\sigma(2n)$. The lifetime $L(n)$ counts the steps to the first value at most two. A362684$(t)$ is the least positive $n$ of lifetime $t$, whenever it exists. In the Left to Solve statement the step clips negative values to zero and makes zero absorbing. This gives the same lifetime. A394543 consists of positive inputs whose orbit hits a power of two, including $1$.
+
+\paragraph{The witness.} Successive signed values are
+\[
+\begin{gathered}
+15\,742\,220\,288\ \longrightarrow\ 7\,678\,441\ \longrightarrow\ 6\,092\,672
+\ \longrightarrow\ 47\,089\ \longrightarrow\ 18\,554\\
+\longrightarrow\ 9\,271\ \longrightarrow\ 8\,669\ \longrightarrow\ 8\,667
+\ \longrightarrow\ -4\,535 .
+\end{gathered}
+\]
+All eight positive terms exceed two and none is a power of two. For example $W=2^{11}\cdot7\,686\,631$, where the odd factor is prime. The two exact checkers evaluate every arrow. It remains to show that no smaller starter has lifetime eight.
+
+\paragraph{Two restrictions on long trajectories.} When $n>2$, the distinct numbers $2$ and $n$ are proper factors of $2n$. Hence $F(n)\le n-2$. In particular positive iterates before stopping never exceed the starter. Write $n=u m$ with $u$ a power of two and $m$ odd. Multiplicativity gives
+\[
+F(um)=m+1-(4u-1)(\sigma(m)-m).
+\]
+Pairing complementary divisors shows that $\sigma(m)$ is odd exactly when $m$ is a square. The displayed formula then shows that $F(um)$ is even exactly when $m$ is a square. Call such an input special. Equivalently the special numbers are the positive squares and twice the positive squares, disjointly.
+
+For odd $n$, the same formula gives $F(n)\equiv n+1\pmod 3$. If $3\mid n$ and $n>3$ is odd, the distinct proper divisors $1,n/3$ of $n$ show $F(n)\le n+1-3(1+n/3)=-2$. Also $F(3)=1$.
+Suppose a lifetime-eight orbit starts at $x_0\le W$ and write $x_i=F^i(x_0)$ up to the stop. If $x_0,x_1,x_2$ were all nonspecial, $x_1,x_2,x_3$ would all be odd. Each exceeds three since at least five steps remain. Their residues increase by one modulo three, so one is divisible by three and stops on its next step. This is impossible. Let $j\le 2$ be the first index with $x_j$ special. Its remaining lifetime is exactly $8-j$.
+
+\paragraph{First finite certificate.} There are exactly 214187 special integers through $W$. The following list exhausts those with lifetime at least six. The last column uses zero for every nonpositive terminal value.
+\[
+\begin{array}{rrr}n& L(n)&\text{terminal}\\
+1682&7&1\\727609&6&0\\7678441&7&0\\2946662912&6&0
+\end{array}
+\]
+To reproduce the certificate, for each odd $s\le\lfloor\sqrt W\rfloor$ visit $s^2,2s^2,4s^2,\ldots$ through $W$. Apply the displayed step formula and then iterate the signed step until the value is at most two. Each positive input above two decreases. The divisor sum is evaluated by trial division using $\sigma(p^e)=1+p+\cdots+p^e$. The independent program instead visits $s^2$ and $2s^2$ for all admissible positive $s$, computing $\sigma(2n)$ directly at each step.
+
+No row has lifetime eight, so $j\ne0$. If $j>0$, its predecessor is nonspecial, hence $x_j$ is odd. This excludes both even rows. If $j=2$, then $x_2=727609\equiv1\pmod 3$ and $x_1$ is odd because $x_0$ is nonspecial. Thus $3\mid x_1$ and its next value is at most two, a contradiction. Consequently $j=1$ and $F(x_0)=7\,678\,441$.
+
+\paragraph{Second finite certificate.} Put $y=7\,678\,441$. The only solution to $F(n)=y$ for $1\le n\le W$ is $W$. We give two exhaustive algorithms.
+
+\begin{enumerate}
+\item Fix $u=2^a$ and choose the prime powers in the odd part in increasing order of their primes. Pure powers of two have image two. At a prefix $c$ of the odd part set $C=(4u-1)\sigma(c)$ and $A=4uc-C$. If the final factor is $q^e$ with $q$ greater than all primes chosen so far, the exact image is
+\[
+ A q^e-C(1+q+\cdots+q^{e-1})+1.
+\]
+If $A\le0$, every nonempty extension $v$ of the prefix also has image $4ucv+1-C\sigma(v)\le1$. For $e=1$ test whether $(y-1+C)/A$ is an integer prime of the required size. For $e\ge2$ enumerate $q^e\le W/(uc)$ directly. To extend the prefix with $p^b$ before a larger prime, it suffices to recurse when $p^{b+1}\le W/(uc)$. Unique factorization proves coverage. Primality is tested by divisions through the square root.
+\item Independently put $h=4u-1$. The equation forces $m\ge y-1$ and $m\equiv y-1\pmod h$. If $\gcd(y-1,h)>1$, a common prime $p$ divides $m$ and $p\le h$. Then $\sigma(m)-m\ge m/p$ and $F(um)\le1$, excluding this power of two. Otherwise, since $y-1$ is even and $h$ odd, visit $m=y-1+h+2hi$ for $i\ge0$ through $\lfloor W/u\rfloor$. In each block remove all prime powers dividing each term using primes through $\sqrt{W/u}$. A prime dividing the stride divides none of the terms. For each other prime its multiples are one residue class of the block index, found by modular inversion. A remaining factor greater than one must be prime. Multiply the geometric sums and test $4um+1-h\sigma(m)=y$ exactly.
+\end{enumerate}
+
+Both programs return the singleton $\{W\}$. The witness and the two certificates prove the theorem. In particular a positive terminal value for a different orbit of lifetime seven cannot establish the proposed inclusion at lifetime eight.
+
+\paragraph{Provenance and verification.} Kevin L. Schwartz and Christian N. K. Anderson introduced the lifetime and first-starter sequences. Michel Marcus reported the earlier lower bound $10^9$ for the eighth starter. Van Tol proposed the containment. The Left to Solve notes by \texttt{@nijv} identified the lifetime-seven tail beginning at $7\,678\,441$ and the parity observation. \texttt{@romechenko} recorded the absorbing-zero criterion. The minimality argument, exhaustive computations and disproof here were prepared for this project by Dominic Aziz Dabish with Codex. This is a computer-assisted proof using exact integer arithmetic.
+\begin{itemize}
+\item Source entries: \href{https://oeis.org/A394543}{A394543}, \href{https://oeis.org/A362684}{A362684}, \href{https://oeis.org/A362681}{A362681}.
+\item \href{https://lefttosolve.com/p/oeis-a394543/agent.txt}{Project statement and prior notes}.
+\item Replay in this directory with \texttt{python3 -I verify.py} and \texttt{c++ -O3 -std=c++17 independent.cpp -o independent}, then \texttt{./independent}. Both programs fail on a discrepancy.
+\end{itemize}
+\end{document}
