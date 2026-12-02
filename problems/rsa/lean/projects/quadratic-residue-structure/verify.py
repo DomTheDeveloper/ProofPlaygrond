@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 RECEIPTS = HERE / "receipts"
 MODULES = (
     "PrimeField", "TranslationStabilizer", "CRTCount", "SquarefreePeriod",
-    "QuadraticResidueStructure",
+    "OracleCount", "IntervalCounts", "IncompleteSums", "QuadraticResidueStructure",
 )
 TARGET = "QuadraticResidueStructure"
 NAMESPACE = "QuadraticResidueStructure"
@@ -247,6 +247,7 @@ def verify() -> dict:
     source_paths = [HERE / f"{module}.lean" for module in MODULES]
     source_paths += [HERE / name for name in (
         "lean-toolchain", "lakefile.toml", "lake-manifest.json", "verify.py", "bounded_checks.py",
+        "interval_checks.py",
     )]
     hashes = {path.name: sha256(path) for path in source_paths}
     if (HERE / "lean-toolchain").read_text().strip() != LEAN_PIN:
@@ -311,15 +312,21 @@ def verify() -> dict:
         raise RuntimeError("Independent bounded checks did not pass")
     if bounded.get("checker_source") != "bounded_checks.py" or bounded.get("checker_sha256") != hashes["bounded_checks.py"]:
         raise RuntimeError("Bounded-check receipt does not match the executed source")
+    run([sys.executable, "interval_checks.py"], "interval-output.txt")
+    interval = json.loads((RECEIPTS / "interval-checks.json").read_text())
+    if interval.get("status") != "passed":
+        raise RuntimeError("Independent interval checks did not pass")
+    if interval.get("checker_source") != "interval_checks.py" or interval.get("checker_sha256") != hashes["interval_checks.py"]:
+        raise RuntimeError("Interval-check receipt does not match the executed source")
     for relative, expected in hashes.items():
         if sha256(HERE / relative) != expected:
             raise RuntimeError(f"Source changed during verification: {relative}")
     transcript_names = (
         "toolchain.txt", "mathlib-revision.txt", "mathlib-status.txt", "build.txt",
-        "axioms.txt", "bounded-run.txt", "bounded-output.txt",
+        "axioms.txt", "bounded-run.txt", "bounded-output.txt", "interval-output.txt",
     )
     receipt_hashes = {f"receipts/{name}": sha256(RECEIPTS / name)
-                      for name in (*transcript_names, "bounded-checks.json")}
+                      for name in (*transcript_names, "bounded-checks.json", "interval-checks.json")}
     breakdown = {}
     for module in MODULES:
         kinds = Counter(record["kind"] for record in records if record["module"] == module)
@@ -350,6 +357,11 @@ def verify() -> dict:
         "bounded_checks": {"status": "passed", "receipt": "receipts/bounded-checks.json",
                            "checker_sha256": bounded["checker_sha256"], "totals": bounded.get("totals"),
                            "scope": "Independent finite consistency checks; not a universal proof, timing model, or factoring benchmark."},
+        "interval_checks": {"status": "passed", "receipt": "receipts/interval-checks.json",
+                            "checker_sha256": interval["checker_sha256"],
+                            "boolean_blocks": interval.get("boolean_blocks"),
+                            "incomplete_characters": interval.get("incomplete_characters"),
+                            "scope": "Independent finite checks of periodic intervals, Boolean count bounds, bit flips, and incomplete character identities; not a universal query lower-bound proof or a runtime benchmark."},
         "build_target": TARGET, "repository_wide_build": False,
         "source_sha256": hashes, "receipt_sha256": receipt_hashes,
         "transcripts": [f"receipts/{name}" for name in transcript_names],
@@ -375,7 +387,7 @@ def main() -> None:
     print(f"PASS: {summary['module_count']} modules, {summary['public_theorem_count']} public theorems, "
           f"{summary['public_named_declaration_count']} public named declarations audited.")
     print(f"PASS: {summary['private_helper_count']} private helpers inventoried; permitted axioms only.")
-    print(f"PASS: Lean 4.35.0 and materialized Mathlib {MATHLIB_PIN}; bounded checks passed.")
+    print(f"PASS: Lean 4.35.0 and materialized Mathlib {MATHLIB_PIN}; bounded and interval checks passed.")
 
 
 if __name__ == "__main__":

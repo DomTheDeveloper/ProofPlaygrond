@@ -4,6 +4,9 @@ public import PrimeField
 public import TranslationStabilizer
 public import CRTCount
 public import SquarefreePeriod
+public import OracleCount
+public import IntervalCounts
+public import IncompleteSums
 
 /-! # Integrated exact modular cardinality and period statements -/
 

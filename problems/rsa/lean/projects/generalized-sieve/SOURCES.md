@@ -175,7 +175,9 @@ remaining quantitative issue is the sharpness and size of their bounds.** One
 checked component threshold already contains $24^{80696k}$. Independent exact
 integer arithmetic confirms $c_*=25\cdot2^{4811}$, a 4,816-bit integer. These
 are properties of the proved upper-bound expressions, not lower bounds on the
-machine's actual running time. The square-root-log conjecture remains unproved.
+machine's actual running time. The square-root-log rate remains unproved in
+the pinned external Lean checkout and this audit. A newer paper claims that
+rate; the separate source-interface check below records its review status.
 
 To reproduce the complete new audit, run inside the pinned external checkout:
 
@@ -187,6 +189,72 @@ The new source attributes the adapted proof reasoning to the upstream project
 and preserves its Apache-2.0 license. It imports the existing formal model;
 no factoring implementation was copied or extracted into the Std library.
 
+### Completed sufficient-threshold growth audit
+
+[ExternalThresholdGrowth.lean](ExternalThresholdGrowth.lean) adds **nine
+completed theorems** in namespace `RSA.ExternalThresholdGrowth`. The
+[independent replay receipt](receipts/external-growth-verification.json)
+records fresh compilation of its local `ExternalRateAudit` import and a
+warning-free check of all nine new declarations. The
+[axiom transcript](receipts/external-growth-axioms.txt) contains only
+`propext`, `Classical.choice`, and `Quot.sound`.
+
+The arithmetic recurrence satisfies
+
+\[
+Kb(48,\ell)\ge48^{16^\ell}.
+\]
+
+Combining it with the existing explicit threshold definitions gives
+
+\[
+\boxed{ k\ge1\quad\Longrightarrow\quad
+L_k\ge48^{\,40\cdot16^{\,24^{322784k}}}. }
+\]
+
+This is a lower bound on **the particular sufficient length cutoff** supplied
+by `ExternalRateAudit`. It is not a necessary input threshold, a lower bound
+on actual runtime, or a factoring-hardness theorem. The rate estimate might
+have a much smaller valid cutoff under a sharper proof.
+
+Below that sufficient cutoff, `Zu_le_prefix_of_lt` proves
+$n<L_k\Rightarrow Zu(n)\le P(k)$, and `sourceMajorant_le_prefix_of_lt`
+propagates the finite-prefix estimate through the declared source-cost
+majorant. `explicit_threshold_cases` proves the complete cutoff case split.
+No large power or finite-prefix sum was enumerated. These nine declarations
+are separate from the 33-declaration rate audit and every package inventory.
+
+For reproduction, inside the pinned external checkout, choose an empty
+temporary directory for the local import and preserve Lake's `LEAN_PATH`:
+
+```sh
+lake env lean --root=/path/to/generalized-sieve \
+  -o /tmp/local-audit/ExternalRateAudit.olean \
+  /path/to/generalized-sieve/ExternalRateAudit.lean
+lake env sh -c 'LEAN_PATH="/tmp/local-audit:$LEAN_PATH" exec lean \
+  --root=/path/to/generalized-sieve \
+  /path/to/generalized-sieve/ExternalThresholdGrowth.lean'
+```
+
+### Source-interface check of a sharper claimed rate
+
+Joseph Shunia's [*An Improved Subexponential Bound for Deterministic Integer
+Factorization*](https://hexagonmath.org/2610.00711v1) claims
+$2^{O(n/\sqrt{\log n})}$ time and polynomial space. The four-page paper and
+the statements of its two primary dependencies were inspected. This is a
+source-interface comparison, not a new Lean verification of that result.
+
+| Primary dependency | Inspected compatibility and remaining scope |
+| --- | --- |
+| OpenAI, [Theorem D.1, pinned primary PDF](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf), and [theorem source](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex) | The statement includes description length, bounded degree, finite coefficient precision, and uniform entry-evaluation costs. Polynomial descriptions and predicate evaluation fit its hypotheses. Fixed constants and the stated model remain essential. The contraction proof was not independently re-proved. |
+| Akshima et al., [version 0.2, Theorem 3, pinned primary PDF](https://github.com/bochum-crypto/subexponential-ecdl/blob/1ee44e562b1b9a50ea339f3b8f81112b5a24b96f/subexponential-ecdl.pdf) | The stated encoding has fewer than $1100(d+1)$ edges, maximum degree below $136(d+1)^{3/4}$, unique satisfying extensions, and polynomial predicate evaluation. Its degree is compatible with the contraction bound. Uniform polynomial construction is more explicit in Shunia's restatement than in the literal theorem; the exhibited construction was not fully independently verified. |
+
+No incompatibility was found in the inspected size, degree, precision, or
+time/space interfaces. This comparison neither proves the complete imported
+results nor establishes a numerical crossover. The paper's claimed stronger
+rate must remain distinct from the rate theorem actually replayed in our
+pinned Lean environment.
+
 ### Arithmetic structure of Boolean modular acceptance
 
 The separate [quadratic-residue structure project](../quadratic-residue-structure/README.md)
@@ -196,6 +264,17 @@ moduli with unit parameters. Its Mathlib dependency is pinned independently
 of the Std-only library. These classical algebraic results close a specific
 short-period premise; they do not impose a general storage or time lower bound
 on implicit representations or arbitrary arithmetic evaluators.
+
+The completed interval extension adds exact cycle/remainder counts, sharp
+count-only boundary bounds with general endpoint attainment, and the exact
+incomplete quadratic-character identity including the zero correction.
+The actual modulus-seven family proves that a full-cycle cardinality alone
+cannot determine a proper-prefix count. A finite adaptive decision-tree
+theorem proves that exact counting of every arbitrary Boolean predicate
+requires every coordinate on every input; that universal-oracle premise is
+not a lower bound for structured quadratic predicates or factoring. See the
+[79-theorem project guide](../quadratic-residue-structure/README.md) and
+[interval validation](../quadratic-residue-structure/receipts/interval-checks.json).
 
 ## Status of the result
 

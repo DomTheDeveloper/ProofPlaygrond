@@ -1,6 +1,6 @@
-# Quadratic residue counts and exact Boolean periods
+# Quadratic residue counts, intervals, and exact Boolean periods
 
-This separate Mathlib project contains **48 completed public theorems in five modules**, with **56 public named declarations** and **four private helpers**. It formalizes classical finite-field counting, translation symmetry, and the Chinese remainder theorem (CRT) for the predicate
+This separate Mathlib project contains **79 completed public theorems in eight modules**, with **100 public named declarations** and **four private helpers**. It formalizes classical finite-field counting, translation symmetry, the Chinese remainder theorem (CRT), and exact interval information for the predicate
 
 \[
 A_m(K)=\{x\in\mathbb Z/m\mathbb Z:\exists y,\ y^2=x^2-4K\}.
@@ -8,7 +8,11 @@ A_m(K)=\{x\in\mathbb Z/m\mathbb Z:\exists y,\ y^2=x^2-4K\}.
 
 Zero is included as a square. The main period theorem says that, for an **odd squarefree modulus** and a **unit parameter** `K`, the least positive period of this Boolean acceptance predicate is exactly the modulus. The prime-field count is exactly $(p+\chi_p(K))/2$ when $K\ne0$. These are proofs about a specified modular predicate; they supply no new factoring algorithm or practical RSA performance claim.
 
+The interval results identify the information missing from a full-cycle count: two endpoint prefix terms. A complete count alone cannot supply them, even within the quadratic family modulo seven. The exact character-sum identity exposes the corresponding incomplete arithmetic sum. A separate adaptive-oracle theorem proves that a universally exact counter for arbitrary Boolean predicates must query every coordinate; its universal-predicate premise does not apply automatically to structured arithmetic families.
+
 [Prime-field proofs](PrimeField.lean) · [Prime translation proofs](TranslationStabilizer.lean) · [CRT proofs](CRTCount.lean) · [Squarefree period theorem](SquarefreePeriod.lean) · [Integrated count theorem](QuadraticResidueStructure.lean) · [Bounded checks](receipts/bounded-checks.json) · [Checker transcript](receipts/bounded-output.txt)
+
+[Interval identities and sharp bounds](IntervalCounts.lean) · [Incomplete character sums](IncompleteSums.lean) · [Adaptive exact-count query bound](OracleCount.lean) · [Independent interval checks](receipts/interval-checks.json)
 
 [Verified source hashes and declaration inventory](receipts/verification.json) · [Complete public-declaration axiom report](receipts/axioms.txt) · [Generated audit](Audit.lean)
 
@@ -20,8 +24,11 @@ Zero is included as a square. The main period theorem says that, for an **odd sq
 | [TranslationStabilizer](TranslationStabilizer.lean) | 11 | 13 | Nonzero translation invariance forces a function on a prime residue field to be constant. Natural and integer periods of a nonconstant function are exactly the multiples of the prime. |
 | [CRTCount](CRTCount.lean) | 17 | 20 | Exact product cardinalities, componentwise translation invariance, modular square acceptance under CRT, and lengths of complete explicit enumeration lists. |
 | [SquarefreePeriod](SquarefreePeriod.lean) | 6 | 6 | Exact prime-parameter classification and the full-period theorem for every odd squarefree modulus with a unit parameter, including natural, integer, and least-positive formulations. |
+| [OracleCount](OracleCount.lean) | 4 | 10 | Transcript invariance under agreement on the queried path; exact counting of arbitrary Boolean predicates requires every coordinate on every evaluation. |
+| [IntervalCounts](IntervalCounts.lean) | 19 | 23 | Exact cycle/remainder and interval identities; sharp partial-block bounds with general attainment; impossibility of recovering a boundary count from the period total alone. |
+| [IncompleteSums](IncompleteSums.lean) | 8 | 11 | Exact incomplete character-sum balance, both algebraic reconstruction directions, complete-sum specialization, and an actual quadratic-family counterexample modulo seven. |
 | [QuadraticResidueStructure](QuadraticResidueStructure.lean) | 2 | 2 | Identification of the prime-field and residue-ring sets; exact two-prime character count. |
-| **Total** | **48** | **56** | Four private helpers occur in `PrimeField`; they are excluded from both public columns. |
+| **Total** | **79** | **100** | Four private helpers occur in `PrimeField`; they are excluded from both public columns. |
 
 These counts describe this package's declarations, not imported Mathlib theorems or automatically generated declaration names. The package is separate from the [337-theorem Std-only generalized-sieve library](../generalized-sieve/README.md). Adding this project does not change that library's dependencies.
 
@@ -125,7 +132,95 @@ The result identifies the least period of this exact **modular square-acceptance
 
 A full Boolean period does not force every evaluator to scan or store a full period. The proof gives no lower bound on symbolic counting, interval evaluation, preprocessing, arithmetic operations, memory use, or factoring complexity. The explicit-list length theorem applies only when the output is required to enumerate the complete represented set. The cardinality formulas and period classifications establish no new factoring method, faster RSA calculation, or practical crossover.
 
-## 6. Independent bounded validation
+## 6. Exact interval counts and sharp boundary uncertainty
+
+For a Boolean predicate `test : Nat → Bool`, let $P(n)$ count acceptance in $[0,n)$ and $I(a,b)$ count acceptance in $[a,b)$. If the supplied predicate has period $m$ and $C=P(m)$, [IntervalCounts](IntervalCounts.lean) proves
+
+\[
+P(n)=\lfloor n/m\rfloor C+P(n\bmod m).
+\]
+
+For natural endpoints $a\le b$, the exact interval identity is
+
+\[
+I(a,b)=P(b)-P(a)
+=\bigl(\lfloor b/m\rfloor C+P(b\bmod m)\bigr)
+-\bigl(\lfloor a/m\rfloor C+P(a\bmod m)\bigr).
+\]
+
+The Lean subtraction is natural subtraction; monotonicity makes it exact for ordered endpoints. The quotient/remainder identity also handles Lean's zero-divisor conventions at $m=0$, but gives a useful block decomposition when $m>0$. No period-discovery algorithm or fast boundary evaluator is asserted.
+
+Given only $m$, $C$, and $0\le r\le m$, the universal sharp bounds are
+
+\[
+\boxed{\max(0,r-(m-C))\le P(r)\le\min(r,C).}
+\]
+
+`prefixCount_bounds` needs no periodicity. `prefixCount_bounds_attained` proves that for every $C\le m$ and $r\le m$, two $m$-periodic Boolean predicates with complete-block count $C$ attain the two endpoints. It does not assert that $m$ is their least period. Neither count-only bound can be improved for arbitrary predicates using those three numbers alone.
+
+`periodTotal_does_not_determine_prefix` and `periodTotal_does_not_determine_interval` formalize the information gap: even at fixed period and endpoints, no function of the complete-period cardinality alone gives the answer for every periodic predicate.
+
+## 7. The incomplete arithmetic quantity
+
+[IncompleteSums](IncompleteSums.lean) uses a supplied finite index set $J$ and coordinate map $x:J\to F$. Distinct indices may map to the same field element; their multiplicity is retained. Define
+
+\[
+C_J=\#\{j\in J:x(j)^2-4K\text{ is a square}\},
+\quad Z_J=\#\{j\in J:x(j)^2-4K=0\},
+\quad S_J=\sum_{j\in J}\chi_F(x(j)^2-4K).
+\]
+
+The exact identity is
+
+\[
+\boxed{2C_J=|J|+S_J+Z_J.}
+\]
+
+Zero is a square but has character zero, making the correction essential. The identity holds in every finite-field characteristic and at $K=0$. `interval_acceptance_balance` specializes it to natural half-open intervals and prime residue coordinates. Repeated periods retain their index multiplicity; reversed endpoints give an empty interval and natural length zero.
+
+The source proves both integer rearrangements,
+
+\[
+S_J=2C_J-|J|-Z_J,
+\qquad C_J=(|J|+S_J+Z_J)/2.
+\]
+
+These are exact algebraic equivalences when size and zero correction are supplied; rewriting the count supplies no faster evaluator. Over the entire field, odd characteristic and $K\ne0$ imply $S_F=-1$ by `complete_quadratic_sum`. That simplification is not an incomplete-interval identity.
+
+The actual quadratic family supplies this counterexample:
+
+| Prime | Parameter | Accepted residues | Complete count | Count in $[0,3)$ |
+| --- | ---: | --- | ---: | ---: |
+| $7$ | $1$ | $\{1,2,5,6\}$ | $4$ | $2$ |
+| $7$ | $2$ | $\{1,3,4,6\}$ | $4$ | $1$ |
+
+`same_prime_total_different_prefix` checks the four counts in Lean. `no_prefix_count_from_total` proves that no function receiving only the full-cycle count returns the length-three prefix count for every parameter modulo seven. The prime and endpoint are fixed. It leaves open evaluators using the actual parameter or richer arithmetic information.
+
+## 8. Exact counting in the adaptive Boolean-oracle model
+
+[OracleCount](OracleCount.lean) defines finite deterministic binary decision trees. Each query reads one coordinate of a supplied Boolean predicate; its answer selects the next subtree. `oracleRun` retains the entire ordered coordinate/answer transcript, including repetitions.
+
+`oracleRun_eq_of_agree` proves that agreement on coordinates visited during the first run preserves its output and entire adaptive transcript. Flipping an absent coordinate leaves that run unchanged, while `oracleCount_flip_ne` proves the required exact count changes.
+
+If a tree is correct for **every** Boolean predicate on a finite domain $\alpha$, `exact_count_queries_all` therefore proves that every coordinate is queried on every input. The terminal theorem gives
+
+\[
+\boxed{|\alpha|\le\text{length of that run's query list}.}
+\]
+
+This includes the all-false input and empty domain. The model gives no free predicate-dependent advice or preprocessing; such information would require a different hypothesis and cost account. The result is not a lower bound for the restricted quadratic family, symbolic arithmetic evaluators, randomized methods, bit-operation time, memory, or factoring. Its universal quantifier over arbitrary Boolean predicates is essential.
+
+For a structured interval evaluator, the resource ledger remains
+$T_{\mathrm{build}}, T_{\mathrm{setup}}, T_{\mathrm{online}}, T_{\mathrm{verify}},
+S_{\mathrm{index}}, S_{\mathrm{peak}}$. This package supplies no machine-cost
+upper bounds for those entries. A cached full-cycle total also does not
+provide the residual boundary data. First-answer costs must include index
+construction; amortized claims require an explicit set of queries for which
+that same construction can be reused. The separate
+[reuse-accounting proofs](../generalized-sieve/README.md#12-first-answer-costs-reuse-and-space)
+give the existing declared-cost comparison model.
+
+## 9. Independent bounded validation
 
 [bounded_checks.py](bounded_checks.py) constructs square-residue sets by directly enumerating squares, then constructs the Boolean acceptance tables. It checks every positive shift from one through the modulus against every coordinate. It never stops comparisons after finding a mismatch or a valid period. The [JSON receipt](receipts/bounded-checks.json) records every modulus/parameter case, counts, bounds, excluded ranges, and the checker source hash; the [transcript](receipts/bounded-output.txt) records the result.
 
@@ -144,11 +239,25 @@ All cases passed. The 129 nonunit CRT cases comprise seven zero parameters and 1
 
 Coordinate comparisons reuse Boolean table entries; they are not new square-predicate calls or a bit-operation model. No inputs are skipped inside the declared ranges. Other primes, other composite squarefree moduli, other prime powers of exponent at least two, and other parameters modulo nine are untested here. These checks are independent finite consistency evidence, not substitutes for the universal proofs, timing measurements, or cryptographic-size experiments.
 
-## 7. Environment and targeted reproduction
+The additional [interval checker](interval_checks.py) uses direct interval enumeration as its reference. Its [receipt](receipts/interval-checks.json) and [transcript](receipts/interval-output.txt) record:
 
-The project pins [Lean 4.35.0](lean-toolchain) and [Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`](lakefile.toml). The complete transitive dependency revisions are recorded in [lake-manifest.json](lake-manifest.json). All five local modules use the namespace `QuadraticResidueStructure`.
+| Check | Exhaustive bounded scope | Comparisons or cases |
+| --- | --- | ---: |
+| Boolean blocks | Every block of length one through seven | 254 blocks |
+| Periodic prefix identity | All endpoints through two block lengths plus one | 3,584 identities |
+| Ordered interval identity | All ordered endpoints in those ranges | 27,896 identities |
+| Sharp count-only bounds | Every $(m,C,r)$ in those ranges; every intermediate integer attained | 203 triples |
+| Single-coordinate flip arithmetic | Every coordinate of every supplied Boolean block | 1,538 flips |
+| Incomplete character identity | All parameters at $p=3,5,7,11,13$ and all endpoint pairs $0\le a,b\le2p$, including reversed pairs | 17,623 intervals across 39 parameter cases |
+| Complete nonzero character sum | Every nonzero parameter at those five primes | 34 sums |
 
-The [recorded targeted replay](receipts/verification.json) passed the strict warning gate and the axiom audit of all 56 public declarations. The only axioms reported are `propext`, `Classical.choice`, and `Quot.sound`. The receipt records the exact source hashes, module counts, inventory checks, and bounded-check result. The [build transcript](receipts/build.txt) and [axiom transcript](receipts/axioms.txt) preserve the corresponding output.
+The universal Lean attainment theorem proves both endpoints of the count bounds; the observation about every intermediate value is bounded check evidence only. The adaptive-tree lower bound is proved in Lean, rather than inferred from finite flips. The actual modulus-seven counterexample is independently checked by direct square enumeration.
+
+## 10. Environment and targeted reproduction
+
+The project pins [Lean 4.35.0](lean-toolchain) and [Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`](lakefile.toml). The complete transitive dependency revisions are recorded in [lake-manifest.json](lake-manifest.json). All eight local modules use the namespace `QuadraticResidueStructure`.
+
+The [recorded targeted replay](receipts/verification.json) passed the strict warning gate and the axiom audit of all 100 public declarations. The only axioms reported are `propext`, `Classical.choice`, and `Quot.sound`. The receipt records the exact source hashes, module counts, inventory checks, and bounded-check results. The [build transcript](receipts/build.txt) and [axiom transcript](receipts/axioms.txt) preserve the corresponding output.
 
 With that toolchain on `PATH`, Python 3.11 or newer, and the pinned dependencies prepared, run from this project directory:
 
@@ -156,10 +265,12 @@ With that toolchain on `PATH`, Python 3.11 or newer, and the pinned dependencies
 python3 verify.py
 ```
 
-The [targeted verifier](verify.py) checks the toolchain and materialized Mathlib revision, inventories all public declarations and private helpers, and runs `lake --wfail build QuadraticResidueStructure`. It generates `Audit.lean` to print the axiom dependencies of every public declaration, then reruns `bounded_checks.py`. The source hashes, build result, declaration inventory, and axiom report are recorded separately from the bounded mathematical checks. Private helpers are checked by the build and audited transitively when referenced by public declarations; a separate public axiom record for each private helper is not claimed.
+The [targeted verifier](verify.py) checks the toolchain and materialized Mathlib revision, inventories all public declarations and private helpers, and runs `lake --wfail build QuadraticResidueStructure`. It generates `Audit.lean` to print the axiom dependencies of every public declaration, then reruns `bounded_checks.py` and `interval_checks.py`, checking both source hashes and result status. The source hashes, build result, declaration inventory, and axiom report are recorded separately from the bounded mathematical checks. Private helpers are checked by the build and audited transitively when referenced by public declarations; a separate public axiom record for each private helper is not claimed.
 
-For only the independent finite checks, run `python3 bounded_checks.py`. Use this independent project directory for either replay; the shared Std-only RSA project has a separate dependency environment.
+For only the independent finite checks, run `python3 bounded_checks.py` and `python3 interval_checks.py`. Use this independent project directory for either replay; the shared Std-only RSA project has a separate dependency environment.
 
-## 8. Separate external rate audit
+## 11. Separate external rate and threshold audits
 
-The [external proof and rate-audit source map](../generalized-sieve/SOURCES.md#completed-explicit-rate-audit) documents `ExternalRateAudit`: **20 theorems and 33 public declarations** making threshold and arithmetic cost-majorant formulas explicit in a separately pinned external proof environment. Those declarations are outside both this package's 48-theorem inventory and the 337-theorem Std-only inventory. The rate audit's arithmetic upper bounds and supplied compilation constants establish no measured runtime, numerical practical crossover, or RSA performance result. No external program implementation is imported into this modular proof package.
+The [external proof and rate-audit source map](../generalized-sieve/SOURCES.md#completed-explicit-rate-audit) documents `ExternalRateAudit`: **20 theorems and 33 public declarations** making threshold and arithmetic cost-majorant formulas explicit in a separately pinned external proof environment. The completed [threshold-growth audit](../generalized-sieve/ExternalThresholdGrowth.lean) adds **nine theorems** proving a nested-power lower bound on the particular sufficient cutoff and the finite-prefix fallback below it. The two files therefore contain 29 theorems and 42 public declarations, excluded from both this package's 79-theorem inventory and the 337-theorem Std-only inventory.
+
+The growth lower bound concerns a sufficient proof cutoff, not a necessary threshold or actual machine running time. Neither audit establishes a measured runtime, numerical practical crossover, or RSA performance result. No external program implementation is imported into this modular proof package.
