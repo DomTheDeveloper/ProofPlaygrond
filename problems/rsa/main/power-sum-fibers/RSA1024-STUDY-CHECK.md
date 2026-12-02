@@ -9,7 +9,7 @@ The study's load-bearing results are **nulls that confirm the barrier**; they ho
 `M² − N = ((p−q)/2)²` is exact on 3,000 random pairs. This **refines** the earlier
 `a* − √N ≈ (p−q)²/(8√N)` (that is the `M+√N ≈ 2√N` approximation). The distance to
 `√N` grows **quadratically** in the gap — the reason every balanced key is far
-beyond Fermat's reach ([`../sieve-barriers/ASTAR-DEEP-DIVE.md`](../sieve-barriers/ASTAR-DEEP-DIVE.md)).
+beyond Fermat's reach ([`../sieve-barriers/ASTAR-DEEP-DIVE.md`](../../papers/sieve-barriers/ASTAR-DEEP-DIVE.md)).
 
 ## 2. Symmetric-form redundancy ✓ (a null)
 

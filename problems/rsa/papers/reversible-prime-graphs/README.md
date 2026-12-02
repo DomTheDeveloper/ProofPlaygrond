@@ -45,7 +45,7 @@ widths.
 
 ## Exact small-width follow-up
 
-The [small-width study](small-width/) proves exact positive-NCT gate optima of
+The [small-width study](../../main/small-width-circuits/) proves exact positive-NCT gate optima of
 **1 at width 2** and **8 at width 3**, with **11 <= L_NCT(4) <= 40** at width 4.
 It includes a solver-independent exhaustive checker, a bounded Lean correctness
 proof, and a verified 17-gate inherited circuit plus a 23-gate correction.

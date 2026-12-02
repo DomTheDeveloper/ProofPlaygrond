@@ -48,7 +48,7 @@ Two independent reasons, both decisive:
 1. **A constant floor exposes nothing.** It is a Found-2-type identity — its value
    is the *same integer* for every `(p,q)` on the branch, so it carries zero
    information about the factors (it is literally constant). Cf.
-   [`../power-sum-fibers/FOUND-TWO-NOTES.md`](../power-sum-fibers/FOUND-TWO-NOTES.md).
+   [`../power-sum-fibers/FOUND-TWO-NOTES.md`](../../main/power-sum-fibers/FOUND-TWO-NOTES.md).
 2. **The usable `ρ` is already forced by `N`.** The leading bits of `√N` are
    N-only computable, so the prefix a balanced split shares follows from `N`
    itself (for the real RSA-280, `N/2^928 ≈ 0.79 > 3/4` forces both 464-bit

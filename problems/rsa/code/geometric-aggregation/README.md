@@ -50,4 +50,4 @@ The theoretical quadratic-phase bound is a bit-complexity result derived from
 an external multivariate evaluation theorem. No practical timing is claimed
 for that theorem, and the bounded timings do not establish an RSA speedup.
 
-[Paper and complete proofs](../../papers/geometric-aggregation/)
+[Paper and complete proofs](../../main/geometric-aggregation/)

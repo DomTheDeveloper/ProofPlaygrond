@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correlation Faces in Prime Multiplication Polytopes — Dom the Developer</title>
+<meta name="author" content="Dom the Developer">
+<meta name="description" content="An 8-page standalone article proving two extension-complexity lower bounds through correlation faces in prime multiplication polytopes, with complete finite examples and precise formal scope.">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/main/product-hulls/">
+<style>
+body{max-width:49rem;margin:2rem auto;padding:0 1rem 2rem;color:#20242b;background:#fff;font:1.08rem/1.55 "STIX Two Text",Georgia,serif}h1,h2,h3{line-height:1.18}h1{font-size:clamp(2rem,6vw,2.55rem)}h2{margin-top:1.7rem;color:#73374b}a{color:#173f72;text-underline-offset:.14em}a:visited{color:#62456e}li{margin:.5rem 0}p{margin:.75rem 0}nav,footer,.byline,.files{font:.95rem/1.6 system-ui,sans-serif}.subtitle{font-size:1.2rem}.files{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;border-block:1px solid #c8cbd0;padding:.8rem 0;margin:1.3rem 0}footer{margin-top:2rem;border-top:1px solid #c8cbd0;padding-top:.7rem}img{max-width:100%;height:auto}figure{margin:1.7rem 0}figcaption{font-size:.94em;color:#45595d}code{font-size:.9em}a:focus-visible{outline:2px solid #173f72;outline-offset:3px}
+</style>
+</head>
+<body>
+<nav><a href="../">Main RSA papers</a> / Product hulls · <a href="../../">RSA research</a></nav>
+<main>
+<h1>Correlation Faces in Prime Multiplication Polytopes</h1>
+<p class="subtitle">Superpolynomial lower bounds for exact real linear descriptions</p>
+<p class="byline">Dom the Developer · Original research: November 28, 2026 · Publication edition: December 2, 2026</p>
+<p>This standalone 8-page article exhibits correlation polytopes as projections of faces of two prime-product hulls. The written proofs give extension-complexity lower bounds of the form <strong>2<sup>Ω(√w)</sup></strong>, using published prime-existence and correlation-polytope theorems.</p>
+<div class="files"><a href="paper.pdf">Read the PDF · 8 pages</a><a href="paper.tex">Self-contained LaTeX</a><a href="README.md">Reading and build guide</a></div>
+<h2>Two precise lower bounds</h2>
+<ul>
+<li><strong>Equal-width prime factors.</strong> For every sufficiently large factor width <em>w</em>, the convex hull of the binary vectors of ordered <em>w</em>-bit primes and their product has extension complexity at least 2<sup>c√w</sup> for an absolute constant <em>c</em> &gt; 0. The construction also works when the product must have its full natural width of 2<em>w</em>.</li>
+<li><strong>Output bits with a public prime.</strong> An infinite family of hulls of prime multiples has extension complexity at least 2<sup>c′√W</sup> in the padded output width <em>W</em>. The public prime is fixed within each hull and may vary across the family. The cofactor bound and common output padding are explicit.</li>
+</ul>
+<p>The resource bounded is the number of inequalities in an exact real linear extended formulation, with auxiliary real variables and free equalities allowed. These are stretched-exponential, hence superpolynomial, bounds in the stated widths. They do not establish a factoring-time lower bound or a useful numerical lower bound at width 1024.</p>
+<h2>Proof and formal scope</h2>
+<p>The article supplies the coordinate-mask and face-transfer lemmas, carry-free product layout, ordered prime lifts, agreement face, Sidon address system, and public-prime output-face argument. It attributes its external inputs to Bourgain, Kaibel–Weltge, Fiorini and collaborators, and Linnik’s theorem as discussed by Xylouris.</p>
+<p>The existing <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/RSA/ProductHulls.lean">Lean chapter</a> checks the two-selector rectangle and Boolean agreement identities, and proves arithmetic injectivity of the general address map. <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/RSA/FiniteEvidence.lean">FiniteEvidence.lean</a> checks four concrete output-bit values; that declaration does not certify primality. The full asymptotic prime-existence and polyhedral arguments are written proofs, not completed Lean theorems in those files.</p>
+<figure><img src="figures/correlation-tetrahedron.png" alt="The tetrahedron that is the two-selector correlation polytope"><figcaption>The two-selector example gives a tetrahedron. The article includes its four inequalities, all sixteen prime lifts, and a separate public-prime truth table.</figcaption></figure>
+<h2>Finite evidence and supporting material</h2>
+<ul>
+<li><a href="data/finite-face.csv">All sixteen finite witnesses</a> · <a href="data/finite_face.py">Finite arithmetic verifier</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/main/product-hulls/data">Data directory</a></li>
+<li><a href="figures/address-grid.png">Address grid</a> · <a href="figures/agreement-face.png">Agreement face</a> · <a href="figures/correlation-tetrahedron.png">Correlation tetrahedron</a> · <a href="../../figures.py">Figure source</a></li>
+<li>Earlier construction notes: <a href="sources/two-primes.pdf">two prime factors</a> · <a href="sources/public-prime.pdf">a public prime</a></li>
+<li><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/lean">Proof and conjecture catalogue</a> · <a href="../../SOURCES.md">Sources and prior work</a></li>
+</ul>
+<p>The publication article includes its finite verifier inline and compiles from <code>paper.tex</code> alone with standard TeX packages. The figures and earlier construction notes are retained as supporting material; they are not required to build the article.</p>
+</main>
+<footer><a href="../">Main RSA papers</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/main/product-hulls">Repository source</a> · <a href="https://domthedeveloper.com/">domthedeveloper.com</a></footer>
+</body>
+</html>
