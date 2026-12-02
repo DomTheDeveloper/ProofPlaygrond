@@ -594,83 +594,35 @@
   ],
   "independent_formalizations": [
     {
-      "title": "Values missing from the proper-factor iteration",
-      "source_author": "Kevin L. Schwartz and Christian N. K. Anderson introduced the sequences. The earlier parity observation is credited to @nijv.",
+      "title": "A forbidden two-step return in the proper-factor iteration",
       "formalizer": "Dom the Developer",
-      "source_commit": "911177d28b6179f83347f06bf62e2dc6021dc4bc",
-      "source_url": "https://github.com/DomTheDeveloper/math/blob/911177d28b6179f83347f06bf62e2dc6021dc4bc/problems/proofs/lean/MissingValues.lean",
-      "verified_claim": "For every odd positive integer s, the number 3s² + 1 has no predecessor under the proper-factor step, over all natural inputs.",
-      "prior_work": [
-        "https://oeis.org/A362681",
-        "https://oeis.org/A362684",
-        "https://github.com/DomTheDeveloper/math/tree/main/problems/proofs/first-eight-step-orbit"
-      ],
+      "source_author": "Kevin L. Schwartz and Christian N. K. Anderson (OEIS A362681 and A362684).",
+      "source_commit": "f3de459abf98ea9384aa4dfbac6a68e5d5612ede",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/f3de459abf98ea9384aa4dfbac6a68e5d5612ede/problems/proofs/lean/PrimeSquareReturn.lean",
+      "verified_claim": "For all natural a,b,k and all odd primes r,p the two-step chain from 2^a r^2 through 2^b p to 7678441+(2^60-1)k is impossible.",
       "lean": "4.35.0",
       "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
-      "replay": "In the stated Mathlib checkout, run lake env lean on the immutable MissingValues.lean file. The four published files were retrieved from source_commit and the Lean theorem was replayed.",
+      "replay": "Retrieve both Lean files at source_commit. Prepend their directory to LEAN_PATH in the specified Mathlib environment. Run lean -o ProperFactorPredecessors.olean ProperFactorPredecessors.lean followed by lean PrimeSquareReturn.lean.",
       "kernel_output": [
-        "'A362684.MissingValues.no_even_three_square_successor' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        "'A362684.ReturnCover.no_return' depends on axioms: [propext, Classical.choice, Quot.sound]"
       ],
-      "project_status": "Independent local Lean kernel verification.",
+      "project_status": "Independent Mathematics result, locally kernel-checked.",
       "files": [
         {
-          "path": "lean/MissingValues.lean",
-          "sha256": "d70b8584fead18c975be443701edfcc3d7b6205dc84a021108121c894aa523c0"
+          "path": "short/prime-square-return.html",
+          "sha256": "4c4a8e0ccdf257ecc2e1b5dfe08813f3944a4a093493f5d092b61f0b7b3ff7e5"
         },
         {
-          "path": "short/missing-values.html",
-          "sha256": "42c32db1e92ffe70c6fcb00d1fab26d48df03993794775e4397f9c9a17af10a0"
+          "path": "short/prime-square-return.pdf",
+          "sha256": "448af052dfad5708af773d49e325d131e35c3793177e212d6b99ea76335ad0bb"
         },
         {
-          "path": "short/missing-values.pdf",
-          "sha256": "212b9110ef1766dd6c1539375bf28c651a16d064028e5d873648e2c7712d602e"
+          "path": "short/prime-square-return.tex",
+          "sha256": "0070b73908992d8c50ab3a46080a0bdd21e49cbd94e384269ce2b6746a2e37ca"
         },
         {
-          "path": "short/missing-values.tex",
-          "sha256": "04d0c66cf764fb1eb8bf1f4ea1f9f42e1d724b270f1e37d8079a407fef90f392"
-        }
-      ]
-    },
-    {
-      "title": "A square obstruction for the proper-factor iteration",
-      "source_author": "Kevin L. Schwartz and Christian N. K. Anderson introduced the iteration and first-starter sequences.",
-      "formalizer": "Dom the Developer",
-      "source_commit": "e9b4db3a89aab184a98ecc04bb77dcbed0f60a54",
-      "source_url": "https://github.com/DomTheDeveloper/math/blob/e9b4db3a89aab184a98ecc04bb77dcbed0f60a54/problems/proofs/lean/SquareExclusion.lean",
-      "verified_claim": "For every prime p > 8 congruent to 2 modulo 3 and e ≥ 1, the successor of 2p^e is neither a square nor twice a square. It differs from 2q^f whenever q ≡ 2 modulo 3 and f ≥ 0.",
-      "prior_work": [
-        "https://oeis.org/A362681",
-        "https://oeis.org/A362684",
-        "https://github.com/DomTheDeveloper/math/pull/290"
-      ],
-      "lean": "4.35.0",
-      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
-      "replay": "The four publication files and the dependency were re-fetched at source_commit. In problems/proofs/lean with the stated Mathlib and toolchain, run lake env lean -o ProperFactorPredecessors.olean ProperFactorPredecessors.lean, then lake env sh -c 'LEAN_PATH=\".:$LEAN_PATH\" lean SquareExclusion.lean'.",
-      "kernel_output": [
-        "'A362684.no_consecutive' depends on axioms: [propext, Classical.choice, Quot.sound]",
-        "'A362684.square_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]"
-      ],
-      "project_status": "Independent local Lean kernel verification.",
-      "files": [
-        {
-          "path": "lean/SquareExclusion.lean",
-          "sha256": "7f0bd9dbb8939d0476ed80bbceb8b225a237f8f1b1a53e0bb56fc82d3783aa5d"
-        },
-        {
-          "path": "lean/ProperFactorPredecessors.lean",
-          "sha256": "d7bc88b32019b21b24656b9963835f84db58b3a9360dbb4391e9ed5dd6885ba7"
-        },
-        {
-          "path": "short/square-exclusion.tex",
-          "sha256": "7328206a2a4232604dc1273f48b34b4295f4a4f3fdf9d043f3ff7b19be0f7656"
-        },
-        {
-          "path": "short/square-exclusion.html",
-          "sha256": "728bd777eb58193be28e2d02da9f4243c7c224116ffb0690ae79cde4bf8bd9aa"
-        },
-        {
-          "path": "short/square-exclusion.pdf",
-          "sha256": "29823f2245625561b1c8830afcc7b9b2aed8c19459a28fd206aa96c3dba48471"
+          "path": "lean/PrimeSquareReturn.lean",
+          "sha256": "fea1fda4516525106dae9f4815997f5283af17a5196c84a761fe90d7b61e8b25"
         }
       ]
     },
