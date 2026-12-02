@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{The Geometry of Arithmetic Fluctuations\\\large Exact Window Variance and Its Asymptotic Constant}
+\author{Dom the Developer (\texttt{@domthedeveloper})}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+Let $m,H\ge1$, $P=\operatorname{lcm}(1,\ldots,m)$, and let $x$ be uniform modulo $P$. Write
+\[
+G_m(x)=\sum_{a=1}^m a\mathbf1_{a\mid x},\qquad
+Y_{m,H}(x)=\sum_{j=1}^H(G_m(x+j)-m).
+\]
+\begin{theorem}[Exact window variance]
+For $g=\gcd(a,b)$ and $r=H\bmod g$,
+\[
+\operatorname{Var}(Y_{m,H})=\sum_{a,b\le m} r(g-r).
+\]
+\end{theorem}
+\begin{proof}
+Set $X_a=a\sum_{j=1}^H\mathbf1_{a\mid x+j}-H$. Each has mean zero. Conditional on $x\bmod g$, the residues modulo $a$ and $b$ are independent by the generalized Chinese remainder theorem. Both conditional means equal $g\sum_{j=1}^H\mathbf1_{g\mid x+j}-H$: conditional on the residue modulo $g$, each eligible $j$ has probability $g/a$ for the first congruence and $g/b$ for the second. This common mean is $-r$ or $g-r$ with probabilities $1-r/g$ and $r/g$. Its variance is $r(g-r)$. The law of total covariance gives the stated result upon summing all pairs.
+\end{proof}
+\begin{theorem}[Asymptotic constant]
+Put $V_m=\operatorname{Var}(Y_{m,m})$ and $A(j)=2\sum_{k=1}^{j}\varphi(k)-1$. Then
+\[
+\lim_{m\to\infty}\frac{V_m}{m^3}=C=\frac16\sum_{j=1}^{\infty}\frac{A(j)}{j^2(j+1)^2}.
+\]
+\end{theorem}
+\begin{proof}
+The number of ordered coprime pairs in $[1,j]^2$ is $A(j)$, by counting below and above the diagonal and adding $(1,1)$. Group the variance by $g$ to obtain
+\[
+V_m=\sum_{g=1}^m A(\lfloor m/g\rfloor)(m\bmod g)(g-m\bmod g).
+\]
+For a fixed quotient $j=\lfloor m/g\rfloor$, write $t=g/m$. Its normalized contribution is a Riemann sum for
+\[
+A(j)\int_{1/(j+1)}^{1/j}(1-jt)((j+1)t-1)\,dt=\frac{A(j)}{6j^2(j+1)^2}.
+\]
+The omitted quotients $j>J$ have $g\le m/(J+1)$. Each summand is at most $(m/g)^2g^2/4=m^2/4$, so their normalized total is at most $1/[4(J+1)]$, uniformly in $m$. This proves the limit. Since $A(j)\le j^2$, the series tail after $J$ is at most $1/[6(J+1)]$ by integral comparison.
+\end{proof}
+\paragraph{Numerical verification.} With $J=200000$, fixed-point lower rounding at scale $10^{24}$ and the rigorous tail bound give $0.088385431441<C<0.088386264771$. Exhaustive period enumeration for $2\le m\le10$ and $1\le H\le2m$ agrees in all 108 cases. Selected exact values:
+\begin{center}\begin{tabular}{r r r}
+$m$ & $V_m$ & $V_m/m^3$\\\hline
+32 & 2610 & 0.079650879\\
+256 & 1464700 & 0.087302923\\
+4096 & 6053129676 & 0.088084630\\
+16384 & 388460596160 & 0.088325714\\
+131072 & 199021352435650 & 0.088383235
+\end{tabular}\end{center}
+\begin{theorem}[Translation ambiguity]
+For $m\ge2$, the complete collection of translation-invariant statistics (including every window variance, autocovariance and Fourier power) does not determine a specified value among cyclic translates of $G_m$.
+\end{theorem}
+\begin{proof}
+Uniform $x$ and $x+1$ modulo $P$ have the same law. Translating the function therefore leaves all these statistics unchanged. But $G_m(0)=m(m+1)/2$ and $G_m(1)=1$, which differ. Fourier magnitude is invariant because a shift multiplies each Fourier coefficient by a unit-modulus phase.
+\end{proof}
+\paragraph{Scope.} The phase ambiguity is a statement about translation-invariant observations, not an impossibility theorem for evaluating the specified arithmetic function, whose origin is already known. The variance asymptotic and finite checks do not establish an efficient pointwise algorithm or a factoring speedup. Publication priority is not asserted.
+\end{document}
