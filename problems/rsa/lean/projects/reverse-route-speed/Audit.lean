@@ -1,0 +1,23 @@
+import ReverseRouteSpeed
+
+#print axioms ReverseRoutes.DifferenceSquares.sum_difference_product
+#print axioms ReverseRoutes.DifferenceSquares.square_gap_product
+#print axioms ReverseRoutes.DifferenceSquares.nontrivial_factor_certificate
+#print axioms ReverseRoutes.DifferenceSquares.odd_midpoint_coordinates
+#print axioms ReverseRoutes.DifferenceSquares.odd_factor_midpoint_certificate
+#print axioms ReverseRoutes.DifferenceSquares.midpoint_distance_identity
+#print axioms ReverseRoutes.DifferenceSquares.square_gap_increment
+#print axioms ReverseRoutes.DifferenceSquares.square_gap_step_one
+#print axioms ReverseRoutes.DifferenceSquares.square_gap_step_two
+#print axioms ReverseRoutes.DifferenceSquares.square_mod_four
+#print axioms ReverseRoutes.DifferenceSquares.odd_product_parity_filter
+#print axioms ReverseRoutes.DifferenceSquares.odd_ceiling_le
+#print axioms ReverseRoutes.DifferenceSquares.midpoint_stop_bound
+#print axioms ReverseRoutes.DifferenceSquares.square_gap_residue_witness
+#print axioms ReverseRoutes.DifferenceSquares.residue_filter_excludes_square
+#print axioms ReverseRoutes.AffineScan.canonical_residue_step
+#print axioms ReverseRoutes.AffineScan.operand_step
+#print axioms ReverseRoutes.AffineScan.product_step
+#print axioms ReverseRoutes.AffineScan.difference_step
+#print axioms ReverseRoutes.AffineScan.correction_step
+#print axioms ReverseRoutes.AffineScan.simultaneous_step

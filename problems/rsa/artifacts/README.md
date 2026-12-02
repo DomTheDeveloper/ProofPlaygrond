@@ -1,5 +1,16 @@
 # Semiprime research from the factoring and restoration study
 
+[Faster Bounded Factor Recovery](reverse-route-speed/) ·
+[Code](../code/reverse-route-speed/) ·
+[21-theorem Lean project](../lean/projects/reverse-route-speed/) ·
+[Formal verification receipt](reverse-route-speed/formal/lean-verification.json).
+Fixed synthetic experiments through 32 product bits compare faster
+affine-row traversal with a separately evaluated classical Fermat
+residue-wheel control. Solvers receive only `N`; expected factors are kept
+separate for verification. The formal claims concern arithmetic identities
+and local invariants. No polynomial-time or cryptographic-scale factor
+recovery is claimed.
+
 [Euclidean Descent in Reverse Multiplication](../papers/reverse-route-blocks/) ·
 [Data and reproduction evidence](reverse-route-blocks/) ·
 [Integrated receipt: 43 new public Lean theorems](reverse-route-blocks/lean-verification.json) ·

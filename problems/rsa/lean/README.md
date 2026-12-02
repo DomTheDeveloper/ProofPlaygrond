@@ -1,5 +1,22 @@
 # Lean proofs and conjectures
 
+## Faster Bounded Factor Recovery
+
+The separate [Lean 4.35.0 project](projects/reverse-route-speed/) adds
+**21 public arithmetic and invariant theorems**, with an
+[integrated verification receipt](../artifacts/reverse-route-speed/formal/lean-verification.json).
+
+- [AffineScan.lean](projects/reverse-route-speed/AffineScan.lean): six theorems for exact local affine residue, operand, product, and accumulator updates.
+- [DifferenceSquares.lean](projects/reverse-route-speed/DifferenceSquares.lean): fifteen theorems for classical difference-of-squares certificates, midpoint coordinates, parity, incremental gaps, a safe stop bound, and sound residue exclusion.
+
+The [code](../code/reverse-route-speed/) and
+[fixed experiments](../artifacts/reverse-route-speed/) compare faster
+affine-row traversal and a separate classical Fermat residue-wheel control
+through 32 product bits, passing only `N` to each solver. The full Python
+loops, wheel-table construction, and timings are separate computational
+evidence. No polynomial-time or cryptographic-scale factor recovery is
+claimed.
+
 ## Euclidean Descent in Reverse Multiplication
 
 The [paper](../papers/reverse-route-blocks/) has a separate Lean 4.35.0

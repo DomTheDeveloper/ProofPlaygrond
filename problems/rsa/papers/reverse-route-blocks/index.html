@@ -21,6 +21,9 @@
 <div class="facts"><div><strong>4096</strong><span>bits of local coordinate precision</span></div><div><strong>43</strong><span>new public Lean theorems</span></div><div><strong>4042</strong><span>complete small N-only recoveries</span></div></div>
 <p class="scope"><strong>Scope:</strong> the large-width algorithms receive an affine modular graph and a rectangle. They count or select compatible points efficiently. Finding the correct prefix block from N alone still lacks a polynomial total-cost bound. No 4096-bit factor recovery is reported.</p>
 
+<h2>Later implementation and bounded experiments</h2>
+<p><a href="../../code/reverse-route-speed/">Faster Bounded Factor Recovery</a> continues this implementation work with faster affine-row traversal and a separately evaluated classical Fermat residue-wheel control. Its fixed synthetic experiments extend through <strong>32 product bits</strong>, with only N supplied to each solver. See the <a href="../../artifacts/reverse-route-speed/">new experiments and receipts</a> and <a href="../../lean/projects/reverse-route-speed/">21-theorem Lean project</a>. The formal additions certify arithmetic identities and local invariants; no polynomial-time or cryptographic-scale factor recovery is claimed.</p>
+
 <h2>From multiplication to a compact affine graph</h2>
 <p>Let M = 2<sup>m</sup> with m ≥ 1, supply odd low prefixes a,b with ab ≡ N modulo M, and put c = (N − ab)/M. For canonical high blocks 0 ≤ u,v &lt; M, write P = a + Mu and Q = b + Mv. Precision doubling gives:</p>
 <div class="formula">PQ ≡ N (mod M²)

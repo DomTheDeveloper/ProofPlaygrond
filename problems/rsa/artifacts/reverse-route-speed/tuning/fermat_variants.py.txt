@@ -1,0 +1,115 @@
+"""Bounded difference-of-squares controls, by Dom the Developer.
+
+Synthetic mathematical experiments only. Inputs are odd, below 2**32;
+the returned factors, when present, have equal bit lengths.
+Fermat's method is classical; no novelty or polynomial-time claim.
+"""
+from math import isqrt
+
+CAP = 1 << 32
+
+
+def bounds(N):
+    if not isinstance(N, int) or N < 15 or N >= CAP or N % 2 == 0:
+        raise ValueError('Require an odd integer 15 <= N < 2**32')
+    n = (N.bit_length() + 1) // 2
+    low, high = 1 << (n - 1), (1 << n) - 1
+    root = isqrt(N)
+    qlow = max(low, (N + high - 1) // high) | 1
+    if qlow > root:
+        return low, high, root + 1, root
+    start = root + (root * root < N)
+    stop = (N // qlow + qlow) // 2
+    return low, high, start, stop
+
+
+def fermat_plain(N, stats=None):
+    low, high, x, stop = bounds(N)
+    d = x * x - N
+    tests = 0
+    while x <= stop:
+        y = isqrt(d)
+        tests += 1
+        if y * y == d:
+            p, q = x + y, x - y
+            if low <= q <= p <= high:
+                if stats is not None:
+                    stats.update(square_tests=tests, terminal_x=x)
+                return p, q
+        d += 2 * x + 1
+        x += 1
+    if stats is not None:
+        stats.update(square_tests=tests, terminal_x=None)
+    return None
+
+
+def fermat_parity(N, stats=None):
+    low, high, x, stop = bounds(N)
+    parity = ((N + 1) >> 1) & 1
+    x += (parity - x) & 1
+    d = x * x - N
+    tests = 0
+    while x <= stop:
+        y = isqrt(d)
+        tests += 1
+        if y * y == d:
+            p, q = x + y, x - y
+            if low <= q <= p <= high:
+                if stats is not None:
+                    stats.update(square_tests=tests, terminal_x=x)
+                return p, q
+        d += 4 * x + 4
+        x += 2
+    if stats is not None:
+        stats.update(square_tests=tests, terminal_x=None)
+    return None
+
+
+def build_wheel(modulus):
+    if modulus < 2 or modulus & (modulus - 1) or modulus > 128:
+        raise ValueError('Use a power-of-two modulus from 2 through 128')
+    square = {x * x % modulus for x in range(modulus)}
+    tables = []
+    for target in range(modulus):
+        if target % 2 == 0:
+            tables.append(None)
+            continue
+        good = [((x * x - target) % modulus) in square for x in range(modulus)]
+        offset = [0] * modulus
+        next_good = 3 * modulus
+        for x in range(2 * modulus - 1, -1, -1):
+            if good[x % modulus]:
+                next_good = x
+            if x < modulus:
+                offset[x] = next_good - x
+        assert max(offset) < modulus
+        jumps = bytes(1 + offset[(x + 1) % modulus] for x in range(modulus))
+        tables.append((bytes(offset), jumps))
+    return tuple(tables)
+
+
+WHEELS = {m: build_wheel(m) for m in (8, 16, 32, 64, 128)}
+
+
+def fermat_wheel(N, stats=None, modulus=64):
+    low, high, x, stop = bounds(N)
+    mask = modulus - 1
+    offset, jumps = WHEELS[modulus][N & mask]
+    x += offset[x & mask]
+    d = x * x - N
+    tests = 0
+    while x <= stop:
+        y = isqrt(d)
+        tests += 1
+        if y * y == d:
+            p, q = x + y, x - y
+            if low <= q <= p <= high:
+                if stats is not None:
+                    stats.update(square_tests=tests, terminal_x=x)
+                return p, q
+        step = jumps[x & mask]
+        d += step * (2 * x + step)
+        x += step
+    if stats is not None:
+        stats.update(square_tests=tests, terminal_x=None)
+    return None

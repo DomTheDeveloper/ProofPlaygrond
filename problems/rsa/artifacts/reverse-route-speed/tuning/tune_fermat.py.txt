@@ -1,0 +1,31 @@
+from pathlib import Path
+from functools import partial
+import hashlib,json,statistics,time,random
+from fermat_variants import fermat_plain,fermat_parity,fermat_wheel
+
+HERE=Path(__file__).resolve().parent
+dataset=json.loads((HERE/'benchmark/dataset.json').read_text())
+answers={r['id']:(r['p'],r['q'])for r in json.loads((HERE/'benchmark/expected.json').read_text())['answers']}
+cases=[r for r in dataset['cases']if r['role']=='train']
+variants={'plain':fermat_plain,'parity':fermat_parity,**{f'wheel{m}':partial(fermat_wheel,modulus=m)for m in(8,16,32,64,128)}}
+rows=[]
+for case in cases:
+    observations={name:[]for name in variants}
+    names=list(variants)
+    for rep in range(11):
+        order=names[rep%len(names):]+names[:rep%len(names)]
+        for name in order:
+            fn=variants[name]
+            begin=time.perf_counter_ns()
+            for _ in range(7):answer=fn(case['N'])
+            elapsed=time.perf_counter_ns()-begin
+            assert answer==answers[case['id']],(name,case,answer)
+            observations[name].append(elapsed/7)
+    rows.append({'id':case['id'],'bits':case['product_bits'],'median_ns':{k:statistics.median(v)for k,v in observations.items()}})
+summary=[]
+for bits in(24,28,32):
+    group=[r for r in rows if r['bits']==bits]
+    summary.append({'bits':bits,'cases':len(group),'median_query_ns':{name:statistics.median(r['median_ns'][name]for r in group)for name in variants},'sum_case_median_ns':{name:sum(r['median_ns'][name]for r in group)for name in variants}})
+report={'public_byline':'Dom the Developer','role':'training only; no held-out test timing used','dataset_sha256':hashlib.sha256((HERE/'benchmark/dataset.json').read_bytes()).hexdigest(),'variant_source_sha256':hashlib.sha256((HERE/'fermat_variants.py').read_bytes()).hexdigest(),'repetitions':11,'calls_per_timed_block':7,'rows':rows,'summary':summary}
+(HERE/'fermat-tuning.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps(summary,indent=2))

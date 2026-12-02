@@ -21,6 +21,17 @@ on selecting the correct prefix block from `N` alone remains open. The
 is reported. The [claim register](CLAIMS.md) distinguishes formal theorems,
 written algorithm proofs, measurements, and open questions.
 
+## Later implementation and bounded experiments
+
+[Faster Bounded Factor Recovery](../../code/reverse-route-speed/) continues
+this implementation work with faster affine-row traversal and a separately
+evaluated classical Fermat residue-wheel control. Its fixed synthetic
+experiments extend through **32 product bits**, with only `N` supplied to
+each solver. See the [new experiments and receipts](../../artifacts/reverse-route-speed/)
+and [21-theorem Lean project](../../lean/projects/reverse-route-speed/).
+The formal additions certify arithmetic identities and local invariants;
+no polynomial-time or cryptographic-scale factor recovery is claimed.
+
 ## The multiplication pattern
 
 Let `M=2^m`, `m>=1`, and supply odd prefixes `a,b` with

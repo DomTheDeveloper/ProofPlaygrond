@@ -1,5 +1,15 @@
 # Reproducing the calculations
 
+[Faster Bounded Factor Recovery](reverse-route-speed/) ·
+[Fixed experiments and receipts](../artifacts/reverse-route-speed/) ·
+[21-theorem Lean project](../lean/projects/reverse-route-speed/).
+Faster affine-row traversal and a separately evaluated classical Fermat
+residue-wheel control use fixed synthetic inputs through 32 product bits.
+Only `N` is supplied to each solver. Arithmetic identities and local
+invariants are formalized; complete programs and timings have separate
+computational evidence. No polynomial-time or cryptographic-scale factor
+recovery is claimed.
+
 [Euclidean Descent in Reverse Multiplication](../papers/reverse-route-blocks/) ·
 [Reproduction code](reverse-route-blocks/) ·
 [43-theorem Lean verifier](../lean/projects/reverse-route-blocks/verify.py) ·
