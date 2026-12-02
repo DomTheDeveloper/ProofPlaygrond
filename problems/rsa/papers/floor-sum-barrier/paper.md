@@ -361,3 +361,33 @@ sums over a window faster than the complete-sum bounds** (equivalently, find a d
 analogue of the Euclidean/Dedekind floor-sum reciprocity that actually descends). That is an open
 analytic-number-theory problem whose solution would be significant independently of factoring —
 and the honest terminus of this program.
+
+## Appendix A. The subgroup-sum structure theorem (proof)
+
+This is the one genuinely new, fully elementary theorem under §5 — and the only part of the
+barrier that is an actual theorem (the hardness/impossibility is *not*; see the caveat below).
+
+**Theorem.** Let `ℓ` be a prime, `d ≥ 1` an integer, and `g = gcd(d, ℓ−1)`. Then
+`S_d(ℓ) := Σ_{i=0}^{ℓ−1} (i^d mod ℓ) = g · Σ_{h ∈ H} h`, where `H = { x^d : x ∈ F_ℓ^* }` is the
+unique subgroup of `F_ℓ^*` of order `(ℓ−1)/g` (equivalently index `g`).
+
+**Proof.** The `i=0` term is `0`. On the cyclic group `F_ℓ^*` of order `ℓ−1`, the power map
+`φ : x ↦ x^d` is a homomorphism; its image is the subgroup of order `(ℓ−1)/gcd(d,ℓ−1) = (ℓ−1)/g`,
+which is exactly `H` (and equals `{x^g}`, the two having the same order in a cyclic group). Its
+kernel is the set of `x` with `x^d = 1`, of size `gcd(d, ℓ−1) = g`, so `φ` is `g`-to-`1` onto `H`.
+Grouping the `ℓ−1` nonzero summands by their image value, each `h ∈ H` is hit exactly `g` times,
+giving `Σ_{i=1}^{ℓ−1}(i^d mod ℓ) = g · Σ_{h∈H} h`. ∎
+
+**Corollary (degree 2 = class number).** For `ℓ ≡ 3 (mod 4)`, `g = 2` and `H` is the quadratic
+residues, so `S_2(ℓ) = 2·Σ_{QR} r`. Combining with Dirichlet's class-number formula
+`Σ_{a=1}^{ℓ−1} (a/ℓ)·a = −ℓ·h(−ℓ)` gives `S_2(ℓ) = ℓ(ℓ−1)/2 − ℓ·h(−ℓ)` — e.g. `h(−83)=3`,
+`h(−1607)=27`, `h(−2399)=59` (verified). For `g = 3, 4, …` the inner sum is a cubic/quartic
+power-residue (Jacobi-sum / higher-`L`-value) sum, with no known classical polylog evaluation.
+
+**What this does and does not establish.** The theorem pins the *arithmetic identity* of the
+crossing-strip count's period value, uniformly in `d`. It does **not** prove the count is hard to
+evaluate — that is an inference from the best known complexity of the subgroup sums (`O(ℓ^{1/4})`
+Shanks / subexponential), and a proof of hardness would settle the deterministic complexity of
+factoring, which is open. The Lean formalization (`problems/rsa/lean/RSA/SubgroupSumBarrier.lean`)
+therefore machine-checks the *identity* on finite instances and states the general identity; it
+does **not**, and cannot, certify the barrier.
