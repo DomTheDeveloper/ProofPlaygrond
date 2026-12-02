@@ -1,5 +1,26 @@
 # Claims and open questions
 
+## Updated reverse-route proof boundary
+
+The [carry-certificate extension](projects/reverse-carry-certificates/) proves
+normalization and Euclidean transposition for the actual floor-sum specification,
+gives a terminating Lean evaluator, and connects it to the existing exact
+modular rectangle count. Its branch-aligned counter proves the `2*k+1` stage
+bound for modulus at most `2^k`, including the symbolic 8192-bit corollary.
+The extension also proves gcd carry spacing and the finite rectangle bound
+for every binary radix width.
+
+The remaining global question is how to select a useful residue cell or
+rectangle with a uniform cost bound from `N` alone. Local carry counts,
+modular counts and conditional singleton extraction do not supply that selector.
+The Lean evaluator's correctness also does not certify a separate Python
+implementation or provide a complete bit-machine complexity theorem.
+
+The [directory audit](receipts/lean-directory-audit-20261202/) distinguishes
+source scanning, compilation, axiom auditing and environment blockers.
+Definitions of type `Prop` are research specifications, not unfinished theorem
+proof terms.
+
 [Sawtooth search questions, with quantified Lean definitions for uniform midpoint cost, scheduled moments, uniform L-value precision and prescribed-field incidence](projects/sawtooth-regulator/)
 
 | Paper | Proved or measured | What remains |
