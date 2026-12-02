@@ -1,0 +1,430 @@
+{
+  "scope": "Fresh Master entrypoint compilation, combined audit of the four new proof modules, and execution of integer schedule tests. Historical sources are reused through 122 hash-matched objects; this is not a fresh recompile of the entire historical project.",
+  "compiler": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "baseline_records_checked": 123,
+  "baseline_objects_reused": 122,
+  "prior_compression_theorems": 25,
+  "new_theorem_counts": {
+    "Research.CompressionInteger": 23,
+    "Research.CompressionIntegerBoundary": 28,
+    "Research.CompressionSumBoundary": 10,
+    "Research.CompressionConstruction": 14
+  },
+  "new_theorem_count": 75,
+  "combined_compression_theorem_count": 100,
+  "baseline_hash_report": "baseline-cache-hashes.json",
+  "compression_hash_report": "compression-module-hashes.json",
+  "warning_as_error": true,
+  "source_hashes": {
+    "Master.lean": "0938f947ac5cec3cf069c282f31ca9ceff16197867e2024db8a76e0af1de990d",
+    "Research/CompressionConstructionAudit.lean": "e19737c5634305bda639febdbe5e71589602db0d5edb5fffa6be251dbc7d6593",
+    "Research/CompressionIntegerTests.lean": "54d2c77bbce953aa358d25a38e7bc89ed523c9da2586d8287e4352190073fb7d",
+    "Research/CompressionInteger.lean": "ff0a5adde619940bd5ffb5d9f40d32f1ed21b3c39ffd210cf91d43e5e00bc2e7",
+    "Research/CompressionIntegerBoundary.lean": "67fe07a73d58569d613d834f128951bb82255a09b63eb501154408ea5da0121a",
+    "Research/CompressionSumBoundary.lean": "390ec7c4b9c8793a348af5cf45bb0fd4a487275c4e5fcb16df632921517a2f9e",
+    "Research/CompressionConstruction.lean": "566ee79b65d3a51d2244477f3c400b812d59a32aba5dded6c9544cb28c950a1b",
+    "Research/CompressionConstructionTests.lean": "9d8785a3961265b613a78cc60b1ea25535329edb12458cc194c861206831e0c8"
+  },
+  "processes": [
+    {
+      "label": "master",
+      "command": [
+        "/workspace/scratch/91b4d25a24a5/toolchains/lean-4.35.0-linux/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "-o",
+        "/workspace/scratch/b4aac45bd6f2/construction/integration-verification/overlay/Master.olean",
+        "Master.lean"
+      ],
+      "exit_code": 0,
+      "seconds": 2.371
+    },
+    {
+      "label": "axioms",
+      "command": [
+        "/workspace/scratch/91b4d25a24a5/toolchains/lean-4.35.0-linux/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "Research/CompressionConstructionAudit.lean"
+      ],
+      "exit_code": 0,
+      "seconds": 2.026
+    },
+    {
+      "label": "integer-tests",
+      "command": [
+        "/workspace/scratch/91b4d25a24a5/toolchains/lean-4.35.0-linux/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "--run",
+        "Research/CompressionIntegerTests.lean"
+      ],
+      "exit_code": 0,
+      "seconds": 1.218
+    },
+    {
+      "label": "construction-tests",
+      "command": [
+        "/workspace/scratch/91b4d25a24a5/toolchains/lean-4.35.0-linux/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "--run",
+        "Research/CompressionConstructionTests.lean"
+      ],
+      "exit_code": 0,
+      "seconds": 1.346
+    }
+  ],
+  "success": true,
+  "exact_audit_name_coverage": true,
+  "standard_axioms_only": true,
+  "axioms": {
+    "Research.CompressionInteger.boundary_from_trial": [
+      "propext"
+    ],
+    "Research.CompressionInteger.boundary_from_collision": [
+      "propext"
+    ],
+    "Research.CompressionInteger.feasible_boundary": [
+      "propext"
+    ],
+    "Research.CompressionInteger.balanced_feasible_iff": [
+      "propext"
+    ],
+    "Research.CompressionInteger.exists_feasible_iff": [
+      "propext"
+    ],
+    "Research.CompressionInteger.ceilSixthRoot_zero": [
+      "propext"
+    ],
+    "Research.CompressionInteger.ceilSixthRoot_le_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.ceilSixthRoot_covers": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.ceilSixthRoot_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.predecessor_fails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.ceilSixthRoot_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.ceilSixthRoot_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.ceilSixthRoot_eq_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.next_power_boundary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.construct_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.construct_minimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.optimal_budget_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.lower_budget_impossible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.construct_positive": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.construct_on_power": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.construct_on_next_power": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionInteger.integer_parameters_not_unique": [
+      "propext"
+    ],
+    "Research.CompressionInteger.integer_examples": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.boundary_from_trial": [
+      "propext"
+    ],
+    "Research.CompressionIntegerBoundary.collision_envelope": [
+      "propext"
+    ],
+    "Research.CompressionIntegerBoundary.boundary_from_collision": [
+      "propext"
+    ],
+    "Research.CompressionIntegerBoundary.budget_boundary": [
+      "propext"
+    ],
+    "Research.CompressionIntegerBoundary.exact_trial": [
+      "propext"
+    ],
+    "Research.CompressionIntegerBoundary.exact_compression": [
+      "propext"
+    ],
+    "Research.CompressionIntegerBoundary.exact_collision": [
+      "propext"
+    ],
+    "Research.CompressionIntegerBoundary.power_schedule_feasible": [
+      "propext"
+    ],
+    "Research.CompressionIntegerBoundary.powerSchedule_correct": [
+      "propext"
+    ],
+    "Research.CompressionIntegerBoundary.power_schedule_optimal": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.no_smaller_power_budget": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.familyLimit_certificate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.familyLimit_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.familyLimit_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.capacity_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.family_le_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.budget_le_capacity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.capacity_schedule_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.feasible_iff_capacity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.capacitySchedule_correct": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.capacity_predecessor_minimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.capacity_minimum_certificate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.family_le_of_upper_certificate": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.feasible_iff_power_certificate": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.power_certificate_optimal": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.capacity_on_power": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.relaxed_boundary_not_sufficient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionIntegerBoundary.rounding_example_next_budget": [
+      "propext"
+    ],
+    "Research.CompressionSumBoundary.cubic_gap_certificate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionSumBoundary.paired_cost_lower_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionSumBoundary.weighted_cubic_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionSumBoundary.weighted_sixth_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionSumBoundary.sum_sixth_lower_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionSumBoundary.model_sum_boundary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionSumBoundary.sum_equality_when_balanced": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionSumBoundary.boundary_coefficient_is_sharp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionSumBoundary.integer_family_certificate": [
+      "propext"
+    ],
+    "Research.CompressionSumBoundary.rounded_family_capacity": [
+      "propext"
+    ],
+    "Research.CompressionConstruction.squareRoot_budget_iff": [
+      "propext"
+    ],
+    "Research.CompressionConstruction.roundedScale_zero": [],
+    "Research.CompressionConstruction.roundedScale_le_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.roundedScale_covers": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.roundedScale_minimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.roundedScale_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.roundedScale_predecessor_fails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.roundedScale_on_family": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.constructSum_certificate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.constructSum_minimal_scale": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.constructSum_minimal_family_budget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.family_sum_feasible_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.constructSum_positive": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Research.CompressionConstruction.constructSum_on_family": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "runtime_tests": {
+    "ordinary_inputs": 4097,
+    "boundary_pairs": 101,
+    "large_integer_cases": 1,
+    "passed": true
+  },
+  "sources_unchanged_during_check": true,
+  "compression_objects_unchanged_during_check": true,
+  "master_object_sha256": "c190d1a2e8bd01c69ed63afe7a4dfb106a56daf69f573f3aba63d3da8e1db7cb",
+  "rounded_sum_runtime_tests": {
+    "ordinary_inputs": 4097,
+    "boundary_pairs": 101,
+    "large_integer_cases": 1,
+    "passed": true
+  }
+}
