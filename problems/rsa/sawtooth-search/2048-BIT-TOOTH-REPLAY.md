@@ -2,6 +2,8 @@
 
 Date: 2026-12-01
 
+[Typeset PDF](../papers/sawtooth-2048-replay/paper.pdf) · [LaTeX source](../papers/sawtooth-2048-replay/paper.tex)
+
 ## Abstract
 
 This note demonstrates the outer tooth-search geometry of Sawtooth Binary Search on a synthetic, balanced 2048-bit semiprime with disclosed factors. A known-factor direction oracle is used strictly as a training and verification fixture. The experiment reaches the correct tooth in 1,022 comparisons, including six initial cuts on probable-prime teeth. This confirms the interval-contraction architecture at full integer width; it does not establish efficient public-input factor recovery.

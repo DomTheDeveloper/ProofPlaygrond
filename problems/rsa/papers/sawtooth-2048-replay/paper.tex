@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage{amsmath}
+\DeclareSymbolFont{operators}{OT1}{ptm}{m}{n}
+\DeclareSymbolFont{letters}{OT1}{ptm}{m}{it}
+\newcommand{\gt}{\mathrel{\text{\fontencoding{T1}\selectfont\textgreater}}}
+\newcommand{\lt}{\mathrel{\text{\fontencoding{T1}\selectfont\textless}}}
+\newcommand{\slashop}{\mathord{\text{/}}}
+\newcommand{\comm}{\mathpunct{\text{,}}}
+
+
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\pdfcompresslevel=9
+\pdfobjcompresslevel=3
+% Use PDF standard fonts for a compact, portable research note.
+\pdfmapline{=ptmr8r Times-Roman "TeXBase1Encoding ReEncodeFont" <8r.enc}
+\pdfmapline{=ptmb8r Times-Bold "TeXBase1Encoding ReEncodeFont" <8r.enc}
+\pdfmapline{=ptmri8r Times-Italic "TeXBase1Encoding ReEncodeFont" <8r.enc}
+\pdfmapline{=ptmbi8r Times-BoldItalic "TeXBase1Encoding ReEncodeFont" <8r.enc}
+\pdfmapline{=pcrr8r Courier "TeXBase1Encoding ReEncodeFont" <8r.enc}
+\pdfmapline{=psyr Symbol}
+\definecolor{ink}{HTML}{20374B}
+\hypersetup{pdftitle={Sawtooth Binary Search at the 2048-Bit Scale},pdfauthor={Dom the Developer}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\heading}[1]{\par\vspace{5pt}{\large\bfseries\color{ink}#1}\par\vspace{2pt}}
+\begin{document}
+{\small\bfseries\color{ink} MATHEMATICS WORK \hfill RESEARCH NOTE / 2026-12-01}\par
+\vspace{6pt}\hrule\vspace{15pt}
+{\LARGE\bfseries Sawtooth Binary Search at the\\[3pt] 2048-Bit Scale}\par
+{\large A Certified Geometry Replay}\par
+\vspace{4pt}
+Dom the Developer (\texttt{@DomTheDeveloper})\par
+\href{https://domthedeveloper.com}{domthedeveloper.com}\hfill December 1, 2026
+\vspace{8pt}
+\heading{Abstract}
+We examine the outer tooth-search geometry of Sawtooth Binary Search on a disclosed, synthetic balanced 2048-bit semiprime. A known-factor direction oracle supplies training labels. The replay reaches the exact larger prime in 1,022 comparisons, with six initial probable-prime cuts and 1,021 successful interval checks. The experiment verifies full-width search geometry, not independent factor discovery or an improvement over the general number field sieve (GNFS).
+\heading{1. Tooth model and invariant}
+For distinct odd primes $p\gt q$, write $N=pq$. In the repository's sawtooth convention the tooth label is $p$. The training direction at a cut $R$ is
+\begin{center}
+\begin{tabular}{ll}
+HIGHER & $p\gt R$\\
+LOWER & $p\lt R$\\
+FOUND & $p=R$\\
+\end{tabular}
+\end{center}
+Let the closed interval $[L\comm H]$ contain $p$. A correct nonterminal direction discards the half-interval on the opposite side of the cut, preserving the invariant $p$ lies between $L$ and $H$. For ordinary integer midpoints, the number of remaining integer positions is at most half the previous number, rounded down. Snapping a cut to a probable-prime tooth may change this contraction. These statements concern interval geometry only; they do not supply the directions from the modulus.
+\heading{2. Synthetic fixture and protocol}
+Set $B=2^{1024}$. The disclosed primes are the first probable primes strictly above the integers
+\[
+\mathrm{floor}(873201B\slashop 1000000)+123456789\comm
+\qquad
+\mathrm{floor}(742019B\slashop 1000000)+987654321\text{.}
+\]
+Both factors have 1,024 bits and their product has 2,048 bits. Here isqrt denotes the integer square root. The starting interval is $[\mathrm{isqrt}(N)+1\comm B\mathbin{\text{-}}1]$, using the supplied factor-width promise. The first six midpoint cuts are snapped down to probable-prime teeth; the remainder are numerical midpoints. The disclosed larger prime supplies each label. The appendix gives the fixture in full.
+\vfill
+{\small\color{ink}\textbf{Scope.} Disclosed test fixture; no private key recovery is performed. The factors must not be used as cryptographic keys.}
+\newpage
+\heading{3. Full-width tooth-jump results}
+The first ten cuts are shown as $R\slashop B$ rounded to 15 decimal places. The last five cuts are reported as exact integer offsets from the known target $p$.
+\begin{center}
+\begin{tabular}{rlll}
+\toprule
+Jump & Normalized cut $R\slashop B$ & Direction & Cut type\\
+\midrule
+1 & 0.902471033994684 & LOWER & Probable-prime tooth\\
+2 & 0.853706550992026 & HIGHER & Probable-prime tooth\\
+3 & 0.878088792493355 & LOWER & Probable-prime tooth\\
+4 & 0.865897671742690 & HIGHER & Probable-prime tooth\\
+5 & 0.871993232118023 & HIGHER & Probable-prime tooth\\
+6 & 0.875041012305689 & LOWER & Probable-prime tooth\\
+7 & 0.873517122211856 & LOWER & Numerical cut\\
+8 & 0.872755177164939 & HIGHER & Numerical cut\\
+9 & 0.873136149688397 & HIGHER & Numerical cut\\
+10 & 0.873326635950127 & LOWER & Numerical cut\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\small Table 1. Initial trajectory; all direction labels use the disclosed target.}
+\end{center}
+\begin{center}
+\begin{tabular}{rrl}
+\toprule
+Jump & $R\mathbin{\text{-}}p$ & Direction\\
+\midrule
+1018 & \textnormal{-2} & HIGHER\\
+1019 & $+4$ & LOWER\\
+1020 & $+1$ & LOWER\\
+1021 & \textnormal{-1} & HIGHER\\
+1022 & $0$ & FOUND\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\small Table 2. Exact convergence to the disclosed larger prime.}
+\end{center}
+\heading{4. Evidence and limitations}
+A fresh standalone Python integer-arithmetic replay using SymPy 1.14.0 reproduced 1,022 comparisons. All 1,021 nonterminal interval checks passed, the terminal cut equaled the disclosed $p$, and both factors passed SymPy probable-primality checks. Exact multiplication reproduced $N$. The production solver was not executed. At this size SymPy's primality tests are probable-prime tests rather than formal primality certificates.
+
+The comparison count is not a factor-discovery runtime. The direction oracle has access to $p$; it is not a public-input factoring method. No claim of efficient unrestricted HiLo, general RSA-2048 factorization, or a GNFS speedup follows from this test. Earlier unrecorded recovery traces are excluded.
+\heading{5. Conclusion}
+The interval-contraction architecture operates at 2048-bit integer width when correct directions are supplied. Independent factor discovery, with the cost of producing each direction included, remains a separate research objective.
+\newpage
+\heading{Appendix. Disclosed integer fixture}
+The decimal strings below wrap for readability. Concatenate the lines of each value without whitespace. The modulus equals the product of the two disclosed factors.
+\par\smallskip
+\textbf{Larger prime $p$ (1024 bits)}
+\begin{verbatim}
+156974744305490911294513702190216718641995111598940104161816420297013330
+246039246508444175106403582861178104560017580551301012884918517409177376
+869281819444880791302306485966608752374458027690631200551486843579122355
+242013972120930565902402037360884318274829280291440209420175100726426757
+098537982384325598013
+\end{verbatim}
+\textbf{Smaller prime $q$ (1024 bits)}
+\begin{verbatim}
+133392246223740078753739130836408134381447765993779138079373315390579642
+368522019162769211634295517470855525781028291427856617525465904607805520
+157635671950296666954511225262519236496686297025512422457159023163895587
+515731161071964848391532370394085692712182587666040433707415484024780612
+797626268352424824437
+\end{verbatim}
+\textbf{Modulus $N$ (2048 bits)}
+\begin{verbatim}
+209392137433066844434205498703418307581080335875782976026535397849290831
+819720656243490923696493940342512162640406937104932291277411379500996678
+676453085662152778731810716231268724523388958829220029436718759897865551
+615760479281346956630090648536586369432044597268668061362151588125715736
+692048314948804172418764566834014503427701722072549344196701652887571274
+382115620950179590185776294579299527530484856483668468689646322248514288
+857742890607531234270776260992691796689388057656089719735452357413927885
+476555726424125169121271549968911574259662329602270106078087649571623287
+48843741000278984347149553024376561043681
+\end{verbatim}
+\textbf{SHA-256 of the decimal modulus (no newline)}
+\begin{verbatim}
+e92cea165d76deb3785f8351d4f8ee304cfebfffcb6b4da80bdf6e568b3468f6
+\end{verbatim}
+\heading{Repository reference}
+\href{https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/sawtooth-search/README.md}{Sawtooth Binary Search: the comparator subseries}. DomTheDeveloper/math.\par\path{problems/rsa/sawtooth-search/README.md}.
+
+\href{https://github.com/DomTheDeveloper/math/pull/278}{Research note and publication pull request \#278}.
+\end{document}
