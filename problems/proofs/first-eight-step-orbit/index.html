@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The first eight-step proper-factor orbit</title><style>
 @page{size:letter;margin:.7in} body{max-width:49em;margin:1.5em auto;padding:0 1em;font:17px/1.47 Georgia,serif;color:#182628} h1{font-size:1.8em} h4{margin:1.3em 0 .25em;break-after:avoid} h4+p{margin-top:0} a{color:#195a67} math{font-family:math} math[display=block]{display:block;overflow-x:auto;margin:.65em 0} @media print{body{font-size:11pt;line-height:1.33;max-width:none;padding:0;margin:0} nav{display:none} a{color:inherit} h1{font-size:21pt} p{orphans:3;widows:3}}
-</style></head><body><nav><a href="../">Proof catalogue</a> · <a href="paper.pdf">PDF</a> · <a href="paper.tex">LaTeX</a> · <a href="verify.py">Python checker</a> · <a href="independent.cpp">C++ checker</a></nav><main><h1>The first eight-step proper-factor orbit and a counterexample to OEIS A394543</h1><p>Dom the Developer, with Codex · December 1, 2026</p><p><strong>Theorem.</strong> OEIS A362684(8) is
+</style></head><body><nav><a href="../">Proof catalogue</a> · <a href="paper.pdf">PDF</a> · <a href="paper.tex">LaTeX</a> · <a href="verify.py">Python checker</a> · <a href="independent.cpp">C++ checker</a> · <a href="../lean/oeis-a394543.lean">Lean disproof</a></nav><main><h1>The first eight-step proper-factor orbit and a counterexample to OEIS A394543</h1><p>Dom the Developer · December 1, 2026</p><p><strong>Theorem.</strong> OEIS A362684(8) is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>15</mn><mspace width="0.167em"></mspace><mn>742</mn><mspace width="0.167em"></mspace><mn>220</mn><mspace width="0.167em"></mspace><mn>288</mn></mrow><annotation encoding="application/x-tex">W=15\,742\,220\,288</annotation></semantics></math>.
 This number does not belong to A394543. In particular, Ruud H. G. van
 Tol’s proposed inclusion of A362684 in A394543 is false.</p>
@@ -250,7 +250,7 @@ beginning at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mspace width="0.167em"></mspace><mn>678</mn><mspace width="0.167em"></mspace><mn>441</mn></mrow><annotation encoding="application/x-tex">7\,678\,441</annotation></semantics></math>
 and the parity observation. <code>@romechenko</code> recorded the
 absorbing-zero criterion. The minimality argument, exhaustive
-computations and disproof here were prepared for this project by Dom the Developer with Codex. This is a computer-assisted proof using exact
+computations and disproof here were prepared for this project by Dom the Developer with assistance from Codex. This is a computer-assisted proof using exact
 integer arithmetic.</p>
 <ul>
 <li><p>Source entries: <a href="https://oeis.org/A394543">A394543</a>,
@@ -264,4 +264,7 @@ and <code>c++ -O3 -std=c++17 independent.cpp -o independent</code>, then
 <code>./independent</code>. Both programs fail on a
 discrepancy.</p></li>
 </ul>
+<h4>Lean formalization</h4>
+<p>Dom the Developer formalized the failure of the inclusion for the first starter of lifetime eight. Lean verifies that this starter never reaches a power of two. The written proof and its two independent checkers also determine the starter’s exact value.</p>
+<p><a href="../lean/oeis-a394543.lean">Lean source</a> · <a href="../verification.json">Verification record</a></p>
 </main></body></html>
