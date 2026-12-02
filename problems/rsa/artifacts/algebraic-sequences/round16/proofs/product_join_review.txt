@@ -1,0 +1,69 @@
+INDEPENDENT REVIEW: PRODUCT RESIDUES AND JOIN PREDICTION
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+Reviewed in full:
+  round16/proofs/product_join.txt
+  SHA256 5d2d2ce0d1ac61a31863974ba196ac4252693a300ea647d8b2ade42f582d483f
+  round16/product_join/predictor.py
+  SHA256 591d904d9bb5dc43edbdbfd90694b629facf6f09a3c9bcd0609e521b75e79dbb
+
+VERDICT
+No blocking mathematical or implementation defect was found. The predictor
+implements the stated feature calculation on its bounded promised domain.
+The promise and cost-model qualifications below are material to that verdict.
+This review did not modify either source or run additional experiments.
+
+MATHEMATICS AND EXACT-VERSUS-BOUND SCOPE
+The identity v_2(p-q)=v_2(p XOR q) follows from the least differing binary
+digit; the possible negative sign of that digit contributes an odd quotient
+and does not invalidate the valuation argument. With fixed-width blocks,
+r=b-ell and the final join layer d=b+r=2b-ell have the correct indexing.
+Shared leading and trailing bits imply 1<=ell<=b-2 on the nonempty domain.
+
+The low-three-bit product expansion is correct. In particular, the carry
+from adding the second-lowest operand bits cancels the cross-product term
+modulo eight. This proves H mod 8=(N-1) mod 8 for odd operands. The three
+valuation cases are exhaustive and correctly give exact joins for N=3
+modulo four and N=5 modulo eight, but only an upper bound in the residue-
+one case. All numerical counterexamples in Section 6 check by direct
+arithmetic. They demonstrate the limits of the specified coarse information,
+without establishing a limit on other computations using the full product.
+
+WIDTH AND INPUT PROMISE
+The inequalities 2^(2b-2)<=N<2^(2b) give B in {2b-1,2b}, and therefore
+b=ceil(B/2), exactly under the equal-width promise. They do not establish
+that an arbitrary N has such operands. Distinct odd equal-width operands
+require b>=3. The proof itself does not need primality.
+
+The predictor uses the narrower fixed prime-product domain, with operand
+widths three through six and products between 35 and 3599. Its input checks
+enforce integer type, oddness, and numeric bounds; they do not validate
+semiprimality, distinctness, or equal widths. This is correctly disclosed.
+It can return a conditional prediction for an input outside the promise,
+and such output must not be treated as certification of the promise.
+
+CODE AND COST MODEL
+The code reads only N, infers b by the proved formula, computes the exact
+low XOR residue, and separates the two exact cases from the upper-bound
+case in both its control flow and output keys. There is no label access,
+search, factor recovery, or hidden operand input.
+
+The stated O(B) bit-work and O(log B) auxiliary-space bound is valid for
+the described streaming feature calculation: binary length-counter updates
+have amortized linear total work, the suffix uses three bits, and metadata
+arithmetic uses O(log B) bits. It is an implementation-model bound, not a
+timing measurement. A full input read is correctly charged when required.
+
+This streaming space bound should not be attributed to an unbounded version
+of the Python integer implementation: its expression N-1 would materialize
+another B-bit integer. The actual predictor is explicitly capped at twelve
+input bits, and the document's streaming construction is a separate general
+implementation argument. Under that distinction, the cost claim is sound.
+
+FORMALIZATION SCOPE
+The separate Lean ProductResidues module proves the general congruences
+and low-XOR identity. The valuation-to-bit-position argument, graph join
+interpretation, equal-width inference, and bit-cost analysis reviewed here
+remain informal mathematics. No full-graph construction or fast factor
+recovery follows from this feature calculation alone.

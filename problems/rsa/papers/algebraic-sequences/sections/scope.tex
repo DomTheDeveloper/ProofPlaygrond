@@ -1,0 +1,23 @@
+\section{Fixed algebraic relations}
+\begin{theorem}\label{thm:fixed}
+If $F(X,Y)\in\mathbb R[X,Y]$ or $\mathbb C[X,Y]$ satisfies $F(pq,q)=0$ for every distinct-prime pair $p>q$, then $F=0$.
+\end{theorem}
+\begin{proof}
+Write $F(X,Y)=\sum_i a_i(Y)X^i$. Fix a prime $q$. Infinitely many primes $p>q$ give infinitely many roots $X=pq$ of $F(X,q)$, so this univariate polynomial is identically zero. Hence $a_i(q)=0$ for every $i$. Infinitely many prime choices of $q$ force each coefficient polynomial to vanish identically.
+\end{proof}
+A finite fixed family of algebraic branches cannot cover all smaller-factor answers: multiplying their defining nonzero polynomials contradicts Theorem~\ref{thm:fixed}. This remains true if a branch may return either factor. Let $F$ be the product, $D=\deg_Y F$, and
+\[
+K(X,Y)=F(X,Y)Y^DF(X,X/Y).
+\]
+This is a nonzero polynomial: the transformation sends a monomial $X^iY^j$ to $X^{i+j}Y^{D-j}$, with distinct exponent pairs remaining distinct. Coverage of either factor gives $K(pq,q)=0$ everywhere, a contradiction.
+
+\subsection{Equal operand widths}
+The same result holds when both operands must have equal bit length, across all bit lengths. First, dyadic prime counts are unbounded. Otherwise a common bound $C$ on the number of primes in $[2^{b-1},2^b)$ would imply convergence of $\sum_{\ell\text{ prime}}1/\ell$ by comparison with $\sum_b C2^{-(b-1)}$. That reciprocal-prime sum diverges: if it converged, the finite Euler products
+\[
+E(x)=\prod_{\ell\le x,\ \ell\text{ prime}}(1-1/\ell)^{-1}
+\]
+would be bounded, since $-\log(1-1/\ell)\le2/\ell$. Expanding the positive geometric series shows $E(x)\ge\sum_{n\le x}1/n$, a contradiction.
+
+If a nonzero $F$ has total degree $d$, choose one dyadic interval containing at least $2(d+1)$ primes. Choose $d+1$ lower primes $q_i$ and $d+1$ higher primes $p_j$. For each $q_i$, the degree-at-most-$d$ polynomial $T\mapsto F(q_iT,q_i)$ has $d+1$ roots $p_j$, so it vanishes identically. Every coefficient polynomial then has $d+1$ roots $q_i$ and degree at most $d$, forcing $F=0$.
+
+The condition concerns equal operand widths; products may have $2b-1$ or $2b$ bits. These theorems exclude only fixed algebraic relations and finite fixed unions. They do not exclude floors, remainders, iteration, branching, growing polynomial families, or fast algorithms. A single fixed-width domain is finite and admits interpolation. No general factoring lower bound follows.

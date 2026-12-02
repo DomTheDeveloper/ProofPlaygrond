@@ -1,0 +1,101 @@
+INDEPENDENT POLYNOMIAL-SEQUENCE REVIEW AND COMPRESSION EQUIVALENCE
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+1. REVIEW OF polynomial_sequence.txt
+====================================
+Approved: no mathematical defect found in the reviewed file.
+
+The sequence index t is a numeric bound on primes, not the number of
+primes. For t>=p, both primes in N=pq, p>q, belong to S_t. Thus the
+interpolant returns q at every such index. Defining P_1=P_2=0 is harmless,
+since the larger of two distinct primes is at least 3. The choice t=N
+is correct because N>=p; it gives no efficient bound in bit_length(N).
+
+Unique prime factorization makes all unordered pair-product nodes distinct.
+Consequently the Lagrange denominators are nonzero, coefficients are
+rational, and the unique interpolant has degree at most H-1 for H nodes.
+
+In the nested update, each new node y_i is distinct from every old node,
+so V_h(y_i) is nonzero. The correction V_h*H_h vanishes at old nodes and
+has exactly the prescribed residual at new nodes. Its degree bound is one
+less than the total number of nodes, so interpolation uniqueness proves
+the recurrence. These arguments do not assert a bounded-size update.
+
+The degree lower bound h-1 is correct for h>=3. The h-1 roots involving
+r_1 do not belong to the zero polynomial Q-r_1, because the r_2*r_3 node
+requires a different value. The h=2 exception is correctly stated. The
+text correctly distinguishes polynomial degree from arithmetic-circuit
+size and general compressed-representation complexity.
+
+For the three-prime example, the correction at bc is b-a. With primes
+23,29,31, the denominator is 7192 and the nodes are 667,713,899. At the
+outside-catalogue input 551, the exact calculation is
+
+  23+(-116)(-162)/7192
+    =23+18792/7192
+    =794/31.
+
+It is not the smaller factor 19. All four displayed semiprime inputs have
+ten bits, so the example correctly distinguishes catalogue validity from
+same-width universal validity.
+
+2. PRECISE RUN-LENGTH COMPUTATIONAL EQUIVALENCE
+==============================================
+Domain: N=pq for distinct primes p>q. Let B=bit_length(N). For the sequence
+A_k defined in sequence.txt, its exact infinite run-length format is
+
+  r ones, followed by zeros forever,
+
+with r written explicitly in binary and a fixed zero-tail marker. The
+proved sequence identity gives r=q-1. Thus r has O(B) bits.
+
+PROPOSITION. Computing this particular exact run-length representation
+from N is equivalent, under polynomial-bit-overhead functional reductions,
+to computing the ordered prime factor pair (p,q) on this promised domain.
+
+PROOF. Given N and the correct run length r, form q=r+1 and p=N/q. The
+addition costs O(B) bit operations, and elementary exact long division
+costs O(B^2); the promised correctness makes the division exact and returns
+the required primes. Conversely, given the ordered factors, compute q-1
+and emit it with the fixed zero-tail marker. Subtraction and output cost
+O(B). If the factor pair is unordered, comparison orders it with O(B)
+additional work. Both transformations use O(B) additional workspace.
+Therefore one call to either function, with the stated polynomial overhead,
+computes the other. QED.
+
+For a finite prefix through M=floor(sqrt(N)), the format stores the two
+run lengths q-1 and M-q+1. The first already reveals q. Conversely, the
+factors and N construct both lengths with polynomial-bit overhead, including
+a conservative O(B^3) exact-square-root calculation if needed.
+
+3. THE EXPLICIT SPARSE GENERATING-EXPRESSION FORMAT
+==================================================
+Consider the prescribed encoding
+
+  numerator: 1-z^r,
+  denominator: 1-z,
+
+where the two nonzero numerator terms are explicitly listed and r>=1 is
+an explicit binary exponent. Exact equality with the proved G_N as a
+polynomial/rational function implies z^r=z^(q-1) after multiplication by
+1-z, hence r=q-1. Equality at just selected numerical values of z is not
+the hypothesis here.
+Reading the exponent and adding one gives q, and exact division gives p.
+Conversely the factors construct this constant-term-count sparse encoding
+with O(B) bits and polynomial work. The q=2 case has r=1 and is covered,
+even though cancellation would simplify the rational display to 1.
+
+The result concerns this specified transparent encoding. An arbitrary
+program, circuit, unsimplified expression, or other succinct description
+may require expensive work to decode the corresponding run length or
+exponent; those representations are outside the proposition. No efficient
+algorithm is inferred merely from the existence of a short description.
+
+These are exact reductions for a particular output format, not an
+impossibility result or a lower bound for factoring. If that format could
+be constructed efficiently from N, the reduction would give an efficient
+factoring procedure; no such constructor is proved here.
+
+Reviewed polynomial_sequence.txt SHA256:
+b1190701924d3260428606b3c4945ae47bbaa0789c5b022dffca4836544e42f8

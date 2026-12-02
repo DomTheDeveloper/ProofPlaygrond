@@ -1,0 +1,141 @@
+EXACT COMPRESSION, DECODING COST, AND REMOVING ONE ENUMERATION DIMENSION
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+1. A PRECISE COMPRESSION THEOREM
+==============================
+Let N=pq with distinct primes p>q, let B=bit_length(N), and let A_k be
+the sequence proved in sequence.txt. It has the exact form
+
+  A_k=1 for 1<=k<q, and A_k=0 for k>=q.
+
+With an agreed format 'r ones, then zeros forever', its complete infinite
+sequence is represented by the integer r=q-1. Its binary representation
+has floor(log_2(q-1))+1 bits, plus fixed format overhead. Thus the
+description uses O(log q) bits. A self-delimiting integer format also
+uses O(log q) bits, though its overhead need not be constant.
+
+For the finite sequence through M=floor(sqrt(N)), store its length M
+as well unless M is supplied or derived from N. Both integers require
+O(B) bits in total. When N is known, the one run length r suffices.
+
+For the generating polynomial, a dense coefficient representation has
+q-1 one coefficients. The expression
+
+  (1-z^(q-1))/(1-z)
+
+is an exact O(log q)-bit symbolic representation if the exponent is
+binary encoded and the fixed expression template is agreed. This is
+an upper bound for a specified representation, not a universal
+incompressibility or optimal-encoding theorem.
+
+There is an even more basic distinction: the seed N plus the defining
+program already gives a short description of the sequence before q is
+known. Expanding or decoding that program can be expensive. A short
+description of an object is not automatically an efficient decoder.
+
+2. EFFICIENTLY FINDING THIS RUN LENGTH IS EQUIVALENT TO FACTORING
+==============================================================
+THEOREM 1. On the stated domain, computing the explicit run length
+r=q-1 from N and computing the ordered prime pair (p,q) from N reduce
+to one another with polynomial overhead in B.
+
+PROOF. If an algorithm returns r, calculate q=r+1 and p=N/q. Addition
+and exact division of at most B-bit integers take polynomially many
+bit operations. Conversely, if an algorithm returns p and q, ordering
+them and subtracting one from the smaller factor produces r with
+polynomial overhead. Both directions are exact on the promised domain.
+QED.
+
+The same implication applies to constructing the specific symbolic
+form (1-z^r)/(1-z) with r explicitly encoded: reading r supplies the
+factor. A compact object with an unknown or expensive decoder is a
+different representation and is not covered by this extraction claim.
+
+This theorem strengthens the warning about compression cost: for this
+particular representation, an efficient N-only compressor with the
+displayed decoding rule would already be an efficient factorization
+procedure. The structural compression result does not provide it.
+
+3. A CONDITIONAL BOUNDARY-QUERY STATEMENT
+======================================
+Because A_k is monotone, its transition can be identified by binary
+search if exact values A_k are available. For the two sentinels use
+A_1=1 and A_M=0, with M=floor(sqrt(N)). Their interval has length less
+than M. Each interior query reduces its length to at most half, rounded
+upward, so at most ceil(log_2 M) exact queries suffice to identify the
+first zero q. The sharper bound ceil(log_2(M-1)) also holds, including
+zero interior queries when M=2.
+
+If a uniform procedure evaluated A_k from (N,k) with polynomial bit
+cost, then those O(B) queries plus square-root setup and division would
+give a polynomial-bit factor selector. Conversely, knowing the factors
+lets one evaluate A_k just by comparing k with q.
+
+The proved definition A_k=product_{d=2}^k(1-c_d) does not supply that
+query bound: its literal evaluation makes k-1 divisibility tests. A
+logarithmic number of oracle calls is not a logarithmic-work proof when
+the work inside each query has not been bounded. This is a conditional
+mathematical equivalence, not an implemented fast procedure.
+
+4. A REAL COUNT REDUCTION FOR THE PRECEDING FIXED GRAPH BUILDER
+============================================================
+Suppose both operands are odd b-bit integers, b>=2. There are exactly
+
+  t=2^(b-2)
+
+odd integers in [2^(b-1),2^b). The earlier builder considered all
+2^(2b) raw binary words. After its width, oddness and distinctness
+filters, there were t(t-1) ordered pairs eligible for a product check.
+
+Fixing one operand u in the equation uv=N determines at most one
+integer v. If u divides N, then v=N/u; otherwise that row has no
+solution. Therefore a row census tests t remainders and checks the
+derived quotient in each divisible row. Under the promised distinct-
+prime product with both factors in the interval, exactly the two rows
+u=p and u=q succeed, producing (p,q) and (q,p).
+
+This eliminates enumeration of the second operand. It is ordinary
+trial division applied to the permitted interval, not a new factoring
+method. With elementary arithmetic, the row census takes at most
+O(2^b b^2) bit operations on the promised domain, plus any separately
+chosen output certification. The displayed loop still has 2^(b-2)
+iterations; for balanced factors, b is about half the input bit length.
+It does not establish polynomial-time factorization.
+
+The five fixed examples use at most six-bit operands:
+
+N     b   Raw words   Eligible old product checks   Row remainders
+35    3          64                             2                2
+143   4         256                            12                4
+551   5        1024                            56                8
+2867  6        4096                           240               16
+899   5        1024                            56                8
+
+Totals: 6464 raw words, 366 eligible old product checks, 38 row remainder
+tests, and 10 quotient divisions after zero remainders. Source and exact
+results are in ../experiment. The previous result file is read only
+after every new output is independently constructed and validated.
+
+These counts compare different arithmetic operations. They do not
+establish a 366/38 runtime improvement, and they do not include the same
+graph-construction and verification workload. They demonstrate removal
+of one redundant enumeration dimension in the earlier fixed builder.
+
+5. WHAT A COST CLAIM STILL HAS TO PROVE
+=====================================
+A complete cost claim must count input-dependent preprocessing,
+coefficient construction, storage, arithmetic bit lengths, evaluation,
+and decoding. It must distinguish a fixed finite catalogue from a
+uniform construction across input lengths. Correctness at held-out
+points must follow from a domain-wide proof rather than interpolation
+on already labelled nodes.
+
+The proved wins here are exact structural compression and a smaller
+classical enumeration. A fast way to discover the unknown transition,
+or an efficient equivalent polynomial construction, remains unproved.
+
+Primary background reference identifying divisibility testing through
+sqrt(N) as classical trial division: Menezes, van Oorschot and Vanstone,
+Handbook of Applied Cryptography, Section 3.2.1, author-hosted chapter:
+  https://cacr.uwaterloo.ca/hac/about/chap3.pdf

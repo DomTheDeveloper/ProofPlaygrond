@@ -6,7 +6,8 @@ The [main RSA papers](../main/) now collect six principal results under `problem
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
-| [Reversible Ordered-Prime Multiplication](reversible-prime-multiplication/) | [PDF](reversible-prime-multiplication/paper.pdf) · [TeX](reversible-prime-multiplication/paper.tex) | [Verifier](../code/reversible-prime-multiplication/) · [Recorded checks](../artifacts/reversible-prime-multiplication/) |
+| [Algebraic Sequences for Prime Products](algebraic-sequences/) | [PDF](algebraic-sequences/paper.pdf) · [TeX](algebraic-sequences/paper.tex) · [Markdown](algebraic-sequences/paper.md) | [Lean core](../lean/projects/algebraic-sequences/) · [Fixed checks](../code/algebraic-sequences/) · [Exact records](../artifacts/algebraic-sequences/) |
+| [Geometric Aggregation and the Cost of Curved Centers](../main/geometric-aggregation/) | [PDF](../main/geometric-aggregation/paper.pdf) · [TeX](../main/geometric-aggregation/paper.tex) | [Code](../code/geometric-aggregation/) · [Recorded evidence](../artifacts/geometric-aggregation/) |
 | [Reversible Prime-Pair Graphs](reversible-prime-graphs/) | [PDF](reversible-prime-graphs/paper.pdf) · [TeX](reversible-prime-graphs/paper.tex) | [Lean](reversible-prime-graphs/lean/) · [C++ checks and costs](reversible-prime-graphs/verification/) |
 | [Batched Public Evaluation and the Remaining Factoring Bottlenecks](batched-evaluation/) | [PDF](batched-evaluation/paper.pdf) · [TeX](batched-evaluation/paper.tex) · [1024-bit trials](batched-evaluation/validation_1024.pdf) | [Code](../code/batched-evaluation/) · [Recorded evidence](../artifacts/batched-evaluation/) |
 | [The Geometry of Semiprime Factorization](constant-floors/) | [PDF](constant-floors/paper.pdf) · [TeX](constant-floors/paper.tex) | [Exact verifier](constant-floors/verify.py) |

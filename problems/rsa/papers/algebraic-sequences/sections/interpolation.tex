@@ -1,0 +1,54 @@
+\section{A sequence of rational polynomials}
+Let $S=\{r_1<\cdots<r_h\}$ be a finite prime catalogue, $h\ge2$, with nodes $n_{ij}=r_ir_j$ for $i<j$. Unique factorization makes the $H=\binom h2$ nodes distinct. Define
+\[
+L_{ij}(X)=\prod_{\substack{a<b\\(a,b)\ne(i,j)}}
+\frac{X-n_{ab}}{n_{ij}-n_{ab}},
+\qquad Q_S(X)=\sum_{i<j}r_iL_{ij}(X).
+\]
+\begin{theorem}
+$Q_S\in\Q[X]$, $\deg Q_S\le H-1$, and $Q_S(r_ir_j)=r_i$ for every $i<j$. It is the unique polynomial of degree at most $H-1$ with those values.
+\end{theorem}
+\begin{proof}
+All denominators are nonzero integers. At $n_{uv}$ the basis polynomial $L_{uv}$ equals one, and every other basis polynomial contains a zero factor. This proves the values and rationality; the products give the degree bound. The difference of two candidate interpolants would have $H$ distinct roots and degree at most $H-1$, so it vanishes.
+\end{proof}
+\begin{theorem}[Eventually correct polynomial sequence]
+There is an explicitly computable sequence $P_t\in\Q[X]$ such that $P_t(pq)=q$ for every $t\ge p$ and every distinct-prime pair $p>q$.
+\end{theorem}
+\begin{proof}
+For integer $t\ge3$, take $S_t$ to be all primes at most $t$ and set $P_t=Q_{S_t}$. Define $P_1=P_2=0$. Finite prime enumeration and exact rational arithmetic compute each polynomial. Once $t\ge p$, both factors are in the catalogue, so interpolation returns $q$.
+\end{proof}
+In particular, $(N/P_N(N),P_N(N))=(p,q)$. The index $N$ is the numerical input value, not its bit length. Forward generation of prime-product labels is legitimate and needs no external factor oracle. Its enumeration, coefficient construction, storage, and evaluation remain part of the cost. Pointwise eventual correctness is not a uniform efficient evaluation bound.
+
+\subsection{Nested recurrence}
+Let $Q_h$ use the first $h$ primes and define
+\[
+V_h(X)=\prod_{1\le i<j\le h}(X-r_ir_j).
+\]
+The new nodes on adjoining $r_{h+1}$ are $y_i=r_ir_{h+1}$, $1\le i\le h$. They differ from every old node, so $V_h(y_i)\ne0$. Let $H_h$ be the degree-at-most-$h-1$ interpolant of
+\[
+H_h(y_i)=\frac{r_i-Q_h(y_i)}{V_h(y_i)}.
+\]
+Then
+\begin{equation}\label{eq:recurrence}
+Q_{h+1}=Q_h+V_hH_h.
+\end{equation}
+At old nodes the correction vanishes; at new nodes it supplies the required residual. Its degree is at most $h(h+1)/2-1$, one less than the new total number of nodes. Uniqueness proves the identity. This preserves old answers without asserting a bounded-size update.
+
+\subsection{Degree bound and example}
+\begin{proposition}
+For $h\ge3$, any ordinary polynomial $Q$ returning the smaller prime on every pair-product from $S$ satisfies $\deg Q\ge h-1$.
+\end{proposition}
+\begin{proof}
+$Q-r_1$ has the $h-1$ distinct roots $r_1r_j$, $j=2,\ldots,h$. It is nonzero because $Q(r_2r_3)=r_2\ne r_1$. Apply the root bound.
+\end{proof}
+For $h=2$ a constant works. Degree is not circuit size: repeated squaring can describe high degree compactly. No general construction-time lower bound follows.
+
+For three primes $a<b<c$ the degree-two interpolant is
+\[
+Q(X)=a+\frac{(X-ab)(X-ac)}{bc(c-a)}.
+\]
+At $ab$ and $ac$ its correction vanishes; at $bc$ the correction is $b-a$. For $(a,b,c)=(23,29,31)$ it becomes
+\[
+Q(X)=23+\frac{(X-667)(X-713)}{7192}.
+\]
+It returns $23,23,29$ at $667,713,899$, but returns $794/31\ne19$ at the outside-catalogue input $551=19\cdot29$. All four products have ten bits. Catalogue validity does not establish same-width universal validity.

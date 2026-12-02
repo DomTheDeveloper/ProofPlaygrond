@@ -1,0 +1,372 @@
+EXACT TRANSPORT OF TWO-PATH GRAPHS AND GENERATING POLYNOMIALS
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+Scope. These are constructive statements about completed two-word graphs
+when the words, operands, or their changes are supplied. The transported
+words encode factors; they are not the product's input bits. Construction
+of the correct arithmetic labels from N alone is a separate cost. No
+scalable recovery code, attack optimization, novelty claim, or inexpensive
+N-only selector is asserted.
+
+1. DEFINITIONS AND THE EXACT LIVE-GRAPH SHAPE
+============================================
+Let w_0,w_1 be distinct binary words of length m. At layer j, identify two
+prefixes when they admit exactly the same accepted suffixes in the language
+L={w_0,w_1}. Retain only nonempty continuation classes; absent transitions
+reject. This is the partial live quotient proved in round14.
+
+Let a and d be the first and last positions where w_0 and w_1 differ,
+numbered from 1 at the left. The graph has:
+
+  one state at layers 0,...,a-1;
+  two states at layers a,...,d-1;
+  one state at layers d,...,m.
+
+It consists of a common stem, two arms, and a common tail. The branch edges
+occupy precisely the position interval J=[a,d]. The graph has
+
+  V=m+1+d-a vertices and E=m+1+d-a labelled edges.          (1)
+
+The edge count follows from one length-m path plus d-a+1 additional edges
+of the other path. If a=d, the two branch edges are parallel edges with
+different bit labels. They must remain distinct transitions.
+
+THEOREM 1 (topology classification). Discard edge labels but retain edge
+multiplicity, source and accepting terminal. Two such graphs are isomorphic
+if and only if their triples (m,a,d) agree.
+
+PROOF. All source-to-terminal paths have length m. Every vertex has an
+intrinsic layer, its distance from the source. There is one branching
+vertex at layer a-1 and one joining vertex at layer d, counting edge
+multiplicity. Thus an isomorphism preserves m,a,d. Conversely, equal
+triples give matching stem, two equally long arms, and tail. Map matching
+positions, choosing either of the two arm correspondences. This is an
+isomorphism. QED.
+
+This proves an exact dependence of the unlabelled topology on three small
+integers. It does not determine the arithmetic edge labels. A label-
+preserving isomorphism necessarily preserves the accepted word set.
+
+For b-bit operands p>q, use
+
+  w_0=p||q,    w_1=q||p,    m=2b,
+
+with fixed-width binary blocks. If a,r are the first and last differing
+positions inside p and q, then d=b+r. In particular d>a. With
+H=p XOR q>0, these positions can be computed from the supplied operands as
+
+  a=b-floor(log_2 H),       r=b-v_2(H),                    (2)
+
+where v_2(H) is the position of its least significant set bit, counting
+from zero. This formula uses H; it does not provide H from N alone.
+
+2. CONSTRUCTIVE WORD AND ARITHMETIC TRANSFER
+===========================================
+Suppose supplied changes alpha,beta give
+
+  p'=p+alpha,    q'=q+beta,
+
+and assume p'>q' are again distinct b-bit primes. Their product satisfies
+
+  N'=N+q*alpha+p*beta+alpha*beta.                          (3)
+
+Direct expansion proves (3). The route correspondence is explicitly
+
+  p||q -> p'||q',       q||p -> q'||p'.
+
+It is a bijection of the two accepted word sets. For binary edit masks
+U=p XOR p' and V=q XOR q', the respective path edits are
+
+  w_0 -> w_0 XOR (U||V),
+  w_1 -> w_1 XOR (V||U).                                  (4)
+
+Equations (3)-(4) are exact constructive transfer laws. They distinguish
+ordinary additive changes, which involve binary carries, from XOR masks.
+Different path masks are not automatically one common graph-edge rule.
+
+If the target triple (m,a',d') equals (m,a,d), the existing topology can be
+reused: retain its positional states and relabel each edge with the target
+path bit. The assignment is consistent because every edge shared by the
+two source paths is also shared by the corresponding target paths.
+
+3. WHEN ONE SHARED XOR RELABELLING SUFFICES
+==========================================
+THEOREM 2. A single position-dependent XOR mask transports both canonical
+paths in (4) to their specified target paths if and only if
+
+  p XOR q = p' XOR q'.                                    (5)
+
+When (5) holds, U=V and the common mask is U||U. Relabelling every edge at
+position i by its bit XOR the mask bit gives the exact target graph.
+
+PROOF. A common mask must equal both w_0 XOR w'_0 and w_1 XOR w'_1. By
+their block forms this is equivalent to U=V. XOR cancellation gives
+
+  U=V iff p XOR p'=q XOR q' iff p XOR q=p' XOR q'.
+
+Conversely, when U=V, the shared mask maps both complete words correctly.
+The same bit flip is applied to every transition at a position, preserving
+determinism and the two underlying routes. It gives precisely the target
+accepted language. Equality and inequality of corresponding word bits
+are unchanged by a shared mask, so the source and target shapes agree.
+QED.
+
+The theorem is for the specified canonical route correspondence. If only
+the unordered target word set matters, there are two orientation choices;
+condition (5) is unchanged, and the other mask exchanges the target paths.
+
+Equal topology is weaker than (5): topology records only the first and last
+set-bit positions of p XOR q, while (5) requires the entire XOR word.
+
+4. EXACT STRUCTURAL MAPS AND A COMMON-REFINEMENT BRIDGE
+======================================================
+Here consider arbitrary two-word sets of the same length m, with a fixed
+correspondence w_i -> w'_i for i=0,1. Their branch-edge intervals are
+J=[a,d] and J'=[a',d']. In this section a graph map consists of a vertex
+map and an edge map, preserving layers, endpoints, source and terminal.
+It must send the complete route w_i to the prescribed route w'_i. Old and
+new bit labels may differ; this is a structural map allowing relabelling,
+not a label-preserving acceptor homomorphism.
+
+THEOREM 3. Such a route-respecting structural map G->G' exists exactly
+when
+
+  [a',d'] is contained in [a,d].                          (6)
+
+PROOF. At edge position i, the source routes use different graph edges
+exactly when i belongs to J. This includes the parallel-edge case a=d.
+The target routes differ in the same edge sense exactly when i is in J'.
+If i belongs to J' but not J, a single source edge would have to map to
+two different target edges, which is impossible. This proves necessity.
+
+Conversely, assume (6). Map each source edge along route i to the edge
+at the same position on target route i. If a source edge is shared, its
+position is outside J and hence outside J', so the target edge is shared
+too; the map is well-defined. For vertices, the source routes share their
+layer-j vertex precisely outside a<=j<d. Since a'>=a and d'<=d, they
+then share the target layer-j vertex as well. Map vertices by route and
+position. It is well-defined and preserves edge endpoints, establishing
+the required map. QED.
+
+When (6) fails, the route correspondence still has an exact finite bridge.
+At each position pair the old and new bits, forming two length-m words
+t_0,t_1 over the four-symbol alphabet {0,1}x{0,1}:
+
+  (t_i)_j=((w_i)_j,(w'_i)_j).
+
+Construct their partial live continuation quotient H. Put
+
+  A=min(a,a'),       D=max(d,d').
+
+THEOREM 4. H has width at most two and exactly
+
+  m+1+D-A                                                 (7)
+
+vertices. It accepts precisely the two paired words. It has structural
+projections onto both G and G', with the two projections of route t_i
+equal to routes w_i and w'_i respectively.
+
+PROOF. The two paired words differ at a position exactly when the old
+bits differ or the new bits differ there. Their first and last differences
+are therefore A and D. The two-word live-quotient proof applies to this
+four-symbol alphabet unchanged, giving (7). Equality of paired suffixes
+implies equality of each coordinate suffix. Consequently mapping a bridge
+state to the corresponding old/new continuation class is well-defined;
+each paired edge projects to the edge with its first/second coordinate
+label. These maps preserve incidence and the two specified routes. The
+bridge language consists of the two paired words, so it introduces no
+cross-paired route. QED.
+
+IMPORTANT MODEL DISTINCTION. H is deterministic over PAIRED symbols. It
+need not be deterministic when only the first bit of each pair is treated
+as an input label. For example, if a'<a, the bridge branches before the
+source words differ: its branch edges have the same input bit and different
+output bits. Merely discarding the output coordinate is then not a
+deterministic input acceptor. The structural projection includes the
+appropriate vertex identifications; it is not that naive relabelling.
+
+5. A PRECISE DIRECTIONAL TRANSPORT THEOREM
+=========================================
+The following concerns supplied old and new WORDS, not an input N whose
+factors are unknown. A zero-delay synchronous transducer reads one input
+bit and emits one output bit at every step, with deterministic transitions
+based only on its current state and that input bit. It must transform both
+w_i to their prescribed w'_i. It may reject inputs outside {w_0,w_1}.
+
+THEOREM 5. Such left-to-right transport is possible exactly when
+
+  a'>=a.                                                  (8)
+
+Right-to-left synchronous transport is possible exactly when d'<=d.
+
+PROOF. If a'<a, the two source inputs have identical prefixes through
+position a', but the required target outputs already differ at that
+position. Determinism and zero delay would force identical output prefixes,
+a contradiction.
+
+If a'>=a, the bridge H of Section 4 first branches at A=a. Its two branch
+edges have different input bits, because the source words first differ
+there. Every other nonterminal bridge state has one outgoing edge. Thus
+H is deterministic on input bits in this case. Reading the first coordinate
+and emitting the second transforms exactly the two supplied routes and
+accepts exactly the source language. This proves sufficiency.
+
+For right-to-left reading, reverse all four words. Their first differences
+are m-d+1 and m-d'+1. Applying (8) gives m-d'+1>=m-d+1, or d'<=d. QED.
+
+If target branching continues after the original source branches rejoin,
+the bridge retains separate states to remember which route was taken.
+This memory is counted in (7). The theorem does not assume that it can be
+discarded merely because the source graph has already merged its states.
+
+6. EXACT FINITE DIFFERENCES OF THE GENERATING POLYNOMIALS
+========================================================
+For a distinct-prime product N=pq with p>q, round15 proved
+
+  G_N(z)=sum_{j=0}^{q-2} z^j
+        =(1-z^(q-1))/(1-z).                              (9)
+
+The displayed quotient is a polynomial. Let N'=p'q' with p'>q', without
+requiring the same operand width for this section.
+
+THEOREM 6. G_N'=G_N exactly when q'=q. If q'!=q, put
+
+  t=min(q,q'),    h=|q'-q|,    s=sign(q'-q).
+
+Then
+
+  G_N'(z)-G_N(z)
+    =s*z^(t-1)*sum_{j=0}^{h-1} z^j
+    =s*z^(t-1)*(1-z^h)/(1-z).                            (10)
+
+Equivalently,
+
+  (1-z)(G_N'-G_N)=z^(q-1)-z^(q'-1).                      (11)
+
+At z=1, evaluation of the polynomial difference gives q'-q.
+
+PROOF. If q'>q, the two initial geometric sums agree through exponent
+q-2, and the new sum adds exactly exponents q-1,...,q'-2. If q'<q,
+the roles reverse and those excess coefficients are subtracted. This is
+(10), whose geometric identity gives (11). There are h coefficients,
+each equal to s, so their value at one is sh=q'-q. Finally G_N(1)=q-1
+proves the converse of the equality claim; its forward direction follows
+directly from (9). QED.
+
+Thus changing only the larger factor, while preserving the smaller factor,
+leaves this entire generating polynomial unchanged. A change in the smaller
+factor inserts or removes one contiguous block of unit coefficients.
+
+For the cutoff sequence A_k, the corresponding coefficient statement is
+
+  A_k(N')-A_k(N)=s for t<=k<t+h, and zero otherwise.
+
+The endpoint shift by one in (10) is due to the exponent k-1 in the
+generating definition. If h=0, the difference is zero separately.
+
+COMPOSITION LAW. Define Delta(N,N')=G_N'-G_N. Ordinary subtraction gives
+
+  Delta(N_0,N_2)=Delta(N_0,N_1)+Delta(N_1,N_2),
+  Delta(N',N)=-Delta(N,N').                              (12)
+
+Consequently successive known cutoff changes can be composed exactly;
+overlapping inserted and removed segments cancel with their signs. These
+are identities of polynomials, independent of any algorithm for finding
+the cutoff from an unknown product.
+
+7. CONSTRUCTIVE COSTS AND THEIR INPUT ASSUMPTIONS
+================================================
+Given four length-m words, finding first and last differences takes O(m)
+bit work. The live graphs and the paired-symbol bridge have O(m) vertices
+and edges. They can be assembled with O(m) record operations; with binary
+state identifiers of O(log m) bits, straightforward explicit output costs
+O(m log m) bit operations and O(m log m) bits of storage. No exponentially
+large prefix tree is needed when the accepted words are already supplied.
+
+For b-bit operands and supplied additive changes which keep the results
+within b bits, additions, XOR masks and scans cost O(b) bit operations.
+Checking the updated product costs O(Mul(b)), where elementary schoolbook
+multiplication gives Mul(b)=O(b^2). Primality or certificate validation of
+the updated operands must be supplied as a precondition or charged
+separately; write its cost as C_cert. These graph-transport statements do
+not silently perform primality certification for free.
+
+For (10), a compressed segment record stores its sign and the binary
+integers t-1,h. Given q,q', that record uses O(log(max(q,q'))) bits and
+can be computed by ordinary comparison and subtraction in the same bit
+order. A dense output of the h nonzero coefficients would instead require
+at least h coefficient entries. The compressed transfer therefore avoids
+materializing the intervening coefficients WHEN THE CUTOFFS ARE GIVEN.
+It does not discover either endpoint from N alone.
+
+CONDITIONAL CONSTRUCTION THEOREM. Suppose a correct, fully labelled source
+graph is supplied, as well as alpha,beta and the required validity proofs
+for the target operands. Then the target graph, exact paired-route bridge,
+and compressed target generating polynomial can all be constructed within
+
+  O(b log b + Mul(b) + C_cert)                            (13)
+
+bit operations, including the normalized operand and graph input reads,
+with certificate reading charged to C_cert and with the corresponding
+explicit graph storage. In particular, the two accepted source route
+labels can be read in O(b) record visits and decoded to p,q; additions
+give the target words, Sections 1-5 assemble the graphs, and (9)-(10)
+give the compressed polynomial representations. These steps prove (13).
+
+If the source graph must first be obtained from N, charge that cost
+C_source. If the correct operand changes must be selected from N,N'
+rather than supplied, charge that cost C_change. The complete bound is
+
+  C_source + C_change + O(b log b + Mul(b) + C_cert).       (14)
+
+An unlabelled topology does not satisfy the fully labelled source-graph
+assumption. Nor does observing similar shapes provide the required
+operand changes. No uniform low-cost N-only procedure for those inputs
+is proved here. Equation (14) states exactly where such a result would
+enter, without assuming it as an uncharged oracle.
+
+8. FOUR SUPPLIED TINY EXAMPLES
+==============================
+All operands below are five-bit primes; all products have ten bits. The
+primality claims can be checked by the trial divisors 2,3,5, since every
+operand is at most 31. These are supplied forward examples, not recovery
+tests or performance measurements.
+
+  N     p    q    p XOR q    (m,a,d)      Live vertices
+  551   29   19      14      (10,2,9)           18
+  527   31   17      14      (10,2,9)           18
+  667   29   23      10      (10,2,9)           18
+  713   31   23       8      (10,2,7)           16
+
+551 -> 527: both operand blocks are XORed with the five-bit mask 00010.
+Thus Theorem 2 applies with the mask repeated in both halves. In ordinary
+arithmetic, alpha=2 and beta=-2, and (3) gives 551+38-58-4=527. The
+generating-polynomial change is -(z^16+z^17).
+
+551 -> 667: the unlabelled topology is identical, but the operand XORs
+14 and 10 differ. Hence no single layerwise XOR mask effects the canonical
+two-path transport. Per-edge relabelling still works because the topology
+matches. Here alpha=0,beta=4, and the polynomial change is
+z^18+z^19+z^20+z^21.
+
+667 -> 713: the smaller factor remains 23, so G is unchanged, although
+the graph's joining layer changes from 9 to 7. The target branch interval
+[2,7] lies in the source interval [2,9], so Theorem 3 gives a structural
+map that identifies the excess source branch states. This is an example
+of exact graph change with no generating-polynomial change.
+
+These examples separate three observables: unlabelled topology, the full
+operand XOR word, and the generating polynomial's cutoff. They obey exact
+transfer laws, but none of their relationships by itself supplies the
+unknown arithmetic labels or cutoff from an arbitrary N.
+
+9. RESULT
+=========
+The constructive advances are: a complete topology classification; an
+if-and-only-if shared XOR transport law; a precise structural-map criterion;
+an exact width-two paired-word bridge with its determinism conditions;
+and a signed geometric-segment law for generating-polynomial changes.
+All use explicit input assumptions and include their construction costs.
+No low-cost N-only change selector is established, and no optimal factoring
+or general impossibility conclusion is drawn.

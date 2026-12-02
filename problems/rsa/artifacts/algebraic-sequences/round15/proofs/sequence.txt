@@ -1,0 +1,232 @@
+AN EXACT ALGEBRAIC SEQUENCE FOR A DISTINCT-PRIME PRODUCT
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+Scope: exact identities, representation size, and a conservative cost
+analysis of literal evaluation. No general solver implementation, RSA recovery experiment,
+large-target test, novelty claim, or fast-factorization claim is supplied.
+
+1. DOMAIN AND DEFINITIONS
+========================
+Let N=pq, where p>q are distinct positive primes. In particular N>=6 and
+q>=2. For every integer d>=2, define the polynomial remainder
+
+  R_(N,d)(X) = X^N mod (X^d-1) in Z[X],
+
+where the remainder has degree less than d. Define
+
+  c_d(N) = [X^0] R_(N,d)(X).
+
+For k>=1 define
+
+  A_1(N)=1,
+  A_k(N)=product_{d=2}^k (1-c_d(N)) for k>=2.             (1)
+
+Equivalently (1) applies at k=1 with the empty product equal to one. The
+product begins at d=2. Including d=1 would be incorrect for this purpose,
+because 1 divides N and its corresponding factor would be zero.
+
+2. EXACT REMAINDER AND DIVISIBILITY INDICATOR
+==========================================
+THEOREM 1. For every positive integer N and every d>=2,
+
+  R_(N,d)(X)=X^(N mod d),
+
+and therefore
+
+  c_d(N)=1 if d divides N, and c_d(N)=0 otherwise.          (2)
+
+PROOF. Write N=td+r with t>=0 and 0<=r<d. The identity
+
+  X^N-X^r=(X^d-1) X^r sum_{j=0}^{t-1} X^(jd)
+
+holds in Z[X], with an empty sum when t=0. Thus X^r is a remainder of
+degree less than d. It is unique: the difference of two such remainders
+would have degree below d, whereas any nonzero multiple of the monic
+polynomial X^d-1 has degree at least d. Its constant coefficient is one
+exactly when r=0 and zero otherwise, proving (2). QED.
+
+This proof also explains why no expansion into a dense degree-N polynomial
+is required to evaluate the coefficient: the proved normal form is a
+single monomial, and its exponent is the ordinary integer remainder.
+
+3. THE SEQUENCE IS AN EXACT INITIAL RUN OF ONES
+============================================
+THEOREM 2. Under the distinct-prime-product hypothesis,
+
+  A_k(N)=1 for 1<=k<q,
+  A_k(N)=0 for k>=q.                                      (3)
+
+PROOF. The least divisor of N greater than one is q. Indeed, if d>1
+divides N, any prime factor ell of d also divides pq. Euclid's lemma gives
+ell=p or ell=q, so d>=ell>=q. Conversely q divides N.
+
+For k<q, no d in the product (1) divides N. Every coefficient indicator
+c_d is zero by (2), so every factor is one and A_k=1. For k>=q, the
+product includes 1-c_q=0, so A_k=0. The k=1 case agrees because q>=2.
+QED.
+
+The recurrence
+
+  A_k=A_(k-1)(1-c_k),  k>=2,                              (4)
+
+is an exact restatement of the prefix products. Once a zero appears, all
+later terms are zero. This is a mathematical identity about the sequence,
+not a claim that the first zero can be located efficiently.
+
+4. EXACT FACTOR SELECTOR FROM A FINITE SUM
+========================================
+Let M=floor(sqrt(N)). Since p>q, N=pq>q^2, so M>=q. Therefore Theorem 2
+gives
+
+  sum_{k=1}^M A_k(N)=q-1.
+
+Consequently the exact identities are
+
+  q=1+sum_{k=1}^M A_k(N),                                (5)
+  p=N/q.                                                 (6)
+
+All quantities defining the left sequence are specified from N. Equations
+(5)-(6) are a correct finite formula for the factors on the stated domain.
+Its existence alone does not bound the work of evaluating the sum. The
+number of terms M varies with the numerical size of N.
+
+5. FORMAL GENERATING POLYNOMIAL
+==============================
+Define the formal generating series
+
+  G_N(z)=sum_{k>=1} A_k(N) z^(k-1).
+
+By (3), this is actually the polynomial
+
+  G_N(z)=sum_{j=0}^{q-2} z^j.
+
+Telescoping gives the identity in Z[z]
+
+  (1-z) G_N(z)=1-z^(q-1).                                (7)
+
+Thus the notation
+
+  G_N(z)=(1-z^(q-1))/(1-z)                               (8)
+
+denotes a polynomial quotient: the numerator is exactly divisible by
+1-z. It is also a valid formal-power-series identity because 1-z has
+invertible constant term in Z[[z]]. No analytic convergence assumption
+is needed.
+
+Evaluation at one is performed on the polynomial, giving
+
+  G_N(1)=q-1,        q=1+G_N(1).                          (9)
+
+Direct substitution into the uncancelled rational display (8) would give
+0/0 and is not a valid numerical evaluation. The polynomial identity (7)
+and the finite coefficient sum specify its value at one unambiguously.
+
+The compressed display (8) already contains q in its exponent. It is an
+exact structural identity, not an independent computation of that unknown
+exponent from N.
+
+6. BOUNDARY CHECK: q=2 AND N=6
+============================
+If q=2, A_1=1 and c_2(N)=1, so A_k=0 for every k>=2. The generating
+polynomial consists of the single term 1, as required by (7)-(9).
+
+Specifically, N=6=3*2 has M=floor(sqrt(6))=2. Here
+
+  R_(6,2)(X)=1,
+  c_2(6)=1,
+  (A_1,A_2)=(1,0),
+  1+sum_{k=1}^2 A_k=1+1+0=2,
+  6/2=3.
+
+The generating polynomial is 1, and (1-z)/(1-z) denotes that polynomial
+after cancellation. Its value at z=1 is one. This checks both the upper
+summation endpoint and the exponent k-1 at the smallest possible q.
+
+7. EXACT COMPRESSION SIZE VERSUS DISCOVERY
+========================================
+The infinite binary sequence in (3) is exactly
+
+  q-1 consecutive ones, followed by zeros forever.
+
+Given q, an agreed run-length representation stores q-1 in binary and a
+constant-size instruction for the zero tail. This uses O(log q) bits.
+The finite prefix through M has q-1 ones followed by M-q+1 zeros; if M
+is supplied or derived from N, its additional run length is determined.
+
+Likewise, the dense coefficient list of G_N has q-1 entries, whereas the
+two-term numerator and fixed denominator in (8), with binary exponents,
+give an O(log q)-bit symbolic representation once q is known.
+
+These are exact representation-size statements. Producing the run length
+from N requires discovering the cutoff q. The small size of the answer's
+description does not establish that its description can be computed
+quickly from N. Neither (8) nor the phrase 'run-length compression'
+supplies that missing computation.
+
+8. CONSERVATIVE BIT-COST OF LITERAL SEQUENTIAL EVALUATION
+=======================================================
+Let B=bit_length(N). Consider the literal one-pass evaluation of all terms
+A_1,...,A_M using (4) and the scalar identity (2). This analysis includes
+the construction of the sequence values; it does not treat the coefficient
+or polynomial-remainder notation as a unit-cost oracle.
+
+Exactly M-1 coefficients c_2,...,c_M are evaluated, each by the ordinary
+remainder of N modulo its index. Elementary binary long division of
+numbers with at most B bits uses O(B^2) bit operations. The running index,
+the binary value A_k, and the running sum require no more than O(B) bits
+each. Incrementing the counter and adding the next term cost at most O(B)
+bit operations per iteration, covered by the division bound.
+
+A conservative exact-square-root setup bound is O(B^3): binary search
+requires O(B) comparisons, each comparing a schoolbook square with N in
+O(B^2) bit operations. Final exact division N/q costs O(B^2). Therefore
+this specified evaluation has the upper bound
+
+  O(B^3+M B^2) bit operations,
+  O(B) bits of streaming workspace.                      (10)
+
+Retaining the whole explicit bit sequence additionally requires M bits;
+streaming it still emits M bits. Dense polynomial expansion is not part
+of (10); the monomial normal form in Theorem 1 suffices.
+
+Since 2^(B-1)<=N<2^B,
+
+  2^((B-1)/2)-1 <= M < 2^(B/2),
+
+and hence M=Theta(2^(B/2)) on this unbounded domain. The literal all-M
+loop has exponentially many iterations in B, even before arithmetic costs
+are considered. This is a cost statement about the displayed sequential
+evaluation, not a lower bound for all algorithms or all possible ways of
+evaluating mathematically equivalent expressions.
+
+If the known zero tail is inferred immediately after the first zero, the
+sequential scan reaches that zero at d=q. It then has q-1 remainder tests
+instead of M-1. The scan still locates the least divisor by successive
+tests. For equal-width large factors, q is of the same order as sqrt(N),
+so this modification does not produce a polynomial input-bit bound.
+
+9. WHAT 'ALGEBRAIC SEQUENCE' MEANS HERE
+====================================
+Each R_(N,d) is defined by exact polynomial division in Z[X], followed by
+coefficient extraction. The A_k are finite products of the resulting
+integers. The generating expression is a genuine polynomial with the
+proved closed form. In that explicit sense, this is an exact algebraic
+sequence construction.
+
+The indexing variable N is restricted to positive integers and appears as
+a varying exponent, while the product and sum lengths also vary. These
+definitions are not themselves a single fixed algebraic function of a
+real variable N. They do not, by notation alone, establish a fixed
+polynomial relation selecting the prime factors or a complexity bound.
+
+One must not replace this distinction with the false blanket assertion
+that an indicator satisfies no polynomial relation: every c_d is either
+zero or one and therefore satisfies c_d(c_d-1)=0. Such a relation does not
+select which root applies to a particular N. Any claim about a fixed
+algebraic relation for the final factor selector is a separate question.
+
+Established here are the exact sequence, its cutoff, the finite selector,
+the formal generating polynomial, the q=2 boundary case, the conditional
+compression size, and the cost of the stated literal evaluation. No fast
+method for discovering the cutoff from N is established by these proofs.

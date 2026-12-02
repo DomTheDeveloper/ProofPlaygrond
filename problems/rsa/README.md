@@ -1,6 +1,10 @@
 # RSA, factorization and cryptography
 
-## Collective evaluation: exact checks and RSA applicability
+## Algebraic sequences and exact compression
+
+[Algebraic Sequences for Prime Products](papers/algebraic-sequences/) proves an exact cutoff sequence, its run-length compression, an eventually correct rational-polynomial family, and precise construction-cost distinctions. [PDF](papers/algebraic-sequences/paper.pdf) · [TeX](papers/algebraic-sequences/paper.tex) · [Lean core](lean/projects/algebraic-sequences/) · [Fixed checks](code/algebraic-sequences/) · [Exact records](artifacts/algebraic-sequences/). Existence and compression are proved. Follow-up notes add product-only XOR features through five bits on specified residue classes, 44 Lean theorems, and synthetic feature checks through 4096 product bits. A fast general constructor remains open.
+
+## Main papers
 
 [Experiment and reproduction](experiments/collective-evaluation/) · [Original research record](artifacts/research-record/)
 

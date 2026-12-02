@@ -1,0 +1,30 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,pdfauthor={Dom the Developer},pdftitle={Algebraic Sequences for Prime Products: Exact Compression and the Cost of Construction}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\bits}{\operatorname{bitlength}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\title{\textbf{Algebraic Sequences for Prime Products}\\[0.3em]\large Exact Compression and the Cost of Construction}
+\author{Dom the Developer}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For $N=pq$ with distinct primes $p>q$, we construct two exact factor selectors. A sequence defined by polynomial-remainder coefficients is a run of $q-1$ ones followed by zeros, with a compact generating polynomial. Separately, a computable sequence of rational interpolation polynomials eventually returns $q$ at every fixed semiprime input. We prove the compression law, a nested recurrence, finite-catalogue degree bounds, and the absence of a fixed nonzero algebraic relation covering the unbounded prime-factor graph. Computing the explicit run-length encoding is equivalent to factoring with polynomial overhead. Exact small examples and conservative cost accounting accompany the proofs. No fast general factorization theorem is established.
+\end{abstract}
+\input{sections/sequence}
+\input{sections/compression}
+\input{sections/interpolation}
+\input{sections/scope}
+\input{sections/validation}
+\begin{thebibliography}{9}
+\bibitem{dlmf} NIST, \emph{Digital Library of Mathematical Functions}, Sec.\ 3.3(i), Lagrange interpolation. \url{https://dlmf.nist.gov/3.3}.
+\bibitem{hac} A.\ J. Menezes, P.\ C. van Oorschot and S.\ A. Vanstone, \emph{Handbook of Applied Cryptography}, CRC Press, 1996, Sec.\ 3.2.1. \url{https://cacr.uwaterloo.ca/hac/about/chap3.pdf}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,160 @@
+AN EXACT SEQUENCE OF RATIONAL FACTOR-SELECTOR POLYNOMIALS
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+1. PRECISE POSITIVE THEOREM
+==========================
+There is an explicitly computable sequence P_t(X) in Q[X], indexed by
+positive integers t, such that for every N=pq with distinct primes p>q,
+
+  P_t(N)=q for every t>=p.                                  (1)
+
+In particular, the function defined on that domain by
+
+  f(N)=(N/P_N(N), P_N(N))
+
+returns (p,q). The index N here is the numerical value of the input,
+not its bit length. This is an existence-and-correctness theorem, not
+an efficient evaluation bound or a novel factoring algorithm.
+
+2. FINITE PRIME CATALOGUE AND INTERPOLATING POLYNOMIAL
+====================================================
+Let S={r_1<...<r_h} be a finite set of primes, with h>=2. For every
+1<=i<j<=h, set n_(i,j)=r_i*r_j. The H=h(h-1)/2 nodes n_(i,j) are distinct:
+if r_i*r_j=r_a*r_b, unique prime factorization makes the two unordered
+prime pairs equal, and the index order makes (i,j)=(a,b).
+
+For each node define its rational Lagrange basis polynomial
+
+  L_(i,j)(X)=product_{(a,b)!=(i,j), 1<=a<b<=h}
+                (X-n_(a,b))/(n_(i,j)-n_(a,b)).
+
+Every denominator is a nonzero integer. Define
+
+  Q_S(X)=sum_{1<=i<j<=h} r_i L_(i,j)(X).                    (2)
+
+THEOREM 1. Q_S lies in Q[X], has degree at most H-1, and satisfies
+
+  Q_S(r_i*r_j)=r_i for all i<j.                            (3)
+
+PROOF. The rational-coefficient and degree claims follow from the finite
+products. At X=n_(u,v), the (u,v) basis polynomial is one. Every other
+basis polynomial has a zero factor X-n_(u,v) and is zero. Consequently
+only the term r_u survives in (2), proving (3). QED.
+
+This is the unique polynomial of degree at most H-1 with those node
+values: the difference of two such polynomials would have H distinct
+roots but degree at most H-1, so it would be zero.
+
+3. AN ACTUAL POLYNOMIAL SEQUENCE, EVENTUALLY CORRECT AT EACH INPUT
+===============================================================
+For each integer t>=3, let S_t be the finite set of primes at most t
+and define P_t=Q_(S_t). For t=1,2 set P_t=0. This gives a sequence of
+ordinary univariate polynomials with rational coefficients, not just
+an expression involving a variable-length divisibility product.
+
+The sequence is computable: finite prime enumeration and finite exact
+rational arithmetic specify every coefficient for every t. If N=pq,
+p>q, then t>=p puts both q and p in S_t. Equation (3) gives P_t(N)=q.
+This proves (1), including stabilization at all subsequent indices.
+Since N>=p, the choice t=N proves the stated formula for f(N).
+
+Constructing P_t legitimately uses a forward-generated table of prime
+products and their known labels. It does not need an external oracle
+for the factors of N. However, it creates a potentially enormous table
+and polynomial; its generation, arithmetic, storage and evaluation are
+part of the computational cost. The theorem gives no shortcut for them.
+
+No guarantee is given at a particular index t for a semiprime whose
+two primes do not both belong to S_t. Pointwise eventual correctness
+is different from a small, uniform time bound in bit_length(N).
+
+4. NESTED UPDATE RECURRENCE
+==========================
+Write Q_h for the polynomial associated with the first h primes,
+h>=2. Define the node polynomial
+
+  V_h(X)=product_{1<=i<j<=h}(X-r_i*r_j).
+
+The new nodes when adjoining r_(h+1) are y_i=r_i*r_(h+1), i=1,...,h.
+All y_i are distinct from one another and from the old nodes, by the
+same prime-factorization argument. In particular V_h(y_i) is nonzero.
+
+Let H_h(X) be the unique polynomial of degree at most h-1 satisfying
+
+  H_h(y_i)=(r_i-Q_h(y_i))/V_h(y_i), i=1,...,h.              (4)
+
+Lagrange interpolation again constructs H_h explicitly. Then
+
+  Q_(h+1)(X)=Q_h(X)+V_h(X)H_h(X).                         (5)
+
+PROOF. At an old node V_h vanishes, preserving the old value. At y_i,
+substitution of (4) makes the right side r_i. Its degree is at most
+h(h-1)/2+h-1=h(h+1)/2-1, which is one less than the total number of
+old and new nodes. Uniqueness from Section 2 proves (5). QED.
+
+This is a genuine algebraic recurrence with permanent correctness at
+old nodes. It does not keep the polynomial size or update work constant.
+
+5. A NECESSARY DEGREE BOUND ON EACH FINITE CATALOGUE
+=================================================
+THEOREM 2. For h>=3, any ordinary univariate polynomial Q over R or C
+that returns the smaller prime on every pair-product from S must have
+
+  degree(Q)>=h-1.                                        (6)
+
+PROOF. Q(X)-r_1 vanishes at the h-1 distinct nodes r_1*r_j, j=2,...,h.
+It is not the zero polynomial, because Q(r_2*r_3)=r_2 is not r_1. The
+root bound therefore gives degree(Q-r_1)>=h-1. Since Q is nonconstant,
+degree(Q-r_1)=degree(Q). QED.
+
+The condition h>=3 matters: with two primes there is only one node,
+and the constant polynomial r_1 suffices. Combining (6) with the
+interpolation construction gives h-1<=degree(Q_S)<=h(h-1)/2-1 for h>=3.
+
+Polynomial degree is not an arithmetic-circuit-size lower bound.
+Repeated squaring can represent a very high degree using a short
+sequence of operations. This degree theorem alone therefore establishes
+neither a general time lower bound nor a lower bound for every possible
+compressed representation.
+
+6. A SMALL EXACT FORMULA AND ITS DOMAIN LIMIT
+===========================================
+For three primes a<b<c, the degree-two polynomial is
+
+  Q(X)=a+(X-ab)(X-ac)/(bc(c-a)).                           (7)
+
+At X=ab or X=ac its correction term is zero, so its value is a. At
+X=bc the correction is
+
+  [b(c-a)*c(b-a)]/[bc(c-a)]=b-a,
+
+so its value is b. These are all three nodes. Theorem 2 proves degree
+two is minimal for this catalogue.
+
+For a=23,b=29,c=31 the formula becomes
+
+  Q(X)=23+(X-667)(X-713)/7192.                             (8)
+
+It returns 23 at 667 and 713, and 29 at 899. All three products have
+10 bits, and all six listed operands have 5 bits. But at X=551=19*29,
+whose prime 19 is outside the catalogue, (8) gives
+
+  Q(551)=794/31,
+
+which is not 19. A correct formula on a finite training catalogue is
+not by itself a correct formula on all semiprimes of the same width.
+
+7. SCOPE AND SOURCE
+===================
+The exact result is an eventually correct sequence of rational
+polynomials, together with an update recurrence and finite-degree
+bounds. No fixed polynomial is asserted to work across the unbounded
+semiprime domain. The separate fixed-polynomial-relation obstruction
+is therefore compatible with this construction.
+
+The source of the general interpolation tool is NIST's Digital Library
+of Mathematical Functions, Section 3.3(i):
+  https://dlmf.nist.gov/3.3
+The distinct-prime-domain, recurrence, degree and example claims are
+proved above directly. No novelty or fast-factorization claim is made.

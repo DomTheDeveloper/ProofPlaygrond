@@ -1,0 +1,38 @@
+\section{Generating polynomial and compression}
+The formal series $G_N(z)=\sum_{k\ge1}A_k(N)z^{k-1}$ is a polynomial:
+\begin{equation}\label{eq:gen}
+G_N(z)=\sum_{j=0}^{q-2}z^j,\qquad
+(1-z)G_N(z)=1-z^{q-1}.
+\end{equation}
+The second identity follows by cancellation of adjacent terms. Thus
+\begin{equation}\label{eq:compressed}
+G_N(z)=\frac{1-z^{q-1}}{1-z}
+\end{equation}
+denotes an exact polynomial quotient. It also holds as a formal-power-series identity because $1-z$ is invertible there. Evaluating the polynomial at one gives $G_N(1)=q-1$; direct substitution into the uncancelled quotient would give an invalid $0/0$ expression.
+
+At $q=2$, $A_1=1$ and all later terms vanish, so $G_N=1$. Specifically, $N=6$ gives $M=2$ and $(A_1,A_2)=(1,0)$, verifying the endpoint convention.
+\begin{proposition}[Representation size]
+The infinite sequence has an exact $O(\log q)$-bit encoding in the agreed format \emph{$r$ ones, then zeros forever}, with $r=q-1$. Formula \eqref{eq:compressed} has the same asymptotic symbolic size when its exponent is written in binary.
+\end{proposition}
+\begin{proof}
+The integer $q-1\ge1$ uses $\lfloor\log_2(q-1)\rfloor+1$ ordinary binary bits; add the fixed format template. A self-delimiting integer format still costs $O(\log q)$ bits, though its extra overhead need not be constant. The same exponent and a fixed numerator/denominator template describe \eqref{eq:compressed}.
+\end{proof}
+The finite prefix through $M$ has run lengths $q-1$ and $M-q+1$. If $N$ is known, the latter is determined; otherwise storing $M$ as well costs $O(B)$ bits. These are upper bounds for specified encodings, not universal optimal-compression theorems.
+\begin{theorem}[Compression--factorization equivalence]\label{thm:equiv}
+Computing the explicit run length $r=q-1$ from $N$ and computing the ordered factors $(p,q)$ from $N$ reduce to one another with polynomial overhead in $B$.
+\end{theorem}
+\begin{proof}
+Given $r$, form $q=r+1$ and $p=N/q$. Elementary addition and exact division cost at most $O(B^2)$ bit operations and $O(B)$ additional workspace. Conversely, the factors give $r=q-1$ by subtraction, preceded by a comparison if their order is unspecified.
+\end{proof}
+The same conclusion holds for the prescribed encoding $(1-z^r)/(1-z)$ with explicit exponent. Exact equality with $G_N$ implies $z^r=z^{q-1}$, hence $r=q-1$. Equality at a few numerical evaluation points is not that hypothesis. Arbitrary succinct programs with expensive decoding are outside this encoding theorem. Indeed, $N$ plus the defining program already describes the sequence compactly; executing the program may be expensive.
+
+\section{Literal evaluation cost}
+Evaluating all $A_1,\ldots,A_M$ by the recurrence and Lemma~\ref{lem:indicator} makes exactly $M-1$ remainder tests. Elementary binary long division costs $O(B^2)$ per test. Index updates and the running sum fit inside that bound. A conservative exact-square-root setup uses $O(B)$ schoolbook square comparisons, costing $O(B^3)$. Final division costs $O(B^2)$. Hence this specified procedure has
+\[
+T=O(B^3+MB^2),\qquad S=O(B)\text{ streaming bits}.
+\]
+Storing all terms adds $M$ bits. The calculation uses the monomial normal form, not a dense expansion of $X^N$.
+
+Since $2^{B-1}\le N<2^B$, $M=\Theta(2^{B/2})$. The all-$M$ loop has exponentially many iterations. Stopping at the first zero reduces the tests to $q-1$; for equal-width factors that remains of order $\sqrt N$. These are costs of these evaluations, not lower bounds on all equivalent computations.
+
+An exact value oracle for $A_k$ would locate the transition between $A_1=1$ and $A_M=0$ using at most $\lceil\log_2(M-1)\rceil$ binary-search queries. Each query reduces the unresolved interval to at most half its length, rounded upward. The bound includes zero queries for $M=2$. A uniform polynomial-cost evaluator would therefore give a polynomial-cost factor selector. Definition \eqref{eq:prefix} does not supply such an evaluator: it uses $k-1$ literal divisibility tests. Work inside queries and input-dependent setup must be counted.
