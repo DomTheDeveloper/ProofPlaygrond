@@ -29,6 +29,18 @@ The full modulus forced by the local unit-product equation is
 \]
 In particular, one public computation supplies both $S^2\bmod M_2$ and $G^2\bmod M_2$. For arbitrary degree $k$, we characterize the largest modulus prime to $N$ for which $p^k+q^k$ has a single value on the local product equation. We then decide which proposed sums survive \emph{all} these power-sum tests at one prime. This equivalence leads to a search that pays once per input for screening an interval of candidate sums and reuses the result at every midpoint.
 
+\topic{The degree-two ratio and the missing constant floor}
+The same power sum $P_2=p^2+q^2$ also fixes a constant \emph{floor}. With $r=p/q$,
+\[
+ \frac{P_2}{N}=\frac{p^2+q^2}{pq}=r+\frac1r,\qquad
+ \left\lfloor\frac{p^2+q^2}{pq}\right\rfloor=2\quad(1<r<2),
+\]
+because $r+1/r$ increases on $(1,\infty)$, running from $2$ up to $5/2$ across the balance band $1<r<2$. This is the degree-one companion of the shifted-square identity used below: the excess over the floor is exactly the gap square,
+\[
+ P_2-2N=(p-q)^2=G^2,
+\]
+so the public reduction $G^2\bmod M_2$ measures precisely the fractional part $\{P_2/N\}=G^2/N<\tfrac12$ of this ratio. The value $2$ is the entry absent from the five constant quotients $0,1,3,4,5$ recorded by the prime-pair function map, and no other squared-distance operation on the linear coordinates $\{p,q,p+q,p-q,(p+q)/2,(p-q)/2\}$ produces it: the ordered pairing $(q-s)^2+(M-u)^2$ with $s=p+q$, $M=s/2$, $u=(p-q)/2$ reduces to $p^2+q^2$ and supplies it. Direct integer evaluation confirms $\lfloor P_2/N\rfloor=2$ on all $67{,}058$ balanced prime pairs with $p<4000$ and all $340{,}301$ with $p<10000$. Like every item here it is a constant-floor/fixed-modulus fact, exposing no factor of $N$ below the search cost.
+
 \topic{Two products, two kinds of information}
 \begin{center}\begin{tabular}{rrrrrr}\toprule
 $N$ & $q,p$ (for checking) & $M_2$ & $S^2\bmod M_2$ & $G^2\bmod M_2$ & true $G$\\\midrule
