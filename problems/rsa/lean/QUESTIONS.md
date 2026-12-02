@@ -18,6 +18,33 @@
 
 The project establishes neither an unconditional worst-case polynomial-bit-time classical factorization algorithm nor a factorization of the published RSA-2048 integer.
 
+## New formal closure: recurrences and modular dynamics
+
+The [73-theorem certificate project](projects/reverse-multiplication-certificates/)
+closes several concrete proof obligations:
+
+- The affine product evaluator preserves its simultaneous invariant through
+  every finite prefix, with an exact cumulative-wrap and quadratic product formula.
+- The actual map on dyadic units has a proved inverse and preserves every lower
+  congruence relation through arbitrary finite iteration.
+- Matrix powers represent actual iterates; the dyadic displacement identity
+  has a proved unit denominator and an exact divisibility equivalence.
+- An actual dyadic iterate returns exactly when the corresponding power of two
+  annihilates the orbit signature in the modular ring.
+- The first scalar annihilation exponent determines the least period and all
+  natural-number return times, including the fixed-point and time-zero cases.
+- A common-residue prime-pair bucket has the exact finite candidate-list lower
+  bound in the stated restricted signature model, with existential attainment.
+- The historical bit exclusion has a separate algebraic kernel proof, valid
+  for an entire product-residue class and free of native-evaluator axioms.
+
+Still open in this extension: the valuation-based period specialization and
+full orbit census, the stronger
+orbit-index valuation law, refinement to executable bit-cost models, and a
+uniform efficiently selected factor-revealing state from the full product.
+The finite signature bound applies to its explicitly restricted observations;
+it is not an impossibility theorem for arbitrary full-product algorithms.
+
 ## Sawtooth directions and carry studies
 
 | Lean source | What it checks or specifies |

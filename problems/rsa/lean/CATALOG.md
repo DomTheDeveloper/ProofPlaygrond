@@ -1,5 +1,10 @@
 # Formal source catalogue
 
+[Exact recurrences, modular dynamics, and signature bounds](projects/reverse-multiplication-certificates/)
+adds 73 public theorems with a complete 130-constant axiom audit.
+[Current directory-wide coverage](receipts/2026-12-02-audit/REPORT.md)
+separates successful source/profile checks from remaining verification gaps.
+
 **[The Full-Period Barrier](../main/full-period-barrier/lean/FullPeriodBarrier.lean)** · [Paper](../main/full-period-barrier/paper.pdf) · [Kernel audit](../main/full-period-barrier/verification/lean-audit.txt) · [Verification record](../main/full-period-barrier/verification/verification.json). Standalone Lean 4.19.0 / Std proofs of polynomial and correction period obstructions, collision accounting, aggregate parity, and the exact aggregate periods.
 
 [Harvey–Hittmeir full-family coverage in Lean](RSA/CoverageCore.lean) · [Kernel axiom report](receipts/coverage-core.txt)
@@ -27,6 +32,8 @@ Counts include private lemmas and repeated historical versions. A matched source
 [Five freshly recompiled historical projects](receipts/fresh-historical-builds.json) · [Every declaration location](declarations.tsv) · [Project and source archive hashes](projects.json) · [Exact historical build fingerprints](receipts/matched-builds.json) · [Conjectures and open formalizations](QUESTIONS.md)
 
 [Equal GCD and LCM families: theorem map, sharp thresholds and capacity supplements](../artifacts/gcd-sunflowers/README.md)
+
+The table below preserves the original archive inventory and its historical build evidence. The [current source-by-source ledger](receipts/2026-12-02-audit/REPORT.md) also includes later files and separate projects.
 
 | Project | Volumes | Lean files | Theorems and lemmas | Lake matches | Original verification |
 | --- | --- | ---: | ---: | ---: | --- |

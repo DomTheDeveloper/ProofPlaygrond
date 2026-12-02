@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.GCongr
+import Lean.Elab.Tactic.Omega
 import PascalPrediction.Challenge
 
 namespace PascalPrediction.Wide

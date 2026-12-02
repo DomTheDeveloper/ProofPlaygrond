@@ -1,5 +1,9 @@
 import PascalPrediction.Interpolation
 import PascalPrediction.Paper
+import Mathlib.Data.Nat.Squarefree
+import Mathlib.NumberTheory.SumTwoSquares
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.LinearCombination
 
 namespace PascalPrediction.Paper
 open Polynomial
