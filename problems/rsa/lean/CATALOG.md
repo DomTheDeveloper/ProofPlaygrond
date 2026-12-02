@@ -1,9 +1,18 @@
 # Formal source catalogue
 
-[Exact recurrences, modular dynamics, and signature bounds](projects/reverse-multiplication-certificates/)
-adds 73 public theorems with a complete 130-constant axiom audit.
-[Current directory-wide coverage](receipts/2026-12-02-audit/REPORT.md)
-separates successful source/profile checks from remaining verification gaps.
+## PN recovery
+
+[Project and mathematical overview](projects/pn-recovery/) ·
+[Claim-by-claim theorem map](projects/pn-recovery/CLAIMS.md) ·
+[Declaration locations](projects/pn-recovery/declarations.tsv) ·
+[Integrated verification](projects/pn-recovery/receipts/verification.json) ·
+[Full axiom audit](projects/pn-recovery/receipts/axioms.txt).
+
+This standalone Lean 4.35.0 / Mathlib project covers actual PN endpoints and
+cycles, interval representations and composition, bounded residue certificates,
+exact floor sums and binary strip search, affine lattice geometry, enclosure
+certificates, safe tangent-width bounds, and the full concrete 63/40 parallel-width theorem. Its open propositions are separate
+from its checked theorems; it asserts no general polynomial-time factorizer.
 
 **[The Full-Period Barrier](../main/full-period-barrier/lean/FullPeriodBarrier.lean)** · [Paper](../main/full-period-barrier/paper.pdf) · [Kernel audit](../main/full-period-barrier/verification/lean-audit.txt) · [Verification record](../main/full-period-barrier/verification/verification.json). Standalone Lean 4.19.0 / Std proofs of polynomial and correction period obstructions, collision accounting, aggregate parity, and the exact aggregate periods.
 
