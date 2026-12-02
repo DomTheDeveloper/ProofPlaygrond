@@ -1,6 +1,6 @@
-# Quadratic residue counts, intervals, and exact Boolean periods
+# Quadratic residues and certified interval decisions
 
-This separate Mathlib project contains **79 completed public theorems in eight modules**, with **100 public named declarations** and **four private helpers**. It formalizes classical finite-field counting, translation symmetry, the Chinese remainder theorem (CRT), and exact interval information for the predicate
+This separate Mathlib project contains **131 completed public theorems in twelve modules**, with **162 public named declarations** and **five private helpers**. It formalizes classical finite-field counting, translation symmetry, the Chinese remainder theorem (CRT), and exact interval information for the predicate
 
 \[
 A_m(K)=\{x\in\mathbb Z/m\mathbb Z:\exists y,\ y^2=x^2-4K\}.
@@ -16,6 +16,12 @@ The interval results identify the information missing from a full-cycle count: t
 
 [Verified source hashes and declaration inventory](receipts/verification.json) · [Complete public-declaration axiom report](receipts/axioms.txt) · [Generated audit](Audit.lean)
 
+## Completed implication criteria
+
+The [exact-decision guide](DECISION_CRITERIA.md) connects actual divisor counts in neighboring floor sums, certified paired-error precision below one half, and an abstract logarithmic-depth witness-isolation trace with complete supplied work charges. A terminal theorem gives the smaller-prime threshold from a certified paired estimate. These are completed conditional proofs; no efficient estimate-producing procedure, arithmetic interval oracle, or unconditional factoring-time bound is supplied.
+
+[Divisor boundary](DivisorBoundary.lean) · [Approximation precision](CharacterApproximation.lean) · [Certified divisor decisions](CertifiedDivisorDecision.lean) · [Isolation trace and declared work](IntervalDecisionCost.lean) · [31,052 bounded checks](receipts/decision-checks.json)
+
 ## Package and proof scope
 
 | Module | Public theorems | Public declarations | Completed results |
@@ -27,8 +33,12 @@ The interval results identify the information missing from a full-cycle count: t
 | [OracleCount](OracleCount.lean) | 4 | 10 | Transcript invariance under agreement on the queried path; exact counting of arbitrary Boolean predicates requires every coordinate on every evaluation. |
 | [IntervalCounts](IntervalCounts.lean) | 19 | 23 | Exact cycle/remainder and interval identities; sharp partial-block bounds with general attainment; impossibility of recovering a boundary count from the period total alone. |
 | [IncompleteSums](IncompleteSums.lean) | 8 | 11 | Exact incomplete character-sum balance, both algebraic reconstruction directions, complete-sum specialization, and an actual quadratic-family counterexample modulo seven. |
+| [DivisorBoundary](DivisorBoundary.lean) | 9 | 11 | Neighboring floor sums count actual divisors; a distinct-prime product gives an exact zero-or-one prefix threshold below its square root. |
+| [CharacterApproximation](CharacterApproximation.lean) | 26 | 26 | Sharp rational precision and one-sided decision certificates; exact common-bias cancellation and preservation of endpoint integer information. |
+| [CertifiedDivisorDecision](CertifiedDivisorDecision.lean) | 4 | 4 | Paired floor-sum estimates with certified residual difference below one half decide actual divisor existence and the smaller-prime prefix threshold. |
+| [IntervalDecisionCost](IntervalDecisionCost.lean) | 13 | 21 | Certified mathematical traces isolate a witness in literal ceiling-logarithmic decision depth; complete supplied-work bound and necessary-filter counterexample. |
 | [QuadraticResidueStructure](QuadraticResidueStructure.lean) | 2 | 2 | Identification of the prime-field and residue-ring sets; exact two-prime character count. |
-| **Total** | **79** | **100** | Four private helpers occur in `PrimeField`; they are excluded from both public columns. |
+| **Total** | **131** | **162** | Four private helpers occur in `PrimeField` and one in `CharacterApproximation`; they are excluded from both public columns. |
 
 These counts describe this package's declarations, not imported Mathlib theorems or automatically generated declaration names. The package is separate from the [337-theorem Std-only generalized-sieve library](../generalized-sieve/README.md). Adding this project does not change that library's dependencies.
 
@@ -255,9 +265,9 @@ The universal Lean attainment theorem proves both endpoints of the count bounds;
 
 ## 10. Environment and targeted reproduction
 
-The project pins [Lean 4.35.0](lean-toolchain) and [Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`](lakefile.toml). The complete transitive dependency revisions are recorded in [lake-manifest.json](lake-manifest.json). All eight local modules use the namespace `QuadraticResidueStructure`.
+The project pins [Lean 4.35.0](lean-toolchain) and [Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`](lakefile.toml). The complete transitive dependency revisions are recorded in [lake-manifest.json](lake-manifest.json). All twelve local modules use the namespace `QuadraticResidueStructure`.
 
-The [recorded targeted replay](receipts/verification.json) passed the strict warning gate and the axiom audit of all 100 public declarations. The only axioms reported are `propext`, `Classical.choice`, and `Quot.sound`. The receipt records the exact source hashes, module counts, inventory checks, and bounded-check results. The [build transcript](receipts/build.txt) and [axiom transcript](receipts/axioms.txt) preserve the corresponding output.
+The [recorded targeted replay](receipts/verification.json) passed the strict warning gate and the axiom audit of all 162 public declarations. The only axioms reported are `propext`, `Classical.choice`, and `Quot.sound`. The receipt records the exact source hashes, module counts, inventory checks, and bounded, interval, and decision-check results. The [build transcript](receipts/build.txt) and [axiom transcript](receipts/axioms.txt) preserve the corresponding output.
 
 With that toolchain on `PATH`, Python 3.11 or newer, and the pinned dependencies prepared, run from this project directory:
 

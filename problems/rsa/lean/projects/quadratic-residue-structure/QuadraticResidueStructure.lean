@@ -7,6 +7,10 @@ public import SquarefreePeriod
 public import OracleCount
 public import IntervalCounts
 public import IncompleteSums
+public import DivisorBoundary
+public import CharacterApproximation
+public import CertifiedDivisorDecision
+public import IntervalDecisionCost
 
 /-! # Integrated exact modular cardinality and period statements -/
 
