@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr,enumitem}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Knowing $N$: exact reversible dynamics}\fancyhead[R]{\small Dom the Developer}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist{nosep,leftmargin=*}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Orb}{\operatorname{Orb}}
+\newcommand{\bits}{\operatorname{bitlength}}
+\title{\textbf{Knowing $N$: Exact Reversible Dynamics\\and the Missing Factor Selector}}
+\author{Dom the Developer}
+\date{December 2, 2026}
+\begin{document}
+\maketitle\thispagestyle{empty}
+\begin{abstract}
+We investigate the use of a known semiprime $N=pq$ as a parameter in an exactly reversible mechanism. We construct reversible maps from $N$, prove an exact orbit classification for $T_N(x)=2+Nx^{-1}\pmod{2^k}$, and derive a public seed whose orbit contains a factor of every odd distinct-prime semiprime. Specified jumps and the inverse orbit coordinate have polynomial bit complexity. We prove an exact low-bit correspondence, conditional recovery from short factor periods, completion bounds for mixed high- and low-bit boxes, and a restricted-information lower bound for candidate lists. The missing general result is an efficient factor selector or an efficiently constructed small family of reverse states. Complete written proofs are supported by bounded exact tests and a Lean-checked algebraic core; full orbit formalization remains open. No general polynomial-time classical factoring result, improved general factoring exponent, or novelty priority is claimed.
+\end{abstract}
+
+\section{What knowing the product changes}
+Let $p>q$ be distinct primes and $N=pq$. Input length means $n=\bits(N)$, not the numerical value $N$. Even $N$ is immediate; the dynamics below concern odd $N$.
+
+The known input may control the transition function: $T_N(x)$ can depend on $N$ and the current word $x$. This resolves one obstruction in the reverse-route atlas \cite{atlas}. Its example $32\cdot17+7=551=29\cdot19$ creates a conflict for one autonomous stopping map: $551$ must halt for input $119$ and continue for input $551$. The functions $T_{119}$ and $T_{551}$ can behave differently there. This removes that conflict without determining the correct transitions.
+
+\begin{proposition}[Short circuits and their compiler]
+If $p,q<2^k$ and $E=2^kp+q$, each individual $N$ admits an involution on $2k$ bits, using at most $2k$ NOT gates and no ancillary wires, that exchanges $N$ and $E$. With $k=n=\bits(N)$, a deterministic polynomial-time $N$-only compiler of polynomial-size reversible decoders from a known seed is equivalent to deterministic polynomial-time factorization on the promised inputs.
+\end{proposition}
+\begin{proof}
+Set $d=N\mathbin{\oplus}E$ and $C_N(x)=x\mathbin{\oplus}d$. The mask cancels on the second application. A fast compiler followed by evaluation gives the factors. Conversely, a fast factoring algorithm supplies $E$, after which the mask exchanging any known seed with $E$ is immediate. Existence of a short mask does not provide its efficient calculation.
+\end{proof}
+Under the ordered-prime promise, $N$ determines the factors uniquely. The issue is computational recovery, not information-theoretic ambiguity.
+
+\section{Explicit reversible operations using $N$}
+\subsection{Reversibly removing one operand}
+On $k$-bit words, set $Q_N(0)=0$ and
+\[
+Q_N(v)=\lfloor N/v\rfloor\bmod2^k\quad(v>0),\qquad
+R_N(u,v)=(u\mathbin{\oplus}Q_N(v),v).
+\]
+The unchanged second word determines the same mask in both directions, so $R_N^2=\mathrm{id}$. If $p,q<2^k$, then
+\[
+R_N(p,q)=(0,q),\qquad R_N(0,q)=(p,q).
+\]
+Thus $N$ permits efficient reversible reconstruction of either operand while the other remains. Replacing the remaining unknown operand by an efficiently known final state is a further requirement. This is a reversible mathematical map, not an asserted ancilla-free synthesis of division.
+
+\subsection{The unique bounded factor edge}
+On odd residues modulo $M=2^{2k}$, define
+\[
+F_N(u)=Nu^{-1}\pmod M.
+\]
+It satisfies $F_N^2=\mathrm{id}$. If $p,q<2^k$ and
+$W=\{u:2\le u<2^k,\ u\text{ odd}\}$, exactly one two-cycle has both endpoints in $W$: $p\leftrightarrow q$. Indeed, $u,v\in W$ and $uv\equiv N\pmod M$ imply $uv=N$, because both products lie strictly between $0$ and $M$.
+
+For $N=143$, $k=4$, the partners of $3,5,7,9,11,13,15$ modulo $256$ are $133,131,57,215,13,11,129$. Only $11\leftrightarrow13$ stays in the window. Edges are efficient to evaluate; locating that edge is still a search problem.
+
+At modulus $2^j$, there are exactly $2^{j-1}$ ordered pairs of compatible odd residues: each odd first residue has one inverse partner. The supplied forced-partner-bit recurrence consequently leaves one freely chosen operand bit at each lifting level unless another constraint eliminates it. This counts modular compatibility and is not a lower bound on every algorithm using the full $N$.
+
+\subsection{A division-based involution}
+Let $H_N:\{1,\ldots,N\}\to\{1,\ldots,N\}$ be $H_N(x)=\lfloor N/x\rfloor$ and let $\mathcal Q_N$ be its image. Then $H_N^3=H_N$, so $H_N^2=\mathrm{id}$ on $\mathcal Q_N$. To prove this, set $a=H_N(x)$, $b=H_N(a)$. From $ax\le N$ and $ab\le N$, obtain $b\ge x$ and $H_N(b)\ge a$. Monotonic decrease gives the reverse inequality.
+
+The defect $D_N(x)=N-xH_N(x)$ is invariant on this domain. For $N=pq$ its zero-defect states are $1,q,p,N$, in cycles $1\leftrightarrow N$ and $q\leftrightarrow p$. Starting at $N$ stays in the first cycle. With $r=\lfloor\sqrt N\rfloor$, the domain size is $r+\lfloor N/(r+1)\rfloor=\Theta(\sqrt N)$. Enumerating it has not supplied a bit-polynomial selector.
+
+\section{The reversible walk and its exact orbit}
+Compose the modular partner with an even translation. For odd $N$ and $k\ge1$, on odd residues modulo $M=2^k$, put
+\[
+\boxed{T_N(x)=2+Nx^{-1}\pmod M},\qquad
+\boxed{T_N^{-1}(y)=N(y-2)^{-1}\pmod M}.
+\]
+All denominators are odd. Both directions are exact and have polynomial bit complexity using only $N$ and the current state. This map belongs to the established theory of inversive congruential generators \cite{eichenauer,triples,merai}.
+
+\begin{theorem}[Exact orbit class]
+For an odd seed $x_0$, let
+\[
+h_N(x)=N+1-(x-1)^2,\qquad
+s=\min\{k,v_2(h_N(x_0))\},
+\]
+where $v_2(0)=+\infty$. Then
+\[
+\boxed{\Orb_{T_N}(x_0)=\{x\bmod2^k:x\equiv x_0\pmod{2^s}\}},
+\qquad |\Orb_{T_N}(x_0)|=2^{k-s}.
+\]
+\end{theorem}
+\begin{proof}
+The fractional linear matrix is
+\[
+B=\begin{pmatrix}2&N\\1&0\end{pmatrix},\qquad B^2=2B+NI.
+\]
+For $j\ge1$, write $B^{2^j}=a_jI+b_jB$. Initially $a_1=N$, $b_1=2$, and squaring gives
+\[
+a_{j+1}=a_j^2+Nb_j^2,\qquad b_{j+1}=2b_j(a_j+b_j).
+\]
+Induction shows $a_j$ odd and $v_2(b_j)=j$. With odd denominators,
+\[
+T_N^{2^j}(x)-x=\frac{b_jh_N(x)}{a_j+b_jx}.
+\]
+For $j=0$ the displacement is $h_N(x)/x$. When $s<k$, the displacement after $2^j$ steps has valuation $s+j$ until it vanishes modulo $2^k$.
+
+In particular, $T_N^{2^{k-1}}$ is the identity on odd residues. Every period is a power of two, and the least one at $x_0$ is $2^{k-s}$. If $s=k$, the point is fixed.
+
+Reduction modulo $2^s$ commutes with $T_N$, and $T_N(x_0)\equiv x_0\pmod{2^s}$. Thus the orbit lies in that residue class. Its period equals the class's cardinality, proving equality.
+\end{proof}
+Fractions in the proof can be interpreted in the $2$-adic integers before reduction. Truncating the valuation at $k$ makes it independent of the chosen integer representative. The identity
+\[
+h_N(T_N(x))=-N\,h_N(x)/x^2
+\]
+also shows directly that this truncated valuation is an orbit invariant.
+
+\section{A public seed guarantees coverage}
+Choose $k=\bits(N)$, so both factors are below $2^k$, and let
+\[
+\sigma(N)=
+\begin{cases}3,&N\equiv7\pmod8,\\1,&\text{otherwise}.\end{cases}
+\]
+\begin{corollary}
+For every odd distinct-prime semiprime, the orbit of $\sigma(N)$ contains at least one prime factor.
+\end{corollary}
+\begin{proof}
+If $N\equiv1\pmod4$, seed $1$ has $s=1$ and visits every odd residue. If $N\equiv3\pmod8$, seed $1$ has $s=2$ and visits exactly $1\pmod4$. If $N\equiv7\pmod8$, seed $3$ has $h_N(3)=N-3\equiv4\pmod8$ and visits exactly $3\pmod4$. In the last two cases the prime factors occupy opposite odd classes modulo $4$.
+\end{proof}
+The respective orbit lengths are $2^{k-1}$ or $2^{k-2}$, potentially exponential in the input bit length. This does not prove an exponential lower bound on the first informative step; it also does not establish a polynomial bound.
+
+\subsection{A smaller domain suffices for a gcd witness}
+The same public seed works with $2^k>3\sqrt N$ if success means finding $x$ with $1<\gcd(x,N)<N$. The smaller prime $q$ is below $\sqrt N$. In a full odd orbit, $q$ appears. In a selected odd class modulo $4$, one of $q,3q$ appears, and both lie below $2^k$. Since $p>q\ge3$ implies $p\ge5$, both witnesses have gcd $q$ with $N$. Choosing the smallest such power of two gives $O(\sqrt N)$ states. This improves the domain-size bound but remains exponential in $\log N$ and does not improve the standard trial-division exponent.
+
+\subsection{Fast jumps and inverse coordinates}
+For a specified nonnegative $t$, compute
+\[
+B^t=\begin{pmatrix}a&b\\c&d\end{pmatrix}\pmod{2^k},
+\qquad T_N^t(x)=(ax+b)(cx+d)^{-1}\pmod{2^k}.
+\]
+Binary powering takes $O(\log(t+1))$ modular matrix multiplications. The denominator is odd. Since $\det B=-N$ is odd, inverse powers give reverse jumps as well. For $t<2^k$, this costs polynomial time in $k$ without visiting intermediate states.
+
+For a fixed seed and $m=k-s$, $t\mapsto T_N^t(x_0)$ is a bijection from $\mathbb Z/2^m\mathbb Z$ to its orbit. Its inverse is also efficient. Given a target $y$ in the orbit, at stage $j$ maintain $z=T_N^t(x_0)\equiv y\pmod{2^{s+j}}$. The jump $T_N^{2^j}$ changes bit $s+j$ while preserving lower bits, by the displacement formula. Apply it precisely if that bit disagrees with $y$, adding $2^j$ to $t$. After $m$ stages $z=y$. This uses at most $k$ matrix-power jumps.
+
+The factor's coordinate remains unknown. Computing the coordinate of a supplied $p$ is different from selecting that coordinate from $N$ alone.
+
+\section{What the orbit coordinate preserves}
+\begin{theorem}[Exact low-bit correspondence]
+Write $F(t)=T_N^t(x_0)$ and $m=k-s$. If $t,u$ are distinct indices modulo $2^m$, then, with valuations taken modulo $2^k$,
+\[
+\boxed{v_2\bigl(F(t)-F(u)\bigr)=s+v_2(t-u).}
+\]
+Consequently $t\mapsto (F(t)-x_0)/2^s\pmod{2^m}$ is a bijective $2$-adic isometry. The first $j$ index bits and the first $j$ variable state bits determine one another.
+\end{theorem}
+\begin{proof}
+The map preserves the valuation of differences, since
+$T_N(x)-T_N(y)=-N(x-y)/(xy)$ and $N,x,y$ are odd. Moreover $h_N$ has the same valuation $s$ throughout the orbit. Write $t-u=2^jv$ modulo $2^m$, with $v$ odd and $0\le j<m$. At every orbit point the jump by $2^j$ has displacement of valuation exactly $s+j$, by the matrix formula. Modulo $2^{s+j+1}$ this displacement is exactly $2^{s+j}$. Composing an odd number of these jumps therefore changes that bit and preserves every lower bit. This proves the formula, and dividing by $2^s$ gives the isometry statement. For $m=0$ the singleton correspondence is immediate.
+\end{proof}
+
+More explicitly, for $Z(t)=(F(t)-x_0)/2^s\pmod{2^m}$,
+\[
+\operatorname{bit}_j Z(t)=\operatorname{bit}_j t\mathbin{\oplus}
+\alpha_j(t\bmod2^j),\qquad \alpha_j(r)=\operatorname{bit}_j Z(r).
+\]
+Every specified value of $\alpha_j$ is efficiently computable; its full truth table need not be short. The coordinate system permits fast exact navigation while preserving precisely the same low-bit distinctions. A useful selector must connect these bits to further constraints from the known product.
+
+\begin{proposition}[Factor-gap signature]
+For $N=pq$ and $d=p-q$,
+\[
+h_N(p)=p(2-d),\qquad h_N(q)=q(2+d),
+\]
+and
+\[
+T_N(p)\equiv q+2,\qquad T_N(q)\equiv p+2\pmod{2^k}.
+\]
+The exact factor periods are
+\[
+P_p=\frac{2^k}{\gcd(2^k,d-2)},\qquad
+P_q=\frac{2^k}{\gcd(2^k,d+2)}.
+\]
+If $N\equiv1\pmod4$, both factor orbit valuations are $1$. If $N\equiv3\pmod4$, exactly one has valuation $2$ and the other has valuation at least $3$, before truncation at $k$.
+\end{proposition}
+\begin{proof}
+Substitute $pq$ for $N$ in $N+2x-x^2$ and in $T_N$. The period formula follows from the orbit theorem. When $N\equiv1\pmod4$, the factors have the same residue modulo $4$, so $4\mid d$ and both $d-2,d+2$ have valuation $1$. Otherwise $d\equiv2\pmod4$; the two numbers $d-2,d+2$ are consecutive multiples of $4$, exactly one divisible by $8$. The zero case uses $v_2(0)=+\infty$.
+\end{proof}
+
+\begin{corollary}[Short factor periods give a short gap list]
+Assume $p,q<2^k$ and one factor has period at most $L=2^r$, $0\le r\le k$. There is an explicit list of at most $2L$ positive gaps whose square-discriminant tests recover the factors in $O(L\,\operatorname{poly}(k))$ bit operations.
+\end{corollary}
+\begin{proof}
+The period formula forces $d\equiv2$ or $-2\pmod{2^k/L}$. Each residue has at most $L$ representatives in $0<d<2^k$. Enumerate their union and test whether $d^2+4N=S^2$. A square with the required parity gives proposed values $p'=(S+d)/2$ and $q'=(S-d)/2$. Accept only if $1<q'<p'<2^k$ and $p'q'=N$. The true gap is in the list. Under the distinct-prime semiprime promise, no extra primality test is required.
+\end{proof}
+This is a conditional positive result: the promise of a short factor period gives a short list. It is the elementary discriminant method under an explicit gap-congruence promise, not a general fast-factoring theorem. For $N=6179$, $k=8$, and $L=2$, the list is $\{2,126,130,254\}$. Only $130$ gives $130^2+4N=204^2$, recovering $167$ and $37$; their periods are $2$ and $64$.
+
+\section{Using both ends of the multiplication}
+The full $N$ can restrict high prefixes as well as low residues. The following elementary results give a concrete measure of the unresolved information in a proposed compressed state.
+
+\begin{proposition}[Quotient envelope]
+If $N=pq$ with positive integers $p,q$ and $1\le L\le q\le U$, then
+\[
+A=\lceil N/U\rceil\le p\le\lfloor N/L\rfloor=B.
+\]
+For any positive integer $H$, if $\lfloor A/H\rfloor=\lfloor B/H\rfloor=t$, then $\lfloor p/H\rfloor=t$. Also
+\[
+B-A\le\frac{N(U-L)}{LU}.
+\]
+\end{proposition}
+\begin{proof}
+Divide $L\le q\le U$ into the positive number $N$, then round the endpoints inward. The prefix conclusion follows by monotonicity. Finally $B-A\le N/L-N/U$.
+\end{proof}
+
+For integers $L\le U$, modulus $m>0$ and residue $r$, let
+\[
+C(L,U;r,m)=\max\left(0,
+\left\lfloor\frac{U-r}{m}\right\rfloor-
+\left\lceil\frac{L-r}{m}\right\rceil+1\right).
+\]
+This is exactly the number of integers in the interval with residue $r$.
+
+\begin{theorem}[Completion from residue boxes]
+Suppose an $N$-only construction produces a finite family of boxes
+\[
+q\in[L_i,U_i],\ q\equiv r_i\pmod{m_i},\qquad
+p\in[A_i,B_i],\ p\equiv s_i\pmod{m_i},
+\]
+with positive factor intervals, $m_i>0$, and $r_is_i\equiv N\pmod{m_i}$. Assume that the family contains the true ordered pair. Define
+\[
+a_i=C(L_i,U_i;r_i,m_i),\qquad b_i=C(A_i,B_i;s_i,m_i).
+\]
+At most
+\[
+\boxed{Q=\sum_i\min(a_i,b_i)}
+\]
+candidate quotient checks suffice for complete recovery. If the family has $b$ boxes, its construction costs $T_{\mathrm{build}}$, and every integer involved has $O(n)$ bits, a schoolbook arithmetic bound is
+\[
+T_{\mathrm{build}}+O\bigl((b+Q)n^2\bigr).
+\]
+\end{theorem}
+\begin{proof}
+For each box enumerate the smaller of its two residue-compatible coordinate sets. A proposed positive factor has at most one exact partner, given by division of $N$. Check the remainder, the partner interval and residue, and $1<q'<p'$ for the distinct-prime semiprime application. The true coordinate appears in the true box. Each check needs a bounded number of arithmetic operations on $O(n)$-bit integers. The exact residue counts and the first compatible coordinate are computed by integer division.
+\end{proof}
+If both interval widths are below $m_i$, each box has at most one candidate in each coordinate. Empty boxes can be discarded immediately. A polynomial number of such boxes gives polynomial completion only if constructing a complete family also has polynomial cost. The sum $Q$ accounts for unresolved coordinates inside stored boxes and avoids the unnecessary Cartesian-product cost $\sum_i a_ib_i$.
+
+\begin{proposition}[A narrow product window forces the carry]
+Let $q\in[L,U]$, $p\in[A,B]$ be positive integer intervals, and assume
+\[
+LA\le N\le UB,\qquad UB-LA<m,\qquad pq\equiv N\pmod m.
+\]
+Then $pq=N$.
+\end{proposition}
+\begin{proof}
+Both $pq$ and $N$ lie in $[LA,UB]$. Their difference is a multiple of $m$ with absolute value less than $m$, so it is zero.
+\end{proof}
+For $m=2^j$, known low product bits and a sufficiently narrow high product interval force every remaining product bit. This is a stopping certificate, not a guarantee that an adequate box is cheap to find. The strict inequality is necessary: the interval $[9,25]$ has width $16$ and contains distinct integers $9,25$ congruent modulo $16$.
+
+\subsection{A complete small mixed-end example}
+Take $N=8051$ and the promise that both factors have seven bits. With $p>q$, the known product gives $64\le q\le89$. Partition this into intervals with four integers. For example $80\le q\le83$ forces $97\le p\le100$, and hence the high prefix $\lfloor p/8\rfloor=12$.
+
+Modulo $8$, $N\equiv3$ and the odd partner residues are $1\mapsto3$, $3\mapsto1$, $5\mapsto7$, $7\mapsto5$. In the example box the odd branches are $(q,p)=(81,99)$ and $(83,97)$; their products are $8019$ and $8051$. Across all seven boxes there are 13 initial odd $q$ candidates; the partner envelope and residue eliminate $69,73,75,79$, leaving nine exact checks and the unique solution $(p,q)=(97,83)$. Neither factor is supplied to the propagation procedure. This bounded example establishes correctness, without an asymptotic speedup claim.
+
+\section{A precise limitation of low-product-only selection}
+The graph modulo $M$ depends only on $N\bmod M$. The following bound identifies information that this graph by itself cannot distinguish.
+
+\begin{theorem}[Disjoint witnesses in one public signature]
+Let $M=2^k$, $k\ge3$, and let $\mathcal P$ be the odd primes in $[M/2,M)$, with $\ell=|\mathcal P|$. Group all unordered distinct pairs $\{p,q\}\subset\mathcal P$ by
+\[
+\bigl(pq\bmod M,\ \bits(pq)\bigr).
+\]
+Within a bucket of $b$ pairs, the pairs have disjoint prime endpoints. Any set $S\subseteq\{0,\ldots,M-1\}$ chosen using only this signature and $k$, and guaranteed to contain a proper nontrivial gcd witness for every product in the bucket, has $|S|\ge b$. This bound is attained by choosing one prime endpoint from each pair. Some bucket has
+\[
+b\ge\left\lceil\binom{\ell}{2}/M\right\rceil.
+\]
+\end{theorem}
+\begin{proof}
+If two pairs in one bucket share $p$, then $pq_1\equiv pq_2\pmod M$. The odd $p$ is invertible modulo $M$, so $q_1\equiv q_2\pmod M$. Both partners are in $[M/2,M)$, giving equality. Thus the pairs form a matching.
+
+For a product $pq$ in this range, every positive $x<M$ divisible by $p$ must equal $p$, because $2p\ge M$; the same holds for $q$. A proper nontrivial gcd witness is therefore precisely one of these two endpoints. The value $x=0$ has gcd $pq$ and is not such a witness. Disjoint pairs require distinct witnesses, giving the bound and its attainment.
+
+There are at most $M/2$ odd residues and two possible product bit lengths, $2k-1$ and $2k$. Pigeonhole counting over at most $M$ signatures proves the final inequality.
+\end{proof}
+The same lower bound applies to a list of indices in a common public-seed orbit: the signature determines the entire graph, and each index names the same state for every member of its bucket. This is a restriction on the information allowed to construct the list. An algorithm using higher bits of $N$, or other computations on the full $N$, is outside the hypothesis. It is not a general factoring lower bound, and the existential endpoint choice does not supply an efficient list constructor.
+
+If an additional summary takes at most $2^a$ values and each summary permits at most $K$ candidates, the same counting proof gives
+\[
+\boxed{2^aK\ge\binom{\ell}{2}/M.}
+\]
+There are at most $M2^a$ information classes, each covering at most $K$ disjoint pairs. This quantifies the tradeoff between additional distinguishing information and an explicit candidate list.
+
+Rosser and Schoenfeld prove $\pi(2x)-\pi(x)>3x/(5\log x)$ for $x\ge20.5$ \cite[Corollary 3, equation (3.8)]{rosser}. Because $M$ and $M/2$ are nonprime powers of two for $k\ge3$, this gives
+\[
+\ell>\frac{3M}{10\log(M/2)}\qquad(k\ge6).
+\]
+Consequently the worst signature needs $\Omega(2^k/k^2)$ candidates without additional information, and the summary/list tradeoff implies
+\[
+a+\log_2 K\ge k-2\log_2 k-O(1).
+\]
+These asymptotic consequences retain exactly the restricted-information hypotheses above.
+
+For a concrete example, $2419=59\cdot41$ and $2867=61\cdot47$ both have 12 bits and are $51\pmod{64}$. Their seed-$1$ orbit modulo $64$ is identical, but its useful factor states occur at indices $10$ and $11$, respectively. No state below $64$ is a proper gcd witness for both products.
+
+\section{Bounded exact experiments}
+The companion Python program uses fixed small synthetic domains and no external target. Orbit routines receive $N$ and a public seed; generated factors are used separately for verification. All checks below were rerun successfully.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}\toprule
+Object & Scope/count & Result\\\midrule
+Odd prime pairs $p>q$, $p,q<256$ & 1,378 pairs & All passed\\
+Quotient involution and defect & 269,554 states & All passed\\
+Modular partner involution & 32,640 states & All passed\\
+Unique partner-bit extensions & 65,280 extensions & All passed\\
+Orbit theorem: odd $N<128$, $1\le k\le8$ & 16,320 states & All passed\\
+Cycles in the preceding complete domain & 1,408 cycles & Exact class/period\\
+Matrix jumps versus sequential iteration & 100 cases & Exact agreement\\
+Quotient XOR erasure and recovery & 1,378 pairs & Exact agreement\\\bottomrule
+\end{tabularx}
+\end{center}
+For all 136 distinct pairs of odd primes below 64, with $k=\bits(N)$, two success conditions were measured separately. An endpoint hit is a state equal to $p$ or $q$. A gcd extraction is a state with a proper nontrivial gcd, including a multiple of a factor.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}\toprule
+Public seed & Endpoint hits & Gcd extractions\\\midrule
+Always $1$ & 103/136 & 134/136\\
+$\sigma(N)$ above & 136/136 & 136/136\\\bottomrule
+\end{tabular}
+\end{center}
+For the adaptive seed, the maximum measured first endpoint index was 902; the maximum first gcd index was 122. These are finite-orbit checks, not cryptographic-size benchmarks or timing comparisons.
+
+For $N=77$, $M=128$, seed $1$ gives
+\[
+1\longrightarrow79\longrightarrow37\longrightarrow11,
+\]
+and $77/11=7$. The inverse formula retraces this path.
+
+For $N=143$, seed $1$ visits exactly $1\pmod{16}$, so neither $11$ nor $13$ appears. Nevertheless, the first states $1,145,33$ yield $\gcd(33,143)=11$ at step 2. Adaptive seed $3$ has a gcd success at state $187$, step 2, and reaches the exact factor $11$ at step 30. A claim that the original seed can never reveal a factor would be false.
+
+For $N=1073=37\cdot29$, the first exact factor appears at step 902, but state $1369=37^2$ gives a gcd extraction at step 4. Endpoint delay must not be confused with extraction delay.
+
+The additional selector controls check the publication's further results on fixed domains:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}Xr@{}}\toprule
+Object & Recorded checks\\\midrule
+Inverse orbit coordinates, every odd $N\bmod2^k$, $1\le k\le8$ & 21,845 targets\\
+Complete cycles in that domain & 1,024 cycles\\
+Representative state/rank isometry comparisons & 3,979 each\\
+Compatible residue boxes & 75,500 boxes\\
+Exact quotient completion within those boxes & 23,400 checks\\
+Strict product-window congruence certificates & 9,028 certificates\\
+Short-period identities for prime operands below 256 & 2,756 factor periods\\
+Gap discriminant comparisons over the fixed promise catalog & 788,216 checks\\\bottomrule
+\end{tabularx}
+\end{center}
+Every assertion passed. In the balanced-prime bucket catalog, the maximum bucket sizes for $k=6,8,10,12$ are respectively $2,4,9,21$. Each is the exact minimum shared witness-list size for that bucket. The catalog at $k=12$ covers all 32,385 distinct pairs of the 255 primes in $[2048,4096)$.
+
+An explicit acceptance regression uses $N=15$ and gaps $2,14$. Both discriminants are squares, but the second gives the trivial pair $(15,1)$ and is rejected. The accepted pair is $(5,3)$. Complete fixed-domain specifications, per-example records, source hashes, and reproduction commands accompany the paper.
+
+\section{A sufficient condition for fast recovery}
+Bennett distinguishes input-preserving reversible simulation from clean reversible replacement \cite{bennett}. Chau and Lo connect efficient inversion to known output configurations \cite{chaulo}. Here is a direct sufficient condition for the present question.
+\begin{theorem}[Enumerable reverse boundary states]
+Suppose an $N$-only algorithm constructs a reversible circuit $U_N$ with
+\[
+U_N(\operatorname{enc}(p,q),0^a)=(y(N),g_N),
+\]
+where $y(N)$ is efficiently known. Suppose another $N$-only algorithm outputs a list $L_N$ containing $g_N$. Polynomial bounds on construction, list generation, list size and circuit evaluation imply deterministic polynomial-time factor recovery.
+\end{theorem}
+\begin{proof}
+Reverse $U_N$ on $(y(N),g)$ for each $g\in L_N$, then check the prescribed initialization, the decoded conditions $1<q'<p'$, and $p'q'=N$. The correct entry succeeds. The total cost is at most
+\[
+T_{\mathrm{build}}+T_{\mathrm{list}}+|L_N|(T_U+T_{\mathrm{verify}}).
+\]
+\end{proof}
+In particular, $O(\log n)$ unknown boundary bits suffice when their positions and all other state bits are efficiently known. Uniqueness of the correct final state is automatic under the prime promise and does not give an enumeration procedure.
+
+Record separately input-independent construction $T_{\mathrm{build}}$, $N$-specific setup $T_{\mathrm{setup}}(N)$, online time, verification time, stored-index size and peak space. First-answer cost includes setup. Factoring during setup and storing the answer in a mask is part of solving the input.
+
+\section{Research context and paths forward}
+The full-period case $N\equiv1\pmod4$ matches classical inversive-generator results \cite{eichenauer,triples}. The broader fractional linear formulation occurs in \cite{merai}. The specialized orbit theorem was derived and checked here; its novelty has not been established.
+
+Shor is an established positive example of using $N$-dependent reversible arithmetic with an additional global information-extraction method: quantum order finding \cite{shor}. Its standard form is a probabilistic quantum algorithm with verification, not a deterministic classical inverse. Hittmeir's modular-hyperbola and structured subset-sum work is relevant to compressing candidate sets \cite{hittmeir}; a reduction alone does not supply a fast solver.
+
+The next proof obligations are concrete:
+\begin{enumerate}
+\item \textbf{Index selection.} Given $N$, select a factor-revealing index $t$ with a proved total bit-complexity bound. Evaluation at any specified index is already efficient.
+\item \textbf{Boundary compression.} For a specified reversible multiplication schedule, generate a polynomial-size list of final states from $N$, including the correct one. For residue boxes, bound both $T_{\mathrm{build}}$ and $\sum_i\min(a_i,b_i)$.
+\item \textbf{Nonlocal constraints.} Combine the forced-partner-bit recurrence with high-prefix quotient envelopes and the exact product-window certificate. The restricted-signature bound shows why further distinguishing information is necessary for short explicit lists in that model.
+\item \textbf{Global observables.} Identify an efficiently computable orbit statistic strong enough to locate an arithmetic event. A complete cycle description or equidistribution is not automatically a locator.
+\item \textbf{Formalization.} Connect the checked algebraic and divisibility core to finite modular orbit classes and their cardinalities. Then formalize the information/list tradeoff and residue-box completion costs. Keep the efficient-selector statement separately as an open problem.
+\end{enumerate}
+This investigation proves an exact reversible framework, known-seed coverage, fast coordinate operations, conditional gap compression, and precise completion criteria. It has not proved that factors can be selected in polynomial time for general inputs.
+
+\section{Formal proof scope and reproducibility}
+The companion Lean project contains 26 general theorems, pinned to Lean 4.35.0 and mathlib v4.35.0. It checks quotient-controlled XOR erasure and recovery, the partner involution, explicit translated-inverse witnesses, the denominator-cleared invariant and displacement identities, exact dyadic matrix coefficient divisibility, factor-gap and discriminant identities, the narrow product-window certificate, the public seed's operand residue coverage, and reverse-boundary candidate-list completeness. The public seed result concerns residues; its connection to actual orbit reachability is supplied by the written orbit theorem.
+
+For the coefficient induction the formalization uses the change of variable $z=x-1$ and the conjugate matrix
+\[
+C=\begin{pmatrix}1&N+1\\1&1\end{pmatrix}.
+\]
+Writing $C^{2^j}=\left(\begin{smallmatrix}a_j&(N+1)b_j\\b_j&a_j\end{smallmatrix}\right)$, its coefficients start at $(1,1)$ and square by
+$a_{j+1}=a_j^2+(N+1)b_j^2$, $b_{j+1}=2a_jb_j$.
+General induction proves that $a_j$ is odd and $b_j=2^jw_j$ with $w_j$ odd. The checked matrix-power equality ensures these are the coefficients of the actual powers, rather than an unrelated recurrence.
+
+Every theorem in the companion has a terminal axiom audit; dependencies are restricted to the standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The source and receipts identify the exact coverage. The full modular orbit/cardinality theorem, the isometry theorem, the candidate-list lower bound, and bit-complexity claims remain written proofs. The Python controls are independent finite checks, not a formal refinement proof of Python execution. Reproduction instructions and source hashes are distributed with the paper.
+
+\begin{thebibliography}{9}\small
+\bibitem{bennett} C. H. Bennett, \emph{Time/Space Trade-Offs for Reversible Computation}, SIAM Journal on Computing 18(4), 766--776 (1989). \url{https://doi.org/10.1137/0218053}.
+\bibitem{chaulo} H. F. Chau and H.-K. Lo, \emph{One-way Functions In Reversible Computations}, arXiv:quant-ph/9506012, revised 1996. \url{https://arxiv.org/abs/quant-ph/9506012}.
+\bibitem{eichenauer} J. Eichenauer, J. Lehn and A. Topuzo\u{g}lu, \emph{A nonlinear congruential pseudorandom number generator with power of two modulus}, Mathematics of Computation 51(184), 757--759 (1988). \url{https://doi.org/10.1090/S0025-5718-1988-0958641-1}.
+\bibitem{triples} J. Eichenauer-Herrmann and H. Niederreiter, \emph{Inversive congruential pseudorandom numbers: distribution of triples}, Mathematics of Computation 66(220), 1629--1644 (1997). \url{https://doi.org/10.1090/S0025-5718-97-00867-3}.
+\bibitem{merai} L. M\'erai and I. E. Shparlinski, \emph{Distribution of short subsequences of inversive congruential pseudorandom numbers modulo $2^t$}, arXiv:1812.08837v2 (2019). \url{https://arxiv.org/abs/1812.08837}.
+\bibitem{shor} P. W. Shor, \emph{Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer}, arXiv:quant-ph/9508027, revised 1996. \url{https://arxiv.org/abs/quant-ph/9508027}.
+\bibitem{hittmeir} M. Hittmeir, \emph{Integer Factorization as Subset-Sum Problem}, arXiv:2205.10074, revision November 9, 2026; Journal of Number Theory (2023). \url{https://arxiv.org/abs/2205.10074}.
+\bibitem{rosser} J. B. Rosser and L. Schoenfeld, \emph{Approximate formulas for some functions of prime numbers}, Illinois Journal of Mathematics 6(1), 64--94 (1962), Corollary 3, equation (3.8). \url{https://doi.org/10.1215/ijm/1255631807}.
+\bibitem{atlas} Dom the Developer, \emph{Exact Routes for Reverse Prime Multiplication}, research manuscript and verification artifacts (2026). \url{https://domthedeveloper.com/math/problems/rsa/papers/reverse-route-atlas/}.
+\end{thebibliography}
+\end{document}

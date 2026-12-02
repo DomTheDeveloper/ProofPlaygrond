@@ -2,7 +2,13 @@
 
 ## Main papers
 
-[The six-paper collection](main/) brings together binary restoration, prime-product hulls, power-sum fibers, small-width reversible circuits, full-period barriers, and geometric aggregation. Each has a PDF, editable LaTeX, and an explicit account of its proof and evidence scope. [Download all six](main/rsa-main-papers.zip) · [Reading page](https://domthedeveloper.com/math/problems/rsa/main/)
+[The seven-paper collection](main/) brings together binary restoration, prime-product hulls, power-sum fibers, small-width reversible circuits, full-period barriers, geometric aggregation, and known-product reversible dynamics. Each has a PDF, editable LaTeX, and an explicit account of its proof and evidence scope. [Download all seven](main/rsa-main-papers.zip) · [Reading page](https://domthedeveloper.com/math/problems/rsa/main/)
+
+## Knowing N: exact reversible dynamics
+
+[Knowing N: Exact Reversible Dynamics and the Missing Factor Selector](main/known-n-reversibility/) · [PDF](main/known-n-reversibility/paper.pdf) · [LaTeX](main/known-n-reversibility/paper.tex) · [Lean](main/known-n-reversibility/lean/) · [Exact controls](main/known-n-reversibility/verification/)
+
+Complete orbit classification, a public seed with factor coverage, efficient jumps and inverse coordinates, and an exact low-bit correspondence. New conditional results give short-gap recovery and completion from mixed high-bit and low-bit boxes. A matching argument bounds candidate lists restricted to a low-product signature. The 26 Lean theorems certify the algebraic core and product-window certificate; full modular orbit formalization and efficient general selection remain open.
 
 ## Exact degree laws and optimal autonomous routes
 
