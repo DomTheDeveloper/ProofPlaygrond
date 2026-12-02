@@ -109,6 +109,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [Exact Degree Laws and Optimal Autonomous Routes](problems/rsa/papers/reverse-route-followup/) · [PDF](problems/rsa/papers/reverse-route-followup/paper.pdf) · [Lean](problems/rsa/lean/projects/reverse-route-followup/) — Complete all-width written degree classification, a Lean-verified five-bit current-word decoder, and the exact 316-edge optimum across all 32 constant codes for the smaller prime two. The efficient uniform selector remains open.
+
 - [Exact Routes for Reverse Prime Multiplication](problems/rsa/papers/reverse-route-atlas/) · [PDF](problems/rsa/papers/reverse-route-atlas/paper.pdf) · [Lean](problems/rsa/lean/projects/reverse-route-atlas/) · [Route atlas](problems/rsa/artifacts/reverse-route-atlas/) — Complete bounded shortest-path catalogs, a verified optimal three-bit current-word decoder, and all-width next-bit lifting. Efficient general factor selection remains open.
 
 - [Reversible Prime-Pair Graphs](problems/rsa/papers/reversible-prime-graphs/) · [PDF](problems/rsa/papers/reversible-prime-graphs/paper.pdf) · [LaTeX](problems/rsa/papers/reversible-prime-graphs/paper.tex) · [Lean](problems/rsa/papers/reversible-prime-graphs/lean/) — Universal reversible existence, complete cost accounting, and 21,488 bounded strict-prime-pair checks; no GNFS advantage claimed.

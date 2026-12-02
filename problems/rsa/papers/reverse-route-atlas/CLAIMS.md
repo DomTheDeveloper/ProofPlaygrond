@@ -27,7 +27,7 @@ the published verifier. A measurement is not promoted to a universal theorem.
 | Full catalog and explicit path counts | Complete finite Python audit | Builder, data manifests, reproduction logs |
 | Minimum finite ANF degrees and held-out accuracies | Exact GF(2) audit and specified finite holdout | `anf_audit/` |
 | Fixed ordinary bivariate polynomial degree at least `m-1` on all pairs of `m` primes | Written proof | Paper; no Lean claim |
-| Exact three-case formula for partner ANF degree at every width | Conjecture | Exhaustive evidence through precision eight; no proof |
+| Exact three-case formula for partner ANF degree at every width | Resolved in the follow-up by a complete written proof; final Lean links remain | [Follow-up proof and scope](../reverse-route-followup/CLAIMS.md); the original PDF records the earlier conjecture |
 | Uniform efficient selector of the correct factor mask | Open | Neither uniqueness, short route length, nor finite fitting proves this |
 
 The full modular partner map takes a *chosen* odd operand as input. Its

@@ -4,6 +4,12 @@
 
 [The six-paper collection](main/) brings together binary restoration, prime-product hulls, power-sum fibers, small-width reversible circuits, full-period barriers, and geometric aggregation. Each has a PDF, editable LaTeX, and an explicit account of its proof and evidence scope. [Download all six](main/rsa-main-papers.zip) · [Reading page](https://domthedeveloper.com/math/problems/rsa/main/)
 
+## Exact degree laws and optimal autonomous routes
+
+[Exact Degree Laws and Optimal Autonomous Routes for Prime Multiplication](papers/reverse-route-followup/) · [PDF](papers/reverse-route-followup/paper.pdf) · [LaTeX](papers/reverse-route-followup/paper.tex) · [Lean](lean/projects/reverse-route-followup/) · [Code](code/reverse-route-followup/) · [Data and receipts](artifacts/reverse-route-followup/)
+
+The follow-up proves the observed all-width Boolean-degree classification in writing and constructs a complete five-bit decoder using only its current ten-bit word. All 55 routes are shortest, use 316 active edges, and finish within nine steps. Lean proves the exact 316 optimum over all 32 constant codes for the smaller prime two, with the odd-prime code fixed; it also proves all-width endpoint encoding and the four modular graph classes under odd multiplicative relabelling. The 225 new public Lean theorems include components of the degree argument, whose final formal links are explicitly listed. Efficient uniform factor selection remains open.
+
 ## Exact routes and the next-bit equation
 
 [Exact Routes for Reverse Prime Multiplication](papers/reverse-route-atlas/) · [PDF](papers/reverse-route-atlas/paper.pdf) · [LaTeX](papers/reverse-route-atlas/paper.tex) · [Lean project](lean/projects/reverse-route-atlas/) · [Reproduction code](code/reverse-route-atlas/) · [Data and receipts](artifacts/reverse-route-atlas/)

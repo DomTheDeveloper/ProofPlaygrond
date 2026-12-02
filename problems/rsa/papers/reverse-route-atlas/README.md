@@ -59,8 +59,10 @@ they are not reversible-circuit gate counts.
 
 The next-bit rule is constructive: after choosing one operand extension bit,
 the other is uniquely determined. The free first bit remains unresolved in
-general. The exact all-width Boolean-degree pattern and a uniformly efficient
-general mask selector remain conjectural.
+general. The [follow-up paper](../reverse-route-followup/) now proves the exact all-width
+Boolean-degree pattern in writing and gives a Lean-verified five-bit decoder.
+The uniformly efficient general mask selector remains open. The original PDF
+is preserved as the earlier research snapshot.
 
 ## Exhaustive measured coverage
 

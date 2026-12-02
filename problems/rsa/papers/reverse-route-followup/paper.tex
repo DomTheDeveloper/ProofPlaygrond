@@ -1,0 +1,919 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.87in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem,fancyhdr,hyperref}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,
+  urlcolor=MidnightBlue,pdftitle={Exact Degree Laws and Optimal Autonomous Routes for Prime Multiplication},pdfauthor={Dom the Developer}}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Exact Degree Laws and Autonomous Routes}
+\fancyhead[R]{\small Dom the Developer}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\adeg}{\operatorname{deg}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{\LARGE\bfseries Exact Degree Laws and Optimal Autonomous Routes\\
+  for Prime Multiplication\\[5pt]
+  \large\mdseries A Five-Bit Construction and Four Modular Graph Templates}
+\author{Dom the Developer}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+For every $k\ge3$, we prove the exact algebraic-normal-form degree
+of the odd modular-partner map $p\mapsto Np^{-1}\bmod 2^k$. Its degree is
+$\max(1,k-3)$, $\max(1,k-4)$, or $\max(1,k-5)$ according to three residue
+classes of the odd target. A principal-unit normalization, an involution,
+and a quarter-period translation produce the decisive invariant remainder.
+We also classify the partner graphs under odd multiplicative relabellings:
+there are four classes, determined by $N\bmod8$, and exactly four fixed
+residues precisely when $N\equiv1\bmod8$.
+
+For autonomous one-bit routing, we exhibit one function of a current ten-bit
+word that decodes every product of two distinct primes below $32$. The
+encoding $q=2\mapsto30$ gives 55 disjoint shortest routes, 316 active edges,
+371 occupied words, and at most nine steps. This aggregate is optimal over
+all 32 constant replacements of the code for two, with the odd-prime code
+$q-1$ fixed. The previous zero-code encoding has exact optimum 330.
+Lean checks the finite decoders and lower bounds, the general encoding,
+and the modular graph structure. The degree law has a complete written
+proof supported by Lean components; its full bit-coordinate-to-ANF
+connection is not yet assembled in Lean. These results do not provide
+a uniformly efficient factor selector.
+\end{abstract}
+
+\section{Objects, costs, and scope}\label{sec:model}
+
+This article develops the low-bit route program of the preceding
+atlas~\cite{atlas}. Two objects require different parameters. For modular
+algebra, $k$ is a precision and $N$ is any fixed odd integer; the operand
+$p$ ranges freely over odd residues. For factor routing, $n$ is an operand
+slot width, $b=2^n$, and the promised pairs are
+\[
+ \mathcal P_n=\{(p,q):p,q\text{ prime},\ 2\le q<p<b\}.
+\]
+The product $N=pq$ and its encoded terminal occupy the same $2n$-bit word.
+Squares and products of more than two primes are outside this routing promise.
+
+An autonomous router is a fixed function
+\[
+ T:\{0,\ldots,2^{2n}-1\}\longrightarrow\{0,\ldots,2^{2n}-1\}
+\]
+whose nontrivial transitions flip one bit. It receives the current word
+only. Each promised root must reach its prescribed absorbing terminal.
+There is no retained original product, route identifier, direction flag,
+or phase counter in the mathematical state. The finite transition table
+belongs to the program description, and its synthesis and size must be
+accounted for separately from the number of route steps.
+
+For a family of disjoint routes, the aggregate cost is the sum of their
+lengths, equivalently the number of active edges in the resulting table.
+This is a graph metric. It is not a Boolean gate count, a reversible-circuit
+gate count, or a total-function arrow count including identity transitions.
+The table need not be a permutation: an absorbing terminal can have an
+incoming edge from another word.
+
+\begin{lemma}[Disjointness forced by autonomous termination]\label{lem:disjoint}
+Routes of one deterministic function to different absorbing terminals
+cannot share a word. A terminating route cannot repeat a word before its
+terminal.
+\end{lemma}
+\begin{proof}
+From a shared word, the subsequent orbit is fixed by the function. It
+cannot terminate at two different fixed points. A repeated word before
+termination similarly creates a cycle and prevents later arrival at a new
+terminal.
+\end{proof}
+
+Thus lower bounds for disjoint one-bit walks apply to this autonomous
+model. Conversely, disjoint finite paths give such a function: assign
+each nonterminal word its displayed successor and fix every other word.
+The complete five-bit construction appears in Appendix~\ref{app:routes}.
+
+\section{The exact all-width degree law}\label{sec:degree}
+
+Let
+\[
+ F_{N,k}(p)=Np^{-1}\bmod2^k,\qquad p\text{ odd},\quad N\text{ odd}.
+\]
+The $k-1$ free input bits are $p_1,\ldots,p_{k-1}$; bit zero is fixed at one.
+All bit indices start at zero. Degree means the maximum squarefree
+algebraic-normal-form (ANF) degree of any output coordinate. We use the
+usual Boolean and vectorial degree conventions~\cite[\S2.2.1]{carlet};
+the zero function can be assigned degree zero throughout the bounds below.
+
+\begin{theorem}[Exact partner degree]\label{thm:degree}
+For every $k\ge3$ and every odd integer $N$,
+\[
+ \adeg(F_{N,k})=
+ \begin{cases}
+ \max(1,k-3),&N\bmod8\in\{1,7\},\\
+ \max(1,k-4),&N\bmod16\in\{5,11\},\\
+ \max(1,k-5),&N\bmod16\in\{3,13\}.
+ \end{cases}
+\]
+\end{theorem}
+
+The proof in this section is complete and uniform in $k$. Its modular
+identities, abstract Boolean cancellation, and ANF induction components
+have Lean proofs. The full assembly from the bits of $F_{N,k}$ to the
+formal ANF representation remains a written argument; see
+Section~\ref{sec:formal} for the exact verification boundary.
+
+\subsection{Affine normalization to principal units}
+
+Negation of an odd $k$-bit word fixes its low bit and complements every
+higher bit. Set $s=p_1$ and
+\[
+ p'=(-1)^s p\bmod2^k=1+4x.
+\]
+Then $x_i=p_{i+2}\xor s$. Hence the free input coordinates are in invertible
+affine correspondence with $(s,x)$. For $q=F_{N,k}(p)$, multiplication
+modulo four gives $t=q_1=N_1\xor s$. Normalize the output by
+\[
+ q'=(-1)^tq\bmod2^k=1+4y.
+\]
+Put, as signed integers,
+\[
+ M=(-1)^{N_1}N=1+4a,\qquad m=k-2.
+\]
+Expanding $p'q'\equiv M\pmod{2^k}$ and dividing the resulting congruence by
+four gives
+\begin{equation}
+ x+y+4xy\equiv a\pmod{2^m},\qquad
+ y=G_{a,m}(x):=\frac{a-x}{1+4x}\pmod{2^m}.\label{eq:principal}
+\end{equation}
+The denominator is odd, so the partner is unique. In these coordinates,
+the full map is
+\[
+ (s,x)\longmapsto(N_1\xor s,G_{a,m}(x)).
+\]
+Invertible affine substitutions preserve vectorial degree: substitution
+does not increase degree, and the inverse substitution gives the reverse
+inequality. Consequently
+\begin{equation}
+ \adeg(F_{N,k})=\max(1,\adeg(G_{a,m})).\label{eq:degree-normalization}
+\end{equation}
+
+The residue classes become
+\[
+\begin{array}{c|c}
+N\bmod8\in\{1,7\}&a\equiv0\pmod2\\
+N\bmod16\in\{5,11\}&a\equiv1\pmod4\\
+N\bmod16\in\{3,13\}&a\equiv3\pmod4.
+\end{array}
+\]
+The signed choice of $M$ is deliberate. Its bits, and those of $a$, mean
+bits of their residues modulo the relevant power of two. Truncating $M$
+modulo $2^k$ before classifying $a\bmod4$ would lose information at $k=3$.
+The signed choice keeps the table valid; all three degree formulas equal
+one at that width.
+
+\subsection{An involution and two translation identities}
+
+Fix $a$ and write $G_m=G_{a,m}$. The maps commute with reduction to smaller
+precisions. The relation in \eqref{eq:principal} is symmetric, and each
+input has a unique partner. Therefore
+\begin{equation}
+ G_m(G_m(x))=x\pmod{2^m}.\label{eq:involution}
+\end{equation}
+The corresponding rational difference is
+\begin{equation}
+ G(x+u)-G(x)
+ =-\frac{(1+4a)u}{(1+4x)(1+4x+4u)}.\label{eq:difference}
+\end{equation}
+This identity can be read in the rational numbers or, after clearing its
+odd denominators, modulo any $2^m$. It implies
+\begin{align}
+ G_m(x+2^{m-1})&\equiv G_m(x)+2^{m-1}\pmod{2^m}\quad(m\ge1),
+ \label{eq:half}\\
+ G_m(x+2^{m-2})&\equiv G_m(x)-2^{m-2}\pmod{2^m}\quad(m\ge2).
+ \label{eq:quarter}
+\end{align}
+For \eqref{eq:quarter}, each denominator factor and $1+4a$ is one modulo
+four, so the coefficient of $2^{m-2}$ in \eqref{eq:difference} is minus one
+modulo four. For \eqref{eq:half}, every odd coefficient gives the same
+multiple of $2^{m-1}$ modulo $2^m$.
+
+There is also a direct polynomial proof. If $x+y+4xy\equiv a$ and
+$4u\equiv0\pmod{2^m}$, then
+\[
+ (x+u)+(y-u)+4(x+u)(y-u)
+ =x+y+4xy+4u(y-x-u)\equiv a.
+\]
+Uniqueness gives $G_m(x+u)\equiv G_m(x)-u$. This proves the quarter rule
+and the half rule without any division notation.
+
+\subsection{The invariant remainder}
+
+Equation~\eqref{eq:half} defines a Boolean function $h_m$ of $m-1$ bits by
+\begin{equation}
+ (G_m(x))_{m-1}=x_{m-1}\xor h_m(x_0,\ldots,x_{m-2}).
+ \label{eq:top}
+\end{equation}
+For $m\ge2$, write the arguments of $h_m$ as $(v,t)$, where $v$ has $m-2$
+bits and $t=x_{m-2}$. Define $A_m(v)=h_m(v,0)$. At input $v$, with both
+upper input bits zero, the preceding output bit is $h_{m-1}(v)$.
+Subtracting $2^{m-2}$ toggles the highest output bit precisely when that
+preceding bit is zero. Thus \eqref{eq:quarter} gives the exact recurrence
+\begin{equation}
+ h_m(v,t)=A_m(v)\xor t\bigl(1\xor h_{m-1}(v)\bigr).
+ \label{eq:recurrence}
+\end{equation}
+
+\begin{lemma}[Invariant remainder]\label{lem:invariant}
+For $m\ge3$,
+\[
+ A_m(G_{m-2}(v))=A_m(v).
+\]
+\end{lemma}
+\begin{proof}
+Apply the involution twice to the top-bit decomposition
+\eqref{eq:top}. The two top-bit corrections cancel, giving
+\begin{equation}
+ h_m(G_{m-1}(z))=h_m(z).\label{eq:h-invariant}
+\end{equation}
+At the next lower width,
+\[
+ G_{m-1}(v,t)=\bigl(G_{m-2}(v),\ t\xor h_{m-1}(v)\bigr).
+\]
+The lower-width instance of \eqref{eq:h-invariant} says that
+$h_{m-1}(G_{m-2}(v))=h_{m-1}(v)$. Write this common bit as $d$.
+Substituting \eqref{eq:recurrence} into \eqref{eq:h-invariant} yields
+\[
+ A_m(G_{m-2}(v))\xor(t\xor d)(1\xor d)
+ =A_m(v)\xor t(1\xor d).
+\]
+Since $d(1\xor d)=0$, the terms involving $t$ cancel and the claimed
+invariance follows.
+\end{proof}
+
+For a Boolean function of $r$ variables, the coefficient of its full
+monomial is the XOR of its truth table. Indeed, every other monomial has
+even weight over the cube, while the full monomial has weight one. This
+also gives the standard even-weight degree bound~\cite[Proposition 3]{carlet}.
+When $a$ is odd, \eqref{eq:principal} modulo two shows that $G_r$ swaps
+parity. For every $r\ge1$, it is a fixed-point-free involution. Its orbits
+are pairs, and Lemma~\ref{lem:invariant} makes $A_m$ constant on each pair.
+Therefore its truth table has even weight, and
+\begin{equation}
+ \adeg(A_m)\le m-3\qquad(a\text{ odd},\ m\ge3).
+ \label{eq:remainder-degree}
+\end{equation}
+This is the upper bound needed for the delayed-growth class.
+
+\subsection{Bases, induction, and matching witnesses}
+
+Let $a_i$ denote bit $i$ of $a$. Modulo four, $G_2(x)=a-x$, so
+\begin{equation}
+ h_1=a_0,\qquad
+ h_2(x_0)=a_1\xor(1\xor a_0)x_0.\label{eq:bases}
+\end{equation}
+In \eqref{eq:recurrence}, terms containing the new variable $t$ cannot
+cancel terms in $A_m$, which omits $t$. Complementing a nonconstant
+polynomial changes only its constant coefficient. Consequently a
+nonconstant degree-$d$ monomial of $h_{m-1}$ produces a degree-$(d+1)$
+monomial of $h_m$.
+
+\paragraph{Case I: $a$ even.}
+Here $h_2$ is nonconstant linear. Repeated propagation gives
+$\adeg(h_m)\ge m-1$ for $m\ge2$. The reverse bound follows because $h_m$
+has only $m-1$ arguments. Lower output coordinates come from the compatible
+maps at smaller widths. Thus
+\[
+ \adeg(G_m)=\max(1,m-1).
+\]
+
+\paragraph{Case II: $a\equiv1\pmod4$.}
+Now $h_2=0$. The map $G_1$ swaps its two inputs, so the invariant remainder
+$A_3$ is constant. Evaluation at zero gives $A_3=a_2$, hence
+\begin{equation}
+ h_3(x_0,x_1)=a_2\xor x_1.\label{eq:base-B}
+\end{equation}
+This is nonconstant linear. For $m\ge4$, the induction hypothesis gives
+$\adeg(h_{m-1})=m-3$, while \eqref{eq:remainder-degree} bounds $A_m$ by
+$m-3$. Equation~\eqref{eq:recurrence} therefore has degree at most $m-2$,
+and propagation of a nonconstant monomial gives equality. The widths
+$m=1,2$ are affine by \eqref{eq:bases}. Therefore
+\[
+ \adeg(G_m)=\max(1,m-2).
+\]
+
+\paragraph{Case III: $a\equiv3\pmod4$.}
+Now $h_2=1$, so the new-variable term vanishes at $m=3$ and
+\begin{equation}
+ h_3=a_2.\label{eq:base-C3}
+\end{equation}
+At width four, $G_2(x)=3-x\pmod4$ complements both bits. Invariance makes
+$A_4$ constant on the two complementary pairs, so
+\[
+ A_4(x_0,x_1)=a_3\xor e(x_0\xor x_1)
+\]
+for some bit $e$. To find $e$, use $5^{-1}\equiv13\pmod{16}$:
+\[
+ G_4(1)\equiv13(a-1)\pmod{16}.
+\]
+Writing $a=3+4c$, this is $10+4c\pmod{16}$. Its highest bit differs from
+that of $a=G_4(0)$ by one for each of the four values of $c\bmod4$.
+Therefore $e=1$, and
+\begin{equation}
+ h_4(x_0,x_1,x_2)=a_3\xor x_0\xor x_1\xor(1\xor a_2)x_2.
+ \label{eq:base-C4}
+\end{equation}
+This base is nonconstant linear for every parameter in the class.
+For $m\ge5$, the induction hypothesis gives degree $m-4$ for $h_{m-1}$.
+The new-variable term in \eqref{eq:recurrence} has degree $m-3$, and
+\eqref{eq:remainder-degree} bounds $A_m$ by the same value. Propagation
+gives the matching lower bound. The widths $m\le3$ are affine by
+\eqref{eq:bases} and \eqref{eq:base-C3}. Hence
+\[
+ \adeg(G_m)=\max(1,m-3).
+\]
+Combining the three cases with \eqref{eq:degree-normalization}, $m=k-2$,
+and the residue-class table proves Theorem~\ref{thm:degree}.
+
+The proof gives explicit coefficient-one witnesses in principal
+coordinates:
+\[
+\begin{array}{c|c|c}
+\text{parameter class}&\text{range}&\text{monomial in }h_m\\\hline
+a\text{ even}&m\ge2&x_0x_1\cdots x_{m-2}\\
+a\equiv1\pmod4&m\ge3&x_1x_2\cdots x_{m-2}\\
+a\equiv3\pmod4&m\ge4&x_0x_3x_4\cdots x_{m-2}.
+\end{array}
+\]
+The final product is $x_0$ at $m=4$. At each extension the new variable
+multiplies the previous witness; $A_m$ cannot cancel it. In particular,
+every odd partner map has degree at least two when $k\ge7$.
+
+This degree result concerns the partner as a function of a freely chosen
+operand. It does not give a degree lower bound for selecting a prime
+factor from $N$, and ANF degree growth alone is not a circuit-size or
+running-time lower bound.
+
+\section{Four modular graph templates}\label{sec:templates}
+
+The modular partner graph has an edge joining $p$ to $F_{N,k}(p)$ for every
+odd residue. This is a family parameterized by $N$; it is not itself the
+single current-word decoder required for all products in Section~\ref{sec:model}.
+
+\subsection{Prefix isometry and multiplicative transport}
+
+For odd $N,p,r$, the identity
+\[
+ F_{N,k}(p)-F_{N,k}(r)
+ \equiv\frac{N(r-p)}{pr}\pmod{2^k}
+\]
+has only odd multiplicative factors. Thus, for every $0\le j\le k$,
+\begin{equation}
+ F_{N,k}(p)\equiv F_{N,k}(r)\pmod{2^j}
+ \quad\Longleftrightarrow\quad p\equiv r\pmod{2^j}.
+ \label{eq:isometry}
+\end{equation}
+The first differing bit is preserved exactly. Reduction of the partner to
+a smaller width gives the partner at that width, and $F_{N,k}$ is an
+involution. These statements make it an automorphism of the compatible
+odd-prefix tree.
+
+\begin{theorem}[Multiplicative conjugacy classes]\label{thm:conjugacy}
+Fix $k\ge3$. For odd $N,M$, the following are equivalent:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $N\equiv M\pmod8$;
+\item there is an odd $a$ with $a^2N\equiv M\pmod{2^k}$;
+\item there is an odd $a$ such that, for every odd $p$,
+\[
+ F_{M,k}(ap)\equiv aF_{N,k}(p)\pmod{2^k}.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For any odd $a$,
+\begin{equation}
+ F_{a^2N,k}(ap)\equiv aF_{N,k}(p)\pmod{2^k}.\label{eq:scaling}
+\end{equation}
+This proves (ii)$\Rightarrow$(iii). Conversely, evaluate (iii) at $p=1$ and
+multiply by $a$ to obtain $M\equiv a^2N$, so (iii)$\Rightarrow$(ii).
+Every odd square is one modulo eight, proving (ii)$\Rightarrow$(i).
+
+For (i)$\Rightarrow$(ii), set $U=MN^{-1}\bmod2^k$. Equal classes imply
+$U\equiv1\pmod8$. An odd square root of $U$ exists at every finite dyadic
+precision by the constructive lift below. Take such a root $a$; then
+$a^2N\equiv M$.
+\end{proof}
+
+Here is the root lift used in the proof. Suppose $j\ge3$, $r$ is odd, and
+$r^2\equiv U\pmod{2^j}$. Put
+\[
+ t=\frac{U-r^2}{2^j},\quad e=t\bmod2,\quad r'=r+e2^{j-1}.
+\]
+Since $2j-2\ge j+1$, expansion gives
+\[
+ (r')^2-U\equiv2^j(er-t)\equiv0\pmod{2^{j+1}}.
+\]
+Start with $r=1$ at precision three. The correction may change bit $j-1$
+of the root; the statement is a finite-precision lifting construction,
+not a claim that every previous root bit is preserved.
+
+Multiplication by an odd $a$ is invertible and preserves prefix lengths.
+Consequently \eqref{eq:scaling} is a genuine transport of the whole graph.
+At each precision there are exactly four classes under \emph{these
+multiplicative relabellings}, represented by $1,3,5,7\bmod8$. This does
+not classify the graphs under arbitrary vertex permutations.
+
+\subsection{Fixed points and two-cycles}
+
+\begin{theorem}[Exact fixed-point structure]\label{thm:fixed}
+For $k\ge3$, $F_{N,k}$ has a fixed odd residue if and only if
+$N\equiv1\pmod8$. In that case it has exactly four. Every other odd
+residue lies in a two-cycle.
+\end{theorem}
+\begin{proof}
+A fixed point satisfies $p^2\equiv N\pmod{2^k}$, so the modulo-eight
+condition is necessary. For sufficiency, the preceding root lift gives
+an odd root $a$ of $N$.
+
+The only roots of one modulo $2^k$ are
+\begin{equation}
+ 1,\quad1+2^{k-1},\quad2^k-1,\quad2^{k-1}-1.\label{eq:roots-one}
+\end{equation}
+Indeed, $(r-1)(r+1)$ is divisible by $2^k$. Of the two consecutive even
+factors, exactly one is divisible by four; the other is divisible by two
+but not four. Hence $r\equiv1$ or $-1\pmod{2^{k-1}}$, giving precisely
+the four residues in \eqref{eq:roots-one}. Direct squaring verifies all
+four, and they are distinct for $k\ge3$.
+
+Multiplication by $a$ transports these roots to all roots of $N$. They
+can be written as $\pm a$ and $\pm a+2^{k-1}$ modulo $2^k$. The partner
+map is an involution, so every nonfixed point lies in a two-cycle.
+\end{proof}
+
+There are $2^{k-1}$ odd residues. It follows by counting that the number
+of two-cycles is $2^{k-2}-2$ in the one-modulo-eight class and $2^{k-2}$
+in each other class. The exact four-element fixed-point list and the
+involution are Lean checked; this displayed orbit-count formula is a
+written counting corollary.
+
+\subsection{Why the templates do not select the factor orbit}
+
+For every odd $N$ and $k\ge1$,
+\begin{equation}
+ F_{N,k}(N)=1,\qquad F_{N,k}(1)=N\bmod2^k.\label{eq:trivial-orbit}
+\end{equation}
+Using this particular map as the transition from the root $N$ therefore
+enters the trivial orbit. It does not visit a separate nontrivial factor
+pair. This is a statement about the proposed transition, not an
+impossibility theorem for every graph construction.
+
+Multiplicative relabelling also does not preserve ordinary factor bounds
+or the unreduced equation $pq=N$. At modulus $64$,
+\[
+ 11^2\cdot7\equiv15\pmod{64}.
+\]
+The pair $1\leftrightarrow7$ transports to $11\leftrightarrow13$ in the
+$N=15$ graph. But $11\cdot13=143$, whereas the desired pair is
+$5\leftrightarrow3$ with product $15$. Both are valid modular edges.
+The complete graph classification does not distinguish the edge meeting
+the ordinary bounded-factor condition.
+
+\section{Encodings without additional bits}\label{sec:sentinel}
+
+The original separated encoding used zero for the smaller prime two.
+We allow a different unused code. For a constant $0\le c<b$, define
+\begin{equation}
+ \gamma_c(q)=\begin{cases}c,&q=2,\\q-1,&q\text{ odd},\end{cases}
+ \qquad A_{n,c}(p,q)=bp+\gamma_c(q).\label{eq:sentinel}
+\end{equation}
+Only the code for two changes. Two sufficient rules will be useful:
+choose an even $c$ whose successor $c+1$ is nonprime, or choose the largest
+even in-range code $c_n=b-2$.
+
+\begin{theorem}[Sentinel encoding]\label{thm:sentinel}
+Let $n\ge2$, and let $c$ be even with $0\le c<b$. Suppose either $c+1$
+is nonprime or $c=b-2$. For $(p,q)\in\mathcal P_n$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $0\le A_{n,c}(p,q)<b^2$, so the terminal uses the existing two
+$n$-bit slots;
+\item from a terminal $z$, both factors are recovered by
+\[
+ p=\lfloor z/b\rfloor,\qquad
+ q=\begin{cases}2,&z\bmod b=c,\\(z\bmod b)+1,&z\bmod b\ne c;\end{cases}
+\]
+\item different prime pairs have different terminals, and the terminal
+set is disjoint from the promised product-root set.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Every code is less than $b$. If $c+1$ is nonprime, an odd prime cannot
+have code $c$. For $c=b-2$, the ordering $q<p<b$ gives $q-1<b-2$, so
+again the code for an odd smaller prime is not $c$. Division and
+remainder recover $p$ and the unique code of $q$, proving (i), (ii), and
+terminal injectivity.
+
+Every code is even, so every terminal is even. Since the larger prime
+is at least three, every terminal is at least $3b$. An odd-prime product
+is odd; a promised even product is $2r<2b$. Neither can be a terminal.
+\end{proof}
+
+The first rule includes $c=0$, whose successor is one, and nonzero codes
+with composite successor. In particular, $c=26$ is valid at every
+$n\ge5$, since $27$ is composite. The second rule gives an encoding at
+every $n\ge2$, regardless of whether $2^n-1$ is prime:
+\begin{equation}
+ A_{n,\star}(p,q)=2^np+
+ \begin{cases}2^n-2,&q=2,\\q-1,&q\text{ odd}.\end{cases}
+ \label{eq:top-sentinel}
+\end{equation}
+These are all-width encoding theorems. They do not assert an all-width
+construction of efficient routes.
+
+At $n=5$, the first sufficient rule gives exactly
+\begin{equation}
+ \mathcal C=\{0,8,14,20,24,26\}.\label{eq:six-class}
+\end{equation}
+The second adds $c=30$, which is safe because the smaller factor cannot
+be $31$. Thus the six constants are not all possible valid choices on
+the ordered domain. We first record the optimum within \eqref{eq:six-class}
+and then optimize over all 32 constants in \eqref{eq:sentinel}.
+
+\section{Optimal finite autonomous routes}\label{sec:routing}
+
+There are 11 primes below $32$, giving $\binom{11}{2}=55$ promised pairs.
+For a fixed encoding let
+\[
+ H_c=\sum_{(p,q)\in\mathcal P_5}
+   \Ham\bigl(pq,A_{5,c}(p,q)\bigr).
+\]
+Every route has at least its endpoint Hamming distance. Equality holds
+exactly when the route flips each differing bit once and no other bit.
+Individual attainability does not ensure that all routes can coexist
+without shared words.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}clrrrrr@{}}
+\toprule
+$n$ & Encoding & Pairs & Hamming sum & Edges & Max. & Words\\
+\midrule
+4 & Raw $bp+q$ & 15 & 54 & 54 & 6 & 69\\
+4 & Sentinel $c=0$ & 15 & 69 & 69 & 7 & 84\\
+5 & Sentinel $c=0$ & 55 & 328 & 330 & 9 & 385\\
+5 & Sentinel $c=26$ & 55 & 318 & 318 & 9 & 373\\
+5 & Sentinel $c=30$ & 55 & 316 & 316 & 9 & 371\\
+\bottomrule
+\end{tabular}
+\caption{Complete disjoint current-word constructions. Each displayed
+edge total is optimal for its fixed endpoint encoding. ``Words'' includes
+both endpoints of every route. These are graph costs, not gate counts.}
+\label{tab:routes}
+\end{table}
+
+The four-bit families and the sentinel-26 and sentinel-30 families use
+only shortest paths. The sentinel-0 five-bit family has one necessary
+two-edge detour. Complete domain coverage, one-bit edges, width bounds,
+absorbing terminals, and the corresponding current-word functions are
+checked in Lean. The earlier atlas already contained raw four-bit routing
+data; the present package supplies explicit certificates and additional
+optimality results.
+
+\subsection{Why the original encoding needs exactly 330 edges}
+
+\begin{theorem}[Sentinel-zero optimum]\label{thm:330}
+For all 55 five-bit pairs with sentinel $c=0$, the minimum aggregate
+length of disjoint ten-bit one-bit routes is exactly $330$. In particular,
+no complete autonomous decoder for these endpoints can make every route
+individually shortest.
+\end{theorem}
+\begin{proof}
+Consider $(p,q)=(19,2)$. Its root is $38$, its terminal is $608$, and
+their Hamming distance is four. The possible penultimate vertices of
+a shortest route are all occupied by other required terminals:
+\[
+\begin{array}{c|c@{\qquad}c|c}
+96&(3,2)&544&(17,2)\\
+610&(19,3)&612&(19,5).
+\end{array}
+\]
+No route for $(19,2)$ can use one of these words in a disjoint family.
+Every other one-bit predecessor of $608$ has distance five from $38$.
+Hence this route requires at least six edges. All other pairs retain
+their Hamming lower bounds, giving
+\[
+ \text{aggregate length}\ge H_0+2=328+2=330.
+\]
+An exhibited disjoint family attains this bound. Its only detouring path is
+\[
+ 38\to294\to806\to870\to868\to864\to608.
+\]
+The flipped positions are $8,9,6,1,2,8$; bit eight is restored by the final
+move. All other routes are shortest.
+\end{proof}
+
+The proof concerns arbitrary competing one-bit walks, not a restricted
+schedule or a solver's optimality claim. The last-edge obstruction and
+the matching 330-edge witness are both kernel checked.
+
+The same obstruction has a conditional all-width form. If $n\ge3$ and
+both $p=2^{n-1}+3$ and $p-2=2^{n-1}+1$ are prime, the sentinel-zero pair
+$(p,2)$ has root $2^n+6$ and terminal $p2^n$. Their differing positions
+are $1,2,n+1,2n-1$. The shortest terminal predecessors are exactly the
+terminals of $(p,3),(p,5),(p-2,2),(3,2)$. Thus a two-edge detour is forced
+again. This is a written conditional observation; it assumes no assertion
+about how often the two primality conditions hold.
+
+\subsection{The six-sentinel optimum and its limiting obstruction}
+
+\begin{theorem}[Six-sentinel optimum]\label{thm:six}
+Among all $c\in\mathcal C$ from \eqref{eq:six-class} and all complete
+disjoint one-bit route families to their corresponding endpoints, the
+minimum aggregate length is exactly $318$.
+\end{theorem}
+\begin{proof}
+The complete Hamming-sum table is
+\[
+\begin{array}{c|rrrrrr}
+c&0&8&14&20&24&26\\\hline
+H_c&328&326&314&328&328&318.
+\end{array}
+\]
+Every entry except $c=14$ already gives a lower bound at least $318$.
+For $c=14$, two pairs require detours. Their shortest terminal
+predecessors are:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}ccX@{}}
+\toprule
+Pair & Root $\to$ terminal & Blocked predecessor and its required owner\\
+\midrule
+$(17,2)$ & $34\to558$ & $554$: terminal of $(17,11)$;
+ $550$: terminal of $(17,7)$; $46$: root of $(23,2)$.\\
+$(19,2)$ & $38\to622$ & $614$: terminal of $(19,7)$;
+ $558$: terminal of $(17,2)$; $110$: terminal of $(3,2)$.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+All six words belong to other required roots or terminals. Each endpoint
+distance is three, while every allowed last predecessor has distance at
+least four from its root. Thus both routes need at least five edges,
+giving
+\begin{equation}
+ \text{aggregate length for }c=14\ \ge314+2+2=318.
+ \label{eq:c14-bound}
+\end{equation}
+This proves the lower bound for every $c\in\mathcal C$. The explicit
+sentinel-26 family has 55 disjoint shortest routes with sum $H_{26}=318$,
+373 occupied words, and at most nine steps, attaining the bound.
+\end{proof}
+
+The constants, Hamming sums, both sentinel-14 obstructions, the lower
+bound, and the sentinel-26 construction are Lean checked. No attaining
+sentinel-14 family is asserted. The six-constant restriction matters:
+the next construction improves the aggregate outside that class.
+
+\subsection{The complete 316-edge construction and all-constant optimum}
+
+\begin{theorem}[Optimal constant-code decoder]\label{thm:316}
+For $c=30$, there is a single function $T$ of the current ten-bit word
+that sends every root $pq$, $(p,q)\in\mathcal P_5$, to $A_{5,30}(p,q)$
+in at most nine one-bit steps. Its 55 routes are pairwise vertex-disjoint
+and individually shortest, with 316 active edges and 371 distinct words.
+Moreover, 316 is the minimum aggregate length over all constants
+$0\le c<32$ and all complete disjoint one-bit route families with the
+endpoint formula \eqref{eq:sentinel}.
+\end{theorem}
+\begin{proof}
+Use the paths in Appendix~\ref{app:routes}. Assign each listed nonterminal
+word its successor and fix every other word. The concatenation of all
+path lists contains no repeated word, so the definition is unambiguous.
+Each path starts at its product, ends at the prescribed terminal, and
+changes one bit at each step. The largest path has nine edges. Complete
+prime-domain coverage and these finite assertions are checked in Lean.
+
+Each route has its endpoint Hamming length. Their sum is $H_{30}=316$,
+and 55 disjoint paths contain $316+55=371$ words.
+
+For the lower bound over every constant, write $c_i$ for the bits of $c$.
+Only the ten pairs with $q=2$ change when $c$ changes. Their low-root
+columns have one-counts $(0,10,6,6,4)$ at positions zero through four.
+Thus the exact Hamming sum is
+\begin{equation}
+ H_c=328+10c_0-10c_1-2c_2-2c_3+2c_4.\label{eq:hamming-all}
+\end{equation}
+The unique minimum is $H_{14}=314$; every other constant has
+$H_c\ge316$. Equation~\eqref{eq:c14-bound} strengthens the exceptional
+case to 318. Every complete disjoint family therefore has aggregate
+length at least 316, and the construction attains it.
+\end{proof}
+
+Equation~\eqref{eq:hamming-all} is a compact explanation of the complete
+32-entry finite Hamming check. The Lean lower bound quantifies over all
+constants and all competing disjoint one-bit walks; it does not rely on
+the search program asserting optimality. Some constants fail to give
+injective endpoints or admit no complete family. The lower bound applies
+to every feasible family, and $c=30$ supplies an attaining one.
+
+The final decoder is
+\begin{equation}
+ z=T^9(N),\qquad p=\lfloor z/32\rfloor,\qquad
+ q=\begin{cases}2,&z\bmod32=30,\\(z\bmod32)+1,&\text{otherwise}.
+ \end{cases}\label{eq:decoder}
+\end{equation}
+Absorbing terminals make extra applications harmless on shorter routes.
+The transition itself uses no step counter; one may equivalently apply it
+until it reaches a fixed word. Lean proves recovery of both factors for
+the ordinary divisor definition of primality, not only a table membership
+predicate.
+
+For example,
+\[
+ 143\to139\to395\to394\to426
+\]
+ends at $426=32\cdot13+10$, recovering $(13,11)$. The even product $38$
+follows
+\[
+ 38\to54\to118\to630\to638,
+\]
+where $638=32\cdot19+30$ recovers $(19,2)$. The same current-word rule
+handles all other promised products. The optimality class fixes the
+odd-prime code $q-1$ and varies only the constant code for two. It is not
+an optimum over arbitrary encodings or arbitrary graph representations.
+
+\section{Verification and the remaining selector problem}\label{sec:formal}
+
+The accompanying project uses Lean 4.35.0 and the standard library with
+the previously checked prime and hypercube foundations. Finite table
+certificates use ordinary \code{decide}, and the kernel checks the
+resulting proofs. Solver outputs are not theorem assumptions.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}X@{}}
+\toprule
+Source group & Checked scope\\
+\midrule
+\code{PrincipalPartner} & Symmetric principal-unit relation, unique partner,
+involution, compatible reduction, input congruence, half/quarter translations,
+denominator-cleared difference, and parity swapping for odd parameters.\\
+\code{DegreeStructure} & Squarefree ANF coefficient trees, evaluation/ANF inverse
+laws, full-coefficient truth-table parity, the even-weight degree bound,
+Boolean invariant-remainder cancellation, and conditional growth inductions.\\
+\code{TreeStructure} & Prefix isometry, involution, multiplicative conjugacy
+classification, constructive square-root lifting, complete four-point fixed
+list, and the trivial root orbit.\\
+Encoding modules & General code recovery, injectivity, word-width bounds,
+root/terminal separation, and all-width validity of both nonprime-successor
+sentinels and the code $2^n-2$.\\
+Packing modules & Complete finite transition tables, ordinary-prime domain
+coverage, genuine one-bit walks, disjointness, absorption, factor recovery,
+and the exact aggregate optima 330, 318, and 316 in their stated classes.\\
+\bottomrule
+\end{tabularx}
+\caption{Formal coverage. Module names identify the accompanying source files.}
+\label{tab:formal}
+\end{table}
+
+The full degree theorem is not currently one end-to-end Lean theorem.
+Its remaining formal connections are the affine sign normalization and
+degree preservation, the conversion of bit-extraction identities to the
+coefficient-tree recurrence, the application of involution pairing to
+each remainder's truth-table parity, and the small bases for the three
+growth inductions. Section~\ref{sec:degree} proves those links
+mathematically. The orbit-count formula following Theorem~\ref{thm:fixed},
+the conditional obstruction following Theorem~\ref{thm:330}, and the
+compact column-count derivation of \eqref{eq:hamming-all} are written
+corollaries of the stated identities and finite data.
+
+The audited sources contain no admitted proofs or added axioms. Their
+dependencies are confined to the standard Lean foundations
+\code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+The finite search scripts and independent verification scripts are
+included so that path witnesses and resource counts can be reconstructed.
+The five-bit constructions were synthesized using the complete known
+pair set and its endpoints; the runtime table then needs only the
+current word.
+
+What remains is a uniform method that, given the width, constructs a
+compact transition description efficiently and routes each promised
+product to its factors with all preprocessing, representation, and
+evaluation costs included. The bounded table establishes existence
+without an additional state word at five bits. The encoding theorem
+establishes all-width representability. The degree theorem establishes
+an exact property of a free-operand partner function. None of these
+statements supplies that uniform selector, and none excludes all other
+graph constructions. The efficient-selector problem remains open in
+this work.
+
+\appendix
+\section{The complete sentinel-30 path construction}\label{app:routes}
+
+Each row specifies a product-to-terminal path for one promised pair.
+The autonomous function sends each nonfinal word to the next word in its
+row and fixes every other ten-bit word. The factor labels identify rows
+for verification; they are not runtime inputs. All numbers are decimal.
+
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}rrp{0.86\textwidth}@{}}
+\toprule
+$p$&$q$&Word sequence\\
+\midrule
+\endfirsthead
+\toprule
+$p$&$q$&Word sequence (continued)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+3&2&$6\to70\to78\to110\to126$\\
+5&2&$10\to138\to154\to158\to190$\\
+7&2&$14\to30\to94\to222\to254$\\
+11&2&$22\to86\to342\to350\to382$\\
+13&2&$26\to282\to286\to414\to446$\\
+17&2&$34\to50\to562\to570\to574$\\
+19&2&$38\to54\to118\to630\to638$\\
+23&2&$46\to174\to238\to750\to766$\\
+29&2&$58\to186\to698\to702\to958$\\
+31&2&$62\to318\to830\to894\to1022$\\
+5&3&$15\to7\to3\to2\to130\to162$\\
+7&3&$21\to17\to16\to18\to82\to114\to98\to226$\\
+11&3&$33\to289\to288\to352\to354$\\
+13&3&$39\to167\to423\to419\to418$\\
+17&3&$51\to563\to547\to546$\\
+19&3&$57\to49\to48\to32\to544\to608\to610$\\
+23&3&$69\to197\to229\to225\to737\to736\to738$\\
+29&3&$87\to23\to279\to263\to295\to291\to290\to802\to930$\\
+31&3&$93\to349\to333\to461\to453\to449\to448\to450\to482\to994$\\
+7&5&$35\to99\to97\to96\to224\to228$\\
+11&5&$55\to53\to37\to293\to357\to356$\\
+13&5&$65\to1\to0\to256\to260\to292\to420$\\
+17&5&$85\to597\to533\to517\to516\to548$\\
+19&5&$95\to79\to71\to583\to582\to580\to612$\\
+23&5&$115\to627\to611\to609\to613\to741\to740$\\
+29&5&$145\to149\to148\to180\to164\to676\to932$\\
+31&5&$155\to153\to137\to136\to140\to132\to196\to452\to484\to996$\\
+11&7&$77\to76\to68\to324\to326\to358$\\
+13&7&$91\to27\to11\to267\to259\to258\to262\to294\to422$\\
+17&7&$119\to631\to567\to566\to550$\\
+19&7&$133\to5\to4\to36\to100\to102\to614$\\
+23&7&$161\to163\to227\to739\to743\to742$\\
+29&7&$203\to202\to206\to142\to134\to166\to678\to934$\\
+31&7&$217\to201\to193\to192\to194\to198\to230\to486\to998$\\
+13&11&$143\to139\to395\to394\to426$\\
+17&11&$187\to171\to170\to42\to554$\\
+19&11&$209\to81\to89\to73\to72\to74\to106\to618$\\
+23&11&$253\to237\to233\to232\to234\to746$\\
+29&11&$319\to303\to302\to298\to810\to938$\\
+31&11&$341\to325\to321\to320\to322\to330\to362\to490\to1002$\\
+17&13&$221\to157\to29\to13\to12\to524\to556$\\
+19&13&$247\to231\to103\to101\to109\to621\to620$\\
+23&13&$299\to43\to41\to40\to44\to108\to236\to748$\\
+29&13&$377\to313\to297\to296\to300\to812\to940$\\
+31&13&$403\to387\to385\to384\to388\to396\to428\to492\to1004$\\
+19&17&$323\to67\to66\to64\to80\to112\to624$\\
+23&17&$391\to135\to131\to129\to128\to144\to208\to240\to752$\\
+29&17&$493\to429\to421\to417\to416\to432\to944$\\
+31&17&$527\to519\to515\to513\to512\to528\to560\to816\to880\to1008$\\
+23&19&$437\to181\to177\to176\to178\to242\to754$\\
+29&19&$551\to679\to675\to674\to690\to946$\\
+31&19&$589\to581\to577\to576\to578\to594\to626\to882\to1010$\\
+29&23&$667\to659\to658\to662\to694\to950$\\
+31&23&$713\to705\to704\to706\to710\to726\to758\to1014$\\
+31&29&$899\to897\to896\to900\to908\to924\to956\to1020$\\
+\end{longtable}
+\normalsize
+
+\begin{thebibliography}{9}
+\bibitem{atlas}
+Dom the Developer.
+\emph{Exact Routes for Reverse Prime Multiplication: A Low-Bit Atlas and
+Verified Next-Bit Structure}. December 2, 2026. Source, data, and Lean project:
+\url{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/reverse-route-atlas}.
+
+\bibitem{carlet}
+Claude Carlet.
+\emph{Boolean Functions for Cryptography and Coding Theory}.
+Author-hosted book, especially \S2.2.1, pp.~48--57.
+\url{https://www.math.univ-paris13.fr/~carlet/book-fcts-Bool-vect-crypt-codes.pdf}.
+\end{thebibliography}
+
+\end{document}
