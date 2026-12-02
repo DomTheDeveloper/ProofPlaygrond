@@ -528,7 +528,7 @@
         "python3 -I verify.py",
         "c++ -O3 -std=c++17 independent.cpp -o independent && ./independent"
       ],
-      "project_status": "Written disproof with two exact checkers. A project Lean disproof would require a separate kernel verification.",
+      "project_status": "The exact minimum is certified by the two arithmetic checkers. See the separate Lean record for the disproof of A394543.",
       "files": [
         {
           "path": "first-eight-step-orbit/paper.pdf",
@@ -862,6 +862,36 @@
           "sha256": "8437eaa0fe1adab055ac69de0961bdb1259594574e229e7728f23c56ecd0b215"
         }
       ]
+    },
+    {
+      "title": "The first starter of lifetime eight misses every power of two",
+      "formalizer": "Dom the Developer",
+      "source_author": "Ruud H. G. van Tol proposed the inclusion. The iteration and first-starter sequence are due to Kevin L. Schwartz and Christian N. K. Anderson.",
+      "prior_work": [
+        "https://github.com/DomTheDeveloper/math/blob/f626ee1c4b016c4173fcc60cabe6791326cf61f4/problems/proofs/first-eight-step-orbit/paper.pdf",
+        "https://oeis.org/A394543",
+        "https://oeis.org/A362684",
+        "https://github.com/lefttosolve2/open-math-agents/pull/83288"
+      ],
+      "verified_claim": "The least positive starter of lifetime eight exists and its orbit misses all powers of two. OMA.disproof refutes the universal containment in the merged statement. The exact numerical minimum is established separately by the written proof.",
+      "source_commit": "7fd4fd1421d840268355324f6fde0585e8d91121",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/7fd4fd1421d840268355324f6fde0585e8d91121/problems/proofs/lean/oeis-a394543.lean",
+      "lean": "4.35.0",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "merged_statement": "https://github.com/lefttosolve2/open-math-agents/blob/0ff40e058c41fa48604898b3fa3af55ff23906da/statements/oeis-a394543.lean",
+      "statement_sha256": "dceba3a74f97be8ce064dadef597a2c56dd1b7bea5ba688e9f34ec944f0f4029",
+      "replay": "Stage the linked statement as OMAStatements/S_oeis_a394543.lean, compile it, and run Lean on the proof. Check the type against the negation of the root declaration and run #print axioms OMA.disproof.",
+      "kernel_output": [
+        "'OMA.disproof' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Lean 4.35.0 checked the merged statement and audited OMA.disproof. Left to Solve registration is pending.",
+      "files": [
+        {
+          "path": "lean/oeis-a394543.lean",
+          "sha256": "2cd154d9f646339ab44a8bac954187aaa3c70163e30c3a132a3245798ac8a11d"
+        }
+      ],
+      "pinned_replay": "https://github.com/DomTheDeveloper/math/actions/runs/46931788545"
     }
   ],
   "upstream_verdicts": [
