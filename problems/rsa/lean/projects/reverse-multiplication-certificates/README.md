@@ -2,9 +2,9 @@
 
 By **Dom the Developer**.
 
-This project adds **70 public theorems**. A fresh isolated compilation of every
+This project adds **71 public theorems**. A fresh isolated compilation of every
 current source and both local dependencies passed with **zero warnings**.
-The terminal audit checked **124 theorem constants**, including generated and
+The terminal audit checked **128 theorem constants**, including generated and
 private helpers, with only `propext`, `Classical.choice`, and `Quot.sound` as
 axiom dependencies. See the [receipt](verification/receipt.json) and
 [complete compiler output](verification/compiler.log).
@@ -15,6 +15,7 @@ axiom dependencies. See the [receipt](verification/receipt.json) and
 | [TranslatedIsometry](TranslatedIsometry.lean) | 5 | Divisibility and dyadic difference strata are preserved on unit inputs |
 | [DyadicOrbitIsometry](DyadicOrbitIsometry.lean) | 19 | Actual modular permutation, explicit inverse, and congruence invariance through every finite iterate |
 | [DyadicMatrixBridge](DyadicMatrixBridge.lean) | 11 | Actual iterates represented by matrix powers; exact dyadic displacement with a proved unit denominator |
+| [DyadicReturnCriterion](DyadicReturnCriterion.lean) | 1 | Exact return criterion for every dyadic time, after cancelling both unit factors |
 | [SignatureLists](SignatureLists.lean) | 13 | Exact candidate-list bound with existential attainment; finite-summary capacity |
 | [KernelResidueCertificate](KernelResidueCertificate.lean) | 6 | Algebraic bit exclusion and its full residue-class generalization |
 
@@ -25,7 +26,7 @@ Their historical verification records are preserved.
 ## Exact arithmetic through every finite row prefix
 
 The integer parameters satisfy `M > 0`, `0 ≤ B < M`, and `0 ≤ v₀ < M`.
-The state records residue `v`, operands `q,p`, product `F`, first difference `D`,
+The state records residue `v`, operands `q,p`, product `F`, uncorrected first-difference accumulator `D`,
 and correction `C`. The simultaneous invariant is
 
 \[
@@ -81,8 +82,8 @@ The generic algebraic identity behind this is
 All three factors `x`, `y`, and `N` are units, so divisibility is preserved in
 both directions. For `h_N(x)=N+1-(x-1)^2`, vanishing modulo every lower power of
 two is invariant along finite orbit prefixes. The fixed-point criterion is
-exactly `T_N(x)=x ↔ h_N(x)=0`. `ofOdd` connects odd natural inputs to the unit
-state space.
+exactly `T_N(x)=x ↔ h_N(x)=0` in `ZMod (2^k)`. `ofOdd` connects odd natural
+inputs to the unit state space.
 
 These statements have no width cap. The unit-valued map is `noncomputable`
 because it extracts a unit from an invertibility proof. An executable
@@ -108,7 +109,8 @@ The key recurrence is `Dₙ₊₁=T_Nⁿ(x)Dₙ`. Since actual states are units,
 denominator invertibility follows by induction; it needs no extra denominator
 hypothesis.
 
-For the existing natural dyadic coefficients `(aⱼ,bⱼ)`, the main bridge is
+For an odd natural parameter `N`, embedded into the dyadic ring, let
+`(aⱼ,bⱼ)` be the existing natural dyadic coefficients for `N+1`. The main bridge is
 
 \[
 \boxed{(T_N^{2^j}(x)-x)(a_j+b_j(x-1))=b_jh_N(x).}
@@ -123,8 +125,24 @@ d\mid T_N^{2^j}(x)-x
 \]
 
 This closes the connection between actual iterates and the existing matrix
-coefficient development. Exact periods, complete orbit cardinalities, and the
-stronger orbit-index valuation law are further formal obligations.
+coefficient development.
+
+## Exact returns at powers of two
+
+The existing coefficient theorem gives `bⱼ=2^j wⱼ`, with `wⱼ` odd. Its cast
+into the dyadic ring is therefore a unit. Cancelling this second unit in the
+new displacement identity proves `iterate_dyadic_return_iff`:
+
+\[
+\boxed{T_N^{2^j}(x)=x
+\quad\Longleftrightarrow\quad
+2^j h_N(x)=0\text{ in }\mathbb Z/2^k\mathbb Z.}
+\]
+
+This is an exact return test for the actual iterate, for every `k`, odd natural
+`N`, `j`, and unit state `x`. No period classification is assumed. Exact least
+periods, the classification of all return times, complete orbit cardinalities,
+and the stronger orbit-index valuation law are further formal obligations.
 
 ## Candidate-list size in the specified information model
 
@@ -183,7 +201,11 @@ lake build
 lake env lean Audit.lean
 ```
 
-The audit discovers every theorem constant defined by the six mathematical
+The [ordinary Lake build](verification/lake-build.log) also passed, completing
+1,326 jobs. It reports five module-format advisories for the unchanged imported
+`KnownNReversibility` source. The isolated proof compilation reports zero warnings.
+
+The audit discovers every theorem constant defined by the seven mathematical
 modules, including private and generated helpers, and follows its axiom
 dependencies. Any dependency outside the three standard axioms fails the audit.
 
@@ -202,8 +224,8 @@ used; Mathlib itself is not independently rebuilt by this script.
 
 ## Remaining proof obligations
 
-1. Combine dyadic coefficient valuations with the new displacement identity
-   to derive exact periods and the full orbit census.
+1. Use the exact dyadic return criterion to determine least periods and all
+   return times, then establish the full orbit census.
 2. Prove the stronger relationship between orbit-index distance and state
    distance, with all congruence and nonzero hypotheses stated explicitly.
 3. Refine the mathematical recurrences into executable implementations and

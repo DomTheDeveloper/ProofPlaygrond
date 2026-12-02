@@ -4,3 +4,4 @@ import TranslatedIsometry
 import KernelResidueCertificate
 import DyadicOrbitIsometry
 import DyadicMatrixBridge
+import DyadicReturnCriterion
