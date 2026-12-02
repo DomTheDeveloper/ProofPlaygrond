@@ -1,31 +1,8 @@
 # Lean proofs and conjectures
 
-## Exact recurrences and modular orbit certificates
+## Common master entry point
 
-The new [certificate project](projects/reverse-multiplication-certificates/)
-adds **73 public theorems**, with a fresh isolated build, **130 theorem constants
-audited**, zero warnings, and standard logical axioms only. It proves arbitrary
-finite affine-row recurrences, the actual reversible dyadic map and its inverse,
-congruence preservation through every iterate, the matrix formula for actual
-dyadic displacements with proved unit denominators, the exact return criterion
-at every power-of-two time, least periods and all return times under scalar
-annihilation hypotheses, and the exact finite
-signature candidate-list bound. A separate algebraic kernel proof establishes
-and generalizes the historical bit statement. The archived native-evaluation
-proof remains unchanged.
-
-[Source hashes and audit receipt](projects/reverse-multiplication-certificates/verification/receipt.json)
-· [Compiler and axiom output](projects/reverse-multiplication-certificates/verification/compiler.log)
-· [Directory-wide coverage and remaining gaps](receipts/2026-12-02-audit/REPORT.md)
-
-The fixed-baseline directory replay verifies **433 of 444 regular source files**
-(421 unchanged and 12 repaired), plus the unchanged source symlink. The
-[coverage report](receipts/2026-12-02-audit/REPORT.md) lists all eleven remaining
-source gaps and separates source compilation from axiom-audit coverage.
-
-The matrix-to-iterate bridge and the period/return-time consequences of scalar
-annihilation are now proved. The valuation-based orbit census, executable cost
-refinements, and a uniform efficient factor selector remain separate obligations.
+Use the root [master Lean project](../../../lean/) for the current consolidation, [Master.lean](../../../lean/Master.lean) for its checked imports, and [better.lean](../../../lean/better.lean) for the main efficiency questions. The [result map](../../../lean/RESULTS.md) distinguishes active proofs from preserved historical projects. The editions below retain their original locations and toolchain histories.
 
 ## Faster Bounded Factor Recovery
 

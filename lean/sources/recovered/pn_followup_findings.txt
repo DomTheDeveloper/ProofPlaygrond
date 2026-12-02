@@ -1,0 +1,405 @@
+PN FOLLOW-UP: EXACT BLOCK SOLVERS, COMPACT POWERS, AND GAP INFORMATION
+Dom the Developer | December 2, 2026
+
+RESULT AND SCOPE
+We constructed an N-only solver for a short interval of candidate half-gaps.
+It uses rational tangent/chord bounds, affine floor sums, lattice-point
+collinearity, and an exact degree-two equation. Each block takes polynomial
+work in b=bit_length(N). Covering a balanced half-gap range takes O(N^(1/3))
+blocks. An adaptive mathematical extension covers all possible half-gaps in
+O(N^(1/3) log N) blocks. These are exponential in b. No polynomial-time
+factoring, algorithmic novelty, or state-of-the-art claim is made.
+
+The implemented block experiment is fixed and capped at 16-bit inputs. It
+verifies the fixed-width construction, not the adaptive extension or large-N
+performance. Supplied factors label and verify examples; the block solver
+receives only N and block endpoints.
+
+Closely related primary prior work: Ghaith A. Hiary, A deterministic algorithm
+for integer factorization, arXiv:1408.2608v3 (2016). Theorem 2.1 gives
+O(N^(1/3) log^2 N) operations on O(log N)-bit integers. His method uses
+rational local approximation to N/x, continued fractions, and quadratic
+equations to test whole intervals. This is close in strategy; identity of
+the algorithms has not been established. Lehman (1974) is an earlier
+N^(1/3) benchmark, discussed in Hiary's introduction and references.
+
+1. DEFINITIONS AND EXACT RECOVERY
+
+On integer states 0,...,N-1 define
+  S_N(x) = N/x if 1<x<N and x divides N; S_N(x)=x otherwise.
+  P_N(x) = S_N((x+1) mod N).
+  P_N^(-1)(x) = (S_N(x)-1) mod N.
+The exponent is iteration. Put s=floor(sqrt(N)), E(N)=P_N^s(0).
+
+For N=pq with distinct primes p>q, write d=p-q and L=N-d. The two cycles are
+  (0,1,...,q-1,p,p+1,...,N-1), length L;
+  (q,q+1,...,p-1), length d.
+Consequently E=s+d, and
+  p=(sqrt(d^2+4N)+d)/2, q=(sqrt(d^2+4N)-d)/2.
+A polynomial-time N-only evaluator for E would yield polynomial factor
+recovery. Conversely known factors immediately give E. The equivalence
+does not prove that no efficient evaluator exists.
+
+2. THE GEOMETRIC BLOCK CONSTRUCTION
+
+For odd N use half-gap t=(p-q)/2 and midpoint y=(p+q)/2. The target is
+  y^2-t^2=N, or y=f(t)=sqrt(N+t^2).
+Every integer point with y>0 and y-t>1 gives proper factors y-t,y+t.
+
+For a block [u,v], h=v-u>=1, choose Q>=16N with O(log N) bits, and put
+  A=isqrt(Q^2*(N+u^2)), B=isqrt(Q^2*(N+v^2)).
+Thus A=floor(Q*f(u)) and B=floor(Q*f(v)). For 0<=j<=h set
+  L(u+j)=A/Q + u*Q*j/(A+1),
+  U(u+j)=(A+1)/Q + (B-A)*j/(Q*h).
+
+These are valid rational lower and upper bounds. A/Q<=f(u), while
+u*Q/(A+1)<=u/f(u)=f'(u). Convexity puts f above this lower tangent bound.
+U joins two endpoint values strictly above f(u),f(v); convexity puts f
+below their chord. Construction uses exact integer square roots.
+
+For prefix columns j=0,...,r-1 the exact number of strip lattice points is
+  C(r)=sum floor(((A+1)*h+(B-A)*j)/(Q*h))
+       +sum floor((-A*(A+1)-u*Q^2*j)/(Q*(A+1))) + r.
+Each sum is an affine floor sum evaluated by Euclidean reduction in
+polynomial bit time. Mathematical floor, including for negative arguments,
+is essential. The solver does not enumerate the r columns.
+
+3. WHY A SHORT BLOCK REDUCES TO ONE LINE
+
+Because f''(t)=N/(N+t^2)^(3/2)<=1/sqrt(N) and
+  u/(N+u^2)<=1/(2*sqrt(N)),
+the enclosing trapezoid satisfies
+  Area <= h^3/(4*sqrt(N)) + 3*h/(2*Q) + h^2/(4*Q*sqrt(N)).
+For 1<=h<=N^(1/6) and Q>=16N this is at most
+  1/4 + 3/32 + 1/64 = 23/64 < 1/2.
+This is conservative; the measured areas below are smaller.
+
+Derivation: upper-line slope minus lower-line slope is bounded by
+  h/(2*sqrt(N)) + 1/(Q*h) + 1/(2*Q*sqrt(N)).
+The width at the left endpoint is exactly 1/Q. Integrating the affine
+height gives the displayed area estimate.
+
+Any three noncollinear integer lattice points form a triangle of area at
+least 1/2, because twice its area is the absolute value of a nonzero integer
+determinant. The strip is convex and has area below 1/2; hence all its
+lattice points are collinear. Its height is below one: the height is
+nonnegative and affine, and its maximum is at most 2*Area/h<1.
+
+Algorithm:
+  C(h+1)=0: exclude the whole block.
+  C(h+1)=1: locate the sole point by binary-searching prefix counts; test it.
+  C(h+1)>=2: locate the first two points; obtain their line; solve its
+             intersection with y^2-t^2=N.
+Only the first two points are located, regardless of the total count.
+
+For points (t0,y0),(t1,y1), let
+  g=gcd(t1-t0,abs(y1-y0)), dt=(t1-t0)/g, dy=(y1-y0)/g.
+The primitive direction ensures all integer points on this line have form
+(t0+k*dt,y0+k*dy), with integer k. The intersection equation is
+  (dy^2-dt^2)k^2 + 2(y0*dy-t0*dt)k + (y0^2-t0^2-N)=0.
+Handle a zero quadratic coefficient as a linear equation. The polynomial
+cannot vanish identically for N>0: the nondegenerate hyperbola contains no
+whole line. Require an exact square discriminant and integral roots, then
+check the original equation, block bounds, positivity, and proper factors.
+A singleton block h=0 is checked directly; do not construct its chord.
+
+For u,v=O(N) all coefficients have O(log N) bits. There are O(log h) prefix
+calls, Euclidean floor sums, and a fixed-degree equation per block. Thus
+the block cost is polynomial in b. The cost does not assume unit-time
+arithmetic on arbitrarily large integers.
+
+4. GLOBAL COMPLEXITY AND THE N^(1/6) SCALE
+
+For a fixed-width cover take H=floor(N^(1/6)) and process disjoint integer
+blocks [u,min(u+H,s)], next start u+H+1, through s=floor(sqrt(N)).
+Their number is O(sqrt(N)/N^(1/6))=O(N^(1/3)). The exact coverage promise is
+  (p-q)/2<=sqrt(N), equivalently p/q<=(1+sqrt(2))^2.
+Same-bit-length odd prime factors satisfy that promise.
+
+The exponent comes from strip area scaling as h^3/sqrt(N). Taking h near
+N^(1/6) keeps this below a fixed lattice-area threshold. Covering a
+length-sqrt(N) range then takes a cube-root number of blocks.
+This is a bound for this construction, not a lower bound on all methods.
+
+Adaptive extension: proved mathematically, not part of the implemented demo.
+For odd N>=64 put
+  T=(N-1)/2, c=ceil(N^(1/3)), Q=16*N^2,
+  H(u)=floor(sqrt(N+u^2)/c), h=min(H(u),T-u).
+H(u)>=1. Its exact value is isqrt(N+u^2)//c. Use the same rational bounds.
+Since f'' decreases,
+  Area <= N*h^3/(4*f(u)^3)+3*h/(2*Q)+h^2/(4*Q*sqrt(N))
+       <= 1/4+3/(64*N)+1/(256*sqrt(N)) < 1/2.
+The height remains below one. The final clipped h=0 is a singleton.
+
+For an unclipped step let k=H(u)+1. Then k>f(u)/c and f(u+k)<=f(u)+k, so
+  integral from u to u+k of dt/f(t) > 1/(c+1).
+The step intervals are consecutive. Treating the last clipped block
+separately, the total block count B satisfies
+  B <= 1+(c+1)*asinh((T+1)/sqrt(N)) = O(N^(1/3)*log N).
+Every proper odd factor pair lies in this range. Reject (1,N) at t=T.
+Even N has the immediate factor 2; handle small N directly.
+
+Thus the complete bound is O(N^(1/3)*poly(log N)), without a balance promise.
+For b-bit inputs its numeric factor N^(1/3) is on the scale 2^(b/3).
+It remains exponential in the input length.
+
+5. A MORE PERMISSIVE ENDPOINT-APPROXIMATION TARGET
+
+Suppose an N-only procedure supplies a certified estimate abs(Ehat-E)<=B.
+Then the true half-gap belongs to
+  [(Ehat-s-B)/2,(Ehat-s+B)/2],
+intersected with [0,T]. Its total real length is B. Round endpoints inward
+to integers and cover only this interval with width-floor(N^(1/6)) blocks.
+The curvature and rounding bounds hold globally for u>=0, so
+  total time = time_to_estimate
+             + O((1+B/N^(1/6))*poly(log N)).
+
+A sufficient target is therefore B<=N^(1/6)*poly(log N), with the estimator
+and its correctness guarantee obtained from N in polynomial time.
+No balance promise is needed for this corollary. The estimate/error
+encoding must be polynomial-size; an estimate can be rounded while
+enlarging its error bound by one.
+
+This improves our earlier direct-enumeration sufficient error requirement
+of poly(log N). It does not provide the still-missing estimator or set a
+new best partial-information threshold. Hiary's short-divisor-interval
+bound in section 2 gives the same N^(1/6) scale on balanced inputs, and his
+discussion explicitly compares stronger partial-information results.
+
+6. ACTUAL BLOCK EXPERIMENT
+
+Inputs: all 253 products of distinct primes from [129,255], of 15 or 16 bits.
+For each input the whole range 0,...,floor(sqrt(N)) was covered.
+A separate verifier enumerated every column, checked the rational
+enclosure by exact squaring, and checked all strip and hyperbola points.
+
+  Inputs:                                      253
+  Blocks:                                    7,841
+  Empty strips:                              6,492
+  Exactly one strip lattice point:           1,226
+  At least two collinear strip points:           88
+  Singleton final blocks:                       35
+  Independently checked integer columns:    47,607
+  Strip candidates checked independently:    1,481
+  Maximum strip area: 130497/524288 = 0.2489032745361328
+  Full-cover blocks min/median/max:          23 / 31 / 36
+  Blocks through first answer min/median/max: 1 / 4 / 11
+  Euclidean floor-sum calls:                22,890
+  Euclidean floor-sum loop iterations:      74,739
+  Point locations:                          1,402
+
+All block answers and all 253 recovered pairs passed verification.
+One run took 0.104 seconds in the solver and 0.314 seconds in the separate
+exhaustive verifier. These small machine-specific times do not measure
+large-N scaling or show a runtime advantage over classical Fermat.
+
+Examples:
+N=17947, t in [0,5]. The strip contains (2,134),(3,134),(4,134),(5,134).
+The first two determine y=134. The intersection gives t^2=9. Taking t=3
+recovers 134-3=131 and 134+3=137.
+N=23711, t in [0,5]. Four strip points lie on y=154. The intersection
+gives t^2=5, with no integer root, excluding the whole nonempty strip.
+
+7. EXPLICIT COMPOSITION OF COMPACT PN POWERS
+
+A piece (l,r,c) means f(x)=x+c on l<=x<r. To compose g after f, intersect
+the image [l+c,r+c) with a g-piece [a,b) having shift e. A nonempty
+intersection [u,v) yields (u-c,v-c,c+e). Sort and merge equal neighboring
+shifts. Inversion takes (l,r,c) to (l+c,r+c,-c).
+
+Every PN power has at most six translation intervals. Compress the outer
+cycle A=[0,q) union [p,N) by H(x)=x for x<q and H(x)=x-d otherwise.
+It becomes an ordinary rotation modulo L. The inner cycle [q,p) rotates
+modulo d. Four pieces suffice on A and two on the inner cycle, with
+structural boundaries q,p included.
+
+For general m-piece and n-piece interval bijections, overlaying the image
+partition of f and domain partition of g yields at most m+n-1 pieces.
+For PN powers the structural partitions share q,p, reducing the temporary
+bound from eleven to nine; merging yields at most six again. Nine is
+attained composing P_21 with itself. Canonical partitions can be refined
+at q,p without exceeding the six-piece structural bound.
+
+Once the initial description is acquired, binary powering costs
+O(b*log(abs(k))) bit operations for exponent k: each composition uses only
+a constant number of b-bit additions and comparisons. Negative exponents
+use inverse pieces. The initial acquisition remains factor-bearing: the
+unique shift greater than one identifies the singleton x=q-1.
+The implemented acquisition enumerates all N states.
+
+Verified:
+  1,750 complete power maps; 989,776 state comparisons.
+  20 additional maps at exponents +/-(2^128+12345).
+  4,460 compositions; 125,887 pair intersections considered.
+  Maximum temporary/final pieces: 9 / 6.
+For N=899, each 129-bit signed exponent required 136 compact compositions,
+ending with six pieces. Initial acquisition examined 899 states. A large
+exponent on small N is not evidence of large-semiprime factor recovery.
+
+8. N-ONLY GAP RESIDUE INFORMATION
+
+For gcd(N,m)=1 define
+  G_m(N)={N*u^(-1)-u mod m : u is a unit modulo m}.
+The true d belongs to G_m(N), by taking u=q mod m. Every unit modulo 24
+squares to one; hence G_24(N)={(N-1)*u mod24 : u a unit modulo24}.
+
+  N mod24     allowed d mod24
+      1       0
+      5       4,20
+      7       6,18
+     11       2,10,14,22
+     13       12
+     17       8,16
+     19       6,18
+     23       2,10,14,22
+
+Add s to obtain possible E residues. For residues 1 and 13 there is a unique
+gap residue modulo24. A certified gap interval of width below24 then
+contains at most one compatible gap; its location still must be supplied.
+
+The all-unit-square-one property holds exactly for positive moduli dividing
+24. An odd prime divisor must be3 (degree-two root bound over a field);
+moduli9 and16 fail. Conversely the property holds modulo8 and3, then their
+divisors by CRT. This simplification cannot extend to arbitrary moduli.
+
+For an odd prime ell not dividing N:
+  G_ell(N)={d : d^2+4N is a square modulo ell, including zero},
+  |G_ell(N)|=(ell+Legendre(-N,ell))/2.
+For the image-count proof, u -> -N/u is an involution with
+1+Legendre(-N,ell) fixed points; all other fibers of N/u-u have size two.
+CRT gives product sets/counts for coprime moduli. If -N is a quadratic
+nonresidue mod ell, admissible discriminants are nonzero squares and lift:
+  |G_(ell^k)|=ell^(k-1)*(ell-1)/2.
+Here prime powers give no additional exclusion density.
+
+The code verifies the mod24 table and 120 nonzero residue cases across
+primes3,5,7,11,13,17,19,23,31.
+
+For the same 253 toy inputs, excluding small divisors2,3,5,7,11,13 gives
+the N-only bound 2<=d<=floor(N/17)-17, with d even. Median candidate counts:
+  initial1008 -> mod24:173 -> mod5:82 -> mod7:42 -> mod11:20 -> mod13:11.
+Every true gap survived. The implementation scans the initial interval;
+this is candidate elimination, not an efficient survivor-set locator.
+The numbers are separate medians at each stage.
+
+9. THE NONLINEAR SQUARE ITERATION IS CLASSICAL FERMAT
+
+Start a=ceil(sqrt(N)), then b=ceil(sqrt(a^2-N)),
+a_next=ceil(sqrt(N+b^2)). For odd nonsquare N and a<=(N+1)/2, the iteration
+is fixed at a square solution and otherwise a_next=a+1.
+In the nonsquare case a^2<N+b^2<=(a+1)^2, using
+a^2-N<=(a-1)^2 in this range. This is ordinary Fermat scanning.
+
+For a distinct odd-prime semiprime, its exact number of tested a values is
+  T=(p+q)/2-floor(sqrt(N))
+   =ceil(d^2/(4*((p+q)/2+sqrt(N)))).
+It is small for close factors, but not polynomial in b for all balanced
+products. In the 253 examples, Fermat tests have min/median/max=1/2/10;
+PN updates to the first jump have131/163/241. Different primitive counts
+must not be interpreted as a wall-clock speedup ratio.
+
+10. FORWARD/BACKWARD SEQUENCES AND OEIS
+
+For fixed N=pq:
+  forward zero orbit: 0,1,...,q-1,p,p+1,...,N-1,0,...
+  inverse zero orbit: 0,N-1,N-2,...,p,q-1,q-2,...,1,0,...
+At N=77:
+  forward: 0,1,2,3,4,5,6,11,12,13,...,76,0,...
+  inverse: 0,76,75,...,11,6,5,4,3,2,1,0,...
+The other cycle is7,8,9,10,7,..., reversed under the inverse.
+
+For every N>=2, let r be its least prime factor. Then
+  E(N)=floor(sqrt(N))+max(0,N/r-r).
+OEIS A020639 is r; A032742 is the largest proper divisor N/r. Thus
+  E-floor(sqrt(N))=max(0,A032742(N)-A020639(N)).
+The defect vanishes precisely at primes and prime squares. Fixed-r
+composite branches are affine in N.
+
+For consecutive N=2,...,40:
+  E: 1,1,2,2,3,2,4,3,6,3,7,3,8,5,10,4,11,4,12,8,13,4,14,5,16,11,
+     17,5,18,5,19,13,20,7,22,6,23,16,24.
+
+For the first20 increasing odd squarefree semiprimes (OEIS A046388):
+  N: 15,21,33,35,39,51,55,57,65,69,77,85,87,91,93,95,111,115,119,123.
+  E: 5,8,13,7,16,21,13,23,16,28,12,21,35,15,37,23,44,28,20,49.
+Reverse of that finite endpoint list:
+  49,20,28,44,23,37,15,35,21,12,28,16,23,13,21,16,7,13,8,5.
+The normalized half-gap (E-floor(sqrt(N)))/2 is exactly OEIS A198512:
+  1,2,4,1,5,7,3,8,4,10,2,6,13,3,14,7,17,9,5,19,...
+A dedicated entry for the raw E sequence was not verified. The original
+sparse outputs5,12,13,48 at N=15,77,143,2021 are not consecutive terms.
+
+11. OTHER EXACT OBSERVABLES: USEFUL IDENTITIES, UNSOLVED ACQUISITION
+
+For distinct primes gcd(d,L)=1: a common divisor of d and N would divide
+both distinct primes. Therefore the permutation order is h=d*L, and
+  d=(N-sqrt(N^2-4h))/2.
+For the permutation matrix Pi:
+  characteristic polynomial=(z^d-1)*(z^L-1),
+  minimal polynomial=(z^d-1)*(z^L-1)/(z-1), degree N-1.
+The coefficient of epsilon^2 in det((1+epsilon)I-Pi) is d*L.
+A small coefficient ring does not shrink the N-by-N matrix dimension.
+
+With R(x)=(x+1) mod N:
+  sum_x (P_N(x)-R(x))^2 = 2*d^2,
+  sum_x x*P_N(x) = N*(N-1)*(N-2)/3-d^2,
+  trace(Pi^k)=d*1_(d divides k)+L*1_(L divides k),
+  number of cycles of P_N^k=gcd(k,d)+gcd(k,L).
+For 0<=k<N the number of states where P_N^k differs from R^k is
+  min(k,d)+min(k,L).
+Literal aggregation still has N terms/states. Efficient N-only aggregate
+acquisition remains unconstructed.
+
+The matrix perturbation is Pi=R+A, A=-v*v^T*R, v=e_p-e_q.
+Except at N=6, A^2=0, but A*R^(d-1)*A=A is nonzero. A binomial truncation
+assuming R and A commute is invalid. Nilpotence of A alone does not solve
+power acquisition.
+
+12. REPRODUCTION
+
+Python3, standard library for the two main new studies:
+  python pn_followup_study.py
+  python pn_block_certificate_study.py
+Outputs:
+  pn_followup_results/pn_followup_results.json
+  pn_block_results/pn_block_results.json
+Optional figure (matplotlib required):
+  python pn_block_figure.py
+  pn_block_results/pn_block_geometry.png
+
+The bundle also includes the preceding pn_sequence_study.py, its findings,
+data, and sequence plot for continuity. Empirical claims are tied to the
+recorded JSON. Timing measurements are machine dependent.
+
+PATHS FORWARD
+
+1. Seek a certified N-only endpoint estimate narrow enough to leave only
+polynomially many geometric blocks. A sufficient error target for this
+decoder is N^(1/6)*poly(log N), with acquisition cost included.
+2. Study whether many blocks can share a global arithmetic computation.
+Faster constants within one block do not remove the N^(1/3) cover.
+3. Integrate modular restrictions into collective interval counts; account
+for CRT branch counts, construction time, and memory.
+4. Compare any improvement with Hiary, Lehman, and later work before
+claiming novelty. Use complete bounds, not output description size or
+favorable close-prime examples.
+
+PRIMARY SOURCES CHECKED
+
+https://arxiv.org/pdf/1408.2608
+Hiary, A deterministic algorithm for integer factorization, version3,
+July29,2016. Theorem2.1 and the short-interval discussion in section2.
+
+https://doi.org/10.1090/S0025-5718-1974-0340163-2
+R. Sherman Lehman, Factoring Large Integers, Mathematics of Computation
+28(126),1974,637-646. Historical N^(1/3) benchmark, also discussed in Hiary.
+
+https://oeis.org/A020639
+https://oeis.org/A032742
+https://oeis.org/A046388
+https://oeis.org/A198512
+
+https://math.mit.edu/research/highschool/primes/materials/2019/conf/2-1-Gopalakrishna.pdf
+Tejas Gopalakrishna, Analysis of One Line Factoring Algorithm on Large
+Semiprimes. Used only for the standard Fermat description.
+

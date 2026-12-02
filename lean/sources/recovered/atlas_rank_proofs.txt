@@ -1,0 +1,247 @@
+ROUND VI: EXACT RANK AND CONSTRUCTIVE LINEAR STATES FOR THE KNOWN-PARAMETER ATLAS
+
+Scope and status
+===============
+The statements below concern exact combinatorial counting with explicitly supplied
+positive integers p,q and known components u_1,...,u_r. They are not a procedure
+for obtaining unknown factors from their product. No factoring performance claim
+is made. The mathematics is proved directly; no claim of literature novelty or
+proof-assistant verification is made.
+
+Write M=product(u_i). An assignment epsilon in {0,1}^r selects
+a=product(u_i^epsilon_i), b=M/a, and
+
+  F_T(epsilon) = 1{q*a+p*b <= T}.
+
+Pairwise coprime prime-power components give the coprime coefficient atlas, but
+the interval/rank arguments also hold for arbitrary positive integer components,
+including repeated subset-product values.
+
+1. Exact threshold windows
+==========================
+For T>=0 define Delta=T^2-4*p*q*M. If Delta<0 the predicate is identically zero.
+Otherwise let d=floor(sqrt(Delta)) and
+
+  A=max(1, ceil((T-d)/(2*q))),
+  B=min(M, floor((T+d)/(2*q))).
+
+Then, for every integer a in [1,M],
+
+  q*a+p*M/a <= T  iff  A<=a<=B.
+
+Proof. Multiply by a>0 and use the two roots of q*a^2-T*a+p*M. Replacing
+sqrt(Delta) by its integer floor preserves the integer floor of the upper root
+and the integer ceiling of the lower root: the change in a numerator is in
+[0,1), whereas both remaining numerators and denominator 2q are integers.
+The inequalities at perfect-square discriminants are included. If A>B the
+integer window is empty. Negative T also gives an empty predicate.
+
+At a cut h write a=x_alpha*y_beta, where x is a prefix subset product and y a
+suffix subset product. Sort suffix products as y_1<=...<=y_n, retaining duplicate
+assignments when values coincide. For fixed x_alpha the accepting columns are
+exactly those satisfying
+
+  A/x_alpha <= y_beta <= B/x_alpha.
+
+They therefore form one consecutive interval, possibly empty. This conclusion
+does not require approximate logarithms or floating-point root calculations.
+
+2. Endpoint graph rank theorem
+==============================
+Let K be any m by n 0/1 matrix whose nonzero entries in every row form an
+interval [l_i,r_i] of columns. Empty rows are allowed. Construct an undirected
+multigraph G on vertices {1,...,n+1}, placing one edge l_i--(r_i+1) for each
+nonempty row. Let c(G) count all connected components, including isolated
+vertices. Then over every field k,
+
+  rank_k(K) = n+1-c(G).
+
+Proof. Apply the injective first-difference map
+
+  (v_1,...,v_n) -> (v_1, v_2-v_1, ..., v_n-v_(n-1), -v_n).
+
+Its inverse on its image is given by prefix sums, so it preserves rank over
+every field. The image of an interval row is e_l-e_(r+1). Thus the image matrix
+is an oriented edge-by-vertex incidence matrix of G. Its nullspace consists
+exactly of vertex functions constant on each connected component: each edge
+enforces z_l=z_(r+1). The nullity is c(G), hence its rank is n+1-c(G).
+This argument remains valid in characteristic two, where minus equals plus.
+
+Consequences:
+
+* This is an exact rank formula, not only a modular lower bound. For these
+  interval tables, rational rank equals rank modulo every prime.
+* Given row endpoints, a disjoint-set/union-find computation gives the rank in
+  O((m+n) alpha(m+n)) elementary operations and O(m+n) space. A compressed graph
+  using only vertices incident to edges gives the same rank v_active-c_active.
+* This computation is cheap relative to a supplied table of endpoints. The
+  number of rows and the cost of discovering the endpoints must still be paid.
+* A prefix matrix 1{j<=t_i} has all edges incident to vertex 1. Its rank is the
+  number of distinct nonempty prefix lengths. For general intervals, cycles
+  can create dependencies even among distinct rows.
+
+Example: rows (1,0), (0,1), (1,1) give edges 1--2, 2--3, 1--3. The endpoint graph
+is a triangle and the rank is 3-1=2; the third row is the sum of the first two.
+
+3. Constructive rank factorization with tiny coefficients
+=========================================================
+Choose a spanning forest of G using actual observed row edges. The corresponding
+interval rows form a basis of the row space of K.
+
+For any other edge l--(r+1), its endpoints lie in the same forest component.
+Follow the unique forest path from l to r+1. Sum the oriented forest-edge
+vectors along the path, giving coefficient +1 for forward traversal and -1 for
+reverse traversal. Intermediate vertex terms cancel, leaving e_l-e_(r+1).
+Injectivity of first differences gives the identical signed combination of
+the original interval rows.
+
+Thus K=UV with inner dimension rank(K), V consisting of actual interval rows,
+and every entry of U belonging to {0,+1,-1}. This is a constructive optimal
+linear factorization at the cut. Zero rows have the all-zero coordinate vector.
+It avoids any large rational coefficients.
+
+4. Exact minimum linear state widths for a fixed component order
+===============================================================
+For every cut h, let R_h be the vector space of residual functions on the
+remaining assignment bits, spanned by
+
+  f_alpha(beta)=F_T(alpha,beta)
+
+over all h-bit prefixes alpha. Let w_h=dim R_h, equal to the endpoint-graph rank
+of that cut's matrix. Assume F_T is nonzero; the identically zero case has a
+trivial zero representation. Then w_0=w_r=1.
+
+The minimum attainable state dimension at cut h in an ordered linear
+matrix-product representation is exactly w_h. Moreover, there exists one
+representation attaining all these dimensions simultaneously, with every
+transition-matrix entry in {0,+1,-1}.
+
+Proof of lower bound. Any representation through a state vector of dimension v_h
+at cut h factors the cut table K_h into a product through k^(v_h), so rank(K_h)
+<=v_h.
+
+Proof of construction. At each h choose residual basis functions corresponding
+to a spanning forest of that cut's interval graph. They are actual prefix
+residuals. Restricting one basis function by a next bit b in {0,1} produces the
+actual residual corresponding to the extended prefix alpha*b, hence a row of
+the next cut table. Express it in the next forest basis by the unique-path
+construction in Section 3. Its coordinates are 0,+1,-1. Use those coordinates
+as one row of the transition matrix A_(h+1)(b). Starting from the sole initial
+basis function F_T and ending at the final constant-one residual gives the
+required ordered matrix product for every assignment. This simultaneously
+realizes all cut ranks.
+
+Summing assignments now gives
+
+  sum_epsilon F_T(epsilon)
+  = product_h (A_h(0)+A_h(1)),
+
+with scalar boundary states. Successive vector-matrix multiplication uses
+O(sum_h w_(h-1)*w_h) additions/subtractions and multiplications by constants
+at most two in magnitude. At layer h the vector is the sum of the forest
+coordinates of all 2^h prefix residuals. Since each coordinate is 0,+1,-1,
+its entries have absolute value at most 2^h. Thus O(r)-bit integers suffice
+for aggregate evaluation, and a conservative bit-cost bound is
+O(r*sum_h w_(h-1)*w_h).
+
+These are representation/evaluation theorems. Discovering the forest bases and
+the interval endpoints is not free. The validator constructs them by explicit
+bounded subset-product enumeration. Small exact widths, when they occur, do
+not alone prove that the representation can be found quickly from input data.
+
+5. Construction costs and an exact endpoint obligation
+======================================================
+For one cut with m=2^h and n=2^(r-h), explicitly enumerate the two subset-product
+lists, sort the suffix list, and binary-search its interval endpoints for each
+prefix product. This takes O((m+n)r) arithmetic/comparison operations using a
+simple implementation and O((m+n)B) bits for B-bit products, before the nearly
+linear graph pass. At a balanced cut the exponential factor is about 2^(r/2),
+not 2^r, but is still exponential in the component count. Arithmetic operation
+costs include the relevant B-bit products, comparisons, integer divisions and
+one discriminant square root; the operation count is not a bit-complexity claim.
+
+If both lists are sorted, the lower and upper accepting positions are monotone
+as the prefix product increases. Two-pointer sweeps can count the total accepted
+pairs in O(m+n) comparisons after list construction and sorting. This is a
+known-parameter subset-product counting observation, not an unknown-factor
+evaluator.
+
+Avoiding suffix enumeration requires another exact mechanism. Two real/integer
+cutoff boundaries give the same suffix position precisely when no permitted
+suffix subset product lies between them, with endpoint conventions handled
+correctly. Thus an endpoint-compression proposal must justify these exact
+subset-product emptiness/equivalence decisions. A small supplied graph does
+not by itself provide that oracle.
+
+6. Bounded validation results
+=============================
+The accompanying validate_atlas.py was run with exact Python integer arithmetic.
+It uses only supplied p=47, q=43 and small known component lists. It does not
+infer p or q. Raw results are in atlas_results.json; validation_log.txt contains
+the complete printed JSON result.
+
+General interval theorem checks:
+* 1,746 exhaustive three-row interval tables with 1 through 4 columns.
+  Every graph rank matched rational Gaussian elimination and elimination over
+  fields F_2, F_3, F_101.
+* 250 additional seeded random interval tables with up to 16 columns and 25
+  rows, checked independently over F_2, F_3, F_101.
+
+Atlas exact all-threshold sweeps, ascending first-prime components and balanced
+cuts (all distinct cutoff patterns, not sampled thresholds):
+
+  r    table      cutoff patterns    maximum rank    one maximizing T
+  2    2x2        5                  2               227
+  4    4x4        17                 3               1787
+  6    8x8        65                 7               50887
+  8    16x16      257                12              404557
+  10   32x32      1025               23              29757397
+  12   64x64      4097               42              1367554157
+
+Total: 5,466 atlas cutoff cases. Every interval count matched direct known-score
+counts. In 105 of those cases the full interval matrix was also constructed and
+its graph rank independently checked by elimination over all three fields.
+
+Fixed-predicate ordering example, r=10 and T=29757397:
+* ascending order maximum cut rank: 23
+* descending order maximum cut rank: 23
+* alternating low/high order maximum cut rank: 23
+* even indices then odd indices maximum cut rank: 24
+* three recorded seeded permutations: 22,23,23
+
+The exact orderings and all cut ranks are included in atlas_results.json.
+These finite results neither prove an asymptotic law nor rule out better
+orderings outside the tested collection.
+
+The forest construction also built 19 complete minimum-width integer
+matrix-product models with r in {2,4,6,8}, including sparse and full predicates.
+Every transition entry was checked to lie in {0,+1,-1}; every model reproduced
+each input assignment, giving 1,696 independently checked assignments. Summing
+the matrices reproduced the direct acceptance count in every model.
+
+For r=8 and the threshold accepting just the smallest known score, all cut widths
+were one. For a threshold accepting all 256 assignments, all cut widths were
+also one. At an intermediate threshold accepting 65 assignments, the cut widths
+were (1,2,4,8,10,8,4,2,1). Low width is a genuine phenomenon for specific
+predicates; its efficient discovery remains a separate issue.
+
+All reported checks passed. General validity rests on the proofs above; finite
+checks validate the implementation on the enumerated domains.
+
+7. Research implications and next obligations
+=============================================
+1. For this model the rank problem is now solved exactly, including characteristic
+   dependence and constructive minimum-width representations. We can replace
+   sampled modular lower bounds by exact graph certificates on supplied cases.
+2. A useful new compact-state claim must bound the cut-graph ranks and provide
+   a cheap method of discovering interval endpoints or an equivalent residual
+   basis. Endpoint equivalence is an explicit proof obligation.
+3. Reordering can affect widths, but exhaustive small examples or sampled
+   reorderings are not an all-orders lower bound. Establish structural families
+   with provably small ranks before extrapolating to larger r.
+4. Approximate cumulative distributions can help when a proven error tolerance
+   or margin suffices. They do not certify exact empty intervals unless their
+   error bounds resolve the possible mass of a single assignment, 2^(-r).
+5. Nothing here supplies p,q from N. The threshold window explicitly uses the
+   supplied parameters; transferring a counting representation to public input
+   requires an independent construction theorem with its complete cost counted.

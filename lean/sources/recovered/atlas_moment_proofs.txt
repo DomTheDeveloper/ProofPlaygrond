@@ -1,0 +1,191 @@
+ROUND VI — RESTRICTED ATLAS MOMENTS AND EXACT RATIONAL THRESHOLDS
+Proof notes; original derivations for this research iteration, without a novelty claim.
+
+Scope. All computational checks use explicitly supplied small p,q. They validate identities and representation bounds. No unknown input is factored, no cryptanalytic performance claim is made, and no proof-assistant verification is claimed.
+
+1. DEFINITIONS
+
+Let u_1,...,u_r be pairwise coprime integers greater than one, M=product u_h, and C=2^r. The intended case uses the prime-power components of M. A coefficient assignment places each component in a or b, so ab=M and gcd(a,b)=1. There are exactly C ordered assignments. If r=0, M=1 and the unique assignment is (a,b)=(1,1).
+
+For supplied positive real p,q, write N=pq, s=p+q, and S(a,b)=qa+pb. Define the unnormalized power sum
+
+    mu_k = sum_(a,b) S(a,b)^k.
+
+Let
+
+    Z_t = product_h (1+u_h^t).
+
+In particular Z_0=C. The uniform mean is mu_1/C. These formulas concern the complete uniform atlas, not arbitrary reweightings or arbitrary distributions on fixed support.
+
+2. HEADLINE THEOREM: THE FIRST MOMENT IDENTIFIES THE PARAMETER
+
+Exactly,
+
+    mu_1 = Z_1 s.
+
+Proof. The assignments enumerate the subset products of u_1,...,u_r, hence sum a=product(1+u_h)=Z_1. Complementing an assignment exchanges a,b, so sum b=Z_1 too. Therefore sum(qa+pb)=(p+q)Z_1. QED.
+
+Consequences.
+
+* At fixed M and N, the first exact moment already determines s, and hence determines the unordered positive pair as the roots of t^2-st+N. This is an identifiability statement, not an algorithm for evaluating mu_1 from N.
+* The generic Round V equal-moment distributions do not establish nonidentifiability for this restricted parametric family. Once its first moment is known, the remaining parameters are fixed up to the swap p<->q.
+* The Round V exact-polynomial indicator degree theorem remains valid. It describes a pointwise linear combination of scalar powers on a fixed support; it does not rule out parameter identification or nonlinear processing using the family constraint.
+* Computing Z_1 is easy from supplied components. Computing mu_1 without p,q or s is exactly the unevaluated information in this identity. Algebraic compression of the sum does not provide its unknown value.
+* Identification of the parameters does not itself prove a fast algorithm for an arbitrary exact interval count over all C coefficients.
+
+A local version is S(a,b)+S(b,a)=(a+b)s. Even a complementary pair of already-known coordinates identifies s; evaluating those coordinates is the separate dependency.
+
+3. EVERY MOMENT IS A POLYNOMIAL IN s AND N
+
+Define P_0(s,N)=2, P_1(s,N)=s and
+
+    P_t(s,N)=s P_(t-1)(s,N)-N P_(t-2)(s,N), t>=2.
+
+Then P_t=p^t+q^t. Proof: p and q each satisfy z^2-sz+N=0. Multiply by z^(t-2), sum, and use the initial values.
+
+For k>=1,
+
+    mu_k = sum_(0<=j<k/2) binom(k,j) (MN)^j Z_(k-2j) P_(k-2j)(s,N)
+           + [k even] binom(k,k/2) C (MN)^(k/2).
+
+Also mu_0=C.
+
+Proof. Expand (qa+pb)^k. For 0<=j<=k,
+
+    sum_(a,b) a^j b^(k-j) = product_h(u_h^j+u_h^(k-j)).
+
+Pair the j and k-j binomial terms. For j<k/2, the common coefficient product is M^j Z_(k-2j), and
+
+    q^j p^(k-j)+q^(k-j) p^j=N^j(p^(k-2j)+q^(k-2j)).
+
+The middle term for even k is counted once and equals binom(k,k/2) C(MN)^(k/2). This gives the formula. QED.
+
+The first cases are
+
+    mu_1=Z_1 s,
+    mu_2=Z_2 s^2-2N(Z_2-CM),
+    mu_3=Z_3 s^3+3Ns(MZ_1-Z_3),
+    mu_4=Z_4 s^4+4N(MZ_2-Z_4)s^2
+          +N^2(2Z_4-8MZ_2+6CM^2).
+
+4. IMPROVED CONSTRUCTION COST WHEN THE PARAMETERS ARE SUPPLIED
+
+All numerical moments mu_0,...,mu_K can be evaluated using
+
+    O(rK+K^2)
+
+arithmetic operations, rather than separately paying O(rK^2).
+
+Construction:
+
+1. Generate u_h^t successively and accumulate Z_t for every 0<=t<=K: O(rK) operations.
+2. Generate P_t by its recurrence and (MN)^j successively: O(K) operations.
+3. Generate one Pascal row at a time. Each mu_k has floor((k+1)/2) paired terms and possibly its central term. Summing over k costs O(K^2) operations.
+
+O(K) integer slots suffice beyond the supplied inputs and stored output. A conservative common operand-length bound is
+
+    B = O(r+K(1+log M+log s)).
+
+Indeed mu_k<=C(Ms)^k, and the positive grouped summands have comparable bounds; binomial coefficients add O(K) bits. The resulting bit bound is O((rK+K^2) Mul(B)) with conventional multiplication-cost notation. Input/output costs must also be included. These are arithmetic upper bounds, not timing measurements, and require supplied s,N and the components of M.
+
+Increasing moment order cannot sidestep the missing parameter: every moment above is already a polynomial in exactly s,N. The formulas show redundant encodings once the parameter is supplied, not new independent public information.
+
+5. EACH SINGLE POSITIVE MOMENT IS STRICTLY MONOTONE IN s AT FIXED N
+
+For every integer k>=1, fixed N>0 and fixed component family, mu_k is strictly increasing for s in [2sqrt(N),infinity).
+
+Proof. Put p=sqrt(N)e^t, q=sqrt(N)e^(-t), t>=0. Then s=2sqrt(N)cosh t is strictly increasing in t>=0, and P_l=2N^(l/2)cosh(lt). The formula in Section 3 is a sum of positive multiples of cosh(lt), with l>=1, plus possibly a constant. At least the l=k term has positive coefficient. Therefore mu_k increases strictly with t and hence with s. QED.
+
+Thus exact first-moment identification is the simplest member of a stronger injectivity fact. This concerns information content; it gives no efficient N-only evaluation procedure.
+
+6. REQUIRED APPROXIMATION ACCURACY
+
+If p,q are integers, s is an integer. An approximation muhat_1 satisfying
+
+    |muhat_1-mu_1| < Z_1/2
+
+uniquely identifies s by nearest-integer rounding of muhat_1/Z_1.
+
+If p,q are odd, s is even. The sufficient condition improves to
+
+    |muhat_1-mu_1| < Z_1,
+
+using nearest-even-integer rounding. For the normalized atlas mean, the corresponding bound is Z_1/C.
+
+The sufficient relative error is <1/s in the odd case. For balanced p,q with s proportional to sqrt(N), this is proportional to N^(-1/2). It requires O(log N) bits of relative precision, not exponentially many bits. Whether that precision can be obtained in polynomial time depends on an actual evaluator and its conditioning/cost. The displayed accuracy alone proves neither feasibility nor hardness.
+
+7. EXACT RATIONAL INDICATORS: A SHARP DEGREE BOUND
+
+Let x_1,...,x_C be distinct real nodes. Prescribe a nonempty zero set of size L and a nonempty one set of size C-L. If R=P/Q, with real polynomials P,Q, is defined at every node and equals the prescribed zero/one labels, then
+
+    max(deg P,deg Q) >= max(L,C-L).
+
+Proof. P is nonzero, since a one node exists, and P-Q is nonzero, since a zero node exists. P has the L zero nodes as roots, so deg P>=L. P-Q has the C-L one nodes as roots, so max(deg P,deg Q)>=deg(P-Q)>=C-L. QED.
+
+The bound is attainable. Let A(x)=product_(zero nodes)(x-x_i), B(x)=product_(one nodes)(x-x_i). Set
+
+    R(x)=A(x)/(A(x)+B(x)).
+
+At a zero node A=0 and B!=0; at a one node B=0 and A!=0. Thus the denominator is nonzero at every prescribed node, all labels are correct, and the maximum degree is max(L,C-L).
+
+This construction can have poles between support nodes. If a no-real-poles representation is wanted, A^2/(A^2+B^2) works on the entire real line because A and B have disjoint roots; its maximum degree is 2max(L,C-L). No optimality claim is made for that stronger requirement.
+
+For balanced cuts in a C=2^r atlas, exact rational degree must be at least 2^(r-1). This is a degree bound for pointwise rational indicators; it is not an arithmetic-circuit size bound, a state-width theorem, or a universal algorithm lower bound. It also does not establish how to construct the coefficients without knowing the nodes.
+
+8. APPROXIMATE RATIONAL INDICATORS WITH AN EXPLICIT MARGIN
+
+On z in [-1,-delta] union [delta,1], where 0<delta<1, define
+
+    R_k(z)=(1+z)^k / ((1+z)^k+(1-z)^k), k>=1.
+
+The denominator is positive on [-1,1]. For z>=delta,
+
+    1-R_k(z) <= ((1-delta)/(1+delta))^k,
+
+and for z<=-delta the same bound holds for R_k(z). Proof: divide numerator/denominator by the larger power, and use monotonicity of (1-z)/(1+z). The bound also obeys exp(-2k delta), since log((1+delta)/(1-delta))>=2delta.
+
+For a supplied finite support separated from the threshold by normalized margin delta, this produces a rigorous approximate step function. Summing its pointwise errors over C atoms gives at most C times the displayed bound. To round an unnormalized integer count, sufficient pointwise error is <1/(2C).
+
+But sum R_k(S_i) is not generally obtainable from a short list of polynomial moments: the denominator prevents the linear moment expansion. The support, margin, representation construction, evaluation precision, and aggregation cost all remain explicit obligations. The degree estimate O(delta^(-1)log(C)) for this particular family is not a lower bound on rational approximation in general.
+
+9. INDEPENDENT CHECK OF ROOT'S QUANTILE-COMPRESSION THEOREM
+
+Let F_r be the CDF of uniform subset products. Start the approximation with K copies of 1. At each component u>0, form the sorted 2K-atom multiset containing the K previous atoms and their u multiples, and retain ranks 2,4,...,2K, each with weight 1/K.
+
+For any t, if m(t) of the 2K original atoms are <=t, the retained CDF is floor(m(t)/2)/K. The compression error is exactly (m(t) mod 2)/(2K), including tied atoms. Mixture under positive multiplication preserves a one-sided CDF error bound. Consequently
+
+    0 <= F_r(t)-Ftilde_r(t) <= r/(2K).
+
+For an interval, the two endpoint errors subtract, so absolute interval-probability error is <=r/(2K), not r/K. The statements also hold for closed intervals using the left-limit CDF at the lower endpoint.
+
+An exact interval-count rounding guarantee based on this particular error certificate is obtained when r/(2K)<1/(2*2^r), i.e. K>r*2^r. This is a sufficient resource bound for the certificate; it is not a necessary lower bound for all instances or all algorithms.
+
+10. EXECUTED CHECKS
+
+Run: python validate_moments.py
+
+The program uses Python standard-library integers and Fraction, prescribed p,q drawn from fourteen primes through 47, seven supplied component families with 0 through 6 components, degrees 0 through 12, and additional supplied positive integer pairs sharing products 60,144,360.
+
+Executed checks:
+
+* 8,281 identities comparing direct atlas enumeration with the grouped moment formula.
+* 8,281 identities comparing direct enumeration with the O(rK+K^2) precomputed algorithm.
+* 1,274 first/second moment identities.
+* 1,932 strict monotonicity comparisons for supplied pairs with a common product.
+* 298 exact rational filters, covering 3,574 node values.
+* 126 exact rational margin-approximation cases.
+* 1,072 independent one-sided quantile CDF checks and 23,424 interval-error checks.
+
+All checks passed. General validity follows from the proofs, not from these finite tests.
+
+Example: components (4,3,5), M=60, C=8, p=47, q=43, N=2021, s=90. The coordinates are
+
+    751,779,833,877,1001,1069,2627,2863.
+
+Z_1=120, mu_1=10800=120*90, and mu_2=19876520. These are computed using supplied factors.
+
+11. RECOMMENDED NEXT PROOF OBLIGATIONS
+
+1. Use restricted-family identifiability as the baseline: any new moment evaluator must explicitly state whether s or equivalent information is used during construction.
+2. For approximate atlas counts, state the normalized margin, CDF error, integer rounding target, and all construction costs. Broad-mass approximation and resolving one atom are different accuracy requirements.
+3. For rational or circuit replacements, prove aggregate evaluation cost. Pointwise evaluation of a threshold is already cheap once its coordinate is supplied; summing it over an implicitly represented family is the remaining task.

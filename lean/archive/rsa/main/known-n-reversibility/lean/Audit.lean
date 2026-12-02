@@ -1,0 +1,30 @@
+import KnownNReversibility
+
+/- Public byline: Dom the Developer. Terminal axiom audit for every theorem. -/
+
+#print axioms KnownNReversibility.eraseOperand_involutive
+#print axioms KnownNReversibility.quotientMask_product
+#print axioms KnownNReversibility.eraseOperand_product
+#print axioms KnownNReversibility.recoverOperand_product
+#print axioms KnownNReversibility.partner_involutive
+#print axioms KnownNReversibility.orbitPolynomial_expansion
+#print axioms KnownNReversibility.factor_gap_signature
+#print axioms KnownNReversibility.factor_gap_discriminant
+#print axioms KnownNReversibility.translated_partner_inverse_witness
+#print axioms KnownNReversibility.orbitPolynomial_transform
+#print axioms KnownNReversibility.displacement_numerator
+#print axioms KnownNReversibility.matMul_assoc
+#print axioms KnownNReversibility.matMul_one
+#print axioms KnownNReversibility.one_matMul
+#print axioms KnownNReversibility.matPow_add
+#print axioms KnownNReversibility.conjugateForm_square
+#print axioms KnownNReversibility.dyadicCoefficients_matrix
+#print axioms KnownNReversibility.dyadicCoefficients_odd_part
+#print axioms KnownNReversibility.dyadicCoefficients_power_dvd
+#print axioms KnownNReversibility.dyadicCoefficients_next_power_not_dvd
+#print axioms KnownNReversibility.publicSeed_operand_residue
+#print axioms KnownNReversibility.narrow_window_congruence_unique
+#print axioms KnownNReversibility.narrow_product_window_forces_product
+#print axioms KnownNReversibility.boundaryCandidates_complete
+#print axioms KnownNReversibility.boundaryCandidates_length
+#print axioms KnownNReversibility.verified_boundaryCandidates_complete

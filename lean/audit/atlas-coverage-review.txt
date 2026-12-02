@@ -1,0 +1,246 @@
+ATLAS, recurrence, OEIS, and constant-floor coverage review
+Dom the Developer — December 2, 2026
+
+Scope
+-----
+Read-only review of the current Lean sources, ATLAS_SOURCE_COVERAGE.md,
+atlas-source-manifest.json, paper-inventory.json, oeis-source-index.json,
+the cited publication sources, and preserved quadratic-product Lean sources.
+The initial review was read-only. Its follow-up port now freshly verifies the
+three Research.OEISQuadraticProducts modules and all 20 public theorem names;
+see audit/oeis/verification.json. The current OEIS website was not independently
+verified. The master build receipt controls final Master integration status.
+
+The paper inventory lists 80 source paths at repository commit
+5a551c3e328ff432b8ea5e566426f34a97748a98. This is an inventory, not 80 completed
+formalizations. Its theorem/proof-environment counts are syntactic counts.
+The initial OEIS source index contained 25 IDs and coverage document 33.
+Their union with the quadratic-product sources contained 41 distinct IDs.
+Both documents have now been extended to all 41 with explicit claim statuses.
+
+1. Exact active ATLAS and divisor-swap coverage
+---------------------------------------------
+Research/AtlasRecurrences.lean proves, for the explicitly defined ordered
+assignment list of r components u:
+  * Exactly 2^r list entries, retaining multiplicity; each pair has product M.
+  * All mixed moments: sum(a^i b^j) = product(u^i + u^j), for arbitrary natural
+    i,j. Diagonal and pure moments, first and second moments, and aggregation
+    of every supplied finite monomial list follow without coprimality.
+  * First-moment identification of p+q requires a nonzero coefficient in an
+    integral domain. It does not supply that moment from N alone.
+  * P_0=2, P_1=s, P_(n+2)=s P_(n+1)-N P_n; with s=p+q and N=pq,
+    P_n=p^n+q^n. Its instrumented implementation uses exactly 3n unit ring
+    operations. Integer operand lengths and bit costs are not modeled.
+  * The explicitly defined full binary expansion tree has 2^(r+1)-1 nodes.
+    This is not a lower bound for every algorithm for the same output.
+
+Research/PnScaling.lean defines the divisor-swap map after increment modulo N.
+For distinct primes p>q it proves the prefix
+  orbit(pq,t) = t if t<q, otherwise t+(p-q),
+provided t < pq-(p-q). Thus the orbit begins 0,1,...,q-1,p,p+1,... .
+It proves orbit(pq,floor(sqrt(pq))) = floor(sqrt(pq))+p-q, the corresponding
+threshold/gap identities, and exact algebraic sum/gap recovery.
+Its obstruction applies specifically to scalar homogeneous constant-
+coefficient rational recurrences of order k with k+1<q, required to hold on
+all windows ending at or before q. It does not prohibit nonlinear methods,
+different states, piecewise formulas, or faster endpoint algorithms.
+
+Research/PnCosts.lean proves that its literal endpoint iterator makes exactly
+floor(sqrt(N)) transition calls, at least q for distinct primes p>q, and at
+least 2^k when q>=2^k. Each transition has additional arithmetic costs.
+
+The existing four-module ATLAS/PN receipt records successful compilation and
+standard-axiom audits. The checked theorem bodies do not establish a uniform
+polynomial-time N-only evaluator or universal algorithmic optimality.
+
+2. Located ATLAS/PN statements still outside these proofs
+-------------------------------------------------------
+The source moment notes additionally give a grouped binomial score-moment
+formula, an O(rK+K^2) arithmetic procedure, positive-moment monotonicity,
+rational-threshold degree, and quantile-compression error claims. The current
+module proves the general mixed-polynomial identity, but does not separately
+formalize these statements or a corresponding integer bit-cost analysis.
+
+round_vi/atlas/atlas_proofs.txt gives interval-matrix rank = number of boundary
+vertices minus number of endpoint-graph components, and optimal ordered
+linear-state widths with transitions in {-1,0,1}. These supplied-parameter
+linear-algebra claims are not proved by AtlasRecurrences. Obtaining the
+representation from public N and proving uniformly small width are separate
+obligations.
+
+The PN prose additionally states a complete two-cycle decomposition, a
+six-piece representation of powers, exact periodic recurrence order, and the
+least-prime-factor endpoint formula for arbitrary N. Those stronger claims
+are not theorems of PnScaling. Its general short-recurrence obstruction must
+not be reported as a proof of the exact periodic order.
+
+3. All 41 located OEIS IDs and their actual status
+------------------------------------------------
+No active theorem defines the official OEIS database sequence and proves a
+universal equality with it. The following distinguishes mathematical source
+connections, generic structural identities, and finite certificates.
+
+TOOTH CROSSWALK (19 IDs). Source:
+problems/rsa/artifacts/tooth-midpoint/oeis.md; corresponding active modules
+RSA/ToothGeometry.lean, ToothCatalogue.lean, ToothModels.lean.
+
+  A339116: row-major squarefree semiprimes; source offset is internal i ->
+    OEIS i+1. The supplied primeAt uses zero-based indices, while ranks are
+    one-based. Generic row/index definitions and finite controls are checked;
+    a canonical prime enumeration/OEIS equality is not established.
+  A006881: increasing squarefree semiprimes. sorted_rank_count proves a list
+    count for supplied pi and primeAt, not their prime-enumeration correctness.
+  A006094: adjacent-prime products (tips).
+  A090076: one vertex below the tip, for rows with at least two entries.
+  A100484: twice a prime in valid rows P>2.
+  A001748: three times a prime in valid rows P>3.
+  A001750: five times a prime in valid rows P>5.
+    These five are source structural identifications using the supplied
+    prime-product definitions, not independent global OEIS-match theorems.
+  A339194: row sums. row_sum_formula is a general checked identity for any
+    supplied lookup; the OEIS identification additionally needs actual primes.
+  A000217: triangular tip indices. triangle_double and row_ends are general
+    checked identities, stronger than a finite prefix test.
+  A002024: row lengths repeated by slot.
+  A002260: within-row columns.
+  A061395: larger factor rank.
+  A055396: smaller factor rank.
+  A243055: factor-rank difference.
+    These five have source mappings and indexing definitions; current inverse
+    controls at slots 14 and 20 do not prove a general unranking/OEIS match.
+  A087112: rows allowing prime squares; includesSquares is a definition.
+  A338905: fixed sum of prime ranks; indexSumRow is a definition.
+  A007917: greatest prime below a quotient; lowerPrime operates on a supplied
+    list, without a general proof that the list contains exactly all primes.
+  A078972: equal decimal digit counts of factors, allowing squares.
+  A085721: equal binary digit counts of factors, allowing squares.
+    The last two are source predicates; sameDigits is a definition.
+
+CARRY/MIDPOINT/PASCAL REFERENCES (6 IDs). Sources:
+artifacts/sawtooth/{carry-runs/PROOFS.md,midpoints/study.md,pascal/study.md}.
+  A000045: Fibonacci support bound and average maximum-probability formula.
+  A002487: Stern exact count s(2m+1) after a specified bit transformation.
+    These are explicit mathematical claims in the carry-runs prose, not just
+    guessed prefix matches, but no corresponding complete theorem was found
+    in the active master modules reviewed. They also label catalog observables.
+  A003188: binary reflected Gray-code background. A Boolean XOR inverse lemma
+    in a preserved signed-midpoints project is not a whole-sequence equality.
+  A001045: Jacobsthal connection in extremal finite sums; source mention,
+    without a checked identification located here.
+  A007814: exponent-of-two sequence; source mention.
+  A065040: Pascal valuation triangle; source mention.
+    Active RSA.Pascal proves arithmetic/parity identities and one example,
+    not the complete valuation-triangle connection or Rowland digit matrices.
+
+ADDITIONAL ATLAS CATALOG LABELS (5 IDs). Source: the atlas_framework.py file
+hashed in atlas-source-manifest.json.
+  A010060: Thue-Morse popcount parity.
+  A000120: binary popcount.
+  A000032: catalog label for Lucas(N) mod N.
+  A000108: catalog label for Catalan(N mod 24) reduced modulo a small modulus.
+    Together with Fibonacci and Stern above, these are implemented observable
+    labels. They are not new Lean recurrences or checked bit-cost theorems.
+  A005811: code explicitly says "A005811-ish" for binary runs. Exact sequence,
+    offset, and convention matching remains unverified; do not drop "-ish".
+
+PN SOURCE IDENTIFICATIONS (4 IDs). Sources: pn_sequence_findings.txt and
+pn_followup_findings.txt, both hashed in the source manifest.
+  A020639: least prime factor.
+  A032742: greatest proper divisor.
+    The prose writes endpoint defect = max(0,A032742(N)-A020639(N)).
+  A046388: increasing odd squarefree semiprimes, used as an index sequence.
+  A198512: source identifies half the PN endpoint defect with the half-gap
+    sequence on that indexing. PnScaling proves the semiprime gap identity,
+    but not the external sequence definitions, indexing, or arbitrary-N claim.
+    No dedicated raw-endpoint OEIS entry was verified in the located source.
+
+QUADRATIC-PRODUCT SOURCES (7 IDs). Preserved under
+problems/rsa/lean/projects/quadratic-products/ and lean/archive/rsa/lean/projects/
+quadratic-products/. The source-preserving port now has the unique entry point
+Research.OEISQuadraticProducts. Its three modules compiled on pinned Lean 4.35
+and all 20 public theorem names passed an exact standard-axiom audit. Original
+archive files remain unchanged. Final Master integration has its own receipt.
+  A363410 (d=2), A363412 (d=3), A363414 (d=4), A363416 (d=5):
+    QuadraticDivisors.lean supplies full general proof bodies, not finite
+    prefix observations. For B_d(n), the imaginary coefficient of the product
+    of (1+k sqrt(-d)), triangular_factor proves
+      B_d(n) = n(n+1)/2 * (1+d*z) for some integer z.
+    For all d>=2 and m>0, nonzero_multiple proves m divides the NONZERO term
+    B_d(2m). prime_divides_some_term answers the prime-divisor assertion for
+    every prime, and valuation_at_divisor gives equality with the triangular
+    valuation at primes dividing d. evaluate_block relates coordinates to
+    ring products. OEIS labels themselves remain source annotations.
+  A363409, A363413, A363415: RealPrimeLists.lean has kernel-decision proof
+    bodies for finite prime prefixes at bounds 101, 79, 197 respectively.
+    These are mathematical certificates, not unproved matching observations.
+    finite_test and mem_primePrefix_iff relate the finite scan to universal
+    nondivisibility of the real coefficient A_d(n). missing_prime_139 proves
+    prime 139 never divides A_5(n), for ALL n. The source calls the d=5 list
+    corrected because it includes 139; no claim is made here about the current
+    contents of the online OEIS entry or the equality of whole ordered lists.
+
+Index omissions found initially and now corrected:
+  Added to oeis-source-index.json (16): A000032, A000108, A000120, A005811,
+  A010060, A020639, A032742, A046388, A198512, A363409, A363410, A363412,
+  A363413, A363414, A363415, A363416.
+  Added to ATLAS_SOURCE_COVERAGE.md (8): A001045, A003188, A007814, A065040,
+  A363410, A363412, A363414, A363416.
+
+4. "Rolling integer special constants" and the 0,1,2,3,... wording
+----------------------------------------------------------------
+No definition with the exact "rolling integer special constants" name was
+located. The concrete consecutive-floor source is
+problems/rsa/papers/constant-floors/paper.tex. It claims the full rational
+sum-of-linear-squares spectrum 0..floor(4*sqrt(R)/(sqrt(R)-1)^2), hence 0..32
+for R=2, and a shared-prefix maximum 16d(d+1). This is a spectrum, not a
+recurrence. The distinct PN orbit has the consecutive prefix described above.
+The short phrase "0,1,2,3,..." does not uniquely identify either object.
+
+Current Research/ConstantFloors.lean now proves every_floor_through_32:
+for each k<=32 there are fixed integers t,d with d>0 such that the floor of
+  t^2*(99p+140q)^2 / (d^2*p*q)
+is k for EVERY positive integer pair q<=p<=2q. The 33 rational-scale
+certificates are finite; the resulting theorem is uniform over input sizes.
+It also proves the explicit top witness using (157p+222q)^2/(66^2*p*q),
+the floor-two identity, remainder identities, and the coefficient-visit count.
+
+Its cutoff theorem proves k<=32 from explicit two endpoint upper bounds, an
+interior lower bound at ratio 17/12, and the positive-square certificate.
+The bridge from a constant floor only on prime pairs to those real/rational
+band inequalities is still unformalized, as are the general-R spectrum and
+the shared-prefix 16d(d+1) theorem. Thus "every floor 0..32 is realized" is
+justified by a uniform theorem; "the entire paper's sharp spectrum theorem
+is formalized" would overstate the current result.
+
+Source discrepancy to retain: FLOOR-SPECTRUM-THEOREM.md considers only
+integer multiples k*(p+q)^2/(pq), obtaining 4d(d+1), then calls the broader
+16d(d+1) formula the same law after rescaling. These are different allowed
+families; that claimed equivalence should not be merged into the formal
+statement. The full paper allows general rational linear-square sums.
+
+The only located Rowland mentions concern Lucas/binary-carry background and
+Pascal valuation digit matrices (SOURCES.md and artifacts/sawtooth/pascal/
+study.md). They do not identify a Rowland gcd prime-generating recurrence.
+There is therefore no source-grounded basis here to rename "rolling" as
+"Rowland", claim its gcd recurrence proved, or report any earlier finite
+Rowland experiment as a universal theorem.
+
+5. Recommended final wording
+---------------------------
+"The master now proves the ATLAS assignment and moment identities, the
+power-sum recurrence, the semiprime divisor-swap endpoint and its scoped
+linear-recurrence obstruction, and explicit operation counts for the supplied
+implementations. It also constructs every constant floor from 0 through 32
+uniformly on the stated balance interval. I indexed the recovered papers and
+OEIS connections and separated general theorems, finite certificates, source
+identifications, archived proof bodies, and remaining proof obligations.
+The quadratic-product port adds four universal all-prime divisibility
+specializations, three bounded prime-list certificates, and the all-index
+prime-139 theorem. This does not yet formalize every paper claim or OEIS match,
+and it does not prove that no faster algorithm exists."
+
+Snapshot SHA-256 for ConstantFloors.lean inspected in this review:
+eccef031ab1f585e5a8bb9435b26346540fb2f22ce2cd9e9def0844ef2c6cf7d
+ATLAS/PN source hashes and successful dedicated checks are retained in
+receipts/atlas-pn-verification.json. The initial audit did not change Lean;
+its subsequent source-preserving OEIS port is recorded in audit/oeis/.

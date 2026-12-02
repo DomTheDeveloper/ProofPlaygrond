@@ -1,0 +1,170 @@
+PN SEQUENCE: COMPACT POWERS AND THE ENDPOINT PROBLEM
+Dom the Developer | December 2, 2026
+
+STATUS
+This study proves structural identities and verifies bounded examples. It does
+not construct an N-only polynomial-time endpoint evaluator or claim a new
+general factoring algorithm. Novelty relative to all prior literature is not
+established. The largest synthetic input tested by literal iteration in this
+study is 14,822,609 = 4,051 * 3,659 (24 bits).
+
+DEFINITION
+For 0 <= x < N, let S_N(x)=N/x if 1<x<N and x divides N, and S_N(x)=x
+otherwise. Define P_N(x)=S_N((x+1) mod N), s=floor(sqrt(N)), and
+E(N)=P_N^s(0). The exponent denotes repeated application.
+For N=pq with distinct primes p>q, put d=p-q and L=N-d.
+
+1. EVERY POWER HAS AT MOST SIX TRANSLATION INTERVALS
+The invariant outer cycle is A=[0,q) union [p,N), and the middle cycle is
+B=[q,p), with integer endpoints and half-open interval conventions.
+Define h(x)=x for x<q and h(x)=x-d for x>=p. Then h maps A onto [0,L),
+and h^(-1)(r)=r for r<q, or r+d for r>=q.
+For any integer t:
+  P_N^t(x)=h^(-1)((h(x)+t) mod L) on A;
+  P_N^t(x)=q+((x-q+t) mod d) on B.
+Let a=t mod L. In rank coordinates the only potential cuts are q, L-a,
+and (q-a) mod L. They create at most four translation intervals on A.
+Rotation on B creates at most two. Total: at most six, independently of t.
+The bound is sharp when d>=2: the original map already has six nonempty
+intervals, with translations +1, +(d+1), +1, +(1-d), +1, and +(1-N),
+on [0,q-1), [q-1,q), [q,p-1), [p-1,p), [p,N-1), [N-1,N), respectively.
+
+For N=77, P_77^3 is x+3 on [0,4), x+7 on [4,7), x+3 on [7,8),
+x-1 on [8,11), x+3 on [11,74), and x-74 on [74,77).
+These descriptions have O(log N) bits. Efficiently finding their boundaries
+from N alone remains unresolved. Supplying p and q is sufficient to construct
+them efficiently but does not constitute factor recovery.
+
+2. THE ORBIT CORRECTION IS A SINGLE IMPULSE
+Before the first wrap, x_t=P_N^t(0)=t+d*1_{t>=q}. Since q<=s<p<L,
+E(N)=s+d. For 1<=t<=s, x_t-x_(t-1)-1 equals d at t=q and zero elsewhere.
+Therefore the correction polynomial is J_N(z)=d*z^q. Its two moments satisfy
+J_N(1)=d and J_N'(1)=qd=N-q^2. Both are sufficient factor-information targets,
+but this sparse description does not provide an efficient N-only evaluator.
+An equivalent weighted divisor-prefix sum is
+  x_t=t+sum_{2<=u<=t} (N/u-u)*1_{u divides N}, 0<=t<=s.
+Only u=q can contribute for a distinct-prime semiprime.
+
+3. THE ENTIRE CROSS-N SEQUENCE HAS LEAST-FACTOR BRANCHES
+For N>=2 let r be the least prime factor. Then
+  E(N)=floor(sqrt N)+max(0,N/r-r).
+For composite N, the first divisor reached is r; it jumps to N/r, the largest
+proper divisor, and then increments to the endpoint. For a prime N there is
+no proper divisor and E(N)=floor(sqrt N). Thus E(N)-floor(sqrt N) is zero
+exactly at primes and prime squares.
+On a fixed composite least-factor branch r, the defect is the affine function
+N/r-r. This explains the straight strands in the plotted sequence.
+
+OEIS components: A020639 is the least prime factor; A032742 is the greatest
+proper divisor. Thus the defect is max(0,A032742(N)-A020639(N)).
+For increasing odd squarefree semiprimes A046388(n), the defect is
+2*A198512(n). No dedicated OEIS entry for the raw E sequence was verified.
+
+For an odd prime pair p=q+2h, if h^2<=2q+2h-1, then s=q+h-1 and
+E=p+h-1. This follows by bracketing N=(q+h)^2-h^2 between the consecutive
+squares (q+h-1)^2 and (q+h)^2. In particular twin-prime products have E=p;
+gap-four products have E=p+1. The four original examples all belong to these
+two fixed-gap families.
+
+4. A CERTIFIED APPROXIMATION GIVES A SMALL EXACT FACTOR INTERVAL
+Define Q_N(v)=(sqrt(v^2+4N)-v)/2 for v>=0. Then Q_N(d)=q, and
+Q_N'(v)=(v/sqrt(v^2+4N)-1)/2. Its absolute value is at most 1/2 and is
+strictly smaller for v>0.
+Given a certified |E_hat-E|<=epsilon, set d_hat=E_hat-s,
+ell=max(0,d_hat-epsilon), u=d_hat+epsilon. The true q lies in
+  [ceil(Q_N(u)), floor(Q_N(ell))], intersected with [2,s].
+One may first clamp d_hat to zero without weakening the supplied error bound.
+For epsilon>0 this real interval has length strictly less than epsilon;
+it contains at most ceil(epsilon) integers. For odd N, it contains at most
+ceil(epsilon/2) odd integers. For epsilon=0 it contains the exact factor.
+Thus error <=1 gives one integer candidate; error <=2 gives one odd candidate
+for odd N. Error polynomial in the bit length is sufficient for polynomial
+candidate enumeration. No such general N-only estimator was constructed.
+
+The interval endpoints can be computed exactly with integer square roots.
+For integral v>=0, k=(isqrt(v^2+4N)-v)//2 is floor(Q_N(v)), and ceil(Q_N(v))
+is k+1 exactly when k*(k+v)<N. Floating-point rounding is unnecessary.
+At the true gap, sensitivity equals q/(p+q). A fixed relative endpoint error
+on balanced inputs can still leave exponentially many candidates.
+
+5. A NATURAL INTERVAL-REFINEMENT SCHEME ONLY CHECKS ITS ENDPOINTS
+Start with integer [a,b] contained in [2,s]. Put
+  low=ceil(N/b-b), high=floor(N/a-a).
+Map back to [ceil(Q_N(high)),floor(Q_N(low))]. The exact result is
+  [a+1_{a does not divide N}, b-1_{b does not divide N}].
+For the lower endpoint write N=ma+r, 0<=r<a. Then high=m-a.
+The polynomial x*(x+high)-N is zero at a when r=0; otherwise its positive
+root lies strictly between a and a+1, because the value at a is -r and
+the value at a+1 is positive. The upper endpoint is analogous.
+Thus real inversion gives no contraction and integer rounding removes only
+nondividing endpoints. A useful stronger method must supply extra arithmetic
+information about the interval interior. This is a theorem about this scheme,
+not an impossibility theorem for factoring.
+
+6. LOW-ORDER ORDINARY LINEAR RECURRENCES CANNOT CROSS THE JUMP
+Suppose x_t=c+sum_{j=1}^r a_j*x_(t-j) holds for t=r,...,q, where
+1<=r<=q-2. Put A=sum a_j and B=sum j*a_j. The linear prefix x_t=t, evaluated
+at t=r and t=r+1, forces A=1 and c-B=0. At t=q the recurrence then predicts
+x_q=q, contradicting x_q=q+d. Thus r>=q-1 is necessary under these indexing
+assumptions. A recurrence allowed to start only after the jump is not covered.
+
+For the entire periodic zero orbit, let H(z)=sum_{j=0}^{L-1}x_j*z^j.
+Its generating function is H(z)/(1-z^L). At a nontrivial L-th root of unity
+zeta, H(zeta)=(d*zeta^q-N)/(1-zeta), which cannot vanish since d<N.
+Also H(1)>0. The fraction is reduced, so the minimum homogeneous constant-
+coefficient linear recurrence order over characteristic zero is exactly L.
+This excludes a small ordinary linear model of this orbit. It does not
+exclude the compact piecewise representation in section 1.
+
+7. BOUNDED EXPERIMENTS AND COST ACCOUNTING
+The attached script verifies every N=2,...,10000 by literal iteration:
+9,999 inputs, including 8,770 composites, and 661,749 update steps.
+It constructs 32 dense powers for each of 10 small semiprimes, with exponents
+1,2,...,2^31. All 320 maps have at most six translation pieces; all 546,048
+state values agree with the supplied-factor verification formula.
+Construction uses only N. Factors are supplied only to the independent check.
+Dense construction takes O(N log t) word operations and O(N) table words;
+small output representation does not remove this measured construction cost.
+
+There are 110 sampled balanced semiprimes at 12,16,20,24 bits. The median
+literal endpoint steps are 50,204.5,812.5,3247 respectively. The largest input
+is 14,822,609, for which E=4,242 after 3,850 literal steps, and factors are
+4,051 and 3,659. These are bounded toy measurements, not large-key results.
+
+All 880 approximation cases use synthetic supplied information: the known
+gap is perturbed to validate the decoder and candidate bounds. They do not
+measure prediction success. All 5,000 random interval-refinement checks and
+253 qualifying fixed-gap prime-pair checks agree with the proved formulas.
+
+Linear-sieve runs cover all N through 4,096,16,384,65,536,262,144. They assign
+one least-factor entry per integer and then compute all endpoints by formula.
+This demonstrates fast bulk generation. Cost and memory grow with the numeric
+limit X, which is exponential in log X. The JSON records measured build,
+setup/compression, doubling, lookup, verification, index payload, and traced
+Python peak memory for the dense-power experiment. Dense timings include
+tracing overhead and extra levels used for verification. Small online lookup
+time must never be reported without construction cost.
+
+REPRODUCTION
+Put pn_sequence_study.py next to this file and run it with Python 3.
+It writes pn_sequence_results/pn_sequence_results.json. Add --plot to generate
+pn_sequence_results/pn_sequence_structure.png (matplotlib required).
+The seed is 20261202. Timing values depend on the machine and are descriptive.
+
+PRIORITY RESEARCH TARGETS
+Construct the six-piece summary, evaluate its zero-state endpoint, or compute
+J_N(1), from N alone with a proved polynomial bound including preprocessing.
+Alternatively, produce a certified endpoint/gap interval yielding only
+polynomially many candidate integers. The current results supply compact
+descriptions and exact verification; efficient acquisition remains open.
+
+PRIMARY SOURCES
+https://oeis.org/A020639
+https://oeis.org/A032742
+https://oeis.org/A046388
+https://oeis.org/A198512
+https://specfun.inria.fr/bostan/publications/BoGaSc07.pdf
+Bostan, Gaudry, Schost (2007), Linear Recurrences with Polynomial Coefficients
+and Application to Integer Factorization and Cartier-Manin Operator.
+This paper provides context for distant recurrence evaluation; it is not a
+source for a claim that the PN endpoint can be computed in polynomial time.
