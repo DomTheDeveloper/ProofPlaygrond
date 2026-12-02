@@ -1,5 +1,7 @@
 # Research threads and their outcomes
 
+**[The Full-Period Barrier](papers/full-period-barrier/)** proves that the natural collision polynomial has no normalization gain, that its true modular period is the full odd denominator, and that both the root correction and the aggregate retain full period. The aggregate parity identity pairs nonzero roots and requires no squarefree hypothesis. [Complete paper](papers/full-period-barrier/paper.pdf) · [Standalone Lean proof](papers/full-period-barrier/lean/FullPeriodBarrier.lean). These are completed period theorems, not a lower bound against arbitrary summation algorithms.
+
 [Locating the Sawtooth](papers/candidate-location/) connects the earlier high-edge rounding rule with a sharp partial lift, exact AP range bounds, complete scalar decoding, and windows derived from an explicit candidate budget. Its [C/GMP implementation](code/candidate-location/) includes a complete-side Hilo contract and [retained correctness checks](artifacts/candidate-location/). The finite-family optimum concerns target count; global coverage and total selection cost remain explicit obligations.
 
 [From Residues to Recovery](artifacts/challenge-solver/) tests 29 genuine stored

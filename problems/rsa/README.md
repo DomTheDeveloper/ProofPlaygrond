@@ -1,5 +1,9 @@
 # RSA, factorization and cryptography
 
+**[The Full-Period Barrier](papers/full-period-barrier/)** · [PDF](papers/full-period-barrier/paper.pdf) · [LaTeX](papers/full-period-barrier/paper.tex) · [Lean](papers/full-period-barrier/lean/FullPeriodBarrier.lean)
+
+Complete normalization and true-period theorems for shifted quadratic collisions. An exact parity identity proves that aggregation retains the full odd-modulus period. The scope is explicit period-table compression; alternative summation laws remain open.
+
 [The Geometry of Semiprime Factorization](papers/constant-floors/) · [PDF](papers/constant-floors/paper.pdf) · [LaTeX](papers/constant-floors/paper.tex) · [Exact verifier](papers/constant-floors/verify.py)
 
 Sharp floor spectra for shared prime prefixes, midpoint bounds, and local sieve equivalence.

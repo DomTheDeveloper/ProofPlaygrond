@@ -1,5 +1,7 @@
 # Formal source catalogue
 
+**[The Full-Period Barrier](../papers/full-period-barrier/lean/FullPeriodBarrier.lean)** · [Paper](../papers/full-period-barrier/paper.pdf) · [Kernel audit](../papers/full-period-barrier/verification/lean-audit.txt) · [Verification record](../papers/full-period-barrier/verification/verification.json). Standalone Lean 4.19.0 / Std proofs of polynomial and correction period obstructions, collision accounting, aggregate parity, and the exact aggregate periods.
+
 [Harvey–Hittmeir full-family coverage in Lean](RSA/CoverageCore.lean) · [Kernel axiom report](receipts/coverage-core.txt)
 
 [The balanced half-sum bound, weighted coordinates and residues modulo eight](RSA/WindowGeometry.lean)
