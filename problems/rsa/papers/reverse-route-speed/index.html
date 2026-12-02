@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Faster Bounded Factor Recovery | Mathematics work</title>
-<meta name="description" content="Written proofs, measured speedups, prior work, and limits for bounded affine traversal and a classical Fermat wheel. By Dom the Developer.">
+<meta name="description" content="Lean-checked finite recovery, declared cost models, measured speedups, prior work, and limits for bounded affine traversal and a classical Fermat wheel. By Dom the Developer.">
 <meta name="author" content="Dom the Developer">
 <link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/reverse-route-speed/">
 <style>
@@ -19,8 +19,8 @@
 <p class="subtitle">Proofs, measurements, prior work, and limits</p>
 <p class="byline">by Dom the Developer</p>
 <p class="date">December 2, 2026</p>
-<p class="files"><a href="paper.pdf">Read the paper (PDF)</a><a href="paper.tex">LaTeX source</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/code/reverse-route-speed">Code</a><a href="evidence.json">Recomputed evidence</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/lean/projects/reverse-route-speed">Lean project</a></p>
-<p>This study compares direct affine traversal with an earlier recursive box search. It also evaluates a separate classical Fermat implementation with a fixed residue wheel. The paper gives complete written coverage arguments, explicit cost bounds, a prior-work comparison, and the limits of the recorded speedups.</p>
+<p class="files"><a href="paper.pdf">Read the paper (PDF)</a><a href="paper.tex">LaTeX source</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/code/reverse-route-speed">Code</a><a href="../../lean/RSA.lean">Main Lean file</a><a href="../../lean/RSA/BoundedRecovery/README.md">Proof scope</a><a href="../../lean/receipts/bounded-recovery.json">Current proof receipt</a><a href="evidence.json">Recomputed evidence</a></p>
+<p>This study compares direct affine traversal with an earlier recursive box search. It also evaluates a separate classical Fermat implementation with a fixed residue wheel. The paper and shared Lean package provide finite recovery proofs, exact operation-count comparisons, declared arithmetic-model bounds, and the limits of the recorded speedups. Prior work and measurements have their separate documentary evidence.</p>
 <p class="scope"><strong>Measured limit: 32 product bits.</strong> The largest recorded recovery is 4,134,093,077 = 64,817 × 63,781. The released programs accept odd 15 ≤ N &lt; 2<sup>32</sup>; completeness is promised for two distinct odd primes of the same bit length.</p>
 <section aria-labelledby="faster"><h2 id="faster">What is faster?</h2>
 <p>On the 100 held-out 32-bit products, direct affine traversal reduces the group median from <strong>1,911.4475 µs to 155.4195 µs, a 12.299× ratio</strong>. Refined trial division is faster than affine traversal by group median. The separate Fermat wheel is the fastest of these tested methods by the same statistic.</p>
@@ -35,20 +35,26 @@
 <p><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/reverse-route-speed/benchmark/RUN_ADDENDUM.md">Measurement schedule, protocol departures, startup, and memory scope</a></p>
 </section>
 <section aria-labelledby="complexity"><h2 id="complexity">Time complexity and limits</h2>
-<p>Let L be the bit length of N. With conservative elementary arithmetic charges, the parameterized affine traversal has the upper bound</p>
+<p>Let L be the bit length of N. With conservative elementary arithmetic charges and one initialization shared across each prefix’s rows, the parameterized affine traversal has the model upper bound</p>
 <p class="formula">O(2<sup>L/4</sup>L<sup>3</sup> + 2<sup>L/2</sup>L<sup>2</sup>).</p>
 <p>The earlier box-search envelope is O(2<sup>L/2</sup>L<sup>4</sup>). Comparing two upper bounds does not prove that one implementation is always faster. The exponential candidate-enumeration term remains.</p>
 <p>For Fermat, let D = (p + q)/2 − ⌈√N⌉. Under an elementary quadratic-cost square-root model, work through the answer is</p>
 <p class="formula">O((D + 1)L<sup>2</sup>), plus preparation.</p>
-<p>A fixed modulus-128 wheel still performs Θ(D + 1) square tests. Equal factor widths do not force a small factor gap. These are mathematical cost statements for the traversal family; the released code is deliberately capped below 2<sup>32</sup>. The evidence does not establish a new factoring exponent or 4096-bit factor recovery.</p>
+<p>A fixed modulus-128 wheel still performs Θ(D + 1) square tests through the true midpoint; under the prime promise, that midpoint is the first answer. Equal factor widths do not force a small factor gap. The released code is deliberately capped below 2<sup>32</sup>. The general finite proofs do not enlarge the recorded recovery limit or establish a new factoring exponent.</p>
+<p><strong>The arithmetic model does not certify operational costs even for the executable Lean references.</strong> The affine candidate-list reference can recompute the inverse per row, while the model charges one shared initialization per prefix. Primitive costs, caching and sharing, and correspondence to the Python implementation remain unproved. The square-test count also excludes preparation, residue screening, list construction, and other overhead.</p>
 </section>
 <section aria-labelledby="proofs"><h2 id="proofs">What is proved?</h2>
+<p>The shared <a href="../../lean/RSA.lean"><code>RSA.lean</code> entry point</a> imports the full bounded-recovery package and defines four main summary theorems. Lean 4.35.0 checks <strong>172 public theorems: 151 additions and 21 ported arithmetic certificates</strong>, using the standard library without Mathlib. The <a href="../../lean/RSA/BoundedRecovery/README.md">package README</a> and <a href="../../lean/receipts/bounded-recovery.json">current receipt</a> give the exact inventory and verification evidence.</p>
 <ul>
-<li><strong>Coverage and soundness:</strong> the stated finite affine and Fermat traversals retain the true pair under their input promise and verify returned products.</li>
-<li><strong>Square-test comparison:</strong> the wheel’s tested midpoints are a subset of parity-only Fermat’s on the same interval. This proves no more exact square tests, not universal elapsed-time superiority.</li>
-<li><strong>Fixed-wheel limitation:</strong> periodicity gives Θ(D + 1) tests. The proof limits this particular enumerative method, not integer factorization generally.</li>
-<li><strong>Lean boundary:</strong> 21 existing arithmetic theorems cover local identities and invariants. The full Python loops and runtime bounds are not Lean-verified here; the new comparison and periodicity results are written proofs.</li>
+<li><strong>Recovery from N alone:</strong> both finite reference procedures compute their width and interval parameters internally and return the exact ordered pair under the same-width odd-prime promise. The factors are correctness hypotheses, not procedure inputs.</li>
+<li><strong>Affine coverage and tree budgets:</strong> the inverse is constructed by terminating extended Euclid, canonical rows are covered and counted exactly, and valid dyadic trees satisfy explicit visit and witness budgets. The tree validity conditions are hypotheses; correspondence to the Python predecessor’s rectangle-count primitive is not proved.</li>
+<li><strong>First-answer square-test comparison:</strong> the wheel and parity scans return the same first answer, or both fail. The wheel uses no more square tests through that common stopping point. Both use one test at N = 35; at N = 8509 the wheel uses two and parity uses three. Universal strict improvement is false.</li>
+<li><strong>Periodicity:</strong> exact full-block and remainder counts give W ≤ 256C and C ≤ W for a prefix of length W ending at an accepted point. This proves the fixed wheel retains Θ(D + 1) dependence on the midpoint distance.</li>
+<li><strong>Factor-gap limit:</strong> for same-width odd primes and a fixed positive integer a with (a + 1)q ≤ ap, the actual first-answer test count satisfies 2<sup>n − 1</sup> &lt; 3072a<sup>2</sup>C. Prime-pair uniqueness connects the chosen midpoint to actual stopping. This conditional theorem asserts no existence of an infinite separated prime family and no lower bound for general factorization.</li>
+<li><strong>Declared cost envelopes:</strong> finite row and valid-tree counts transfer into the arithmetic charge functions, with explicit envelope constants 4 and 20. A formal counterexample also shows that ordered upper bounds do not prove runtime dominance.</li>
 </ul>
+<p>The earlier <a href="../../lean/projects/reverse-route-speed/README.md">standalone project</a> and its <a href="../../artifacts/reverse-route-speed/formal/lean-verification.json">21-theorem receipt</a> are retained as historical evidence. They are not the inventory of the current shared package. Implementation correspondence, encoded wheel bytes, operational costs, and hardware timings remain outside the verification.</p>
+<p>The largest recorded tuple’s multiplication and bit widths are separately kernel-checked. That certificate does not establish how the factors were obtained or how long the recovery took.</p>
 </section>
 <section aria-labelledby="prior-work"><h2 id="prior-work">Prior work</h2>
 <p>The contribution is the documented bounded implementation comparison and its proofs and evidence. Fermat factorization, modular square screening, and Euclidean floor sums are established techniques.</p>
@@ -57,13 +63,13 @@
 <li><a href="https://atcoder.github.io/ac-library/production/document_en/math.html">AtCoder Library, official floor_sum documentation</a>, documents the established Euclidean counting primitive and its bounded machine-word complexity.</li>
 <li><a href="https://members.loria.fr/PZimmermann/mca/mca-cup-0.5.5.pdf">Brent and Zimmermann, <cite>Modern Computer Arithmetic</cite> (2010)</a>, supplies the arithmetic model, including integer square-root analysis.</li>
 </ol>
-<p>These are concrete antecedents, not an exhaustive priority search. No benchmark superiority to general prior factoring methods is established.</p>
+<p>These are concrete antecedents, not an exhaustive priority search. Attribution and historical priority remain bibliographic claims; they are not established by the Lean arithmetic proofs. No benchmark superiority to general prior factoring methods is established.</p>
 </section>
 <section aria-labelledby="evidence"><h2 id="evidence">Evidence and reproduction</h2>
 <p>The new <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/papers/reverse-route-speed/verify.py">numerical verifier</a> recomputes the retained historical timing records. It checks 4,342 cases, 212,758 durations, 77 method/group summaries, 44 paired-ratio summaries, and 154 work-counter totals. It does not rerun a factorization solver or generate new timings.</p>
-<p class="files"><a href="evidence.json">Audit receipt</a><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/reverse-route-speed/benchmark/recovery-benchmark.json">Original benchmark summary</a><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/reverse-route-speed/benchmark/recovery-benchmark-raw.jsonl.gz">Raw timings</a><a href="../../artifacts/reverse-route-speed/formal/lean-verification.json">Existing Lean receipt</a></p>
+<p class="files"><a href="evidence.json">Numerical audit receipt</a><a href="../../lean/receipts/bounded-recovery.json">Current shared Lean receipt</a><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/reverse-route-speed/benchmark/recovery-benchmark.json">Original benchmark summary</a><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/reverse-route-speed/benchmark/recovery-benchmark-raw.jsonl.gz">Raw timings</a><a href="../../artifacts/reverse-route-speed/formal/lean-verification.json">Historical standalone Lean receipt</a></p>
 </section>
-<section aria-labelledby="next"><h2 id="next">Paths forward</h2><p>Formalize complete scan coverage and termination, connect the implementation to a specification with a cost model, and compare future changes on a predeclared bounded synthetic workload with separate cold and warm timings. A global selection rule that avoids enumeration remains an open mathematical problem.</p></section>
+<section aria-labelledby="next"><h2 id="next">Paths forward</h2><p>Connect the implementations to the verified finite specifications, including encoded tables and shared initialization, and prove operational-cost semantics for a chosen implementation and its arithmetic primitives. Compare future changes on a predeclared bounded synthetic workload with separate cold and warm timings. A global selection rule that avoids enumeration remains an open mathematical problem.</p></section>
 </main>
 <footer><a href="../../">Full RSA and cryptography collection</a> · <a href="../../../../">Mathematics work</a> · <a href="https://github.com/DomTheDeveloper/math">GitHub</a></footer>
 </body>
