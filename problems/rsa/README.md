@@ -1,6 +1,8 @@
 # RSA, factorization and cryptography
 
-[Generalized finite sieves and equation families](lean/projects/generalized-sieve/README.md) — 283 completed Lean theorems for preservation, weighted equations, exact floor crossings, representative reconstruction, periodic aggregates, and explicit cost accounting. [Kernel audit](lean/projects/generalized-sieve/receipts/axioms.txt) · [Source mapping](lean/projects/generalized-sieve/SOURCES.md)
+[Generalized finite sieves and equation families](lean/projects/generalized-sieve/README.md) — 337 completed public Lean theorems in twenty Std-only modules for certified filtering, weighted equations, exact floor crossings, reconstruction, periodic aggregation, and explicit cost accounting. [Kernel audit](lean/projects/generalized-sieve/receipts/axioms.txt) · [Source mapping](lean/projects/generalized-sieve/SOURCES.md)
+
+The latest arithmetic proofs give the sharp positive shared-coordinate collision threshold under coprime natural factor parameters, the exact support endpoint for integer discriminant squareness, and the least raw residue period for every positive modulus. The integrated result rules out a positive global period for an exact squareness test with positive discriminant product. These statements distinguish raw residues, modular necessary conditions, and exact integer acceptance; they establish no factoring speedup. [Completed results and assumptions](lean/projects/generalized-sieve/README.md#13-arithmetic-restrictions-on-coordinate-and-period-reuse)
 
 [The Geometry of Semiprime Factorization](papers/constant-floors/) · [PDF](papers/constant-floors/paper.pdf) · [LaTeX](papers/constant-floors/paper.tex) · [Exact verifier](papers/constant-floors/verify.py)
 

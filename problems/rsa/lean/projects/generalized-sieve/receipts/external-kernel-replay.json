@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "receipt_type": "external_kernel_replay",
+  "verified_at_utc": "2026-12-02T05:59:21.550400+00:00",
+  "status": "terminal_proof_replay_and_axiom_audit_passed; strict_warning_build_failed",
+  "repository": "https://github.com/IsaacRudich/SubexponentialDeterministicFactoring",
+  "revision": "c91cc3f4947caca8977e81a5d14244f73b5ae2b1",
+  "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean_version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "tracked_external_tree_clean": true,
+  "strict_build": {
+    "command": [
+      "lake",
+      "--wfail",
+      "build",
+      "Solution"
+    ],
+    "exit_code": 1,
+    "elapsed_verification_seconds": 293.883,
+    "warning_line_count": 1349,
+    "warning_module_count": 89,
+    "failed_target_count": 89,
+    "failed_targets_exactly_match_warning_modules": true,
+    "error_lines": [
+      "error: build failed"
+    ],
+    "solution_target_compiled": true,
+    "full_transient_log_sha256": "024320b983e318c17276e693b28fdbd425d0045897ea2b4dff2a45fd761a04b1",
+    "full_log_included": false,
+    "summary_file": "external-build-summary.txt"
+  },
+  "terminal_replay": {
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      "Solution.lean"
+    ],
+    "exit_code": 0,
+    "transcript": "external-solution-replay.txt",
+    "warnings_or_errors": false
+  },
+  "axiom_audit": {
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      "/absolute/path/to/generalized-sieve/ExternalAudit.lean"
+    ],
+    "exit_code": 0,
+    "declaration_count": 8,
+    "declarations": [
+      "Factoring.Aux.subexponentialRate",
+      "Factoring.FactoringInTime",
+      "Factoring.FactoringMachine",
+      "Factoring.FactoringMachine.FiniteAlphabets",
+      "Factoring.FactorsWithin",
+      "Factoring.SqrtLogLogConjecture",
+      "Factoring.factor",
+      "Factoring.subexponentialRate"
+    ],
+    "axioms_used": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "warnings_or_errors": false,
+    "transcript": "external-axioms.txt",
+    "conjecture_definition_audited_but_not_proved": true
+  },
+  "scope": [
+    "The external Solution dependency closure was compiled with the exact pinned toolchain and dependencies.",
+    "The intentional sorry in Challenge is outside that closure; see the separate source/statement audit.",
+    "One fixed finite Mathlib TM2 machine computing Nat.minFac on binary-encoded natural inputs is the audited target.",
+    "The terminal theorem gives forall k>=1 exists C_k forall input lengths n, time(n)<=C_k*2^(n/k).",
+    "The literal cost is Mathlib TM2 macro-transitions; see the separate semantic audit."
+  ],
+  "limitations": [
+    "The external warning-as-error gate failed and is not reported as passing.",
+    "No elaborated-environment statement comparator was executed; source-level normalized comparisons passed separately.",
+    "No complete prime-factor-list output theorem was audited.",
+    "No numerical C_k, effective rate, machine extraction, practical crossover, or factoring benchmark is established by this replay.",
+    "No factoring run or RSA-target experiment was performed.",
+    "No external algorithm implementation or Mathlib dependency was added to the Std-only RSA library.",
+    "This is an independent replay of an external theorem, not a new factoring theorem authored by this project."
+  ],
+  "evidence_sha256": {
+    "ExternalAudit.lean": "b2c719aa8936d54959fe39868d164274da1123efc60a6fa2829e55c9e484f102",
+    "receipts/external-statement-audit.json": "f94187c22f737a36a1daffce8f1f7050120419e072c61b8ca9286276b3758a6e",
+    "receipts/external-build-summary.txt": "c298db37a5e97fbb40209906b0544a60c71a5de6141bde2a5c2ce22161f17f58",
+    "receipts/external-solution-replay.txt": "9f6bcc0923cb1c70662639a1a26e5937ac70ce4fe4fa547b2aff4ee95d0eaf4c",
+    "receipts/external-axioms.txt": "fe3057c463d8a320f9e363f8fda1f7886fcf7c92176e8b2981f8d3ed903174f3"
+  }
+}

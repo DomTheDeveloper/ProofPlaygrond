@@ -1,6 +1,17 @@
 # Formal source catalogue
 
-[Generalized finite sieves and equation families: 283 public theorems in seventeen modules](projects/generalized-sieve/README.md) · [Every new declaration audited](projects/generalized-sieve/receipts/axioms.txt) · [Source and paper mapping](projects/generalized-sieve/SOURCES.md)
+[Generalized finite sieves and equation families: 337 public theorems in twenty modules](projects/generalized-sieve/README.md) · [Declaration axiom report](projects/generalized-sieve/receipts/axioms.txt) · [Source and paper mapping](projects/generalized-sieve/SOURCES.md)
+
+The current package contains 437 public named declarations and nine private proof helpers. Its latest arithmetic results are:
+
+| Module | Public theorems | Completed statement and scope |
+| --- | ---: | --- |
+| [QuadraticPeriods](RSA/QuadraticPeriods.lean) | 19 | `quadratic_period_iff` proves the exact divisibility criterion for global integer translations. `discriminant_least_period` proves that the raw residue period is `m/2` for positive moduli divisible by four and `m` for every other positive modulus. |
+| [DiscriminantSupport](RSA/DiscriminantSupport.lean) | 17 | `accepted_bounded` and `accepted_endpoint` give the sharp bound `−(K+1) ≤ s ≤ K+1` for `K > 0`; `no_exact_boolean_period` excludes positive global periods for a Boolean test exactly representing integer squareness. |
+| [SharedCoordinateInjectivity](RSA/SharedCoordinateInjectivity.lean) | 17 | `collision_multiplier_ge_twice_product` and `exists_collision_at_twice_product` establish the sharp positive threshold `M ≥ 2pq` for positive coprime natural `p,q`. `coordinate_fibre_at_most_two` counts distinct rows in one fixed-product, fixed-coordinate fibre. |
+| [GeneralizedFramework](RSA/GeneralizedFramework.lean) | 9 | `exact_discriminant_not_periodic` connects exact squareness at positive `multiplier * N` to failure of the global period premise in `PeriodicAggregate`. The module also retains the completed sharing, recovery, and declared-cost results. |
+
+Raw residue values, square-residue acceptance, and exact integer squareness have different period properties. These results give no scan-union savings, runtime bound, or factoring speedup. [Assumptions and arithmetic details](projects/generalized-sieve/README.md#13-arithmetic-restrictions-on-coordinate-and-period-reuse)
 
 [Harvey–Hittmeir full-family coverage in Lean](RSA/CoverageCore.lean) · [Kernel axiom report](receipts/coverage-core.txt)
 
@@ -22,7 +33,7 @@
 
 [Factor-error supplement and claim-by-claim formal register](projects/factor-error/README.md)
 
-Counts include private lemmas and repeated historical versions. A matched source has the same Lake hash as the input of an earlier build whose compiled object hash was also checked.
+The historical collection counts below include private lemmas and repeated historical versions. A matched source has the same Lake hash as the input of an earlier build whose compiled object hash was also checked.
 
 [Five freshly recompiled historical projects](receipts/fresh-historical-builds.json) · [Every declaration location](declarations.tsv) · [Project and source archive hashes](projects.json) · [Exact historical build fingerprints](receipts/matched-builds.json) · [Conjectures and open formalizations](QUESTIONS.md)
 

@@ -1,14 +1,16 @@
 # Generalized finite sieves and equation families
 
-This completed formalization provides a common interface for necessary conditions, exact exclusion certificates, shared tests, finite coverage, representative reconstruction, periodic aggregation, and explicit cost accounting. It connects the weighted equation families to the interface by proved coordinate maps.
+This completed formalization provides a common interface for necessary conditions, exact exclusion certificates, shared tests, finite coverage, representative reconstruction, periodic aggregation, and explicit cost accounting. It connects the weighted equation families to the interface by proved coordinate maps, and now establishes exact arithmetic limits on coordinate collisions and global periodicity.
 
-**Verification:** Lean **4.35.0**, standard library only; **17 modules, 283 public theorems, and 376 public named declarations audited**. All proofs compile without warnings. The transitive axiom audit reports only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. There are no added axioms, proof placeholders, or native-evaluation proof shortcuts. Nine terminal theorems from the existing coverage and window-geometry modules were separately replayed and audited.
+**Verification:** Lean **4.35.0**, standard library only; **20 modules, 337 public theorems, and 437 public named declarations audited**. Nine private proof helpers are inventoried separately and covered transitively by the public theorem audits. All proofs compile without warnings. The transitive axiom audit reports only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. There are no added axioms, proof placeholders, or native-evaluation proof shortcuts. Nine terminal theorems from the existing coverage and window-geometry modules were separately replayed and audited.
 
 [Verification record and source hashes](receipts/verification.json) · [New declaration axiom report](receipts/axioms.txt) · [Existing theorem axiom report](receipts/existing-axioms.txt) · [Source and literature mapping](SOURCES.md)
 
 The second extension adds **63 completed theorems**: exact removal costs for redundant tests, actual predicate-call nonincrease under stable key sharing, mixed-power evaluation normal forms, signed point-dependent floor increments, a complete closed-endpoint criterion, and observation-fibre separation rules. [Bounded independent checks](receipts/toy-checks.json) accompany the universal Lean proofs.
 
 The third extension adds **91 public theorems** across five additional modules and the integrated entry point: exact representative reconstruction, a concrete periodic aggregate evaluator, nonuniform filter charges, weighted compression guarantees, and exact first-answer/reuse comparisons. Five private supporting theorems complete these proofs. [Additional bounded checks](receipts/compression-checks.json) exercise the semantic and cost distinctions.
+
+The fourth extension adds **54 public theorems**: 19 in `QuadraticPeriods`, 17 in `DiscriminantSupport`, 17 in `SharedCoordinateInjectivity`, and the terminal `GeneralizedFramework.exact_discriminant_not_periodic`. They classify every positive modulus's least raw discriminant-residue period, prove the sharp support endpoint for exact integer squareness, and establish the sharp positive shared-coordinate collision threshold. Four additional private helpers bring the package total to nine. These arithmetic results do not establish a factoring speedup.
 
 ## Reproduce this result
 
@@ -18,7 +20,7 @@ From `problems/rsa/lean`, using the repository's pinned toolchain:
 python3 projects/generalized-sieve/verify.py
 ```
 
-The replay builds only `RSA.GeneralizedFramework`, `RSA.CoverageCore`, and `RSA.WindowGeometry`. It audits every public named definition, structure, inductive type, and theorem, checks the standard-axiom allowlist, and records source hashes. Five private proof helpers are inventoried separately and covered transitively by the public theorem audits. It also runs both bounded Python check suites. It does not run a repository-wide build. The supplementary source-token scan is separate from the kernel axiom audit.
+The replay builds only `RSA.GeneralizedFramework`, `RSA.CoverageCore`, and `RSA.WindowGeometry`. It audits every public named definition, structure, inductive type, and theorem, checks the standard-axiom allowlist, and records source hashes. Nine private proof helpers are inventoried separately and covered transitively by the public theorem audits. It also runs all three bounded Python check suites. It does not run a repository-wide build. The supplementary source-token scan is separate from the kernel axiom audit.
 
 For the new library alone:
 
@@ -47,9 +49,12 @@ lake env lean projects/generalized-sieve/Audit.lean
 | [WeightedPredicateCost](../../RSA/WeightedPredicateCost.lean) | 28 | Candidate-dependent declared work, exact removal savings, and stable sharing with nonuniform charges. |
 | [WeightedCompression](../../RSA/WeightedCompression.lean) | 10 | Exact reconstruction and declared-work nonincrease under closure or a pointwise charge bound. |
 | [ReuseAccounting](../../RSA/ReuseAccounting.lean) | 18 | Complete supplied query charges, exact break-even thresholds, and sequential query-stage peak accounting. |
-| [GeneralizedFramework](../../RSA/GeneralizedFramework.lean) | 8 | Integrated sharing, singleton correctness, weighted ordering counterexample, and preparation-aware improvement criterion. |
+| [QuadraticPeriods](../../RSA/QuadraticPeriods.lean) | 19 | Exact quadratic translation criterion and complete least-positive-period classification for raw discriminant residues. |
+| [DiscriminantSupport](../../RSA/DiscriminantSupport.lean) | 17 | Sharp support bound for exact integer squareness, its attained endpoint, and absence of every positive global exact period. |
+| [SharedCoordinateInjectivity](../../RSA/SharedCoordinateInjectivity.lean) | 17 | Sharp positive collision threshold `M ≥ 2pq` for positive coprime natural `p,q`, and at most two distinct rows per fixed coordinate fibre. |
+| [GeneralizedFramework](../../RSA/GeneralizedFramework.lean) | 9 | Integrated sharing, singleton correctness, weighted ordering and preparation criteria, and exact-discriminant nonperiodicity. |
 
-The public theorem totals exclude definitions, structures, five private supporting theorems, previously existing results, and historical versions.
+The public theorem totals exclude definitions, structures, nine private supporting theorems, previously existing results, and historical versions. The 437 public named declarations include the package's definitions, structures, and inductive types as well as its 337 public theorems.
 
 ## 1. What a certified sieve proves
 
@@ -426,6 +431,89 @@ are not included. Relating these ledger entries to an implementation remains a
 separate obligation. Construction is still charged for an empty workload;
 query scratch is not.
 
+## 13. Arithmetic restrictions on coordinate and period reuse
+
+### Raw quadratic residues have an exact period criterion
+
+For integer coefficients and integer inputs, `QuadraticPeriods.quadratic_period_iff` proves
+
+$$
+\forall x\in\mathbb Z,\quad
+\bigl(A(x+h)^2+B(x+h)+C\bigr)\bmod m
+=\bigl(Ax^2+Bx+C\bigr)\bmod m
+$$
+
+if and only if
+
+$$
+m\mid 2Ah\qquad\text{and}\qquad m\mid Ah^2+Bh.
+$$
+
+This criterion uses Lean's integer Euclidean remainder and needs no sign assumption on $m$ or $h$. The constant term cancels from the translation difference. Changing it therefore leaves the **set of periods** unchanged, without identifying the residue functions themselves.
+
+For the shared discriminant residue $R_{K,m}(x)=(x^2-4K)\bmod m$, the criterion becomes
+
+$$
+h\text{ is a global raw-value period}
+\quad\Longleftrightarrow\quad m\mid 2h\;\text{ and }\;m\mid h^2.
+$$
+
+For every positive modulus, `discriminant_least_period` gives the complete least-positive-period classification:
+
+$$
+P(m)=
+\begin{cases}
+m/2,&4\mid m,\\
+m,&4\nmid m.
+\end{cases}
+$$
+
+The second case includes both odd moduli and $m\equiv2\pmod4$; `discriminant_twice_odd_period_iff` proves the latter case explicitly. Every positive raw-value period satisfies the cleared bound $m\le2h$. These results concern the full sequence of residue values. They do not bound the period of a Boolean test applied to those values. The formal example `raw_values_and_square_acceptance_differ` uses $K=1,m=4$: every coordinate has a square-residue witness, while the raw residue function has least positive period two.
+
+### Exact integer squareness has bounded support and no positive global period
+
+`DiscriminantSupport.Accepted K s` means that $s^2-4K$ is an **integer square**, with no modular reduction. For $K>0$, `accepted_bounded` proves
+
+$$
+\operatorname{Accepted}(K,s)\quad\Longrightarrow\quad |s|\le K+1.
+$$
+
+The bound is attained because $(K+1)^2-4K=(K-1)^2$. Thus $K+1$ is the largest accepted nonnegative coordinate; this does not assert acceptance of all intervening coordinates. Every positive shift sends this known endpoint to a rejected coordinate, so no positive translation preserves exact acceptance on all nonnegative integers.
+
+The integrated theorem `GeneralizedFramework.exact_discriminant_not_periodic` connects this result to the cached evaluator. If $0<\text{multiplier}\cdot N$ and a supplied `test : Nat → Bool` satisfies
+
+$$
+\forall s\in\mathbb N,\quad
+\operatorname{test}(s)=\mathrm{true}
+\quad\Longleftrightarrow\quad
+s^2-4(\text{multiplier}\cdot N)\text{ is an integer square},
+$$
+
+then `PeriodicAggregate.Periodic test d` is false for every $d>0$. Exact global squareness therefore cannot supply that evaluator's positive-period premise in this case. A periodic modular necessary condition is a different predicate and remains compatible with these results.
+
+The hypotheses and range matter. At $K=0$, every coordinate is accepted. For positive $K$, the tail beyond $K+1$ is constantly false and does satisfy translation identities. The global obstruction does not rule out finite-window coincidences, eventual periodicity, or another method of evaluating finite counts. The positive-support theorems make no claim for negative $K$.
+
+### Distinct shared-product rows first collide at twice the factor product
+
+`SharedCoordinateInjectivity` works with natural coefficients and the coordinate $S_{a,b}=aq+bp$. For fixed positive coprime natural numbers $p,q$, two distinct rows with
+
+$$
+ab=cd=M>0,\qquad S_{a,b}=S_{c,d}
+$$
+
+must have the scaled form
+
+$$
+(a,b)=(pk,q\ell),\qquad(c,d)=(p\ell,qk),
+\qquad k,\ell>0,\quad k\ne\ell.
+$$
+
+Consequently $pq\mid M$ and $M\ge2pq$. The lower bound is attained by $(p,2q)$ and $(2p,q)$, whose common coordinate is $3pq$. `coordinate_injective_below_twice_product` proves injectivity for $0<M<2pq$, and `coordinate_injective_at_product` includes the boundary $M=pq$.
+
+Coprimality and positivity are essential to this threshold statement. In particular, equal nontrivial factors $p=q>1$ are outside its coprime hypotheses, and $M=0$ is excluded. The cast theorem relates these natural coordinates to the existing integer convention; it does not extend the threshold result to arbitrary signed coefficient rows.
+
+Without coprimality or positive $M$, `coordinate_fibre_at_most_two` still proves a separate result for fixed positive $p,q$: at a fixed product $M$ and a fixed coordinate, there are at most two **distinct coefficient pairs**. This is not a bound on the number of rows overall or on repeated list occurrences. Neither this fibre bound nor coordinate injectivity bounds overlap of scan intervals, the size of their union, the gain from shared evaluations, or elapsed time.
+
 ## Bounded independent checks
 
 The Python checks use small signed integers, supplied coordinate pairs, and four-element Boolean tables. They check representations independently of the Lean tactics. They are not factoring experiments or asymptotic performance evidence.
@@ -469,8 +557,23 @@ The outside-representative example also checks identical output with calls
 decreasing from two to one while declared work rises from 2 to 1000.
 The [checker](compression_checks.py) and JSON record include bounds and seeds.
 
+The third suite checks the new arithmetic statements independently on small supplied parameters. [Arithmetic receipt](receipts/arithmetic-checks.json) · [Independent checker](arithmetic_checks.py)
+
+| Arithmetic check | Recorded cases |
+| --- | ---: |
+| Quadratic translation criterion | 160,720 coefficient/modulus/shift cases, with 1,366,120 residue comparisons |
+| Least raw discriminant periods | 720 modulus/constant cases, including all three modulus classes, and 29,160 positive shifts |
+| Shared-coordinate row comparisons | 219,904 unordered distinct-row comparisons in 15,360 supplied coprime pair/product sets; 272 collisions |
+| Exact integer-square support | 31,560 positive-`K` signed-coordinate cases; 612 accepted |
+| Positive-shift support witnesses | 1,200 specified endpoint/iterate pairs |
+| Zero-product boundary | 501 coordinates at `K = 0`, all accepted |
+
+The quadratic checks use positive moduli only. The row checks supply `p,q` and restrict them to coprime values; 97 noncoprime input pairs are recorded as skipped. Their coefficient rows are positive and their products range from 1 through 120. The universal Lean fibre theorem has broader scope than this bounded check. The receipt records all remaining parameter bounds and overlapping subcase counts; these counts must not be combined into a total of independent inputs. None of these checks searches for unknown coordinates or measures factoring performance.
+
 ## Relationship to the existing formal work
 
 The separate replay checks the existing weighted algebra, full-family coverage and recovery, and window inequalities. The full-family theorem remains a theorem about the entire specified family. It does not automatically certify a compressed or selected subfamily.
 
 The spectral-cancellation Mathlib project contains a genuine shifted finite-ring cardinality theorem as well as conditional algebraic decoders. It is a separate dependency environment and was inspected, not freshly replayed by this project. The exact source mapping records this boundary, the floor-sum erratum, and the distinction between paper-level algorithms and the new kernel-checked results. No external paper's complexity theorem is imported as an axiom.
+
+A [completed external proof audit](SOURCES.md#completed-external-proof-audit) separately records the pinned *Deterministic Factoring* repository. Its terminal `Solution` replay and eight-declaration axiom audit passed with only standard Lean axioms. Its strict warning gate failed on 1,349 existing deprecation or lint warnings across 89 modules; this failure is preserved in the receipts. That external theorem and dependency environment are separate from the 20 Std-only modules counted here. No external algorithm implementation was imported, and the replay establishes no practical performance or crossover claim.

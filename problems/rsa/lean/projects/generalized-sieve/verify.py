@@ -24,7 +24,8 @@ MODULES = (
     "FiniteCoverage", "SymmetricNormalForm", "VariableFloorCrossing",
     "RedundantFilters", "ObservationFibres", "FiniteCompression",
     "PeriodicAggregate", "WeightedPredicateCost", "WeightedCompression",
-    "ReuseAccounting", "GeneralizedFramework",
+    "ReuseAccounting", "QuadraticPeriods", "DiscriminantSupport",
+    "SharedCoordinateInjectivity", "GeneralizedFramework",
 )
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 DECLARATION = re.compile(
@@ -178,9 +179,15 @@ def main() -> None:
     compression = json.loads((receipts / "compression-checks.json").read_text())
     if compression["status"] != "passed":
         raise RuntimeError("Bounded compression checks did not pass")
+    run([sys.executable, "projects/generalized-sieve/arithmetic_checks.py"],
+        receipts / "arithmetic-output.txt")
+    arithmetic = json.loads((receipts / "arithmetic-checks.json").read_text())
+    if arithmetic["status"] != "passed":
+        raise RuntimeError("Bounded arithmetic checks did not pass")
     for path in (HERE / "Audit.lean", HERE / "ExistingAudit.lean", Path(__file__),
                  HERE / "toy_checks.py", receipts / "toy-checks.json",
-                 HERE / "compression_checks.py", receipts / "compression-checks.json"):
+                 HERE / "compression_checks.py", receipts / "compression-checks.json",
+                 HERE / "arithmetic_checks.py", receipts / "arithmetic-checks.json"):
         hashes[path.relative_to(ROOT).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     summary = {
         "verified_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -197,7 +204,7 @@ def main() -> None:
         "existing_terminal_theorems_audited": sorted(existing_names),
         "existing_axioms_used": sorted(existing_used),
         "source_token_scan": "passed; supplementary to kernel axiom audit",
-        "bounded_checks": "passed; see toy-checks.json and compression-checks.json; not a factoring benchmark",
+        "bounded_checks": "passed; see toy-checks.json, compression-checks.json and arithmetic-checks.json; not a factoring benchmark",
         "repository_wide_build": False,
         "source_sha256": hashes,
         "declarations": records,

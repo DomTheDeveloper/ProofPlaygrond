@@ -1,6 +1,6 @@
 # Lean proofs and conjectures
 
-[Generalized finite sieves and equation families](projects/generalized-sieve/README.md): 283 completed theorems in seventeen Std-only modules, covering preservation, shared signatures, exact arithmetic certificates, floor crossings, representative reconstruction, periodic aggregates, and explicit cost models. [Replay and source hashes](projects/generalized-sieve/receipts/verification.json) · [Axiom audit](projects/generalized-sieve/receipts/axioms.txt)
+[Generalized finite sieves and equation families](projects/generalized-sieve/README.md): 337 completed public theorems in twenty Std-only modules, with 437 public named declarations and nine private helpers. The package covers certified filtering and costs, sharp shared-coordinate collision thresholds, exact discriminant support, and complete raw residue-period classification. [Replay and source hashes](projects/generalized-sieve/receipts/verification.json) · [Axiom audit](projects/generalized-sieve/receipts/axioms.txt)
 
 [Certified sawtooth search, real-quadratic regulators, and unconditional midpoint bands](projects/sawtooth-regulator/)
 
@@ -24,7 +24,10 @@ The default library pins Lean 4.35.0 and uses only its standard library. The ori
 
 | Module | Examples of its coverage |
 | --- | --- |
-| [GeneralizedFramework](RSA/GeneralizedFramework.lean) | Seventeen-module certified finite-sieve library: exact sharing, covered branches, integer equation families, finite submodularity, representative reconstruction, periodic aggregates, and explicit cost models. [Theorem guide and targeted replay](projects/generalized-sieve/README.md) |
+| [GeneralizedFramework](RSA/GeneralizedFramework.lean) | Twenty-module certified finite-sieve library. The terminal `exact_discriminant_not_periodic` rules out a positive global period for an exact natural-index squareness test when `0 < multiplier * N`. [Theorem guide and targeted replay](projects/generalized-sieve/README.md) |
+| [QuadraticPeriods](RSA/QuadraticPeriods.lean) | Exact integer quadratic translation criterion. For every positive modulus, the raw residue sequence `(x² - 4K) % m` has least positive period `m/2` if `4 ∣ m`, and `m` otherwise. Boolean square-residue acceptance can have a smaller period. |
+| [DiscriminantSupport](RSA/DiscriminantSupport.lean) | For `K > 0`, integer squareness of `s² - 4K` implies `−(K+1) ≤ s ≤ K+1`, with the endpoints attained. No positive global exact period exists; `K = 0` and the constantly false tail are handled separately. |
+| [SharedCoordinateInjectivity](RSA/SharedCoordinateInjectivity.lean) | For positive coprime natural `p,q` and positive row product `M`, a distinct coordinate collision requires `M ≥ 2pq`, sharply. The separate two-row fibre bound does not bound the total row list or scan overlap. |
 | [CoverageCore](RSA/CoverageCore.lean) | Exact Gauss reduction, full-family row-window coverage and recovery of the original factor pair. [Axiom report](receipts/coverage-core.txt) |
 | [CongruenceOfSquares](RSA/CongruenceOfSquares.lean) | The shared final step of every sieve (QS/CFRAC/MPQS/SIQS/NFS): from `N ∣ (x−y)(x+y)` with `N ∤ (x±y)`, the value `gcd(x−y, N)` is a proper nontrivial divisor (`1 < gcd < N`). The extraction half; the algebraic identity is in ToothIdentities. [Axiom report](receipts/congruence-of-squares.txt) |
 | [Restoration](RSA/Restoration.lean) | Target-digit identity and uniqueness in the two-selector instance. |

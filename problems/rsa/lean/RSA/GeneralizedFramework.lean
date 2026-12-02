@@ -14,6 +14,9 @@ import RSA.PeriodicAggregate
 import RSA.WeightedPredicateCost
 import RSA.WeightedCompression
 import RSA.ReuseAccounting
+import RSA.QuadraticPeriods
+import RSA.DiscriminantSupport
+import RSA.SharedCoordinateInjectivity
 
 /-!
 # Generalized finite sieve: correctness, compression, and explicit costs
@@ -128,5 +131,19 @@ theorem redundant_declared_total_improves_iff
         (RSA.WeightedPredicateCost.pipeline pre candidates).output := by
   rw [RSA.WeightedPredicateCost.redundant_work pre suffix extra candidates redundant]
   omega
+
+/-- Exact integer squareness cannot supply the global positive-period premise
+of the cached aggregate evaluator when the discriminant product is positive.
+Finite windows and modular necessary conditions remain separate possibilities. -/
+theorem exact_discriminant_not_periodic (N multiplier : Int)
+    (positive : 0 < multiplier * N) (test : Nat → Bool)
+    (correct : ∀ s : Nat, test s = true ↔
+      RSA.EquationFamilies.IsSquare (RSA.EquationFamilies.discriminant N multiplier s))
+    (period : Nat) (periodPositive : 0 < period) :
+    ¬ RSA.PeriodicAggregate.Periodic test period := by
+  apply RSA.DiscriminantSupport.no_exact_boolean_period (multiplier * N) period
+    positive periodPositive test
+  intro s
+  exact (correct s).trans (RSA.DiscriminantSupport.discriminant_acceptance_iff N multiplier s)
 
 end RSA.GeneralizedFramework
