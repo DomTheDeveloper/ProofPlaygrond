@@ -108,6 +108,8 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- **[Reversible Ordered-Prime Multiplication](problems/rsa/papers/reversible-prime-multiplication/)** · [PDF](problems/rsa/papers/reversible-prime-multiplication/paper.pdf) · [LaTeX](problems/rsa/papers/reversible-prime-multiplication/paper.tex). Same-register existence, an eight-gate circuit proved in Lean, and uniform fixed-factor families. The width-only compact-circuit conjecture remains open.
+
 - **[The Full-Period Barrier](problems/rsa/papers/full-period-barrier/)**: exact periods of quadratic collision rows and their aggregate; [PDF](problems/rsa/papers/full-period-barrier/paper.pdf) · [LaTeX](problems/rsa/papers/full-period-barrier/paper.tex) · [Lean](problems/rsa/papers/full-period-barrier/lean/FullPeriodBarrier.lean). The aggregate parity theorem applies to every odd modulus; it is not a general summation lower bound.
 
 - [The Geometry of Semiprime Factorization](problems/rsa/papers/constant-floors/) · [PDF](problems/rsa/papers/constant-floors/paper.pdf) · [LaTeX](problems/rsa/papers/constant-floors/paper.tex) · [Exact verifier](problems/rsa/papers/constant-floors/verify.py)

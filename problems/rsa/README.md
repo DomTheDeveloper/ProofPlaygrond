@@ -1,5 +1,11 @@
 # RSA, factorization and cryptography
 
+## Reversible ordered-prime multiplication
+
+[Reversible Ordered-Prime Multiplication](papers/reversible-prime-multiplication/) · [PDF](papers/reversible-prime-multiplication/paper.pdf) · [LaTeX](papers/reversible-prime-multiplication/paper.tex) · [Verifier](code/reversible-prime-multiplication/) · [Checks](artifacts/reversible-prime-multiplication/)
+
+A same-register permutation exists for every ordered prime pair, with canonical cycles of length at most `k + ceil(log2 k) + 1`. Finite NCT circuits need no temporary data wires. Uniform polynomial-time synthesis and polynomial gate count remain conjectural.
+
 ## Batched evaluation and ten 1024-bit trials
 
 [Batched Public Evaluation and the Remaining Factoring Bottlenecks](papers/batched-evaluation/) · [PDF](papers/batched-evaluation/paper.pdf) · [LaTeX](papers/batched-evaluation/paper.tex) · [Code](code/batched-evaluation/) · [Evidence](artifacts/batched-evaluation/)

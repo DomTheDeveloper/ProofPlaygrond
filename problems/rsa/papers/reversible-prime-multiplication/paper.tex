@@ -1,0 +1,646 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage{xcolor,hyperref,tikz}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black,pdftitle={Reversible Ordered-Prime Multiplication},pdfauthor={Dom the Developer}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlist{itemsep=0.15em,topsep=0.25em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newcommand{\Enc}{E_k}
+\newcommand{\Dom}{D_k}
+\newcommand{\States}{X_k}
+\newcommand{\CNOT}{\operatorname{CNOT}}
+\newcommand{\Toffoli}{\operatorname{Toffoli}}
+\newcommand{\popcount}{\operatorname{popcount}}
+\title{\textbf{Reversible Ordered-Prime Multiplication}\\[0.35em]\large Same-register existence, explicit circuits, and the uniform synthesis conjecture}
+\author{Dom the Developer}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ordering distinct prime factors removes multiplication's swap ambiguity. We construct, for every $k\ge2$, a permutation of a single $2k$-bit register that sends each ordered prime pair $2^k>p>q$ to its padded product. Its inverse restores both factor fields without auxiliary data wires or retained history. The construction closes decreasing multiplication paths into cycles of length at most $k+\lceil\log_2 k\rceil+1$. We give an explicit eight-gate circuit for all prime pairs below $8$, prove linear-size circuit families when the smaller factor is fixed, and characterize efficient canonical path closure by a polynomial-time equivalence with semiprime factor recovery. Lean verifies the gate-reversal theorem and the two- and three-bit factor cases. These results do not prove uniform polynomial-size synthesis on exactly $2k$ wires for arbitrary prime pairs; that statement remains an explicit conjecture.
+\end{abstract}
+
+\section{Why the order condition matters}
+For unrestricted ordered prime pairs, $(p,q)$ and $(q,p)$ have the same product. Requiring $p>q$ removes this collision.
+
+\begin{lemma}[Injectivity on ordered prime pairs]
+If $p,q,r,s$ are prime, $p>q$, $r>s$, and $pq=rs$, then $p=r$ and $q=s$.
+\end{lemma}
+\begin{proof}
+Unique prime factorization gives equality of the unordered pairs $\{p,q\}$ and $\{r,s\}$. Their larger members are equal, as are their smaller members.
+\end{proof}
+
+Thus the desired inverse is one canonical ordered pair, with two output fields. No swap bit is needed. The prime promise is essential: distinct ordered composite-factor pairs can have the same product.
+
+A companion repository contribution treats finite reversible prime-pair graphs and their full construction costs~\cite{companion}. The present paper develops explicit NCT circuits, restricted uniform families, and the additional proof obligations of the compact-circuit conjecture. No claim of publication priority for the underlying finite permutation-extension principle is made.
+
+\section{State model and exact specification}
+Fix $k\ge2$ and put $B=2^k$. The state space is
+\[
+\States=\{0,1,\ldots,B^2-1\}.
+\]
+Every state occupies exactly $2k$ bits. Concatenate the two $k$-bit padded operands using
+\[
+\Enc(p,q)=Bp+q=p\Vert q.
+\]
+The valid input domain is
+\[
+\Dom=\{Bp+q: p,q\text{ prime},\ B>p>q\}.
+\]
+On this domain prescribe
+\[
+M_k(Bp+q)=pq.
+\]
+Both the encoded pair and the product fit the same register, since $pq<B^2$.
+
+The bit budget is exactly $2k$ throughout. Leading zeros in the product occupy existing register positions; they do not contain a witness. This theorem does not assert that raw variable-length factor fields can always be returned using exactly the minimal bitlength of $N$, without a width convention. It also does not bound the size of the fixed circuit or graph description.
+
+\begin{theorem}[Fixed-register reversible prime multiplication]
+For every $k\ge2$, there exists a permutation $\Pi_k$ of $\States$ such that, for every valid ordered prime pair,
+\[
+\boxed{\Pi_k(Bp+q)=pq.}
+\]
+Consequently,
+\[
+\boxed{\Pi_k^{-1}(N)=Bp+q,\qquad N=pq,}
+\]
+and the output fields are
+\[
+p=\left\lfloor\frac{\Pi_k^{-1}(N)}B\right\rfloor,
+\qquad q=\Pi_k^{-1}(N)\bmod B.
+\]
+\end{theorem}
+
+\section{Proof by graph construction}
+Draw one prescribed edge
+\[
+Bp+q\longrightarrow pq
+\]
+for every valid ordered prime pair.
+
+Every vertex has at most one prescribed outgoing edge: its high and low $k$-bit fields determine its candidate operands uniquely. Every vertex has at most one prescribed incoming edge by the injectivity lemma.
+
+Moreover, every prescribed edge strictly decreases its integer label:
+\[
+(Bp+q)-pq=p(B-q)+q>0.
+\]
+Hence the prescribed finite graph has no directed cycles. Its nontrivial connected components are disjoint directed paths
+\[
+x_0\longrightarrow x_1\longrightarrow\cdots\longrightarrow x_m.
+\]
+Close each path by adding the edge $x_m\to x_0$. Give every isolated vertex a self-loop. Every vertex now has exactly one incoming and one outgoing edge, so the completed graph is a disjoint union of cycles and defines a permutation $\Pi_k$.
+
+All prescribed multiplication edges remain unchanged. In particular, the incoming edge at $N=pq$ still comes from $Bp+q$, and no closing edge can create a second predecessor there. Thus $\Pi_k^{-1}(pq)=Bp+q$. This proves the theorem. \hfill$\square$
+
+The completion is generally not ordinary multiplication on inputs outside $\Dom$. Those unspecified values are exactly where the construction has freedom to preserve reversibility.
+
+\subsection*{Why closing paths is necessary}
+Prescribed products can also be valid concatenated inputs. With $k=5$, $B=32$,
+\[
+\Enc(29,19)=947,\qquad29\cdot19=551,
+\]
+and
+\[
+\Enc(17,7)=551,\qquad17\cdot7=119.
+\]
+The prescribed path is $947\to551\to119$, so the completion is
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node (a) at (0,1.1) {$947$};
+\node (b) at (1.5,-0.6) {$551$};
+\node (c) at (-1.5,-0.6) {$119$};
+\draw[->] (a) -- node[right] {multiply} (b);
+\draw[->] (b) -- node[below] {multiply} (c);
+\draw[->] (c) -- node[left] {close path} (a);
+\end{tikzpicture}
+\end{center}
+Thus $\Pi_5^{-1}(551)=947$, decoding to $(29,19)$, and $\Pi_5^{-1}(119)=551$, decoding to $(17,7)$. Independently swapping each prescribed input and output would conflict at the shared value $551$.
+
+\section{The completion cycles are short}
+The total number of register states is exponential in $k$, but the individual cycles produced by this particular construction have a linear length bound.
+
+\begin{theorem}[Short cycles]
+Every cycle in the path-closing completion has at most
+\[
+k+\lceil\log_2 k\rceil+1
+\]
+vertices.
+\end{theorem}
+\begin{proof}
+Consider a prescribed path with $m$ edges. Its first $m$ vertices lie in $\Dom$; its last vertex does not. Write the domain vertices as $x_i=Bp_i+q_i$, where $p_i>q_i$.
+
+Whenever the next vertex is still in $\Dom$,
+\[
+p_{i+1}=\left\lfloor\frac{p_iq_i}{B}\right\rfloor
+<\frac{p_i^2}{B}.
+\]
+Repeatedly applying this inequality gives, for positive applicable indices $t$,
+\[
+p_t<B\left(1-\frac1B\right)^{2^t},
+\]
+because $p_0\le B-1$.
+
+Put $t=k+\lceil\log_2 k\rceil$, so $2^t\ge Bk$. Also
+\[
+\left(1-\frac1B\right)^B<\frac12;
+\]
+for example, Bernoulli's inequality gives $(1+1/(B-1))^B>2$, and taking reciprocals proves the displayed inequality. Therefore, if $x_t$ were still in $\Dom$,
+\[
+p_t<B\left[\left(1-\frac1B\right)^B\right]^k
+<B\,2^{-k}=1,
+\]
+contradicting the primality of $p_t$. Hence $m\le t$. Closing a path with $m$ edges produces a cycle with $m+1$ vertices, proving the bound. Isolated fixed points satisfy it as well.
+\end{proof}
+
+Short cycles do not make their edges automatically cheap to evaluate. The prescribed descending edges use ordinary multiplication. The closing edge from a tail to its chain head is an additional map supplied by the finite construction; no fast formula for all such closing edges is established here.
+
+\section{Actual reversible gates, with no auxiliary data wire}
+The permutation proof can be connected to ordinary reversible logic.
+
+The states $0$ and $1$ are always isolated in the prescribed graph: valid products are at least $6$, and valid concatenations are larger still. If the completed $\Pi_k$ is an odd permutation, interchange its values on $0$ and $1$. If it is even, leave it unchanged. This gives an even permutation $\widehat\Pi_k$ that agrees with every required multiplication edge.
+
+A theorem of Shende, Prasad, Markov, and Hayes states that every even permutation of bit strings can be synthesized using NOT, CNOT, and Toffoli gates without temporary storage wires~\cite{shende}. It therefore applies to $\widehat\Pi_k$ on its $2k$ wires.
+
+\begin{corollary}[Existence of an in-place reversible circuit]
+For every fixed $k\ge2$, there exists a finite NOT/CNOT/Toffoli circuit on exactly $2k$ wires satisfying
+\[
+C_k(p\Vert q)=pq
+\]
+for every valid ordered prime pair, with the product padded to the same width. Running its gates in reverse order maps $pq$ back to $p\Vert q$.
+\end{corollary}
+This statement establishes finite realizability. It makes no polynomial-size or efficient-synthesis claim. The circuit description and its construction are resources separate from its data-register width.
+
+\subsection{The two-bit factor case: one Toffoli gate}
+For $k=2$, the only ordered pair is $(3,2)$. Its encoding and product are
+\[
+3\Vert2=11\Vert10=1110_2,
+\qquad 3\cdot2=0110_2.
+\]
+For register bits $(b_3,b_2,b_1,b_0)$, use
+\[
+T(b_3,b_2,b_1,b_0)
+=\bigl(b_3\mathbin\oplus(b_2\land b_1),b_2,b_1,b_0\bigr).
+\]
+This is one Toffoli gate: bits $b_2,b_1$ control a flip of $b_3$, and $b_0$ is unchanged. It is its own inverse. Its nontrivial swaps are $(6\ 14)$ and $(7\ 15)$; the second swap concerns unconstrained input states and is harmless.
+\[
+\boxed{1110_2\overset{T}{\longleftrightarrow}0110_2.}
+\]
+Thus the smallest requested prime example is an explicit reversible operation on the same four bits, not a factor-dependent reverse instruction.
+
+The prime-pair promise at this width also permits the single NOT gate on bit $3$: it maps $14$ to $6$ and back. The two one-gate completions differ only in their unconstrained behavior. The Lean development below checks the displayed Toffoli choice.
+
+\subsection{The three-bit factor case: eight explicit gates}
+Number wires from $0$, the least significant bit, to $2k-1$. A gate is specified by its target and its set of controls; it flips the target exactly when every control is $1$. Gates are executed in the table's order.
+
+\begin{center}
+\begin{tabular}{rlll}
+\toprule
+Step & Gate & Controls & Target\\
+\midrule
+1 & Toffoli & $0,4$ & $1$\\
+2 & CNOT & $5$ & $2$\\
+3 & Toffoli & $2,4$ & $3$\\
+4 & CNOT & $2$ & $5$\\
+5 & CNOT & $3$ & $2$\\
+6 & Toffoli & $1,2$ & $4$\\
+7 & Toffoli & $1,2$ & $3$\\
+8 & Toffoli & $0,1$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This six-wire circuit satisfies every required pair below $8$:
+\begin{center}
+\begin{tabular}{rrrrll}
+\toprule
+$p$ & $q$ & $8p+q$ & $pq$ & Input bits & Output bits\\
+\midrule
+3&2&26&6 & $011010$ & $000110$\\
+5&2&42&10 & $101010$ & $001010$\\
+5&3&43&15 & $101011$ & $001111$\\
+7&2&58&14 & $111010$ & $001110$\\
+7&3&59&21 & $111011$ & $010101$\\
+7&5&61&35 & $111101$ & $100011$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Direct gate evaluation proves the six displayed identities. Since the displayed circuit is a composition of self-inverse gates, the reversed list proves all six inverse identities and is an inverse on every one of the $64$ states. Both the natural-number prime-pair contract and its inverse are also checked by Lean.
+
+The count eight is a proved upper bound. The synthesis solver reported infeasibility for lengths below eight, but an independently checked infeasibility certificate is not supplied here, so global optimality is not claimed. Searches at width four with target lengths $24$ and $48$ each exhausted their $60$-second limits. Those timeouts prove no size lower bound.
+
+\subsection{A necessary nonlinear operation}
+\begin{theorem}[Affine obstruction]
+For every $k\ge3$, no circuit using only NOT and CNOT gates satisfies the full ordered-prime multiplication specification.
+\end{theorem}
+\begin{proof}
+Such a circuit is an affine map $f(x)=Ax+b$ over $\mathbb F_2$. Whenever $x_1\oplus x_2\oplus x_3\oplus x_4=0$, the four images also XOR to zero: the linear terms cancel and four copies of $b$ cancel. The four admissible encodings
+\[
+\Enc(5,2),\quad\Enc(5,3),\quad\Enc(7,2),\quad\Enc(7,3)
+\]
+XOR to zero, because each high and low field occurs twice. Their required images instead satisfy
+\[
+10\oplus15\oplus14\oplus21=30\ne0.
+\]
+This contradicts affinity.
+\end{proof}
+This rules out the affine gate family, while allowing polynomial-size NCT circuits containing Toffoli gates.
+
+\section{The root and the two factor leaves}
+For a single reverse evaluation, the interface is
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node (n) at (0,1.4) {$N$};
+\node (pair) at (0,0.2) {$p\Vert q=\widehat\Pi_k^{-1}(N)$};
+\node (p) at (-1.6,-1.1) {$p$};
+\node (q) at (1.6,-1.1) {$q$};
+\draw[->] (n) -- node[right] {reverse circuit} (pair);
+\draw[->] (pair) -- node[below left] {high $k$ bits} (p);
+\draw[->] (pair) -- node[below right] {low $k$ bits} (q);
+\end{tikzpicture}
+\end{center}
+This interface has exactly two root-to-output paths. The internal computation has one deterministic trace, and the two terminal readouts are its two existing output fields. They do not add a stored witness or duplicate an auxiliary register.
+
+The full permutation graph consists of cycles, so its arbitrary walks are not being counted as two paths. The two-path assertion refers to one evaluation followed by the two field readouts. The factor outputs jointly reconstruct $N$; either output by itself generally does not.
+
+\subsection*{Why a sum-only endpoint is a different requirement}
+An endpoint containing only $p+q$ cannot be globally reversible across all inputs. For example,
+\[
+39=13\cdot3,\qquad55=11\cdot5,
+\qquad13+3=11+5=16.
+\]
+The ordered pair retains enough information; the sum alone does not. A sum can still be used when the original $N$ is separately available, but that is a different state convention.
+
+\section{Linear circuits when one factor is fixed}
+The all-pair examples can be complemented by infinite families with proved size bounds. The distinction in the quantifiers is essential: the circuits in this section are allowed to depend on the known factor $r$, while the conjecture asks for one width-dependent circuit covering every admissible $q$.
+
+\subsection{A reversible streaming step}
+Fix an integer $r\ge2$ and put $\ell=\lceil\log_2 r\rceil$. A streaming multiplication step receives a bit $x\in\{0,1\}$ and a carry $0\le c<r$, and returns
+\[
+y=(rx+c)\bmod2,\qquad c'=\left\lfloor\frac{rx+c}{2}\right\rfloor.
+\]
+The carry remains in range because $0\le rx+c\le2r-1$.
+
+\begin{lemma}[Finite reversible carry step]
+On the valid local states, encoded by $v=x+2c$, the map
+\[
+L_r(2c+x)=rx+c
+\]
+is a permutation of $\{0,\ldots,2r-1\}$. Extending it by the identity on the remaining $(\ell+1)$-bit states gives a permutation of the entire local register.
+\end{lemma}
+\begin{proof}
+For $x=0$, the image values are $0,\ldots,r-1$. For $x=1$, they are $r,\ldots,2r-1$. Each interval is traversed exactly once as $c$ varies. They are disjoint and cover the valid local state set, so the extension by fixed points is bijective. Its output has low bit $y$ and high field $c'$, exactly as required.
+\end{proof}
+
+If this local permutation is odd, taking its product with the identity on one spectator bit produces two identical copies and hence an even permutation. The even-permutation synthesis theorem supplies a finite NCT module on at most $\ell+2$ wires. The spectator's initial value is arbitrary and is restored by the module; it can be any other existing register wire. When $r<2^k$ and $k\ge2$, we have $\ell+2\le k+2\le2k$, so no extra wire is required. Let $g_r$ be the number of gates in one such fixed module, including this spectator if needed.
+
+\begin{theorem}[Fixed-factor linear circuit family]
+For every fixed integer $r\ge2$ and every $k\ge2$ with $r<2^k$, there is a circuit $C_{k,r}$ on exactly $2k$ wires such that
+\[
+C_{k,r}(p\Vert r)=rp\qquad(0\le p<2^k).
+\]
+One construction has at most
+\[
+(g_r+2)k+\popcount(r)
+\]
+NCT gates. For fixed $r$, its gate list can be generated in $O_r(k\log k)$ bit operations when wire indices are written in binary.
+\end{theorem}
+\begin{proof}
+First XOR the hardwired bits of $r$ out of the low field. This uses $\popcount(r)$ NOT gates and leaves that field zero on every promised input. For each $j=0,\ldots,k-1$, apply CNOT from wire $k+j$ to wire $j$, then CNOT from wire $j$ to wire $k+j$. Each pair moves $p_j$ into an initially zero low position and clears its high position. The state is now $p$ in the low field and zero in the high field, after $2k+\popcount(r)$ gates.
+
+Use wires $k,\ldots,k+\ell-1$ as the carry field, initially zero. At step $i=0,\ldots,k-1$, apply the fixed local module to wire $i$ and that carry field, restoring any spectator wire before the next step. The input bit $p_i$ becomes output bit $y_i$; later input bits are unchanged at the boundaries of these modules.
+
+After $i$ steps, the invariant is
+\[
+r(p\bmod2^i)=\sum_{j<i}2^j y_j+2^i c_i.
+\]
+It holds at $i=0$. The equality $rp_i+c_i=y_i+2c_{i+1}$ extends it to $i+1$. At $i=k$, all $k$ input bits have been consumed, so the low output bits and the carry in the high field together represent $rp$. Since $r,p<2^k$, this product fits the existing register.
+
+There are $k$ modules, giving the stated gate count. For fixed $r$, the finite local synthesis is a constant preparation cost; emitting $O_r(k)$ gates with $O(\log k)$-bit wire indices has the stated bit cost.
+\end{proof}
+
+When $r$ varies, $g_r$ is not a uniform polynomial bound in its bit length. The finite local synthesis may be large. The theorem therefore proves a linear family for each fixed factor, without selecting an unknown factor from $N$.
+
+\subsection{Exact families for factors two and three}
+For $r=2$ and odd $p$, the following shorter construction uses only NOT and CNOT gates. Initially low wire $1$ is $1$, providing the output bit corresponding to $2p_0$ because $p_0=1$. Flip wire $k$, clearing its known input value $p_0=1$. For $j=1,\ldots,k-1$, apply CNOT from $k+j$ to $j+1$, followed by CNOT from $j+1$ to $k+j$. The destination positions are zero when used, including wire $k$ at the last step. The result is $2p$, with wires $k+1,\ldots,2k-1$ cleared. The count is
+\[
+\boxed{1+2(k-1)=2k-1.}
+\]
+The inverse circuit restores $p\Vert2$. A reference construction covering all $p$, including even $p$, clears low bit $1$ and uses $k$ SWAPs to shift the high field into positions $1,\ldots,k$, giving $3k+1$ gates.
+
+For $r=3$, the local three-bit permutation is
+\[
+(L_3(0),\ldots,L_3(7))=(0,3,1,4,2,5,6,7).
+\]
+It has the following seven-gate implementation. Local wire $0$ holds $x$, and local wires $1,2$ hold the carry:
+\begin{center}
+\begin{tabular}{rll}
+\toprule
+Step & Controls & Target\\
+\midrule
+1 & $2$ & $0$\\
+2 & $0,2$ & $1$\\
+3 & $0,1$ & $2$\\
+4 & $1$ & $0$\\
+5 & $2$ & $1$\\
+6 & $1,2$ & $0$\\
+7 & $0$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Evaluation on its eight states verifies the displayed permutation. At global step $i$, rename the local wires to $(i,k,k+1)$. Clearing the low constant $3$ and moving $p$ costs $2k+2$ gates, and the $k$ modules cost $7k$, giving
+\[
+\boxed{9k+2\quad\text{gates for every }0\le p<2^k.}
+\]
+
+When $p$ is odd, the first carry step is known:
+\[
+(x_0,c_0)=(1,0)\longmapsto(y_0,c_1)=(1,1).
+\]
+The original low bit $0$ and high bit $k$ already contain these two ones. Clear low bit $1$, move only the other $k-1$ input bits with two CNOTs each, and execute only the final $k-1$ carry modules. The invariant above starts at $i=1$, giving
+\[
+\boxed{1+2(k-1)+7(k-1)=9k-8\quad\text{gates for odd }p.}
+\]
+All these are exact construction counts, not assertions of optimality. In particular, the affine obstruction for all prime pairs is compatible with the affine fixed-factor-two construction: their domains differ.
+
+\section{A uniform compiler when the odd factor is supplied}
+The preceding streaming theorem holds separately for each fixed $r$. A further construction controls the size uniformly even when the supplied factor grows with $k$.
+
+\begin{theorem}[Hardwired odd-factor compiler]\label{thm:knownfactor}
+Given $k\ge2$ and an odd integer $1\le c<2^k$, a deterministic polynomial-time algorithm constructs an NCT circuit on exactly $2k$ wires, with $O(k^5)$ gates, such that
+\[
+C_{k,c}(p\Vert c)=cp
+\]
+for every odd $p<2^k$. Its reversed gate list restores the input pair on every such product.
+\end{theorem}
+
+The compiler is uniform in both $k$ and the supplied constant $c$. Its circuit depends on $c$, so this theorem has a different quantifier order from a single $C_k$ that must handle all smaller primes. It gives a polynomial construction for each known odd-factor slice of the promised input domain. Appendix~\ref{app:compiler} supplies the full gate construction and size analysis.
+
+The essential arithmetic is simple once the constant is supplied. Clear the low field, swap the two fields, and write the odd input as $p=2y+1$. Bit $0$ is now a known one. On the other $2k-1$ bits, compute the reversible affine map
+\[
+y\longmapsto cy+\frac{c-1}{2}\pmod{2^{2k-1}},
+\]
+using bit $0$ as a borrowed wire whose value is restored. The whole register becomes $cp$. The appendix proves that the odd modular multiplication and constant addition have the required NCT implementation.
+
+This result identifies a concrete remaining task: combine the constant-dependent arithmetic into one compact reversible rule whose circuit is generated from $k$ alone. Selecting the correct constant after being given only the product has not been supplied by this construction.
+
+\section{Exhaustive finite checks}
+The accompanying verifier constructs the canonical path-closing permutation for $k=2,\ldots,8$. It checks every register state for bijectivity and both inverse identities, every valid prime-pair multiplication edge, every reverse factor decoding, the short-cycle bound, and the harmless parity repair. It separately checks the one-Toffoli base case on all $16$ inputs.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Factor width $k$ & Register states & Valid pairs & Nontrivial cycles & Maximum length\\
+\midrule
+2 & 16 & 1 & 1 & 2\\
+3 & 64 & 6 & 6 & 2\\
+4 & 256 & 15 & 15 & 2\\
+5 & 1,024 & 55 & 54 & 3\\
+6 & 4,096 & 153 & 150 & 3\\
+7 & 16,384 & 465 & 455 & 3\\
+8 & 65,536 & 1,431 & 1,414 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+All checks passed. Across the widths, this is $87{,}376$ register states and $2{,}126$ valid pair instances. The table describes the canonical cycle completion before parity repair. The one-Toffoli base case is another valid completion. These checks verify finite permutations built by enumeration; they are not evidence of efficient factor recovery at large widths.
+
+\subsection{Circuit-family checks and their scope}
+Each of the four explicit families below was checked on every register state for $k=2,\ldots,8$, including both inverse identities. Thus each row covers $87{,}376$ register states across the widths.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Hardwired factor & Input domain & Gate count & Tested $p$ instances\\
+\midrule
+$2$ & all $p<2^k$ & $3k+1$ & $508$\\
+$2$ & odd $p<2^k$ & $2k-1$ & $254$\\
+$3$ & all $p<2^k$ & $9k+2$ & $508$\\
+$3$ & odd $p<2^k$ & $9k-8$ & $254$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The general odd-factor compiler was checked on $790$ odd inputs across $31$ supplied-prime rows at widths $2$ through $7$. It checked every odd $p$ in each selected row, plus inverse behavior on every register state for widths at most three. These tests accompany the proved constructions; they do not change which quantities are hardwired.
+
+The three-bit all-pair circuit was found by a single SMT run taking approximately $4.65$ seconds of solver time. Timing is an observed finite synthesis cost, not a polynomial scaling claim. The separate three-bit carry module was found by exhaustive breadth-first search through finite permutations. The complete gate lists and reproducible verification programs accompany the paper.
+
+\subsection{What Lean verifies}
+The accompanying source defines states as functions $\operatorname{Fin}(n)\to\operatorname{Bool}$ and defines the action of every NCT gate. It proves gate involution, left and right inverse identities for reversed circuits, injectivity, and preservation of the gate count. From a forward ordered-prime contract it derives the inverse contract on the same $2k$ wires.
+
+It also checks the actual one-Toffoli circuit at width two and the actual eight-gate circuit at width three, proving correctness for all ordered prime pairs at those widths. Finite bit identities use kernel-checked \texttt{decide}, followed by function extensionality and the natural-number bounds.
+
+The generic and two-bit results use only the standard logical axioms \texttt{propext} and \texttt{Quot.sound}; the three-bit decidability proof additionally uses \texttt{Classical.choice}. No proved theorem depends on \texttt{sorryAx} or on the compactness conjecture.
+
+The Lean proposition for a polynomial gate bound is explicitly unproved. The full uniform version takes a separate polynomial-time synthesis predicate; its operational cost model is not formalized by this file. The graph-extension, cycle, streaming, and general compiler proofs in this paper are written proofs, and are not claimed as additional Lean theorems.
+
+\section{The exact complexity of closing the canonical paths}
+The short-cycle bound allows a sharper statement about the missing closing operation. Let
+\[
+R_k=\{pq:2^k>p>q\text{ are prime}\}
+\]
+be the set of prescribed products. The tails of the nontrivial prescribed paths are exactly $R_k\setminus D_k$, and their heads are $D_k\setminus R_k$. Write $H_k(t)$ for the head of the unique path ending at a tail $t$.
+
+Let $T_k(x)$ repeatedly apply the prescribed multiplication rule while its current state belongs to $D_k$, stopping at its first state outside $D_k$. Decoding the fields and testing primality decides membership in $D_k$ in deterministic polynomial time~\cite{aks}. The cycle bound implies that $T_k$ uses $O(k)$ such steps on every state, so it is polynomial-time computable without a factoring subroutine.
+
+All polynomial-time promise routines in the following theorem are required to have a polynomial clock on all inputs. Their output outside the promise may be arbitrary. A putative prime factorization is validated by primality, ordering, width, and multiplication checks.
+
+\begin{theorem}[Canonical closure equivalence]\label{thm:equivalence}
+The following four statements are equivalent:
+\begin{enumerate}
+\item Products of two distinct primes admit deterministic polynomial-time factor recovery.
+\item The closing maps $H_k$ admit a uniform polynomial-time evaluator on their promised tail domains.
+\item The canonical permutations $\Pi_k$ admit a uniform polynomial-time evaluator on all register states.
+\item Their inverse permutations $\Pi_k^{-1}$ admit a uniform polynomial-time evaluator on all register states.
+\end{enumerate}
+In the reduction from statement 2 to factor recovery, only one call to $H_k$ is needed, in addition to polynomial work.
+\end{theorem}
+\begin{proof}
+\textbf{2 implies 1.} Given a promised product $N$, choose $k=\operatorname{bitlength}(N)$. Compute $t=T_k(N)$. The starting state is in $R_k$, and every subsequent prescribed multiplication output is in $R_k$, so $t\in R_k\setminus D_k$. Make the single promised call $h=H_k(t)$. Follow the prescribed path forward from $h$ until its next vertex is $N$. The current vertex is then $Bp+q$, whose fields give the ordered factors. Both walks have $O(k)$ steps.
+
+\textbf{1 implies 2.} Starting from a promised tail, repeatedly factor the current value $z$. Whenever the validated factors lie below $B$, its unique prescribed predecessor is their concatenation. Move to that predecessor and continue. The first vertex not in $R_k$ is the path's head. The predecessor walk has $O(k)$ steps, each on a $2k$-bit value. A polynomial-clock promise factorizer can be made a total validation routine: on non-semiprimes, no proposed ordered prime pair can pass the product check.
+
+\textbf{3 implies 1.} Starting at a promised product $N$, repeatedly evaluate $\Pi_k$ until returning to $N$, retaining the previous state. At most $k+\lceil\log_2 k\rceil+1$ evaluations are needed. That previous state is $\Pi_k^{-1}(N)=Bp+q$.
+
+\textbf{1 implies 3.} With a factorization routine, both $D_k$ and $R_k$ are polynomial-time decidable. On $x\in D_k$, evaluate the prescribed multiplication edge. On $x\in R_k\setminus D_k$, use the already established polynomial procedure for $H_k(x)$. Fix every other state. This is exactly $\Pi_k$.
+
+\textbf{4 implies 1.} Evaluate the inverse at $N$ and extract its fields.
+
+\textbf{1 implies 4.} If $x\in R_k$, return its encoded ordered factors. Otherwise, if $x\in D_k$, it is a path head, so return $T_k(x)$. Fix every remaining state. These cases describe every incoming edge of the completed graph, and therefore evaluate its inverse.
+\end{proof}
+
+These are ordinary polynomial-time reductions. In particular, the iteration used to prove statement 3 retains its starting value and a previous value. It is not itself a construction of a reversible circuit constrained to exactly $2k$ wires.
+
+\subsection{Why clean padding changes the converse}
+The exact-wire circuit conjecture implies the equivalent statements above. A converse is available if polynomially many additional clean wires are permitted: a bijection with polynomial-time forward and inverse algorithms can be implemented by a uniformly constructible reversible circuit with polynomial clean padding, returned to zero at the output. Eppstein's Lemma 2.2 records this conversion, following Jacopini, Mentrasti, and Sontacchi~\cite{eppstein}.
+
+Applying that result to the canonical permutation shows that efficient distinct-semiprime factorization is equivalent to the corresponding compact reversible realization when such padding is allowed. It does not remove the padding. Thus the exact $2k$-wire conjecture includes a further synthesis requirement beyond the ordinary evaluator equivalence just proved.
+
+\section{An even completion using only local path information}
+The earlier repair swaps $0$ and $1$ according to the sign of the whole permutation. For a uniform construction it is useful to avoid computing that global sign. We can instead arrange that every nontrivial completed cycle has odd length.
+
+\begin{lemma}[Reserved marker states]
+Every multiple of $4$ is isolated in the prescribed multiplication graph. The map
+\[
+J(Bp+q)=4\left(\frac{p-1}{2}\frac B2+\left\lfloor\frac{q-1}{2}\right\rfloor\right)
+\]
+injects $D_k$ into these isolated states of the same $2k$-bit register.
+\end{lemma}
+\begin{proof}
+Since $k\ge2$, the base $B$ is divisible by $4$. The larger prime $p$ is odd, and $q$ is either $2$ or odd. Hence neither $Bp+q$ nor $pq$ is divisible by $4$.
+
+In the displayed marker formula, both compressed fields lie in $[0,B/2)$, so the value lies in $[0,B^2)$ and is divisible by $4$. The first field determines $p$. The second field is zero exactly when $q=2$; otherwise it determines the odd prime $q=2b+1$. Thus the fields determine the original encoding uniquely, proving injectivity.
+\end{proof}
+
+\begin{theorem}[Local even completion]
+There is an explicit even permutation $Q_k$ of the same $2k$-bit state space preserving every prescribed prime-multiplication edge. Every cycle has odd length and at most
+\[
+k+\lceil\log_2 k\rceil+2
+\]
+vertices. If distinct-semiprime factorization is polynomial-time computable, then $Q_k$ and $Q_k^{-1}$ are uniformly polynomial-time computable without a prime-counting or global parity computation. Efficient evaluation of $Q_k$ conversely implies efficient factor recovery.
+\end{theorem}
+\begin{proof}
+For each prescribed path with head $h$, tail $t$, and $m$ edges, add $t\to h$ if $m$ is even. If $m$ is odd, add $t\to J(h)\to h$. These cycles respectively have $m+1$ and $m+2$ vertices, both odd. Distinct heads have distinct markers, and every marker was isolated. Therefore the components remain disjoint, no multiplication edge is displaced, and fixing all remaining states produces a permutation. Every odd-length cycle is an even permutation, so $Q_k$ is even. The previous length bound increases by at most one.
+
+Assume a polynomial-time validated factoring routine. On $D_k$, output the prescribed product. For a tail, walk predecessors to its head, then count its path length by a forward walk, and select the required closing edge. To identify a used marker $x$, require $4\mid x$ and decode
+\[
+(a,b)=\operatorname{divmod}(x/4,B/2),\qquad
+p=2a+1,\qquad
+q=\begin{cases}2,&b=0,\\2b+1,&b>0.\end{cases}
+\]
+Check that $h=Bp+q$ belongs to $D_k\setminus R_k$, that $J(h)=x$, and that its forward path has odd length. At a used marker output $h$; otherwise fix the state. These procedures take polynomial time by the short-path bound and the factoring assumption.
+
+For the inverse, a state in $R_k$ has its prescribed encoded predecessor. A path head has predecessor $t$ or $J(h)$ according to path parity; a used marker has the corresponding tail as predecessor. All other states are fixed. This also gives a polynomial evaluator. Conversely, iterating a polynomial evaluator for $Q_k$ around its $O(k)$-length cycle identifies the predecessor of a promised product, which is still its encoded factor pair.
+\end{proof}
+
+For $k=2$, the unique prescribed edge $14\to6$ becomes $14\to6\to8\to14$. This completion differs from both one-gate examples, which is permitted because unconstrained-state behavior is free. Exhaustive checks at widths $2$ through $7$ verified marker allocation, decoding, edge preservation, both inverse identities, odd cycle lengths, and the bound on $21{,}840$ states and $695$ valid pair instances.
+
+\section{The exact remaining conjecture}
+The construction proves existence for every width. A dense table for one direction contains $2^{2k}$ entries, each $2k$ bits, requiring $2k\,2^{2k}$ bits before representation overhead. Materializing it requires $2^{2k}$ entry writes. Fast lookup after this preparation does not establish an efficient first answer.
+
+\begin{conjecture}[Uniform compact reversible prime multiplication]
+There exists a deterministic algorithm that, given $k$, constructs in time polynomial in $k$ a NOT/CNOT/Toffoli circuit $C_k$ on exactly $2k$ wires, with polynomially many gates, such that
+\[
+C_k(p\Vert q)=pq
+\]
+for every pair of primes $2^k>p>q$.
+\end{conjecture}
+
+If proved, reversing the circuit would recover the ordered pair in polynomial time. For an arbitrary promised semiprime input of bitlength $n$, choosing $k=n$ guarantees both factors fit, so this would imply deterministic polynomial-time semiprime factoring. It does not claim that only $n$ data wires suffice in this choice of encoding. The converse implication from an arbitrary fast factoring algorithm to this no-auxiliary-wire circuit conjecture is not established here.
+
+There are two concrete places to seek a stronger construction. First, the values on inputs outside $\Dom$ are free design choices: choose them to simplify an exact reversible circuit while preserving all valid prime-multiplication edges. Second, seek a uniform arithmetic rule for the canonical closing map. Theorem~\ref{thm:equivalence} identifies the full computational requirement for that second route: an efficient closing rule would itself give efficient factor recovery using one closing-map call.
+
+Future measurements should count graph or circuit construction, setup, online evaluation, verification, stored description size, and peak working memory separately. Circuit gate count and synthesis cost are the relevant targets; the absence of auxiliary data wires does not make either cost small.
+
+\section{Paths forward and proof obligations}
+\begin{enumerate}
+\item \textbf{Unify supplied-factor circuits.} Theorem~\ref{thm:knownfactor} gives a polynomial circuit for every supplied odd factor. A stronger theorem must produce a single gate list from $k$ alone and prove its action on all factor slices at once. Concatenating the separate circuits is insufficient: a circuit correct on one slice may change the values already assigned to another slice. A composition rule needs an invariant guaranteeing that all required edges survive.
+\item \textbf{Construct an efficient closing rule.} The short cycles reduce the unknown operation to their endpoint connection. A proposed rule must be evaluable from the tail with a polynomial clock, without a factor-dependent witness or an uncharged enumeration. The one-call reduction gives an exact way to test what such a rule would imply.
+\item \textbf{Extend finite circuit proofs.} The width-three example is an actual circuit with a kernel-checked contract. The next finite target is width four with full correctness verification and a reproducible synthesis cost. Upper bounds, certified lower bounds, and search timeouts should remain distinct. A general recurrence with a proved polynomial bound, rather than extrapolated gate counts, is needed to settle the conjecture.
+\item \textbf{Close the formal cost-model gap.} The Lean development verifies reversible semantics and finite examples. A full formalization should encode gate lists, their generator, a standard machine model, and the polynomial running-time proof. Merely introducing an unconstrained family of finite circuits formalizes existence, not efficient synthesis.
+\end{enumerate}
+The proved results provide explicit finite circuits, infinite restricted circuit families, and an exact reduction for one graph completion. The single width-only, uniformly compact circuit on exactly $2k$ wires remains open in this work.
+
+\appendix
+\section{Full construction of the supplied odd-factor compiler}\label{app:compiler}
+This appendix proves Theorem~\ref{thm:knownfactor}. A borrowed wire is an existing bit whose initial value may be arbitrary and whose value is restored by the completed subroutine. No initialized auxiliary wire is assumed.
+
+\subsection{A multi-controlled NOT with one borrowed wire}
+\begin{lemma}\label{lem:mcx}
+An $r$-controlled NOT can be synthesized with $O(r^2)$ ordinary NCT gates using its $r$ controls, its target, and one borrowed wire. The borrowed wire and all controls are restored.
+\end{lemma}
+\begin{proof}
+For $r\le2$, the operation is a basic NCT gate. For $r\ge3$, partition the controls into nonempty sets $A,B$ with
+\[
+|A|=\left\lfloor\frac{r+1}{2}\right\rfloor,
+\qquad |B|=r-|A|.
+\]
+Let $f_A,f_B$ be their Boolean conjunctions, let $t$ be the target, and let $b$ be the borrowed bit. Execute
+\[
+b\mathrel{\oplus}=f_A,\quad
+t\mathrel{\oplus}=b f_B,\quad
+b\mathrel{\oplus}=f_A,\quad
+t\mathrel{\oplus}=b f_B.
+\]
+If the initial borrowed value is $b_0$, the two target changes XOR to
+\[
+(b_0\oplus f_A)f_B\oplus b_0f_B=f_Af_B,
+\]
+and the two changes to $b$ restore it. This is the desired $r$-controlled flip.
+
+Recursively synthesize the first and third operations using one $B$ control as a borrowed wire. Synthesize the second and fourth using one $A$ control as a borrowed wire. The recursively borrowed control is outside that operation's control and target set; by induction it is restored before the next outer operation. The control counts are $|A|$ and $|B|+1$, both smaller than $r$.
+
+For the shifted size $s=r-1$, the two child sizes are $\lfloor s/2\rfloor$ and $\lceil s/2\rceil$, each occurring twice. The recursion depth is at most $\lceil\log_2 s\rceil$, and there are at most $4^{\lceil\log_2 s\rceil}=O(s^2)$ basic-gate leaves. This proves the bound and the restoration properties.
+\end{proof}
+
+\subsection{Controlled increments and elementary odd multipliers}
+\begin{lemma}\label{lem:inc}
+Adding $2^j$ modulo $2^m$ to an $m$-bit word, optionally controlled by a bit outside the affected suffix $j,\ldots,m-1$, uses $O(m^3)$ NCT gates and one restored borrowed wire. The condition bit, if present, is distinct from the borrowed wire.
+\end{lemma}
+\begin{proof}
+Process target positions $l=m-1,m-2,\ldots,j$ in descending order. Flip target $l$ exactly when all bits $j,\ldots,l-1$ are one; for $l=j$ the condition is empty. For a conditioned increment, include its condition bit in every control set. That bit may be a position below $j$ in the same word. These are exactly the carry conditions for adding $2^j$. Descending order leaves the lower controlling bits unchanged until they have been used. There are at most $m$ flips, each with at most $m$ controls. Lemma~\ref{lem:mcx} gives $O(m^2)$ gates per flip and restores the borrowed wire after each one.
+\end{proof}
+
+\begin{lemma}\label{lem:elementary}
+For $1\le a<m$, the map $z\mapsto(1+2^a)z\pmod{2^m}$ has an $O(m^4)$-gate NCT implementation on the $m$-bit word and one restored borrowed wire.
+\end{lemma}
+\begin{proof}
+Process source positions $i=m-a-1,m-a-2,\ldots,0$. At source $i$, add $2^{i+a}$, conditioned on bit $i$. Every affected target position is strictly above $i$. Earlier operations used larger source indices and affected positions above those sources, so bit $i$ retains its original value when its turn arrives. Thus the total addition is
+\[
+\sum_{i=0}^{m-a-1}z_i2^{i+a}=2^a z\pmod{2^m},
+\]
+where $z_i$ denotes the original source bit. There are at most $m$ conditioned increments, each costing $O(m^3)$ by Lemma~\ref{lem:inc}.
+\end{proof}
+
+\subsection{Decomposing an arbitrary odd constant}
+\begin{lemma}\label{lem:oddconstant}
+For each odd $c$ modulo $2^m$, a polynomial-time procedure selects a subset $A\subseteq\{1,\ldots,m-1\}$ such that
+\[
+c\equiv\prod_{a\in A}(1+2^a)\pmod{2^m}.
+\]
+Multiplication by $c$ modulo $2^m$ therefore has an $O(m^5)$-gate NCT implementation with one restored borrowed wire. Adding an arbitrary fixed constant costs $O(m^4)$ gates with the same wire.
+\end{lemma}
+\begin{proof}
+Start at $u=1$, which agrees with $c$ modulo two. At stage $a=1,\ldots,m-1$, compare bit $a$ of $u$ with that of $c$. If they differ, replace $u$ by $u(1+2^a)$ modulo $2^m$ and include $a$ in $A$.
+
+Because $u$ is odd, adding $u2^a$ changes bit $a$ and leaves every lower bit unchanged. Consequently, after stage $a$, $u\equiv c\pmod{2^{a+1}}$. At the end $u=c$ modulo $2^m$, which proves the factorization. It uses $O(m)$ operations on $m$-bit integers and is polynomial-time computable.
+
+Apply the elementary multiplier circuit for each selected $a$. There are at most $m-1$ factors, each with $O(m^4)$ gates, proving the $O(m^5)$ bound. For a fixed addend, use its binary expansion and at most $m$ increments from Lemma~\ref{lem:inc}, giving $O(m^4)$ gates.
+\end{proof}
+
+\subsection{The complete same-register construction}
+\begin{proof}[Proof of Theorem~\ref{thm:knownfactor}]
+On the promised input $p\Vert c$, XOR the known low-field constant out with NOT gates. Swap the two $k$-bit fields using three CNOT gates per SWAP. The state now represents $p$ with the high field zero. This preprocessing is a reversible circuit on all states and has $O(k)$ gates.
+
+Since $p$ is odd, its low bit is one and the remaining $m=2k-1$ bits represent $y=(p-1)/2$. Apply Lemma~\ref{lem:oddconstant} to those $m$ bits, multiplying by $c$ and adding $(c-1)/2$ modulo $2^m$. Use the existing low bit as the borrowed wire in every subroutine. It lies outside the active word and is restored after each subroutine, regardless of its initial value.
+
+On the promised inputs the active word becomes
+\[
+cy+\frac{c-1}{2}=\frac{cp-1}{2}.
+\]
+Because $c,p<2^k$, this value is below $2^{2k-1}$, so the modular arithmetic gives that integer without wraparound. Reattaching the restored low one bit yields the full product $cp$.
+
+All elementary gates are reversible on every register state. The input promise is used only to identify the resulting arithmetic value. The gate bound is $O(m^5)=O(k^5)$, and the factor selection, recursive gate expansion, and index emission all take polynomial time in $k$. Reversing the emitted list restores $p\Vert c$ on every required product.
+\end{proof}
+
+The elementary compiler is not optimized for gate count. The linear fixed-factor-three circuit uses a much smaller carry module. The purpose of this compiler is the uniform polynomial bound over all supplied odd constants, including constants whose bit length grows with $k$.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{shende}
+V. V. Shende, A. K. Prasad, I. L. Markov, and J. P. Hayes, ``Synthesis of Reversible Logic Circuits,'' \emph{IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems} 22(6), 710--722, 2003. See Theorem 12 of the preprint for the even-permutation construction without temporary storage.
+\url{https://arxiv.org/abs/quant-ph/0207001}.
+\bibitem{aks}
+M. Agrawal, N. Kayal, and N. Saxena, ``PRIMES is in P,'' \emph{Annals of Mathematics} 160(2), 781--793, 2004.
+\url{https://annals.math.princeton.edu/2004/160-2/p12}.
+\bibitem{eppstein}
+D. Eppstein, ``The Complexity of Iterated Reversible Computation,'' \emph{TheoretiCS} 2, article 10, 2023. See Section 2 and Lemma 2.2 for the distinction between efficiently invertible bijections and reversible circuits, and the conversion with clean padding.
+\url{https://theoretics.episciences.org/12313/pdf}.
+\bibitem{companion}
+Dom the Developer, ``Reversible Prime-Pair Graphs,'' companion repository contribution, pull request 293, December 2026.
+\url{https://github.com/DomTheDeveloper/math/pull/293}.
+\end{thebibliography}
+\end{document}
