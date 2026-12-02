@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Exact Composite-Ring Batch Arithmetic: Kernel Proof and Cost Accounting}
+\author{Dom the Developer}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\section{Scope and representation}
+The kernel works over \(R=\mathbb Z/N\mathbb Z\), for
+\(2\le N\le2^{40}\), with public polynomial degree at most \(2048\).
+Coefficients ascend in degree and are normalized into \(\{0,\ldots,N-1\}\);
+the empty list represents the zero polynomial. The zero ring \(N=1\) is
+excluded, avoiding degenerate monic-degree conventions. Signed integer
+representatives are accepted and their normalization work is counted.
+
+No field assumption, floating-point arithmetic, factoring library, persistent
+precomputation or external arithmetic dependency is used. The threshold of at
+most 64 coefficient pairs for schoolbook multiplication was fixed before
+timing. Larger products use the packed kernel.
+
+\section{Carry-safe Kronecker multiplication}
+Let \(A,B\) have respectively \(a,b\) normalized coefficients. Every unreduced
+integer convolution coefficient satisfies
+\[
+0\le c_j\le C=\min(a,b)(N-1)^2.
+\]
+Choose
+\[
+w=\max\left(1,\left\lceil\operatorname{bitlength}(C)/8\right\rceil\right),
+\qquad \beta=256^w>C.
+\]
+Pack the polynomials as nonnegative integers
+\[
+\widehat A=\sum_i A_i\beta^i,\qquad
+\widehat B=\sum_j B_j\beta^j.
+\]
+Because each \(c_j<\beta\), there is no carry into an adjacent cell.
+The base-\(\beta\) digits of \(\widehat A\widehat B\) are therefore exactly the
+integer convolution coefficients. Reducing the extracted digits modulo \(N\)
+gives the ring product.
+
+The implementation uses fixed-width little-endian byte cells and
+\texttt{int.from\_bytes}/\texttt{to\_bytes}, rather than repeatedly shifting a
+growing integer. The output byte array has \((a+b-1)w\) bytes, which suffices
+by the carry bound. For truncation modulo \(X^k\), input coefficients at degree
+at least \(k\) are omitted, and only the first \(k\) output coefficients are
+returned. A packed temporary may represent twice the public output degree;
+this bounded convolution is recorded by the counters.
+
+One packed integer multiplication is not one unit-cost word multiplication.
+At degree scale \(d\), its operands have
+\(O(d(\log N+\log d))\) bits. The counters distinguish actual packed integer
+products, operand lengths, conversion bytes and scalar modular products.
+The represented convolution-pair count does not mean those pairs were
+executed separately.
+
+\section{Newton inversion over composite rings}
+Suppose \(f(0)=1\) and \(fg\equiv1\pmod{X^s}\). Then
+\[
+g'=g(2-fg)
+\quad\Longrightarrow\quad
+fg'=1-(1-fg)^2\equiv1\pmod{X^{2s}}.
+\]
+Starting with \(g=1\), this doubles the known precision until the requested
+truncation is reached. The identity uses only ring addition and multiplication.
+It does not divide by \(2\), and remains valid for even and composite moduli.
+
+The generic interface requires constant coefficient exactly \(1\) modulo \(N\).
+It does not assume that other coefficients are invertible. Constant \(f=1\)
+is handled directly; precision zero returns the empty truncation.
+
+\section{Monic division and reversal padding}
+Let \(F\) have degree \(m\), and let the monic divisor \(H\) have degree \(n\le m\).
+Put \(k=m-n+1\), and write \(\operatorname{rev}_d(P)=X^dP(1/X)\).
+Monicity makes \(\operatorname{rev}_n(H)(0)=1\). From \(F=QH+R\), \(\deg R<n\),
+\[
+\operatorname{rev}_m(F)
+\equiv \operatorname{rev}_{m-n}(Q)\operatorname{rev}_n(H)\pmod{X^k}.
+\]
+Thus
+\[
+\operatorname{rev}_{m-n}(Q)=
+\operatorname{rev}_m(F)\operatorname{rev}_n(H)^{-1}\pmod{X^k}.
+\]
+The reversed quotient is padded to exactly \(k\) coefficients before reversal.
+Missing high reversed coefficients represent low zero coefficients of \(Q\);
+omitting this padding would misrepresent cases such as \(X^2/X=X\).
+
+The first \(n\) coefficients of \(F-QH\) give the remainder; higher
+coefficients cancel by construction, so a truncated product suffices.
+Constant monic divisors, smaller-degree dividends and zero dividends have
+explicit shortcuts. Zero and nonmonic divisors are rejected. No possibly
+nonunit leading coefficient is inverted.
+
+\section{Product and remainder trees}
+For points \(x_i\), construct monic leaves \(X-x_i\) and a balanced product
+tree. Odd unpaired nodes are carried forward unchanged.
+If child polynomial \(H\) divides parent polynomial \(P\), then
+\[
+(F\bmod P)\bmod H=F\bmod H.
+\]
+Consequently the remainder tree reaches \(F\bmod(X-x_i)=F(x_i)\) at each leaf.
+This requires no inverse of a point difference and works for repeated points
+and arbitrary composite \(N\). The empty point list returns no values and has
+product \(1\).
+
+All tree construction and node remainders are counted. A caller can explicitly
+provide a previously constructed tree to \texttt{evaluate\_tree}; the N-only
+factorial application instead builds all input-dependent trees inside its call.
+
+\section{Exact factorial partition and the semiprime promise}
+Let
+\[
+m=\lfloor\sqrt N\rfloor,\quad B=\lceil\sqrt m\rceil,\quad
+t=\lfloor m/B\rfloor,\quad r=m-tB.
+\]
+For \(m>0\), construct
+\[
+F(X)=\prod_{j=1}^{B}(X+j)
+\]
+and evaluate it at \(0,B,\ldots,(t-1)B\). Then
+\[
+\prod_{k=0}^{t-1}F(kB)\prod_{j=tB+1}^{m}j=m!.
+\]
+These intervals are disjoint, and none overshoots \(m\). The remaining tail
+has length \(r<B\). Every coefficient, coordinate, tree and tail product is
+constructed within the public call. The case \(m=0\) returns \(1\).
+Under the public modulus bound, this factorial application has \(B\le1024\).
+
+\begin{theorem}[Promised pointwise value]
+If \(N=pq\) with primes \(q\le p\), then
+\[
+q=\gcd(N,m!),\qquad
+G_m(N)=\sum_{\substack{d\le m\\d\mid N}}d=1+\gcd(N,m!).
+\]
+\end{theorem}
+\begin{proof}
+For \(q<p\), \(q\le m<p\): the factorial contains \(q\) and no multiple of \(p\).
+Its gcd with \(pq\) is therefore \(q\).
+For \(p=q\), \(m=q\), and \(q!\) contains exactly one factor of the prime \(q\),
+so its gcd with \(q^2\) is again \(q\).
+In either case the divisors of the promised semiprime at most \(m\) are exactly
+\(1\) and \(q\).
+\end{proof}
+
+The interface \texttt{semiprime\_small\_factor(N)} receives only \(N\).
+Its promise is explicit and is not verified by the evaluator.
+On arbitrary composites, the gcd can be composite or equal to \(N\), and
+\(1+\gcd(N,m!)\) need not equal \(G_m(N)\). Generic factorial-residue and
+factorial-gcd interfaces are separate from this promised interpretation.
+
+\section{Optional general-composite recovery}
+The separate recovery routine builds a scalar product tree of the block
+residues and the partial tail product. At a node it computes
+\(\gcd(N,\text{node product})\).
+A gcd of \(1\) prunes that subtree; a proper gcd is returned.
+A gcd of \(N\) causes descent into the children.
+If a whole block leaf still has gcd \(N\), the routine constructs a scalar
+product tree of that block's individual integers and descends it.
+
+Every scalar-tree construction, modular product, gcd and descent is counted.
+Integer leaves lie in \([1,m]\), hence below \(N\), so an individual
+nontrivial leaf gcd is proper. Returned proper divisors need not be prime.
+This conditional refinement is not hidden inside the semiprime benchmark,
+which needs exactly the factorial residue and one gcd.
+
+\section{Backend-dependent bit cost}
+Write \(\mathsf M_{\rm int}(L)\) for the cost of multiplying \(L\)-bit integers,
+and \(\mathsf D_{\rm int}(h,k)\) for reduction of an \(h\)-bit integer modulo a
+\(k\)-bit integer. A degree-\(d\) packed polynomial multiplication costs
+\[
+\mathsf P_N(d)=O\!\left(
+ \mathsf M_{\rm int}\bigl(d(\log N+\log d)\bigr)
+ +d\,\mathsf D_{\rm int}(O(\log N+\log d),O(\log N))
+ +d(\log N+\log d)
+\right).
+\]
+The conversion terms are linear in the byte representation.
+Input normalization is additional when supplied representatives have larger
+bit lengths than normalized coefficients.
+
+Under the usual regularity assumptions for multiplication costs, Newton
+doubling costs \(O(\mathsf P_N(d))\), and the balanced product/remainder trees
+cost \(O(\mathsf P_N(B)\log B)\), with polynomial logarithmic overheads for
+other integer operations. A conservative formulation retains these
+multiplication and reduction costs explicitly instead of treating large
+packed integers as machine words.
+
+Since \(B\asymp N^{1/4}\), a quasi-linear multiplication/reduction backend gives
+the classical \(N^{1/4+o(1)}\) type bound. This is not a consequence of merely
+using Python's builtin integer multiplication. The implementation delegates
+that operation to its actual Python backend; its measured running time and
+backend-dependent cost must be reported separately. The construction is
+classical batch arithmetic, not a novelty claim or polynomial-in-\(\log N\)
+factoring result.
+
+\section{Counter interpretation and validation}
+\begin{itemize}
+\item \texttt{modular\_products} counts explicitly executed scalar ring
+multiplications, including schoolbook coefficient products and all scalar
+block/tail/tree products.
+\item \texttt{packed\_integer\_products} counts the large integer products
+used by Kronecker packing. Their operand sizes and conversion bytes are
+recorded separately; their cost is not constant.
+\item Polynomial multiplication, truncation, Newton rounds, monic division,
+division shortcuts, product-tree construction and remainder-tree visits have
+separate counters.
+\item Tree node counts include logical nodes at all levels. Odd carried nodes
+are counted as carries; they do not imply additional polynomial multiplication.
+\item Parameter square roots and block-coordinate products are counted.
+Each positive-limit factorial call constructs its two polynomial trees afresh.
+\item Gcds use explicit Euclidean division; every gcd call and remainder step
+is counted. General-composite descent and leaf-block expansion are separate
+from the promised evaluator.
+\end{itemize}
+
+The independent runner \texttt{batch\_independent\_audit.py} recorded
+23,022 passing checks. It used independent convolution, series recurrence,
+monic long division, Horner evaluation, streamed factorials and trial
+references. Coverage includes signed normalization, forced multiplication
+backends, truncation/carries, composite and even moduli, quotient padding,
+odd and repeated-point trees, exact tails, prime powers and gcd-\(N\) descent.
+The audited source hash is
+\[
+\texttt{3ec33b67804ae981cb6ed32edf9fdabfb7b92478f87e2220eaaef7249406592e}.
+\]
+No source tuning followed the frozen matched benchmark.
+\end{document}

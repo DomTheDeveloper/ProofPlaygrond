@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{An Exact Classification of Uniform Residue Strides}
+\author{Dom the Developer}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\paragraph{Scope.}
+This note classifies when a weighted reciprocal-linear expression is
+constant on a complete residue class. It gives a precise obstruction to
+replacing a square residue stride by a higher power while retaining the
+same primitive two-coefficient expression. It makes no lower-bound claim
+for factoring, for sparse selected subsets, or for other expression families.
+No novelty in the literature is asserted.
+
+Let $m>1$, $k\ge2$, and $\gcd(N\sigma,m)=1$. In the ring
+$\mathbb Z/m^k\mathbb Z$, define
+\[
+ F(x)=aN x^{-1}+bx,\qquad x\equiv\sigma\pmod m,
+\]
+where $a,b$ are arbitrary integers. Every such $x$ is a unit.
+
+\begin{theorem}[Complete criterion, including even bases]
+The expression $F$ is constant on the entire class
+$\sigma+m\mathbb Z$ modulo $m^k$ if and only if
+\[
+ \boxed{m^{k-2}\mid 2b,\qquad
+ aN\equiv b\sigma(\sigma+m)\pmod{m^{k-1}}.}
+\]
+It is enough to check the three progression points
+$\sigma,\sigma+m,\sigma+2m$.
+\end{theorem}
+\begin{proof}
+Choose an integer representative of $\sigma^{-1}$ modulo $m^k$ and put
+$A=b\sigma-aN\sigma^{-1}$. Write $x=\sigma+mt$.
+Multiplying $F(x)-F(\sigma)$ by the unit $x$ gives the congruence
+\[
+ x\bigl(F(x)-F(\sigma)\bigr)
+ \equiv Q(t):=mAt+m^2bt^2\pmod{m^k}.
+\]
+Necessity at $t=1,2$ gives
+\[
+ Q(1)=m(A+mb)\equiv0,\qquad
+ Q(2)-2Q(1)=2m^2b\equiv0\pmod{m^k}.
+\]
+Dividing these integer divisibility statements by $m$ and $m^2$ yields
+$m^{k-1}\mid A+mb$ and $m^{k-2}\mid2b$.
+Multiplication of the first congruence by the unit $\sigma$ gives the
+stated condition on $aN$.
+
+Conversely, the stated conditions make $Q(1)$ and $Q(2)-2Q(1)$ divisible
+by $m^k$. For every integer $t$,
+\[
+ Q(t)=tQ(1)+\binom t2\bigl(Q(2)-2Q(1)\bigr).
+\]
+The binomial coefficient is an integer even when $t$ is negative.
+Thus $Q(t)\equiv0$ for every $t$, and multiplication by the inverse of
+$x$ proves uniformity. This argument never divides by $2$ in the ring.
+\end{proof}
+
+\begin{corollary}[Odd bases]
+If $m$ is odd, the criterion is equivalently
+\[
+ m^{k-2}\mid b,\qquad
+ aN\equiv b\sigma^2\pmod{m^{k-1}}.
+\]
+It also forces $m^{k-2}\mid a$.
+\end{corollary}
+\begin{proof}
+The integer $2$ is invertible modulo powers of $m$, so the first condition
+can be divided by $2$. Then $mb\sigma$ vanishes modulo $m^{k-1}$.
+Reducing the remaining congruence modulo $m^{k-2}$ and using
+$\gcd(N,m)=1$ gives the assertion about $a$.
+\end{proof}
+
+\begin{corollary}[Primitive pairs and the unique binary exception]
+Assume $\gcd(a,b)=1$. If $m>2$, $F$ cannot be constant on the whole class
+modulo $m^k$ for any $k\ge3$. For $m=2$, the only possible case with
+$k\ge3$ is $k=3$, and it holds exactly when
+\[
+ aN+b\equiv0\pmod4.
+\]
+\end{corollary}
+\begin{proof}
+Uniformity modulo $m^k$ for $k\ge3$ implies uniformity modulo $m^3$.
+Let $d=m/\gcd(m,2)$. The first criterion for $k=3$ gives $d\mid b$.
+The second then gives $d\mid aN$, hence $d\mid a$.
+Primitivity forces $d=1$, which for $m>1$ means $m=2$.
+
+If $m=2$ and $k\ge4$, $2^{k-2}\mid2b$ makes $b$ even, and the second
+congruence makes $a$ even, a contradiction. Finally, for $m=2,k=3$,
+$\sigma$ is odd and $\sigma(\sigma+2)\equiv3\pmod4$.
+The criterion therefore reduces to $aN\equiv3b\pmod4$ as claimed.
+\end{proof}
+
+\paragraph{Why two agreeing values can be misleading.}
+For $N=35$, $m=3$, $\sigma=1$, $a=1$, and $b=2$, the values at
+$x=1,4,7$ are
+\[
+\begin{array}{c|ccc}
+ &1&4&7\\\hline
+ F(x)\bmod9&1&1&1\\
+ F(x)\bmod27&10&10&19.
+\end{array}
+\]
+The square stride is valid throughout the class. The cubic stride fails,
+even though its first two values agree. The last point is itself a divisor
+of $35$, so discarding it on the stronger false congruence would lose a
+valid factor position.
+
+\paragraph{The binary exception is real.}
+Take $N=3$ and $a=b=1$. For every odd $x$, $x^{-1}\equiv x\pmod8$, and
+$F(x)\equiv4x\equiv4\pmod8$. This verifies the exceptional case and shows
+why an odd-modulus proof should not be claimed for all moduli unchanged.
+
+\paragraph{Interpretation and validation.}
+The classification concerns one fixed weighted reciprocal-linear form on
+a full public residue class. Restricting the class further, changing the
+form, or evaluating several forms jointly requires a separate analysis.
+For odd $m$, the common coefficient factor forced by a formal higher
+stride can be divided out, returning the effective congruence to a square
+stride. This supplies no free increase in independent precision.
+
+The accompanying \texttt{stride\_audit.py} checks 105,806 coefficient
+configurations in rings of size at most $729$, including signed and zero
+coefficients, composite bases, $k=2,3,4$, and the binary exception.
+All classifications agree with direct enumeration of the full residue
+class. It also checks 96 primitive pairs at even base $6$.
+These finite checks support the implementation of the statement; the
+proof above establishes the general result.
+\end{document}

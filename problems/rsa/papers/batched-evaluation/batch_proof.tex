@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\MI}{\mathsf M_{\mathrm{int}}}
+\newcommand{\MR}{\mathsf M_R}
+\title{Exact Batched Factorial Evaluation:\\Semiprime Recovery, General Backtracking, and Shared Windows}
+\author{Dom the Developer}\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a promised semiprime $N=pq$, including $p=q$, the smaller prime is
+$\gcd(N,\floor{\sqrt N}!)$. Polynomial products and multipoint evaluation
+compute this factorial residue without scanning every integer below
+$\sqrt N$. We prove correctness over $\mathbb Z/N\mathbb Z$, state the
+bit-cost assumptions, handle general recovery and gcd equal to $N$, and
+extend the construction to shared intervals. The quarter-power method is
+classical; no new factoring exponent or cryptographic-size experiment is
+claimed. Accompanying demonstrations are bounded by $N\le2^{40}$.
+\end{abstract}
+
+\section{Exact pointwise evaluation on the semiprime promise}
+Put $m=\floor{\sqrt N}$ and define
+\[
+G_m(N)=\sum_{\substack{1\le d\le m\\d\mid N}}d,
+\qquad H_m(N)=\gcd(N,m!).
+\]
+\begin{theorem}
+If $N=pq$ with primes $q\le p$, then
+\[\boxed{H_m(N)=q,\qquad G_m(N)=1+H_m(N).}\tag{1}\]
+No factors or factor-location certificate are evaluator inputs.
+\end{theorem}
+\begin{proof}
+If $q<p$, then $q\le m<p$. The relevant divisors are exactly $1,q$;
+$q\mid m!$ and $p\nmid m!$. If $p=q$, then $m=q$ and $v_q(q!)=1$, so
+$\gcd(q^2,q!)=q$. Reduction of $m!$ modulo $N$ preserves its gcd with $N$.
+\end{proof}
+
+\begin{theorem}[Exact truncation]
+For $m\ge1$, set $B=\ceil{\sqrt m}$ and write $m=tB+r$, $0\le r<B$.
+In $R=\mathbb Z/N\mathbb Z$, let $F_B(X)=\prod_{j=1}^{B}(X+j)$. Then
+\[
+\boxed{m!\equiv\left(\prod_{k=0}^{t-1}F_B(kB)\right)
+                  \left(\prod_{j=tB+1}^{m}j\right)\pmod N.}\tag{2}
+\]
+There are at most $B$ evaluation points and fewer than $B$ tail factors.
+\end{theorem}
+\begin{proof}
+$F_B(kB)$ is the product of $kB+1$ through $(k+1)B$. The full blocks and
+tail partition $1,\ldots,m$, and $t\le B$ because $m\le B^2$.
+\end{proof}
+For $N=101\cdot103=10403$, $m=101$, $B=11$: nine full blocks cover
+$1,\ldots,99$, followed by $100\cdot101$. The gcd is $101$. Replacing
+$101!$ by $121!$ includes both primes and produces gcd $N$. General
+backtracking can resolve that overshoot, but the semiprime formula need
+not create it.
+
+\section{The general factorial gcd is a different predicate}
+\begin{theorem}[Capped valuations]
+For $N=\prod_p p^{e_p}$ and $m\ge0$,
+\[
+\boxed{H_m(N)=\prod_p p^{\min(e_p,\,\sum_{j\ge1}\floor{m/p^j})}.}\tag{3}
+\]
+Thus $H_m(N)=N$ exactly when every displayed factorial valuation is at
+least the corresponding exponent $e_p$.
+\end{theorem}
+\begin{proof}
+Multiples of $p$ contribute one factor, multiples of $p^2$ another, and
+so on. Taking a gcd caps the resulting valuation at $e_p$.
+\end{proof}
+For $N\ge2$ and $m=\floor{\sqrt N}$, $H_m(N)=1$ if and only if $N$ is
+prime, since every composite has a prime divisor at most $m$. Nevertheless
+$1+H_m$ is not the general weighted sum:
+\[
+G_5(30)=11,\ H_5(30)=30;\qquad G_4(16)=7,\ H_4(16)=8.
+\]
+For prime $N$, $G_m(N)=1$ but $1+H_m(N)=2$. If a prime factor $p>m$
+exists, its cofactor $r=N/p\le m$ occurs in the factorial, while $p$ does
+not, so $H_m(N)=r$. If all prime divisors are small, the answer may be a
+proper prime power or $N$. For example, $N=17^3=4913$ has $m=70$ and
+$v_{17}(70!)=4$, hence $H_m(N)=N$.
+
+\section{Polynomial computation over a composite ring}
+\begin{lemma}[Monic trees require no field]
+A polynomial of degree at most $B$ can be evaluated at at most $B$ points
+of $R$ using $O(\MR(B)\log(2B))$ ring operations, where $\MR(d)$ bounds
+multiplication of degree-$O(d)$ polynomials. Point differences need not be
+units; repeated points are allowed.
+\end{lemma}
+\begin{proof}
+Build a balanced product tree with leaves $X-x_i$. Every node is monic.
+Reduce the input modulo the root, then reduce each remainder modulo the
+two children. The constant at a leaf is the desired evaluation. Fast
+monic division is valid over $R$: reversal makes the constant term one.
+The reciprocal update $g\leftarrow g(2-Ag)$ doubles precision because
+\[
+1-A\,g(2-Ag)=(1-Ag)^2.
+\]
+It uses no inverse of two, even when $N$ is even. Reversal and truncated
+multiplication recover the quotient; subtraction gives the remainder.
+The total degree at each level is $O(B)$. With $\MR(d)/d$ nondecreasing,
+each level costs $O(\MR(B))$, and there are $O(\log(2B))$ levels.
+\end{proof}
+The same product-tree argument constructs $F_B$. Equation (2) therefore
+costs $O(\MR(B)\log(2B))$ ring operations plus $O(B)$ scalar products and
+one integer gcd. The gcd is not a unit-cost ring operation.
+
+\begin{theorem}[Explicit bit complexity]
+Let $\ell=\ceil{\log_2(N+1)}$ and let $\MI(s)$ denote the cost of
+multiplying $s$-bit integers, with the usual monotonicity and doubling
+regularity. Exact factorial batching has bit cost
+\[
+O\!\left(\MI(B(\ell+\log(2B)))\log(2B)
+              +\MI(\ell)\log(2\ell)\right).
+\tag{4}
+\]
+For $m=\floor{\sqrt N}$ this implies the classical bound
+\[O\!\left(\MI(N^{1/4}\log N)\log N\right).\tag{5}\]
+Quasi-linear integer multiplication specializes it to
+$\widetilde O(N^{1/4})$ bit operations.
+\end{theorem}
+\begin{proof}
+Reduce every polynomial coefficient to $0,\ldots,N-1$ after each
+operation. For arrays of length at most $d$, each unreduced convolution
+coefficient is at most $d(N-1)^2$. Choose a binary radix $2^w$ larger than
+this bound. Packing, integer multiplication, and unpacking give the exact
+convolution without carries between slots. Here
+$w=O(\ell+\log(2d))$, so the product costs
+$O(\MI(d(\ell+\log(2d))))$. Coefficient reduction and linear serialization
+are absorbed under the regularity assumptions. Repeated copying of
+growing integers is not assumed free.
+
+Apply this estimate at the product/remainder-tree levels and reciprocal
+stages. The tail and product of block values take $O(B)$ modular products;
+a final gcd takes $O(\MI(\ell)\log(2\ell))$. Since $B=O(N^{1/4})$ and
+$\log B=O(\ell)$, (5) follows.
+\end{proof}
+Quasi-linear multiplication is a backend assumption, not a claim about
+every language runtime. Retain its actual $\MI$ in (4). Grouping terms
+while using quadratic polynomial arithmetic does not establish (5)'s
+quasi-linear specialization.
+
+All factorial products are modular. Materializing $m!$ would require
+$\Theta(m\log m)$ bits for large $m$, which is not this algorithm's
+output. The factor pair has $O(\ell)$ bits; the polynomial coefficients
+and block values occupy $O(B\ell)$ bits. A stored product tree occupies
+$O(B\ell\log(2B))$ bits, in addition to multiplication workspace.
+
+This is classical Strassen-style computation; see \cite{bgs}. The cited
+paper's arithmetic-progression-specific logarithmic improvement is not
+automatically attributed to a generic monic-tree implementation.
+
+\section{General recovery and gcd equal to $N$}
+\begin{lemma}[Nonunit product bisection]
+A product of residues modulo $N$ is a unit exactly when every factor is
+a unit. A balanced scalar product tree can locate the first nonunit leaf
+in $O(\log(2s))$ gcd tests for $s$ leaves, once its root is nonunit.
+\end{lemma}
+\begin{proof}
+A residue is a unit exactly when its gcd with $N$ is one. At a nonunit
+node, test the left product. Descend left if nonunit, otherwise right.
+The invariant persists even for gcd $N$; left-first descent gives the
+first nonunit leaf.
+\end{proof}
+
+\begin{theorem}[Complete coverage]
+For this theorem reset $B=\ceil{N^{1/4}}$. The integer $1$ is a unit
+case, $2,3$ are prime, and $4$ has factor $2$. For $N\ge5$, compute
+\[P_k=F_B(kB)\pmod N,\qquad 0\le k<B,\tag{6}\]
+and build a scalar product tree over the $P_k$. A root gcd of one proves $N$ prime. A
+nonunit root always refines to a proper factor, including when the root
+or an entire block has gcd $N$. Additional work is $O(B)$ modular
+operations and $O(\log(2B))$ gcd tests.
+\end{theorem}
+\begin{proof}
+The blocks cover $1,\ldots,B^2$, with $\sqrt N\le B^2<N$. The upper
+inequality is immediate for $B=2,N\ge5$; for $B\ge3$ use
+$N>(B-1)^4\ge B^2$. Every composite has a prime divisor in this range.
+Therefore the pooled product is a unit exactly for prime $N$.
+
+Use the lemma to locate a nonunit block, then build a scalar product tree
+of its at most $B$ individual integers. A nonunit integer leaf $d$ obeys
+$d<N$, so $1<\gcd(N,d)<N$. Leaf gcd $N$ is impossible. This proves
+termination even for prime powers. The two trees use $O(B)$ modular
+products and $O(\log(2B))$ descent steps. Alternatively retain the factor
+polynomial tree and evaluate a child polynomial at $kB$ while descending;
+geometrically decreasing degrees cost $O(B)$ Horner operations.
+\end{proof}
+
+An implemented proper-factor variant may return as soon as any node has
+$1<\gcd<N$; its answer can be composite. A least-prime variant continues
+left-first descent even through proper gcds. The first nonunit integer
+is exactly the least prime divisor, so this variant returns that prime
+with the same asymptotic cost. Optional trial division through
+$2,\ldots,B$ can return an early prime before polynomial construction;
+its $O(B)$ divisions fit the bound.
+
+The same pooled-tree proof applies to exact $m!$ blocks plus one tail
+product. At $m=\floor{\sqrt N}$ it detects primes and recovers a proper
+factor of every composite. At a smaller requested cutoff, failure only
+means there is no prime divisor at most that cutoff. For example the
+implemented recovery can return $289$ for $17^3$, or $6$ for $30$;
+neither output is incorrectly asserted to be prime.
+
+The logarithmically many gcd tests and linear modular work are absorbed
+in (5). Complete factorization follows by taking the least-prime variant,
+removing every copy of that prime, and repeating; append a prime residual
+and stop. Residual inputs shrink
+by at least a factor of two, so quarter-power costs form a geometric
+series, retaining (5) up to its polylogarithmic factors. The full prime
+output has $O(\ell)$ bits since $\sum_p e_p\log_2p=\log_2N$.
+
+\begin{theorem}[Structure after screening small factors]
+Suppose no integer $2\le d\le B$ divides $N$, with $B$ as above. Every
+$\gcd(N,d)$ for $1\le d\le B^2$ is one or a prime; every length-$B$
+block gcd is squarefree; and a block has at most three nonunit leaves.
+\end{theorem}
+\begin{proof}
+Every prime divisor of $N$ exceeds $B$. Two such factors, counted with
+multiplicity, have product greater than $B^2$ and cannot divide a single
+leaf. Each prime exceeds the block length and occurs in at most one
+leaf per block. Finally four prime factors exceeding $B$ would make
+$N>B^4$, a contradiction. These observations prove all three assertions.
+\end{proof}
+Thus a nonsquarefree $N$ cannot give gcd $N$ for a single screened block,
+although different blocks can accumulate enough valuations to make its
+pooled root gcd equal $N$. The screen also proves that $1,\ldots,B$ and
+the nonzero differences between $0,B,\ldots,(B-1)B$ are units modulo $N$.
+These particular inverses are legitimate if used; no assertion is made
+about other inverses required by a specialized progression algorithm.
+
+\section{Constructive batching of shared factor windows}
+\begin{theorem}[Equal-width windows]
+For $K\ge1$, $B\ge1$, and windows $I_i=\{c_i+1,\ldots,c_i+B\}\subseteq\{1,\ldots,N-1\}$,
+all modular window products are evaluations of one polynomial $F_B$.
+Their cost is $O(\MR(B+K)\log(2(B+K)))$ ring operations. Overlap and
+repeated starts are allowed. A pooled tree either proves all covered
+integers coprime to $N$ or finds a proper factor, using
+$O(\log(2K)+\log(2B))$ gcd tests and $O(B+K)$ further modular work.
+\end{theorem}
+\begin{proof}
+Compute $F_B(c_i)$ with one factor tree and one monic evaluation tree.
+Apply nonunit product bisection to the resulting residues and then to
+the integers in a nonunit window. A nonunit leaf $d<N$ has a proper gcd
+with $N$. Repeated coverage may raise a pooled gcd to $N$, but cannot
+invalidate this descent. The earlier polynomial cost proof applies with
+degree parameter $B+K$.
+\end{proof}
+
+\begin{theorem}[Arbitrary widths]
+For $K\ge1$ windows of widths $0\le w_i\le B$, the same products can be
+computed in $O(\MR(S)\log(2S))$ ring operations, where
+$S=2B+K(1+\floor{\log_2B})$ for $B\ge1$. With fast multiplication this
+is quasi-linear in $B+K$, up to logarithmic factors.
+\end{theorem}
+\begin{proof}
+Write each width in binary and partition that window into consecutive
+chunks of the corresponding power-of-two lengths. Starts need not be
+grid-aligned. For each $h$, build $F_{2^h}$ and simultaneously evaluate
+it at all starts of chunks of that length. The sum of degrees is at most
+$2B$; each window contributes at most $1+\floor{\log_2B}$ evaluation
+points. Sum the monic-tree bounds and multiply each window's chunk
+values. Empty windows have product one. The regularity of $\MR(d)/d$
+bounds the summed costs by the displayed expression at total size $S$.
+\end{proof}
+The bit bound follows by the previous carry-safe construction with
+parameter $S(\ell+\log(2S))$. The $K$ residue outputs require $O(K\ell)$
+bits. No inverse of a nonunit is introduced.
+
+Different rational tooth centers can therefore supply unrelated factor
+windows while sharing a polynomial evaluation computation. Recovery is
+constructive, including pooled gcd $N$; it does not merely verify an
+already supplied factor. Sparse windows certify their own coverage only.
+A general factoring guarantee also needs a prime divisor in their union;
+covering $1,\ldots,\floor{\sqrt N}$ is one sufficient choice, realized
+by (6) without a location certificate. These product tests alone do not
+compute a general weighted divisor sum over overlapping windows.
+
+For this explicit covering representation, $K$ windows of width at most
+$B$ covering $1,\ldots,m$ satisfy $KB\ge m$, hence $B+K\ge2\sqrt m$.
+The choice $B\asymp K\asymp\sqrt m$ meets this scale. This is a budget
+constraint on interval coverage, not a lower bound for factoring or for
+methods establishing additional arithmetic restrictions on candidates.
+
+\section{Independent bounded implementation review}
+The independent audit passed 23022 exact checks against schoolbook
+convolution, coefficient recurrence, long division, Horner evaluation,
+direct factorial residues, and trial divisibility. It covered even and
+composite moduli, forced backends, signed normalization, truncation and
+carry bounds, odd trees, repeated points, prime inputs, semiprime squares,
+prime powers, and gcd-$N$ leaf expansion. No timing measurements were made.
+General recovery returned, for example, $6$ for $30$, $289$ for $4913$,
+and $1147$ for $47027$ after block refinement. These are proper divisors,
+not assertions of primality. Under the semiprime promise, (1) does return
+the smaller prime. Detailed checks and source hashes accompany this note
+in the audit JSON.
+\begin{thebibliography}{1}
+\bibitem{bgs} A. Bostan, P. Gaudry, and E. Schost,
+\emph{Linear Recurrences with Polynomial Coefficients and Application to
+Integer Factorization and Cartier--Manin Operator}, SIAM Journal on
+Computing 36(6), 1777--1806 (2007).
+\href{https://doi.org/10.1137/S0097539704443793}{doi:10.1137/S0097539704443793}.
+\end{thebibliography}
+\end{document}

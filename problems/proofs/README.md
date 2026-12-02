@@ -18,6 +18,8 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **Inverting the proper-factor step at a fixed cofactor.** The finite list of all prime powers completing a specified cofactor to a predecessor. [One-page proof](short/proper-factor-inverse.html) · [PDF](short/proper-factor-inverse.pdf) · [Lean proof](lean/ProperFactorInverse.lean)
+- **Prime-power predecessors in the proper-factor iteration.** For odd primes <i>p, q</i>, the only step from 2<sup>a</sup>p<sup>e</sup> to 2 + 2q is 25 to 8. [One-page proof](short/proper-factor-predecessors.html) · [PDF](short/proper-factor-predecessors.pdf) · [Lean proof](lean/ProperFactorPredecessors.lean)
 - **The cycles of two digital-root power maps** — All orbits and all cycles of A113018 and A113019. · [One-page proof](short/digital-root-orbits.html) · [PDF](short/digital-root-orbits.pdf) · [Lean proof](lean/DigitalRootOrbits.lean)
 - **Fixed points of the decimal digit-sum power** — A Lean formalization of the complete A038178 classification and its equivalent A113009 fixed-point statement. · [One-page proof](short/digit-sum-powers.html) · [PDF](short/digit-sum-powers.pdf) · [Lean proof](lean/DigitSumPowers.lean)
 - **The range of Perry’s binary weight sum** — Full classification for OEIS A232245. · [One-page proof](short/perry-weight.html) · [PDF](short/perry-weight.pdf) · [Lean proof](lean/PerryWeight.lean)

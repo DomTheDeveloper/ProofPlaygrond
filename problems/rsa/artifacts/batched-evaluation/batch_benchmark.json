@@ -1,0 +1,4687 @@
+{
+  "status": "completed_and_verified",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "repeats": 5,
+  "inputs": 48,
+  "seed": 20261201,
+  "scope": "synthetic semiprimes with N <= 2^40",
+  "timing_unit": "nanoseconds in raw arrays; milliseconds in cohort summaries",
+  "timing_policy": "Complete fresh N-only calls; construction, arithmetic and disposal included. No counters. GC disabled uniformly. Five shuffled repetitions and one untimed call per input and method.",
+  "excluded": "Imports, input loading, external verification, warmup, diagnostics, and separate allocation tracing.",
+  "summary_policy": "Median of eight per-input medians; descriptive single-host results without confidence intervals or asymptotic inference.",
+  "memory_policy": "Traced Python allocations measured separately; not process RSS.",
+  "source_sha256": {
+    "batch_kernel.py": "3ec33b67804ae981cb6ed32edf9fdabfb7b92478f87e2220eaaef7249406592e",
+    "batch_benchmark.py": "0fb75023a43d0f6acfc18d7b187770c1bf6089ff3404d5712fbe125597bf2204",
+    "joint_evaluator.py": "f115607d0b0605cd16f6ce31101f89249808295c58568948cc05da4f00cd89be",
+    "synthetic_inputs.json": "e017c70d6caa07b2a163754ddb9b0b04e8b2cf5d1006a153bbcd2e930e895ef5",
+    "experiment_plan.json": "50c99c18fffa6ab47c694e72fd9f5606689e2d0cf90969e97bd8ff6a0a0526f1"
+  },
+  "cohorts": [
+    {
+      "bits": 20,
+      "inputs": 8,
+      "median_ms": {
+        "batch_factorial": 0.6792445,
+        "stream_factorial": 0.032529,
+        "rational_blocks": 0.0940815,
+        "trial_division": 0.0103905
+      },
+      "paired": {
+        "stream_factorial": {
+          "median_control_over_batch": 0.046822874354195,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.047889971873162025
+        },
+        "rational_blocks": {
+          "median_control_over_batch": 0.13630110104012283,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.13850903467013717
+        },
+        "trial_division": {
+          "median_control_over_batch": 0.015017537236277738,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.015297142634206092
+        }
+      }
+    },
+    {
+      "bits": 24,
+      "inputs": 8,
+      "median_ms": {
+        "batch_factorial": 1.585105,
+        "stream_factorial": 0.152845,
+        "rational_blocks": 0.3482255,
+        "trial_division": 0.0428995
+      },
+      "paired": {
+        "stream_factorial": {
+          "median_control_over_batch": 0.1039124509490276,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.09642578882786945
+        },
+        "rational_blocks": {
+          "median_control_over_batch": 0.22718750298777746,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.21968607757845696
+        },
+        "trial_division": {
+          "median_control_over_batch": 0.02890610080556891,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.027064137706965787
+        }
+      }
+    },
+    {
+      "bits": 28,
+      "inputs": 8,
+      "median_ms": {
+        "batch_factorial": 3.5419865,
+        "stream_factorial": 0.6176965,
+        "rational_blocks": 1.082418,
+        "trial_division": 0.1698015
+      },
+      "paired": {
+        "stream_factorial": {
+          "median_control_over_batch": 0.17205982956392307,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.17439267484503398
+        },
+        "rational_blocks": {
+          "median_control_over_batch": 0.30810164350508173,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.30559630873804855
+        },
+        "trial_division": {
+          "median_control_over_batch": 0.0503890222434579,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.047939623711157564
+        }
+      }
+    },
+    {
+      "bits": 32,
+      "inputs": 8,
+      "median_ms": {
+        "batch_factorial": 9.62075,
+        "stream_factorial": 4.938584,
+        "rational_blocks": 3.580365,
+        "trial_division": 0.914434
+      },
+      "paired": {
+        "stream_factorial": {
+          "median_control_over_batch": 0.5133303967234111,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.5133262999246421
+        },
+        "rational_blocks": {
+          "median_control_over_batch": 0.3737372986815223,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.3721503001325261
+        },
+        "trial_division": {
+          "median_control_over_batch": 0.096422529665837,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.09504809916066835
+        }
+      }
+    },
+    {
+      "bits": 36,
+      "inputs": 8,
+      "median_ms": {
+        "batch_factorial": 20.5522085,
+        "stream_factorial": 17.627442,
+        "rational_blocks": 10.011185,
+        "trial_division": 3.533799
+      },
+      "paired": {
+        "stream_factorial": {
+          "median_control_over_batch": 0.8629239320502327,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.8576908900082441
+        },
+        "rational_blocks": {
+          "median_control_over_batch": 0.49401972399038896,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.4871099376011099
+        },
+        "trial_division": {
+          "median_control_over_batch": 0.16933046087126946,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.17194254330380115
+        }
+      }
+    },
+    {
+      "bits": 40,
+      "inputs": 8,
+      "median_ms": {
+        "batch_factorial": 52.8906965,
+        "stream_factorial": 78.7093405,
+        "rational_blocks": 32.8016805,
+        "trial_division": 15.88685
+      },
+      "paired": {
+        "stream_factorial": {
+          "median_control_over_batch": 1.5356650018599542,
+          "batch_faster_inputs": 8,
+          "ratio_of_cohort_medians": 1.488150954865947
+        },
+        "rational_blocks": {
+          "median_control_over_batch": 0.6347552116219901,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.6201786452178788
+        },
+        "trial_division": {
+          "median_control_over_batch": 0.30252419112329854,
+          "batch_faster_inputs": 0,
+          "ratio_of_cohort_medians": 0.30037135169887585
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "N": 550619,
+      "bits": 20,
+      "verified_q": 641,
+      "dimensions": {
+        "m": 742,
+        "degree": 28,
+        "points": 26,
+        "tail": 14
+      },
+      "times_ns": {
+        "batch_factorial": [
+          801690,
+          678403,
+          651994,
+          561848,
+          707537
+        ],
+        "stream_factorial": [
+          30246,
+          29275,
+          29365,
+          29033,
+          29715
+        ],
+        "rational_blocks": [
+          80211,
+          82414,
+          81723,
+          81052,
+          79841
+        ],
+        "trial_division": [
+          9264,
+          9955,
+          10045,
+          9184,
+          25358
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 678403,
+        "stream_factorial": 29365,
+        "rational_blocks": 81052,
+        "trial_division": 9955
+      }
+    },
+    {
+      "N": 553913,
+      "bits": 20,
+      "verified_q": 683,
+      "dimensions": {
+        "m": 744,
+        "degree": 28,
+        "points": 26,
+        "tail": 16
+      },
+      "times_ns": {
+        "batch_factorial": [
+          811424,
+          718573,
+          580275,
+          667316,
+          609029
+        ],
+        "stream_factorial": [
+          30305,
+          30196,
+          29414,
+          29244,
+          29334
+        ],
+        "rational_blocks": [
+          81282,
+          84888,
+          107142,
+          82154,
+          128684
+        ],
+        "trial_division": [
+          10235,
+          9594,
+          10015,
+          9815,
+          9594
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 667316,
+        "stream_factorial": 29414,
+        "rational_blocks": 84888,
+        "trial_division": 9815
+      }
+    },
+    {
+      "N": 612917,
+      "bits": 20,
+      "verified_q": 691,
+      "dimensions": {
+        "m": 782,
+        "degree": 28,
+        "points": 27,
+        "tail": 26
+      },
+      "times_ns": {
+        "batch_factorial": [
+          740577,
+          643611,
+          585002,
+          679655,
+          830913
+        ],
+        "stream_factorial": [
+          31127,
+          30756,
+          30957,
+          30536,
+          31067
+        ],
+        "rational_blocks": [
+          89635,
+          87212,
+          87502,
+          88874,
+          89886
+        ],
+        "trial_division": [
+          9625,
+          10105,
+          10075,
+          10385,
+          10075
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 679655,
+        "stream_factorial": 30957,
+        "rational_blocks": 88874,
+        "trial_division": 10075
+      }
+    },
+    {
+      "N": 653483,
+      "bits": 20,
+      "verified_q": 673,
+      "dimensions": {
+        "m": 808,
+        "degree": 29,
+        "points": 27,
+        "tail": 25
+      },
+      "times_ns": {
+        "batch_factorial": [
+          834368,
+          672244,
+          678834,
+          635799,
+          739606
+        ],
+        "stream_factorial": [
+          32779,
+          31698,
+          32178,
+          43776,
+          32069
+        ],
+        "rational_blocks": [
+          96285,
+          90176,
+          92239,
+          175714,
+          96345
+        ],
+        "trial_division": [
+          9834,
+          34022,
+          9855,
+          17286,
+          10326
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 678834,
+        "stream_factorial": 32178,
+        "rational_blocks": 96285,
+        "trial_division": 10326
+      }
+    },
+    {
+      "N": 675107,
+      "bits": 20,
+      "verified_q": 691,
+      "dimensions": {
+        "m": 821,
+        "degree": 29,
+        "points": 28,
+        "tail": 9
+      },
+      "times_ns": {
+        "batch_factorial": [
+          630711,
+          918165,
+          711013,
+          722810,
+          656601
+        ],
+        "stream_factorial": [
+          32880,
+          36846,
+          32439,
+          33080,
+          32289
+        ],
+        "rational_blocks": [
+          91498,
+          91878,
+          95134,
+          93851,
+          90707
+        ],
+        "trial_division": [
+          9835,
+          11718,
+          11688,
+          10455,
+          10025
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 711013,
+        "stream_factorial": 32880,
+        "rational_blocks": 91878,
+        "trial_division": 10455
+      }
+    },
+    {
+      "N": 774391,
+      "bits": 20,
+      "verified_q": 877,
+      "dimensions": {
+        "m": 879,
+        "degree": 30,
+        "points": 29,
+        "tail": 9
+      },
+      "times_ns": {
+        "batch_factorial": [
+          660636,
+          662730,
+          624562,
+          629139,
+          633124
+        ],
+        "stream_factorial": [
+          34282,
+          34231,
+          33832,
+          33501,
+          33871
+        ],
+        "rational_blocks": [
+          98979,
+          129886,
+          97827,
+          101363,
+          98679
+        ],
+        "trial_division": [
+          13040,
+          12209,
+          12980,
+          13040,
+          12569
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 633124,
+        "stream_factorial": 33871,
+        "rational_blocks": 98979,
+        "trial_division": 12980
+      }
+    },
+    {
+      "N": 819703,
+      "bits": 20,
+      "verified_q": 839,
+      "dimensions": {
+        "m": 905,
+        "degree": 31,
+        "points": 29,
+        "tail": 6
+      },
+      "times_ns": {
+        "batch_factorial": [
+          667416,
+          885415,
+          709760,
+          780166,
+          723431
+        ],
+        "stream_factorial": [
+          35664,
+          36375,
+          35864,
+          36034,
+          35734
+        ],
+        "rational_blocks": [
+          99920,
+          102054,
+          107452,
+          105239,
+          104317
+        ],
+        "trial_division": [
+          12779,
+          13631,
+          12760,
+          13240,
+          12999
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 723431,
+        "stream_factorial": 35864,
+        "rational_blocks": 104317,
+        "trial_division": 12999
+      }
+    },
+    {
+      "N": 851269,
+      "bits": 20,
+      "verified_q": 859,
+      "dimensions": {
+        "m": 922,
+        "degree": 31,
+        "points": 29,
+        "tail": 23
+      },
+      "times_ns": {
+        "batch_factorial": [
+          890192,
+          762310,
+          763281,
+          644823,
+          650632
+        ],
+        "stream_factorial": [
+          36915,
+          36034,
+          36645,
+          36715,
+          36455
+        ],
+        "rational_blocks": [
+          110426,
+          101854,
+          107852,
+          220894,
+          187002
+        ],
+        "trial_division": [
+          13891,
+          13931,
+          12068,
+          13230,
+          13290
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 762310,
+        "stream_factorial": 36645,
+        "rational_blocks": 110426,
+        "trial_division": 13290
+      }
+    },
+    {
+      "N": 8498981,
+      "bits": 24,
+      "verified_q": 2687,
+      "dimensions": {
+        "m": 2915,
+        "degree": 54,
+        "points": 53,
+        "tail": 53
+      },
+      "times_ns": {
+        "batch_factorial": [
+          2173647,
+          1700645,
+          1562206,
+          1288123,
+          1321102
+        ],
+        "stream_factorial": [
+          142845,
+          149075,
+          143086,
+          142375,
+          143857
+        ],
+        "rational_blocks": [
+          349176,
+          341354,
+          295596,
+          287634,
+          285761
+        ],
+        "trial_division": [
+          45258,
+          81843,
+          45499,
+          44598,
+          43185
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 1562206,
+        "stream_factorial": 143086,
+        "rational_blocks": 295596,
+        "trial_division": 45258
+      }
+    },
+    {
+      "N": 8807791,
+      "bits": 24,
+      "verified_q": 2539,
+      "dimensions": {
+        "m": 2967,
+        "degree": 55,
+        "points": 53,
+        "tail": 52
+      },
+      "times_ns": {
+        "batch_factorial": [
+          1382856,
+          1327412,
+          1324547,
+          1738482,
+          1308643
+        ],
+        "stream_factorial": [
+          144649,
+          143637,
+          142365,
+          175806,
+          144698
+        ],
+        "rational_blocks": [
+          319071,
+          354825,
+          295776,
+          294274,
+          286302
+        ],
+        "trial_division": [
+          39970,
+          40471,
+          40562,
+          97597,
+          61733
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 1327412,
+        "stream_factorial": 144649,
+        "rational_blocks": 295776,
+        "trial_division": 40562
+      }
+    },
+    {
+      "N": 9748853,
+      "bits": 24,
+      "verified_q": 2383,
+      "dimensions": {
+        "m": 3122,
+        "degree": 56,
+        "points": 55,
+        "tail": 42
+      },
+      "times_ns": {
+        "batch_factorial": [
+          1662827,
+          1720484,
+          1546902,
+          1498280,
+          1670228
+        ],
+        "stream_factorial": [
+          152440,
+          152039,
+          207904,
+          150988,
+          150687
+        ],
+        "rational_blocks": [
+          484350,
+          315797,
+          318581,
+          314024,
+          319962
+        ],
+        "trial_division": [
+          37887,
+          37557,
+          45649,
+          37957,
+          119631
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 1662827,
+        "stream_factorial": 152039,
+        "rational_blocks": 318581,
+        "trial_division": 37957
+      }
+    },
+    {
+      "N": 9795143,
+      "bits": 24,
+      "verified_q": 2677,
+      "dimensions": {
+        "m": 3129,
+        "degree": 56,
+        "points": 55,
+        "tail": 49
+      },
+      "times_ns": {
+        "batch_factorial": [
+          1431088,
+          1340391,
+          2407731,
+          1483777,
+          1483758
+        ],
+        "stream_factorial": [
+          164799,
+          151538,
+          150767,
+          151678,
+          152690
+        ],
+        "rational_blocks": [
+          336016,
+          307133,
+          294234,
+          311690,
+          309797
+        ],
+        "trial_division": [
+          42794,
+          43095,
+          42464,
+          43876,
+          42665
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 1483758,
+        "stream_factorial": 151678,
+        "rational_blocks": 309797,
+        "trial_division": 42794
+      }
+    },
+    {
+      "N": 9840959,
+      "bits": 24,
+      "verified_q": 2659,
+      "dimensions": {
+        "m": 3137,
+        "degree": 57,
+        "points": 55,
+        "tail": 2
+      },
+      "times_ns": {
+        "batch_factorial": [
+          1767766,
+          1523387,
+          2129882,
+          1631891,
+          1476517
+        ],
+        "stream_factorial": [
+          160432,
+          151609,
+          191479,
+          153651,
+          152350
+        ],
+        "rational_blocks": [
+          309507,
+          422567,
+          377870,
+          333994,
+          532803
+        ],
+        "trial_division": [
+          42264,
+          42504,
+          43986,
+          43075,
+          43005
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 1631891,
+        "stream_factorial": 153651,
+        "rational_blocks": 377870,
+        "trial_division": 43005
+      }
+    },
+    {
+      "N": 10553143,
+      "bits": 24,
+      "verified_q": 2591,
+      "dimensions": {
+        "m": 3248,
+        "degree": 57,
+        "points": 56,
+        "tail": 56
+      },
+      "times_ns": {
+        "batch_factorial": [
+          1497158,
+          1680023,
+          1599762,
+          1487733,
+          1666793
+        ],
+        "stream_factorial": [
+          158479,
+          203377,
+          201704,
+          365591,
+          185469
+        ],
+        "rational_blocks": [
+          309998,
+          381125,
+          440104,
+          343508,
+          417810
+        ],
+        "trial_division": [
+          41823,
+          41873,
+          42084,
+          42304,
+          62234
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 1599762,
+        "stream_factorial": 201704,
+        "rational_blocks": 381125,
+        "trial_division": 42084
+      }
+    },
+    {
+      "N": 11476823,
+      "bits": 24,
+      "verified_q": 3037,
+      "dimensions": {
+        "m": 3387,
+        "degree": 59,
+        "points": 57,
+        "tail": 24
+      },
+      "times_ns": {
+        "batch_factorial": [
+          1563978,
+          1532391,
+          1602086,
+          1721726,
+          1570448
+        ],
+        "stream_factorial": [
+          163426,
+          175655,
+          239401,
+          164278,
+          193051
+        ],
+        "rational_blocks": [
+          337709,
+          321835,
+          679685,
+          573616,
+          396588
+        ],
+        "trial_division": [
+          48963,
+          49285,
+          49434,
+          49415,
+          49565
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 1570448,
+        "stream_factorial": 175655,
+        "rational_blocks": 396588,
+        "trial_division": 49415
+      }
+    },
+    {
+      "N": 14044403,
+      "bits": 24,
+      "verified_q": 3433,
+      "dimensions": {
+        "m": 3747,
+        "degree": 62,
+        "points": 60,
+        "tail": 27
+      },
+      "times_ns": {
+        "batch_factorial": [
+          1705702,
+          1557599,
+          1717931,
+          1543868,
+          1706623
+        ],
+        "stream_factorial": [
+          180121,
+          181434,
+          178590,
+          208985,
+          179221
+        ],
+        "rational_blocks": [
+          438371,
+          408506,
+          368025,
+          452242,
+          352602
+        ],
+        "trial_division": [
+          55213,
+          54402,
+          55254,
+          55253,
+          55313
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 1705702,
+        "stream_factorial": 180121,
+        "rational_blocks": 408506,
+        "trial_division": 55253
+      }
+    },
+    {
+      "N": 139395439,
+      "bits": 28,
+      "verified_q": 9949,
+      "dimensions": {
+        "m": 11806,
+        "degree": 109,
+        "points": 108,
+        "tail": 34
+      },
+      "times_ns": {
+        "batch_factorial": [
+          3185214,
+          3074998,
+          3464946,
+          3159336,
+          3250663
+        ],
+        "stream_factorial": [
+          545923,
+          572724,
+          757372,
+          536028,
+          535217
+        ],
+        "rational_blocks": [
+          1062012,
+          918585,
+          1032958,
+          995842,
+          913488
+        ],
+        "trial_division": [
+          158629,
+          156016,
+          157428,
+          154673,
+          155154
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 3185214,
+        "stream_factorial": 545923,
+        "rational_blocks": 995842,
+        "trial_division": 156016
+      }
+    },
+    {
+      "N": 139689127,
+      "bits": 28,
+      "verified_q": 8753,
+      "dimensions": {
+        "m": 11819,
+        "degree": 109,
+        "points": 108,
+        "tail": 47
+      },
+      "times_ns": {
+        "batch_factorial": [
+          3107888,
+          3166145,
+          8057398,
+          6284118,
+          6931875
+        ],
+        "stream_factorial": [
+          690752,
+          553325,
+          588238,
+          731223,
+          745624
+        ],
+        "rational_blocks": [
+          1079879,
+          1252048,
+          980159,
+          2090283,
+          1463909
+        ],
+        "trial_division": [
+          137147,
+          136986,
+          138319,
+          154844,
+          258049
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 6284118,
+        "stream_factorial": 690752,
+        "rational_blocks": 1252048,
+        "trial_division": 138319
+      }
+    },
+    {
+      "N": 143920277,
+      "bits": 28,
+      "verified_q": 8867,
+      "dimensions": {
+        "m": 11996,
+        "degree": 110,
+        "points": 109,
+        "tail": 6
+      },
+      "times_ns": {
+        "batch_factorial": [
+          4237581,
+          3180998,
+          3089740,
+          4010018,
+          3526248
+        ],
+        "stream_factorial": [
+          684773,
+          561507,
+          567245,
+          565593,
+          608678
+        ],
+        "rational_blocks": [
+          1401253,
+          1114872,
+          1083695,
+          1075512,
+          1039788
+        ],
+        "trial_division": [
+          140001,
+          140572,
+          139781,
+          142586,
+          139520
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 3526248,
+        "stream_factorial": 567245,
+        "rational_blocks": 1083695,
+        "trial_division": 140001
+      }
+    },
+    {
+      "N": 148592981,
+      "bits": 28,
+      "verified_q": 9283,
+      "dimensions": {
+        "m": 12189,
+        "degree": 111,
+        "points": 109,
+        "tail": 90
+      },
+      "times_ns": {
+        "batch_factorial": [
+          3230321,
+          3229130,
+          3494259,
+          3546387,
+          3203491
+        ],
+        "stream_factorial": [
+          605132,
+          558192,
+          616720,
+          615979,
+          635979
+        ],
+        "rational_blocks": [
+          951044,
+          961640,
+          1022101,
+          1014219,
+          1032697
+        ],
+        "trial_division": [
+          148554,
+          149776,
+          149375,
+          149245,
+          148273
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 3230321,
+        "stream_factorial": 615979,
+        "rational_blocks": 1014219,
+        "trial_division": 149245
+      }
+    },
+    {
+      "N": 163140199,
+      "bits": 28,
+      "verified_q": 11719,
+      "dimensions": {
+        "m": 12772,
+        "degree": 114,
+        "points": 112,
+        "tail": 4
+      },
+      "times_ns": {
+        "batch_factorial": [
+          3173816,
+          3539598,
+          3810146,
+          4166994,
+          3349411
+        ],
+        "stream_factorial": [
+          619414,
+          592204,
+          650981,
+          580736,
+          619674
+        ],
+        "rational_blocks": [
+          1063965,
+          1081141,
+          1156214,
+          1007410,
+          1234642
+        ],
+        "trial_division": [
+          184358,
+          187533,
+          207142,
+          184028,
+          184738
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 3539598,
+        "stream_factorial": 619414,
+        "rational_blocks": 1081141,
+        "trial_division": 184738
+      }
+    },
+    {
+      "N": 167320451,
+      "bits": 28,
+      "verified_q": 11491,
+      "dimensions": {
+        "m": 12935,
+        "degree": 114,
+        "points": 113,
+        "tail": 53
+      },
+      "times_ns": {
+        "batch_factorial": [
+          3544375,
+          4082997,
+          3314559,
+          3449852,
+          3553238
+        ],
+        "stream_factorial": [
+          679945,
+          610280,
+          682609,
+          596479,
+          595307
+        ],
+        "rational_blocks": [
+          1037675,
+          1163044,
+          1122052,
+          1051205,
+          1022301
+        ],
+        "trial_division": [
+          182425,
+          182976,
+          183737,
+          264779,
+          183587
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 3544375,
+        "stream_factorial": 610280,
+        "rational_blocks": 1051205,
+        "trial_division": 183587
+      }
+    },
+    {
+      "N": 173062031,
+      "bits": 28,
+      "verified_q": 11597,
+      "dimensions": {
+        "m": 13155,
+        "degree": 115,
+        "points": 114,
+        "tail": 45
+      },
+      "times_ns": {
+        "batch_factorial": [
+          3370693,
+          3689474,
+          3301940,
+          4049977,
+          3919180
+        ],
+        "stream_factorial": [
+          628909,
+          689499,
+          861169,
+          612494,
+          634357
+        ],
+        "rational_blocks": [
+          1148793,
+          1071646,
+          1082182,
+          1159359,
+          1139608
+        ],
+        "trial_division": [
+          211228,
+          193362,
+          197808,
+          183537,
+          250528
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 3689474,
+        "stream_factorial": 634357,
+        "rational_blocks": 1139608,
+        "trial_division": 197808
+      }
+    },
+    {
+      "N": 228128591,
+      "bits": 28,
+      "verified_q": 14423,
+      "dimensions": {
+        "m": 15103,
+        "degree": 123,
+        "points": 122,
+        "tail": 97
+      },
+      "times_ns": {
+        "batch_factorial": [
+          3475062,
+          3728843,
+          3598027,
+          3452298,
+          3836887
+        ],
+        "stream_factorial": [
+          663862,
+          678163,
+          679295,
+          685544,
+          710091
+        ],
+        "rational_blocks": [
+          1136645,
+          1169163,
+          1219289,
+          1135834,
+          1136083
+        ],
+        "trial_division": [
+          226091,
+          327344,
+          296457,
+          224749,
+          224599
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 3598027,
+        "stream_factorial": 679295,
+        "rational_blocks": 1136645,
+        "trial_division": 226091
+      }
+    },
+    {
+      "N": 2217671803,
+      "bits": 32,
+      "verified_q": 39791,
+      "dimensions": {
+        "m": 47092,
+        "degree": 218,
+        "points": 216,
+        "tail": 4
+      },
+      "times_ns": {
+        "batch_factorial": [
+          8347819,
+          9018109,
+          8278043,
+          8235319,
+          8687520
+        ],
+        "stream_factorial": [
+          3955795,
+          4392034,
+          4473866,
+          4160423,
+          3985471
+        ],
+        "rational_blocks": [
+          2954104,
+          2935257,
+          3365455,
+          3003389,
+          3041226
+        ],
+        "trial_division": [
+          739635,
+          724262,
+          884434,
+          704412,
+          700586
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 8347819,
+        "stream_factorial": 4160423,
+        "rational_blocks": 3003389,
+        "trial_division": 724262
+      }
+    },
+    {
+      "N": 2227282033,
+      "bits": 32,
+      "verified_q": 46103,
+      "dimensions": {
+        "m": 47194,
+        "degree": 218,
+        "points": 216,
+        "tail": 106
+      },
+      "times_ns": {
+        "batch_factorial": [
+          8592550,
+          8804289,
+          8639090,
+          8134869,
+          8954676
+        ],
+        "stream_factorial": [
+          4437974,
+          4091170,
+          4024830,
+          3953513,
+          4200746
+        ],
+        "rational_blocks": [
+          3239035,
+          3189321,
+          3087157,
+          3035439,
+          3410775
+        ],
+        "trial_division": [
+          891815,
+          791734,
+          821689,
+          796702,
+          1238538
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 8639090,
+        "stream_factorial": 4091170,
+        "rational_blocks": 3189321,
+        "trial_division": 821689
+      }
+    },
+    {
+      "N": 2629224467,
+      "bits": 32,
+      "verified_q": 41659,
+      "dimensions": {
+        "m": 51275,
+        "degree": 227,
+        "points": 225,
+        "tail": 200
+      },
+      "times_ns": {
+        "batch_factorial": [
+          8980923,
+          9086032,
+          8815865,
+          8478806,
+          9980510
+        ],
+        "stream_factorial": [
+          4546586,
+          4753739,
+          4474618,
+          4495488,
+          4838116
+        ],
+        "rational_blocks": [
+          3377162,
+          4172041,
+          3493668,
+          3266295,
+          3474901
+        ],
+        "trial_division": [
+          1018516,
+          737763,
+          808289,
+          771554,
+          854178
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 8980923,
+        "stream_factorial": 4546586,
+        "rational_blocks": 3474901,
+        "trial_division": 808289
+      }
+    },
+    {
+      "N": 2975857849,
+      "bits": 32,
+      "verified_q": 53777,
+      "dimensions": {
+        "m": 54551,
+        "degree": 234,
+        "points": 233,
+        "tail": 29
+      },
+      "times_ns": {
+        "batch_factorial": [
+          14364736,
+          9659228,
+          9959411,
+          9499087,
+          9698958
+        ],
+        "stream_factorial": [
+          4704255,
+          4674150,
+          5260614,
+          4973882,
+          5258110
+        ],
+        "rational_blocks": [
+          4634450,
+          3379728,
+          3436994,
+          3634142,
+          3533950
+        ],
+        "trial_division": [
+          947900,
+          942491,
+          1374023,
+          976182,
+          944554
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 9698958,
+        "stream_factorial": 4973882,
+        "rational_blocks": 3533950,
+        "trial_division": 947900
+      }
+    },
+    {
+      "N": 3081347677,
+      "bits": 32,
+      "verified_q": 49529,
+      "dimensions": {
+        "m": 55509,
+        "degree": 236,
+        "points": 235,
+        "tail": 49
+      },
+      "times_ns": {
+        "batch_factorial": [
+          9116580,
+          9666770,
+          9542542,
+          10123318,
+          8992293
+        ],
+        "stream_factorial": [
+          5184790,
+          4747842,
+          4903286,
+          4890496,
+          9454766
+        ],
+        "rational_blocks": [
+          3608182,
+          4147215,
+          3398636,
+          3644166,
+          3781043
+        ],
+        "trial_division": [
+          880968,
+          953728,
+          864935,
+          864023,
+          1030334
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 9542542,
+        "stream_factorial": 4903286,
+        "rational_blocks": 3644166,
+        "trial_division": 880968
+      }
+    },
+    {
+      "N": 3114028691,
+      "bits": 32,
+      "verified_q": 53479,
+      "dimensions": {
+        "m": 55803,
+        "degree": 237,
+        "points": 235,
+        "tail": 108
+      },
+      "times_ns": {
+        "batch_factorial": [
+          9110091,
+          9773361,
+          10268358,
+          9736345,
+          9905290
+        ],
+        "stream_factorial": [
+          5339914,
+          4830076,
+          5400445,
+          5214735,
+          5478914
+        ],
+        "rational_blocks": [
+          3645588,
+          3509163,
+          3660491,
+          3626780,
+          3545097
+        ],
+        "trial_division": [
+          1012727,
+          932757,
+          1142974,
+          936442,
+          1055642
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 9773361,
+        "stream_factorial": 5339914,
+        "rational_blocks": 3626780,
+        "trial_division": 1012727
+      }
+    },
+    {
+      "N": 3450103511,
+      "bits": 32,
+      "verified_q": 58207,
+      "dimensions": {
+        "m": 58737,
+        "degree": 243,
+        "points": 241,
+        "tail": 174
+      },
+      "times_ns": {
+        "batch_factorial": [
+          9866539,
+          9696963,
+          9858597,
+          10083486,
+          10042153
+        ],
+        "stream_factorial": [
+          5072660,
+          5306743,
+          5402326,
+          5230518,
+          5071157
+        ],
+        "rational_blocks": [
+          3567721,
+          3713630,
+          3772799,
+          3910798,
+          3585366
+        ],
+        "trial_division": [
+          1028021,
+          1216535,
+          1015272,
+          1140370,
+          1121502
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 9866539,
+        "stream_factorial": 5230518,
+        "rational_blocks": 3713630,
+        "trial_division": 1121502
+      }
+    },
+    {
+      "N": 3853225561,
+      "bits": 32,
+      "verified_q": 59617,
+      "dimensions": {
+        "m": 62074,
+        "degree": 250,
+        "points": 248,
+        "tail": 74
+      },
+      "times_ns": {
+        "batch_factorial": [
+          15617585,
+          10523942,
+          10106023,
+          10096718,
+          9844388
+        ],
+        "stream_factorial": [
+          6429849,
+          9253761,
+          5711395,
+          6092199,
+          5938157
+        ],
+        "rational_blocks": [
+          4178462,
+          4262990,
+          3812000,
+          4373756,
+          3769816
+        ],
+        "trial_division": [
+          1272229,
+          1059899,
+          1058727,
+          1051706,
+          1040249
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 10106023,
+        "stream_factorial": 6092199,
+        "rational_blocks": 4178462,
+        "trial_division": 1058727
+      }
+    },
+    {
+      "N": 35709209203,
+      "bits": 36,
+      "verified_q": 177763,
+      "dimensions": {
+        "m": 188968,
+        "degree": 435,
+        "points": 434,
+        "tail": 178
+      },
+      "times_ns": {
+        "batch_factorial": [
+          20292180,
+          19887189,
+          19275266,
+          19758766,
+          20605313
+        ],
+        "stream_factorial": [
+          16647214,
+          16669908,
+          16768597,
+          15661037,
+          17383293
+        ],
+        "rational_blocks": [
+          11130164,
+          9251891,
+          9779788,
+          9465163,
+          9198992
+        ],
+        "trial_division": [
+          3790526,
+          3180606,
+          3164743,
+          3233586,
+          3254258
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 19887189,
+        "stream_factorial": 16669908,
+        "rational_blocks": 9465163,
+        "trial_division": 3233586
+      }
+    },
+    {
+      "N": 36068668087,
+      "bits": 36,
+      "verified_q": 152039,
+      "dimensions": {
+        "m": 189917,
+        "degree": 436,
+        "points": 435,
+        "tail": 257
+      },
+      "times_ns": {
+        "batch_factorial": [
+          20952001,
+          19992333,
+          20100978,
+          19980246,
+          20492257
+        ],
+        "stream_factorial": [
+          16715051,
+          16476701,
+          16147525,
+          15080566,
+          15766330
+        ],
+        "rational_blocks": [
+          8982328,
+          9586649,
+          9724056,
+          10000433,
+          9612518
+        ],
+        "trial_division": [
+          2868477,
+          2751580,
+          2782857,
+          2614734,
+          2779122
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 20100978,
+        "stream_factorial": 16147525,
+        "rational_blocks": 9612518,
+        "trial_division": 2779122
+      }
+    },
+    {
+      "N": 37632717103,
+      "bits": 36,
+      "verified_q": 176599,
+      "dimensions": {
+        "m": 193991,
+        "degree": 441,
+        "points": 439,
+        "tail": 392
+      },
+      "times_ns": {
+        "batch_factorial": [
+          19393434,
+          19667307,
+          19563991,
+          20452161,
+          19790834
+        ],
+        "stream_factorial": [
+          16566943,
+          15401755,
+          16361663,
+          16500883,
+          16985153
+        ],
+        "rational_blocks": [
+          9510692,
+          9598094,
+          10292105,
+          9897666,
+          9388759
+        ],
+        "trial_division": [
+          3287177,
+          3241618,
+          3078893,
+          3430032,
+          3081848
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 19667307,
+        "stream_factorial": 16500883,
+        "rational_blocks": 9598094,
+        "trial_division": 3241618
+      }
+    },
+    {
+      "N": 38368127621,
+      "bits": 36,
+      "verified_q": 174137,
+      "dimensions": {
+        "m": 195877,
+        "degree": 443,
+        "points": 442,
+        "tail": 71
+      },
+      "times_ns": {
+        "batch_factorial": [
+          19636927,
+          19919584,
+          19473411,
+          19534143,
+          19242192
+        ],
+        "stream_factorial": [
+          17047472,
+          17495227,
+          16806409,
+          16917376,
+          16964347
+        ],
+        "rational_blocks": [
+          10472085,
+          9549554,
+          9703366,
+          9611086,
+          10272814
+        ],
+        "trial_division": [
+          3172826,
+          3484265,
+          3046284,
+          3110741,
+          3264023
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 19534143,
+        "stream_factorial": 16964347,
+        "rational_blocks": 9703366,
+        "trial_division": 3172826
+      }
+    },
+    {
+      "N": 41499576631,
+      "bits": 36,
+      "verified_q": 202921,
+      "dimensions": {
+        "m": 203714,
+        "degree": 452,
+        "points": 450,
+        "tail": 314
+      },
+      "times_ns": {
+        "batch_factorial": [
+          20653961,
+          20093646,
+          21998210,
+          21173185,
+          21003439
+        ],
+        "stream_factorial": [
+          18893266,
+          19337296,
+          18290537,
+          17475257,
+          16717355
+        ],
+        "rational_blocks": [
+          10720369,
+          10805178,
+          10319004,
+          9772439,
+          10068476
+        ],
+        "trial_division": [
+          3825980,
+          3690876,
+          3904248,
+          3960363,
+          3711247
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 21003439,
+        "stream_factorial": 18290537,
+        "rational_blocks": 10319004,
+        "trial_division": 3825980
+      }
+    },
+    {
+      "N": 48100020481,
+      "bits": 36,
+      "verified_q": 199853,
+      "dimensions": {
+        "m": 219317,
+        "degree": 469,
+        "points": 467,
+        "tail": 294
+      },
+      "times_ns": {
+        "batch_factorial": [
+          19861817,
+          22948822,
+          20910779,
+          22339925,
+          21523843
+        ],
+        "stream_factorial": [
+          19316724,
+          18613825,
+          19623958,
+          23260693,
+          17567967
+        ],
+        "rational_blocks": [
+          20157723,
+          10805408,
+          10465935,
+          10423401,
+          10723114
+        ],
+        "trial_division": [
+          3570034,
+          5083377,
+          6209726,
+          3602153,
+          4001926
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 21523843,
+        "stream_factorial": 19316724,
+        "rational_blocks": 10723114,
+        "trial_division": 4001926
+      }
+    },
+    {
+      "N": 53094392501,
+      "bits": 36,
+      "verified_q": 215359,
+      "dimensions": {
+        "m": 230422,
+        "degree": 481,
+        "points": 479,
+        "tail": 23
+      },
+      "times_ns": {
+        "batch_factorial": [
+          23396168,
+          21989085,
+          22573616,
+          22971256,
+          21907341
+        ],
+        "stream_factorial": [
+          19354662,
+          18494044,
+          20352277,
+          19743919,
+          18949331
+        ],
+        "rational_blocks": [
+          11312262,
+          11405843,
+          11358401,
+          11233723,
+          10712787
+        ],
+        "trial_division": [
+          3805780,
+          3722645,
+          3971701,
+          4922865,
+          3924158
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 22573616,
+        "stream_factorial": 19354662,
+        "rational_blocks": 11312262,
+        "trial_division": 3924158
+      }
+    },
+    {
+      "N": 61658066801,
+      "bits": 36,
+      "verified_q": 238673,
+      "dimensions": {
+        "m": 248310,
+        "degree": 499,
+        "points": 497,
+        "tail": 307
+      },
+      "times_ns": {
+        "batch_factorial": [
+          23627327,
+          25164625,
+          22531644,
+          23960028,
+          23016976
+        ],
+        "stream_factorial": [
+          22516771,
+          22446906,
+          20981415,
+          22317170,
+          22379504
+        ],
+        "rational_blocks": [
+          12336917,
+          12825224,
+          12995941,
+          11536090,
+          11947851
+        ],
+        "trial_division": [
+          4883376,
+          4170209,
+          4491815,
+          4640739,
+          4821502
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 23627327,
+        "stream_factorial": 22379504,
+        "rational_blocks": 12336917,
+        "trial_division": 4640739
+      }
+    },
+    {
+      "N": 614070737719,
+      "bits": 40,
+      "verified_q": 607037,
+      "dimensions": {
+        "m": 783626,
+        "degree": 886,
+        "points": 884,
+        "tail": 402
+      },
+      "times_ns": {
+        "batch_factorial": [
+          50060039,
+          50434709,
+          59086395,
+          47274078,
+          47258775
+        ],
+        "stream_factorial": [
+          71215788,
+          92653058,
+          70052257,
+          68472034,
+          66302481
+        ],
+        "rational_blocks": [
+          30790782,
+          32335230,
+          29359078,
+          29117337,
+          29481627
+        ],
+        "trial_division": [
+          11356425,
+          10635748,
+          11762908,
+          10880447,
+          11466502
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 50060039,
+        "stream_factorial": 70052257,
+        "rational_blocks": 29481627,
+        "trial_division": 11356425
+      }
+    },
+    {
+      "N": 660912842047,
+      "bits": 40,
+      "verified_q": 778597,
+      "dimensions": {
+        "m": 812965,
+        "degree": 902,
+        "points": 901,
+        "tail": 263
+      },
+      "times_ns": {
+        "batch_factorial": [
+          86790541,
+          59106754,
+          59542646,
+          50308536,
+          51627996
+        ],
+        "stream_factorial": [
+          70636941,
+          82966394,
+          73815414,
+          76319751,
+          81987863
+        ],
+        "rational_blocks": [
+          36584240,
+          31285429,
+          33561912,
+          29523471,
+          32615174
+        ],
+        "trial_division": [
+          15553545,
+          16303145,
+          14281567,
+          16630018,
+          18041797
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 59106754,
+        "stream_factorial": 76319751,
+        "rational_blocks": 32615174,
+        "trial_division": 16303145
+      }
+    },
+    {
+      "N": 692150930777,
+      "bits": 40,
+      "verified_q": 780991,
+      "dimensions": {
+        "m": 831956,
+        "degree": 913,
+        "points": 911,
+        "tail": 213
+      },
+      "times_ns": {
+        "batch_factorial": [
+          48431089,
+          48637880,
+          50649053,
+          48358159,
+          54055043
+        ],
+        "stream_factorial": [
+          75680899,
+          77383322,
+          74135910,
+          78727405,
+          74945166
+        ],
+        "rational_blocks": [
+          33040685,
+          30805504,
+          32233899,
+          30733074,
+          31436296
+        ],
+        "trial_division": [
+          14220269,
+          15031582,
+          15008317,
+          15300457,
+          14259973
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 48637880,
+        "stream_factorial": 75680899,
+        "rational_blocks": 31436296,
+        "trial_division": 15008317
+      }
+    },
+    {
+      "N": 769013910373,
+      "bits": 40,
+      "verified_q": 824939,
+      "dimensions": {
+        "m": 876934,
+        "degree": 937,
+        "points": 935,
+        "tail": 839
+      },
+      "times_ns": {
+        "batch_factorial": [
+          53383002,
+          49822453,
+          52191255,
+          129337217,
+          66550094
+        ],
+        "stream_factorial": [
+          82691271,
+          78355321,
+          76179930,
+          96094351,
+          80892472
+        ],
+        "rational_blocks": [
+          31312056,
+          32988187,
+          33378255,
+          41482842,
+          32038794
+        ],
+        "trial_division": [
+          15186775,
+          15474626,
+          15755330,
+          21323095,
+          15838996
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 53383002,
+        "stream_factorial": 80892472,
+        "rational_blocks": 32988187,
+        "trial_division": 15755330
+      }
+    },
+    {
+      "N": 802047777031,
+      "bits": 40,
+      "verified_q": 822253,
+      "dimensions": {
+        "m": 895571,
+        "degree": 947,
+        "points": 945,
+        "tail": 656
+      },
+      "times_ns": {
+        "batch_factorial": [
+          49815490,
+          48349379,
+          53738987,
+          52316402,
+          50678787
+        ],
+        "stream_factorial": [
+          75597960,
+          75122042,
+          81901486,
+          76526209,
+          76625514
+        ],
+        "rational_blocks": [
+          33810254,
+          31594514,
+          31657798,
+          31547423,
+          41649398
+        ],
+        "trial_division": [
+          16553392,
+          15001813,
+          15170437,
+          15689819,
+          14951741
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 50678787,
+        "stream_factorial": 76526209,
+        "rational_blocks": 31657798,
+        "trial_division": 15170437
+      }
+    },
+    {
+      "N": 827786095379,
+      "bits": 40,
+      "verified_q": 856277,
+      "dimensions": {
+        "m": 909827,
+        "degree": 954,
+        "points": 953,
+        "tail": 665
+      },
+      "times_ns": {
+        "batch_factorial": [
+          52956121,
+          52398391,
+          52514089,
+          51178871,
+          52027641
+        ],
+        "stream_factorial": [
+          85057269,
+          80452053,
+          83524306,
+          80854650,
+          82403926
+        ],
+        "rational_blocks": [
+          34582109,
+          33788311,
+          34804074,
+          33507558,
+          33481548
+        ],
+        "trial_division": [
+          16304181,
+          15496803,
+          16556632,
+          16018370,
+          15315671
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 52398391,
+        "stream_factorial": 82403926,
+        "rational_blocks": 33788311,
+        "trial_division": 16018370
+      }
+    },
+    {
+      "N": 913260136807,
+      "bits": 40,
+      "verified_q": 942653,
+      "dimensions": {
+        "m": 955646,
+        "degree": 978,
+        "points": 977,
+        "tail": 140
+      },
+      "times_ns": {
+        "batch_factorial": [
+          54965679,
+          55305741,
+          56966145,
+          52941627,
+          54640029
+        ],
+        "stream_factorial": [
+          83066625,
+          86734126,
+          92285003,
+          82212158,
+          95314531
+        ],
+        "rational_blocks": [
+          35228715,
+          39495019,
+          35444812,
+          82094090,
+          35395037
+        ],
+        "trial_division": [
+          16876360,
+          17402163,
+          18369822,
+          17522574,
+          17490707
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 54965679,
+        "stream_factorial": 86734126,
+        "rational_blocks": 35444812,
+        "trial_division": 17490707
+      }
+    },
+    {
+      "N": 1084159592861,
+      "bits": 40,
+      "verified_q": 1039681,
+      "dimensions": {
+        "m": 1041229,
+        "degree": 1021,
+        "points": 1019,
+        "tail": 830
+      },
+      "times_ns": {
+        "batch_factorial": [
+          56001709,
+          68387526,
+          56778240,
+          56528353,
+          55593344
+        ],
+        "stream_factorial": [
+          129085162,
+          92384023,
+          91435612,
+          91910799,
+          91583475
+        ],
+        "rational_blocks": [
+          36193449,
+          41424137,
+          37334950,
+          39898946,
+          37393238
+        ],
+        "trial_division": [
+          19607308,
+          19414096,
+          18845699,
+          18800170,
+          19102686
+        ]
+      },
+      "median_ns": {
+        "batch_factorial": 56528353,
+        "stream_factorial": 91910799,
+        "rational_blocks": 37393238,
+        "trial_division": 19102686
+      }
+    }
+  ],
+  "operation_counts": [
+    {
+      "N": 675107,
+      "bits": 20,
+      "counts": {
+        "coefficient_normalizations": 66,
+        "input_coefficient_bits": 447,
+        "modular_reductions": 2270,
+        "modular_products": 1608,
+        "ring_additions": 1962,
+        "polynomial_multiplications": 257,
+        "truncated_multiplications": 202,
+        "schoolbook_multiplications": 245,
+        "kronecker_multiplications": 12,
+        "represented_coefficient_pairs": 3352,
+        "packed_integer_products": 12,
+        "packing_bytes": 1740,
+        "unpacking_bytes": 1668,
+        "max_packed_operand_bits": 769,
+        "max_convolution_length": 31,
+        "inverse_calls": 55,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 46,
+        "monic_divisions": 56,
+        "division_shortcuts": 1,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 57,
+        "product_tree_nodes": 115,
+        "product_tree_levels": 12,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 56,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 28,
+        "full_blocks": 28,
+        "tail_terms": 9,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 4,
+        "gcd_operand_bits": 38,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 851269,
+      "bits": 20,
+      "counts": {
+        "coefficient_normalizations": 83,
+        "input_coefficient_bits": 608,
+        "modular_reductions": 2397,
+        "modular_products": 1641,
+        "ring_additions": 2005,
+        "polynomial_multiplications": 272,
+        "truncated_multiplications": 214,
+        "schoolbook_multiplications": 258,
+        "kronecker_multiplications": 14,
+        "represented_coefficient_pairs": 3670,
+        "packed_integer_products": 14,
+        "packing_bytes": 2100,
+        "unpacking_bytes": 2016,
+        "max_packed_operand_bits": 1364,
+        "max_convolution_length": 32,
+        "inverse_calls": 57,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 50,
+        "monic_divisions": 59,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 60,
+        "product_tree_nodes": 121,
+        "product_tree_levels": 12,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 59,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 29,
+        "full_blocks": 29,
+        "tail_terms": 23,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 5,
+        "gcd_operand_bits": 38,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 819703,
+      "bits": 20,
+      "counts": {
+        "coefficient_normalizations": 66,
+        "input_coefficient_bits": 438,
+        "modular_reductions": 2363,
+        "modular_products": 1624,
+        "ring_additions": 2005,
+        "polynomial_multiplications": 272,
+        "truncated_multiplications": 214,
+        "schoolbook_multiplications": 258,
+        "kronecker_multiplications": 14,
+        "represented_coefficient_pairs": 3670,
+        "packed_integer_products": 14,
+        "packing_bytes": 2100,
+        "unpacking_bytes": 2016,
+        "max_packed_operand_bits": 1364,
+        "max_convolution_length": 32,
+        "inverse_calls": 57,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 50,
+        "monic_divisions": 59,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 60,
+        "product_tree_nodes": 121,
+        "product_tree_levels": 12,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 59,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 29,
+        "full_blocks": 29,
+        "tail_terms": 6,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 4,
+        "gcd_operand_bits": 37,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 774391,
+      "bits": 20,
+      "counts": {
+        "coefficient_normalizations": 68,
+        "input_coefficient_bits": 462,
+        "modular_reductions": 2414,
+        "modular_products": 1723,
+        "ring_additions": 2097,
+        "polynomial_multiplications": 269,
+        "truncated_multiplications": 212,
+        "schoolbook_multiplications": 257,
+        "kronecker_multiplications": 12,
+        "represented_coefficient_pairs": 3590,
+        "packed_integer_products": 12,
+        "packing_bytes": 1800,
+        "unpacking_bytes": 1728,
+        "max_packed_operand_bits": 769,
+        "max_convolution_length": 31,
+        "inverse_calls": 57,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 49,
+        "monic_divisions": 59,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 59,
+        "product_tree_nodes": 119,
+        "product_tree_levels": 12,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 59,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 29,
+        "full_blocks": 29,
+        "tail_terms": 9,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 6,
+        "gcd_operand_bits": 39,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 612917,
+      "bits": 20,
+      "counts": {
+        "coefficient_normalizations": 81,
+        "input_coefficient_bits": 600,
+        "modular_reductions": 2210,
+        "modular_products": 1552,
+        "ring_additions": 1877,
+        "polynomial_multiplications": 249,
+        "truncated_multiplications": 196,
+        "schoolbook_multiplications": 237,
+        "kronecker_multiplications": 12,
+        "represented_coefficient_pairs": 3160,
+        "packed_integer_products": 12,
+        "packing_bytes": 1680,
+        "unpacking_bytes": 1608,
+        "max_packed_operand_bits": 769,
+        "max_convolution_length": 31,
+        "inverse_calls": 53,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 45,
+        "monic_divisions": 55,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 55,
+        "product_tree_nodes": 111,
+        "product_tree_levels": 12,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 55,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 27,
+        "full_blocks": 27,
+        "tail_terms": 26,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 9,
+        "gcd_operand_bits": 38,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 553913,
+      "bits": 20,
+      "counts": {
+        "coefficient_normalizations": 70,
+        "input_coefficient_bits": 490,
+        "modular_reductions": 2103,
+        "modular_products": 1446,
+        "ring_additions": 1771,
+        "polynomial_multiplications": 242,
+        "truncated_multiplications": 190,
+        "schoolbook_multiplications": 229,
+        "kronecker_multiplications": 13,
+        "represented_coefficient_pairs": 3044,
+        "packed_integer_products": 13,
+        "packing_bytes": 1771,
+        "unpacking_bytes": 1694,
+        "max_packed_operand_bits": 1020,
+        "max_convolution_length": 31,
+        "inverse_calls": 51,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 44,
+        "monic_divisions": 53,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 54,
+        "product_tree_nodes": 109,
+        "product_tree_levels": 12,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 53,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 26,
+        "full_blocks": 26,
+        "tail_terms": 16,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 6,
+        "gcd_operand_bits": 38,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 653483,
+      "bits": 20,
+      "counts": {
+        "coefficient_normalizations": 81,
+        "input_coefficient_bits": 597,
+        "modular_reductions": 2220,
+        "modular_products": 1530,
+        "ring_additions": 1860,
+        "polynomial_multiplications": 252,
+        "truncated_multiplications": 198,
+        "schoolbook_multiplications": 239,
+        "kronecker_multiplications": 13,
+        "represented_coefficient_pairs": 3237,
+        "packed_integer_products": 13,
+        "packing_bytes": 1866,
+        "unpacking_bytes": 1788,
+        "max_packed_operand_bits": 1268,
+        "max_convolution_length": 31,
+        "inverse_calls": 53,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 46,
+        "monic_divisions": 55,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 56,
+        "product_tree_nodes": 114,
+        "product_tree_levels": 12,
+        "product_tree_carries": 4,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 55,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 27,
+        "full_blocks": 27,
+        "tail_terms": 25,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 5,
+        "gcd_operand_bits": 36,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 550619,
+      "bits": 20,
+      "counts": {
+        "coefficient_normalizations": 68,
+        "input_coefficient_bits": 470,
+        "modular_reductions": 2099,
+        "modular_products": 1444,
+        "ring_additions": 1771,
+        "polynomial_multiplications": 242,
+        "truncated_multiplications": 190,
+        "schoolbook_multiplications": 229,
+        "kronecker_multiplications": 13,
+        "represented_coefficient_pairs": 3044,
+        "packed_integer_products": 13,
+        "packing_bytes": 1771,
+        "unpacking_bytes": 1694,
+        "max_packed_operand_bits": 1020,
+        "max_convolution_length": 31,
+        "inverse_calls": 51,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 44,
+        "monic_divisions": 53,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 54,
+        "product_tree_nodes": 109,
+        "product_tree_levels": 12,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 53,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 26,
+        "full_blocks": 26,
+        "tail_terms": 14,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 4,
+        "gcd_operand_bits": 39,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 10553143,
+      "bits": 24,
+      "counts": {
+        "coefficient_normalizations": 169,
+        "input_coefficient_bits": 1550,
+        "modular_reductions": 5213,
+        "modular_products": 3231,
+        "ring_additions": 4062,
+        "polynomial_multiplications": 533,
+        "truncated_multiplications": 422,
+        "schoolbook_multiplications": 496,
+        "kronecker_multiplications": 37,
+        "represented_coefficient_pairs": 13557,
+        "packed_integer_products": 37,
+        "packing_bytes": 8384,
+        "unpacking_bytes": 8126,
+        "max_packed_operand_bits": 2664,
+        "max_convolution_length": 63,
+        "inverse_calls": 111,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 100,
+        "monic_divisions": 112,
+        "division_shortcuts": 1,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 113,
+        "product_tree_nodes": 228,
+        "product_tree_levels": 14,
+        "product_tree_carries": 4,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 112,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 56,
+        "full_blocks": 56,
+        "tail_terms": 56,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 7,
+        "gcd_operand_bits": 47,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 8807791,
+      "bits": 24,
+      "counts": {
+        "coefficient_normalizations": 160,
+        "input_coefficient_bits": 1450,
+        "modular_reductions": 4970,
+        "modular_products": 3080,
+        "ring_additions": 3876,
+        "polynomial_multiplications": 510,
+        "truncated_multiplications": 404,
+        "schoolbook_multiplications": 474,
+        "kronecker_multiplications": 36,
+        "represented_coefficient_pairs": 12556,
+        "packed_integer_products": 36,
+        "packing_bytes": 7973,
+        "unpacking_bytes": 7722,
+        "max_packed_operand_bits": 2520,
+        "max_convolution_length": 63,
+        "inverse_calls": 105,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 97,
+        "monic_divisions": 108,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 108,
+        "product_tree_nodes": 219,
+        "product_tree_levels": 14,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 108,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 53,
+        "full_blocks": 53,
+        "tail_terms": 52,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 9,
+        "gcd_operand_bits": 47,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 14044403,
+      "bits": 24,
+      "counts": {
+        "coefficient_normalizations": 149,
+        "input_coefficient_bits": 1283,
+        "modular_reductions": 5614,
+        "modular_products": 3482,
+        "ring_additions": 4422,
+        "polynomial_multiplications": 576,
+        "truncated_multiplications": 456,
+        "schoolbook_multiplications": 535,
+        "kronecker_multiplications": 41,
+        "represented_coefficient_pairs": 15663,
+        "packed_integer_products": 41,
+        "packing_bytes": 9499,
+        "unpacking_bytes": 9212,
+        "max_packed_operand_bits": 3328,
+        "max_convolution_length": 63,
+        "inverse_calls": 119,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 109,
+        "monic_divisions": 120,
+        "division_shortcuts": 1,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 122,
+        "product_tree_nodes": 244,
+        "product_tree_levels": 14,
+        "product_tree_carries": 2,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 120,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 60,
+        "full_blocks": 60,
+        "tail_terms": 27,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 10,
+        "gcd_operand_bits": 47,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 9840959,
+      "bits": 24,
+      "counts": {
+        "coefficient_normalizations": 114,
+        "input_coefficient_bits": 890,
+        "modular_reductions": 5084,
+        "modular_products": 3191,
+        "ring_additions": 4066,
+        "polynomial_multiplications": 528,
+        "truncated_multiplications": 418,
+        "schoolbook_multiplications": 492,
+        "kronecker_multiplications": 36,
+        "represented_coefficient_pairs": 13305,
+        "packed_integer_products": 36,
+        "packing_bytes": 8239,
+        "unpacking_bytes": 7987,
+        "max_packed_operand_bits": 3048,
+        "max_convolution_length": 63,
+        "inverse_calls": 109,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 100,
+        "monic_divisions": 111,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 112,
+        "product_tree_nodes": 227,
+        "product_tree_levels": 14,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 111,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 55,
+        "full_blocks": 55,
+        "tail_terms": 2,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 7,
+        "gcd_operand_bits": 47,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 11476823,
+      "bits": 24,
+      "counts": {
+        "coefficient_normalizations": 140,
+        "input_coefficient_bits": 1191,
+        "modular_reductions": 5313,
+        "modular_products": 3275,
+        "ring_additions": 4175,
+        "polynomial_multiplications": 550,
+        "truncated_multiplications": 436,
+        "schoolbook_multiplications": 509,
+        "kronecker_multiplications": 41,
+        "represented_coefficient_pairs": 14349,
+        "packed_integer_products": 41,
+        "packing_bytes": 9058,
+        "unpacking_bytes": 8771,
+        "max_packed_operand_bits": 3160,
+        "max_convolution_length": 63,
+        "inverse_calls": 113,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 105,
+        "monic_divisions": 116,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 116,
+        "product_tree_nodes": 235,
+        "product_tree_levels": 14,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 116,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 57,
+        "full_blocks": 57,
+        "tail_terms": 24,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 9,
+        "gcd_operand_bits": 46,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 8498981,
+      "bits": 24,
+      "counts": {
+        "coefficient_normalizations": 160,
+        "input_coefficient_bits": 1456,
+        "modular_reductions": 4941,
+        "modular_products": 3057,
+        "ring_additions": 3848,
+        "polynomial_multiplications": 507,
+        "truncated_multiplications": 402,
+        "schoolbook_multiplications": 471,
+        "kronecker_multiplications": 36,
+        "represented_coefficient_pairs": 12429,
+        "packed_integer_products": 36,
+        "packing_bytes": 7953,
+        "unpacking_bytes": 7702,
+        "max_packed_operand_bits": 2520,
+        "max_convolution_length": 63,
+        "inverse_calls": 105,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 96,
+        "monic_divisions": 108,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 107,
+        "product_tree_nodes": 217,
+        "product_tree_levels": 14,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 108,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 53,
+        "full_blocks": 53,
+        "tail_terms": 53,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 5,
+        "gcd_operand_bits": 44,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 9748853,
+      "bits": 24,
+      "counts": {
+        "coefficient_normalizations": 153,
+        "input_coefficient_bits": 1361,
+        "modular_reductions": 5126,
+        "modular_products": 3200,
+        "ring_additions": 4031,
+        "polynomial_multiplications": 525,
+        "truncated_multiplications": 416,
+        "schoolbook_multiplications": 489,
+        "kronecker_multiplications": 36,
+        "represented_coefficient_pairs": 13169,
+        "packed_integer_products": 36,
+        "packing_bytes": 8161,
+        "unpacking_bytes": 7910,
+        "max_packed_operand_bits": 2616,
+        "max_convolution_length": 63,
+        "inverse_calls": 109,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 99,
+        "monic_divisions": 111,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 111,
+        "product_tree_nodes": 223,
+        "product_tree_levels": 14,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 111,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 55,
+        "full_blocks": 55,
+        "tail_terms": 42,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 6,
+        "gcd_operand_bits": 47,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 9795143,
+      "bits": 24,
+      "counts": {
+        "coefficient_normalizations": 160,
+        "input_coefficient_bits": 1445,
+        "modular_reductions": 5140,
+        "modular_products": 3207,
+        "ring_additions": 4031,
+        "polynomial_multiplications": 525,
+        "truncated_multiplications": 416,
+        "schoolbook_multiplications": 489,
+        "kronecker_multiplications": 36,
+        "represented_coefficient_pairs": 13169,
+        "packed_integer_products": 36,
+        "packing_bytes": 8161,
+        "unpacking_bytes": 7910,
+        "max_packed_operand_bits": 2616,
+        "max_convolution_length": 63,
+        "inverse_calls": 109,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 99,
+        "monic_divisions": 111,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 111,
+        "product_tree_nodes": 223,
+        "product_tree_levels": 14,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 111,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 55,
+        "full_blocks": 55,
+        "tail_terms": 49,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 8,
+        "gcd_operand_bits": 47,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 228128591,
+      "bits": 28,
+      "counts": {
+        "coefficient_normalizations": 342,
+        "input_coefficient_bits": 3663,
+        "modular_reductions": 12824,
+        "modular_products": 7138,
+        "ring_additions": 9370,
+        "polynomial_multiplications": 1191,
+        "truncated_multiplications": 948,
+        "schoolbook_multiplications": 1090,
+        "kronecker_multiplications": 101,
+        "represented_coefficient_pairs": 64646,
+        "packed_integer_products": 101,
+        "packing_bytes": 33328,
+        "unpacking_bytes": 32520,
+        "max_packed_operand_bits": 7772,
+        "max_convolution_length": 127,
+        "inverse_calls": 243,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 231,
+        "monic_divisions": 245,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 245,
+        "product_tree_nodes": 492,
+        "product_tree_levels": 16,
+        "product_tree_carries": 4,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 245,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 122,
+        "full_blocks": 122,
+        "tail_terms": 97,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 9,
+        "gcd_operand_bits": 50,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 143920277,
+      "bits": 28,
+      "counts": {
+        "coefficient_normalizations": 225,
+        "input_coefficient_bits": 2101,
+        "modular_reductions": 11247,
+        "modular_products": 6363,
+        "ring_additions": 8411,
+        "polynomial_multiplications": 1063,
+        "truncated_multiplications": 846,
+        "schoolbook_multiplications": 976,
+        "kronecker_multiplications": 87,
+        "represented_coefficient_pairs": 52516,
+        "packed_integer_products": 87,
+        "packing_bytes": 28321,
+        "unpacking_bytes": 27626,
+        "max_packed_operand_bits": 6076,
+        "max_convolution_length": 127,
+        "inverse_calls": 217,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 206,
+        "monic_divisions": 220,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 219,
+        "product_tree_nodes": 441,
+        "product_tree_levels": 16,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 220,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 109,
+        "full_blocks": 109,
+        "tail_terms": 6,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 11,
+        "gcd_operand_bits": 55,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 139689127,
+      "bits": 28,
+      "counts": {
+        "coefficient_normalizations": 264,
+        "input_coefficient_bits": 2653,
+        "modular_reductions": 11176,
+        "modular_products": 6291,
+        "ring_additions": 8275,
+        "polynomial_multiplications": 1051,
+        "truncated_multiplications": 836,
+        "schoolbook_multiplications": 964,
+        "kronecker_multiplications": 87,
+        "represented_coefficient_pairs": 51730,
+        "packed_integer_products": 87,
+        "packing_bytes": 28138,
+        "unpacking_bytes": 27443,
+        "max_packed_operand_bits": 6020,
+        "max_convolution_length": 127,
+        "inverse_calls": 215,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 203,
+        "monic_divisions": 217,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 217,
+        "product_tree_nodes": 437,
+        "product_tree_levels": 16,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 217,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 108,
+        "full_blocks": 108,
+        "tail_terms": 47,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 9,
+        "gcd_operand_bits": 54,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 173062031,
+      "bits": 28,
+      "counts": {
+        "coefficient_normalizations": 274,
+        "input_coefficient_bits": 2759,
+        "modular_reductions": 11925,
+        "modular_products": 6680,
+        "ring_additions": 8810,
+        "polynomial_multiplications": 1113,
+        "truncated_multiplications": 886,
+        "schoolbook_multiplications": 1019,
+        "kronecker_multiplications": 94,
+        "represented_coefficient_pairs": 57333,
+        "packed_integer_products": 94,
+        "packing_bytes": 30564,
+        "unpacking_bytes": 29813,
+        "max_packed_operand_bits": 6356,
+        "max_convolution_length": 127,
+        "inverse_calls": 227,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 216,
+        "monic_divisions": 230,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 229,
+        "product_tree_nodes": 462,
+        "product_tree_levels": 16,
+        "product_tree_carries": 6,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 230,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 114,
+        "full_blocks": 114,
+        "tail_terms": 45,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 6,
+        "gcd_operand_bits": 54,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 163140199,
+      "bits": 28,
+      "counts": {
+        "coefficient_normalizations": 230,
+        "input_coefficient_bits": 2150,
+        "modular_reductions": 11542,
+        "modular_products": 6519,
+        "ring_additions": 8622,
+        "polynomial_multiplications": 1092,
+        "truncated_multiplications": 868,
+        "schoolbook_multiplications": 1003,
+        "kronecker_multiplications": 89,
+        "represented_coefficient_pairs": 55105,
+        "packed_integer_products": 89,
+        "packing_bytes": 29288,
+        "unpacking_bytes": 28576,
+        "max_packed_operand_bits": 7132,
+        "max_convolution_length": 127,
+        "inverse_calls": 223,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 211,
+        "monic_divisions": 224,
+        "division_shortcuts": 1,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 226,
+        "product_tree_nodes": 454,
+        "product_tree_levels": 16,
+        "product_tree_carries": 4,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 224,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 112,
+        "full_blocks": 112,
+        "tail_terms": 4,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 4,
+        "gcd_operand_bits": 52,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 167320451,
+      "bits": 28,
+      "counts": {
+        "coefficient_normalizations": 280,
+        "input_coefficient_bits": 2850,
+        "modular_reductions": 11869,
+        "modular_products": 6666,
+        "ring_additions": 8774,
+        "polynomial_multiplications": 1105,
+        "truncated_multiplications": 880,
+        "schoolbook_multiplications": 1012,
+        "kronecker_multiplications": 93,
+        "represented_coefficient_pairs": 56530,
+        "packed_integer_products": 93,
+        "packing_bytes": 30221,
+        "unpacking_bytes": 29478,
+        "max_packed_operand_bits": 6300,
+        "max_convolution_length": 127,
+        "inverse_calls": 225,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 215,
+        "monic_divisions": 229,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 227,
+        "product_tree_nodes": 459,
+        "product_tree_levels": 16,
+        "product_tree_carries": 7,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 229,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 113,
+        "full_blocks": 113,
+        "tail_terms": 53,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 7,
+        "gcd_operand_bits": 56,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 139395439,
+      "bits": 28,
+      "counts": {
+        "coefficient_normalizations": 251,
+        "input_coefficient_bits": 2471,
+        "modular_reductions": 11150,
+        "modular_products": 6278,
+        "ring_additions": 8275,
+        "polynomial_multiplications": 1051,
+        "truncated_multiplications": 836,
+        "schoolbook_multiplications": 964,
+        "kronecker_multiplications": 87,
+        "represented_coefficient_pairs": 51730,
+        "packed_integer_products": 87,
+        "packing_bytes": 28138,
+        "unpacking_bytes": 27443,
+        "max_packed_operand_bits": 6020,
+        "max_convolution_length": 127,
+        "inverse_calls": 215,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 203,
+        "monic_divisions": 217,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 217,
+        "product_tree_nodes": 437,
+        "product_tree_levels": 16,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 217,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 108,
+        "full_blocks": 108,
+        "tail_terms": 34,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 11,
+        "gcd_operand_bits": 54,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 148592981,
+      "bits": 28,
+      "counts": {
+        "coefficient_normalizations": 310,
+        "input_coefficient_bits": 3286,
+        "modular_reductions": 11399,
+        "modular_products": 6408,
+        "ring_additions": 8376,
+        "polynomial_multiplications": 1066,
+        "truncated_multiplications": 848,
+        "schoolbook_multiplications": 978,
+        "kronecker_multiplications": 88,
+        "represented_coefficient_pairs": 52756,
+        "packed_integer_products": 88,
+        "packing_bytes": 28480,
+        "unpacking_bytes": 27777,
+        "max_packed_operand_bits": 6076,
+        "max_convolution_length": 127,
+        "inverse_calls": 217,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 207,
+        "monic_divisions": 220,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 220,
+        "product_tree_nodes": 443,
+        "product_tree_levels": 16,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 220,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 109,
+        "full_blocks": 109,
+        "tail_terms": 90,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 7,
+        "gcd_operand_bits": 55,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 2975857849,
+      "bits": 32,
+      "counts": {
+        "coefficient_normalizations": 496,
+        "input_coefficient_bits": 5524,
+        "modular_reductions": 26787,
+        "modular_products": 13592,
+        "ring_additions": 18702,
+        "polynomial_multiplications": 2301,
+        "truncated_multiplications": 1836,
+        "schoolbook_multiplications": 2090,
+        "kronecker_multiplications": 211,
+        "represented_coefficient_pairs": 238731,
+        "packed_integer_products": 211,
+        "packing_bytes": 95111,
+        "unpacking_bytes": 93213,
+        "max_packed_operand_bits": 14880,
+        "max_convolution_length": 255,
+        "inverse_calls": 465,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 453,
+        "monic_divisions": 469,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 467,
+        "product_tree_nodes": 939,
+        "product_tree_levels": 18,
+        "product_tree_carries": 7,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 469,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 233,
+        "full_blocks": 233,
+        "tail_terms": 29,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 7,
+        "gcd_operand_bits": 62,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 2217671803,
+      "bits": 32,
+      "counts": {
+        "coefficient_normalizations": 438,
+        "input_coefficient_bits": 4705,
+        "modular_reductions": 24616,
+        "modular_products": 12605,
+        "ring_additions": 17308,
+        "polynomial_multiplications": 2130,
+        "truncated_multiplications": 1698,
+        "schoolbook_multiplications": 1939,
+        "kronecker_multiplications": 191,
+        "represented_coefficient_pairs": 208043,
+        "packed_integer_products": 191,
+        "packing_bytes": 85722,
+        "unpacking_bytes": 84004,
+        "max_packed_operand_bits": 13792,
+        "max_convolution_length": 255,
+        "inverse_calls": 431,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 418,
+        "monic_divisions": 433,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 434,
+        "product_tree_nodes": 871,
+        "product_tree_levels": 18,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 433,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 216,
+        "full_blocks": 216,
+        "tail_terms": 4,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 14,
+        "gcd_operand_bits": 63,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 2629224467,
+      "bits": 32,
+      "counts": {
+        "coefficient_normalizations": 652,
+        "input_coefficient_bits": 8067,
+        "modular_reductions": 26335,
+        "modular_products": 13375,
+        "ring_additions": 18157,
+        "polynomial_multiplications": 2226,
+        "truncated_multiplications": 1776,
+        "schoolbook_multiplications": 2022,
+        "kronecker_multiplications": 204,
+        "represented_coefficient_pairs": 225881,
+        "packed_integer_products": 204,
+        "packing_bytes": 92161,
+        "unpacking_bytes": 90326,
+        "max_packed_operand_bits": 16160,
+        "max_convolution_length": 255,
+        "inverse_calls": 449,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 439,
+        "monic_divisions": 454,
+        "division_shortcuts": 5,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 452,
+        "product_tree_nodes": 911,
+        "product_tree_levels": 18,
+        "product_tree_carries": 9,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 454,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 225,
+        "full_blocks": 225,
+        "tail_terms": 200,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 12,
+        "gcd_operand_bits": 63,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 2227282033,
+      "bits": 32,
+      "counts": {
+        "coefficient_normalizations": 540,
+        "input_coefficient_bits": 6337,
+        "modular_reductions": 24820,
+        "modular_products": 12707,
+        "ring_additions": 17308,
+        "polynomial_multiplications": 2130,
+        "truncated_multiplications": 1698,
+        "schoolbook_multiplications": 1939,
+        "kronecker_multiplications": 191,
+        "represented_coefficient_pairs": 208043,
+        "packed_integer_products": 191,
+        "packing_bytes": 85722,
+        "unpacking_bytes": 84004,
+        "max_packed_operand_bits": 13792,
+        "max_convolution_length": 255,
+        "inverse_calls": 431,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 418,
+        "monic_divisions": 433,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 434,
+        "product_tree_nodes": 871,
+        "product_tree_levels": 18,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 433,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 216,
+        "full_blocks": 216,
+        "tail_terms": 106,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 9,
+        "gcd_operand_bits": 63,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 3853225561,
+      "bits": 32,
+      "counts": {
+        "coefficient_normalizations": 572,
+        "input_coefficient_bits": 6630,
+        "modular_reductions": 28646,
+        "modular_products": 14555,
+        "ring_additions": 19948,
+        "polynomial_multiplications": 2448,
+        "truncated_multiplications": 1952,
+        "schoolbook_multiplications": 2227,
+        "kronecker_multiplications": 221,
+        "represented_coefficient_pairs": 267645,
+        "packed_integer_products": 221,
+        "packing_bytes": 101943,
+        "unpacking_bytes": 99954,
+        "max_packed_operand_bits": 17816,
+        "max_convolution_length": 255,
+        "inverse_calls": 495,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 481,
+        "monic_divisions": 496,
+        "division_shortcuts": 1,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 498,
+        "product_tree_nodes": 997,
+        "product_tree_levels": 18,
+        "product_tree_carries": 3,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 496,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 248,
+        "full_blocks": 248,
+        "tail_terms": 74,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 11,
+        "gcd_operand_bits": 64,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 3450103511,
+      "bits": 32,
+      "counts": {
+        "coefficient_normalizations": 658,
+        "input_coefficient_bits": 8056,
+        "modular_reductions": 28116,
+        "modular_products": 14275,
+        "ring_additions": 19436,
+        "polynomial_multiplications": 2384,
+        "truncated_multiplications": 1902,
+        "schoolbook_multiplications": 2166,
+        "kronecker_multiplications": 218,
+        "represented_coefficient_pairs": 254319,
+        "packed_integer_products": 218,
+        "packing_bytes": 99261,
+        "unpacking_bytes": 97299,
+        "max_packed_operand_bits": 17312,
+        "max_convolution_length": 255,
+        "inverse_calls": 481,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 470,
+        "monic_divisions": 485,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 484,
+        "product_tree_nodes": 973,
+        "product_tree_levels": 18,
+        "product_tree_carries": 7,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 485,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 241,
+        "full_blocks": 241,
+        "tail_terms": 174,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 9,
+        "gcd_operand_bits": 63,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 3081347677,
+      "bits": 32,
+      "counts": {
+        "coefficient_normalizations": 520,
+        "input_coefficient_bits": 5896,
+        "modular_reductions": 27038,
+        "modular_products": 13742,
+        "ring_additions": 18867,
+        "polynomial_multiplications": 2319,
+        "truncated_multiplications": 1850,
+        "schoolbook_multiplications": 2108,
+        "kronecker_multiplications": 211,
+        "represented_coefficient_pairs": 242171,
+        "packed_integer_products": 211,
+        "packing_bytes": 95940,
+        "unpacking_bytes": 94041,
+        "max_packed_operand_bits": 16880,
+        "max_convolution_length": 255,
+        "inverse_calls": 469,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 456,
+        "monic_divisions": 472,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 471,
+        "product_tree_nodes": 945,
+        "product_tree_levels": 18,
+        "product_tree_carries": 5,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 472,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 235,
+        "full_blocks": 235,
+        "tail_terms": 49,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 10,
+        "gcd_operand_bits": 63,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 3114028691,
+      "bits": 32,
+      "counts": {
+        "coefficient_normalizations": 580,
+        "input_coefficient_bits": 6848,
+        "modular_reductions": 27196,
+        "modular_products": 13833,
+        "ring_additions": 18903,
+        "polynomial_multiplications": 2322,
+        "truncated_multiplications": 1852,
+        "schoolbook_multiplications": 2111,
+        "kronecker_multiplications": 211,
+        "represented_coefficient_pairs": 242665,
+        "packed_integer_products": 211,
+        "packing_bytes": 95976,
+        "unpacking_bytes": 94077,
+        "max_packed_operand_bits": 16880,
+        "max_convolution_length": 255,
+        "inverse_calls": 469,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 457,
+        "monic_divisions": 472,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 472,
+        "product_tree_nodes": 948,
+        "product_tree_levels": 18,
+        "product_tree_carries": 6,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 472,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 235,
+        "full_blocks": 235,
+        "tail_terms": 108,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 7,
+        "gcd_operand_bits": 64,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 38368127621,
+      "bits": 36,
+      "counts": {
+        "coefficient_normalizations": 956,
+        "input_coefficient_bits": 12116,
+        "modular_reductions": 55337,
+        "modular_products": 25912,
+        "ring_additions": 36792,
+        "polynomial_multiplications": 4385,
+        "truncated_multiplications": 3502,
+        "schoolbook_multiplications": 3970,
+        "kronecker_multiplications": 415,
+        "represented_coefficient_pairs": 863171,
+        "packed_integer_products": 415,
+        "packing_bytes": 247566,
+        "unpacking_bytes": 243417,
+        "max_packed_operand_bits": 31788,
+        "max_convolution_length": 511,
+        "inverse_calls": 883,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 868,
+        "monic_divisions": 886,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 885,
+        "product_tree_nodes": 1774,
+        "product_tree_levels": 20,
+        "product_tree_carries": 6,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 886,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 442,
+        "full_blocks": 442,
+        "tail_terms": 71,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 11,
+        "gcd_operand_bits": 70,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 35709209203,
+      "bits": 36,
+      "counts": {
+        "coefficient_normalizations": 1047,
+        "input_coefficient_bits": 13814,
+        "modular_reductions": 54676,
+        "modular_products": 25613,
+        "ring_additions": 36208,
+        "polynomial_multiplications": 4307,
+        "truncated_multiplications": 3440,
+        "schoolbook_multiplications": 3899,
+        "kronecker_multiplications": 408,
+        "represented_coefficient_pairs": 838242,
+        "packed_integer_products": 408,
+        "packing_bytes": 243304,
+        "unpacking_bytes": 239225,
+        "max_packed_operand_bits": 31212,
+        "max_convolution_length": 511,
+        "inverse_calls": 867,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 853,
+        "monic_divisions": 871,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 869,
+        "product_tree_nodes": 1744,
+        "product_tree_levels": 20,
+        "product_tree_carries": 8,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 871,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 434,
+        "full_blocks": 434,
+        "tail_terms": 178,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 10,
+        "gcd_operand_bits": 70,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 48100020481,
+      "bits": 36,
+      "counts": {
+        "coefficient_normalizations": 1230,
+        "input_coefficient_bits": 16846,
+        "modular_reductions": 59407,
+        "modular_products": 27651,
+        "ring_additions": 39050,
+        "polynomial_multiplications": 4640,
+        "truncated_multiplications": 3706,
+        "schoolbook_multiplications": 4199,
+        "kronecker_multiplications": 441,
+        "represented_coefficient_pairs": 960197,
+        "packed_integer_products": 441,
+        "packing_bytes": 267230,
+        "unpacking_bytes": 262820,
+        "max_packed_operand_bits": 37316,
+        "max_convolution_length": 511,
+        "inverse_calls": 933,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 920,
+        "monic_divisions": 937,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 936,
+        "product_tree_nodes": 1878,
+        "product_tree_levels": 20,
+        "product_tree_carries": 8,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 937,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 467,
+        "full_blocks": 467,
+        "tail_terms": 294,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 12,
+        "gcd_operand_bits": 70,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 53094392501,
+      "bits": 36,
+      "counts": {
+        "coefficient_normalizations": 983,
+        "input_coefficient_bits": 12303,
+        "modular_reductions": 60248,
+        "modular_products": 28039,
+        "ring_additions": 39975,
+        "polynomial_multiplications": 4756,
+        "truncated_multiplications": 3798,
+        "schoolbook_multiplications": 4306,
+        "kronecker_multiplications": 450,
+        "represented_coefficient_pairs": 1002932,
+        "packed_integer_products": 450,
+        "packing_bytes": 273780,
+        "unpacking_bytes": 269280,
+        "max_packed_operand_bits": 38276,
+        "max_convolution_length": 511,
+        "inverse_calls": 957,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 942,
+        "monic_divisions": 959,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 960,
+        "product_tree_nodes": 1925,
+        "product_tree_levels": 20,
+        "product_tree_carries": 7,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 959,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 479,
+        "full_blocks": 479,
+        "tail_terms": 23,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 13,
+        "gcd_operand_bits": 71,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 37632717103,
+      "bits": 36,
+      "counts": {
+        "coefficient_normalizations": 1272,
+        "input_coefficient_bits": 17817,
+        "modular_reductions": 55690,
+        "modular_products": 26141,
+        "ring_additions": 36629,
+        "polynomial_multiplications": 4358,
+        "truncated_multiplications": 3480,
+        "schoolbook_multiplications": 3948,
+        "kronecker_multiplications": 410,
+        "represented_coefficient_pairs": 854429,
+        "packed_integer_products": 410,
+        "packing_bytes": 245578,
+        "unpacking_bytes": 241479,
+        "max_packed_operand_bits": 31572,
+        "max_convolution_length": 511,
+        "inverse_calls": 877,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 863,
+        "monic_divisions": 880,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 880,
+        "product_tree_nodes": 1765,
+        "product_tree_levels": 20,
+        "product_tree_carries": 7,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 880,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 439,
+        "full_blocks": 439,
+        "tail_terms": 392,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 12,
+        "gcd_operand_bits": 71,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 36068668087,
+      "bits": 36,
+      "counts": {
+        "coefficient_normalizations": 1128,
+        "input_coefficient_bits": 15264,
+        "modular_reductions": 54917,
+        "modular_products": 25711,
+        "ring_additions": 36247,
+        "polynomial_multiplications": 4317,
+        "truncated_multiplications": 3448,
+        "schoolbook_multiplications": 3908,
+        "kronecker_multiplications": 409,
+        "represented_coefficient_pairs": 841255,
+        "packed_integer_products": 409,
+        "packing_bytes": 243863,
+        "unpacking_bytes": 239774,
+        "max_packed_operand_bits": 31284,
+        "max_convolution_length": 511,
+        "inverse_calls": 869,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 855,
+        "monic_divisions": 873,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 871,
+        "product_tree_nodes": 1747,
+        "product_tree_levels": 20,
+        "product_tree_carries": 7,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 873,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 435,
+        "full_blocks": 435,
+        "tail_terms": 257,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 10,
+        "gcd_operand_bits": 71,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 61658066801,
+      "bits": 36,
+      "counts": {
+        "coefficient_normalizations": 1303,
+        "input_coefficient_bits": 17922,
+        "modular_reductions": 63336,
+        "modular_products": 29448,
+        "ring_additions": 41614,
+        "polynomial_multiplications": 4940,
+        "truncated_multiplications": 3946,
+        "schoolbook_multiplications": 4470,
+        "kronecker_multiplications": 470,
+        "represented_coefficient_pairs": 1075477,
+        "packed_integer_products": 470,
+        "packing_bytes": 286740,
+        "unpacking_bytes": 282040,
+        "max_packed_operand_bits": 39716,
+        "max_convolution_length": 511,
+        "inverse_calls": 993,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 980,
+        "monic_divisions": 997,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 996,
+        "product_tree_nodes": 1997,
+        "product_tree_levels": 20,
+        "product_tree_carries": 7,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 997,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 497,
+        "full_blocks": 497,
+        "tail_terms": 307,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 9,
+        "gcd_operand_bits": 71,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 41499576631,
+      "bits": 36,
+      "counts": {
+        "coefficient_normalizations": 1216,
+        "input_coefficient_bits": 16725,
+        "modular_reductions": 57474,
+        "modular_products": 26675,
+        "ring_additions": 37664,
+        "polynomial_multiplications": 4472,
+        "truncated_multiplications": 3572,
+        "schoolbook_multiplications": 4045,
+        "kronecker_multiplications": 427,
+        "represented_coefficient_pairs": 903519,
+        "packed_integer_products": 427,
+        "packing_bytes": 258694,
+        "unpacking_bytes": 254425,
+        "max_packed_operand_bits": 35956,
+        "max_convolution_length": 511,
+        "inverse_calls": 899,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 887,
+        "monic_divisions": 904,
+        "division_shortcuts": 5,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 902,
+        "product_tree_nodes": 1811,
+        "product_tree_levels": 20,
+        "product_tree_carries": 9,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 904,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 450,
+        "full_blocks": 450,
+        "tail_terms": 314,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 9,
+        "gcd_operand_bits": 72,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 692150930777,
+      "bits": 40,
+      "counts": {
+        "coefficient_normalizations": 2037,
+        "input_coefficient_bits": 29435,
+        "modular_reductions": 125271,
+        "modular_products": 53643,
+        "ring_additions": 78973,
+        "polynomial_multiplications": 9076,
+        "truncated_multiplications": 7254,
+        "schoolbook_multiplications": 8195,
+        "kronecker_multiplications": 881,
+        "represented_coefficient_pairs": 3682291,
+        "packed_integer_products": 881,
+        "packing_bytes": 692703,
+        "unpacking_bytes": 683012,
+        "max_packed_operand_bits": 80120,
+        "max_convolution_length": 1023,
+        "inverse_calls": 1821,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 1806,
+        "monic_divisions": 1825,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 1824,
+        "product_tree_nodes": 3656,
+        "product_tree_levels": 22,
+        "product_tree_carries": 10,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 1825,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 911,
+        "full_blocks": 911,
+        "tail_terms": 213,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 13,
+        "gcd_operand_bits": 79,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 614070737719,
+      "bits": 40,
+      "counts": {
+        "coefficient_normalizations": 2172,
+        "input_coefficient_bits": 32371,
+        "modular_reductions": 121048,
+        "modular_products": 52267,
+        "ring_additions": 76416,
+        "polynomial_multiplications": 8804,
+        "truncated_multiplications": 7036,
+        "schoolbook_multiplications": 7951,
+        "kronecker_multiplications": 853,
+        "represented_coefficient_pairs": 3454783,
+        "packed_integer_products": 853,
+        "packing_bytes": 660191,
+        "unpacking_bytes": 650809,
+        "max_packed_operand_bits": 70680,
+        "max_convolution_length": 1023,
+        "inverse_calls": 1767,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 1751,
+        "monic_divisions": 1770,
+        "division_shortcuts": 3,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 1770,
+        "product_tree_nodes": 3544,
+        "product_tree_levels": 22,
+        "product_tree_carries": 6,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 1770,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 884,
+        "full_blocks": 884,
+        "tail_terms": 402,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 18,
+        "gcd_operand_bits": 79,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 769013910373,
+      "bits": 40,
+      "counts": {
+        "coefficient_normalizations": 2711,
+        "input_coefficient_bits": 42705,
+        "modular_reductions": 129750,
+        "modular_products": 55728,
+        "ring_additions": 81088,
+        "polynomial_multiplications": 9316,
+        "truncated_multiplications": 7446,
+        "schoolbook_multiplications": 8412,
+        "kronecker_multiplications": 904,
+        "represented_coefficient_pairs": 3845965,
+        "packed_integer_products": 904,
+        "packing_bytes": 710523,
+        "unpacking_bytes": 700579,
+        "max_packed_operand_bits": 82232,
+        "max_convolution_length": 1023,
+        "inverse_calls": 1869,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 1854,
+        "monic_divisions": 1873,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 1872,
+        "product_tree_nodes": 3751,
+        "product_tree_levels": 22,
+        "product_tree_carries": 9,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 1873,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 935,
+        "full_blocks": 935,
+        "tail_terms": 839,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 14,
+        "gcd_operand_bits": 79,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 827786095379,
+      "bits": 40,
+      "counts": {
+        "coefficient_normalizations": 2572,
+        "input_coefficient_bits": 39773,
+        "modular_reductions": 131629,
+        "modular_products": 56528,
+        "ring_additions": 82526,
+        "polynomial_multiplications": 9493,
+        "truncated_multiplications": 7588,
+        "schoolbook_multiplications": 8570,
+        "kronecker_multiplications": 923,
+        "represented_coefficient_pairs": 3971653,
+        "packed_integer_products": 923,
+        "packing_bytes": 724582,
+        "unpacking_bytes": 714428,
+        "max_packed_operand_bits": 83816,
+        "max_convolution_length": 1023,
+        "inverse_calls": 1905,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 1889,
+        "monic_divisions": 1909,
+        "division_shortcuts": 4,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 1907,
+        "product_tree_nodes": 3819,
+        "product_tree_levels": 22,
+        "product_tree_carries": 7,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 1909,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 953,
+        "full_blocks": 953,
+        "tail_terms": 665,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 12,
+        "gcd_operand_bits": 79,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 913260136807,
+      "bits": 40,
+      "counts": {
+        "coefficient_normalizations": 2095,
+        "input_coefficient_bits": 30018,
+        "modular_reductions": 134303,
+        "modular_products": 57513,
+        "ring_additions": 84803,
+        "polynomial_multiplications": 9735,
+        "truncated_multiplications": 7782,
+        "schoolbook_multiplications": 8788,
+        "kronecker_multiplications": 947,
+        "represented_coefficient_pairs": 4162940,
+        "packed_integer_products": 947,
+        "packing_bytes": 752357,
+        "unpacking_bytes": 741934,
+        "max_packed_operand_bits": 85928,
+        "max_convolution_length": 1023,
+        "inverse_calls": 1953,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 1938,
+        "monic_divisions": 1958,
+        "division_shortcuts": 5,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 1955,
+        "product_tree_nodes": 3917,
+        "product_tree_levels": 22,
+        "product_tree_carries": 9,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 1958,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 977,
+        "full_blocks": 977,
+        "tail_terms": 140,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 11,
+        "gcd_operand_bits": 79,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 1084159592861,
+      "bits": 40,
+      "counts": {
+        "coefficient_normalizations": 2870,
+        "input_coefficient_bits": 45133,
+        "modular_reductions": 141304,
+        "modular_products": 60615,
+        "ring_additions": 88346,
+        "polynomial_multiplications": 10152,
+        "truncated_multiplications": 8114,
+        "schoolbook_multiplications": 9167,
+        "kronecker_multiplications": 985,
+        "represented_coefficient_pairs": 4506455,
+        "packed_integer_products": 985,
+        "packing_bytes": 786455,
+        "unpacking_bytes": 775614,
+        "max_packed_operand_bits": 89624,
+        "max_convolution_length": 1023,
+        "inverse_calls": 2037,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 2020,
+        "monic_divisions": 2039,
+        "division_shortcuts": 2,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 2040,
+        "product_tree_nodes": 4082,
+        "product_tree_levels": 22,
+        "product_tree_carries": 4,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 2039,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 1019,
+        "full_blocks": 1019,
+        "tail_terms": 830,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 11,
+        "gcd_operand_bits": 79,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 802047777031,
+      "bits": 40,
+      "counts": {
+        "coefficient_normalizations": 2548,
+        "input_coefficient_bits": 39355,
+        "modular_reductions": 130692,
+        "modular_products": 56117,
+        "ring_additions": 81935,
+        "polynomial_multiplications": 9418,
+        "truncated_multiplications": 7528,
+        "schoolbook_multiplications": 8502,
+        "kronecker_multiplications": 916,
+        "represented_coefficient_pairs": 3916373,
+        "packed_integer_products": 916,
+        "packing_bytes": 719159,
+        "unpacking_bytes": 709082,
+        "max_packed_operand_bits": 83112,
+        "max_convolution_length": 1023,
+        "inverse_calls": 1889,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 1875,
+        "monic_divisions": 1894,
+        "division_shortcuts": 5,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 1892,
+        "product_tree_nodes": 3791,
+        "product_tree_levels": 22,
+        "product_tree_carries": 9,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 1894,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 945,
+        "full_blocks": 945,
+        "tail_terms": 656,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 16,
+        "gcd_operand_bits": 79,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    },
+    {
+      "N": 660912842047,
+      "bits": 40,
+      "counts": {
+        "coefficient_normalizations": 2066,
+        "input_coefficient_bits": 30109,
+        "modular_reductions": 124216,
+        "modular_products": 53087,
+        "ring_additions": 78141,
+        "polynomial_multiplications": 8977,
+        "truncated_multiplications": 7176,
+        "schoolbook_multiplications": 8103,
+        "kronecker_multiplications": 874,
+        "represented_coefficient_pairs": 3616890,
+        "packed_integer_products": 874,
+        "packing_bytes": 686608,
+        "unpacking_bytes": 676995,
+        "max_packed_operand_bits": 72040,
+        "max_convolution_length": 1023,
+        "inverse_calls": 1801,
+        "inverse_constant_shortcuts": 0,
+        "newton_steps": 1787,
+        "monic_divisions": 1807,
+        "division_shortcuts": 6,
+        "product_tree_builds": 2,
+        "product_tree_leaves": 1803,
+        "product_tree_nodes": 3615,
+        "product_tree_levels": 22,
+        "product_tree_carries": 11,
+        "multipoint_calls": 1,
+        "remainder_tree_nodes": 1807,
+        "factorial_calls": 1,
+        "parameter_square_roots": 2,
+        "block_coordinate_products": 901,
+        "full_blocks": 901,
+        "tail_terms": 263,
+        "scalar_tree_builds": 0,
+        "scalar_tree_nodes": 0,
+        "scalar_tree_carries": 0,
+        "gcd_calls": 1,
+        "gcd_euclidean_steps": 15,
+        "gcd_operand_bits": 78,
+        "backtracking_nodes": 0,
+        "backtracking_leaf_expansions": 0
+      }
+    }
+  ],
+  "memory_sample": {
+    "N": 692150930777,
+    "measurements": {
+      "batch_factorial": {
+        "current_bytes": 249456,
+        "peak_bytes": 1270148
+      },
+      "stream_factorial": {
+        "current_bytes": 32,
+        "peak_bytes": 236
+      },
+      "rational_blocks": {
+        "current_bytes": 544,
+        "peak_bytes": 1188
+      },
+      "trial_division": {
+        "current_bytes": 32,
+        "peak_bytes": 152
+      }
+    }
+  },
+  "worked_example": {
+    "N": 692150930777,
+    "dimensions": {
+      "m": 831956,
+      "degree": 913,
+      "points": 911,
+      "tail": 213
+    },
+    "factorial_residue": 416447049939,
+    "q": 780991,
+    "p": 886247,
+    "G": 780992
+  }
+}

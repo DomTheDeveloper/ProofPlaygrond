@@ -1,0 +1,150 @@
+{
+  "scope": "Primary sources verified for the mathematical companion collision_bridge.tex. Root must open a source before using a child-discovered citation in the final response.",
+  "sources": [
+    {
+      "key": "BGS07",
+      "authors": "Alin Bostan, Pierrick Gaudry, Eric Schost",
+      "title": "Linear recurrences with polynomial coefficients and application to integer factorization and Cartier-Manin operator",
+      "publication": "SIAM Journal on Computing 36 (2007), 1777-1806",
+      "url": "https://specfun.inria.fr/bostan/publications/BoGaSc07.pdf",
+      "doi": "https://doi.org/10.1137/S0097539704443793",
+      "source_ref": "turn294665989view1",
+      "focused_ref": "turn141547162view2",
+      "location": "Section 5, Theorem 11 and Lemmas 12-13, printed pages 1790-1792",
+      "verified_claim": "Deterministic complete factorization in O(M_int(N^(1/4) log N)) bit operations and O(N^(1/4) log N) bits of space. The proof handles invertibility conditions; they cannot simply be assumed over Z/NZ."
+    },
+    {
+      "key": "CH12",
+      "authors": "Edgar Costa, David Harvey",
+      "title": "Faster deterministic integer factorization",
+      "publication": "Mathematics of Computation 83 (2014), 339-345",
+      "url": "https://arxiv.org/pdf/1201.2116",
+      "abstract_url": "https://arxiv.org/abs/1201.2116",
+      "doi": "https://doi.org/10.1090/S0025-5718-2013-02707-X",
+      "source_ref": "turn539465764view1",
+      "focused_ref": "turn294665989view5",
+      "location": "Theorem 1; introduction; Proposition 9",
+      "verified_claim": "Theorem 1 gives O(M_int(N^(1/4) log N / sqrt(log log N))) bit operations. The introduction explicitly explains the shared polynomial blocks for factorial computation and the omission of terms divisible by previously excluded small primes."
+    },
+    {
+      "key": "Hit18",
+      "authors": "Markus Hittmeir",
+      "title": "A babystep-giantstep method for faster deterministic integer factorization",
+      "publication": "Mathematics of Computation 87 (2018), 2915-2935",
+      "url": "https://arxiv.org/pdf/1608.08766",
+      "abstract_url": "https://arxiv.org/abs/1608.08766",
+      "doi": "https://doi.org/10.1090/mcom/3313",
+      "source_ref": "turn619965464view0",
+      "focused_ref": "turn566362175view0",
+      "location": "Algorithm 6.2 and Theorem 6.3",
+      "verified_claim": "For N^(2/5) <= D <= N, the deterministic procedure returns a proper factor, proves primality, or supplies a unit of order greater than D modulo N. Cost O(D^(1/2) log^2 N / sqrt(log log D))."
+    },
+    {
+      "key": "Hit20",
+      "authors": "Markus Hittmeir",
+      "title": "A time-space tradeoff for Lehman's deterministic integer factorization method",
+      "publication": "Mathematics of Computation 90 (2021), 1999-2010",
+      "url": "https://arxiv.org/pdf/2006.16729",
+      "abstract_url": "https://arxiv.org/abs/2006.16729",
+      "doi": "https://doi.org/10.1090/mcom/3623",
+      "source_ref": "turn619965464view1",
+      "focused_ref": "turn566362175view1",
+      "location": "Lemma 4.2 and Theorem 4.3; Theorem 2.2 for the order subroutine",
+      "verified_claim": "The modular bridge is stated explicitly, with coefficient orientation determining the prime modulus. The single-window BSGS proof checks prime orders, decodes global matches, and removes only safe matches before collision batching."
+    },
+    {
+      "key": "Har20",
+      "authors": "David Harvey",
+      "title": "An exponent one-fifth algorithm for deterministic integer factorisation",
+      "publication": "Mathematics of Computation 90 (2021), 2937-2950",
+      "url": "https://arxiv.org/pdf/2010.05450",
+      "abstract_url": "https://arxiv.org/abs/2010.05450",
+      "source_ref": "turn294665989view0",
+      "focused_refs": [
+        "turn546297061view0",
+        "turn546297061view1",
+        "turn141547162view3"
+      ],
+      "location": "Lemma 3.3; Algorithms 4.1-4.3; Propositions 2.5, 2.7, 4.2, 4.3",
+      "verified_claim": "Lehman coverage under sqrt(N/r) <= smaller prime < sqrt N supplies positive ab <= r and height gap < sqrt N/(4r sqrt(ab)). One common baby set searches all coefficient pairs and offset blocks. The complete known bound is O(N^(1/5) log^(16/5) N)."
+    },
+    {
+      "key": "HH21",
+      "authors": "David Harvey, Markus Hittmeir",
+      "title": "A log-log speedup for exponent one-fifth deterministic integer factorisation",
+      "publication": "Mathematics of Computation 91 (2022), 1367-1379",
+      "url": "https://arxiv.org/pdf/2105.11105",
+      "abstract_url": "https://arxiv.org/abs/2105.11105",
+      "doi": "https://doi.org/10.1090/mcom/3708",
+      "source_ref": "turn539465764view0",
+      "focused_refs": [
+        "turn240399673view1",
+        "turn294665989view3",
+        "turn141547162view1"
+      ],
+      "location": "Proposition 3.3; Algorithms 4.1, 4.3, 4.6; Propositions 4.4, 4.7; Lemmas 2.3-2.5",
+      "verified_claim": "The residue-and-lattice family provides a public congruence modulo m^2 and an interval error bound, allowing babies in stride m^2. Global order is supplied and converted to prime-order uniqueness by gcd checks. The proven bound is O(N^(1/5) log^(16/5) N / (log log N)^(3/5))."
+    }
+  ],
+  "toy_arithmetic_checks": {
+    "maximum_N": 1853,
+    "floor_center_off_by_one": {
+      "N": 15,
+      "r": 2,
+      "B": 1,
+      "M": 1,
+      "true_S": 8,
+      "ceil_center": 8,
+      "floor_center": 7,
+      "J": 1
+    },
+    "positive_proper_gcd": {
+      "N": 1853,
+      "r": 8,
+      "B": 4,
+      "a": 6,
+      "b": 1,
+      "C": 211,
+      "giant": 764,
+      "baby": 1,
+      "gcd": 109,
+      "order_check_gcds": [1, 1, 1]
+    },
+    "ambiguous_global_collision": {
+      "N": 15,
+      "alpha": 2,
+      "a": 1,
+      "b": 1,
+      "S": 8,
+      "both_powers_mod_N": 1,
+      "gcd": 15
+    },
+    "unsafe_global_deletion": {
+      "N": 35,
+      "p_larger": 7,
+      "q_smaller": 5,
+      "alpha": 2,
+      "B": 7,
+      "a": 1,
+      "b": 2,
+      "C": 13,
+      "true_S": 19,
+      "true_baby_index_mod_p": 6,
+      "global_match_index": 0,
+      "giant": 1,
+      "babies": [1, 2, 4, 8, 16, 32, 29],
+      "ord_N": 12,
+      "ord_p": 3,
+      "false_candidate_discriminant": -111,
+      "gcd_check_at_3": 7
+    },
+    "same_multiplier_distinct_giants": {
+      "N": 35,
+      "alpha": 2,
+      "M": 6,
+      "C": 29,
+      "pairs": [[6, 1], [3, 2]],
+      "giants": [4, 29]
+    }
+  }
+}

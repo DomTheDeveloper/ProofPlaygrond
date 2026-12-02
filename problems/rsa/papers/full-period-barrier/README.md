@@ -2,7 +2,7 @@
 
 ## Exact Limits of Quadratic Collision Compression
 
-**Dominic Aziz Dabish (@domthedeveloper)** · December 1, 2026
+**Dom the Developer (@domthedeveloper)** · December 1, 2026
 
 [Paper page](index.html) · [PDF](paper.pdf) · [LaTeX source](paper.tex) · [Standalone Lean proof](lean/FullPeriodBarrier.lean) · [Verification record](verification/verification.json)
 

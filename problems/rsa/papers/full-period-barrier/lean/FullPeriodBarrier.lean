@@ -4,7 +4,7 @@ import Std
 # The Full-Period Barrier
 
 Standalone proof source for the accompanying paper.
-Author: Dominic Aziz Dabish (@domthedeveloper).
+Author: Dom the Developer (@domthedeveloper).
 Pinned toolchain: Lean 4.19.0; standard library only.
 The source blocks below include all transitive project dependencies.
 Every theorem has a corresponding explicit axiom audit.

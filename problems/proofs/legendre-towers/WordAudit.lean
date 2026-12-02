@@ -1,7 +1,7 @@
 import Std
 
 /-! Coefficient audit for the polynomial Legendre tower law.
-Formalization by Dominic Aziz Dabish with Codex. The analytic transfer
+Formalization by Dom the Developer with Codex. The analytic transfer
 theorem used in the accompanying proof belongs to @antanairesis. -/
 namespace LegendreWordAudit
 

@@ -1,0 +1,569 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\RR}{\mathbb Z/N\mathbb Z}
+\title{From shared quadratic sums to a provable modular collision batch}
+\author{Dom the Developer}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Claim and scope.}
+There is an exact bridge from \(S=aq+bp\) to one reusable set of modular
+powers. Its hypotheses can be fulfilled from \(N\) alone by established
+coverage, small-factor exclusion, and multiplicative-order results.
+The resulting exponent \(1/5\) is the known Harvey--Hittmeir line of work,
+not a new factoring exponent. This companion gives a sufficient-condition
+theorem, an explicit public family, proofs of its coverage and counting
+bounds, and small counterexamples to shortcuts that would invalidate it.
+No large-input implementation or timing is reported here.
+
+\section{The algebraic bridge}
+Throughout the main statements, \(N=pq\), where \(p,q\) are distinct primes
+in either order. In the user's notation \(p\) is the larger prime and
+\(q\) the smaller; equation \eqref{eq:bridge} then holds modulo the larger
+prime \(p\). For coverage only, we introduce
+\(\ell=\min(p,q)\) and \(P=\max(p,q)\), so that a theorem stated for the
+smaller prime is not silently applied to the larger one.
+A perfect square can be recognized separately by exact integer square root.
+Let \(\alpha\) be a unit modulo \(N\). Then, for integers \(a,b\),
+\begin{equation}\label{eq:bridge}
+ \alpha^{aN+b}\equiv\alpha^{aq+bp}\pmod p,
+\end{equation}
+because
+\[
+ (aN+b)-(aq+bp)=(p-1)(aq-b).
+\]
+Fermat's theorem proves the congruence; negative exponents use the inverse
+of \(\alpha\). The orientation matters: modulo \(q\), the corresponding
+weighted sum is \(ap+bq\). This identity is the modular extension of the
+quadratic multiplier method studied in \cite[Lemma 4.2]{Hit20}.
+
+If a candidate integer \(S\) is known, it can be checked exactly:
+\begin{equation}\label{eq:decode}
+ b x^2-Sx+aN=0.
+\end{equation}
+When \(S=aq+bp\), \(x=p\) is a root. For \(b\ne0\), compute the integer
+discriminant \(S^2-4abN\), test whether it is a square, test divisibility of
+\(S\pm\sqrt{S^2-4abN}\) by \(2b\), and retain only integers \(d\) with
+\(1<d<N\) and \(d\mid N\). These last checks prevent an unrelated quadratic
+root from being mistaken for a factor. When \(b=0\) and \(a\ne0\), the
+candidate \(q=S/a\) is checked directly. Thus the decoder also supports
+signed coefficients \((a,b)\ne(0,0)\), although the public family below uses
+positive coefficients.
+
+\section{A reusable-baby sufficient-condition theorem}
+Let \(h,B\) be positive integers, and let
+\[
+ {\cal F}=\{(a_i,b_i,C_i):1\le i\le K\}
+\]
+be a family constructed from public input \(N\) and chosen public
+parameters. Assume \((a_i,b_i)\ne(0,0)\). The coefficients and centers may
+repeat; their metadata must be retained. Define
+\[
+ \gamma=\alpha^h\pmod N,\qquad
+ x_j=\gamma^j\pmod N\ (0\le j<B),\qquad
+ y_i=\alpha^{a_iN+b_i-C_i}\pmod N.
+\]
+The \(x_j\) are the single reusable baby-step set.
+
+\begin{theorem}[Exact covered-family recovery]\label{thm:family}
+Suppose
+\begin{equation}\label{eq:coverage}
+ a_iq+b_ip=C_i+h j
+ \quad\text{for at least one }i\text{ and }0\le j<B,
+\end{equation}
+and suppose the public checks
+\begin{equation}\label{eq:orderchecks}
+ \gcd(\gamma^k-1,N)=1\qquad(1\le k<B)
+\end{equation}
+all hold. Then the family and the single baby-step set suffice to recover
+a proper factor of \(N\), by exact arithmetic, sorting, one polynomial
+batch evaluation, and gcds.
+\end{theorem}
+\begin{proof}
+Condition \eqref{eq:orderchecks} implies
+\(\ord_p(\gamma),\ord_q(\gamma)\ge B\). In particular the babies are distinct
+modulo each prime and modulo \(N\).
+
+First identify all equalities \(y_i=x_j\) modulo \(N\) by sorting. For every
+such equality, decode \(S=C_i+h j\) using \eqref{eq:decode}. Each family
+member has at most one such \(j\), so at most \(K\) decodings occur.
+If a factor is found, stop. Otherwise discard the matched family members.
+
+Choose a member and index \((i_*,j_*)\) satisfying \eqref{eq:coverage}.
+By \eqref{eq:bridge}, \(y_{i_*}\equiv x_{j_*}\pmod p\).
+If this member had matched some \(x_j\) modulo \(N\), then it would also
+match \(x_j\) modulo \(p\). Distinctness of the babies modulo \(p\) forces
+\(j=j_*\), and its decoder would have found \(p\). Thus, if no factor was
+found, the covered member remains.
+
+Form the polynomial from the remaining giant-step residues,
+\[
+ F(X)=\prod_{i\ {\rm remaining}}(X-y_i)\in(\RR)[X],
+\]
+and evaluate it at every \(x_j\). For \(j=j_*\), \(p\mid F(x_j)\), so at
+least one \(g_j=\gcd(F(x_j),N)\) is different from \(1\).
+If \(1<g_j<N\), a factor is already obtained. If \(g_j=N\), inspect
+\(\gcd(x_j-y_i,N)\) over the remaining family members. At least one such
+gcd is nontrivial because \(p\mid F(x_j)\). None equals \(N\), since all
+equalities modulo \(N\) were removed. Therefore this inspection finds a
+proper factor. It is needed at most once, because it terminates the search.
+\end{proof}
+
+\paragraph{Supplying the order condition.}
+If \(\ord_N(\gamma)\ge B\), the checks \eqref{eq:orderchecks} either succeed
+or immediately yield a proper factor: a failed check cannot equal \(N\),
+as its exponent is less than \(B\). Thus knowledge of the order modulo
+the unknown factors is not an input certificate. What is needed is a
+charged procedure supplying a sufficiently large order modulo \(N\), or
+else a successful run of the public checks themselves. An arbitrary fixed
+base is not known to meet this condition for all \(N\).
+
+\paragraph{What the theorem does not infer.}
+A collision modulo \(p\) need not identify the correct integer \(S\).
+A product gcd equal to \(N\) is not a proper factor. A global collision
+cannot simply be deleted before its candidate is decoded. Duplicate
+giant-step residues may be stored once only if all their associated
+coefficient and center choices remain available to the decoder.
+
+\section{Charging construction, batch evaluation, and memory}
+Let \(n=\lceil\log_2N\rceil\), and let \(E\) bound the bit lengths of
+the exponents and metadata. Let \(C_{\cal F}\) and \(C_{\rm order}\) denote,
+respectively, public-family construction and suitable-base construction.
+These costs must be added; they are not included for free in a collision
+oracle.
+
+Computing \(\alpha^{-1}\), \(\gamma\), all babies, and all giant steps costs
+\[
+ O\bigl((B+K E+\log h)\,\mathsf M(n)\bigr)
+\]
+bit operations, up to the smaller extended-gcd overhead; here
+\(\mathsf M(n)\) is integer multiplication cost. There are \(B-1\) order
+gcds, at most \(B\) batch gcds, and at most \(K\) extra gcds in the single
+ambiguous-product resolution. Sorting uses
+\(O((K+B)\log(K+B)n)\) bit comparisons, and at most \(K\) candidates are
+decoded.
+
+For completeness, evaluation at the geometric babies reduces to one
+convolution. If \(F(X)=\sum_{\ell=0}^d f_\ell X^\ell\), the identity
+\[
+ j\ell=\binom j2+\binom{-\ell}2-\binom{j-\ell}2
+\]
+gives
+\begin{equation}\label{eq:bluestein}
+ F(\gamma^j)
+ =\gamma^{\binom j2}
+   \sum_{\ell=0}^d
+   \bigl(f_\ell\gamma^{\binom{-\ell}2}\bigr)
+   \gamma^{-\binom{j-\ell}2}.
+\end{equation}
+The auxiliary powers are generated using \(O(K+B)\) ring multiplications.
+The sums are consecutive coefficients of one polynomial/Laurent-polynomial
+product. This calculation needs only that \(\gamma\) is a unit; it does
+not divide by differences of evaluation points.
+
+Let \(\mathsf P_N(d)\) be the bit cost of multiplying degree-\(O(d)\)
+polynomials modulo \(N\). A product tree costs
+\(O(\mathsf P_N(K)\log K)\), and \eqref{eq:bluestein} costs
+\(O(\mathsf P_N(K+B)+(K+B)\mathsf M(n))\).
+Keeping an entire product tree gives the conservative storage bound
+\[
+ O\bigl((K\log(K+1)+B)(n+E)\bigr)
+\]
+bits, plus the multiplication routine's working memory.
+Discarding completed levels reduces the retained coefficient storage,
+but does not make memory usage constant.
+The complete method also charges the workspace of family construction
+and of the selected large-order procedure; the peak is the maximum of
+the sequential setup and batch phases, with retained family metadata added.
+
+Under the polynomial-size hypotheses \(K,B=O(N)\) and \(E=O(n)\),
+the polynomial-arithmetic bounds in \cite[Lemmas 2.1 and 2.3,
+Algorithm 4.1]{HH21} yield the convenient total bound
+\begin{equation}\label{eq:batchcost}
+ C_{\cal F}+C_{\rm order}
+ +O(K\log^3N+B\log^2N).
+\end{equation}
+This charges exponentiation, sorting, decoding, polynomial construction,
+evaluation and gcd resolution. It describes a bit-complexity theorem,
+not a practical speed prediction.
+
+\section{An explicit family whose coverage is proved}
+The missing coverage statement can be supplied for a larger, public family.
+Choose integers \(r,B\ge1\). Suppose that small-factor exclusion has
+established
+\begin{equation}\label{eq:small}
+ \sqrt{N/r}\le \ell<\sqrt N,\qquad \ell=\min(p,q).
+\end{equation}
+For every ordered positive pair \(a,b\) with \(ab\le r\), write \(M=ab\)
+and define
+\[
+ C_M=\left\lceil2\sqrt{MN}\right\rceil,\qquad
+ H_M=\frac{\sqrt N}{4r\sqrt M},\qquad
+ J_M=\left\lceil\frac{H_M}{B}\right\rceil.
+\]
+Include the triples
+\begin{equation}\label{eq:public}
+ (a,b,C_M+tB),\qquad 0\le t<J_M.
+\end{equation}
+Take \(h=1\) in Theorem~\ref{thm:family}. This is a fully public construction.
+In particular \(J_M\) is the smallest positive integer \(J\) satisfying
+\[
+ 16r^2B^2M J^2\ge N,
+\]
+so exact integer comparisons suffice; floating-point rounding is unnecessary.
+
+\begin{lemma}[Coverage from rational approximation]\label{lem:lehman}
+Under \eqref{eq:small}, some positive pair with \(ab\le r\) satisfies
+\begin{equation}\label{eq:lehman}
+ 0\le aq+bp-2\sqrt{abN}
+ <\frac{\sqrt N}{4r\sqrt{ab}}.
+\end{equation}
+Consequently the public family \eqref{eq:public} satisfies
+\eqref{eq:coverage}.
+\end{lemma}
+\begin{proof}
+The approximation argument below is the Lehman coverage mechanism;
+the formulation \eqref{eq:lehman} is \cite[Lemma 3.3]{Har20}.
+Set \(P=\max(p,q)\), \(\xi=\ell/P\in(0,1)\), and
+\(V=\sqrt{Pr/\ell}>1\).
+Dirichlet approximation with denominator bound \(\lfloor V\rfloor\)
+gives integers \(0\le A\le D\), \(1\le D\le V\), such that
+\[
+ \left|\xi-\frac AD\right|<\frac1{DV}.
+\]
+For reference, the denominator-bound statement follows by placing the
+\(\lfloor V\rfloor+1\) fractional parts of
+\(0,\xi,\ldots,\lfloor V\rfloor\xi\) around the unit circle: a neighboring
+gap has length at most \(1/(\lfloor V\rfloor+1)<1/V\).
+
+Assumption \eqref{eq:small} gives \(\xi\ge1/V\). The strict approximation
+inequality therefore implies \(A/D>\xi-1/(DV)\ge0\), so \(A>0\).
+Moreover,
+\[
+ AD<\xi D^2+D/V\le\xi V^2+1=r+1,
+\]
+and integrality yields \(AD\le r\). Also
+\[
+ |AP-D\ell|<P/V=\sqrt{N/r}.
+\]
+Put \(S=AP+D\ell\). If \(p=P,q=\ell\), choose \((a,b)=(D,A)\);
+if \(p=\ell,q=P\), choose \((a,b)=(A,D)\). Both ordered choices are included
+in the public family. In either case \(S=aq+bp\), \(ab=AD\), and
+\(|aq-bp|=|AP-D\ell|\).
+Arithmetic--geometric mean and the difference of squares
+give
+\[
+ 0\le S-2\sqrt{abN}
+ =\frac{(aq-bp)^2}{S+2\sqrt{abN}}
+ \le\frac{(aq-bp)^2}{4\sqrt{abN}},
+\]
+proving \eqref{eq:lehman}.
+
+Since \(S\) is an integer, \(S\ge C_M\), and
+\(0\le S-C_M<H_M\). Divide \(S-C_M\) by \(B\):
+\[
+ S-C_M=tB+j,\qquad 0\le j<B,\qquad 0\le t<H_M/B.
+\]
+Then \(t<J_M\), so the corresponding triple in \eqref{eq:public} supplies
+the required covered candidate. The proof uses the unknown primes only
+to establish existence; no step of family construction uses them.
+\end{proof}
+
+\begin{lemma}[Public-family size]\label{lem:size}
+The number \(K\) of triples in \eqref{eq:public} satisfies
+\begin{equation}\label{eq:size}
+ K\le(1+\log r)\left(r+\frac{\sqrt N}{2B\sqrt r}\right),
+\end{equation}
+where \(\log\) is the natural logarithm in this display.
+\end{lemma}
+\begin{proof}
+There are at most
+\(\sum_{a\le r}r/a\le r(1+\log r)\) ordered pairs.
+Also
+\[
+ \sum_{ab\le r}\frac1{\sqrt{ab}}
+ \le\sum_{a\le r}\frac1{\sqrt a}\,2\sqrt{\frac ra}
+ \le2\sqrt r(1+\log r).
+\]
+Summing \(J_{ab}\le1+\sqrt N/(4rB\sqrt{ab})\) proves \eqref{eq:size}.
+\end{proof}
+
+\paragraph{Construction cost.}
+Enumerating these pairs, computing their integer square-root centers and
+integer window counts, and emitting the triples takes
+\(O((r\log(2r)+K)\log^2N)\) bit operations when \(r,B\le N\);
+elementary integer division and square-root algorithms suffice for this
+conservative construction bound.
+The center is shared among all coefficient pairs with the same \(M\), but
+their giant-step exponents \(aN+b-C_M-tB\) generally differ.
+Successive \(t\)-values for one pair may reuse a modular multiplication
+by \(\alpha^{-B}\); at minimum, every emitted giant step is still charged.
+
+\section{How established algorithms complete the hypotheses}
+\subsection{Small-factor exclusion: batched factorial products}
+To exclude prime factors up to a public bound \(A<N\), set
+\(d=\lceil\sqrt A\rceil\) and form
+\[
+ P(X)=\prod_{i=1}^{d}(X+i)\pmod N.
+\]
+Evaluating \(P(0),P(d),\ldots\) handles the complete blocks in \(1,\ldots,A\);
+the final incomplete block has fewer than \(d\) terms. Monic polynomial
+remainder trees work over \(\mathbb Z/N\mathbb Z\) without assuming it is
+a field. A nonunit block is resolved into its individual integer factors;
+because each is strictly below \(N\), a nonunit constituent yields a proper
+gcd. Thus the ambiguous total gcd \(N\) is resolvable.
+
+This is the Strassen product-block construction. Bostan--Gaudry--Schost
+give a sharper evaluation scheme and, in Theorem~11 of \cite{BGS07},
+the complete-factorization bound
+\[
+ O\!\left(\mathsf M(N^{1/4}\log N)\right)
+\]
+with \(O(N^{1/4}\log N)\) bits of space. Their invertibility conditions
+must be tested, not assumed. Costa--Harvey \cite[Theorem 1]{CH12}
+omit terms divisible by previously excluded small primes, obtaining
+\[
+ O\!\left(\mathsf M\!\left(
+ \frac{N^{1/4}\log N}{\sqrt{\log\log N}}\right)\right).
+\]
+For the present bridge, the simpler bound
+\[
+ O(A^{1/2}\log^3N)
+\]
+for finding a prime divisor at most \(A\), or certifying none exists,
+already suffices. With \(A=\lceil\sqrt{N/r}\rceil\), its contribution is
+\(O((N/r)^{1/4}\log^3N)\), up to harmless rounding.
+
+\subsection{A sufficiently large order is a charged theorem}
+The earlier theorem \cite[Theorem 6.3]{Hit18} required
+\(D\ge N^{2/5}\). The updated result \cite[Theorem 1.1]{HH26}, for
+\(N\ge3\) and \(1\le D<N-1\), deterministically returns a proper
+factor or a unit \(\alpha\) with \(\ord_N(\alpha)>D\).
+Its stated bit cost is
+\[
+ O\!\left(\frac{D^{1/2}\log D\log N}{\sqrt{\log\log D}}\right),
+\]
+with small logarithmic arguments handled as in that source. This section
+uses its unit-stride family, so \(\gamma=\alpha\). Choose
+\(D=\max(3,B)\). For the parameter choices below this satisfies
+\(D<N-1\) for all sufficiently large \(N\); the finitely many remaining
+\(N\) are handled directly. The initial
+order checks then
+either recover a factor or establish exactly the local uniqueness required
+by Theorem~\ref{thm:family}. For a general stride \(h\), an order
+guarantee for \(\alpha^h\) is a separate requirement.
+
+\subsection{The known one-fifth balance}
+The family size, batch bound, and setup costs together have scale
+\[
+ \widetilde O\!\left(
+ (N/r)^{1/4}
+ +\sqrt B
+ +r+\frac{\sqrt N}{B\sqrt r}+B
+ \right),
+\]
+where the tilde suppresses logarithms, not any family-generation cost.
+The choice \(r\asymp B\asymp N^{1/5}\) balances the exponents.
+With logarithms retained, Harvey's published parameter choice is
+\[
+ r\asymp\frac{N^{1/5}}{(\log N)^{4/5}},
+ \qquad
+ B\asymp N^{1/5}(\log N)^{6/5},
+\]
+giving \(O(N^{1/5}\log^{16/5}N)\) bit operations
+\cite[Algorithm 4.3 and Proposition 4.3]{Har20}.
+This validates a positive route from \(N\) alone through the shared-sum
+identity; it attributes the route to the existing theorem.
+Neither this exponent nor its required fast polynomial routines have been
+established by timing the earlier cube-root demonstrator.
+
+\paragraph{An exact optimization of this budget model.}
+For real \(r,B\ge1\), define the explicit positive expression
+\[
+ {\cal C}_N(r,B)=(N/r)^{1/4}+r+B+\frac{\sqrt N}{B\sqrt r}.
+\]
+Writing \(C={\cal C}_N(r,B)\), we have \(r\le C\), \(B\le C\), and therefore
+\[
+ C\ge\frac{\sqrt N}{B\sqrt r}
+ \ge\frac{\sqrt N}{C^{3/2}},
+ \qquad\text{so}\qquad C\ge N^{1/5}.
+\]
+Independently, \(C\ge(N/r)^{1/4}\) and \(r\le C\) imply
+\(C\ge(N/C)^{1/4}\), with the same conclusion.
+Taking \(r=B=N^{1/5}\) makes every summand equal to \(N^{1/5}\), and hence
+\[
+ N^{1/5}\le\inf_{r,B\ge1}{\cal C}_N(r,B)\le4N^{1/5}.
+\]
+Integer rounding changes only constants. This optimizes the displayed
+budget expression; it is not a lower bound on factoring algorithms, nor
+does it prove that an upper-bound term must be paid on every input.
+An exponent improvement through this analysis requires improving a cost
+or coverage term, rather than only retuning \(r\) and \(B\).
+
+\section{What the Harvey--Hittmeir refinement adds}
+The refinement in \cite[Proposition 3.3 and Algorithms 4.3, 4.6]{HH21}
+changes the public family. A small-prime product \(m\), residue
+\(\sigma\) coprime to \(m\), and multiplicative interval center \(\sigma_0\)
+cover the possible smaller prime \(\ell\).
+For this paragraph use the paper's weights \(A,D\), so its sum is
+\(AP+D\ell\); for the user's ordering these translate to \((a,b)=(D,A)\).
+A short lattice vector supplies coefficients for which
+\[
+ \left|AP+D\ell-\left(AN/\sigma_0+D\sigma_0\right)\right|
+ \le\frac{4\sqrt N\sqrt m}{m_0^{3/2}},
+ \qquad
+ AP+D\ell\equiv AN/\sigma+D\sigma\pmod{m^2}.
+\]
+The second relation gives the common stride \(h=m^2\); division by that
+stride makes the required baby radius
+\[
+ \lambda=\left\lceil\frac{4\sqrt N}{(m m_0)^{3/2}}\right\rceil.
+\]
+Writing \(\tau\) for the second congruence's representative in
+\([0,m^2)\) and
+\(\tau_0=\lfloor(AN/\sigma_0+D\sigma_0)/m^2\rfloor\), the public center is
+\[
+ C_{\sigma,\sigma_0}=m^2(\tau_0-\lambda)+\tau.
+\]
+The sum equals this center plus \(m^2j\) for \(0\le j\le2\lambda\).
+The intervals use the update
+\(\sigma_0\leftarrow\lceil(1+1/m_0)\sigma_0\rceil\).
+Every reduced residue and every interval are included, so coverage is
+proved. Order construction and prime-order gcd checks remain essential.
+The paper supplies a unit \(\beta\) of order greater than \(N^{2/5}\)
+and takes \(m<N^{1/20}\) for sufficiently large \(N\).
+Its balanced choice
+\[
+ mm_0\asymp
+ \frac{N^{1/5}(\log\log N)^{2/5}}{(\log N)^{4/5}}
+\]
+gives \(2\lambda+1=N^{1/5+o(1)}\). Thus, for sufficiently large \(N\),
+\[
+ \ord_N(\beta^{m^2})=
+ \frac{\ord_N(\beta)}{\gcd(\ord_N(\beta),m^2)}
+ >N^{3/10}>2\lambda+1.
+\]
+There are \(O(\varphi(m)m_0\log N)\) giant steps and \(2\lambda+1\) babies.
+Balancing these charged costs, with
+\(\varphi(m)/m=O(1/\log\log N)\), yields the published bound
+\[
+ O\!\left(\frac{N^{1/5}\log^{16/5}N}{(\log\log N)^{3/5}}\right).
+\]
+It is this residue-and-lattice coverage argument, not the modular identity
+alone, that supports the saving.
+
+\section{Small exact counterexamples}
+\paragraph{A floor center can invalidate the stated window length.}
+Take \(N=15\), \(r=2\), \(B=1\), and \(M=1\).
+The true sum \(S=8\) satisfies the Lehman window
+\(0\le S-2\sqrt{15}<H_1=\sqrt{15}/8<1\).
+The correct ceiling center is \(C_1=8\), with \(J_1=1\).
+Replacing it by the floor center \(7\) without enlarging the window
+leaves only the candidate \(7\) and loses this member's covered sum.
+
+\paragraph{A valid collision can have gcd \(N\).}
+For \(N=15=3\cdot5\), \(\alpha=2\), \(a=b=1\), and \(S=8\),
+\[
+ 2^{16}\equiv2^8\equiv1\pmod{15}.
+\]
+The collision difference has gcd \(15\), not a proper factor.
+The candidate sum is nevertheless useful: \(x^2-8x+15\) has roots \(3,5\).
+
+\paragraph{Large order modulo \(N\) alone does not justify deletion.}
+Let \(N=35=pq\), with the user's ordering \(p=7,q=5\),
+\(\alpha=2\), \(B=7\), \(h=1\), and
+\((a,b,C)=(1,2,13)\). Then
+\[
+ y=2^{aN+b-C}=2^{24}\equiv1=x_0\pmod{35}.
+\]
+The true sum here is \(S=aq+bp=19=C+6\).
+The global match proposes the false sum \(13\), whose discriminant is
+\(13^2-4\cdot2\cdot35=-111\). Deleting this giant without prime-order
+checks discards the actual collision at \(j=6\) modulo \(7\).
+Here \(\ord_{35}(2)=12>B\), but \(\ord_7(2)=3<B\).
+The prescribed checks instead succeed immediately:
+\(\gcd(2^3-1,35)=7\).
+
+\paragraph{A positive proper-gcd example.}
+For the synthetic input \(N=1853\), choose \(r=8\), baby length \(B=4\),
+and \(\alpha=2\). The public family includes \((a,b)=(6,1)\) and
+\(C_6=\lceil2\sqrt{6N}\rceil=211\).
+Its giant step is
+\[
+ y=2^{6N+1-211}\bmod N=764,\qquad
+ \gcd(y-1,N)=109.
+\]
+The order-check gcds for exponents \(1,2,3\) are all \(1\).
+For verification only, \(N=109\cdot17\) and the true weighted sum is
+\(6\cdot17+109=211=C_6\). The factors were not used to select the
+family formula.
+
+\paragraph{A shared multiplier is not a shared giant-step value.}
+For \(N=35\), \(\alpha=2\), \(M=6\), and
+\(C_M=\lceil2\sqrt{210}\rceil=29\), use the pairs \((6,1)\) and \((3,2)\).
+Their giant steps are respectively
+\[
+ 2^{6\cdot35+1-29}\equiv4\pmod{35},\qquad
+ 2^{3\cdot35+2-29}\equiv29\pmod{35}.
+\]
+The discriminant center is shared; these modular residues are different.
+A one-giant-per-multiplier rule therefore needs another theorem.
+
+\paragraph{What is now established for the proposed family.}
+The general bridge, the order-check implication, full quadratic/gcd
+resolution, and the explicit Lehman family with its size bound are proved
+above. Thus no factor certificate is required by that established route.
+For a smaller hand-selected collection of multiplier teeth, global
+coverage remains an additional condition: shared discriminants alone do
+not prove it. No new exponent, polynomial-in-\(\log N\) algorithm, or
+practical advantage over standard factoring methods is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{BGS07}
+A. Bostan, P. Gaudry, and E. Schost,
+\emph{Linear recurrences with polynomial coefficients and application to
+integer factorization and Cartier--Manin operator},
+SIAM J. Comput. 36 (2007), 1777--1806.
+\href{https://doi.org/10.1137/S0097539704443793}{doi:10.1137/S0097539704443793};
+\url{https://specfun.inria.fr/bostan/publications/BoGaSc07.pdf}.
+
+\bibitem{CH12}
+E. Costa and D. Harvey, \emph{Faster deterministic integer factorization},
+Math. Comp. 83 (2014), 339--345.
+\href{https://doi.org/10.1090/S0025-5718-2013-02707-X}{doi:10.1090/S0025-5718-2013-02707-X};
+\url{https://arxiv.org/abs/1201.2116}.
+
+\bibitem{Hit18}
+M. Hittmeir, \emph{A babystep-giantstep method for faster deterministic
+integer factorization}, Math. Comp. 87 (2018), 2915--2935.
+\href{https://doi.org/10.1090/mcom/3313}{doi:10.1090/mcom/3313};
+\url{https://arxiv.org/abs/1608.08766}.
+
+\bibitem{Hit20}
+M. Hittmeir, \emph{A time-space tradeoff for Lehman's deterministic
+integer factorization method}, Math. Comp. 90 (2021), 1999--2010.
+\href{https://doi.org/10.1090/mcom/3623}{doi:10.1090/mcom/3623};
+\url{https://arxiv.org/abs/2006.16729}.
+
+\bibitem{Har20}
+D. Harvey, \emph{An exponent one-fifth algorithm for deterministic integer
+factorisation}, Math. Comp. 90 (2021), 2937--2950.
+\url{https://arxiv.org/abs/2010.05450}.
+
+\bibitem{HH21}
+D. Harvey and M. Hittmeir, \emph{A log-log speedup for exponent one-fifth
+deterministic integer factorisation}, Math. Comp. 91 (2022), 1367--1379.
+\href{https://doi.org/10.1090/mcom/3708}{doi:10.1090/mcom/3708};
+\url{https://arxiv.org/abs/2105.11105}.
+\bibitem{HH26}
+D. Harvey and M. Hittmeir, \emph{Deterministic methods for finding elements
+of large multiplicative order}, arXiv:2601.11131v2, June 5, 2026.
+\url{https://arxiv.org/abs/2601.11131}.
+\end{thebibliography}
+\end{document}

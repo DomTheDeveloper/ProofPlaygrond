@@ -10,9 +10,16 @@ The Std-only arithmetic proofs give the sharp positive shared-coordinate collisi
 
 The [exact-decision extension](lean/projects/quadratic-residue-structure/DECISION_CRITERIA.md) proves that neighboring floor sums count actual divisors, certified paired-error precision gives exact divisor decisions, and supplied genuine-witness interval decisions support logarithmic isolation with construction and verification costs retained. These conditional results do not supply an efficient evaluator.
 
+The [certified-block extension](lean/projects/quadratic-residue-structure/EVALUATOR_AUDIT.md) proves finite affine progression exclusions, including arbitrarily long blocks in a constructed family, and identifies the limits of equal-quotient grouping and harmonic substitution. Efficient complete-cover construction remains open.
+
 The guide distinguishes the incomplete character sum needed for a structured quadratic interval from the query lower bound for a deterministic tree that must count **every arbitrary Boolean predicate**. That oracle hypothesis is essential and supplies no lower bound for structured arithmetic evaluators or factoring. [Verified sources and inventory](lean/projects/quadratic-residue-structure/receipts/verification.json) · [501-case modular count/period checks](lean/projects/quadratic-residue-structure/receipts/bounded-checks.json). This package changes no Std dependency and establishes no novel factoring algorithm or practical speedup.
 
 The [separate external proof and rate audits](lean/projects/generalized-sieve/SOURCES.md#completed-explicit-rate-audit) now contain 29 theorems and 42 public declarations: 20 rate-audit theorems and nine sufficient-cutoff growth theorems. The growth lower bound concerns one particular sufficient binary-input-length cutoff; it is neither a necessary threshold nor a lower bound on actual running time. These inventories remain separate from both packages. [Growth replay](lean/projects/generalized-sieve/receipts/external-growth-verification.json)
+## Batched evaluation and ten 1024-bit trials
+
+[Batched Public Evaluation and the Remaining Factoring Bottlenecks](papers/batched-evaluation/) · [PDF](papers/batched-evaluation/paper.pdf) · [LaTeX](papers/batched-evaluation/paper.tex) · [Code](code/batched-evaluation/) · [Evidence](artifacts/batched-evaluation/)
+
+Complete scoped proofs, a construction-inclusive implicit-product benchmark, and ten generated 1024-bit products. The fixed-budget recovery trials found **0 of 10 factors**. The 24.47-fold algebra speedup was measured over a 40-bit modulus; global family compression remains open. The theory incorporates the 2026 large-order theorem for unit stride. [Experiment report](papers/batched-evaluation/validation_1024.pdf)
 
 **[The Full-Period Barrier](papers/full-period-barrier/)** · [PDF](papers/full-period-barrier/paper.pdf) · [LaTeX](papers/full-period-barrier/paper.tex) · [Lean](papers/full-period-barrier/lean/FullPeriodBarrier.lean)
 
@@ -143,4 +150,3 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 [Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)
 
 [Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)
-

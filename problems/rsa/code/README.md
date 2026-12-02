@@ -1,5 +1,7 @@
 # Reproducing the calculations
 
+[Batched public evaluation, implicit geometric products, and ten generated 1024-bit trials](batched-evaluation/) · [Paper and complete proof companions](../papers/batched-evaluation/) · [Measured evidence](../artifacts/batched-evaluation/). The fixed-budget large-input experiment found no factors; bounded algebra timings are reported separately.
+
 [Missing-sum extraction: bounded solve(N), multiplier search and public challenge attempts](missing-sum-extraction/) · [Results and complete proofs](../artifacts/missing-sum-extraction/)
 
 [Actual bounded solve(x), resumable sum recovery and filtered multiplier searches](atlas-maps/#actual-bounded-factor-recovery) · [Challenge runner](atlas-maps/run_challenges.py) · [Completed target records](../artifacts/challenge-solver/)
@@ -41,3 +43,4 @@ Run `python3 code/tooth-midpoint/replay_evidence.py` from `problems/rsa` with as
 The six first-center factors have individual ECPP primality certificates. With PARI/GP installed, run `python3 code/tooth-midpoint/check_primality.py` to verify the archived certificates.
 
 The [Pascal prediction code](pascal-prediction/) replays the public RSA-280 scan, the 155-row sparse decoder and the finite four-by-four grid census with the Python standard library.
+
