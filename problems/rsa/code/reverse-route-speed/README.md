@@ -20,7 +20,7 @@ That is a **32-bit product**, with two 16-bit factors. Neither implementation
 establishes polynomial-time factoring or recovery at 4096 bits.
 
 [Evidence and raw timings](../../artifacts/reverse-route-speed/README.md) ·
-[Lean project](../../lean/projects/reverse-route-speed/README.md) ·
+[Main Lean proofs](../../lean/RSA/BoundedRecovery/README.md) ·
 [Previous graph construction](../../papers/reverse-route-blocks/README.md)
 
 ## Standalone callable
@@ -202,11 +202,19 @@ Equal factor widths do not bound that distance polynomially in `L`. A fixed
 wheel improves constants; it does not establish a new factoring exponent.
 The code deliberately remains capped at 32-bit synthetic inputs.
 
-The standalone Lean project checks **21 public arithmetic theorems**: 15
-about difference-of-squares certificates, parity, residue exclusion, and
-the finite upper-bound inequality; six about affine updates. Its clean
-build and axiom audit pass using only the ordinary Lean axioms `propext`,
-`Classical.choice`, and `Quot.sound` where needed.
+The shared [main Lean file](../../lean/RSA.lean) now imports
+[172 public theorems](../../lean/RSA/BoundedRecovery/README.md): 151 additions
+and the earlier 21 arithmetic certificates. They prove exact N-only recovery
+for both finite references under the same-width odd-prime promise, first-answer
+square-test domination, periodic-wheel limits, conditional gap lower bounds,
+finite row/tree budgets and the declared arithmetic-model envelopes.
+[Verification receipt](../../lean/receipts/bounded-recovery.json).
+
+These model charges do not establish operational cost semantics for either
+the Lean references or Python. In particular, inverse reuse per prefix is
+part of the declared model, and square-test counts exclude screening and
+allocation overhead. The original [21-theorem standalone project](../../lean/projects/reverse-route-speed/)
+and its historical audit remain available.
 
 The full Python loops, `isqrt` implementation, byte-table construction, and
 runtime claims are not Lean verified. The

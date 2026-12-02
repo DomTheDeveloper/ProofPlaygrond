@@ -25,7 +25,7 @@
 \begin{abstract}
 This paper documents a bounded comparison between direct affine traversal and an earlier recursive box search for recovering two equal-width odd prime factors from their product. A separately evaluated classical Fermat implementation uses a fixed square-residue wheel. The historical experiment reports correct recovery of 4,417 distinct synthetic products, with a largest recovered product of 32 bits. On 100 held-out 32-bit products, the affine method's group median is 155.4195 microseconds, versus 1,911.4475 for the uninstrumented box control, a ratio of 12.299. Refined trial division is faster than the affine method by group median; the separate Fermat wheel is faster still at 7.311 microseconds. Recalculation of the retained 212,758 durations confirms the published summary statistics.
 
-We give complete written coverage and cost arguments, prove that the wheel performs no more exact square tests than parity-only Fermat on the same interval, and prove that a fixed periodic wheel preserves the order of the midpoint-distance dependence. We identify the classical ingredients, state the boundary of the existing 21 Lean arithmetic theorems, and distinguish a finite measured speedup from universal runtime dominance. No improved general factoring exponent, cryptographic-scale recovery, or priority for Fermat factorization or modular square screening is established.
+We give complete written coverage and cost arguments. The current Lean package, imported by the shared \code{RSA.lean} entry point, verifies finite recovery from the product alone under the stated prime promise, the wheel's first-answer square-test domination over parity Fermat, periodic counts, and a conditional factor-gap lower bound. It also verifies finite tree budgets and explicit arithmetic-model envelopes. Those model bounds do not certify the operational costs of the executable Lean references, the Python implementations, or hardware execution. We identify the classical ingredients and distinguish a finite measured speedup from universal runtime dominance. No improved general factoring exponent, cryptographic-scale recovery, or priority for Fermat factorization or modular square screening is established.
 \end{abstract}
 
 \section{What this publication establishes}
@@ -45,6 +45,7 @@ The released callables accept odd integers satisfying $15\le N<2^{32}$. Their co
 The preceding release contained source, proof notes, timing records, and a Lean project, but no dedicated paper or PDF. This manuscript supplies that missing publication layer. The numerical audit accompanying it recomputes existing records; it does not report a new timing experiment or enlarge the input limit. The audited repository snapshot is commit
 \begin{center}\small\code{8eb63422697f463ee6c6bc84f14cac7b2a7d7da3}.\end{center}
 The original implementation and benchmark entered the repository through pull request 310, merge commit \code{bd52d3ff95d5217e04e8ad094b9d38eaccc86e60} \cite{release}.
+That snapshot fixes the historical implementation and measurement evidence. The current shared Lean formalization is an additional proof artifact, with its own source and verification receipt described in Section~\ref{sec:lean}.
 
 \section{Prior work and the contribution boundary}
 The fastest measured control uses Fermat's classical representation $N=x^2-y^2$. Modular rejection of nonsquares is also established prior work: McKee explicitly discusses screening square candidates modulo small prime powers in Section 5, page 1733, of his 1999 paper \cite{mckee}. His complete factoring method differs from the fixed-modulus wheel studied here; neither his algorithm nor its complexity claims should be conflated with this implementation.
@@ -123,10 +124,10 @@ The true smaller factor has a unique odd residue $a=q\bmod M$ and a unique quoti
 \end{proof}
 
 \subsection{Declared arithmetic model}
-For the mathematical traversal family, charge an addition, comparison, or mask on $O(L)$ bits $O(L)$ work; multiplication and division $O(L^2)$; and an ordinary Euclidean inverse at most $O(L^3)$. The latter is a deliberately conservative charge from $O(L)$ Euclidean steps. These are upper bounds, not cycle counts or a verified model of the Python interpreter.
+For the mathematical traversal family, charge an addition, comparison, or mask on $O(L)$ bits $O(L)$ work; multiplication and division $O(L^2)$; and an ordinary Euclidean inverse at most $O(L^3)$. The latter is a deliberately conservative charge from $O(L)$ Euclidean steps. Initialization is shared across the rows of each prefix. These are declared arithmetic charges, not cycle counts or a verified model of an interpreter.
 
-\begin{theorem}[Conservative affine bit-cost bound]
-The selected traversal using ordinary product checks admits
+\begin{theorem}[Conservative affine arithmetic-model bound]
+The traversal reusing each prefix's initialization and using ordinary product checks admits, under the declared charges,
 \[
 \boxed{T_{\mathrm{affine}}(L)=O\left(2^{L/4}L^3+2^{L/2}L^2\right).}
 \]
@@ -134,6 +135,7 @@ The selected traversal using ordinary product checks admits
 \begin{proof}
 There are at most $M/2$ odd prefixes. Per-prefix initialization, including inversion, costs $O(L^3)$. There are at most $M$ canonical rows per prefix, hence at most $M^2/2$ rows in total; the sharper interval bounds can only reduce this number. Each row performs $O(1)$ updates and at most one $O(L^2)$ product check. Total work is therefore $O(ML^3+M^2L^2)$. Since $n=\ceil{L/2}$ and $m=\ceil{n/2}$, rounding changes only constant factors: $M=O(2^{L/4})$ and $M^2=O(2^{L/2})$.
 \end{proof}
+The executable Lean candidate-list definition is a correctness reference: its candidate expression can recompute the modular inverse for each row. The formal cost envelope instead charges one shared initialization per prefix. No operational-cost or caching theorem connects that envelope to evaluation of the Lean reference or to the Python implementation.
 The exponential candidate term remains. A cheap row transition does not by itself make the number of rows polynomial. The released program remains capped below $2^{32}$; the asymptotic expression describes its parameterized mathematical traversal, not an implemented unlimited factorizer.
 
 \subsection{What the predecessor bound does and does not prove}
@@ -192,7 +194,7 @@ The interval is finite, every jump is positive, and the true midpoint lies insid
 \end{proof}
 
 \section{Two precise speed and limitation theorems}
-The following results are written proofs supplied in this paper. They are not additions to the existing Lean theorem count.
+The following written arguments have corresponding proofs in the current shared Lean package. Its finite wheel and parity scans return the same first accepted midpoint, or both return no answer. Their square-test counts therefore use the same stopping point; the comparison is not limited to counting through an arbitrarily designated factor pair.
 
 \begin{theorem}[Square-test domination over parity Fermat]\label{thm:subset}
 On the same promised input and midpoint interval, the modulus-128 wheel performs no more exact square tests through the first factor answer than a parity-only Fermat traversal. Strict improvement on every input does not hold.
@@ -228,6 +230,12 @@ For $r=p/q$ this is also
 \delta=\left(\frac{\sqrt r+1/\sqrt r}{2}-1\right)\sqrt N.
 \]
 On any family with $1+\varepsilon\le r<2$ for a fixed $\varepsilon>0$, the coefficient is bounded above and below by positive constants. Thus $D=\Theta(\sqrt N)$ on such a growing family. The same-width promise implies $r<2$, but supplies no positive information forcing $r$ close to 1. These identities specify the additional factor-gap control that a polynomial bound on this scan would require. The statement about a growing separated-ratio family is conditional; it is not a prediction of the difficulty of every input or a lower bound for general factorization.
+
+The Lean package proves an integer version with explicit constants. For an integer $a\ge1$, if $(a+1)q\le ap$ and $p\le2q$, then the count through the true midpoint satisfies $q<3072a^2C_{128}(N)$. Under the prime promise, uniqueness proves that this midpoint is the first accepted answer of the finite scan, so the same inequality applies to its actual first-answer square-test count $C$. With $2^{n-1}\le q$, it gives
+\[
+2^{n-1}<3072a^2C.
+\]
+The public interval and its factor width are computed from $N$ alone. The ratio parameter $a$ must stay fixed for a uniform asymptotic reading. This is a conditional pointwise theorem; it asserts no existence theorem for an infinite family of separated prime pairs. For a designated composite factor pair, another pair may be accepted earlier, so the prime-promise bridge matters.
 
 Under the elementary model with $O(L^2)$ integer square roots and products, the work through the answer is bounded by
 \[
@@ -312,8 +320,22 @@ The retained actual-run addendum \cite{runaddendum} discloses the following qual
 \end{enumerate}
 The benchmark runner reports exact-answer assertions after timed calls. The raw record stores one factor tuple per case, not 49 separately stored return tuples, so the timing file alone cannot reconstruct every returned value. No failed or budget-truncated case is disclosed within this completed matched workload. All conclusions remain restricted to that workload and environment.
 
-\section{What is and is not formalized in Lean}
-The existing standalone project is pinned to Lean 4.35.0 and imports only \code{Std}. Its recorded clean-build and axiom receipt covers 21 public results:
+\section{What is and is not formalized in Lean}\label{sec:lean}
+The current package is imported by the shared \href{../../lean/RSA.lean}{\code{RSA.lean} entry point}. It is pinned to Lean 4.35.0; the bounded-recovery modules use \code{Std} without Mathlib. The package contains 172 public theorems: 151 additions and 21 ported arithmetic certificates. Its 12 supporting modules contain 168 theorems, and four summary theorems are defined directly in the main entry point. The \href{../../lean/RSA/BoundedRecovery/README.md}{package README} describes the declarations and reproduction commands, and the \href{../../lean/receipts/bounded-recovery.json}{current verification receipt} records the build and axiom audit. The main summaries establish exact recovery, square-test comparison, the factor-gap limit, and the declared cost envelopes.
+
+The verified scope is:
+\begin{itemize}
+\item \textbf{Finite affine recovery.} A terminating Euclidean construction supplies the modular inverse; canonical-row uniqueness, public bounds, and the exact $(M/2)M$ row-list length are proved. Finite list search is sound and complete. Under the same-width odd-prime promise, prime-pair uniqueness and the product bit-length theorem prove that the reference procedure taking only $N$ returns the exact ordered pair. The factors and their width occur in the correctness hypotheses, not as procedure inputs.
+\item \textbf{Valid dyadic-tree budgets.} The tree proofs require explicit depth, splitting, and weight-conservation conditions. They bound expansions, visited nodes, and singleton witnesses, then sum per-prefix budgets over a finite forest. They do not establish that the Python predecessor or its floor-sum primitive realizes those conditions.
+\item \textbf{Declared arithmetic-model bounds.} The width identities derive $M$ from the actual product bit length. With integer division in $M/2$, the affine charge $(M/2)L^3+((M/2)M)L^2$ is at most $4(2^{\floor{L/4}}L^3+2^{\floor{L/2}}L^2)$. For $L\ge1$, the box charge $(M/2)(2+(2m+1)M)L^3$ is at most $20\cdot2^{\floor{L/2}}L^4$. Transfers from finite row and tree counts, and the corresponding quantified big-$O$ statements, are proved. A counterexample also proves that two ordered upper-bound expressions do not establish runtime dominance.
+\item \textbf{Finite Fermat scans and first answers.} Ceiling-root and public interval bounds establish finite-scan coverage and soundness. The wheel and parity scans have the same first answer, including agreement on failure, and the wheel's square-test count is no larger. Kernel-checked examples include the one-test tie at $N=35$ and the two-versus-three comparison at $N=8509$; a theorem rules out universal strict improvement. A second reference procedure derives all width and interval parameters from $N$ alone and returns the exact ordered pair under the prime promise.
+\item \textbf{Periodicity and the factor-gap limit.} Exact block decomposition, a scaled signed remainder bound, and $W\le256C\le256W$ formalize the fixed-wheel order bound when the endpoint is accepted. The separated-ratio inequality above is connected to the actual first-answer count under prime-pair uniqueness, rather than merely to a count through a chosen midpoint.
+\end{itemize}
+
+The current package also checks the displayed largest tuple's multiplication and its 32-bit product and 16-bit factor widths. That arithmetic certificate proves neither how the factors were obtained nor any elapsed time. Bibliographic attribution, historical timings, and the existence or novelty of prior algorithms remain documentary evidence, not formalized claims about prior work.
+
+\subsection{Historical standalone receipt}
+The earlier standalone project remains available separately. Its recorded clean-build and axiom receipt covers 21 public results:
 \begin{center}
 \begin{tabular}{lrl}
 \toprule
@@ -324,16 +346,17 @@ Module & Count & Coverage \\
 \bottomrule
 \end{tabular}
 \end{center}
-The receipt reports only ordinary Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound} where used \cite{leanreceipt}. This paper cites that recorded verification; it does not claim a new Lean build or a newly formalized runtime theorem.
+That historical receipt reports only ordinary Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound} where used \cite{leanreceipt}. Its count describes that earlier standalone project, not the current shared package. The current receipt provides the declaration inventory and verification evidence for the additional proofs.
 
-The full Python loops, the table's byte encoding, Python's square-root implementation, end-to-end extraction correspondence, and runtime bounds are outside that Lean scope. Complete finite-search coverage and the cost analysis are written mathematics. The wheel comparison and periodicity theorems above are also written proofs. A local arithmetic invariant is valuable evidence, but is not interchangeable with a verified whole program or a bound on its total work.
+\subsection{Operational costs and implementation correspondence}
+The reference definitions certify finite mathematical searches and associated count functions. The cost theorems are inequalities about an explicitly declared arithmetic model. They do not certify operational costs even for execution of those Lean reference definitions: the shared-prefix initialization charged by the model is not an extracted cost semantics for the eager candidate-list reference. Primitive costs, sharing and caching behavior, the Python loops, the wheel table's byte encoding, Python's square-root implementation, and end-to-end extraction or implementation correspondence remain unproved. No theorem converts fewer square tests into universal elapsed-time superiority, or makes the remaining enumeration polynomial.
 
 \section{Limits and explicit next proof obligations}
-The largest verified recovered product in this publication is 32 bits. Experiments elsewhere at 4096- or 8192-bit \emph{arithmetic precision} do not extend this factor-recovery result. Raising a software cap would change an accepted range, not prove practical scalability or polynomial work.
+The largest recorded recovered product in this publication is 32 bits. The general finite Lean theorems do not enlarge that empirical recovery result. Experiments elsewhere at 4096- or 8192-bit \emph{arithmetic precision} do not extend it either. Raising a software cap would change an accepted range, not prove practical scalability or polynomial work.
 
 The next obligations are concrete:
 \begin{enumerate}
-\item Formalize a full bounded scan, its coverage, and termination; connect the implementation to that specification and count its actual expensive operations.
+\item Connect the implementations to the now-formalized finite searches, including encoded tables and shared initialization. Prove operational-cost semantics for a chosen implementation and its arithmetic primitives before assigning the model envelopes to its execution.
 \item Retain separate cold and warm measurements on a predeclared bounded synthetic workload, with CPU/timer metadata, repeated independent schedules, failures, and tails.
 \item Compare any implementation change against equally bounded classical controls, and report setup, online work, verification, and memory separately.
 \item A better asymptotic factoring claim must bound the total candidate or midpoint work by the proposed function of $L$. A cheap transition or a fixed periodic mask does not meet that obligation.
@@ -346,15 +369,18 @@ The paper, PDF, landing page, numerical audit, and evidence receipt are in
 \begin{center}\small\code{problems/rsa/papers/reverse-route-speed/}.\end{center}
 Run the accompanying numerical audit with:
 \begin{quote}\small\code{python problems/rsa/papers/reverse-route-speed/verify.py}\end{quote}
-This command checks existing benchmark records; it does not invoke the factor-recovery implementations. The distributed PDF is rendered from this LaTeX source by the companion \code{build\_pdf.py} using Pandoc and Typst. A full TeX installation can alternatively rebuild it with two ordinary \code{pdflatex paper.tex} passes; pagination may differ. The algorithm sources, benchmark raw record, written notes, and Lean project remain in their existing directories:
+This command checks existing benchmark records; it does not invoke the factor-recovery implementations. The distributed PDF is rendered from this LaTeX source by the companion \code{build\_pdf.py} using Pandoc and Typst. A full TeX installation can alternatively rebuild it with two ordinary \code{pdflatex paper.tex} passes; pagination may differ. The implementation evidence, shared formalization, and historical standalone project are available at:
 \begin{itemize}
 \item \code{problems/rsa/code/reverse-route-speed/}
 \item \code{problems/rsa/artifacts/reverse-route-speed/}
-\item \code{problems/rsa/lean/projects/reverse-route-speed/}
+\item \href{../../lean/RSA.lean}{\code{problems/rsa/lean/RSA.lean}}: shared main entry point.
+\item \href{../../lean/RSA/BoundedRecovery/README.md}{Bounded-recovery package README}: proof scope and reproduction.
+\item \href{../../lean/receipts/bounded-recovery.json}{\code{problems/rsa/lean/receipts/bounded-recovery.json}}: current proof receipt.
+\item \code{problems/rsa/lean/projects/reverse-route-speed/}: historical standalone project.
 \end{itemize}
 The raw compressed timing record has SHA-256
 \begin{quote}\footnotesize\code{7c4bf688b725c28e8b30d3b88b394e87cdea0902c9d7050ddc60b0c8453a1634}.\end{quote}
-The numerical audit records provenance and all recomputed comparisons in a machine-readable form. For stable external inspection, use the source snapshot cited in Section 1.
+The numerical audit records provenance and all recomputed comparisons in a machine-readable form. For stable inspection of the historical measurement evidence, use the source snapshot cited in Section 1. The current shared formalization has its separate proof receipt.
 
 \begin{thebibliography}{9}
 \bibitem{mckee} James McKee, \emph{Speeding Fermat's factoring method}, Mathematics of Computation 68 (228), 1729--1737, 1999. Section 5, p.~1733. DOI: \href{https://doi.org/10.1090/S0025-5718-99-01133-3}{10.1090/S0025-5718-99-01133-3}. Institutional record: \url{https://pure.royalholloway.ac.uk/en/publications/speeding-fermats-factoring-method/}.
@@ -363,6 +389,6 @@ The numerical audit records provenance and all recomputed comparisons in a machi
 \bibitem{release} Dom the Developer, \emph{Speed up bounded N-only recovery with affine traversal and a Fermat wheel}, repository pull request 310, December 2, 2026. \url{https://github.com/DomTheDeveloper/math/pull/310}. Source and evidence at \repo.
 \bibitem{costnote} Dom the Developer, \emph{Exact recovery certificates and traversal costs}, retained written proof note, December 2, 2026. \url{https://github.com/DomTheDeveloper/math/blob/8eb63422697f463ee6c6bc84f14cac7b2a7d7da3/problems/rsa/artifacts/reverse-route-speed/formal/COST_AND_SCOPE.md}.
 \bibitem{runaddendum} Dom the Developer, \emph{Actual run and prospective-protocol departures}, December 2, 2026. \url{https://github.com/DomTheDeveloper/math/blob/8eb63422697f463ee6c6bc84f14cac7b2a7d7da3/problems/rsa/artifacts/reverse-route-speed/benchmark/RUN_ADDENDUM.md}.
-\bibitem{leanreceipt} Dom the Developer, \emph{Reverse-route-speed Lean verification receipt}, December 2, 2026. \url{https://github.com/DomTheDeveloper/math/blob/8eb63422697f463ee6c6bc84f14cac7b2a7d7da3/problems/rsa/artifacts/reverse-route-speed/formal/lean-verification.json}.
+\bibitem{leanreceipt} Dom the Developer, \emph{Historical standalone reverse-route-speed Lean verification receipt}, December 2, 2026. \url{https://github.com/DomTheDeveloper/math/blob/8eb63422697f463ee6c6bc84f14cac7b2a7d7da3/problems/rsa/artifacts/reverse-route-speed/formal/lean-verification.json}.
 \end{thebibliography}
 \end{document}

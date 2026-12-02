@@ -2,20 +2,33 @@
 
 ## Faster Bounded Factor Recovery
 
-The separate [Lean 4.35.0 project](projects/reverse-route-speed/) adds
-**21 public arithmetic and invariant theorems**, with an
-[integrated verification receipt](../artifacts/reverse-route-speed/formal/lean-verification.json).
+The main [RSA.lean](RSA.lean) entry point now includes the complete shared
+[bounded-recovery formalization](RSA/BoundedRecovery/README.md), with
+**172 public theorems: 151 additions and 21 ported arithmetic certificates**.
+Four summary theorems are defined directly in the main file.
 
-- [AffineScan.lean](projects/reverse-route-speed/AffineScan.lean): six theorems for exact local affine residue, operand, product, and accumulator updates.
-- [DifferenceSquares.lean](projects/reverse-route-speed/DifferenceSquares.lean): fifteen theorems for classical difference-of-squares certificates, midpoint coordinates, parity, incremental gaps, a safe stop bound, and sound residue exclusion.
+- Exact recovery by both finite reference procedures from **`N` alone**, under
+  the same-width odd-prime promise; the modular inverse is constructed.
+- First-answer square-test domination of the 128-wheel over parity filtering,
+  exact periodic counts, and fixed-wheel linear-distance bounds.
+- Explicit separated-ratio lower bounds on the actual N-only reference scan's
+  square-test work, together with affine row and dyadic-tree count bounds.
+- The published arithmetic-model complexity envelopes, with explicit constants.
 
-The [code](../code/reverse-route-speed/) and
-[fixed experiments](../artifacts/reverse-route-speed/) compare faster
-affine-row traversal and a separate classical Fermat residue-wheel control
-through 32 product bits, passing only `N` to each solver. The full Python
-loops, wheel-table construction, and timings are separate computational
-evidence. No polynomial-time or cryptographic-scale factor recovery is
-claimed.
+[Verification receipt](receipts/bounded-recovery.json) ·
+[Full axiom audit](BoundedRecoveryAudit.lean) ·
+[Reproduce](verify_bounded_recovery.py) ·
+[Paper and PDF](../papers/reverse-route-speed/)
+
+The arithmetic charges do not certify operational costs for the Lean or Python
+programs. The finite correctness specifications, operation counts, and declared
+model are distinguished explicitly. Historical timings, wheel-table construction
+and prior-work attribution remain separate evidence. The
+[original standalone 21-theorem project](projects/reverse-route-speed/) and
+[its historical receipt](../artifacts/reverse-route-speed/formal/lean-verification.json)
+are preserved. The [code](../code/reverse-route-speed/) and
+[fixed experiments](../artifacts/reverse-route-speed/) are bounded below
+`2^32`; no polynomial-time or cryptographic-scale recovery is claimed.
 
 ## Euclidean Descent in Reverse Multiplication
 
@@ -70,6 +83,7 @@ With Elan installed, run these commands from this directory.
 ~~~sh
 lake build
 lake env lean Audit.lean
+lake env lean BoundedRecoveryAudit.lean
 lake env lean ToothAudit.lean
 ~~~
 

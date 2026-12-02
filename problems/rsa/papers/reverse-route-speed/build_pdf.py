@@ -122,7 +122,6 @@ def main() -> None:
     rendered = rendered.replace("block(inset: 2em)", "block(inset: (x: 1em, y: 0.7em))")
     rendered = rendered.replace("#block(inset: 1em)", "#block(inset: 0.45em)")
     rendered = rendered.replace("~◻", "~#box(width: 0.45em, height: 0.45em, stroke: 0.5pt)")
-    rendered = rendered.replace("\n= References\n", "\n#pagebreak()\n= References\n")
     styling = r'''
 #show link: set text(fill: rgb("174a72"))
 #show raw: set text(size: 8.5pt)

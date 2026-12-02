@@ -14,9 +14,9 @@ Complete orbit classification, a public seed with factor coverage, efficient jum
 
 [Paper and web page](papers/reverse-route-speed/) · [PDF](papers/reverse-route-speed/paper.pdf) · [LaTeX](papers/reverse-route-speed/paper.tex) · [Recomputed evidence](papers/reverse-route-speed/evidence.json)
 
-[Code](code/reverse-route-speed/) · [Fixed experiments and receipts](artifacts/reverse-route-speed/) · [Lean project](lean/projects/reverse-route-speed/) · [21-theorem verification receipt](artifacts/reverse-route-speed/formal/lean-verification.json)
+[Code](code/reverse-route-speed/) · [Fixed experiments and receipts](artifacts/reverse-route-speed/) · [Main Lean file](lean/RSA.lean) · [Proof scope](lean/RSA/BoundedRecovery/README.md) · [172-theorem verification receipt](lean/receipts/bounded-recovery.json)
 
-Faster affine-row traversal is evaluated alongside a separate classical Fermat residue-wheel control. The fixed synthetic experiments extend through **32 product bits**, with only `N` passed to each solver. The **21 new Lean theorems** establish arithmetic identities and local invariants; complete program timings are separate computational evidence. No polynomial-time or cryptographic-scale factor recovery is claimed.
+Faster affine-row traversal is evaluated alongside a separate classical Fermat residue-wheel control. The fixed synthetic experiments extend through **32 product bits**, with only `N` passed to each solver. The **172 public Lean theorems** (151 additions and 21 ported certificates) are imported by the main file and prove finite N-only recovery, square-test comparison, wheel limits and declared arithmetic-model bounds. Program cost correspondence and timings remain separate from these proofs. No polynomial-time or cryptographic-scale factor recovery is claimed.
 
 ## Euclidean Descent in Reverse Multiplication
 
