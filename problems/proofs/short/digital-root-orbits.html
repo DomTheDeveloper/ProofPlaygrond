@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The cycles of two digital-root power maps | Mathematics work</title>
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/proofs/short/digital-root-orbits.html">
+<link rel="stylesheet" href="../proofs.css"><style>
+@media print{@page{size:Letter;margin:.7in .8in}body{font:11.5pt/1.4 'DejaVu Serif',serif}h1{font-size:23pt}.steps li{margin:.65em 0}.note footer{font-size:9pt}.screen{display:none}}
+</style></head><body class="note">
+<nav><a href="../../../">Mathematics work</a> &nbsp; / &nbsp; <a href="../">Proofs and formalizations</a></nav>
+<main><header><p class="meta">Decimal digits · OEIS A113018 and A113019</p><h1>The cycles of two digital-root power maps</h1></header>
+<ul class="steps">
+<li><strong>Statement.</strong> Let <i>d</i> be the decimal length of <i>n</i> and <i>r</i> its digital root, with <i>d</i>(0) = 1 and <i>r</i>(0) = 0. Every orbit of <i>F</i>(<i>n</i>) = <i>r</i><sup><i>d</i></sup> reaches a fixed point or the cycle 16 ↔ 49. Every orbit of <i>G</i>(<i>n</i>) = <i>d</i><sup><i>r</i></sup> reaches a fixed point or the cycle 43046721 ↔ 134217728.</li>
+<li><strong>Endpoints.</strong> The fixed points of <i>F</i> are the ten digits, 2401, the powers 8<sup><i>j</i></sup> for <i>j</i> = 3, 5, 7, 9, and 9<sup><i>j</i></sup> for 2 ≤ <i>j</i> ≤ 21. The fixed points of <i>G</i> are 1, 32 and 387420489. Substitution verifies the fixed points and both arrows of each cycle. For example, 43046721 has eight digits and digital root nine, giving 8<sup>9</sup> = 134217728. This has nine digits and digital root eight, giving 9<sup>8</sup> = 43046721.</li>
+<li><strong>Descent.</strong> For <i>d</i> ≥ 22, both outputs are smaller than 10<sup><i>d</i>−1</sup> ≤ <i>n</i>. For <i>F</i>, this follows from 9<sup>22</sup> &lt; 10<sup>21</sup> and 9 &lt; 10. For <i>G</i>, start with 22<sup>9</sup> &lt; 10<sup>21</sup>. Increasing <i>d</i> by one multiplies <i>d</i><sup>9</sup> by (1 + 1/<i>d</i>)<sup>9</sup> ≤ (5/4)<sup>9</sup> &lt; 10. The inequality persists, and <i>d</i><sup><i>r</i></sup> ≤ <i>d</i><sup>9</sup>. Thus iteration must reach a number of at most 21 digits.</li>
+<li><strong>Exhaust the remaining states.</strong> For each 1 ≤ <i>d</i> ≤ 21 and 0 ≤ <i>r</i> ≤ 9, start at <i>x</i> = <i>r</i><sup><i>d</i></sup> and apply <i>F</i> six times. In every case the output belongs to its endpoint list above, including its two-cycle. Starting at <i>x</i> = <i>d</i><sup><i>r</i></sup> and applying <i>G</i> twelve times gives the corresponding result. These 210 checks per map can be reproduced using the decimal length of each iterate and <i>r</i>(<i>x</i>) = 1 + ((<i>x</i> − 1) mod 9) for <i>x</i> &gt; 0. The Lean tables check both loops in full.</li>
+<li><strong>Completeness.</strong> Every starting integer reaches a listed endpoint, and its future orbit then stays on the fixed point or the indicated pair. A point on any other cycle could never reach one of these endpoints.</li>
+</ul></main>
+<footer><p>Maps by Alexandre Wajnberg. Ivan N. Ianakiev gave the fixed points of <i>F</i> in A246605. Kenta Kitamura identified 9<sup>9</sup> for <i>G</i>, and Kuberwastaken’s c5-k4 records its three fixed points. Orbit proof and Lean formalization by Dominic Aziz Dabish with Codex.</p>
+<div class="links"><a href="https://oeis.org/A113018">A113018</a><a href="https://oeis.org/A113019">A113019</a><a href="https://oeis.org/A246605">A246605</a><a href="https://github.com/Kuberwastaken/c5-k4">Prior fixed-point classification</a><a href="../lean/DigitalRootOrbits.lean">Lean proof</a><a href="../verification.json">Verification record</a></div>
+<p class="screen"><a href="digital-root-orbits.pdf">Download the one-page proof (PDF)</a></p></footer></body></html>
