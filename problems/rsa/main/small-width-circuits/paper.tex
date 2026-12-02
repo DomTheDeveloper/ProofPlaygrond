@@ -1,0 +1,320 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.86in,top=.82in,bottom=.84in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tabularx,array,xcolor,fancyhdr,xurl,hyperref}
+\definecolor{ink}{HTML}{19323C}\definecolor{accent}{HTML}{00685F}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,pdftitle={Exact Small Circuits and Lower Bounds for Reversible Prime Multiplication},pdfauthor={Dom the Developer},pdfsubject={Exact synthesis on a finite prime-pair promise}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\sffamily MATHEMATICS WORK}\rhead{\small\sffamily REVERSIBLE PRIME MULTIPLICATION}\cfoot{\small\thepage}
+\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}\linespread{1.035}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\LN}{L_{\mathrm{NCT}}}\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\repo}[2]{\href{https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/main/small-width-circuits/#1}{\texttt{#2}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+{\color{accent}\small\sffamily EXACT CIRCUIT SYNTHESIS \hfill 2 DECEMBER 2026}\par\vspace{8pt}
+{\color{ink}\huge\bfseries\sffamily Exact Small Circuits and Lower Bounds for Reversible Prime Multiplication\par}\vspace{9pt}
+{\large\sffamily Dom the Developer}\par
+{\small\sffamily \href{https://domthedeveloper.com/}{domthedeveloper.com} \quad @domthedeveloper}\par\vspace{6pt}
+\begin{abstract}
+We study reversible circuits that map the packed pair $2^np+q$ to the product $pq$ for every prime pair $2\le q<p<2^n$. The circuit has exactly $2n$ data wires, uses positive-control NOT, CNOT and Toffoli gates, and has unit sequential gate cost; values outside the promise are unspecified. The minimum gate counts at slot widths two and three are exactly one and eight. At width four the verified interval is eleven to forty gates. We also prove that every such circuit at width $n\ge3$ requires at least $2n$ gates. The finite lower bounds use computational exhaustion with a complete state representation and sound pruning. The companion Lean development checks circuit correctness, inverse compositions and finite mask identities; it does not formalize exhaustive optimality or the full all-width bound. Explicit schedules and archived verification records make these distinctions reproducible. No uniformly generated polynomial-size circuit family is established.
+\end{abstract}
+
+\section{The optimization model and results}
+Fix $n\ge2$ and define
+\[
+ \mathcal P_n=\{(p,q):p,q\text{ prime},\ 2\le q<p<2^n\},\qquad
+ E_n(p,q)=2^np+q.
+\]
+Each operand occupies an $n$-bit slot, with leading zeros allowed. The number of promised pairs is $m_n=\binom{\pi(2^n)}2$. The promise includes the prime two and unequal actual bit lengths. It differs from requiring two odd primes each of exactly $n$ bits.
+
+Bit zero is least significant. A gate $G(t;A)$ has target $t$ and a set $A$ of zero, one or two distinct other wires. It updates
+\[
+ b_t\longleftarrow b_t\xor\bigwedge_{a\in A}b_a
+\]
+and leaves every other bit unchanged; the empty conjunction is one. These are NOT, CNOT and ordinary positive-control Toffoli gates. Every gate is an involution because the target is not a control.
+
+A circuit is a fixed gate sequence on exactly $2n$ data wires, with no additional data wires. Its cost is its number of gates. It must satisfy
+$C_n(E_n(p,q))=pq$ on $\mathcal P_n$, while all other values are unspecified. The quantity $\LN(n)$ minimizes over all such circuits and all permissible completions on the other words. The externally stored gate schedule and controller are separate resources; gate count alone does not charge their construction.
+
+\begin{center}\small
+\begin{tabular}{rrrl}\toprule
+Slot width & Wires & Promised pairs & Proved result\\\midrule
+2 & 4 & 1 & $\LN(2)=1$\\
+3 & 6 & 6 & $\LN(3)=8$\\
+4 & 8 & 15 & $11\le\LN(4)\le40$\\
+$n\ge3$ & $2n$ & $m_n$ & $\LN(n)\ge2n$\\\bottomrule
+\end{tabular}\end{center}
+Changing the gate basis, adding negative controls or ancillary wires, or minimizing parallel depth gives a different problem. No minimum Toffoli-count or minimum-depth result is asserted.
+
+\section{Classical existence and the contribution here}
+Exact synthesis and partially specified reversible functions are established subjects. Shende et al. prove that every even permutation has a NOT/CNOT/Toffoli implementation without temporary storage, and study optimal finite synthesis \cite{shende}. Gro{\ss}e et al. treat exact synthesis with unspecified outputs \cite{grosse}; their elementary quantum gate metric differs from the present NCT metric.
+
+\begin{proposition}[Finite existence]
+Every width $n\ge2$ admits a $2n$-wire NCT circuit satisfying the promise.
+\end{proposition}
+\begin{proof}
+Unique factorization makes $E_n(p,q)\mapsto pq$ injective: equal products give the same unordered prime pair, and $p>q$ fixes its order. An injection between equally sized subsets of a finite set extends to a permutation by a bijection between the complements. At least two inputs are unspecified, including zero and one. If an extension is odd, exchanging its output assignments at two such inputs changes the parity without affecting any promised value. Apply the even-permutation synthesis theorem of Shende et al. on $2n\ge4$ wires.
+\end{proof}
+This is a direct classical consequence. The results below concern the exact prime-promise instance, its small optima, a uniform target-count obstruction and bounded certificates. Finite existence alone supplies no polynomial size or construction-time bound.
+
+\section{A lower bound at every width}
+A position is \emph{active} if its input bit differs from its required output bit on at least one promised pair.
+\begin{lemma}[Active positions]
+For $n\ge3$, exactly positions $1,\ldots,2n-1$ are active. Thus any implementation using gates with one target needs at least $2n-1$ gates.
+\end{lemma}
+\begin{proof}
+The larger prime $p$ is odd, so the least significant product bit is $q_0$, equal to the least significant input bit. Position zero is not active. The other positions have witnesses as follows.
+
+For $j=1$, take $(7,3)$: bit one of $q$ is one and bit one of $21$ is zero. For $2\le j\le n-1$, choose $q=2$ and a prime $2^{j-1}<p<2^j$. The input bit $j$ is zero while bit $j$ of $2p$ is one. At $j=n$, use $(3,2)$: the input bit is the least significant bit of $p$, equal to one, while $6<2^n$.
+
+For $j=n+t$, $1\le t\le n-1$, choose $q=2$ and a prime $2^t<p<2^{t+1}$. The input bit is $p_t=1$, whereas $2p<2^{n+1}\le2^{n+t}$ gives output bit zero. Bertrand's postulate supplies these primes. Its upper inequality is strict because the endpoint $2m$ is a power of two at least four and hence composite. Every witness meets the promise. Each active bit must be targeted at least once.
+\end{proof}
+
+\begin{theorem}[Positive-control obstruction]\label{thm:linear}
+For every $n\ge3$, $\LN(n)\ge2n$. The same bound holds for one-target gates with any number of positive controls.
+\end{theorem}
+\begin{proof}
+Use the ordered six-pair subset
+$(3,2),(5,2),(7,2),(5,3),(7,3),(7,5)$ at every width. Encode a six-row column as the integer whose bit $r$ is its value on row $r$, starting at zero. The columns are
+\begin{center}\begin{tabular}{lrrrrrr}\toprule
+Quantity & Bit 0 & Bit 1 & Bit 2 & Bit 3 & Bit 4 & Bit 5\\\midrule
+$q$ &56&31&32&0&0&0\\
+$p$ &63&53&62&0&0&0\\
+$pq$ &56&47&29&14&16&32\\\bottomrule
+\end{tabular}\end{center}
+All omitted higher columns are zero. The three input $p$ columns are at positions $n,n+1,n+2$.
+
+If a circuit had at most $2n-1$ gates, the lemma would force exactly one gate on each active target and none on position zero. Before the unique update of position two, every other column would be either its original or its final column. Position two requires flip mask $32\xor29=61$. Among all original and final columns, only $63$ contains every one-bit of $61$. Every control in a positive conjunction equal to $61$ would therefore have to be $63$, whose conjunction is $63$, not $61$. The empty conjunction is also $63$. The required update is impossible, proving the bound.
+\end{proof}
+The proof uses the prime two and padded slots. It does not assert the same bound for the narrower promise of two odd primes each of exactly $n$ bits. Its conjunction argument also does not cover negative or arbitrary Boolean controls. This linear obstruction remains compatible with polynomial circuit families.
+
+\section{Two exact small optima}
+\begin{theorem}\label{thm:two}
+$\LN(2)=1$.
+\end{theorem}
+\begin{proof}
+The only promised pair is $(3,2)$, packed as $14=1110_2$, with product $6=0110_2$. A NOT at position three works. Zero gates leave $14$ unchanged and cannot satisfy the promise.
+\end{proof}
+
+\begin{theorem}[Computationally exhaustive optimum]\label{thm:three}
+For the stated model, $\LN(3)=8$.
+\end{theorem}
+\begin{proof}
+The schedule and all promised executions in Tables~\ref{tab:eight}--\ref{tab:traces} establish the upper bound. Section~\ref{sec:complete} proves completeness of the bounded exhaustive search; its archived run at budget seven returns UNSAT, excluding every allowed schedule of at most seven gates. Together these establish equality. The exclusion is computational exhaustion with a written correctness argument, not a Lean kernel proof of optimality.
+\end{proof}
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{rrcl}\toprule
+Step&Target&Positive controls&Type\\\midrule
+1&3&$1,5$&Toffoli\\2&2&$1,4$&Toffoli\\3&5&none&NOT\\4&1&$0,4$&Toffoli\\5&5&$3,4$&Toffoli\\6&3&$1$&CNOT\\7&4&$1,2$&Toffoli\\8&2&$0,1$&Toffoli\\\bottomrule
+\end{tabular}
+\caption{An optimal six-wire schedule; every gate uses current wire values.}\label{tab:eight}
+\end{table}
+\begin{table}[htbp]\centering\small
+\begin{tabular}{crrrrrrrrr}\toprule
+$(p,q)$&Input&1&2&3&4&5&6&7&8\\\midrule
+$(3,2)$ & 26 & 26 & 30 & 62 & 62 & 30 & 22 & 6 & 6 \\
+$(5,2)$ & 42 & 34 & 34 & 2 & 2 & 2 & 10 & 10 & 10 \\
+$(5,3)$ & 43 & 35 & 35 & 3 & 3 & 3 & 11 & 11 & 15 \\
+$(7,2)$ & 58 & 50 & 54 & 22 & 22 & 22 & 30 & 14 & 14 \\
+$(7,3)$ & 59 & 51 & 55 & 23 & 21 & 21 & 21 & 21 & 21 \\
+$(7,5)$ & 61 & 61 & 61 & 29 & 31 & 63 & 55 & 39 & 35 \\
+\bottomrule\end{tabular}
+\caption{Complete decimal-word traces of Table~\ref{tab:eight}; column eight is $pq$.}\label{tab:traces}
+\end{table}
+The stored name is \texttt{n3-column-witness}. Another stored eight-gate witness uses five Toffoli and three CNOT gates; no optimality of that gate-type distribution is claimed. Reversing a schedule implements its inverse on every word because its gates are involutions.
+
+\section{Completeness of the exhaustive exclusions}\label{sec:complete}
+\subsection{Exact promise states}
+Let there be $m$ promised rows and $w=2n$ wires. Store a state as
+$C=(c_0,\ldots,c_{w-1})$, where bit $r$ of the $m$-bit integer $c_j$ records wire $j$ on execution $r$. This exactly transposes the table of current promised words. A gate acts by
+\[
+ c_t\longleftarrow c_t\xor\bigwedge_{a\in A}c_a,
+\]
+with the empty conjunction equal to the all-ones $m$-bit mask. No other column changes.
+
+\begin{lemma}[State sufficiency]
+If two prefixes have the same column tuple, any common suffix gives the same result on every promised input. Feasibility of a suffix depends only on the tuple and remaining budget.
+\end{lemma}
+\begin{proof}
+The next gate applies the same operation to equal tuples; induction on the suffix length proves the claim. Unpromised words impose no endpoint constraints, and every candidate gate sequence is already a permutation of the full word space.
+\end{proof}
+For every target the checker enumerates each control subset of size at most two excluding that target. There are
+\[
+ w\left(1+(w-1)+\binom{w-1}{2}\right)
+\]
+gates: $28$, $96$ and $232$ for four, six and eight wires. Bit zero remains an available target; it is not prohibited as temporary workspace.
+
+\subsection{Sound pruning}
+Let $F$ be the final tuple and $h(C)=|\{j:c_j\ne F_j\}|$.
+\begin{lemma}[Remaining-gate bound]
+Every completion requires at least $h(C)$ gates.
+\end{lemma}
+\begin{proof}
+Each differing column must be targeted. A gate changes only one column.
+\end{proof}
+\begin{lemma}[Deleting a zero-effect gate]
+A gate whose flip mask vanishes on every promised row can be deleted without changing any promised final value.
+\end{lemma}
+\begin{proof}
+The gate leaves the tuple unchanged. State sufficiency gives the same suffix behavior. Deletion preserves a length-at-most budget, even though unpromised behavior can change.
+\end{proof}
+\begin{lemma}[Caching completed failure]
+Once every continuation of $C$ within budget $B$ has failed, the same state can be rejected at every $B'\le B$.
+\end{lemma}
+\begin{proof}
+A sequence of length at most $B'$ is also a sequence of length at most $B$. State sufficiency makes the prefix irrelevant.
+\end{proof}
+
+\subsection{Complete recursive procedure}
+The failure map starts empty. An entry is inserted only after all possible continuations at its budget have failed.
+\begin{quote}\small\begin{verbatim}
+Visit(C, B):
+    if C == F: return SAT
+    if h(C) > B: return UNSAT
+    if failure[C] exists and failure[C] >= B: return UNSAT
+    for every allowed NCT gate g:
+        Cnext = apply(g, C)
+        if Cnext == C: continue
+        if h(Cnext) > B - 1: continue
+        if Visit(Cnext, B - 1) == SAT: return SAT
+    failure[C] = max(previous failure[C], B)
+    return UNSAT
+\end{verbatim}\end{quote}
+An absent previous entry is ignored in the maximum. A non-goal state with budget zero has $h(C)\ge1$, so the procedure returns before subtracting one.
+
+\begin{proposition}[Soundness and completeness]
+The procedure returns SAT exactly when a permitted gate sequence of length at most $B$ takes $C$ to $F$.
+\end{proposition}
+\begin{proof}
+A SAT path consists of actual gates ending at $F$, proving soundness. For completeness, induct on the remaining budget. A goal is accepted immediately. In a non-goal state a satisfying sequence cannot be excluded by the mismatch bound. Remove any leading zero-effect gates. The first remaining gate occurs in the complete enumeration, and its suffix is a completion within budget $B-1$. The child therefore survives the mismatch bound and is accepted by induction. Each cache entry denotes an already fully explored failure at an equal or greater budget, so the failure-caching lemma applies. Inserting entries only after all children fail preserves this invariant. Budgets strictly decrease, ensuring termination.
+\end{proof}
+
+\subsection{Concrete representation and records}
+The C++17 checker restricts $n$ to two, three or four. The entire tuple uses respectively $4$, $36$ or $120$ bits in an unsigned 128-bit word. At width four each of eight columns has fifteen bits; the highest occupied bit is $119$. Target XORs stay within their columns. The at-most-eight-bit control mask excludes the target and has population count at most two.
+
+The unordered map retains and compares the complete 128-bit key. Its hash selects a bucket only, so hash collisions cannot merge states. Unsigned arithmetic in the hash may wrap without affecting equality. The mismatch count is updated by subtracting the old target mismatch and adding the new one; the early bound check prevents budget underflow.
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Excluded schedules&Calls&Expanded&Gate transitions&Cached states\\\midrule
+$n=3$, length $\le7$&8,190&2,826&271,296&2,776\\
+$n=4$, length $\le10$&4,617,141&1,823,157&422,972,424&1,809,379\\\bottomrule
+\end{tabular}\end{center}
+These are archived exact counts, not new publication-time benchmarks. The source and frozen records are \repo{exhaustive_nct.cpp}{exhaustive\_nct.cpp}, \repo{exhaustive-results.json}{exhaustive-results.json}, and \repo{independent-exhaustive-replay.json}{independent-exhaustive-replay.json}. The last records an independent replay of source SHA-256
+\begin{center}\footnotesize\ttfamily
+bde646c4ec3c035815e1ae24fe97c82d1\\
+841e3d5df72bb87d1885376564d24f2
+\end{center}
+(concatenate the lines). Compilation, search and full-process times are separately recorded. Two SMT encodings corroborate the three-bit exclusion; they are not dependencies of this C++ proof. Timeouts are UNKNOWN and do not supply exclusions.
+
+\section{The width-four interval and an extension}
+\begin{theorem}\label{thm:four}
+$11\le\LN(4)\le40$.
+\end{theorem}
+\begin{proof}
+The complete search at budget ten gives the lower bound. Appendix~\ref{app:forty} gives forty allowed gates and all fifteen promised mappings, establishing the upper bound. The exact optimum inside this interval remains unresolved.
+\end{proof}
+\begin{proposition}[Inheriting old pairs]
+An $n$-slot circuit can retain all old-pair mappings at width $n+1$ with $3n$ additional NCT gates, on the new $2n+2$ data wires.
+\end{proposition}
+\begin{proof}
+For an old pair $p,q<2^n$, new input positions $n$ and $2n+1$ are zero. The $n$ adjacent swaps
+$(n,n+1),(n+1,n+2),\ldots,(2n-1,2n)$ move the low-field zero to position $2n$, shifting the old $p$ field down one place. The lowest $2n$ bits now contain $E_n(p,q)$, with two high zeros. Apply the old circuit on those low wires. Its product fits there. Each swap takes three CNOT gates.
+\end{proof}
+At the three-to-four transition this is a seventeen-gate seed. Its six old-pair mappings are correct, but its new-pair behavior is unconstrained. The stored seed maps $(11,2)$, packed as $178$, to $134$ rather than $22$. The forty-gate witness adds a twenty-three-gate correction which fixes all six old product states and handles all nine new pairs. The stored record checks each macro on all $256$ words, all promised mappings and both complete inverse compositions. This is one finite extension.
+
+For a proposed uniform family, a proved recurrence
+\[
+ G(n+1)\le G(n)+3n+C(n),\qquad C(n)=O(n^k),
+\]
+would give $G(n)=O(n^{\max(2,k+1)})$ for $k\ge0$. Uniformity also requires polynomial-time generation of the corrections. The finite extension proves neither bound. A complete computation analysis would additionally charge gate addressing and circuit-description storage.
+
+\section{A separate word-transposition optimum}
+An unrestricted word transposition swaps two complete word labels; it is not a unit-cost NCT gate.
+\begin{theorem}
+The minimum number of unrestricted word transpositions in a permutation extending the promise is $m_n$. Among even extensions it is $m_n+(m_n\bmod2)$.
+\end{theorem}
+\begin{proof}
+The prescribed map is injective and strictly decreases every word label:
+$E_n(p,q)-pq=p(2^n-q)+q>0$. Thus its graph consists of disjoint directed chains. Close each chain separately. A chain of $r$ required edges becomes a cycle of $r+1$ vertices and takes $r$ transpositions, attaining total $m_n$.
+
+Every cycle of any completion containing required edges must also contain an unspecified edge, or the prescribed graph would contain a cycle. A cycle with $r$ required edges therefore has length at least $r+1$ and needs at least $r$ transpositions. Summing the standard cycle-length formula proves the lower bound. An even extension must have an even transposition count. If $m_n$ is odd, swapping the unused words zero and one after the chain completion changes the parity and attains $m_n+1$.
+\end{proof}
+The respective unrestricted counts at widths two, three and four are $1,6,15$; the even counts are $2,6,16$. An NCT gate performs multiple word transpositions in parallel and is even on at least four wires. These counts are a separate metric, not gate or factoring-time bounds.
+
+\section{Formal verification and reproducibility}
+The Std-only \repo{lean/SmallWidthCircuits.lean}{SmallWidthCircuits.lean} is accompanied by a Lean 4.35.0 audit of fourteen theorem declarations. It reports no admitted proofs or new axioms. Standard logical dependencies include \texttt{propext} and \texttt{Quot.sound} where used. It checks:
+\begin{itemize}
+\item the two-bit forward and backward values and failure of the empty circuit;
+\item validity of the chosen eight-gate schedule and all six promised forward and backward values;
+\item both inverse compositions on all sixty-four six-wire words;
+\item the finite column-mask arithmetic used in Theorem~\ref{thm:linear}.
+\end{itemize}
+The exhaustive optimality exclusions, complete Bertrand-based deduction and a uniform polynomial construction are outside that Lean file. The receipt is \repo{lean/SmallWidthCircuits.verification.json}{SmallWidthCircuits.verification.json}. Mathlib documents a formal Bertrand theorem \cite{bertrand}; this Std-only companion does not import that development.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Artifact&Role\\\midrule
+\repo{circuits.json}{circuits.json}&Exact stored gate schedules.\\
+\repo{circuit-verification.json}{circuit-verification.json}&Full-word checks, promised mappings and complete traces.\\
+\repo{exhaustive_nct.cpp}{exhaustive\_nct.cpp}&Bounded enumerator without a SAT/SMT dependency.\\
+\repo{exhaustive-results.json}{exhaustive-results.json}&Frozen source hashes, counts, tool versions and timings.\\
+\repo{seeded-extension.json}{seeded-extension.json}&Seventeen-gate seed, correction and finite checks.\\
+\repo{PROOFS.md}{PROOFS.md}&Written proof and implementation-audit notes.\\\bottomrule
+\end{tabularx}\end{center}
+
+The reproduction entry point \repo{run_checks.py}{run\_checks.py} requires Python 3 and a C++17 compiler with unsigned 128-bit support. It reproduces the bounded exclusions and simulates stored witnesses. The optional SMT checks use Z3 (recorded version 5.4.1). The formal audit is \repo{lean/verify.py}{lean/verify.py}, with pinned Lean 4.35.0. These are absolute artifact links, independent of the manuscript's local folder.
+
+The conclusions are exact bounded results and a general linear obstruction in the specified model. A uniform construction with proved size and generation cost remains open. Prepared with AI assistance. Public byline: Dom the Developer.
+
+\begin{thebibliography}{9}\small
+\bibitem{shende}V. V. Shende, A. K. Prasad, I. L. Markov and J. P. Hayes. \emph{Synthesis of Reversible Logic Circuits}. IEEE Trans. Computer-Aided Design of Integrated Circuits and Systems 22(6) (2003), 710--722. \href{https://arxiv.org/abs/quant-ph/0207001}{Author version}; \href{https://doi.org/10.1109/TCAD.2003.811448}{doi:10.1109/TCAD.2003.811448}.
+\bibitem{grosse}D. Gro{\ss}e, R. Wille, G. W. Dueck and R. Drechsler. \emph{Exact Synthesis of Elementary Quantum Gate Circuits for Reversible Functions with Don't Cares}. 38th International Symposium on Multiple Valued Logic (2008). \href{https://ics.jku.at/files/2008_ismvl_sat_syn_elem_rev_gates.pdf}{Author copy}; \href{https://doi.org/10.1109/ISMVL.2008.42}{doi:10.1109/ISMVL.2008.42}.
+\bibitem{bertrand}The mathlib community. \emph{Mathlib.NumberTheory.Bertrand}: Bertrand's postulate. \href{https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/Bertrand.html}{Formal source documentation}. Background attribution, not a dependency of the Std-only companion.
+\end{thebibliography}
+
+\clearpage\appendix
+\section{The complete forty-gate witness}\label{app:forty}
+The following is the stored \texttt{n4-seeded-extension}. Read steps 1--20 in the left group, then 21--40 in the right. A dash means no controls. Steps 1--9 are three packing swaps; steps 10--17 are Table~\ref{tab:eight}; steps 18--40 form the correction. Counts: three NOT, fourteen CNOT and twenty-three Toffoli gates.
+\begin{center}\small\begin{tabular}{rrcrrc}\toprule
+Step&Target&Controls&Step&Target&Controls\\\midrule
+1 & 3 & 4 & 21 & 2 & 6 \\
+2 & 4 & 3 & 22 & 5 & 4,6 \\
+3 & 3 & 4 & 23 & 6 & 4,5 \\
+4 & 4 & 5 & 24 & 1 & -- \\
+5 & 5 & 4 & 25 & 4 & 1,5 \\
+6 & 4 & 5 & 26 & 1 & -- \\
+7 & 5 & 6 & 27 & 4 & 1,6 \\
+8 & 6 & 5 & 28 & 6 & 1,4 \\
+9 & 5 & 6 & 29 & 2 & 1,4 \\
+10 & 3 & 1,5 & 30 & 3 & 1,4 \\
+11 & 2 & 1,4 & 31 & 2 & 0,1 \\
+12 & 5 & -- & 32 & 5 & 4,2 \\
+13 & 1 & 0,4 & 33 & 2 & 0,1 \\
+14 & 5 & 3,4 & 34 & 5 & 4,2 \\
+15 & 3 & 1 & 35 & 4 & 2,5 \\
+16 & 4 & 1,2 & 36 & 3 & 2,5 \\
+17 & 2 & 0,1 & 37 & 6 & 3,5 \\
+18 & 6 & 7 & 38 & 5 & 2,6 \\
+19 & 7 & 6 & 39 & 4 & 2,6 \\
+20 & 3 & 6 & 40 & 2 & 4,5 \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{rrrrr}\toprule
+$p$&$q$&Packed input $16p+q$&Output&Required $pq$\\\midrule
+3 & 2 & 50 & 6 & 6 \\
+5 & 2 & 82 & 10 & 10 \\
+5 & 3 & 83 & 15 & 15 \\
+7 & 2 & 114 & 14 & 14 \\
+7 & 3 & 115 & 21 & 21 \\
+7 & 5 & 117 & 35 & 35 \\
+11 & 2 & 178 & 22 & 22 \\
+11 & 3 & 179 & 33 & 33 \\
+11 & 5 & 181 & 55 & 55 \\
+11 & 7 & 183 & 77 & 77 \\
+13 & 2 & 210 & 26 & 26 \\
+13 & 3 & 211 & 39 & 39 \\
+13 & 5 & 213 & 65 & 65 \\
+13 & 7 & 215 & 91 & 91 \\
+13 & 11 & 219 & 143 & 143 \\
+\bottomrule\end{tabular}\end{center}
+These fifteen rows exhaust all descending distinct prime pairs below sixteen. The companion verification record covers all $256$ words. Each gate is reversible independently of that finite check. The record also supplies the complete intermediate traces.
+\end{document}

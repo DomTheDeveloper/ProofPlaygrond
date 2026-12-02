@@ -1,8 +1,9 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=.86in,top=.81in,bottom=.84in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr,hyperref}
 \definecolor{ink}{HTML}{19323C}\definecolor{accent}{HTML}{00685F}
-\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={What Survives the Product?},pdfauthor={Dom the Developer}}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Sharp Power-Sum Congruences on Product Fibers},pdfauthor={Dom the Developer},pdfsubject={Exact local moduli and all-degree saturation}}
 \pagestyle{fancy}\fancyhf{}\lhead{\small\sffamily MATHEMATICS WORK}\rhead{\small\sffamily POWER SUMS AND FACTORIZATION}\cfoot{\small\thepage}
 \linespread{1.035}\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
 \newcommand{\head}[1]{{\color{ink}\huge\bfseries\sffamily #1}\par\vspace{3pt}}
@@ -14,9 +15,38 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \begin{document}
 {\color{accent}\small\sffamily COMPUTATIONAL NUMBER THEORY \hfill 30 NOVEMBER 2026}\par\vspace{6pt}
-\head{What Survives the Product?}
-{\Large\sffamily Sharp power-sum residues and certified sawtooth decisions}\par
-{\small\sffamily @domthedeveloper}\par
+\head{Sharp Power-Sum Congruences\\on Product Fibers}
+{\Large\sffamily Exact local moduli and all-degree saturation}\par\vspace{7pt}
+{\large\sffamily Dom the Developer}\par
+{\small\sffamily \href{https://domthedeveloper.com/}{domthedeveloper.com} \quad @domthedeveloper}\par\vspace{7pt}
+\topic{Abstract}
+Fix an integer $N\ge2$. For each degree $k\ge1$, we determine the largest modulus coprime to $N$ on which the power sum $u^k+v^k$ is constant over all local unit pairs satisfying $uv=N$. The formula gives exact prime-power exponents, including the dyadic cases, and witnesses show that every exponent is sharp. We then characterize the simultaneous constraints on a proposed sum $s$. At each odd prime $\ell\nmid N$, every forced degree test is equivalent to the single condition that $s^2-4N$ be a square modulo $\ell^2$, with zero included. At two, degrees one and two suffice. Thus an infinite family of degree conditions has an exact finite description at each local prime.
+
+\topic{The central statements}
+Let $D_0(s,N)=2$, $D_1(s,N)=s$ and
+$D_{k+2}(s,N)=sD_{k+1}(s,N)-ND_k(s,N)$.
+Theorem 1 explicitly determines $M_k(N)=\prod_{\ell\nmid N}\ell^{E_\ell(k,N)}$ and proves
+\[
+ u^k+v^k\equiv1+N^k\pmod m\text{ for every unit pair }uv=N
+ \quad\Longleftrightarrow\quad m\mid M_k(N),
+\]
+where $m$ is coprime to $N$ and the pair equation is taken modulo $m$.
+Theorem 2 proves, for each odd prime $\ell\nmid N$,
+\[
+ \boxed{\begin{gathered}
+ D_k(s,N)\equiv1+N^k\pmod{\ell^{E_\ell(k,N)}}\quad\text{for all }k\ge1\\
+ \Longleftrightarrow\quad s^2-4N\text{ is a square modulo }\ell^2.
+ \end{gathered}}
+\]
+The proofs include singular discriminants, where lifting a nonzero square is insufficient. A concrete example separates this family from direct tests at higher prime powers.
+
+\topic{Contribution and scope}
+The Dickson-polynomial representation is classical [1]. Modular-hyperbola sieving and the prime-power survivor counts used in the application are prior work [2]. The focus here is the sharp forced-modulus classification and the exact saturation of this particular power-sum family. The fixed-divisor viewpoint provides broader context [4]. No claim of priority for Dickson identities, quadratic-residue screening, or the local survivor counts is made.
+
+The arithmetic theorems hold without a semiprime promise. Interpreting $u,v$ as the two integer factors uses that additional promise. The application and timing records below are retained as bounded computational evidence; they do not establish polynomial-time factoring or a general factoring-exponent improvement. The universal statements are proved in the text, separately from the archived finite checks.
+
+\newpage
+\head{An explicit quadratic example}
 \topic{A factor measurement available from the product}
 Let $q<p$ be distinct primes, $N=pq$, $b=\lfloor\log_2 N\rfloor+1$, $S=p+q$ and $G=p-q$. If $q>3$, then $p^2-1$ and $q^2-1$ are both divisible by 24. Thus
 \[
@@ -86,7 +116,7 @@ Writing $P_k=p^k+q^k$ gives
 \[
  (p^k\pm q^k)^2=P_{2k}\pm2N^k\equiv(1\pm N^k)^2\pmod{M_{2k}(N)}.
 \]
-Adding a public value on the fiber preserves its maximal modulus. At $k=1$ this gives the two squares on page 1. For $\gcd(N,6)=1$, both reduce from $r=N\bmod1440$ with $M=M_2(r)$,
+Adding a public value on the fiber preserves its maximal modulus. At $k=1$ this gives the two squares in the opening example. For $\gcd(N,6)=1$, both reduce from $r=N\bmod1440$ with $M=M_2(r)$,
 \[
  y=(r+1)^2\bmod M,\qquad S^2\bmod M=y,\qquad G^2\bmod M=(y-4r)\bmod M .
 \]
@@ -103,7 +133,7 @@ Take a proposed integer $s$ for the factor sum. Define the Dickson polynomials b
 $D_0=2$, $D_1=s$, $D_{j+2}=sD_{j+1}-ND_j$. For roots $\alpha,\beta$ of $X^2-sX+N$, the recurrence gives $D_k=\alpha^k+\beta^k$ [1]. Write $\Delta=s^2-4N$.
 
 \topic{Theorem 2. Saturation at an odd prime}
-Fix an odd prime $\ell\nmid N$. The following three tests are equivalent:
+Fix an odd prime $\ell\nmid N$ and any integer $s$. An exponent zero gives a vacuous congruence modulo one. The following three tests are equivalent:
 \[
 \begin{split}
  &D_k(s,N)=1+N^k\bmod\ell^{E_\ell(k,N)}\quad\text{for every }k\ge1,\\
@@ -137,7 +167,7 @@ For unit $r$ the field-level number of admitted $a$ is $(\ell+\chi(r))/2$. To se
 \[
  \ell(\ell-1)/2,\qquad (\ell^2-3\ell+4)/2 .
 \]
-The second count saves $2(\ell-1)$ candidates in each period over the simple prime filter. Prime-power modular-hyperbola sieving has earlier treatments [2].
+The second count saves $2(\ell-1)$ candidates in each period over the simple prime filter. These two counts are the prime-square specialization of Hittmeir's Theorem 3.5 and Corollary 7.4 [2]. They are included to connect the saturation theorem to the established modular-hyperbola sieve, not as new counting formulas.
 
 \topic{Where additional exponents stop helping}
 Take $N=3649=41\cdot89$ with public factor bounds $40,100$. The proposed sum 122 lies in the public band and gives $\Delta=288=9\cdot32$. It passes every forced power-sum test at 3 by Theorem 2. Its discriminant is $18\bmod27$, a nonsquare because the unit after removing $3^2$ is $2\bmod3$. The true sum is 130. Thus a direct test at $3^3$ can supply information absent from every degree in this family at 3. Exhaustive checks included 4,631,900 local power-pair evaluations, 512,030 odd discriminant/recurrence cases and 8,192 dyadic test rows. This example concerns a single local prime. With a fixed set of odd primes, adjoining more power-sum degrees cannot improve the exact $\ell^2$ screens of Theorem 2.
@@ -242,8 +272,9 @@ For fixed chart and 4,096-bit masks let $H$ be the processed blocks, $K$ the sur
 With fixed primes the prefix stride is bounded. The remaining interval can grow on the order of $2^{b/2}$. A finite cap makes a polynomial-cost partial procedure whose coverage depends on the input. Removing the cap can charge exponential per-input setup. As an example, $N=577208518057$ with bounds $2^{19},2^{20}-1$ gives 39,779 raw positions. The progression layout tests 2,209 positions in four blocks, leaves $a=763541$, and certifies all 18 decisions with zero candidate square tests. The leaf checks $687473\cdot839609=N$.
 
 \topic{References and evidence}
-{\small [1] M. Bhargava and M. Zieve. \emph{Factoring Dickson polynomials over finite fields}. Finite Fields Appl. (1999). \href{https://websites.umich.edu/~zieve/papers/manjul.pdf}{Author copy}.\par
-[2] M. Hittmeir. \emph{Integer factorization as subset-sum problem}. J. Number Theory 249 (2023), 93--118. \href{https://doi.org/10.1016/j.jnt.2023.02.010}{Published article}.\par
+{\small [1] M. Bhargava and M. Zieve. \emph{Factoring Dickson polynomials over finite fields}. Finite Fields Appl. (1999). \href{https://websites.umich.edu/zieve/papers/manjul.pdf}{Author copy}.\par
+[2] M. Hittmeir. \emph{Integer factorization as subset-sum problem}. J. Number Theory 249 (2023), 93--118. \href{https://doi.org/10.1016/j.jnt.2023.02.010}{Published article}; \href{https://arxiv.org/abs/2205.10074v2}{corrected author version, 9 November 2026}. Theorem 3.5 and Corollary 7.4 give the prime-power survivor counts used here.\par
 [3] OEIS Foundation. \href{https://oeis.org/A339116}{A339116}, squarefree semiprimes grouped by greater prime factor.\par
+[4] G. Peruginelli. \emph{Primary decomposition of the ideal of polynomials whose fixed divisor is divisible by a prime power}. J. Algebra 398 (2014), 227--242. \href{https://doi.org/10.1016/j.jalgebra.2013.09.016}{Published article}.\par
 \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/artifacts/power-sum-fibers}{Residue tables, designs, per-input results, cost ledger and reproduction commands}.}
 \end{document}
