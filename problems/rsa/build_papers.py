@@ -2,7 +2,7 @@
 import argparse,os,shutil,subprocess,tempfile
 from pathlib import Path
 R=Path(__file__).resolve().parent
-VOLUMES=['missing-digits','middle-bits','prefix-baselines','sawtooth','product-hulls','pascal','carries']
+VOLUMES=['missing-digits','middle-bits','prefix-baselines','sawtooth','main/product-hulls','pascal','carries']
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
