@@ -2,6 +2,7 @@
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| [Algebraic Sequences for Prime Products](algebraic-sequences/) | [PDF](algebraic-sequences/paper.pdf) · [TeX](algebraic-sequences/paper.tex) · [Markdown](algebraic-sequences/paper.md) | [Lean core](../lean/projects/algebraic-sequences/) · [Fixed checks](../code/algebraic-sequences/) · [Exact records](../artifacts/algebraic-sequences/) |
 | [Geometric Aggregation and the Cost of Curved Centers](geometric-aggregation/) | [PDF](geometric-aggregation/paper.pdf) · [TeX](geometric-aggregation/paper.tex) | [Code](../code/geometric-aggregation/) · [Recorded evidence](../artifacts/geometric-aggregation/) |
 | [Reversible Prime-Pair Graphs](reversible-prime-graphs/) | [PDF](reversible-prime-graphs/paper.pdf) · [TeX](reversible-prime-graphs/paper.tex) | [Lean](reversible-prime-graphs/lean/) · [C++ checks and costs](reversible-prime-graphs/verification/) |
 | [Batched Public Evaluation and the Remaining Factoring Bottlenecks](batched-evaluation/) | [PDF](batched-evaluation/paper.pdf) · [TeX](batched-evaluation/paper.tex) · [1024-bit trials](batched-evaluation/validation_1024.pdf) | [Code](../code/batched-evaluation/) · [Recorded evidence](../artifacts/batched-evaluation/) |
@@ -39,5 +40,6 @@ The [RSA collection](../README.md) also indexes the previously published papers 
 
 - [Exact Paired-Floor Cancellation and the Wide-Band Symmetry Theorem](paired-cancellation/) — complete restricted proofs, measured nonlinear floor-sum cancellation and weighted RSA-280 probes.
 - [Spectral Cancellation and the Geometry of Sparse Nonunits](spectral-cancellation/) — shifted quadratic collision count, batched nonunit interval tests, and [The Reciprocity of the Hidden Gap](spectral-cancellation/conic.md). [Successful Lean kernel audit](spectral-cancellation/lean/README.md) of eight core theorems; no GNFS improvement.
+
 
 

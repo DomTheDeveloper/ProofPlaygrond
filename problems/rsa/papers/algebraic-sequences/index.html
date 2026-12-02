@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algebraic Sequences for Prime Products | Dom the Developer</title>
+<style>
+:root{color-scheme:light dark;font:17px/1.65 system-ui,sans-serif}body{margin:0;background:#f8fafc;color:#17253c}main{max-width:850px;margin:auto;padding:48px 22px 72px}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;letter-spacing:-.025em}h2{margin-top:2.1rem}a{color:#174ca2;text-underline-offset:.18em}.byline{color:#53647c}.lead{font-size:1.15rem}.links{display:flex;flex-wrap:wrap;gap:12px 24px;padding:20px 0}.result{padding:20px 24px;border-left:4px solid #174ca2;background:#eaf0fa}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #cad4e0;padding:10px}footer{border-top:1px solid #cad4e0;margin-top:40px;padding-top:16px}@media(prefers-color-scheme:dark){body{background:#111a27;color:#e5edf8}.byline{color:#abbad0}a{color:#94bbff}.result{background:#1b2c45;border-color:#94bbff}th,td,footer{border-color:#38475c}}
+</style>
+</head>
+<body><main>
+<p><a href="../../">RSA mathematics</a></p>
+<h1>Algebraic Sequences for Prime Products</h1>
+<p class="lead">Exact compression and the cost of construction</p>
+<p class="byline">By Dom the Developer · December 2, 2026</p>
+<nav class="links" aria-label="Publication files">
+<a href="paper.pdf">Read the paper</a>
+<a href="paper.tex">LaTeX source</a>
+<a href="paper.md">Markdown</a>
+<a href="../../lean/projects/algebraic-sequences/">Lean proofs</a>
+<a href="../../code/algebraic-sequences/">Reproduce the checks</a>
+</nav>
+<div class="result"><strong>Proved:</strong> exact sequence construction, its run-length compression, a rational-polynomial family, and explicit graph transport laws. <strong>Open:</strong> a fast general construction of the factors from their product.</div>
+<h2>The exact pattern</h2>
+<p>For N = pq with distinct primes p &gt; q, the divisor-indicator prefix sequence contains q − 1 ones followed by zeros. Its generating polynomial is a finite geometric sum. The compact run length determines the factors, so obtaining that explicit encoding from N has the same computational difficulty up to polynomial overhead.</p>
+<h2>From graph to graph</h2>
+<p>The two accepted operand words form a graph with a common prefix, two paths, and a common suffix. Its unlabelled shape is determined by the first and last differing positions. One common bitwise XOR mask transports both paths precisely when the operand XORs agree. The proof accounts separately for obtaining the operands or their changes.</p>
+<p><a href="../../artifacts/algebraic-sequences/round16/proofs/graph_transport.txt">Complete graph transport proofs</a> · <a href="../../artifacts/algebraic-sequences/round16/experiment/summary.json">Census summary</a> · <a href="../../artifacts/algebraic-sequences/round16/experiment/results.json.gz">All graph records</a></p>
+<h2>Checked evidence</h2>
+<table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+<tr><td>Scoped Lean theorems</td><td>25 compiled</td></tr>
+<tr><td>Fixed forward prime pairs</td><td>33</td></tr>
+<tr><td>Unlabelled graph shapes</td><td>18</td></tr>
+<tr><td>Distinct labelled languages</td><td>33</td></tr>
+<tr><td>Exhaustive word checks</td><td>96,576</td></tr>
+<tr><td>Same-width graph comparisons</td><td>255</td></tr>
+</tbody></table>
+<p>The formal companion covers explicit cutoff hypotheses, run arithmetic, geometric identities, and XOR transport. It does not formalize the entire paper or prove efficient factoring. The experiments use fixed small, known prime pairs.</p>
+<footer><a href="https://domthedeveloper.com/">Dom the Developer</a> · <a href="https://github.com/DomTheDeveloper/math">Mathematics repository</a></footer>
+</main></body></html>

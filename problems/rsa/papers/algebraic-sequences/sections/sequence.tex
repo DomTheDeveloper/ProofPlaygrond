@@ -1,0 +1,45 @@
+\section{Domain and claims}
+The requested output is $(p,q)$ from $N=pq$, where $p>q$ are distinct positive primes. The literal equation $f(N)=pq$ alone is the identity $f(N)=N$. Set $B=\bits(N)$ and $M=\lfloor\sqrt N\rfloor$.
+
+Existence, representation size, and construction cost are different questions. The first two receive constructive answers here; no improved general factoring bound is established for the third. Lagrange interpolation is classical \cite{dlmf}, as is divisibility scanning \cite{hac}. No novelty claim is made for these tools.
+
+\section{An exact coefficient sequence}
+For $d\ge2$, let
+\[
+R_{N,d}(X)=X^N\bmod(X^d-1)\in\Z[X],
+\qquad c_d(N)=[X^0]R_{N,d}(X).
+\]
+The polynomial remainder has degree below $d$. Define
+\begin{equation}\label{eq:prefix}
+A_1(N)=1,\qquad A_k(N)=\prod_{d=2}^{k}(1-c_d(N))\quad(k\ge2).
+\end{equation}
+The empty product convention covers $k=1$.
+\begin{lemma}\label{lem:indicator}
+$R_{N,d}(X)=X^{N\bmod d}$, and $c_d(N)=1$ exactly when $d$ divides $N$; otherwise $c_d(N)=0$.
+\end{lemma}
+\begin{proof}
+Write $N=td+r$ with $0\le r<d$. Then
+\[
+X^N-X^r=(X^d-1)X^r\sum_{j=0}^{t-1}X^{jd}.
+\]
+The sum is empty if $t=0$. Thus $X^r$ is a remainder of degree below $d$. It is unique because every nonzero multiple of the monic polynomial $X^d-1$ has degree at least $d$. Its constant coefficient is one precisely when $r=0$.
+\end{proof}
+An equivalent integer identity is
+\[
+c_d(N)=\left\lfloor N/d\right\rfloor-\left\lfloor(N-1)/d\right\rfloor.
+\]
+For $r=0$, the two quotients are $t$ and $t-1$; otherwise both are $t$. This expresses ordinary divisibility in a second notation.
+\begin{theorem}[Exact run pattern]\label{thm:run}
+For the stated semiprime domain,
+\[
+A_k(N)=\begin{cases}1&1\le k<q,\\0&k\ge q.\end{cases}
+\]
+Consequently,
+\begin{equation}\label{eq:selector}
+q=1+\sum_{k=1}^{M}A_k(N),\qquad p=N/q.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The least divisor of $N$ greater than one is $q$: a prime divisor of any divisor $d>1$ of $pq$ equals $p$ or $q$ by Euclid's lemma, so $d\ge q$, and $q$ itself divides $N$. For $k<q$, every factor in \eqref{eq:prefix} is one. For $k\ge q$, the product includes $1-c_q=0$. Since $p>q$, we have $N>q^2$ and $M\ge q$. The sum therefore contains exactly $q-1$ ones.
+\end{proof}
+The recurrence $A_k=A_{k-1}(1-c_k)$ describes the persistent zero tail. The defining quantities are specified from $N$; the varying number of terms is not assumed inexpensive.

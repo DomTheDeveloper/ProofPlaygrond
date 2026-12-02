@@ -1,0 +1,151 @@
+FIXED ALGEBRAIC RELATIONS AND PRIME-FACTOR SELECTION
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+These are elementary algebraic statements, not algorithmic lower bounds.
+No novelty, fast-factorization, or impossibility-of-fast-factoring claim
+is made. All polynomials below have coefficients in K=R or K=C.
+
+1. NO NONZERO FIXED POLYNOMIAL RELATION FOR THE SMALLER PRIME
+===========================================================
+THEOREM 1. If a fixed polynomial P(X,Y) satisfies
+
+  P(pq,q)=0
+
+for every pair of distinct primes p>q, then P is the zero polynomial.
+
+PROOF. Write P(X,Y)=sum_i A_i(Y)X^i. Fix any prime q. There are infinitely
+many primes p>q, so the univariate polynomial
+
+  P(qT,q)=sum_i A_i(q)q^i T^i
+
+has infinitely many roots T=p. It is therefore identically zero. Since
+q is nonzero, A_i(q)=0 for every i. This holds for infinitely many prime
+values q. Each univariate polynomial A_i consequently vanishes identically.
+Thus P=0. QED.
+
+In particular the set of points (pq,q), p>q distinct primes, is not
+contained in any fixed proper algebraic curve over R or C. This is a
+statement about polynomial identities across an unbounded domain.
+
+2. FINITELY MANY ALGEBRAIC CANDIDATES DO NOT COVER ALL INPUTS
+===========================================================
+Here an algebraic candidate branch means any set of pairs (x,y) contained
+in the zero set of one fixed nonzero polynomial P_i(X,Y). No continuity or
+choice-of-root convention is needed. Covering the factor answers means
+that, for every specified semiprime, at least one candidate equals a prime
+factor; merely defining a branch on every input is not sufficient.
+
+If finitely many branches covered every smaller-factor pair (pq,q), then
+the nonzero polynomial F=product_i P_i would vanish on all those pairs.
+The product is nonzero because K[X,Y] has no zero divisors. Theorem 1
+gives a contradiction.
+
+The conclusion also holds if a candidate may return EITHER p OR q.
+Suppose F(pq,p)F(pq,q)=0 for all p>q. Let D be the degree of F in Y and set
+
+  H(X,Y)=F(X,Y)*Y^D*F(X,X/Y).
+
+This is a polynomial. The transformed factor is nonzero: a monomial
+X^i Y^j of F becomes X^(i+j)Y^(D-j), and different exponent pairs (i,j)
+give different transformed exponent pairs. Hence H is nonzero. But
+
+  H(pq,q)=q^D F(pq,q)F(pq,p)=0
+
+for every specified pair, contradicting Theorem 1.
+
+Thus no single globally algebraic selector, and no finite fixed collection
+of algebraic candidate branches, supplies a prime factor for every distinct
+prime semiprime. A selector here is called algebraic only when its graph
+satisfies a fixed nonzero polynomial relation as defined above.
+
+3. THE SAME-OPERAND-BIT-WIDTH VERSION
+====================================
+THEOREM 2. Theorem 1 remains true when it is assumed only for distinct
+primes p>q having the same binary bit length, across all bit lengths.
+
+First, the numbers of primes in dyadic intervals
+
+  I_b=[2^(b-1),2^b)
+
+are unbounded. Here is an elementary proof. The reciprocal-prime sum
+diverges: if it converged, the finite Euler products
+
+  E(x)=product_{prime p<=x}(1-1/p)^(-1)
+
+would be bounded, because -log(1-1/p)<=2/p for p>=2. Expanding each
+convergent geometric product into positive terms shows that E(x) includes
+every term 1/n with 1<=n<=floor(x); every prime factor of such n is at
+most x. Therefore E(x) is at least the corresponding harmonic partial
+sum, which is unbounded. This contradiction proves divergence.
+
+If every I_b contained at most C primes, then
+
+  sum_{prime p}1/p <= sum_{b>=1} C*2^(-(b-1))
+
+would converge, another contradiction. The same argument applies after
+any finite initial set of intervals, so the prime counts are unbounded
+at arbitrarily large bit lengths.
+
+PROOF OF THEOREM 2. If P is zero there is nothing to prove. Otherwise let
+d be its total degree. Choose one interval
+I_b containing at least 2(d+1) primes. Take d+1 lower primes q_1,...,q_(d+1)
+and d+1 higher primes p_1,...,p_(d+1). Every p_j exceeds every q_i, and
+all have the same bit length.
+
+For fixed q_i, the polynomial T -> P(q_i T,q_i) has degree at most d and
+vanishes at the d+1 distinct primes p_j. It is identically zero. Writing
+P=sum_l A_l(Y)X^l as before gives A_l(q_i)=0 for all l,i. Each A_l has
+degree at most d and has the d+1 distinct roots q_i, hence A_l=0. QED.
+
+Applying the same finite-product and transformed-polynomial arguments
+from Section 2 proves its algebraic-candidate conclusions on this restricted
+domain too.
+
+The domain restriction is that BOTH OPERANDS have b bits for some b that
+may grow. Their product may have 2b-1 or 2b bits. This proof does not silently
+replace that promise by a specified exact product width. It also does not
+apply to just one fixed finite operand or product width.
+
+4. FINITE-DOMAIN INTERPOLATION IS CONSISTENT WITH THESE THEOREMS
+==============================================================
+Let N_1,...,N_r be distinct specified inputs and let y_1,...,y_r be their
+chosen reference answers. For r>=1, define
+
+  L(X)=sum_{i=1}^r y_i * product_{j!=i} (X-N_j)/(N_i-N_j).
+
+Every denominator is nonzero. At X=N_i the i-th product is one and every
+other product contains a zero factor, so L(N_i)=y_i. Its degree is at most
+r-1. When inputs and answers are integers, its coefficients are rational.
+Thus Y-L(X) is a nonzero polynomial relation valid on the finite dataset.
+
+This causes no conflict: the preceding theorems quantify over an unbounded
+family with one fixed polynomial. Any fixed-bit-width collection is finite.
+
+The interpolation construction explicitly uses the answers y_i. Its mere
+existence supplies neither those answers nor an economical way to compute,
+store, access, or evaluate the resulting coefficients. The displayed degree
+bound is in the number of table entries, not a proved small bound in the
+bit length of an individual input. This argument does not claim that every
+particular dataset needs large coefficients or high degree; it establishes
+no efficiency conclusion from interpolation existence alone.
+
+The answer values may legitimately be supplied by a forward-generated
+table of products of explicitly enumerated primes. That is a constructive
+precomputation, whose generation, coefficient construction, storage and
+evaluation costs must all be accounted for. The present theorem does not
+call such a finite construction impossible or logically circular.
+
+5. EXACT SCOPE
+==============
+The results exclude the stated FIXED polynomial relations and finite fixed
+unions of algebraic candidate branches over the unbounded prime domains.
+They do not exclude expressions using floors or remainders, tests and
+branching, iteration, input-length-dependent polynomial sequences, more
+general functions, or fast algorithms. In particular, a family of finite
+interpolants indexed by input length is not one fixed polynomial.
+
+No lower bound on the running time of factoring follows. A procedure can
+have a graph that is not algebraic in this sense and still be efficiently
+computable. These theorems classify one restricted algebraic claim; they
+must not be described as an obstruction to every constructive route.

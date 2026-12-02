@@ -1,0 +1,38 @@
+\section{Fixed exact validation}
+The sequence fixture uses only $N\in\{35,143,551,2867,899\}$, with operands at most six bits and no arbitrary-target interface. All 116 coefficient remainder checks agree with 232 separately evaluated floor quotients. The complete 121 sequence terms are retained in the records.
+
+\begin{table}[ht]
+\centering
+\caption{Exact sequence results.}
+\begin{tabular}{rrrrrr}\toprule
+$N$&$M$&$q$&$p$&Ones&Zeros\\\midrule
+35&5&5&7&4&1\\143&11&11&13&10&1\\551&23&19&29&18&5\\
+2867&53&47&61&46&7\\899&29&29&31&28&1\\\bottomrule
+\end{tabular}
+\end{table}
+
+Exact rational interpolation on prefixes of $(2,3,5,7,11,13)$ passed all 35 node evaluations, covering 15 distinct nodes, and all four coefficient-level recurrence identities. The following bit lengths refer to reduced coefficients, excluding signs and object overhead. They are finite observations rather than universal complexity bounds. The labels were supplied by known forward-generated catalogues; these are interpolation checks, not blind factor recovery.
+
+\begin{table}[ht]
+\centering
+\caption{Fixed rational-polynomial measurements.}
+\begin{tabular}{rrrrr}\toprule
+Primes&Nodes&Degree&Max.\ num.\ bits&Max.\ den.\ bits\\\midrule
+2&1&0&2&1\\3&3&2&5&6\\4&6&5&24&25\\5&10&9&79&82\\6&15&14&139&138\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Removing one enumeration dimension}
+There are $t=2^{b-2}$ odd exact-$b$-bit integers for $b\ge2$. The preceding builder considered $2^{2b}$ raw binary words and $t(t-1)$ eligible ordered distinct pairs. Fixing $u$ in $uv=N$ determines at most one integer $v$. A row census makes $t$ divisibility tests and computes the quotient in each divisible row. Under the distinct-prime equal-width promise only $u=p$ and $u=q$ succeed.
+
+Across the five fixtures, the counts are 6464 raw words, 366 eligible old product checks, 38 row remainder tests, and 10 quotient divisions. This removes a redundant enumeration dimension using classical trial division. Its elementary row cost is $O(2^b b^2)$ plus separately chosen certification. The old graph construction and the census have different additional workloads; ratios of these counts are not runtime speedup factors.
+
+\section{Formal scope and reproduction}
+The companion Lean development is scoped to the declarations listed in its README and compiler receipt. The polynomial interpolation construction, fixed-relation obstruction, and bit-complexity accounting are written proofs unless separately listed as kernel checked. Checking a smaller formal core does not formalize the full paper.
+
+The programs use Python's standard library and exact integers or reduced rational arithmetic. Sources, raw results, hashes, reproduction instructions, and the preceding tiny baseline are included. Diagnostic times vary on rerun; the original isolated reproduction matched every non-timing result field. No RSA-sized factor-recovery experiment or access to the earlier 1024-bit product dataset is part of this validation.
+
+\section{Paths forward}
+The remaining objective is a uniformly constructible representation with a proved small total bit cost. Coefficient generation, input-dependent setup, intermediate integer sizes, storage, evaluation and decoding must all be counted. A short expression with an unknown exponent does not establish that bound.
+
+For the explicit run-length format, Theorem~\ref{thm:equiv} identifies the missing computation precisely. For graphs, the corresponding question concerns obtaining arithmetic edge labels and route decisions from $N$. A proposed recurrence must be correct outside its fitted catalogue and include all its inputs in the cost. The existence and compression theorems are complete; a fast general constructor remains unproved.

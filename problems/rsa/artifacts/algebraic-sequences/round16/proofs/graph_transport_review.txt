@@ -1,0 +1,69 @@
+INDEPENDENT MATHEMATICAL REVIEW: EXACT GRAPH TRANSPORT
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+Reviewed file: round16/proofs/graph_transport.txt, all nine sections.
+SHA256: 033099dce4b1c2a38ac054025496c94f9d74f19c1ab071fe6325a51c42785d2f
+
+Verdict: the stated theorems, supplied examples, and conditional cost
+claims are correct under the document's explicit models. No blocking
+mathematical defect was found. This is an informal mathematical review;
+the entire document is not covered by the separate Lean companion.
+
+1. TOPOLOGY AND XOR
+The live quotient has one state before the first differing position,
+two states until just before the last differing position, and one state
+thereafter. Its vertex and labelled-edge counts both equal m+1+d-a.
+The a=d case requires the stated parallel edges to remain distinct.
+Intrinsic directed layers and the unique branch/join positions prove
+the topology classification. The operand formulas using XOR, its highest
+set bit, and its lowest set bit have the correct position conventions.
+The additive product update and the necessary-and-sufficient common
+XOR-mask condition follow by expansion and XOR cancellation.
+
+2. STRUCTURAL MAPS AND PAIRED BRIDGES
+For a prescribed correspondence between the two routes, a source edge
+shared by both routes cannot map to two different target edges. This
+proves necessity of J' being contained in J. That containment also gives
+well-defined vertex and edge maps, proving sufficiency, including the
+parallel-edge boundary case.
+
+For the bridge, paired words first and last differ at A=min(a,a') and
+D=max(d,d'), giving m+1+D-A states. A particularly direct justification
+of both structural projections is Theorem 3: each coordinate branch
+interval is contained in [A,D]. This avoids reading the proof as a claim
+that minimization commutes with coordinate projection for arbitrary
+languages; no such general claim is needed. The document correctly
+distinguishes determinism on paired symbols from determinism on only
+the first coordinate.
+
+The zero-delay transducer criterion a'>=a is exact. Before the source's
+first differing input bit, deterministic outputs cannot differ. If this
+constraint holds, the bridge's unique branch has distinct input bits,
+so the bridge itself supplies the transducer. Reversing all words gives
+the right-to-left criterion d'<=d. Retained bridge states correctly
+account for route memory after a coordinate graph has merged.
+
+3. POLYNOMIAL CHANGES AND COSTS
+Over the integer polynomials (and hence over the usual characteristic-
+zero coefficient fields), the signed segment begins at exponent t-1
+and has h terms. The sign, endpoints, telescoping identity, evaluation
+at one, and composition law are correct. The coefficient-sequence
+version starts at k=t, consistent with exponent k-1.
+
+The explicit graph bound uses the normalized O(b)-size live-graph
+representation of Section 1, binary state identifiers, and supplied
+words or readable arithmetic route labels. It is not a bound for reading
+an arbitrary oversized automaton or obtaining unknown labels. Certificate
+validation and source/change discovery are explicitly charged. All four
+tiny examples and their stated differences agree with direct arithmetic.
+
+4. FORMALIZATION BOUNDARY
+The accompanying Std-only Lean sources prove 25 narrower statements:
+18 conditional cutoff/run/geometric identities and 7 supplied-word XOR
+identities. They do not formalize the graph classification, structural
+projection criterion, transducer theorem, polynomial-field statement,
+or complexity analysis reviewed above. They also assume the stated
+least-divisor property instead of deriving or discovering it from N.
+Neither this review nor those formal proofs establish an inexpensive
+N-only construction or a general factoring lower bound.
