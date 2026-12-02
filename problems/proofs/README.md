@@ -18,6 +18,7 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **A square obstruction for the proper-factor iteration.** For primes p > 8 congruent to 2 modulo 3, no positive power of p times two maps to a square or twice a square. [One-page proof](short/square-exclusion.html) · [PDF](short/square-exclusion.pdf) · [TeX](short/square-exclusion.tex) · [Lean](lean/SquareExclusion.lean)
 - **Inverting the proper-factor step at a fixed cofactor.** The finite list of all prime powers completing a specified cofactor to a predecessor. [One-page proof](short/proper-factor-inverse.html) · [PDF](short/proper-factor-inverse.pdf) · [Lean proof](lean/ProperFactorInverse.lean)
 - **Prime-power predecessors in the proper-factor iteration.** For odd primes <i>p, q</i>, the only step from 2<sup>a</sup>p<sup>e</sup> to 2 + 2q is 25 to 8. [One-page proof](short/proper-factor-predecessors.html) · [PDF](short/proper-factor-predecessors.pdf) · [Lean proof](lean/ProperFactorPredecessors.lean)
 - **The cycles of two digital-root power maps** — All orbits and all cycles of A113018 and A113019. · [One-page proof](short/digital-root-orbits.html) · [PDF](short/digital-root-orbits.pdf) · [Lean proof](lean/DigitalRootOrbits.lean)

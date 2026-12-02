@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Dom the Developer"><title>A square obstruction for the proper-factor iteration</title><link rel="stylesheet" href="../proofs.css"></head>
+<body class="note"><nav><a href="../../../">Mathematics work</a> / <a href="../">Proofs and formalizations</a></nav>
+<main><header><h1>A square obstruction for the proper-factor iteration</h1><p>Dom the Developer</p></header>
+<ul class="steps">
+<li><strong>Statement.</strong> For positive <i>n</i>, put F(n) = max(0, 4n + 1 − σ(2n)), where σ sums positive divisors. If p &gt; 8 is prime, p ≡ 2 (mod 3), and e ≥ 1, then F(2p<sup>e</sup>) is neither a square nor twice a square. It also differs from 2q<sup>f</sup> for every positive q ≡ 2 (mod 3) and every f ≥ 0.</li>
+<li>Put D = 1 + p + ⋯ + p<sup>e−1</sup>. Since σ(4p<sup>e</sup>) = 7(D + p<sup>e</sup>) and p<sup>e</sup> = 1 + (p − 1)D, the step equals 2 + (p − 8)D &gt; 2. This is 2 modulo 3, excluding a square.</li>
+<li>If the step were 2t², reduction modulo p would give t² ≡ −3 because D ≡ 1. In the field of residues modulo p put u = (t − 1)/2. Then u² + u + 1 = (t² + 3)/4 = 0, so u³ = 1. Also u ≠ 1 since p &gt; 3. This gives an element of order three in a group of order p − 1, which is 1 modulo 3.</li>
+<li>If the step equaled 2q<sup>f</sup> with q ≡ 2 (mod 3), reduction modulo 3 would force f even. Then the step would be twice a square. Thus even two consecutive inputs of the indicated prime-power form are impossible.</li></ul>
+<p>Sequence sources: Kevin L. Schwartz and Christian N. K. Anderson, <a href="https://oeis.org/A362681">A362681</a> and <a href="https://oeis.org/A362684">A362684</a>. The formalization uses the prime-power identity from <a href="https://github.com/DomTheDeveloper/math/pull/290">Mathematics PR 290</a>.</p>
+<div class="links"><a href="square-exclusion.pdf">PDF</a> <a href="square-exclusion.tex">TeX</a> <a href="../lean/SquareExclusion.lean">Lean proof</a></div></main></body></html>
