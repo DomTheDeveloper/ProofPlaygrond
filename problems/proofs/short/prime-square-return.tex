@@ -1,0 +1,32 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype}
+\usepackage[letterpaper,margin=.85in]{geometry}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={A forbidden two-step return in the proper-factor iteration}]{hyperref}
+\pagestyle{empty}
+\begin{document}
+\noindent{\LARGE\bfseries A forbidden two-step return in the proper-factor iteration}\par
+\smallskip\noindent Dom the Developer
+\begin{itemize}
+\item Write $F(0)=0$ and $F(n)=\max(0,4n+1-\sigma(2n))$ for positive $n$, where $\sigma$ sums positive divisors. Fix $T=7{,}678{,}441$ and $M=2^{60}-1$. For any nonnegative integers $a,b,k$ and odd primes $r,p$, the following two steps cannot both occur:
+\[
+  2^a r^2\longmapsto 2^b p\longmapsto T+kM .
+\]
+The case $k=0$ concerns the odd square $2771^2$ of exact lifetime seven.
+\item Put $s=2^a$, $u=2^b$, $t=T+kM$. At a positive output, the divisor-sum formula gives $F(up)=p+2-4u$ and $F(sr^2)=2+(r-4s)(r+1)$. Indeed $\sigma(2u)=4u-1$, and $\sigma$ is multiplicative on coprime inputs. A chain would give $p=t-2+4u$ and, after completing the square,
+\[
+ (2r+1-4s)^2+8=(4s+1)^2+4up .
+\]
+\item Take the ordered list $Q=(3,5,7,11,13,31,41,61,151,331,1321)$. Each modulus divides $M$, so $2^{60}\equiv1$ and $t\equiv T$ modulo each. Write $i=a\bmod60$, $j=b\bmod60$. For every $q$ in $Q$, primality of $p>1321$ implies $q\nmid P_j$, where $P_j=T-2+4\cdot2^j$ modulo $q$. The preceding identity also requires
+\[
+ (4\cdot2^i+1)^2+4\cdot2^j P_j \pmod q
+ \quad\text{to lie in}\quad \{(h^2+8)\bmod q:0\le h<q\}.
+\]
+\item The finite calculation starts with all $60^2$ pairs $(i,j)$. For each successive $q$ discard pairs that fail either test. In the order above the numbers left are
+\[
+ 1800,\ 675,\ 150,\ 92,\ 58,\ 30,\ 14,\ 10,\ 5,\ 2,\ 0 .
+\]
+These loops and bounds specify the calculation in full. The accompanying Lean proof verifies the residue masks against every $h<q$, checks coverage of all exponent pairs by kernel reduction, and proves that each exclusion follows from the two step equations.
+\end{itemize}
+\small\noindent Source sequences by Kevin L. Schwartz and Christian N. K. Anderson, \href{https://oeis.org/A362681}{OEIS A362681} and \href{https://oeis.org/A362684}{A362684}. The \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/7006b6ceac4f7599f59a4451647be30fb8848568/_research/a362684/OrbitWitness.lean}{seven-step suffix} and the \href{https://github.com/DomTheDeveloper/math/blob/bd52d3ff95d5217e04e8ad094b9d38eaccc86e60/problems/proofs/lean/ProperFactorPredecessors.lean}{prime-power identity} are prior results. \href{https://github.com/DomTheDeveloper/math/blob/f3de459abf98ea9384aa4dfbac6a68e5d5612ede/problems/proofs/lean/PrimeSquareReturn.lean}{Lean proof of the two-step exclusion}.
+\end{document}
