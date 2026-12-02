@@ -7,12 +7,34 @@ By **Dom the Developer** · December 2, 2026
 [Code](../../code/reverse-route-followup/) ·
 [Data and verification](../../artifacts/reverse-route-followup/)
 
+## Current status: the scaling publication
+
+[Precision Doubling and the Cost of Reverse Multiplication](../reverse-route-scaling/)
+now closes every formal connection in the all-width degree argument:
+[OddPartnerDegree.lean](../../lean/projects/reverse-route-scaling/OddPartnerDegree.lean)
+proves the actual odd modular-partner classification end to end, including its
+8192-bit corollary. The four-bit top-slot code-14 negative result is now a
+[Lean obstruction theorem](../../lean/projects/reverse-route-scaling/FourBitTopObstruction.lean),
+with a [complete repair of exact aggregate cost 64](../../lean/projects/reverse-route-scaling/FourBitTopRemedy.lean).
+The repair uses 79 existing eight-bit words and at most seven steps for all
+15 promised pairs.
+
+The new [integrated receipt](../../artifacts/reverse-route-scaling/lean-verification.json)
+audits **196 new public theorems: 128 degree, 37 routing, and 31 precision**.
+[NewtonPartner.lean](../../lean/projects/reverse-route-scaling/NewtonPartner.lean)
+proves precision doubling for a supplied odd operand; its
+[8192-bit measurements](../../artifacts/reverse-route-scaling/arithmetic/kernel_benchmark.json)
+are modular-partner evaluations. An efficient uniform selector of ordinary
+factors from `N` alone remains open. The original PDF, 225-theorem receipt,
+and five-bit construction below retain their original scope.
+
 This follow-up resolves the all-width algebraic-degree pattern observed in the
 [reverse-route atlas](../reverse-route-atlas/) and constructs larger autonomous
-decoders. The degree classification has a complete written proof. The finite
+decoders. Its original degree classification had a complete written proof. The finite
 decoders, their stated optimality bounds, the general factor encoding, and the
-modular graph classification have completed Lean proofs. The claim register
-records the remaining formal links in the degree argument.
+modular graph classification have completed Lean proofs in this project's
+original source set. The claim register identifies the later proof modules
+that close the degree argument.
 
 ## A complete five-bit decoder with no additional state bits
 
@@ -58,13 +80,14 @@ The packed word fits in the original `2n` bits and decodes both factors.
 For distinct primes, its terminals are separated from every product root.
 
 These are all-width encoding theorems. The routing evidence is width dependent:
-the archived four-bit search for the same top-slot rule (`c=14`) reports
+the archived four-bit search for the same top-slot rule (`c=14`) reported
 **UNSAT** for all-shortest disjoint packing, while the five-bit `c=30`
-construction is certified positive. The four-bit result is a bounded solver
-measurement, not a Lean obstruction theorem. Thus the encoding formula alone
-is not an all-width shortest-route construction; a general routing approach
-must address this negative case, for example through different width-specific
-codes or permitted detours.
+construction is certified positive. The later
+[formal obstruction and repair](../reverse-route-scaling/)
+prove that two four-bit shortest routes compete for word 158 and that a
+64-edge family with one detour is optimal. Thus valid endpoint encoding does
+not imply simultaneous shortest routing at every width, while the repair
+shows that the four-bit case still permits complete current-word routing.
 
 ## The exact degree pattern, proved for every width
 
@@ -88,10 +111,13 @@ to vanish. Three exact initial bit functions then give the three growth laws.
 The [full proof](../../artifacts/reverse-route-followup/degree/degree_theorem.md)
 is independent of finite fitting. An additional exhaustive audit checks every
 odd target and odd operand at precisions 3 through 11: **1,398,096 pairs**, with
-no mismatch. The modular identities, explicit ANF semantics, parity lemma, and
-conditional degree inductions are Lean checked. The final bit-coordinate and
-normalization links remain written; the complete degree formula is not yet
-one end-to-end Lean theorem.
+no mismatch. This project's modular identities, explicit ANF semantics, and
+conditional degree inductions are Lean checked. The final bit-coordinate,
+pairing, base-function, and affine-normalization connections are now checked in
+the [scaling Lean project](../../lean/projects/reverse-route-scaling/), culminating
+in `oddPartner_degree_all_width`. Its separate
+[receipt](../../artifacts/reverse-route-scaling/lean-verification.json)
+records the completed end-to-end theorem; the original receipt remains unchanged.
 
 ## Four modular templates
 

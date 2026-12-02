@@ -10,6 +10,25 @@ By **Dom the Developer** · December 2, 2026
 [Data and verification](../../artifacts/reverse-route-atlas/) ·
 [Claim register](CLAIMS.md)
 
+## Current status: precision doubling and scaling
+
+The later [scaling publication](../reverse-route-scaling/) proves the actual
+all-width partner-degree classification **end to end in Lean**, including the
+8192-bit corollary in
+[OddPartnerDegree.lean](../../lean/projects/reverse-route-scaling/OddPartnerDegree.lean).
+It also gives a [formal four-bit top-slot code-14 obstruction](../../lean/projects/reverse-route-scaling/FourBitTopObstruction.lean)
+to simultaneous shortest routing and an [exact 64-edge repair](../../lean/projects/reverse-route-scaling/FourBitTopRemedy.lean)
+covering all 15 pairs with the original eight-bit state word.
+
+The new [verification receipt](../../artifacts/reverse-route-scaling/lean-verification.json)
+audits **196 new public theorems: 128 degree, 37 routing, and 31 precision**.
+[NewtonPartner.lean](../../lean/projects/reverse-route-scaling/NewtonPartner.lean)
+proves precision doubling for a supplied odd operand; the
+[measurements through 8192-bit precision](../../artifacts/reverse-route-scaling/arithmetic/kernel_benchmark.json)
+evaluate that operand's modular partner. Selecting ordinary factors from `N`
+alone efficiently remains open. This atlas's PDF, source proofs, finite results,
+and original receipt remain the historical publication described below.
+
 For distinct primes `p > q`, both below `2^n`, this study constructs all
 Hamming-shortest routes from `N = p*q` to the packed endpoint `2^n*p+q`.
 An alternative endpoint separates product roots from terminal words without
@@ -59,10 +78,11 @@ they are not reversible-circuit gate counts.
 
 The next-bit rule is constructive: after choosing one operand extension bit,
 the other is uniquely determined. The free first bit remains unresolved in
-general. The [follow-up paper](../reverse-route-followup/) now proves the exact all-width
-Boolean-degree pattern in writing and gives a Lean-verified five-bit decoder.
-The uniformly efficient general mask selector remains open. The original PDF
-is preserved as the earlier research snapshot.
+general. The [follow-up paper](../reverse-route-followup/) supplied the exact
+all-width Boolean-degree proof in writing and a Lean-verified five-bit decoder;
+the [scaling publication](../reverse-route-scaling/) now completes the degree
+formalization. The uniformly efficient general mask selector remains open.
+The original PDF is preserved as the earlier research snapshot.
 
 ## Exhaustive measured coverage
 

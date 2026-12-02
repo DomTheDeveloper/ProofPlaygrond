@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Dom the Developer">
+<meta name="description" content="196 Lean-checked theorems: a complete modular-partner degree law, an optimal four-bit route repair, and precision-doubling arithmetic through 8192 bits. Uniform factor selection remains open.">
+<title>Precision Doubling and the Cost of Reverse Multiplication | Dom the Developer</title>
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/reverse-route-scaling/">
+<style>
+:root{color-scheme:light;--ink:#202b38;--muted:#536070;--blue:#164b72;--rule:#d6dce1;--paper:#f4f6f8}
+*{box-sizing:border-box}body{max-width:59rem;margin:auto;padding:2rem 1.25rem 3rem;color:var(--ink);background:#fff;font:1.08rem/1.65 Georgia,serif}a{color:var(--blue);text-underline-offset:.2em}a:focus-visible{outline:2px solid;outline-offset:4px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(2rem,5vw,3.1rem);margin:1.2rem 0 .7rem}h2{font-size:1.6rem;margin-top:2.2rem}h3{font-size:1.2rem}header{border-bottom:2px solid var(--rule);padding-bottom:1.3rem}.byline{color:var(--muted);font-style:italic}.files{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;font-family:system-ui,sans-serif;font-size:.95rem}.lead{font-size:1.2rem}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;border-block:1px solid var(--rule);padding:1rem 0;margin:1.5rem 0}.facts strong{display:block;font:700 1.7rem/1.25 system-ui,sans-serif}.facts span{font-size:.95rem;color:var(--muted)}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.98rem}th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--rule)}.table{overflow-x:auto}.formula{padding:1rem;background:var(--paper);overflow-x:auto;font:1rem/1.7 monospace;white-space:pre-wrap;overflow-wrap:anywhere}.status{border-left:3px solid var(--blue);padding:.2rem 0 .2rem 1rem}code{font-size:.92em}li{margin:.5rem 0}footer{border-top:1px solid var(--rule);margin-top:2rem;padding-top:1rem;font-size:.95rem}@media(max-width:36rem){.facts{grid-template-columns:1fr}.facts strong{display:inline-block;min-width:5rem}}
+</style>
+</head>
+<body>
+<nav class="files" aria-label="Breadcrumb"><a href="../../">RSA research</a><a href="../../../../">Mathematics work</a><a href="../reverse-route-followup/">Previous paper</a></nav>
+<header>
+<h1>Precision Doubling and the Cost of Reverse Multiplication</h1>
+<p class="byline">By Dom the Developer · December 2, 2026</p>
+<p class="lead">A complete formal degree theorem, an optimal repair of a finite routing obstruction, and a uniform arithmetic rule for doubling precision.</p>
+<nav class="files" aria-label="Publication files"><a href="paper.pdf">Paper PDF</a><a href="paper.tex">LaTeX</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/lean/projects/reverse-route-scaling">Lean proofs</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/code/reverse-route-scaling">Reproduce</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/artifacts/reverse-route-scaling">Data and receipts</a><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/papers/reverse-route-scaling/CLAIMS.md">Claim register</a></nav>
+</header>
+<main>
+<div class="facts"><div><strong>196</strong><span>new public Lean theorems</span></div><div><strong>8192</strong><span>bits of supplied-operand arithmetic</span></div><div><strong>64</strong><span>optimal four-bit total route edges</span></div></div>
+<p class="status"><strong>Scope:</strong> the modular partner is evaluated from a target and a supplied odd operand. The construction has no proved polynomial-time rule for selecting a nontrivial ordinary factor from the product alone. The 8192-bit experiment measures arithmetic evaluation.</p>
+
+<h2>The scaling rule</h2>
+<p>Let <var>a</var> be odd and suppose <var>x</var> is its inverse modulo 2<sup>r</sup>. One update doubles the number of correct low bits:</p>
+<div class="formula">x′ = x(2 − ax) mod 2<sup>2r</sup>
+1 − a[x(2 − ax)] = (1 − ax)<sup>2</sup></div>
+<p>Starting with x = 1 at one bit, the successive precisions are 1, 2, 4, 8, …, 8192. Reaching w = 2<sup>k</sup> bits takes k updates: 13 at 8192 bits. The final partner is N·x modulo 2<sup>w</sup>. The Lean evaluator reduces the operand at each stage and is proved equal to the original modular partner map.</p>
+<p>If M(w) is multiplication cost and satisfies the paper’s regularity assumptions, the growing-stage work obeys C(2r) ≤ C(r) + O(M(2r)), hence C(w) = O(M(w)). This is quadratic with schoolbook multiplication and theoretically O(w log w) with asymptotically fast multiplication. Thirteen updates are not thirteen bit operations. The Newton/Hensel method is established arithmetic; the paper credits its sources.</p>
+
+<h2>What remains free when precision doubles</h2>
+<p>Let M = 2<sup>m</sup>, take an odd compatible low-prefix pair p,q, and put c = (N − pq)/M. For P = p + Mu and Q = q + Mv, the exact doubling condition is</p>
+<div class="formula">PQ ≡ N (mod M²)
+⇔ pv + qu ≡ c (mod M)
+⇔ v = p<sup>−1</sup>(c − qu) mod M.</div>
+<p>Each of the M choices of the first high block u has one unique compatible second block v. More generally, adding d bits gives exactly 2<sup>d</sup> distinct compatible modular extensions. Lean proves the complete family, its bounds, uniqueness, and membership criterion. Exact integer multiplication and factor-size conditions are additional constraints. The formula supplies v after u has been chosen; a uniform efficient rule selecting u remains to be found.</p>
+
+<h2>The 8192-bit measurement</h2>
+<p>The deterministic audit checks 64 supplied-operand cases at each of 13 precisions, for 832 cases and 5824 verified Newton stages. Every result agrees with Python’s independent built-in modular inverse and satisfies the product and involution checks.</p>
+<div class="table"><table><thead><tr><th scope="col">Precision</th><th scope="col">Updates</th><th scope="col">Median evaluation</th><th scope="col">Peak traced allocation</th></tr></thead><tbody>
+<tr><td>1024 bits</td><td>10</td><td>5.319 μs</td><td>1272 bytes</td></tr>
+<tr><td>2048 bits</td><td>11</td><td>13.078 μs</td><td>2292 bytes</td></tr>
+<tr><td>4096 bits</td><td>12</td><td>39.776 μs</td><td>4336 bytes</td></tr>
+<tr><td>8192 bits</td><td>13</td><td>126.267 μs</td><td>10796 bytes</td></tr>
+</tbody></table></div>
+<p>These are Python 3.12.16 measurements from one run. Input generation and verification are timed separately. Allocation is measured during evaluation with the inputs already present; it is not total process memory or an implementation with no temporary workspace. The measurements do not establish an asymptotic timing law. <a href="../../artifacts/reverse-route-scaling/arithmetic/kernel_benchmark.json">Full benchmark receipt</a>.</p>
+
+<h2>The original degree theorem is fully formal</h2>
+<p>For odd N and w ≥ 3, the exact vectorial Boolean ANF degree of F<sub>N,w</sub>(a) = N·a<sup>−1</sup> modulo 2<sup>w</sup>, on odd input words, is:</p>
+<div class="table"><table><thead><tr><th scope="col">Target residue</th><th scope="col">Exact degree</th><th scope="col">At 8192 bits</th></tr></thead><tbody>
+<tr><td>N mod 8 ∈ {1, 7}</td><td>max(1, w − 3)</td><td>8189</td></tr>
+<tr><td>N mod 16 ∈ {5, 11}</td><td>max(1, w − 4)</td><td>8188</td></tr>
+<tr><td>N mod 16 ∈ {3, 13}</td><td>max(1, w − 5)</td><td>8187</td></tr>
+</tbody></table></div>
+<p>The proof now connects the actual bit functions, squarefree ANF semantics, involution parity, initial functions, arithmetic normalization, and affine degree preservation. The 8192-bit result is a symbolic specialization of the all-width theorem. No large truth table is constructed. High degree does not imply a lower bound on general arithmetic circuits: the compact evaluator above computes the same map.</p>
+<p><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/projects/reverse-route-scaling/OddPartnerDegree.lean">Main theorem and 8192-bit corollary</a>.</p>
+
+<h2>A forced detour without an extra state bit</h2>
+<p>For all distinct primes 2 ≤ q &lt; p &lt; 16, keep the eight-bit endpoint E(p,q) = 16p + (14 if q = 2, otherwise q − 1). Two shortest-route demands compete:</p>
+<div class="table"><table><thead><tr><th scope="col">Factors</th><th scope="col">Root → terminal</th><th scope="col">Shortest penultimate words</th></tr></thead><tbody>
+<tr><td>11, 2</td><td>22 → 190</td><td>62, 158, 182</td></tr>
+<tr><td>13, 2</td><td>26 → 222</td><td>94, 158, 218</td></tr>
+</tbody></table></div>
+<p>Words 62, 182, 94, and 218 are other required terminals. Disjointness therefore forces both shortest routes through 158, which is impossible for a deterministic current-word decoder with different final destinations. At least one route must take two extra edges. The aggregate Hamming lower bound is 62, so the total must be at least 64.</p>
+<p>The attaining family repairs the first route:</p>
+<div class="formula">22 → 23 → 31 → 63 → 191 → 190
+26 → 30 → 158 → 222</div>
+<p>Bit zero is temporarily changed and restored inside the existing word. All other routes are shortest. The complete construction has 15 routes, 64 edges, 79 distinct words, and maximum length seven. Terminals are absorbing; seven applications of one fixed transition recover both factors on the promised domain. This disproves all-width extrapolation of the all-shortest top-slot pattern while providing a complete finite memoryless repair.</p>
+<p><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/reverse-route-scaling/obstruction/route_table.md">All 15 routes</a> · <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/projects/reverse-route-scaling/FourBitTopObstruction.lean">Obstruction proof</a> · <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/projects/reverse-route-scaling/FourBitTopRemedy.lean">Optimal repair</a>.</p>
+
+<h2>Explicit tables do not scale to this width</h2>
+<p>With factor cap 2<sup>n</sup>, there are exactly π(2<sup>n</sup>)(π(2<sup>n</sup>) − 1)/2 distinct prime pairs. Under the 4096-bit factor-field promise, an 8192-bit explicit all-pair table needs at least 2<sup>8168</sup> separately represented active roots. The paper derives this finite bound from a published explicit prime-count inequality and exact integer arithmetic.</p>
+<p>This is a limit of the explicit representation. An implicit graph may have exponentially many states and a short transition program. A scaling proof must account for graph construction, per-input setup, transition work, stopping, decoding, verification, stored description, and peak workspace. The equal factor-field promise also does not cover every semiprime of a given product length.</p>
+
+<h2>Verification</h2>
+<p>The Lean 4.35.0 project adds 128 degree theorems, 37 routing theorems, and 31 block-lifting and Newton theorems. All 196 are public and audited. The exact sources and 13 reused dependency modules pass a clean compilation, and the normal Lake build completes 30 jobs with no warnings. Only propext, Classical.choice, and Quot.sound appear in axiom dependencies. There are no unfinished proofs, custom axioms, or native decision shortcuts.</p>
+<p><a href="../../artifacts/reverse-route-scaling/lean-verification.json">Integrated Lean receipt</a> · <a href="../../artifacts/reverse-route-scaling/lean-logs/Audit.log">Complete axiom audit</a> · <a href="../../artifacts/reverse-route-scaling/arithmetic/block_lifts.json">Block-extension audit</a> · <a href="../../artifacts/reverse-route-scaling/scaling/scaling_bounds.json">Explicit-table bounds</a>.</p>
+
+<h2>Paths forward</h2>
+<p>The remaining target is a uniform factor-selection or implicit-routing rule with a proved total cost bound. It must choose the free high block, preserve exact-factor feasibility, and justify the current-word-only transition if that restriction is claimed. The verified doubling evaluator and complete extension formula provide components for that next theorem.</p>
+</main>
+<footer><p>Prepared with AI assistance. No uniform polynomial-time factorization or general impossibility claim is made.</p><a href="https://github.com/DomTheDeveloper/math">Repository</a> · <a href="../reverse-route-followup/">Earlier follow-up</a> · <a href="../reverse-route-atlas/">Original atlas</a></footer>
+</body>
+</html>
