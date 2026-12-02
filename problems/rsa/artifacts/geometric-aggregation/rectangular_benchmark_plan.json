@@ -1,0 +1,21 @@
+{
+  "author": "Dom the Developer",
+  "frozen_before_measurement": true,
+  "scope": "Bounded scalar rectangular algebra only; no factor recovery, large-modulus extrapolation, or novel factoring exponent claim.",
+  "modulus": 1000036000099,
+  "modulus_bits": 40,
+  "c": 5,
+  "u": 4,
+  "v": 9,
+  "rectangles": [[1, 1048576], [2, 524288], [16, 65536], [64, 16384], [256, 4096], [512, 2048], [700, 1497], [513, 2044], [37, 28339], [1024, 1024]],
+  "methods": ["rectangular_value", "independent_rowwise_value", "streamed_rectangular_value"],
+  "repetitions": 3,
+  "warmups_per_method_per_case": 1,
+  "paired_order": "Rotate the listed three methods left by repetition index, so each method is measured first once.",
+  "aggregation": "Median of three full-call perf_counter_ns measurements; retain all raw arrays and paired results.",
+  "measurement": "Fresh kernel, validation, complete polynomial construction, all powers/scalings, geometric evaluation, output product and exact tail included. No counters, tracing, file writes, or correctness oracle inside timed intervals. GC disabled equally for both timed methods and restored afterward. Imported modules and interpreter startup excluded equally.",
+  "precomputation": "None across calls. Public input constants are fixed before measurement. Operation counts collected separately after all timing. The independent row-wise control aggregates A unchanged q_pochhammer_value calls of length B, charges every row's fresh polynomial and geometric setup, and is not claimed to be an optimized globally shared baseline.",
+  "nondegeneracy": "N=1000003*1000033. Both primes are 3 modulo 5, making c=5 a quadratic nonresidue modulo each. u=4 and v=9 are unit squares. Every factor 1-c*u^i*v^j is therefore a unit. c is a unit, preserving polynomial degree. The audit checks the small primes by trial division and verifies nonresiduosity. These known-factor public constants specify an algebra test, not recovery output.",
+  "limits": {"maximum_modulus": 1099511627776, "maximum_axis_length": 1048576, "maximum_factor_count": 1048576, "kernel_degree_cap": 2048},
+  "policy": "Swap axes to A<=B. Set s=isqrt(B//A); construct degree A*s; split t=B//s evaluations into chunks of at most 2048-A*s; stream A*(B%s) tail terms. No tuning after timings or zero-result early exit."
+}
