@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{\bfseries Unitary Perfect Numbers with\\Repeated Odd Components of Mersenne-Square Type}
+\author{Dom the Developer}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\textbf{Theorem.}
+Suppose $n$ is unitary perfect. Assume that whenever an odd prime $p$
+divides $n$ with exponent at least two, its exponent is exactly two and
+$p=2^b-1$ for some $b\ge2$. Then
+\[
+                        n\in\{6,60,90,87360\}.
+\]
+Each of these four numbers satisfies the hypotheses. There is no restriction
+on the number of prime factors or on the exponent of two.
+
+A component of $n$ is the full power of a prime in $n$. The sum of its
+unitary divisors is $\sigma^*(n)=\prod_x(x+1)$ over the components.
+Unitary perfection is equivalent to $\prod_x(1+1/x)=2$. Such an $n$ is
+even. Indeed, two or more odd components give $4\mid\sigma^*(n)$, whereas
+an odd prime power $x$ has $x+1<2x$. The integer 1 also fails.
+
+\paragraph{The additive height.}
+Use Defant's completely additive height $D$ [1]. Equivalently, set $D(1)=0$,
+$D(2)=1$ and $D(q)=D(q+1)$ for odd primes $q$, extending by addition on
+products. This recursion is well founded since the prime divisors of $q+1$
+are smaller than $q$. Induction on prime bases followed by multiplication
+gives
+\[
+      2^{D(m)}\ge m,\qquad 2^{D(q)}\ge q+1\quad(q\text{ an odd prime}).
+\]
+In particular, an odd prime divisor $r$ of $m$ gives
+$2^{D(m)}\ge m(1+1/r)$.
+
+Write $a=v_2(n)$ and let $P$ be the set of repeated odd prime bases.
+Applying $D$ to $\sigma^*(n)=2n$ cancels the first-power odd components
+and gives
+\[
+ D(2^a+1)-(a+1)=\sum_{p\in P}\bigl(2D(p)-D(p^2+1)\bigr).
+\]
+The left side is nonnegative by the height bound and integrality. For
+$p=2^b-1$ we have $D(p)=b$. Moreover
+$p^2+1-2^{2b-1}=2(2^{b-1}-1)^2>0$, so $D(p^2+1)\ge 2b$.
+Every summand must therefore vanish.
+
+\paragraph{Equality forces a chain of primes.}
+Fix $p\in P$ and put $m_j=1+2^j(p-1)$ for $0\le j\le b$.
+Then $m_0=p$, $m_b=p^2$, and $m_j+1=2m_{j-1}$ for $1\le j\le b$.
+Since $D(p^2+1)=2b$, we have $D(m_{b-1})=2b-1$.
+
+For $1\le j<b$, suppose $D(m_j)=b+j$. If a prime $r\mid m_j$
+satisfied $r\le (p-1)/2$, the divisor height bound would give
+\[
+  2^{b+j}\ge m_j(1+1/r)
+    \ge \bigl(1+2^j(p-1)\bigr)\left(1+\frac{2}{p-1}\right)
+    > 2^j(p+1)=2^{b+j}.
+\]
+Every prime divisor of $m_j$ is thus at least $(p+1)/2=2^{b-1}$.
+Since $m_j$ is odd, its prime divisors strictly exceed this power of two
+and each has height at least $b$. If $m_j$ were composite, counting
+multiplicity would give $D(m_j)\ge2b>b+j$. Thus $m_j$ is prime, and
+$D(m_{j-1})=D(m_j+1)-1=b+j-1$. Descending induction proves primality
+at every internal index.
+
+\paragraph{Contraction to a squarefree odd part.}
+The prime $m_{b-1}$ divides $p^2+1$ and hence $2n$, so it divides $n$.
+Each internal $m_j$ is $1$ modulo 4, whereas a Mersenne prime of this
+form is $3$ modulo 4. The hypotheses therefore force $m_{b-1}$ to occur
+to the first power. Its successor $m_{b-1}+1$ divides $2n$ and forces
+$m_{b-2}$ if that index is positive. Descending again shows that all internal
+primes occur as first-power components. For chains belonging to different
+bases, the internal primes are disjoint. Indeed,
+$v_2(m_j-1)=j+1$ determines $j$, after which $p=1+(m_j-1)/2^j$ determines
+the base.
+
+The contribution of the chain, including its terminal square, telescopes:
+\[
+     \prod_{j=1}^b\frac{m_j+1}{m_j}
+       =\frac{2^b m_0}{m_b}
+       =\frac{p+1}{p}.
+\]
+Replace every such chain by its single prime $p$. Disjointness ensures
+that all remaining bases are distinct, and the resulting integer is
+unitary perfect with squarefree odd part.
+
+Graham's theorem [2] gives exactly $6=2\cdot3$,
+$60=2^2\cdot3\cdot5$ and $87360=2^6\cdot3\cdot5\cdot7\cdot13$ for this
+contracted integer. Its only possible Mersenne bases are 3 and 7.
+For $p=7$, the internal value $m_2=25$ contradicts the primality just
+proved. Expanding $p=3$ replaces 3 by the components 5 and 9. The
+contracted number must therefore have no component 5, leaving only 6.
+Its expansion is $2\cdot5\cdot9=90$, and
+$(2+1)(5+1)(9+1)=180$. Together with Graham's three solutions this
+proves the theorem.\hfill$\square$
+
+\small
+\paragraph{References.}
+[1] C. Defant, \emph{An arithmetic function arising from the Dedekind
+$\psi$ function}, Math. J. Okayama Univ. 59 (2017), 81--92.
+\href{https://doi.org/10.18926/mjou/54715}{doi:10.18926/mjou/54715}.
+
+[2] S. W. Graham, \emph{Unitary perfect numbers with squarefree odd part},
+Fibonacci Quarterly 27 (1989).
+\href{https://www.fq.math.ca/Scanned/27-5/graham.pdf}{Publisher's paper}.
+\end{document}
