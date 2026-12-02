@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Exact affine graph counts and direct least-witness selection through 4096-bit precision, 43 Lean theorems, and complete small reverse-multiplication controls.">
+<title>Euclidean Descent in Reverse Multiplication — Dom the Developer</title>
+<style>
+:root{color-scheme:light dark;--bg:#f9fafb;--ink:#152238;--muted:#526278;--blue:#1656a1;--rule:#d4dde8;--panel:#edf3fa}*{box-sizing:border-box}body{margin:0 auto;max-width:64rem;padding:2rem 1.3rem 3rem;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,sans-serif}h1,h2,h3{line-height:1.18;letter-spacing:-.02em}h1{font-size:clamp(2.1rem,5vw,3.6rem);max-width:22ch;margin:.7em 0 .4em}h2{font-size:1.65rem;margin-top:2.2rem}a{color:var(--blue);text-underline-offset:.18em}.byline{color:var(--muted)}.lead{font-size:1.2rem;max-width:52rem}.links{display:flex;gap:.5rem 1.2rem;flex-wrap:wrap;font-size:.94rem}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2rem 0}.facts div{padding:1rem;border:1px solid var(--rule);border-radius:.6rem}.facts strong{font-size:1.8rem;display:block}.facts span{color:var(--muted);font-size:.92rem}.scope{border-left:3px solid var(--blue);padding:.2rem 0 .2rem 1rem}.formula{background:var(--panel);border-radius:.5rem;padding:1rem 1.1rem;overflow-x:auto;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:.94rem}.table{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{text-align:left;border-bottom:1px solid var(--rule);padding:.65rem .55rem;vertical-align:top}th{font-size:.92rem}code{font-size:.91em}li{margin:.5rem 0}footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:1rem;font-size:.93rem}@media(prefers-color-scheme:dark){:root{--bg:#121b29;--ink:#edf2f8;--muted:#b5c2d4;--blue:#91bfff;--rule:#36475e;--panel:#1c2a3e}}@media(max-width:36rem){.facts{grid-template-columns:1fr}.facts strong{display:inline-block;min-width:5rem}.facts div{padding:.6rem 1rem}}
+</style>
+</head>
+<body>
+<nav class="links" aria-label="Breadcrumb"><a href="../../">RSA research</a><a href="../../../../">Mathematics work</a><a href="../reverse-route-scaling/">Previous paper</a></nav>
+<header>
+<h1>Euclidean Descent in Reverse Multiplication</h1>
+<p class="byline">By Dom the Developer · December 2, 2026</p>
+<p class="lead">A compact arithmetic rule counts compatible graph points and selects the least one directly. The modulus halves at every descent.</p>
+<nav class="links" aria-label="Publication files"><a href="paper.pdf">Paper PDF</a><a href="paper.tex">LaTeX</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/lean/projects/reverse-route-blocks">Lean proofs</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/code/reverse-route-blocks">Reproduce</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/artifacts/reverse-route-blocks">Evidence</a><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/papers/reverse-route-blocks/CLAIMS.md">Claim register</a></nav>
+</header>
+<main>
+<div class="facts"><div><strong>4096</strong><span>bits of local coordinate precision</span></div><div><strong>43</strong><span>new public Lean theorems</span></div><div><strong>4042</strong><span>complete small N-only recoveries</span></div></div>
+<p class="scope"><strong>Scope:</strong> the large-width algorithms receive an affine modular graph and a rectangle. They count or select compatible points efficiently. Finding the correct prefix block from N alone still lacks a polynomial total-cost bound. No 4096-bit factor recovery is reported.</p>
+
+<h2>From multiplication to a compact affine graph</h2>
+<p>Let M = 2<sup>m</sup> with m ≥ 1, supply odd low prefixes a,b with ab ≡ N modulo M, and put c = (N − ab)/M. For canonical high blocks 0 ≤ u,v &lt; M, write P = a + Mu and Q = b + Mv. Precision doubling gives:</p>
+<div class="formula">PQ ≡ N (mod M²)
+⇔ av + bu ≡ c (mod M)
+⇔ v = (A + Bu) mod M,
+   A = a⁻¹c mod M, B = −a⁻¹b mod M.</div>
+<p>There are M possible first high blocks, but the graph has a short arithmetic description. Its slope B is odd. The new algorithms query a whole rectangle without enumerating the first-coordinate interval. Exact ordinary multiplication is an additional condition.</p>
+
+<h2>The minimum-residue pattern</h2>
+<p>Define H(n,m,a,b) as the minimum of (ai+b) mod m for 0 ≤ i &lt; n. First reduce a,b modulo m. If a &gt; m/2, reverse the finite index interval:</p>
+<div class="formula">H(n,m,a,b) = H(n,m,m−a,(b+a(n−1)) mod m).</div>
+<p>Now a ≤ m/2. Set Q = floor((a(n−1)+b)/m). If a = 0 or Q = 0, the minimum is b. Otherwise:</p>
+<div class="formula">H(n,m,a,b) = min(b, H(Q,a,−m,b−m)).</div>
+<p>Residues increase within each quotient block. Only the first residue after a wrap can improve the minimum; wrap j contributes (b−mj) mod a. The new modulus is at most half the old one, giving O(log m) arithmetic descents.</p>
+<p>For an odd-slope graph in l ≤ u &lt; r, s ≤ v &lt; t, invert B and compute a cyclic displacement:</p>
+<div class="formula">h = B⁻¹ mod M
+z = H(t−s, M, h, h(s−A)−l)
+
+z ≥ r−l: the rectangle is empty.
+z &lt; r−l: u_min = l+z, v = (A+B·u_min) mod M.</div>
+<p>The implementation also covers nonunit and zero slopes using gcd reduction. Its written proof includes existence, leastness, and signed horizontal endpoints. The Euclidean operational algorithm is audited separately from the Lean identities. No novelty-priority claim is made for Euclidean modular minimization.</p>
+
+<h2>Counts and singleton coordinates</h2>
+<p>Let F(n,m,a,b) = Σ floor((ai+b)/m), for i = 0,…,n−1. With n = r−l, an exact residue-band indicator gives:</p>
+<div class="formula">C = F(n,M,B,A+Bl+M−s) − F(n,M,B,A+Bl+M−t).</div>
+<p>Lean proves equality with the actual filtered-list cardinality. The Euclidean implementation computes F in O(log M) arithmetic rounds. This is an established technique; the <a href="https://atcoder.github.io/ac-library/production/document_en/math.html">official AtCoder documentation</a> describes its fixed-width form. This publication supplies signed arbitrary-precision code and separate bit-cost accounting.</p>
+<p>For the weighted sum G(n,m,a,b) = Σ i·floor((ai+b)/m), the sum of matching first coordinates is:</p>
+<div class="formula">S = lC + G(n,M,B,A+Bl+M−s) − G(n,M,B,A+Bl+M−t).
+C = 1 ⇒ the unique first coordinate is S.</div>
+<p>The weighted identity and singleton consequence are also Lean checked. The coupled Euclidean moment recurrence has a written proof and exhaustive small-domain audits. A useful isolating rectangle is still an input to this extraction theorem.</p>
+
+<h2>Measured scaling through 4096 bits</h2>
+<p>Here b is defined by M = 2<sup>b</sup>. For canonical graph coefficients and rectangle endpoints bounded by M, each local primitive uses O(b) arithmetic rounds and conservatively O(b³) bit work under schoolbook arithmetic. Direct least-witness selection removes the reference method's outer bisection, whose corresponding bound is O(b⁴). Larger signed input encodings incur their own reading and reduction costs.</p>
+<div class="table"><table><thead><tr><th scope="col">Coordinate precision</th><th scope="col">Count median</th><th scope="col">Direct least witness median</th></tr></thead><tbody>
+<tr><td>1024 bits</td><td>2.938 ms</td><td>1.157 ms</td></tr>
+<tr><td>2048 bits</td><td>14.881 ms</td><td>5.803 ms</td></tr>
+<tr><td>4096 bits</td><td>96.389 ms</td><td>34.503 ms</td></tr>
+</tbody></table></div>
+<p>Those columns summarize separate workloads. On the <strong>identical archived 4096-bit rectangle</strong>, reference bisection took 142.252 seconds and used 8188 floor sums and 9,898,886 Euclidean rounds. Direct selection returned the identical least witness in a seven-run median of 36.982 milliseconds, using 1656 modulus descents, one gcd, and one inverse.</p>
+<p>The later direct timings and earlier bisection timing were not synchronized. The operation counts independently show the removed outer search. <a href="../../artifacts/reverse-route-blocks/counting/witness-method-comparison.json">Complete matched-input receipt</a>.</p>
+
+<h2>The full small N-only experiment</h2>
+<p>A separate bounded program receives only N, derives the promised factor width, constructs compatible low-prefix blocks, prunes rectangles, extracts singleton witnesses, and checks the ordinary product. It recovers every distinct pair of odd primes of equal bit length from three through ten: <strong>4042/4042</strong>.</p>
+<p>At ten-bit factors, all 2775 pairs pass. The box search's median is 50.797 microseconds; the matched trial baseline's median is 3.416 microseconds. Fewer final product checks did not reduce complete running time on this domain. <a href="../../artifacts/reverse-route-blocks/toy/n-only-box-audit.json">Complete toy audit</a>.</p>
+<p>For n-bit factors, the layout has 2<sup>⌈n/2⌉−1</sup> possible odd low prefixes. For a 4096-bit product with two 2048-bit factors, this is <strong>2<sup>1023</sup></strong>. That is the family capacity and build-all cost; no tight worst-case first-answer lower bound for lazy enumeration is asserted. A polynomial bound on visited prefixes and boxes is still missing.</p>
+
+<h2>A quotient update that cannot skip grid points</h2>
+<p>On an M-spaced grid, choose the least upper partner p with pq ≥ N, then round floor(N/p) down to q's residue class. For M &gt; 0, q &gt; 0, q² ≤ N, Lean proves the exact concrete update:</p>
+<div class="formula">q_next = q     if pq = N
+q_next = q − M if pq ≠ N.</div>
+<p>A written Bertrand-based prime-family construction gives at least 2<sup>m−4</sup> nonterminal rounds for M = 2<sup>m</sup>, even when the correct low prefixes are supplied. This establishes an exponential family for this particular walk. It is not an impossibility result for other graphs or factoring algorithms.</p>
+<p>A second checked result limits a full-corner product-window certificate: if P₀,Q₀ ≥ M, a rectangular grid product diameter below M² forces both grid spans to be zero. Stronger bounds on occupied affine points remain possible. The <a href="../../artifacts/reverse-route-blocks/geometry/GEOMETRY_NOTES.md">geometry notes</a> also give an exact counterexample to choosing a branch from occupancy, primality, and corner overlap alone.</p>
+
+<h2>Formal proof inventory</h2>
+<div class="table"><table><thead><tr><th scope="col">Module</th><th scope="col">Theorems</th><th scope="col">Scope</th></tr></thead><tbody>
+<tr><td>AffineCount</td><td>12</td><td>Exact count, existence, exclusion, splitting</td></tr>
+<tr><td>AffineMoments</td><td>5</td><td>Coordinate sum and singleton extraction</td></tr>
+<tr><td>ProductWindows</td><td>7</td><td>Product exactness and full-grid window collapse</td></tr>
+<tr><td>BlockRectangles</td><td>8</td><td>Actual multiplication-block bridge</td></tr>
+<tr><td>ScanGeometry</td><td>11</td><td>Concrete quotient step and fixed points</td></tr>
+</tbody></table></div>
+<p>Lean 4.35.0 freshly compiles all exact sources and five reused dependency modules. All 43 public declarations are axiom audited, and the ordinary Lake build succeeds with zero warnings. Only propext, Classical.choice, and Quot.sound occur. There are no unfinished proofs, added axioms, native_decide, or bv_decide calls. <a href="../../artifacts/reverse-route-blocks/lean-verification.json">Integrated receipt</a>.</p>
+<p>The formal floor sums and moments are mathematical finite-list specifications. The Euclidean implementations, bit-cost arguments, asymptotic prime family, and timings have separate written or computational evidence. Arithmetic workspace is also distinct from the user's current-word-only route-state constraint.</p>
+
+<h2>Paths forward</h2>
+<p>The next theorem needs an exact count across many low prefixes, a stronger occupied-point product predicate, or another complete representation whose number of visited regions is polynomial. The whole construction must include setup, queries, transitions, stopping, and decoding. The efficient local graph operations are now available; the global selection bound remains the research target.</p>
+</main>
+<footer><p>Prepared with AI assistance. No polynomial-time global factor selector, 4096-bit factor recovery, or general graph impossibility claim is made.</p><a href="https://github.com/DomTheDeveloper/math">Repository</a> · <a href="../reverse-route-scaling/">Precision-doubling paper</a> · <a href="../reverse-route-atlas/">Original route atlas</a></footer>
+</body>
+</html>

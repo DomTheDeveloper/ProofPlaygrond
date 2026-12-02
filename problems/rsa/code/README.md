@@ -1,5 +1,14 @@
 # Reproducing the calculations
 
+[Euclidean Descent in Reverse Multiplication](../papers/reverse-route-blocks/) ·
+[Reproduction code](reverse-route-blocks/) ·
+[43-theorem Lean verifier](../lean/projects/reverse-route-blocks/verify.py) ·
+[Data and receipts](../artifacts/reverse-route-blocks/).
+Exact affine rectangle counting and direct selection of the least compatible
+witness are evaluated through 4096-bit coordinate precision. All 4,042 fixed
+small `N`-only controls recover their factors. No 4096-bit factorizer or
+polynomial-cost global selector is claimed.
+
 [Reverse-route scaling](reverse-route-scaling/) ·
 [Paper and exact proof scope](../papers/reverse-route-scaling/) ·
 [196-theorem Lean verifier](../lean/projects/reverse-route-scaling/verify.py) ·

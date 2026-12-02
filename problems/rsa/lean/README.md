@@ -1,5 +1,23 @@
 # Lean proofs and conjectures
 
+## Euclidean Descent in Reverse Multiplication
+
+The [paper](../papers/reverse-route-blocks/) has a separate Lean 4.35.0
+[project](projects/reverse-route-blocks/) with **43 new public theorems**.
+The [integrated receipt](../artifacts/reverse-route-blocks/lean-verification.json)
+records all axiom audits, frozen source hashes, and the ordinary Lake build.
+
+- [AffineCount.lean](projects/reverse-route-blocks/AffineCount.lean) and [AffineMoments.lean](projects/reverse-route-blocks/AffineMoments.lean): exact finite-list count and moment formulas, with conditional singleton extraction.
+- [ProductWindows.lean](projects/reverse-route-blocks/ProductWindows.lean) and [BlockRectangles.lean](projects/reverse-route-blocks/BlockRectangles.lean): narrow product-window certificates and their connection to the actual multiplication-block map.
+- [ScanGeometry.lean](projects/reverse-route-blocks/ScanGeometry.lean): a specific equal-grid envelope update fixes exact products and otherwise advances by one grid step under its stated hypotheses.
+
+The [code and experiments](../code/reverse-route-blocks/) separately evaluate
+exact affine rectangle counting and direct selection of the least compatible
+witness through 4096-bit coordinate precision. All 4,042 fixed small `N`-only controls
+recover their factors. The Lean proofs do not certify the Euclidean
+implementations or their running times. No 4096-bit factorizer or
+polynomial-cost global selector is claimed.
+
 ## Completed reverse-route scaling project
 
 [Precision Doubling and the Cost of Reverse Multiplication](../papers/reverse-route-scaling/)
