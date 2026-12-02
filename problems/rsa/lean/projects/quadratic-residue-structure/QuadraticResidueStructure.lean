@@ -19,6 +19,9 @@ public import ImplicitAffineFamily
 public import ImplicitFamilyRigidity
 public import ImplicitCoverageCount
 public import ImplicitGroupWidth
+public import VaryingAffineFamily
+public import BilinearRectangle
+public import BilinearBudget
 
 /-! # Integrated exact modular cardinality and period statements -/
 

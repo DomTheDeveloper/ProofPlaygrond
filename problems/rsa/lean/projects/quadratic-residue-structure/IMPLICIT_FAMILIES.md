@@ -288,8 +288,12 @@ this Lean package.
 ## 8. Verification and finite evidence
 
 This extension adds **27 public theorems and 32 public named declarations**
-in four modules. The complete package now contains **189 public theorems,
-230 public declarations, and fourteen private helpers in twenty modules**.
+in four modules. At this extension's initial verification, the package contained **189 public
+theorems, 230 public declarations, and fourteen private helpers in twenty
+modules**. The later [varying-family extension](VARYING_FAMILIES.md) adds
+changing steps and drops, bilinear product aggregation, and balanced size
+bounds. The [package inventory](README.md#package-and-proof-scope) records
+the current totals.
 The declaration inventory excludes generated auxiliaries and imported
 Mathlib declarations. Nine of the private helpers belong to the new
 distinct-count proof; all helpers are inventoried and checked by compilation.

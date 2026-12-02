@@ -31,6 +31,7 @@ MODULES = (
     "CharacterApproximation", "CertifiedDivisorDecision", "IntervalDecisionCost",
     "QuotientPlateaus", "HarmonicBoundary", "AffineBlockCertificate", "AffineBlockSize",
     "ImplicitAffineFamily", "ImplicitFamilyRigidity", "ImplicitCoverageCount", "ImplicitGroupWidth",
+    "VaryingAffineFamily", "BilinearRectangle", "BilinearBudget",
     "QuadraticResidueStructure",
 )
 TARGET = "QuadraticResidueStructure"
@@ -251,7 +252,7 @@ def verify() -> dict:
     source_paths = [HERE / f"{module}.lean" for module in MODULES]
     source_paths += [HERE / name for name in (
         "lean-toolchain", "lakefile.toml", "lake-manifest.json", "verify.py", "bounded_checks.py",
-        "interval_checks.py", "decision_checks.py", "evaluator_checks.py", "implicit_checks.py",
+        "interval_checks.py", "decision_checks.py", "evaluator_checks.py", "implicit_checks.py", "varying_checks.py",
     )]
     hashes = {path.name: sha256(path) for path in source_paths}
     if (HERE / "lean-toolchain").read_text().strip() != LEAN_PIN:
@@ -340,17 +341,27 @@ def verify() -> dict:
         raise RuntimeError("Independent implicit-family checks did not pass")
     if implicit.get("checker_source") != "implicit_checks.py" or implicit.get("checker_sha256") != hashes["implicit_checks.py"]:
         raise RuntimeError("Implicit-check receipt does not match the executed source")
+    run([sys.executable, "varying_checks.py", "--output", "receipts/varying-checks.json"], "varying-output.txt")
+    varying = json.loads((RECEIPTS / "varying-checks.json").read_text())
+    if varying.get("status") != "passed":
+        raise RuntimeError("Independent varying-family checks did not pass")
+    if varying.get("checker_source") != "varying_checks.py" or varying.get("checker_sha256") != hashes["varying_checks.py"]:
+        raise RuntimeError("Varying-check receipt does not match the executed source")
+    for module in ("AffineBlockCertificate", "VaryingAffineFamily", "BilinearRectangle", "BilinearBudget"):
+        relative = f"{module}.lean"
+        if varying.get("lean_source_sha256", {}).get(relative) != hashes[relative]:
+            raise RuntimeError(f"Varying-check receipt does not match {relative}")
     for relative, expected in hashes.items():
         if sha256(HERE / relative) != expected:
             raise RuntimeError(f"Source changed during verification: {relative}")
     transcript_names = (
         "toolchain.txt", "mathlib-revision.txt", "mathlib-status.txt", "build.txt",
         "axioms.txt", "bounded-run.txt", "bounded-output.txt", "interval-output.txt", "decision-output.txt",
-        "evaluator-output.txt", "implicit-output.txt",
+        "evaluator-output.txt", "implicit-output.txt", "varying-output.txt",
     )
     receipt_hashes = {f"receipts/{name}": sha256(RECEIPTS / name)
                       for name in (*transcript_names, "bounded-checks.json", "interval-checks.json", "decision-checks.json",
-                                   "evaluator-checks.json", "implicit-checks.json")}
+                                   "evaluator-checks.json", "implicit-checks.json", "varying-checks.json")}
     breakdown = {}
     for module in MODULES:
         kinds = Counter(record["kind"] for record in records if record["module"] == module)
@@ -400,6 +411,11 @@ def verify() -> dict:
                             "checks": implicit["explicit_checks_total"],
                             "counts": implicit["explicit_checks_by_label"],
                             "scope": "Fixed exact checks of implicit endpoint families, distinct image counts, clipped lattice counts and geometric restrictions; no complete cover or factoring-cost result."},
+        "varying_checks": {"status": "passed", "receipt": "receipts/varying-checks.json",
+                           "checker_sha256": varying["checker_sha256"],
+                           "checks": varying["explicit_checks_total"],
+                           "counts": varying["explicit_checks_by_label"],
+                           "scope": "Fixed exact checks of quartic certificates, bilinear block products with multiplicity, natural size budgets and divisor/support distinctions; no fast evaluator or factoring benchmark."},
         "source_sha256": hashes, "receipt_sha256": receipt_hashes,
         "transcripts": [f"receipts/{name}" for name in transcript_names],
         "declarations": records,
@@ -424,7 +440,7 @@ def main() -> None:
     print(f"PASS: {summary['module_count']} modules, {summary['public_theorem_count']} public theorems, "
           f"{summary['public_named_declaration_count']} public named declarations audited.")
     print(f"PASS: {summary['private_helper_count']} private helpers inventoried; permitted axioms only.")
-    print(f"PASS: Lean 4.35.0 and materialized Mathlib {MATHLIB_PIN}; bounded, interval, decision, evaluator and implicit checks passed.")
+    print(f"PASS: Lean 4.35.0 and materialized Mathlib {MATHLIB_PIN}; bounded, interval, decision, evaluator, implicit and varying checks passed.")
 
 
 if __name__ == "__main__":

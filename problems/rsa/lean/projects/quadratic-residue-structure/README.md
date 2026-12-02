@@ -1,6 +1,6 @@
 # Quadratic residues and certified interval decisions
 
-This separate Mathlib project contains **189 completed public theorems in twenty modules**, with **230 public named declarations** and **fourteen private helpers**. It formalizes classical finite-field counting, translation symmetry, the Chinese remainder theorem (CRT), and exact interval information for the predicate
+This separate Mathlib project contains **220 completed public theorems in twenty-three modules**, with **273 public named declarations** and **fifteen private helpers**. It formalizes classical finite-field counting, translation symmetry, the Chinese remainder theorem (CRT), and exact interval information for the predicate
 
 \[
 A_m(K)=\{x\in\mathbb Z/m\mathbb Z:\exists y,\ y^2=x^2-4K\}.
@@ -27,6 +27,21 @@ The [exact-decision guide](DECISION_CRITERIA.md) connects actual divisor counts 
 The [evaluator guide](EVALUATOR_AUDIT.md) supplies a finite scalar certificate for excluding every denominator in an affine progression, with exact paired quotients. A constructed infinite family gives arbitrarily long blocks below the square-root cutoff with distinct quotients. A necessary size theorem also limits each block to square-root order in its cutoff: a full explicit cover using only these certificates and a small residual list therefore needs many records. Two complementary audits rule out equal-quotient grouping as a saving on that range and the harmonic main-term surrogate as a half-unit certificate from cutoff seven onward. The representation bound leaves implicit families and other arithmetic methods outside its scope.
 
 [Affine certificates](AffineBlockCertificate.lean) · [Quotient groups](QuotientPlateaus.lean) · [Harmonic residual](HarmonicBoundary.lean) · [366,183 independent finite checks](receipts/evaluator-checks.json)
+
+## Completed varying-family and bilinear extension
+
+The [varying-family guide](VARYING_FAMILIES.md) supplies a finite certificate
+for rows whose denominator step and quotient drop both change. Two endpoint
+certificates and five quartic Bernstein controls imply all intermediate
+exclusions and exact paired quotients. An unscaled bilinear product identity
+holds over every commutative ring while preserving index multiplicities.
+The balanced construction size, evaluation count, and tail count have a
+combined square bound below `16*K` for a rectangle with `K` indexed entries.
+The guide separately derives the scalar aggregation cost using established
+polynomial algorithms and identifies the remaining construction and global
+coverage obligations.
+
+[Varying certificates](VaryingAffineFamily.lean) · [Bilinear products](BilinearRectangle.lean) · [Construction size bounds](BilinearBudget.lean) · [Fixed checks](receipts/varying-checks.json)
 
 ## Package and proof scope
 
@@ -61,8 +76,11 @@ verification and useful-family construction are separate tasks.
 | [ImplicitFamilyRigidity](ImplicitFamilyRigidity.lean) | 6 | 6 | Common phase strip, nonzero-drift row bound, and collapse of adjacent families to a single block. |
 | [ImplicitCoverageCount](ImplicitCoverageCount.lean) | 3 | 5 | Gcd-normalized distinct image cardinality and exact clipped count, including repeated rows and empty overlap rectangles. |
 | [ImplicitGroupWidth](ImplicitGroupWidth.lean) | 11 | 13 | Clipped point geometry and distinct cardinality squared below `16*t`, with a direct endpoint-family corollary. |
+| [VaryingAffineFamily](VaryingAffineFamily.lean) | 9 | 14 | Five quartic controls and endpoint certificates imply all varying-step rows, exclusions and paired quotients; checked variation and prime-support examples. |
+| [BilinearRectangle](BilinearRectangle.lean) | 15 | 20 | Shifted product-image identities, multiplicity-preserving unscaled block aggregation, degree bounds, and exact prime-support/unit corollaries over commutative rings. |
+| [BilinearBudget](BilinearBudget.lean) | 7 | 9 | Balanced polynomial-factor, evaluation and tail counts for arbitrary positive rectangle aspect ratios; their combined square is below `16*K`. |
 | [QuadraticResidueStructure](QuadraticResidueStructure.lean) | 2 | 2 | Identification of the prime-field and residue-ring sets; exact two-prime character count. |
-| **Total** | **189** | **230** | Four private helpers occur in `PrimeField`, one in `CharacterApproximation`, and nine in `ImplicitCoverageCount`; they are excluded from both public columns. |
+| **Total** | **220** | **273** | Four private helpers occur in `PrimeField`, one in `CharacterApproximation`, nine in `ImplicitCoverageCount`, and one in `BilinearRectangle`; they are excluded from both public columns. |
 
 These counts describe this package's declarations, not imported Mathlib theorems or automatically generated declaration names. The package is separate from the [337-theorem Std-only generalized-sieve library](../generalized-sieve/README.md). Adding this project does not change that library's dependencies.
 
@@ -289,9 +307,9 @@ The universal Lean attainment theorem proves both endpoints of the count bounds;
 
 ## 10. Environment and targeted reproduction
 
-The project pins [Lean 4.35.0](lean-toolchain) and [Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`](lakefile.toml). The complete transitive dependency revisions are recorded in [lake-manifest.json](lake-manifest.json). All twenty local modules use the namespace `QuadraticResidueStructure`.
+The project pins [Lean 4.35.0](lean-toolchain) and [Mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`](lakefile.toml). The complete transitive dependency revisions are recorded in [lake-manifest.json](lake-manifest.json). All twenty-three local modules use the namespace `QuadraticResidueStructure`.
 
-The [recorded targeted replay](receipts/verification.json) passed the strict warning gate and the axiom audit of all 230 public declarations. The only axioms reported are `propext`, `Classical.choice`, and `Quot.sound`. The receipt records exact source hashes, module counts, inventory checks, and bounded, interval, decision, evaluator, and implicit-check results. The [build transcript](receipts/build.txt) and [axiom transcript](receipts/axioms.txt) preserve the corresponding output.
+The [recorded targeted replay](receipts/verification.json) passed the strict warning gate and the axiom audit of all 273 public declarations. The only axioms reported are `propext`, `Classical.choice`, and `Quot.sound`. The receipt records exact source hashes, module counts, inventory checks, and bounded, interval, decision, evaluator, implicit, and varying-check results. The [build transcript](receipts/build.txt) and [axiom transcript](receipts/axioms.txt) preserve the corresponding output.
 
 With that toolchain on `PATH`, Python 3.11 or newer, and the pinned dependencies prepared, run from this project directory:
 
@@ -299,12 +317,12 @@ With that toolchain on `PATH`, Python 3.11 or newer, and the pinned dependencies
 python3 verify.py
 ```
 
-The [targeted verifier](verify.py) checks the toolchain and materialized Mathlib revision, inventories all public declarations and private helpers, and runs `lake --wfail build QuadraticResidueStructure`. It generates `Audit.lean` to print every public declaration's axiom dependencies, then runs `bounded_checks.py`, `interval_checks.py`, `decision_checks.py`, `evaluator_checks.py`, and `implicit_checks.py`, checking source hashes and result status. The source hashes, build result, declaration inventory, and axiom report are recorded separately from the finite checks. Private helpers are checked by the build and audited transitively when referenced by public declarations; separate public axiom records for private helpers are not claimed.
+The [targeted verifier](verify.py) checks the toolchain and materialized Mathlib revision, inventories all public declarations and private helpers, and runs `lake --wfail build QuadraticResidueStructure`. It generates `Audit.lean` to print every public declaration's axiom dependencies, then runs `bounded_checks.py`, `interval_checks.py`, `decision_checks.py`, `evaluator_checks.py`, `implicit_checks.py`, and `varying_checks.py`, checking source hashes and result status. The source hashes, build result, declaration inventory, and axiom report are recorded separately from the finite checks. Private helpers are checked by the build and audited transitively when referenced by public declarations; separate public axiom records for private helpers are not claimed.
 
-Each of those five Python checkers may also be run independently from this project directory. The shared Std-only RSA project has a separate dependency environment.
+Each of those six Python checkers may also be run independently from this project directory. The shared Std-only RSA project has a separate dependency environment.
 
 ## 11. Separate external rate and threshold audits
 
-The [external proof and rate-audit source map](../generalized-sieve/SOURCES.md#completed-explicit-rate-audit) documents `ExternalRateAudit`: **20 theorems and 33 public declarations** making threshold and arithmetic cost-majorant formulas explicit in a separately pinned external proof environment. The completed [threshold-growth audit](../generalized-sieve/ExternalThresholdGrowth.lean) adds **nine theorems** proving a nested-power lower bound on the particular sufficient cutoff and the finite-prefix fallback below it. The two files therefore contain 29 theorems and 42 public declarations, excluded from both this package's 189-theorem inventory and the 337-theorem Std-only inventory.
+The [external proof and rate-audit source map](../generalized-sieve/SOURCES.md#completed-explicit-rate-audit) documents `ExternalRateAudit`: **20 theorems and 33 public declarations** making threshold and arithmetic cost-majorant formulas explicit in a separately pinned external proof environment. The completed [threshold-growth audit](../generalized-sieve/ExternalThresholdGrowth.lean) adds **nine theorems** proving a nested-power lower bound on the particular sufficient cutoff and the finite-prefix fallback below it. The two files therefore contain 29 theorems and 42 public declarations, excluded from both this package's 220-theorem inventory and the 337-theorem Std-only inventory.
 
 The growth lower bound concerns a sufficient proof cutoff, not a necessary threshold or actual machine running time. Neither audit establishes a measured runtime, numerical practical crossover, or RSA performance result. No external program implementation is imported into this modular proof package.

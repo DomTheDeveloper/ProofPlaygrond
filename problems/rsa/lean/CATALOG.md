@@ -15,7 +15,7 @@ Raw residue values, square-residue acceptance, and exact integer squareness have
 
 ## Modular square-residue package
 
-The separate [quadratic-residue guide](projects/quadratic-residue-structure/README.md) covers **189 public theorems, 230 public declarations, and fourteen private helpers in twenty Mathlib modules**. Its exact Lean and Mathlib pins are independent of the shared Std-only library. The [completed replay](projects/quadratic-residue-structure/receipts/verification.json) records the current source hashes and public-declaration axiom audit.
+The separate [quadratic-residue guide](projects/quadratic-residue-structure/README.md) covers **220 public theorems, 273 public declarations, and fifteen private helpers in twenty-three Mathlib modules**. Its exact Lean and Mathlib pins are independent of the shared Std-only library. The [completed replay](projects/quadratic-residue-structure/receipts/verification.json) records the current source hashes and public-declaration axiom audit.
 
 | Module | Public theorems | Completed statement and scope |
 | --- | ---: | --- |
@@ -38,6 +38,9 @@ The separate [quadratic-residue guide](projects/quadratic-residue-structure/READ
 | [ImplicitFamilyRigidity](projects/quadratic-residue-structure/ImplicitFamilyRigidity.lean) | 6 | Strict common phase strip, nonflat row bound, and adjacent-family collapse to one ordinary block. |
 | [ImplicitCoverageCount](projects/quadratic-residue-structure/ImplicitCoverageCount.lean) | 3 | Exact gcd-normalized distinct image size and clipped count via two pair-count expressions. |
 | [ImplicitGroupWidth](projects/quadratic-residue-structure/ImplicitGroupWidth.lean) | 11 | Distinct certified points sharing N,h,B have cardinality squared below 16*t at a square-root cutoff, including clipped families. |
+| [VaryingAffineFamily](projects/quadratic-residue-structure/VaryingAffineFamily.lean) | 9 | Finite quartic Bernstein controls and endpoint certificates imply all varying-step rows, exclusions and paired quotients; fixed variation and shared-support examples. |
+| [BilinearRectangle](projects/quadratic-residue-structure/BilinearRectangle.lean) | 15 | Bilinear product-image identities and unscaled block aggregation over every commutative ring, with index multiplicity, degree, prime-support and unit statements. |
+| [BilinearBudget](projects/quadratic-residue-structure/BilinearBudget.lean) | 7 | Positive arbitrary-aspect rectangles admit a block size whose polynomial-factor, evaluation and tail counts have combined square below 16 times rectangle area. |
 | [QuadraticResidueStructure](projects/quadratic-residue-structure/QuadraticResidueStructure.lean) | 2 | `residueSquareSet_prime_eq` identifies the two set definitions. `two_prime_square_count` proves `4 * card A = (p + χ(Kp)) * (q + χ(Kq))` for coprime odd primes and nonzero component parameters. |
 
 The modular count/period [501-case bounded receipt](projects/quadratic-residue-structure/receipts/bounded-checks.json) includes 1,954,285 complete Boolean coordinate comparisons. The squarefree nonunit formula `m/gcd(K,m)` remains a finite observed pattern in this package. Modulo nine, the unit parameter two has period three, so the squarefree hypothesis cannot be omitted. Full period does not impose a full-period storage requirement on every evaluator or establish factoring hardness.
