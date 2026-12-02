@@ -7,6 +7,15 @@ By **Dom the Developer** · December 2, 2026
 [Reproduction code](../../code/reverse-route-scaling/) ·
 [Evidence](../../artifacts/reverse-route-scaling/) · [Web overview](index.html)
 
+**Next paper:** [Euclidean Descent in Reverse Multiplication](../reverse-route-blocks/)
+develops exact affine rectangle counting and direct selection of the least
+compatible witness through 4096-bit coordinate precision, with 43 new public
+Lean theorems. All 4,042 fixed small `N`-only controls recover their factors.
+[Code](../../code/reverse-route-blocks/) ·
+[Lean project](../../lean/projects/reverse-route-blocks/) ·
+[Evidence](../../artifacts/reverse-route-blocks/).
+No 4096-bit factorizer or polynomial-cost global selector is claimed.
+
 This paper completes the formal degree theorem, proves and repairs the
 four-bit top-slot routing obstruction, and gives a uniform scaling rule for
 modular partner evaluation through arbitrary precision. **196 new public

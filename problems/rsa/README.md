@@ -10,11 +10,17 @@
 
 Complete orbit classification, a public seed with factor coverage, efficient jumps and inverse coordinates, and an exact low-bit correspondence. New conditional results give short-gap recovery and completion from mixed high-bit and low-bit boxes. A matching argument bounds candidate lists restricted to a low-product signature. The 26 Lean theorems certify the algebraic core and product-window certificate; full modular orbit formalization and efficient general selection remain open.
 
+## Euclidean Descent in Reverse Multiplication
+
+[Euclidean Descent in Reverse Multiplication](papers/reverse-route-blocks/) · [PDF](papers/reverse-route-blocks/paper.pdf) · [LaTeX](papers/reverse-route-blocks/paper.tex) · [Code](code/reverse-route-blocks/) · [Lean project](lean/projects/reverse-route-blocks/) · [Data and receipts](artifacts/reverse-route-blocks/)
+
+Exact affine rectangle counting and direct selection of the least compatible witness operate on compressed modular extensions, with measurements through **4096-bit coordinate precision**. All **4,042 fixed small `N`-only controls** recover their factors. The new project adds **43 public Lean theorems** for count and moment identities, conditional exact-factor certificates, and the behavior of a specific grid update; the [integrated receipt](artifacts/reverse-route-blocks/lean-verification.json) records their compilation and axiom audits. No 4096-bit factorizer or polynomial-cost global selector is claimed.
+
 ## Precision doubling and the cost of reverse multiplication
 
 [Precision Doubling and the Cost of Reverse Multiplication](papers/reverse-route-scaling/) · [Lean project](lean/projects/reverse-route-scaling/) · [Integrated verification receipt](artifacts/reverse-route-scaling/lean-verification.json)
 
-The newest publication closes the earlier degree proof's formal gaps and separates modular arithmetic scaling from ordinary factor selection. Its **196 new public Lean theorems** are audited in three groups:
+This publication closes the earlier degree proof's formal gaps and separates modular arithmetic scaling from ordinary factor selection. Its **196 new public Lean theorems** are audited in three groups:
 
 | Group | New public theorems | Proved scope and exact sources |
 | --- | ---: | --- |

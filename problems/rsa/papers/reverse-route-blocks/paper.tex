@@ -1,0 +1,749 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.83in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem,fancyhdr,hyperref,needspace}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,
+urlcolor=MidnightBlue,pdftitle={Euclidean Descent in Reverse Multiplication},pdfauthor={Dom the Developer}}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.1}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Euclidean Descent in Reverse Multiplication}
+\fancyhead[R]{\small Dom the Developer}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ind}{\mathbf 1}
+\title{\LARGE\bfseries Euclidean Descent\\in Reverse Multiplication}
+\author{Dom the Developer}
+\date{December 2, 2026}
+\begin{document}
+\maketitle\thispagestyle{empty}
+\begin{abstract}
+An affine modular graph can contain exponentially many points and still
+admit exact polynomial-cost queries. We connect the precision-doubling
+relation for multiplication to three such operations: rectangle counting
+by floor sums, direct least-coordinate extraction by a reflected
+minimum-residue descent, and singleton extraction by floor moments.
+The minimum descent halves its modulus at every recursive step; an inverse
+graph removes the outer bisection used by the earlier witness search.
+In a canonical $b$-bit model, elementary arithmetic gives a conservative
+$O(b^3)$ bit-cost bound for each primitive. The result concerns a supplied
+graph and region. It does not select the correct low factor prefix from
+the product alone.
+
+We also prove two precise restrictions on proposed geometric selection
+rules. A narrow corner-product window collapses to a single grid point
+when both factor lower bounds are at least the grid scale. An equal-grid
+quotient update removes exactly one candidate per nonterminal round and
+has an explicit exponential family. A prime-valued false box demonstrates
+why occupancy and product-envelope overlap are insufficient. Forty-three
+Lean theorems check the count and moment specifications, the multiplication
+bridge, the window restriction, and the executable quotient update.
+The Euclidean implementations have written proofs and finite audits;
+their operational correctness is not yet fully formalized in Lean.
+\end{abstract}
+
+\section{The object being compressed}
+The preceding precision-doubling work~\cite{scaling} gives an exact local
+description of reverse multiplication. Let $M=2^m$, $m\ge1$, let $p_0$ be
+an odd residue, and put
+\[
+ q_0=Np_0^{-1}\bmod M,\qquad c=(N-p_0q_0)/M.
+\]
+For high blocks $0\le u,v<M$, write $P=p_0+Mu$ and $Q=q_0+Mv$.
+Expansion gives
+\[
+ PQ-N=M(p_0v+q_0u-c+Muv).
+\]
+Consequently,
+\begin{equation}\label{eq:affine}
+\begin{gathered}
+ PQ\equiv N\pmod{M^2}\quad\Longleftrightarrow\quad
+ v=(A+Bu)\bmod M,\\
+ \quad A=p_0^{-1}c\bmod M,\quad B=-p_0^{-1}q_0\bmod M.
+\end{gathered}
+\end{equation}
+There are exactly $M$ compatible high-block pairs for this fixed low
+prefix. The coefficients and modulus describe the entire graph using
+$O(m)$ bits. For odd $N$, both prefixes are odd and $B$ is a unit modulo
+$M$. The query algorithms below also allow nonunit slopes.
+
+The general query receives $M>0$, signed integers $A,B,l,r$, and
+$0\le s\le t\le M$, with $l\le r$. It concerns the half-open rectangle
+\[
+ l\le u<r,\qquad s\le (A+Bu)\bmod M<t.
+\]
+We seek its exact cardinality, its least first coordinate when nonempty,
+or its unique point when the cardinality is one. These are queries on a
+specified graph. An $N$-only procedure must additionally construct or
+select low-prefix classes and enforce the ordinary equation $PQ=N$.
+
+We use $b=\log_2 M$ when $M$ is a power of two. The 4096-bit graph
+experiments below mean $M=2^{4096}$; $b$ is not the bit length of a
+factored input. Factor bit length is denoted separately by $n$.
+
+\section{Exact rectangle counts by Euclidean floor sums}
+Define the mathematical sum
+\[
+ F(n,m,a,c)=\sum_{i=0}^{n-1}\left\lfloor\frac{ai+c}{m}\right\rfloor,
+ \qquad n\ge0,\ m>0.
+\]
+The slope and intercept may be signed; division always means floor
+division. The count is an integer cardinality, not a heuristic density.
+
+\begin{theorem}[Rectangle count]\label{thm:count}
+Put $n=r-l$. The exact number $C$ of compatible points in the supplied
+rectangle is
+\begin{equation}\label{eq:count}
+ C=F(n,M,B,A+Bl+M-s)-F(n,M,B,A+Bl+M-t).
+\end{equation}
+\end{theorem}
+\begin{proof}
+For any integer $x=km+z$, $0\le z<m$, and $0\le s\le t\le m$,
+\[
+ \left\lfloor\frac{x+m-s}{m}\right\rfloor
+ -\left\lfloor\frac{x+m-t}{m}\right\rfloor
+ =\ind_{s\le z<t}.
+\]
+The two floors are $k+\ind_{z\ge s}$ and $k+\ind_{z\ge t}$.
+Substitute $x=A+B(l+i)$ and sum. Empty intervals and the endpoints
+$s=0,t=M$ are included.
+\end{proof}
+
+The implementation reduces $B$ and the shifted intercept modulo $M$
+before evaluating the two sums. This preserves the residue graph while
+bounding intermediate encodings in the canonical model.
+
+\begin{lemma}[Euclidean reduction]\label{lem:floor}
+Write $a=qm+a_0$ and $c=hm+c_0$, with $0\le a_0,c_0<m$. Then
+\begin{equation}\label{eq:reduce}
+ F(n,m,a,c)=q\frac{n(n-1)}2+hn+F(n,m,a_0,c_0).
+\end{equation}
+For $0\le a,c<m$, put $Y=\lfloor(an+c)/m\rfloor$ and
+$R=(an+c)\bmod m$. If $Y=0$, the sum is zero. Otherwise $a>0$ and
+\begin{equation}\label{eq:transpose}
+ F(n,m,a,c)=F(Y,a,m,R).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:reduce} follows term by term, including for negative
+quotients $q,h$. In the reduced case the sum counts pairs $(i,j)$ with
+$0\le i<n$, $1\le j$, and $mj\le ai+c$. For $1\le j\le Y$, their number
+at height $j$ is
+\[
+ n-\left\lceil\frac{mj-c}{a}\right\rceil
+ =\left\lfloor\frac{an+c-mj}{a}\right\rfloor
+ =\left\lfloor\frac{m(Y-j)+R}{a}\right\rfloor.
+\]
+The threshold is positive because $c<m$, and it is at most $n$ because
+$j\le Y$. Reindex by $Y-j$ to obtain~\eqref{eq:transpose}.
+\end{proof}
+
+The new modulus is the previous reduced slope. In any two nonterminal
+swaps, the modulus falls by at least one half: either $a\le m/2$, or
+$m\bmod a=m-a<m/2$. There are therefore $O(\log M)$ arithmetic rounds.
+This is the classical Euclidean floor-sum method. AtCoder's official
+documentation and implementation give the same sum and an $O(\log m)$
+arithmetic bound for their fixed-width interface~\cite{atcoder}. That
+interface specifies size and overflow conventions; the exact
+arbitrary-precision and signed formulation here is justified by the
+identities above. No priority claim is made for this method.
+
+\section{Direct least-point extraction by modulus halving}
+Count-guided bisection can find the least compatible $u$ using
+$O(\log(r-l))$ counts. A minimum-residue descent removes this outer
+search. Define, for $n>0$,
+\[
+ \mu(n,m,a,c)=\min_{0\le i<n}(ai+c)\bmod m.
+\]
+
+\begin{theorem}[Reflected minimum descent]\label{thm:minimum}
+Reduce $a,c$ modulo $m$. If $2a>m$, replace them by
+\[
+ a'=m-a,\qquad c'=(c+a(n-1))\bmod m.
+\]
+This preserves $\mu$ and ensures $0\le a'\le m/2$. After this reduction,
+put $Q=\lfloor(a(n-1)+c)/m\rfloor$. If $a=0$ or $Q=0$, the minimum is
+$c$. Otherwise
+\begin{equation}\label{eq:minimum}
+ \mu(n,m,a,c)=\min\{c,\mu(Q,a,-m,c-m)\}.
+\end{equation}
+Each nonterminal descent has new modulus at most half the old one.
+\end{theorem}
+\begin{proof}
+Reflection substitutes $i=n-1-j$, preserving the finite residue set.
+After reflection, the unreduced progression $ai+c$ is nondecreasing.
+Its first quotient block contributes minimum $c$. For a wrap
+$j=1,\ldots,Q$, the first index in the next block is
+\[
+ i_j=\left\lceil\frac{mj-c}{a}\right\rceil,\qquad
+ ai_j+c-mj=(c-mj)\bmod a.
+\]
+It lies in $[0,n)$; residues increase inside that quotient block.
+Thus only these first residues can improve the minimum. Reindexing
+$j=h+1$ yields~\eqref{eq:minimum}. Its modulus is $a\le m/2$.
+\end{proof}
+
+The numerical minimum is preserved without a scale conversion during
+descent. An iterative implementation retains the smallest intercept seen
+and stops immediately if it reaches zero. It needs at most
+$\lfloor\log_2 m\rfloor$ modulus descents and no recursion stack.
+
+An attaining index can also be recovered. If $z=\mu(n,m,a,c)$ and
+$g=\gcd(a,m)$, then $g\mid z-c$. Put $d=m/g$. For $d>1$, the first index
+attaining $z$ is the least nonnegative representative of
+\[
+ i\equiv(a/g)^{-1}(z-c)/g\pmod d.
+\]
+It is below $n$ because an attaining index exists and all solutions are
+congruent modulo $d$. For $d=1$, the first index is zero.
+
+\subsection{Invert the graph to minimize the horizontal coordinate}
+Minimizing a shifted vertical residue need not minimize $u$. To obtain
+the least $u$ directly, reduce $A,B$ modulo $M$ and define
+\[
+ g=\gcd(B,M),\quad d=M/g,\quad a_0=A\bmod g,\quad A_0=(A-a_0)/g.
+\]
+The reachable vertical residues are $a_0+gj$ for $0\le j<d$. The allowed
+vertical interval corresponds exactly to
+\[
+ j_0=\left\lceil\frac{s-a_0}{g}\right\rceil\le j<
+ j_1=\left\lceil\frac{t-a_0}{g}\right\rceil.
+\]
+If $j_0=j_1$, the rectangle is empty. For $d=1$, the graph is constant;
+if both intervals are nonempty, its least point has $u=l$. Otherwise put
+$h=(B/g)^{-1}\bmod d$. The inverse relation is
+$u\equiv h(j-A_0)\pmod d$.
+
+\begin{theorem}[Least compatible first coordinate]\label{thm:first}
+Assume $l<r$, $j_0<j_1$, and $d>1$. Let
+\begin{equation}\label{eq:least}
+ z=\mu(j_1-j_0,d,h,h(j_0-A_0)-l).
+\end{equation}
+The rectangle is empty exactly when $z\ge r-l$. Otherwise its least
+first coordinate is $u=l+z$, and its second coordinate is
+$(A+Bu)\bmod M$.
+\end{theorem}
+\begin{proof}
+For each allowed $j$, the least representative of its horizontal class
+at or above $l$ is
+$l+((h(j-A_0)-l)\bmod d)$. Every later representative adds a nonnegative
+multiple of $d$. Equation~\eqref{eq:least} minimizes these canonical
+displacements over all allowed classes. An attaining $j$ gives a point at
+$l+z$, while every other allowed point has displacement at least $z$.
+The test against $r-l$ proves both existence and leastness. The argument
+also covers signed horizontal endpoints and intervals longer than one period.
+\end{proof}
+
+The procedure uses one gcd, at most one modular inverse, and one halving
+descent. It does not call the rectangle counter. The independent counter
+can therefore check its emptiness decisions and the absence of an earlier
+witness without repeating its algorithm.
+
+\section{Floor moments and a singleton extraction equation}
+The first moment yields a different extraction rule: when a supplied
+rectangle has one point, the sum of its first coordinates is that point's
+coordinate. To compute it without enumeration, define
+\[
+ f_i=\left\lfloor\frac{ai+c}{m}\right\rfloor,\qquad
+ (F,G,H)=\left(\sum_{i<n}f_i,\ \sum_{i<n}if_i,\ \sum_{i<n}f_i^2\right).
+\]
+Here $H$ is a square moment; the minimum function is $\mu$.
+
+\begin{theorem}[Euclidean moment recurrence]\label{thm:moments}
+Let $I_1=n(n-1)/2$ and $I_2=n(n-1)(2n-1)/6$. Write
+$a=qm+a_0$, $c=hm+c_0$ with reduced remainders, and let
+$(F_0,G_0,H_0)$ be the triple for $(n,m,a_0,c_0)$. Then
+\begin{equation}\label{eq:momentreduce}
+\begin{aligned}
+ F&=F_0+qI_1+hn,\\
+ G&=G_0+qI_2+hI_1,\\
+ H&=H_0+q^2I_2+2qhI_1+h^2n+2qG_0+2hF_0.
+\end{aligned}
+\end{equation}
+For reduced $0\le a,c<m$, put $Y=\lfloor(an+c)/m\rfloor$,
+$R=(an+c)\bmod m$. If $a=0$ or $Y=0$, all three moments are zero.
+Otherwise, if $(F',G',H')$ is the triple for $(Y,a,m,R)$, then
+\begin{equation}\label{eq:momenttranspose}
+ F=F',\qquad
+ G=\frac{(2n-1)F'-H'}2,\qquad
+ H=(2Y-1)F'-2G'.
+\end{equation}
+The empty sum $n=0$ also has all three moments zero.
+\end{theorem}
+\begin{proof}
+For coefficient reduction, write $f_i=qi+h+f_i^{(0)}$ and expand the
+three sums, including the square. This proves~\eqref{eq:momentreduce}
+for arbitrary signed $q,h$.
+
+For transposition, the column at height $j$, $1\le j\le Y$, contains
+$g_{Y-j}$ final indices of $\{0,\ldots,n-1\}$, where
+\[
+ g_k=\left\lfloor\frac{mk+R}{a}\right\rfloor,
+ \qquad 0\le k<Y.
+\]
+This is the same lattice correspondence as in Lemma~\ref{lem:floor}.
+Its contribution to $F$ is $g_k$. The sum of those final indices is
+$((2n-1)g_k-g_k^2)/2$, proving the formula for $G$ after summing.
+Finally, use $f_i^2=\sum_{j=1}^{f_i}(2j-1)$. Reversing the height index
+$j=Y-k$ gives
+\[
+ H=\sum_{k<Y}(2(Y-k)-1)g_k=(2Y-1)F'-2G'.
+\]
+The numerator in the formula for $G$ is even because it is twice a sum
+of integer indices. This also supplies an executable parity invariant.
+\end{proof}
+
+The implementation performs the Euclidean descent and unwinds a stack
+of reduction and transposition records. It evaluates all three moments
+together; the square moment supplies the weighted moment during
+transposition. No loop enumerates the $n$ summands.
+
+\begin{corollary}[Exact first-coordinate moment]\label{cor:singleton}
+Let $C$ be the rectangle count and let $S$ be the sum of the actual
+first coordinates of its points. With $n=r-l$,
+\begin{equation}\label{eq:rectmoment}
+ S=lC+G(n,M,B,A+Bl+M-s)-G(n,M,B,A+Bl+M-t).
+\end{equation}
+If $C=1$, the unique point is
+\[
+ (u,v)=\bigl(S,(A+BS)\bmod M\bigr).
+\]
+\end{corollary}
+\begin{proof}
+Multiply the indicator identity of Theorem~\ref{thm:count} by $l+i$
+and sum. The constant part contributes $lC$ and the index part gives
+the two weighted sums. A singleton's coordinate sum equals its only
+coordinate.
+\end{proof}
+
+The identity is conditional on $C=1$. It neither guarantees that an
+arbitrary rectangle is a singleton nor bounds the work needed to find
+a useful singleton. The Lean moment module proves the exact cardinality,
+weight, and uniqueness statements for actual finite lists. The separate
+Euclidean recurrence above is a written algorithm proof.
+
+\section{What the polynomial cost bound covers}
+For $b\ge1$, assume the canonical model
+\[
+ 1\le M\le2^b,\qquad 0\le A,B<M,\qquad
+ 0\le l\le r\le M,\qquad 0\le s\le t\le M.
+\]
+All stored integers have $O(b)$ bits, including products and moment
+values, whose magnitudes are bounded by fixed powers of $M$.
+The floor-sum and moment recurrences have $O(b)$ Euclidean rounds.
+The minimum descent has $O(b)$ halving rounds; gcd and modular inversion
+can also be performed by Euclidean arithmetic. Charging $O(b^2)$ for
+each multiplication or division gives a conservative $O(b^3)$ bit-cost
+bound for each complete primitive. Elementary arithmetic and Euclidean
+methods are standard~\cite{brent}; the bound here does not treat
+arbitrary-precision arithmetic as a unit-cost operation.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xcc@{}}
+\toprule
+Operation&Bit-work upper bound&Explicit stored bits\\
+\midrule
+Rectangle count&$O(b^3)$&$O(b)$\\
+Direct least-point extraction&$O(b^3)$&$O(b)$\\
+Floor moments and singleton extraction&$O(b^3)$&$O(b^2)$\\
+Count-guided bisection witness&$O(b^4)$&$O(b)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The moment implementation stores $O(b)$ records with $O(b)$ bits per
+record. The other implementations retain a constant number of big-integer
+variables. Library arithmetic workspace must be added to these explicit
+storage counts. A graph descriptor itself needs only $O(b)$ bits.
+Signed inputs of greater encoding length incur their own reading and
+reduction costs; the displayed bound is not uniform in unbounded encodings
+whose sizes are omitted from $b$.
+
+These are polynomial upper bounds for local arithmetic queries. They do
+not establish linear time, a one-word autonomous decoder, or polynomial
+total work across an unbounded collection of prefix classes. In
+particular, the direct method removes one factor of $O(b)$ from the
+conservative bisection analysis; timing ratios do not prove this bound.
+
+\section{What a nonempty modular box does not certify}
+Modular compatibility is a necessary condition for an ordinary product.
+Even occupancy, primality, the correct factor bit ranges, and overlap of
+the corner-product interval do not together make it sufficient.
+
+Take
+\[
+ N=27641=211\cdot131,\qquad M=16,\qquad p_0=q_0=3.
+\]
+The carry is $1727$, and the high-block graph is
+$v=(5-u)\bmod16$. Consider the rectangle
+$11\le u<12$, $8\le v<11$. It has exactly one compatible point:
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$u$&$v$&$P=3+16u$&$Q=3+16v$&$PQ$\\
+\midrule
+11&10&179&163&29177\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both $179$ and $163$ are prime, both have eight bits, and $P>Q$.
+The rectangle's corner products span $[23449,29177]$, which contains
+$N$. Nevertheless, its only compatible product is $N+6M^2$. The actual
+factor blocks are $(13,8)$, outside the rectangle. A procedure that keeps
+only the first nonempty box can therefore discard the correct branch.
+
+\subsection{A narrow product certificate and its resolution limit}
+\begin{proposition}[Narrow product window]\label{prop:window}
+Suppose $P,Q$ lie in nonnegative factor intervals
+$P_0\le P\le P_1$, $Q_0\le Q\le Q_1$; $N$ lies in
+$[P_0Q_0,P_1Q_1]$; and $PQ\equiv N\pmod K$, $K>0$.
+If $P_1Q_1-P_0Q_0<K$, then $PQ=N$.
+\end{proposition}
+\begin{proof}
+Both products lie in the same interval of width less than $K$. Their
+difference is a multiple of $K$ of absolute value less than $K$, so it
+is zero.
+\end{proof}
+
+For multiplication blocks, take $K=M^2$. This gives an exact conditional
+certificate, including for the point extracted by the first moment.
+However, its use with the full corner envelope has a sharp restriction.
+
+\begin{theorem}[Full-grid window collapse]\label{thm:collapse}
+Let $M>0$, $P_0,Q_0\ge M$, and let $d_u,d_v$ be nonnegative integers.
+If
+\[
+ (P_0+Md_u)(Q_0+Md_v)-P_0Q_0<M^2,
+\]
+then $d_u=d_v=0$.
+\end{theorem}
+\begin{proof}
+The diameter is
+\begin{equation}\label{eq:diameter}
+ MQ_0d_u+MP_0d_v+M^2d_ud_v
+ \ \ge\ M^2(d_u+d_v+d_ud_v).
+\end{equation}
+If either integer span is positive, the right side is at least $M^2$,
+contrary to the strict width condition.
+\end{proof}
+
+Thus a nonempty full-grid rectangle satisfying this certificate has only
+one grid coordinate in each direction. The result limits this particular
+corner-envelope certificate. It does not prohibit a sharper bound using
+only occupied affine-graph points or a different compressed representation.
+
+\section{Quotient tightening is an exact grid scan}
+A proposed alternative propagates the ordinary product through interval
+bounds. It rounds $N/q$ upward on the $P$ grid, then rounds $N/P$
+downward on the $Q$ grid. Its convergence cost is part of the algorithm.
+
+For a grid step $M>0$ and residue origins $a_0,b_0$, define
+\begin{equation}\label{eq:scan}
+\begin{aligned}
+ p(q)&=a_0+M\left\lceil\frac{N-a_0q}{Mq}\right\rceil,\\
+ L_{b_0}(z)&=b_0+M\left\lfloor\frac{z-b_0}{M}\right\rfloor,\\
+ q_{\rm next}&=L_{b_0}\left(\left\lfloor\frac{N}{p(q)}\right\rfloor\right).
+\end{aligned}
+\end{equation}
+These are signed-integer operations; $p(q)$ is the least point on its
+grid with $p(q)q\ge N$.
+
+\begin{theorem}[One candidate per nonterminal round]\label{thm:scan}
+Assume $q>0$, $q^2\le N$, and $q\equiv b_0\pmod M$. Then
+\begin{equation}\label{eq:scanlaw}
+ q_{\rm next}=
+ \begin{cases}
+ q,&p(q)q=N,\\
+ q-M,&p(q)q\ne N.
+ \end{cases}
+\end{equation}
+In particular a fixed point is equivalent to an exact product.
+\end{theorem}
+\begin{proof}
+The ceiling certificate is
+\[
+ N\le p(q)q<N+Mq.
+\]
+Since $q^2\le N$, it also implies $p(q)\ge q>0$. In the nonterminal case,
+\[
+ 0<p(q)q-N<Mq\le Mp(q),
+\]
+and therefore
+\[
+ p(q)(q-M)<N<p(q)q,\qquad
+ q-M\le\left\lfloor N/p(q)\right\rfloor<q.
+\]
+The greatest point on the $b_0$ grid below that quotient is exactly
+$q-M$. In the terminal case the quotient is $q$, already on the grid.
+\end{proof}
+
+For $M=1$ this is descending candidate-by-candidate trial division; for
+general $M$ it scans a single arithmetic progression. If the next signed
+grid value is nonpositive, a positive-domain implementation must stop at
+exhaustion. It cannot wrap that value into an unsigned word.
+The Lean theorem is for the actual definitions in~\eqref{eq:scan}, not
+an assumed rounding abstraction.
+
+\subsection{An exponential family for this specified update}
+\begin{proposition}[Slow grid walk]\label{prop:slow}
+For each $m\ge4$, there is a product of distinct primes for which the
+update~\eqref{eq:scan} takes at least $2^{m-4}$ nonterminal rounds,
+even when supplied with the correct residues modulo $M=2^m$.
+Its input bit length is $\Theta(m)$.
+\end{proposition}
+\begin{proof}
+Bertrand's postulate~\cite{rosser} supplies primes in
+\[
+ M^2/16<q<M^2/8,\qquad M^2/2<p<M^2.
+\]
+These endpoints are powers of two greater than two, so the upper
+endpoints are not prime. Set $N=pq$ and give the update the residues of
+these factors. Start at the largest permitted $q$-grid value at most
+$\lfloor\sqrt N\rfloor$. No candidate strictly between $q$ and
+$\sqrt N$ divides this product of two distinct primes, so every such
+round is nonterminal. The exact number of those rounds is
+\[
+ \left\lfloor\frac{\lfloor\sqrt N\rfloor-q}{M}\right\rfloor.
+\]
+Since $p>4q$, we have $\sqrt N>2q$ and
+$\lfloor\sqrt N\rfloor-q\ge q>M^2/16$. The count is at least
+$M/16=2^{m-4}$. Finally,
+$2^{4m-5}<N<2^{4m-3}$, proving the bit-length assertion.
+\end{proof}
+
+This family is a written consequence of a standard prime-existence
+theorem and the checked update law. Bertrand's postulate and the whole
+asymptotic argument are not formalized in the accompanying Lean module.
+The lower bound applies to this update, not to all factor-selection
+methods or all implicit graphs.
+
+\section{Finite audits and measured costs}
+The evidence separates three tasks: supplied affine-graph queries,
+the exact quotient update, and a complete small-domain search using $N$
+alone. The arithmetic graphs reach $M=2^{4096}$; the $N$-only recovery
+control is explicitly capped below $2^{20}$.
+
+\subsection{Counts, direct witnesses, and moments}
+The floor-sum audit checks 111,248 signed cases and all 237,006
+canonical rectangles for $M=1,\ldots,8$, including their least witnesses,
+plus 10,000 additional signed cases. It checks 96 large graphs through
+$b=4096$. The minimum audit checks 780,624 minimum queries,
+237,006 rectangles, 10,000 additional signed rectangles, and 192 large
+direct extractions. Large-case emptiness and leastness are independently
+checked using the floor-sum counter and direct arithmetic.
+
+The moment audit checks 82,500 signed triples, 107,406 complete small
+rectangles, and 21,108 singleton extractions. Its 28 large inputs have
+112 checks using full-period inverse identities, constructed singleton
+rectangles, horizontal splitting, and the separate floor-sum counter.
+All recorded checks pass. These are finite implementation audits in
+addition to the written all-width identities.
+
+At $b=4096$, the counting audit reports a median of 96.389 ms across
+eight graphs, and the direct audit reports 34.503 ms across sixteen
+different graphs. The final moment rerun reports 292.748 ms across four
+constructed singleton cases. These are different inputs and operations;
+their ratios are not a matched performance comparison.
+
+\subsection{The same archived witness, with the outer bisection removed}
+A separate comparison reuses one exact archived bisection input at each
+width. The new direct method returns exactly the same least witness.
+The table shows selected widths; ``old rounds'' counts Euclidean rounds
+across all old floor-sum calls, while ``new descents'' counts minimum
+modulus descents.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$b$&Bisections&Old rounds&New descents&Old seconds&Direct ms\\
+\midrule
+256&253&39,304&110&0.032&0.089\\
+512&510&151,076&197&0.162&0.265\\
+1024&1,022&622,283&421&1.216&1.106\\
+2048&2,047&2,502,044&833&12.198&5.819\\
+4096&4,093&9,898,886&1,656&142.252&36.982\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+The 4096-bit case used 4,093 bisection steps and 9,898,886 floor-sum
+rounds in the archived method. Direct extraction used 1,656 modulus
+descents, one gcd, and one inverse. Its recorded median is 36.982 ms
+over seven later evaluations, compared with the archived 142.252-second
+bisection measurement on the same input. The runs were not synchronized;
+the old measurement is not a newly repeated baseline. Python 3.12.16
+on x86\_64 is recorded for these counting and minimum runs. The operation
+counts explain the eliminated outer loop; the timing ratio is not an
+asymptotic theorem or a factor-recovery speedup.
+
+\subsection{Complete \texorpdfstring{$N$}{N}-only controls through twenty bits}
+The bounded control receives only $N$. It derives
+$n=\lceil\operatorname{bitlength}(N)/2\rceil$ and
+$M=2^{\lceil n/2\rceil}$, enumerates odd low-prefix classes, prunes
+rectangles by their corner products and exact modular counts, and splits
+remaining non-singleton boxes. Every extracted candidate is checked by
+ordinary multiplication before it can be returned. False modular
+candidates cause rejection of that candidate, not a success report.
+
+The test set contains every distinct pair of odd primes of the same
+$n$-bit length for $n=3,\ldots,10$. All 4,042 pairs are recovered from
+$N$ alone and agree with a bounded trial-division control. Equal factor
+bit lengths ensure that deriving $n$ from the product length is valid
+on this promise. The final published rerun gives:
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Factor bits $n$&Pairs&Prefix capacity&Box median $\mu$s&Trial median $\mu$s\\
+\midrule
+3&1&2&17.968&1.282\\
+4&1&2&13.841&1.222\\
+5&10&4&5.769&0.511\\
+6&21&4&8.824&0.541\\
+7&78&8&11.387&0.591\\
+8&253&8&14.502&0.811\\
+9&903&16&28.853&1.683\\
+10&2,775&16&50.797&3.416\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+The last row includes products of at most 20 bits. Its median box-search
+time is 50.797 microseconds, compared with 3.416 microseconds for trial
+division. On that row the box procedure averages 20.248 count queries
+and 8.848 exact product checks; it rejects 21,778 false modular candidates
+over all 2,775 inputs. Fewer final product checks do not imply less total
+work. This control establishes complete bounded recovery, not a timing
+advantage or a large-width selector.
+
+Its available prefix classes number
+\begin{equation}\label{eq:prefixcapacity}
+ \frac M2=2^{\lceil n/2\rceil-1}.
+\end{equation}
+For balanced 2048-bit factors in a 4096-bit input, that capacity is
+$2^{1023}$. This is an exponential capacity of the explicit enumeration,
+not a claim that every input visits every class. No 4096-bit $N$-only
+factor recovery is tested or claimed.
+
+The scan control separately checks 1,885,110 small arithmetic cases,
+including cases where the next signed grid value leaves the positive
+domain. Its prime-family controls for $m=4,\ldots,10$ take respectively
+$1,3,7,14,29,58,117$ nonterminal rounds, exactly matching the predicted
+formula. The all-width scan theorem supplies the general statement.
+
+\section{Formal boundary and paths forward}
+The new formal package uses Lean 4.35.0 and the standard library, with
+unchanged imports from the preceding projects. All 43 new public
+theorems compile and have complete axiom audits. The reported dependencies
+are only Lean's standard \code{propext}, \code{Classical.choice}, and
+\code{Quot.sound}; there are no unfinished proofs or added axioms.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}rX@{}}
+\toprule
+Module&Theorems&Checked scope\\
+\midrule
+\code{AffineCount}&12&Actual finite-list cardinality, floor-difference count,
+existence, exclusion, and splitting.\\
+\code{AffineMoments}&5&Weighted count, first-coordinate moment, and
+singleton extraction and uniqueness.\\
+\code{ProductWindows}&7&Signed narrow-window uniqueness, exact-product
+certificate, and full-grid window collapse.\\
+\code{BlockRectangles}&8&Actual multiplication-block affine equation,
+rectangle count, moment selection, and conditional ordinary product equality.\\
+\code{ScanGeometry}&11&Actual signed ceiling/floor definitions, the
+one-candidate update, and fixed-point equivalence.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+In particular, \code{partnerBlock\_affine} and
+\code{doublingRectangleCount\_floor\_formula} connect the count to the
+previous actual partner construction. The moment formula has a genuine
+finite-sum interpretation. The theorem
+\code{singleton\_doubling\_box\_exact} derives $PQ=N$ under explicit
+singleton and narrow-product-window hypotheses; it does not construct
+such a box or prove primality.
+
+The formal floor sums and moments are mathematical finite-list
+specifications. Their Euclidean evaluators, the reflected minimum and
+inverse-graph extraction, the bit-cost bounds, and the Bertrand slow
+family are written proofs with finite implementation checks. Thus the
+formal count identity must not be presented as an end-to-end formal
+verification of the fast Python evaluators.
+
+\subsection{The next construction must control prefixes and total regions}
+For a supplied hierarchy of affine regions, let $R$ count all visited
+regions, including rejected ones. With a polynomial local query cost
+$C(b)$, query work is bounded by $O(RC(b))$, plus descriptor construction,
+exact product checks, and navigation. Storage includes the descriptors,
+the traversal state, and arithmetic workspace. A polynomial $C(b)$
+leaves $R$ and construction cost to be bounded.
+
+A useful next theorem would aggregate many low-prefix classes in one
+compact object and answer an exact-product existence or exclusion query
+without enumerating those classes. It must preserve completeness when
+discarding alternatives and bound the total number of regions it creates
+or visits. Equation~\eqref{eq:prefixcapacity} identifies the explicit
+enumeration that such a theorem would have to replace or avoid.
+
+The geometric results identify two further obligations. A stronger
+product certificate should use the occupied compatible-point geometry,
+since the full corner window cannot aggregate multiple grid positions
+in the stated regime. A faster propagation rule should prove that it
+skips groups of candidates; the existing equal-grid rule cannot do so.
+Finally, formalizing the Euclidean program recurrences would close the
+remaining gap between the exact specifications and their efficient
+implementations. These are concrete extensions of the proved local
+structure, with the efficient global factor selector still to be constructed.
+
+\Needspace{4\baselineskip}
+Companion code, Lean sources, receipts, and reproduction instructions:
+\par
+{\raggedright\url{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/reverse-route-blocks}.\par}
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{scaling}
+Dom the Developer.
+\emph{Precision Doubling and the Cost of Reverse Multiplication}.
+December 2, 2026.
+\par
+\href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/reverse-route-scaling}{Repository paper and sources.}
+
+\bibitem{atcoder}
+AtCoder Library.
+\emph{Math: floor\_sum}, official documentation and source implementation.
+\url{https://atcoder.github.io/ac-library/production/document_en/math.html};
+\url{https://github.com/atcoder/ac-library/blob/master/atcoder/internal_math.hpp}.
+Accessed December 2, 2026.
+
+\bibitem{brent}
+Richard P. Brent and Paul Zimmermann.
+\emph{Modern Computer Arithmetic}. Cambridge University Press, 2010.
+Author-hosted version 0.5.5.
+\url{https://members.loria.fr/PZimmermann/mca/mca-cup-0.5.5.pdf}.
+
+\bibitem{rosser}
+J. Barkley Rosser and Lowell Schoenfeld.
+Approximate formulas for some functions of prime numbers.
+\emph{Illinois Journal of Mathematics} 6 (1962), 64--94.
+Corollary 3, equation (3.9).
+\url{https://doi.org/10.1215/ijm/1255631807}.
+\end{thebibliography}
+
+\end{document}

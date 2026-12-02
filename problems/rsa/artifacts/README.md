@@ -1,5 +1,14 @@
 # Semiprime research from the factoring and restoration study
 
+[Euclidean Descent in Reverse Multiplication](../papers/reverse-route-blocks/) ·
+[Data and reproduction evidence](reverse-route-blocks/) ·
+[Integrated receipt: 43 new public Lean theorems](reverse-route-blocks/lean-verification.json) ·
+[Code](../code/reverse-route-blocks/).
+Exact affine rectangle counting and direct selection of the least compatible
+witness are evaluated through 4096-bit coordinate precision. All 4,042 fixed
+small `N`-only controls recover their factors. No 4096-bit factorizer or
+polynomial-cost global selector is claimed.
+
 [Precision Doubling and the Cost of Reverse Multiplication](../papers/reverse-route-scaling/)
 now supplies an end-to-end Lean degree theorem, the four-bit top-slot code-14
 obstruction and exact 64-edge repair, and supplied-operand Newton evaluation.
