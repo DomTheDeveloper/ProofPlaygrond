@@ -11,6 +11,8 @@ import Research.ConstantFloors
 import Research.Hilo
 import Research.Bitmaps
 import Research.PatternAgenda
+import Research.CompressionFrontier
+import Research.CompressionStability
 import better
 
 /-!
