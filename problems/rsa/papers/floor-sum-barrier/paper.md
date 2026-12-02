@@ -274,3 +274,25 @@ exponent)` and audit it against the `N^{1/5}` record before any public claim.
   barrier, and using it to explain why this whole family of sawtooth/cavity methods sits on
   the `N^{1/4}` structural wall. That is the contribution this note records — a barrier, not a
   break.
+
+## 7. On "unification" and the GNFS comparison
+
+Two claims deserve to be settled on the record, because they are the ones most likely to be
+over-read. **(a) The information-intersection theorem** — each sieve certifies a set `A_i ∋ q`,
+so `q ∈ ⋂_i A_i`, and a singleton intersection is `q` — is a **tautology**. It is correctness,
+and says nothing about *efficiency* or *completeness*. Reaching a singleton means excluding
+`~√N` candidates; the only public, efficient excluder is the DIST certificate, capped at radius
+`N^{1/4}`, so `Ω(N^{1/4})` certificates are required, and every other sieve here is either
+factoring-equivalent to evaluate (`φ(N)`, `p±q`, the gap parity, the collision count) or gains
+`~1 bit/prime` (needing `bits(N)/2` primes and an exponential scan). Efficient *collective
+completeness* therefore **is** the `N^{1/4}` wall; no tautology about intersections supplies it.
+**(b) "Improved on GNFS"** is not established. The one concrete datum — a quadratic sieve at
+`66.5 s` versus NFS at `601.4 s` — is on a **280-bit** input, i.e. `≈ 84` decimal digits, which
+is *below* the classical QS/NFS crossover (`~100–120` digits); QS winning there is expected, not
+a breakthrough. It is **not** the RSA-280 challenge, which is `280` decimal **digits** (`≈ 930`
+bits) — roughly an `11×` larger exponent regime, squarely GNFS territory. The remaining measured
+speed-ups are against non-GNFS baselines (contiguous scanning, a Fermat sweep) and cannot be
+multiplied, and the 2048-bit successes are smooth-order special families (Williams `p+1` /
+Pollard `p−1`), not general RSA. The combined framework is a correct, well-engineered multi-sieve
+toolkit with real special-family advantages; it is not a general improvement over GNFS, and no
+factor of RSA-280 has been produced. (`code/unified_intersection.py`.)
