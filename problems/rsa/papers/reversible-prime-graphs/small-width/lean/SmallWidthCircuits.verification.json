@@ -1,0 +1,87 @@
+{
+  "status": "passed",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "compiler": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "source_sha256": "f77a0269a48a01b2b2341e47221b842a31fea3d65d0711d2baa482e8eefd9366",
+  "theorems_audited": 14,
+  "new_axioms_or_admitted_proofs": false,
+  "dependencies": {
+    "SmallWidthCircuits.width_two_one_gate": [],
+    "SmallWidthCircuits.width_two_forward": [
+      "propext"
+    ],
+    "SmallWidthCircuits.width_two_backward": [
+      "propext"
+    ],
+    "SmallWidthCircuits.width_two_zero_gates_fail": [
+      "propext"
+    ],
+    "SmallWidthCircuits.width_three_eight_gates": [],
+    "SmallWidthCircuits.width_three_all_gates_valid": [
+      "propext",
+      "Quot.sound"
+    ],
+    "SmallWidthCircuits.width_three_forward_check": [
+      "propext"
+    ],
+    "SmallWidthCircuits.width_three_backward_check": [
+      "propext"
+    ],
+    "SmallWidthCircuits.width_three_output_bound": [
+      "propext"
+    ],
+    "SmallWidthCircuits.width_three_backward_forward": [
+      "propext"
+    ],
+    "SmallWidthCircuits.width_three_forward_backward": [
+      "propext"
+    ],
+    "SmallWidthCircuits.required_bit_two_flip": [
+      "propext"
+    ],
+    "SmallWidthCircuits.only_all_ones_covers_required_flip": [
+      "propext",
+      "Quot.sound"
+    ],
+    "SmallWidthCircuits.unconditional_flip_is_different": []
+  },
+  "coverage": [
+    "Width-two one-gate values and zero-gate failure",
+    "Eight-gate width-three validity and all six promised mappings",
+    "Both inverse compositions on all 64 words",
+    "Finite column-mask arithmetic used in the all-width obstruction"
+  ],
+  "not_formalized_or_claimed": [
+    "The exhaustive lower bound excluding seven-gate circuits",
+    "The complete Bertrand-based all-width 2n lower bound",
+    "A polynomial-size all-width circuit family or generator"
+  ],
+  "commands": [
+    {
+      "command": [
+        "lean",
+        "--version"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.0390979600015271
+    },
+    {
+      "command": [
+        "lean",
+        "-o",
+        "SmallWidthCircuits.olean",
+        "SmallWidthCircuits.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.9341411940004036
+    },
+    {
+      "command": [
+        "lean",
+        "SmallWidthAudit.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.3292519100032223
+    }
+  ]
+}

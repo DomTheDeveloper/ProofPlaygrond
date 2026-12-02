@@ -43,6 +43,15 @@ the inverse array alone uses **4,194,304 bytes**. Complete timing and memory
 definitions accompany the recorded results. Numeric inputs can recur across
 widths.
 
+## Exact small-width follow-up
+
+The [small-width study](small-width/) proves exact positive-NCT gate optima of
+**1 at width 2** and **8 at width 3**, with **11 <= L_NCT(4) <= 40** at width 4.
+It includes a solver-independent exhaustive checker, a bounded Lean correctness
+proof, and a verified 17-gate inherited circuit plus a 23-gate correction.
+The written all-width lower bound is `L_NCT(n) >= 2n` for `n >= 3`.
+A polynomial all-width correction rule remains open.
+
 ## Comparison with factoring algorithms
 
 The current construction has **no demonstrated asymptotic or measured advantage
