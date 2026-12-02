@@ -4,6 +4,12 @@
 
 [All-Width Existence and the Cost of Recovery](papers/reversible-prime-graphs/) proves a reversible realization for every distinct prime pair with p > q. [PDF](papers/reversible-prime-graphs/paper.pdf) · [LaTeX](papers/reversible-prime-graphs/paper.tex) · [Lean](papers/reversible-prime-graphs/lean/) · [C++ verification](papers/reversible-prime-graphs/verification/) · [Current comparison](papers/reversible-prime-graphs/SOURCES.md). Explicit construction is exponential; efficient uniform routing remains open.
 
+## Geometric aggregation and curved centers
+
+[Geometric Aggregation and the Cost of Curved Centers](papers/geometric-aggregation/) · [PDF](papers/geometric-aggregation/paper.pdf) · [LaTeX](papers/geometric-aggregation/paper.tex) · [Code](code/geometric-aggregation/) · [Evidence](artifacts/geometric-aggregation/)
+
+Complete rectangular and box-product constructions, exact affine center enclosures, and a quadratic-phase reduction to published multivariate evaluation. The bounded 1024 × 1024 algebra test measured **19.16×** over independent row-wise compressed products. The quadratic-phase bit bound is theoretical; a competitive global cover and proper-divisor localization remain open.
+
 ## Batched evaluation and ten 1024-bit trials
 
 [Batched Public Evaluation and the Remaining Factoring Bottlenecks](papers/batched-evaluation/) · [PDF](papers/batched-evaluation/paper.pdf) · [LaTeX](papers/batched-evaluation/paper.tex) · [Code](code/batched-evaluation/) · [Evidence](artifacts/batched-evaluation/)
@@ -139,5 +145,6 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 [Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)
 
 [Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)
+
 
 

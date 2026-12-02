@@ -44,3 +44,6 @@ The six first-center factors have individual ECPP primality certificates. With P
 
 The [Pascal prediction code](pascal-prediction/) replays the public RSA-280 scan, the 155-row sparse decoder and the finite four-by-four grid census with the Python standard library.
 
+## Geometric aggregation
+
+[Exact rectangular and box products](geometric-aggregation/), affine center audits, and quadratic-phase reduction checks. Explicit modulus and volume caps; measured rectangular algebra and separate theoretical multivariate bounds.
