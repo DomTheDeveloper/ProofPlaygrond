@@ -1,5 +1,22 @@
 # Lean proofs and conjectures
 
+## PN endpoints, bounded estimates, and certified blocks
+
+The [PN recovery project](projects/pn-recovery/) contains **306 checked public
+theorems** and formalizes the actual PN
+endpoint and factor recovery, complete forward/backward cycles, six-interval
+powers and nine-interval composition, exact residue and Euclidean floor-sum
+counting, binary strip-candidate extraction, determinant-24 geometry, and
+computed block certificates, and the full 63/40 parallel-width guarantee. It includes the three bounded residue calculations
+and kernel-checked original table and selected 40-bit endpoint.
+
+The [claim register](projects/pn-recovery/CLAIMS.md) states the hypotheses and
+remaining obligations. The [verification receipt](projects/pn-recovery/receipts/verification.json)
+records a fresh ordinary Lake build, every public declaration's axiom audit,
+and exact source hashes. Factor-size promises and supplied-factor interval
+coordinates are explicit. A uniform polynomial-bit-time endpoint evaluator
+and a complete global solver/runtime theorem remain open.
+
 ## Faster Bounded Factor Recovery
 
 The separate [Lean 4.35.0 project](projects/reverse-route-speed/) adds

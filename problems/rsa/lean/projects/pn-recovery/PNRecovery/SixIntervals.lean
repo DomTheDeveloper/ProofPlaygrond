@@ -73,7 +73,7 @@ def SameCell (B : Finset ℕ) (x y : ℕ) : Prop := ∀ b∈B, (x<b ↔ y<b)
 
 theorem breakpoint_count (p q k : ℕ) : (breakpoints p q k).card≤7 := by
   unfold breakpoints
-  exact (List.toFinset_card_le _).trans (by decide)
+  exact (List.toFinset_card_le _).trans (by simp)
 
 private theorem embed_lt_N {p q z : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hqp : q<p) (hz : z<outerLength p q) : outerState p q z<p*q := by
@@ -90,7 +90,7 @@ theorem breakpoint_bounds {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
   have h₁ := embed_lt_N hp hq hqp (Nat.mod_lt (outerLength p q-k%outerLength p q) hL)
   have h₂ := embed_lt_N hp hq hqp (Nat.mod_lt (q+outerLength p q-k%outerLength p q) hL)
   have h₃ := Nat.mod_lt (p-q-k%(p-q)) hd
-  simp only [breakpoints,List.mem_toFinset,List.mem_cons,List.mem_singleton] at hb
+  simp [breakpoints] at hb
   omega
 
 theorem zero_mem_breakpoints (p q k : ℕ) : 0∈breakpoints p q k := by simp [breakpoints]
@@ -133,7 +133,7 @@ theorem power_translation_on_cell {p q x y : ℕ} (hp : p.Prime) (hq : q.Prime)
       change x<embed q d ((q+L-r)%L) ↔ y<embed q d ((q+L-r)%L) at hcross
       rw [← hex,← hey,embed_strict,embed_strict] at hcross
       exact hcross
-    have h := outer_rotation_translation hqL hr (by omega : x<L) (by omega : y<L)
+    have h := outer_rotation_translation hqL hr (show x<L from lt_trans hxq hqL) (show y<L from lt_trans hyq hqL)
       hqcell hwrap' hcross' (d := d)
     rw [hex,hey] at h
     simpa only [embed,d,L,r,Nat.add_mod_mod,PnScaling.outerEmbed] using h

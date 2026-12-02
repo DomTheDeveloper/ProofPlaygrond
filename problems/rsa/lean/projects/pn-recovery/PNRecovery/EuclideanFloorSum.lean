@@ -1,6 +1,7 @@
 module
 
 public import PNRecovery.FloorSum
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -95,12 +96,12 @@ theorem euclidean_correct (n m a b : ℕ) :
     by_cases hm : m = 0
     · subst m; simp [euclideanSum, unsignedSum]
     · have hmpos : 0 < m := Nat.pos_of_ne_zero hm
-      rw [euclideanSum, dif_neg hm, unsigned_normalize n m a b hmpos]
+      rw [euclideanSum, dite_eq_right hm, unsigned_normalize n m a b hmpos]
       dsimp only
       by_cases hA : a % m = 0
-      · rw [dif_pos hA]
+      · rw [dite_eq_left hA]
         simp [unsignedSum, hA, Nat.div_eq_of_lt (Nat.mod_lt b hmpos)]
-      · rw [dif_neg hA, ih (a % m) (Nat.mod_lt a hmpos)]
+      · rw [dite_eq_right hA, ih (a % m) (Nat.mod_lt a hmpos)]
         rw [unsigned_reciprocity n m (a % m) (b % m)
           (Nat.pos_of_ne_zero hA) (Nat.mod_lt a hmpos) (Nat.mod_lt b hmpos)]
 
@@ -146,7 +147,7 @@ theorem signed_normalize (n m : ℕ) (a b : ℤ) (hm : 0 < m) :
   simp_rw [term, Finset.sum_add_distrib]
   rw [← Finset.mul_sum]
   have es : (∑ j ∈ range n, (j : ℤ)) = (n * (n - 1) / 2 : ℕ) := by
-    exact_mod_cast Finset.sum_range_id n
+    rw [← Nat.cast_sum, Finset.sum_range_id]
   rw [es]
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   ring
@@ -159,8 +160,12 @@ theorem signed_euclidean_correct (n m : ℕ) (a b : ℤ) (hm : 0 < m) :
     signedEuclideanSum n m a b = affineFloorSum n a b m := by
   rw [signedEuclideanSum, euclidean_correct, signed_normalize n m a b hm]
 
-theorem euclidean_example : euclideanSum 5 7 3 4 = 5 := by decide
+theorem euclidean_example : euclideanSum 5 7 3 4 = 5 := by
+  rw [euclidean_correct]
+  norm_num [unsignedSum, Finset.sum_range_succ]
 
-theorem signed_example : signedEuclideanSum 8 7 (-3) 11 = -3 := by decide
+theorem signed_example : signedEuclideanSum 8 7 (-3) 11 = -3 := by
+  rw [signed_euclidean_correct 8 7 (-3) 11 (by decide)]
+  norm_num [affineFloorSum, Finset.sum_range_succ]
 
 end PNRecovery.FloorSum

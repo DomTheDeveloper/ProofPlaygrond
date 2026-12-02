@@ -3,8 +3,10 @@ public import PNRecovery.Endpoint
 public import PNRecovery.Grid24
 
 @[expose] public section
-/-! # Explicit outstanding obligations
+/-! # Research specifications and their status
 By Dom the Developer. These propositions are definitions, never axioms.
+The adaptive parallel-width specification is proved in ParallelWidth.lean.
+The endpoint-machine goals and general modular-index goal remain unproved.
 The execution model below must be supplied and independently connected to
 a concrete bit machine before any bit-complexity conclusion is justified. -/
 namespace PNRecovery.Questions
@@ -29,8 +31,9 @@ def PolynomialExactEndpoint (M : EndpointMachine) : Prop :=
       ∃ steps : ℕ, steps≤C*(bitLength (p*q))^k ∧
         M.run prog (p*q) steps=some ((Endpoint.endpoint (p*q) : ℤ),0)
 
-/-- The universal rounded-width statement is stronger than checking and
-certifying the area of each proposed block separately. -/
+/-- The universal rounded-width specification, proved by
+`PNRecovery.ParallelWidth.adaptive_parallel_width`. It is stronger than
+checking and certifying the area of each proposed block separately. -/
 def AdaptiveParallelWidthStatement : Prop :=
   ∀ N D c u h : ℕ, 64≤N → 1≤D → 1≤c → N≤c^3*D → 1≤h →
     2*(u+h)≤N-1 →

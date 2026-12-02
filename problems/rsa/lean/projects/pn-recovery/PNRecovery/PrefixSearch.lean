@@ -2,6 +2,7 @@ module
 
 public import PNRecovery.Residues
 public import PNRecovery.FloorSum
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 @[expose] public section
 

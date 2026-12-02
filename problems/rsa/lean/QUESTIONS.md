@@ -1,5 +1,31 @@
 # Claims and open questions
 
+## PN endpoint and block-recovery goals
+
+[The PN claim register](projects/pn-recovery/CLAIMS.md) distinguishes theorems,
+finite certificates, supplied-factor formulas, and remaining tasks. The actual
+endpoint formula is proved for every `N ≥ 2`, and an endpoint recovers a proper
+factor pair for every composite `N ≥ 2`. Six-interval powers and nine-interval
+composition use supplied factors. The bounded estimate examples retain an
+explicit upper bound of 255 on the larger factor.
+
+[Questions.lean](projects/pn-recovery/PNRecovery/Questions.lean) states the uniform
+exact endpoint and uniform endpoint-window targets without assuming them as
+axioms. The abstract execution relation must still be connected to a concrete
+computable bit machine. No existence proof for either uniform polynomial-time
+program is given.
+
+The concrete 63/40 parallel-width specification is proved by
+`PNRecovery.ParallelWidth.adaptive_parallel_width`, including its executable
+natural square roots.
+
+The determinant-24 affine-hull theorem and the local four-point field obstruction
+are checked. The all-moduli affine-index formula still needs prime-power lifting
+and the CRT/lattice-index assembly. Exact signed floor sums, binary candidate
+selection, and certified geometric reductions are proved; a complete adaptive
+schedule, global coverage, quadratic-root extraction, and global bit-cost theorem
+remain to be assembled.
+
 [Sawtooth search questions, with quantified Lean definitions for uniform midpoint cost, scheduled moments, uniform L-value precision and prescribed-field incidence](projects/sawtooth-regulator/)
 
 | Paper | Proved or measured | What remains |

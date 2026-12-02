@@ -80,7 +80,7 @@ theorem orbit_periodic {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hqp : q<p) (t 
     orbit (p*q) (t+outerLength p q)=orbit (p*q) t :=
   orbit_add_return (orbit_outer_return hp hq hqp) t
 
-theorem gap_from_outerLength {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
+theorem gap_from_outerLength {p q : ℕ} (_hp : p.Prime) (hq : q.Prime) :
     p*q-outerLength p q=p-q := by
   have hgapN : p-q≤p*q := le_trans (Nat.sub_le p q) (Nat.le_mul_of_pos_right p hq.pos)
   simp [outerLength,Nat.sub_sub_self hgapN]

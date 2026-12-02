@@ -71,7 +71,9 @@ theorem interval_count_eq_sub (M L U : ℕ) (R : Finset ℕ) (hLU : L ≤ U) :
         ((Ico L U).filter fun n => n % M ∈ R) := by
     ext n
     simp only [mem_filter, mem_range, mem_union, mem_Ico]
-    by_cases h : n % M ∈ R <;> simp [h] <;> omega
+    by_cases h : n % M ∈ R
+    · simp [h]; omega
+    · simp [h]
   have hd : Disjoint ((range L).filter fun n => n % M ∈ R)
       ((Ico L U).filter fun n => n % M ∈ R) := by
     simp only [Finset.disjoint_left, mem_filter, mem_range, mem_Ico]

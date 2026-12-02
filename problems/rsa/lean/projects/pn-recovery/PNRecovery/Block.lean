@@ -8,10 +8,15 @@ public import PNRecovery.Grid24
 /-! # Certified enclosure and complete primitive-line reduction
 By Dom the Developer. Certificates contain no factor labels. -/
 namespace PNRecovery.Block
-open Enclosure Lattice
+open PNRecovery.Enclosure PNRecovery.Lattice
 
 structure Certificate (N : ℤ) where
-  u h Q A B C : ℤ
+  u : ℤ
+  h : ℤ
+  Q : ℤ
+  A : ℤ
+  B : ℤ
+  C : ℤ
   N_pos : 0<N
   h_pos : 0<h
   Q_pos : 0<Q
@@ -50,7 +55,7 @@ theorem covers {N : ℤ} (c : Certificate N) {t y : ℤ}
     (show (t : ℚ)-c.u≤c.h by exact_mod_cast (show t-c.u≤c.h by omega))
     (show (0 : ℚ)≤(c.A : ℚ)+1 by exact_mod_cast c.A_upper_nonneg)
     (show (0 : ℚ)≤(c.B : ℚ)+1 by exact_mod_cast c.B_upper_nonneg)
-    left right hyR (by convert hy2 using 1 <;> ring)
+    left right hyR (by convert hy2 using 1; ring)
   have upper' := (le_div_iff₀ (mul_pos hQ hh)).mp upper
   have upI : y*(c.Q*c.h)≤(c.A+1)*c.h+(c.B-c.A)*(t-c.u) := by exact_mod_cast upper'
   refine ⟨ht, ?_, ?_⟩
@@ -83,5 +88,18 @@ theorem complete_line_reduction {N : ℤ} (c : Certificate N)
   refine ⟨k,hkt,hky,?_⟩
   apply (line_hyperbola_iff N t₀ y₀ α β k).mp
   simpa [← hkt,← hky] using he
+
+
+/-- At most two genuine nonnegative hyperbola points occur in a certificate. -/
+theorem at_most_two {N : ℤ} (c : Certificate N) (hcop : Int.gcd N 6=1)
+    {t₀ y₀ t₁ y₁ t₂ y₂ : ℤ}
+    (i₀ : c.u≤t₀ ∧ t₀≤c.u+c.h) (i₁ : c.u≤t₁ ∧ t₁≤c.u+c.h)
+    (i₂ : c.u≤t₂ ∧ t₂≤c.u+c.h)
+    (n₀ : 0≤y₀) (n₁ : 0≤y₁) (n₂ : 0≤y₂)
+    (e₀ : y₀^2-t₀^2=N) (e₁ : y₁^2-t₁^2=N) (e₂ : y₂^2-t₂^2=N) :
+    (t₀,y₀)=(t₁,y₁) ∨ (t₀,y₀)=(t₂,y₂) ∨ (t₁,y₁)=(t₂,y₂) := by
+  exact Grid24.certified_block_at_most_two c.N_pos hcop c.h_pos c.Q_pos
+    e₀ e₁ e₂ (covers c i₀ n₀ e₀) (covers c i₁ n₁ e₁) (covers c i₂ n₂ e₂)
+    (by simpa [Certificate.J,Certificate.r] using c.area_test)
 
 end PNRecovery.Block
