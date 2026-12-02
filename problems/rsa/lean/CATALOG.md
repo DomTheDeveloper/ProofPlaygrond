@@ -15,7 +15,7 @@ Raw residue values, square-residue acceptance, and exact integer squareness have
 
 ## Modular square-residue package
 
-The separate [quadratic-residue guide](projects/quadratic-residue-structure/README.md) covers **162 public theorems, 198 public declarations, and five private helpers in sixteen Mathlib modules**. Its exact Lean and Mathlib pins are independent of the shared Std-only library. The [completed replay](projects/quadratic-residue-structure/receipts/verification.json) records the current source hashes and public-declaration axiom audit.
+The separate [quadratic-residue guide](projects/quadratic-residue-structure/README.md) covers **189 public theorems, 230 public declarations, and fourteen private helpers in twenty Mathlib modules**. Its exact Lean and Mathlib pins are independent of the shared Std-only library. The [completed replay](projects/quadratic-residue-structure/receipts/verification.json) records the current source hashes and public-declaration axiom audit.
 
 | Module | Public theorems | Completed statement and scope |
 | --- | ---: | --- |
@@ -30,6 +30,14 @@ The separate [quadratic-residue guide](projects/quadratic-residue-structure/READ
 | [CharacterApproximation](projects/quadratic-residue-structure/CharacterApproximation.lean) | 26 | Certified rational bounds and sharp precision; common-bias cancellation and endpoint-information preservation. |
 | [CertifiedDivisorDecision](projects/quadratic-residue-structure/CertifiedDivisorDecision.lean) | 4 | Certified paired floor-sum estimates decide actual divisor presence and the smaller-prime threshold. |
 | [IntervalDecisionCost](projects/quadratic-residue-structure/IntervalDecisionCost.lean) | 13 | Logarithmic-depth mathematical witness trace, explicit total supplied work, and necessary-filter ambiguity. |
+| [QuotientPlateaus](projects/quadratic-residue-structure/QuotientPlateaus.lean) | 6 | Both neighboring quotient maps are injective below the square-root cutoff; literal equal-value grouping has one group per denominator. |
+| [HarmonicBoundary](projects/quadratic-residue-structure/HarmonicBoundary.lean) | 9 | Exact harmonic residual and universal failure of the specified main-term surrogate from cutoff seven. |
+| [AffineBlockCertificate](projects/quadratic-residue-structure/AffineBlockCertificate.lean) | 10 | Finite curvature and endpoint conditions imply progression exclusions and exact paired quotients. |
+| [AffineBlockSize](projects/quadratic-residue-structure/AffineBlockSize.lean) | 6 | Necessary full and clipped block-size bounds, with a constructed family attaining the cutoff order. |
+| [ImplicitAffineFamily](projects/quadratic-residue-structure/ImplicitAffineFamily.lean) | 7 | Two endpoint certificates imply every intermediate row, represented exclusion, and paired quotient. |
+| [ImplicitFamilyRigidity](projects/quadratic-residue-structure/ImplicitFamilyRigidity.lean) | 6 | Strict common phase strip, nonflat row bound, and adjacent-family collapse to one ordinary block. |
+| [ImplicitCoverageCount](projects/quadratic-residue-structure/ImplicitCoverageCount.lean) | 3 | Exact gcd-normalized distinct image size and clipped count via two pair-count expressions. |
+| [ImplicitGroupWidth](projects/quadratic-residue-structure/ImplicitGroupWidth.lean) | 11 | Distinct certified points sharing N,h,B have cardinality squared below 16*t at a square-root cutoff, including clipped families. |
 | [QuadraticResidueStructure](projects/quadratic-residue-structure/QuadraticResidueStructure.lean) | 2 | `residueSquareSet_prime_eq` identifies the two set definitions. `two_prime_square_count` proves `4 * card A = (p + χ(Kp)) * (q + χ(Kq))` for coprime odd primes and nonzero component parameters. |
 
 The modular count/period [501-case bounded receipt](projects/quadratic-residue-structure/receipts/bounded-checks.json) includes 1,954,285 complete Boolean coordinate comparisons. The squarefree nonunit formula `m/gcd(K,m)` remains a finite observed pattern in this package. Modulo nine, the unit parameter two has period three, so the squarefree hypothesis cannot be omitted. Full period does not impose a full-period storage requirement on every evaluator or establish factoring hardness.

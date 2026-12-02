@@ -30,6 +30,7 @@ MODULES = (
     "OracleCount", "IntervalCounts", "IncompleteSums", "DivisorBoundary",
     "CharacterApproximation", "CertifiedDivisorDecision", "IntervalDecisionCost",
     "QuotientPlateaus", "HarmonicBoundary", "AffineBlockCertificate", "AffineBlockSize",
+    "ImplicitAffineFamily", "ImplicitFamilyRigidity", "ImplicitCoverageCount", "ImplicitGroupWidth",
     "QuadraticResidueStructure",
 )
 TARGET = "QuadraticResidueStructure"
@@ -250,7 +251,7 @@ def verify() -> dict:
     source_paths = [HERE / f"{module}.lean" for module in MODULES]
     source_paths += [HERE / name for name in (
         "lean-toolchain", "lakefile.toml", "lake-manifest.json", "verify.py", "bounded_checks.py",
-        "interval_checks.py", "decision_checks.py", "evaluator_checks.py",
+        "interval_checks.py", "decision_checks.py", "evaluator_checks.py", "implicit_checks.py",
     )]
     hashes = {path.name: sha256(path) for path in source_paths}
     if (HERE / "lean-toolchain").read_text().strip() != LEAN_PIN:
@@ -333,17 +334,23 @@ def verify() -> dict:
         raise RuntimeError("Independent evaluator-certificate checks did not pass")
     if evaluator.get("checker_source") != "evaluator_checks.py" or evaluator.get("checker_sha256") != hashes["evaluator_checks.py"]:
         raise RuntimeError("Evaluator-check receipt does not match the executed source")
+    run([sys.executable, "implicit_checks.py"], "implicit-output.txt")
+    implicit = json.loads((RECEIPTS / "implicit-checks.json").read_text())
+    if implicit.get("status") != "passed":
+        raise RuntimeError("Independent implicit-family checks did not pass")
+    if implicit.get("checker_source") != "implicit_checks.py" or implicit.get("checker_sha256") != hashes["implicit_checks.py"]:
+        raise RuntimeError("Implicit-check receipt does not match the executed source")
     for relative, expected in hashes.items():
         if sha256(HERE / relative) != expected:
             raise RuntimeError(f"Source changed during verification: {relative}")
     transcript_names = (
         "toolchain.txt", "mathlib-revision.txt", "mathlib-status.txt", "build.txt",
         "axioms.txt", "bounded-run.txt", "bounded-output.txt", "interval-output.txt", "decision-output.txt",
-        "evaluator-output.txt",
+        "evaluator-output.txt", "implicit-output.txt",
     )
     receipt_hashes = {f"receipts/{name}": sha256(RECEIPTS / name)
                       for name in (*transcript_names, "bounded-checks.json", "interval-checks.json", "decision-checks.json",
-                                   "evaluator-checks.json")}
+                                   "evaluator-checks.json", "implicit-checks.json")}
     breakdown = {}
     for module in MODULES:
         kinds = Counter(record["kind"] for record in records if record["module"] == module)
@@ -388,6 +395,11 @@ def verify() -> dict:
                              "checker_sha256": evaluator["checker_sha256"],
                              "checks": evaluator["checks"], "counts": evaluator["counts"],
                              "scope": "Fixed exact checks of quotient groups, harmonic error, and finite block certificates; no cover algorithm or runtime result."},
+        "implicit_checks": {"status": "passed", "receipt": "receipts/implicit-checks.json",
+                            "checker_sha256": implicit["checker_sha256"],
+                            "checks": implicit["explicit_checks_total"],
+                            "counts": implicit["explicit_checks_by_label"],
+                            "scope": "Fixed exact checks of implicit endpoint families, distinct image counts, clipped lattice counts and geometric restrictions; no complete cover or factoring-cost result."},
         "source_sha256": hashes, "receipt_sha256": receipt_hashes,
         "transcripts": [f"receipts/{name}" for name in transcript_names],
         "declarations": records,
@@ -412,7 +424,7 @@ def main() -> None:
     print(f"PASS: {summary['module_count']} modules, {summary['public_theorem_count']} public theorems, "
           f"{summary['public_named_declaration_count']} public named declarations audited.")
     print(f"PASS: {summary['private_helper_count']} private helpers inventoried; permitted axioms only.")
-    print(f"PASS: Lean 4.35.0 and materialized Mathlib {MATHLIB_PIN}; bounded, interval, decision and evaluator checks passed.")
+    print(f"PASS: Lean 4.35.0 and materialized Mathlib {MATHLIB_PIN}; bounded, interval, decision, evaluator and implicit checks passed.")
 
 
 if __name__ == "__main__":

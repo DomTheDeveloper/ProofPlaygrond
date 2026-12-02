@@ -8,6 +8,11 @@ shortcuts do not supply the divisor-boundary evaluator. These are completed
 mathematical results. No efficient complete-cover construction or unconditional
 fast factoring bound follows from them.
 
+The subsequent [implicit-family extension](IMPLICIT_FAMILIES.md) proves
+endpoint interpolation, exact distinct-image counting, and a clipped coverage
+bound for all certified points sharing a step and quotient drop. It studies
+a specific implicit representation beyond the explicit-record model below.
+
 The preceding [decision criteria](DECISION_CRITERIA.md) identify the exact
 quantity: for positive N and a finite set I of positive denominators,
 
@@ -260,8 +265,10 @@ and certified paired differences are different interfaces.
 ## 6. Verification and remaining implication
 
 This extension adds **31 public theorems and 36 public declarations** across
-four modules. The package now has **162 public theorems, 198 public named
-declarations, and five private helpers in sixteen modules**. The pinned
+four modules. At completion of that extension, the package had **162 public
+theorems, 198 public named declarations, and five private helpers in sixteen
+modules**; the [current inventory](README.md) includes the later implicit-family
+extension. The pinned
 targeted verifier builds the aggregate, audits every public declaration, and
 reruns the independent finite suites. Only `propext`, `Classical.choice`,
 and `Quot.sound` are permitted axiom dependencies.

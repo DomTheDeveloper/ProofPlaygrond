@@ -15,6 +15,10 @@ public import QuotientPlateaus
 public import HarmonicBoundary
 public import AffineBlockCertificate
 public import AffineBlockSize
+public import ImplicitAffineFamily
+public import ImplicitFamilyRigidity
+public import ImplicitCoverageCount
+public import ImplicitGroupWidth
 
 /-! # Integrated exact modular cardinality and period statements -/
 
