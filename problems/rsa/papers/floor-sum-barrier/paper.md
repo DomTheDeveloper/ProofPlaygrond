@@ -323,3 +323,41 @@ multiplied, and the 2048-bit successes are smooth-order special families (Willia
 Pollard `p−1`), not general RSA. The combined framework is a correct, well-engineered multi-sieve
 toolkit with real special-family advantages; it is not a general improvement over GNFS, and no
 factor of RSA-280 has been produced. (`code/unified_intersection.py`.)
+
+## 8. Complexity ledger, and the one lever
+
+**What the methods here actually cost.** The reduction of §1 says factoring via crossing-strip
+counting costs `(#windows) × (per-window strip-count cost)`. With constant-volume windows of
+width `W = N^{1/2 − 1/(d+2)}` there are `N^{1/(d+2)}` of them, so for a strip counter of cost
+`T(W) = W^α` the total is `N^{α/2 + (1−α)/(d+2)}`.
+
+| method | time | status |
+|---|---|---|
+| trial division / contiguous scan | `N^{1/2}` | baseline |
+| DIST-scan (linear tangent/secant certificate, capped at radius `N^{1/4}`) | `Õ(N^{1/4})` | **ours** |
+| signed-gap crossing (quadratic-ring BSGS over the gap `√N`) | `Õ(N^{1/4})` | **ours** |
+| weighted-cavity compression, shared-tooth sieving | `Õ(N^{1/4})` broad decision | **ours** (special-family / scheduling wins on top) |
+| Pollard–Strassen / Coppersmith structural threshold | `N^{1/4}` | classical; the wall our methods realize |
+| Harvey–Hittmeir (deterministic record) | `N^{1/5+o(1)}` | not ours |
+| GNFS (heuristic, practical record) | `L_N[1/3, 1.923]` | not ours |
+
+So **our complexity is `Õ(N^{1/4})`** — every executable method in this program realizes the
+classical `N^{1/4}` structural wall, matching Pollard–Strassen and Coppersmith. It is **above**
+the deterministic record (`N^{1/5}`) and far above GNFS. The linear/area counters we can run are
+either polylog-per-window but capped at the `N^{1/4}`-radius certificate, or the `n^{1/3}` area
+count that is blind to crossings (§5) — both land at `N^{1/4}`.
+
+**The one lever.** Improvement requires a *thin-strip* counter with window-exponent `α`:
+
+- `α < 1/2` ⟹ beats `N^{1/4}`;
+- `α < 2/5` ⟹ beats the `N^{1/5}` deterministic record;
+- `α = polylog` ⟹ sub-`N^{1/5}`, and `→ poly(log N)` as `d → log N / log log N` (polynomial factoring).
+
+And by §3/§5 that thin-strip count **is** an incomplete (windowed) multiplicative-subgroup sum,
+which at every degree `d` is class-number / `L`-value-grade — the complete versions cost
+`O(D^{1/4})` (Shanks) or subexponential (Hafner–McCurley), with no classical polylog known. So
+the single, well-posed way to "get better" is: **evaluate incomplete power-residue / character
+sums over a window faster than the complete-sum bounds** (equivalently, find a degree-`d ≥ 2`
+analogue of the Euclidean/Dedekind floor-sum reciprocity that actually descends). That is an open
+analytic-number-theory problem whose solution would be significant independently of factoring —
+and the honest terminus of this program.
