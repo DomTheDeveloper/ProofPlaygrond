@@ -306,8 +306,12 @@ correctness must justify reuse. Peak-space bounds cover every execution prefix.
 The input contains only N, so input-dependent advice is not free.
 
 The checked hierarchy connects linear, polynomial and discrete leading-cube
-targets. Transport to the real L target retains explicit, unproved-here
-analytic bridge parameters. The conventional reference is fixed; this package
+targets. `Research/PolynomialLBridge.lean` now proves the polynomial special
+case of transport to every positive real L[1/3] target, preserving the same
+machine and traces. The polynomial and linear consequences in `better.lean`
+therefore no longer require an additional analytic bridge premise. General
+sharp discrete/real transport still retains its explicit bridge parameters.
+The conventional reference is fixed; this package
 does not certify an evolving state-of-the-art ranking. Global negative
 questions are explicit too, but a restricted-family barrier reaches all
 algorithms only after a proof that the family covers every correct machine.
@@ -318,3 +322,35 @@ six-piece theorems, analytic normalization bridges, and exact OEIS conventions.
 Each should be discharged with its own statement and cost model. Neither a
 successful finite experiment nor a representation-specific obstruction settles
 the general efficiency conjecture.
+
+## 10. Constructive contraction boundaries
+
+The [constructive boundary study](CONTRACTION-BOUNDARY.md) extends the numerical
+support model behind `Research.ContractionCover`. Its five new modules prove:
+
+- Cardinality layers cover all labels, with exactly `choose(t,w)` labels and
+  dimension product `448^t * choose(t,w)^2` in layer w.
+- Singleton pieces attain the universal `1792^t <= m^2 R` bound, so its right
+  numerical constant cannot be uniformly increased across all piece counts.
+- The local quadratic bound has an exact nonnegative pairwise surplus. Equality
+  holds precisely for supports whose labels all have the same cardinality.
+- For integer budgets satisfying `P(S_i) <= 448^t r_i^2`, every full cover has
+  total budget at least `2^t`; the cardinality layers attain that budget.
+- First-owner refinement removes overlaps without increasing a monotone piece
+  cost. Uniform-cap feasibility is equivalent to disjoint feasibility, allowing
+  empty slots and therefore at most m nonempty pieces.
+- A mixed support satisfies `64 * 448^t <= 7 * P(S)`. Below that sharp threshold,
+  the support must have uniform cardinality and attain its local quadratic bound.
+- With unrestricted piece count, a full cover with uniform cap R exists exactly
+  when `448^t <= R`.
+
+The accompanying integer program exhaustively checks 65,814 supports and 4,158
+partitions in its explicit small domains; 12 separate closed Lean examples check
+the executable constructions. The finite optimum values are Python exhaustive
+results combined with a Lean-proved cover reduction, not Lean certification of
+the Python enumerator. A stronger size-dependent mixed-support inequality is
+retained as bounded evidence awaiting its full Lean formalization.
+
+These are finite numerical support results. Matrix-rank identification and
+charged evaluator costs remain explicit obligations; no general factoring
+runtime lower bound or NFS improvement is inferred from them.
