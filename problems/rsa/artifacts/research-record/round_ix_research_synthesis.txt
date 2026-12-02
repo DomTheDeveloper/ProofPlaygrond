@@ -1,0 +1,166 @@
+ROUND IX: RESEARCH SYNTHESIS AND ANALYTICAL ADDENDA
+
+Status
+Three conditional mathematical constructions are complete: polynomial weights
+on affine floors, exact two-moment count feasibility, and richer summaries of
+supplied subset-product families. They do not give an efficient evaluator from
+an unfactored integer or establish an RSA solution. No literature novelty or
+proof-assistant verification is claimed.
+
+The count-feasibility and extrema branches have executed exact checks.
+Polynomial-floor closure, the precision addendum, smoothing observations,
+and the history-envelope repair are analytical results.
+
+1. Polynomial-floor closure
+
+All mixed moments sum i^u*floor((a*i+b)/m)^v with u+v<=D close under
+Euclidean descent without increasing total degree. A binomial basis gives
+integer transformation coefficients. The safe bound is O_D(B^3) at fixed
+degree and B-bit inputs. Full proof, boundary cases, and degree-dependent
+costs: polynomial_floor_moment_closure.txt.
+
+2. Exact information from two moments
+
+For C real coordinates r_i in [-1,1], let S=sum r_i, Q=sum r_i^2, and
+K count strictly positive coordinates. Define Phi(t)=floor(t)+frac(t)^2.
+
+For K=0, feasibility is exactly
+  -C<=S<=0 and S^2/C<=Q<=Phi(-S).
+For K>0, put M=C-K and require -M<S<=K. The lower energy is S^2/K
+when S>0 (attained), and S^2/M when S<=0 (unattained). The upper energy is
+  U_K(S)=min(2K+Phi(-S),2(C-K)+Phi(S)).
+Its endpoint is attained exactly when S>2K-C-1. Every intermediate energy
+occurs: the fixed-sum sign-constrained domain is convex and its continuous
+energy image is an interval.
+
+With A=(C+S)/2 and eta=frac(S)(1-frac(S)), the upper restriction is
+  2|K-A|+eta<=C-Q,
+with the stated strict endpoint. The complete feasible-count set is an
+integer interval computable in O(1) rational operations, without scanning C.
+A safe bit bound is O(B^3), with O(B) classifier workspace. Acquisition
+and validation of the moments remain separate.
+
+The old majority envelope E>=sum(1-R(z_i)^2) supplies Q>=C-E. It can now
+certify even when E>1. For z=(3/5,9/10,-1/2) and R(z)=(3z-z^3)/2,
+S_R=1.09 and E=1.0082, yet the count interval is [2,2]. Estimator degree 3
+and envelope degree 4 suffice. Total S_R and E errors of 1/20 each still
+certify. Full proof: two_moment_count_theorem.txt.
+Executed results: two_moment_results.json.
+
+3. Precision addendum: both moments can use 2^-52 in the previous example
+
+This concerns the DISTRIBUTION-FREE bounded-support certificate applied
+to the explicit 1024-point example. It is not a precision lower bound if
+the support is promised to be one of the two known templates.
+
+Let C=1024, a=2^-40, B0=2^110,
+  c=173910/B0,
+  d=1047552/B0-(1023*1024*2047/6)/B0^2.
+Then 0<c<2^-92, 0<d<2^-90, and a^2>c+d.
+For the previous support,
+  S=341+sigma*a-c, Q=1023+a^2-d,
+with count 683 for sigma=+1 and 682 for sigma=-1.
+
+If each normalized moment has certified absolute error at most 2^-52,
+the corresponding total error is u=C*2^-52=a/4. For any allowed
+observation and any compatible candidate totals S',Q',
+  |S'-S|<=a/2 and Q'>=Q-a/2.
+
+The coarse necessary inequality
+  |2K-C-S'|<=C-Q'
+follows by assigning signs +1 to positive coordinates and -1 otherwise:
+  |2K-C-S'|<=sum(1-|r_i|)<=sum(1-r_i^2).
+It confines K to {682,683}. It actually already excludes the wrong count.
+For sigma=+1,
+  S'-(C-Q')>=340+a^2-c-d>340.
+For sigma=-1,
+  S'+(C-Q')<=342-c-a^2+d<342.
+
+The exact phase restriction provides a much larger exclusion margin.
+For sigma=+1 write S'=341+t, with a/2-c<=t<=3a/2-c. Then
+U_682(S')=1023-2t+t^2 is decreasing on this interval, and
+  Q'-U_682(S') >= a/2-2c-d+3a^2/4+ac-c^2
+                 >a/2-2c-d.
+For sigma=-1 write S'=341-v, with a/2+c<=v<=3a/2+c. Then
+U_683(S')=1023-2v+v^2, and
+  Q'-U_683(S') >= a/2+2c-d+3a^2/4-ac-c^2
+                 >a/2-2c-d.
+The common lower margin exceeds 2^-41-2^-91-2^-90>0.
+
+Thus a common 52-bit absolute normalized error budget suffices. Compared
+with the preceding sufficient budgets 2^-51 and 2^-94, this uses one more
+accuracy bit for the first moment and 42 fewer for the second.
+
+At common budget 2^-51, ambiguity exists in the general model. An explicit
+alternative support has 682 copies of +1, 341 copies of -1, and one zero.
+It has count 682, S0=341, Q0=1023. For the true positive template, the
+moment differences are a-c and a^2-d, both strictly below a. Midpoint
+observations therefore fit both supports with total error radius
+a/2=C*2^-51. This alternative is rational and lies in [-1,1].
+
+That alternative is outside the two original templates. If ONLY those
+templates are allowed, their sums differ by 2a and a different first-moment
+classification is available. The ambiguity is about information supplied
+by the moments and range assumptions alone.
+
+The 52-bit derivation received an independent analytical audit. No numerical
+test of this precision addendum executed in this round.
+
+4. Global smoothing retains the target in its correction
+
+For a finite real sequence f_j define A_f(n)=sum_{j<=n}f_j. Let Phi be
+nondecreasing, equal to 0 below -1 and 1 above +1, and L-Lipschitz.
+For H>=1 put
+  S_H(n)=sum_j f_j Phi((n-j)/H),
+  k(n,j)=Phi((n-j)/H)-Phi((n-1-j)/H).
+Then 0<=k(n,j)<=L/H and direct subtraction gives
+  f_n=S_H(n)-S_H(n-1)+sum_j f_j(1_{j=n}-k(n,j)).
+The correction retains target coefficient 1-k(n,n)>=1-L/H.
+
+If B=sum_{j!=n}f_j k(n,j) is known and k=k(n,n)>0, then
+  f_n=[S_H(n)-S_H(n-1)-B]/k.
+Numerator error eta becomes eta/k. For an integer target, eta<k/2
+suffices for rounding. At eta=k/2 two neighboring target values have
+overlapping observation intervals, proving sharpness in this measurement
+model. Every error in the numerator, including B, must be charged.
+
+For the linear ramp Phi(t)=(t+1)/2 on [-1,1], k=1/(2H), and the
+adjacent sum is the mean of 2H neighboring terms. Amplification is 2H.
+This costs O(log H) additional accuracy bits, not automatically H
+operations. A different fast evaluation of the whole correction is not
+ruled out.
+
+A related filter bound: suppose
+  |K_j(n)-K_j(n+1)|<=L_j/H,
+and w=sum c_j K_j approximates a point selector at these two positions
+to error epsilon<1/2. Then
+  sum |c_j| L_j >= H(1-2epsilon).
+Proof: the required |w(n)-w(n+1)| is at least 1-2epsilon, while the
+triangle inequality bounds it by sum |c_j| L_j/H. Independent errors
+amplify with sum |c_j|; a certified common error can cancel if sum c_j=0.
+This is a conditioning result, not a general runtime lower bound.
+
+Background references (not substitutes for the proofs above):
+https://arxiv.org/html/2609.29949v1
+https://doi.org/10.1137/0215083
+
+5. Exact-extrema histograms
+
+Exact count/minimum/maximum records with endpoint multiplicities preserve
+union and positive Cartesian multiplication. Three threshold events per
+state yield O(log S) comparison queries after construction, without threshold
+powers. Full endpoint, sorting, and storage costs are charged.
+
+The former two-component obstruction is exact at Q=1. A new proved family
+has 33 states but unresolved count width 601080388 at r=32. Another executed
+example worsens from [10,10] to [10,12] when Q doubles. The analytical
+history-envelope repair restores nesting with controlled dense storage.
+Full proofs and evidence: extrema_histogram_proof.txt and
+extrema_histogram_results.json.
+
+Next proof obligations
+Construct and certify the needed observations from public input; aggregate
+globally beyond explicit affine coverage; and charge adaptive summary
+enrichment by its full build, setup, online, verification, index, and peak
+costs. First-answer cost includes construction. Amortization applies only
+when the same certified structure is reused.

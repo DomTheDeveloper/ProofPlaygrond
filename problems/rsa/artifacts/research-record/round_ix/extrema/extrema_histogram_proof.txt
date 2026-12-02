@@ -1,0 +1,407 @@
+ROUND IX: EXACT EXTREMA AND MULTIPLICITIES IN SUPPLIED-PRODUCT HISTOGRAMS
+====================================================================
+
+Scope and status
+----------------
+All components u_1,...,u_r >= 2 are supplied. The object is the finite
+multiset of subset products, counting assignments even when products collide.
+This note gives a proved summary recurrence, stronger query certificates,
+counterexamples, and bounded exact verification. It supplies no evaluator
+from an unfactored product alone, no factor-recovery routine, and no claim of
+literature novelty or general cryptanalytic improvement.
+
+The previous round retained (k,W) states with counts and logarithmic intervals.
+This round retains exact attainable extrema and their multiplicities in each
+state. It eliminates the previous two-component resolution obstruction at
+fixed Q=1, but an explicit infinite family still leaves exponentially many
+assignments unresolved. Exact extrema also introduce a subtle failure of
+automatic monotonicity under resolution doubling; this is proved by example.
+
+1. Definitions
+--------------
+For an assignment epsilon in {0,1}^r let
+
+  a(epsilon)=product_i u_i^epsilon_i,
+  M=product_i u_i, C=2^r,
+  F(T)=#{epsilon: a(epsilon)<=T}, for an integer T>=0.
+
+Fix an integer resolution Q>=1. Put
+
+  w_i=floor(Q log_2 u_i)=bit_length(u_i^Q)-1,
+  v_i=0 if u_i is a power of two, and v_i=1 otherwise,
+  e=sum_i v_i, J=sum_i w_i.
+
+An assignment belongs to state
+
+  k=sum_i epsilon_i v_i, W=sum_i epsilon_i w_i.
+
+The exact weight construction uses integers, not floating point. Unlike the
+previous carry certificate, the new query formulas do not require threshold
+powers or threshold logarithms. Computing M^Q and the total carry is needed
+only for the old-certificate comparison retained in the verifier.
+
+2. A finite-multiset summary semiring
+------------------------------------
+For a nonempty finite multiset X of positive integers define
+
+  Phi(X)=(c,l,h,m_l,m_h),
+
+where c=|X|, l=min X, h=max X, and m_l,m_h are their multiplicities. If
+l=h, both multiplicities equal c. Let Phi(empty) be a separate zero symbol.
+
+Disjoint multiset union has the exact summary operation
+
+  c=c_X+c_Y, l=min(l_X,l_Y), h=max(h_X,h_Y),
+  m_l=1_{l_X=l}m_lX+1_{l_Y=l}m_lY,
+  m_h=1_{h_X=h}m_hX+1_{h_Y=h}m_hY.
+
+The zero symbol is its identity. For the Cartesian product multiset
+X*Y={xy: x in X,y in Y}, with multiplicities, the exact operation is
+
+  c=c_X*c_Y, l=l_X*l_Y, h=h_X*h_Y,
+  m_l=m_lX*m_lY, m_h=m_hX*m_hY.
+
+An empty factor produces the zero symbol. Positivity proves the extrema and
+their multiplicity formulas: xy=l_X*l_Y is possible exactly when x=l_X and
+y=l_Y, and likewise for the maximum. Phi({1}) is the product identity.
+
+These operations form the homomorphic image of the finite positive-integer
+multiset semiring. Associativity and distributivity follow because union and
+Cartesian multiplication have those laws and Phi preserves both operations.
+The domain is the set of attainable summaries, including the empty summary.
+
+For the histogram recurrence, only multiplication by a singleton {u_j} is
+needed. It scales l and h by u_j and leaves c,m_l,m_h unchanged. At stage j,
+
+  H_j(k,W)=H_{j-1}(k,W) UNION
+           [u_j * H_{j-1}(k-v_j,W-w_j)],
+
+starting with H_0(0,0)=Phi({1}) and empty records elsewhere. Induction on j
+proves that every final record is the exact summary of its state. No subset
+enumeration is needed by this recurrence, although the number of states and
+the bit cost of the arithmetic must be charged.
+
+3. The sharp record-only count bracket
+--------------------------------------
+Let a nonempty state have record (c,l,h,m_l,m_h). If l=h, its contribution
+is exactly c*1_{T>=l}. For l<h put I=c-m_l-m_h, the multiplicity of interior
+values. I>=0, and I>0 implies h-l>=2. The following bounds are exact lower
+and upper extrema among integer multisets with this record:
+
+  lower(T)=m_l*1_{T>=l}+I*1_{T>=h-1}+m_h*1_{T>=h},
+  upper(T)=m_l*1_{T>=l}+I*1_{T>=l+1}+m_h*1_{T>=h}.       (1)
+
+In particular:
+
+* T<l: zero.
+* T>=h: c.
+* T=l: exactly m_l.
+* T=h-1: exactly c-m_h.
+* l<T<h-1: interval [m_l,c-m_h].
+
+Proof. Every interior integer lies in [l+1,h-1]. Replacing all interior
+values by h-1 minimizes the number accepted at each threshold, while replacing
+them by l+1 maximizes it. These replacements preserve the summary and establish
+(1). For a fixed strict-interior threshold, placing all I interior values at
+T+1 or at T attains the two endpoints while preserving both endpoint masses.
+Thus the bracket is sharp using only these five fields and integer-valuedness.
+
+This sharpness does NOT assert attainability within the original subset-
+product family. Additional component, divisibility, or combinatorial information
+may distinguish interior values that the five-field summary omits.
+
+Summing (1) over all states gives valid bounds L_ext(T)<=F(T)<=U_ext(T).
+They dominate the previous direct carry bracket. Indeed any state wholly
+accepted by the carry inequality has actual maximum <=T, and any state wholly
+rejected has actual minimum >T. The extrema test certifies at least those
+states, while its endpoint multiplicities can certify additional partial mass.
+
+4. Three events per state; cheap queries after a larger build
+-----------------------------------------------------------
+Each nonconstant record contributes at most three weighted events to each
+bound in (1). A constant record contributes one. Aggregate equal event positions,
+sort each event list, and store cumulative counts. Each bound is then one
+predecessor/prefix query. With S occupied states, the two event lists have at
+most 3S positions each, and a direct query uses O(log(S+1)) integer comparisons.
+
+This removes threshold exponentiation from the per-query setup. The price is
+exact product endpoints of up to log_2 M bits in the index, plus their sorting
+and the extra multiplication work during construction. It is an accuracy,
+construction, and storage tradeoff; none of that build work is free.
+
+5. Complement identities and quotient plateaus remain valid
+-----------------------------------------------------------
+Complementation maps state (k,W) to (e-k,J-W) and reverses product order:
+a maps to M/a. If the state record is (c,l,h,m_l,m_h), the complementary
+record is exactly
+
+  (c, M/h, M/l, m_h, m_l).                              (2)
+
+The divisions are exact because every attainable product divides M. This
+proves a useful construction check and a relation between endpoint witnesses.
+
+The exact assignment-count identity from the preceding round still holds:
+
+  F(T)+F(floor(M/(T+1)))=C.                             (3)
+
+For 1<=T<M define
+
+  D=floor(M/(T+1)), A=floor(M/(D+1)),
+  B=floor(M/D)-1, E=floor(M/A)-1.
+
+All denominators are positive. The quotient plateaus imply
+
+  F(A)=F(T)=F(B), F(D)=F(E)=C-F(T).
+
+Thus the new event index can be queried four times to obtain
+
+  L_pl(T)=max(L_ext(B), C-U_ext(D)),
+  U_pl(T)=min(U_ext(A), C-L_ext(E)).                    (4)
+
+It refines the direct bracket because the direct bounds are nondecreasing.
+If A=D, the exact identity gives F(T)=C/2, which is imposed directly. The
+boundary cases T=0 and T>=M return 0 and C before any division by zero.
+The same argument used previously proves (3)-(4); all assignment multiplicities
+are preserved. No assertion that row-wise intersection is redundant is made
+for this new summary: the old no-gain theorem used special logarithmic cutoffs.
+
+6. The previous exponential-resolution obstruction disappears at Q=1
+-------------------------------------------------------------------
+Let x=2^b, b>=3, and supply components x-1,x+1. At Q=1 their weights are
+b-1 and b, and both v_i equal 1. The four assignments occupy four different
+states:
+
+  (0,0), (1,b-1), (1,b), (2,2b-1).
+
+Every record is a singleton product. Therefore the extrema index gives F(T)
+exactly for EVERY threshold at Q=1. In particular it returns 1 at T=x-2.
+
+The preceding carry/plateau formulas required Q>x/8 for this particular
+threshold. That obstruction was a consequence of discarding attainable
+endpoint information; it does not apply to the richer summary. The new
+construction still reads the supplied components and charges their bit lengths.
+The bounded suite checks eight thresholds for every b=3,...,128: 1,008 checks.
+
+The former state-collision example (5,7,11) also becomes exact at Q=1 when
+endpoint multiplicities are retained: its colliding states contain only their
+two endpoint values. This does not persist for states with many interior values.
+
+7. A large ambiguity family with only r+1 occupied states
+-------------------------------------------------------
+Let r=2s>=4, choose x=2^b>=8r^2, and supply
+
+  u_i=x+i, i=1,...,r, at Q=1.
+
+All components lie strictly between x and 2x, so v_i=1,w_i=b. The histogram
+has exactly one state (k,bk) for each k=0,...,r: only r+1 occupied states.
+Its count is binomial(r,k), and its unique minimum and maximum products are
+the products of the k smallest and k largest components.
+
+For the middle state put
+
+  c=binomial(2s,s),
+  l=product_{i=1}^s(x+i),
+  h=product_{i=s+1}^{2s}(x+i),
+  T=l+1.
+
+Both endpoint multiplicities are 1. The following facts hold.
+
+(a) Product ranges for successive cardinalities are disjoint.
+For 0<=k<r,
+
+  (x+r)^k <= x^k(1+r/x)^r <= (8/7)x^k < x^(k+1)
+                < (x+1)^(k+1).
+
+The middle inequality uses (1+z)^r<=1/(1-rz) for rz<1 and r^2/x<=1/8.
+This geometric bound follows directly by binom(r,j)<=r^j and extending the
+binomial sum to a geometric series. Hence all products of cardinality below s
+are accepted at T, and all products of cardinality above s are rejected.
+
+(b) Exactly one middle-state assignment is accepted.
+The unique minimum is l. The second smallest middle product replaces x+s
+by x+s+1, so its difference from l is
+
+  l/(x+s)=product_{i=1}^{s-1}(x+i)>1.
+
+To justify that it is second smallest, list each nonminimal s-subset in
+increasing order. Its first s-1 entries are at least 1,...,s-1 and its last
+entry is at least s+1. The displayed replacement therefore minimizes its
+product. Thus no other middle product is <=l+1.
+
+(c) The retained record nevertheless has exponentially large uncertainty.
+We have
+
+  h/l <= ((x+r)/(x+1))^s <= (1+r/x)^r <=8/7,
+  h-l >= s*product_{i=2}^s(x+i)>4.
+
+The second bound follows by increasing just the first factor of l by s;
+the other factors of h are no smaller than their counterparts. Therefore
+l<T<h-1, and (1) returns [1,c-1] for the middle state.
+
+(d) Complement and the four plateau queries do not repair it.
+Since M=lh and l+4<h<=8l/7, exact division gives
+
+  D=floor(lh/(l+2))=h-3,
+  A=floor(lh/(h-2))=l+1=T,
+  B=floor(lh/(h-3))-1=l+1=T,
+  E=floor(lh/(l+1))-1=h-3=D.
+
+For example D=h-ceil(2h/(l+2))=h-3 because 2<2h/(l+2)<3.
+For A, write lh/(h-2)=l+2l/(h-2), whose fractional addition lies in (1,2).
+For B the addition 3l/(h-3) lies in (2,3). For E, h/(l+1) lies in (1,2).
+Thus both plateaus are singletons. The dual D=h-3 is also strictly between
+l and h-1, so its middle-state bracket is [1,c-1]. Reflection gives the
+same bracket. The nonmiddle cardinality contributions are already exact.
+
+Writing H=sum_{k=0}^{s-1}binomial(2s,k), the final answer is
+
+  certificate [H+1, H+c-1], true count H+1, width c-2.     (5)
+
+The width grows exponentially in r: the central binomial coefficient is
+the largest of the r+1 coefficients summing to 2^r, so c>=2^r/(r+1).
+This occurs with r+1 occupied states and components of only O(log r) bits
+when x is the smallest allowed power of two.
+
+This is a limitation of the retained summary, not a lower bound on all
+counting algorithms. In this particular family the second-minimum formula
+just proved determines the true count cheaply. Storing more order statistics
+would resolve this threshold, but would require its own cost and worst-case
+analysis. The whole ambiguity must not be misreported as uncertainty about
+the theorem's actual count: the formula H+1 is already proved.
+
+Executed examples include literal enumeration for r=4,6,8,10,12. At r=32,
+the compressed construction has 33 states and 528 recurrence updates. Its
+417-bit total product represents 2^32 assignments. The retained bracket is
+
+  [1846943454, 2448023842], width 601080388,
+
+whereas the theorem gives the true count 1846943454. The large example was
+checked structurally, not by enumerating its 2^32 assignments.
+
+8. Exact extrema are NOT automatically nested under resolution doubling
+-----------------------------------------------------------------------
+The previous logarithmic intervals had an assignment-wise nesting proof.
+It does not carry over to extrema of the (k,W) partition: a new state can
+combine pieces of different old states even though Q has increased.
+
+An exact counterexample is components (6,6,7,5,9), threshold T=41.
+At Q=1, the size-two state W=4 has products
+
+  30,30,35,36,42,42.
+
+Because T=42-1, exactly four are certified accepted. The other size-two
+state has minimum 45 and is rejected. The empty assignment and all five
+singletons are accepted, and all products of size at least three exceed T.
+The complete bracket is therefore [10,10].
+
+At Q=2 the weights are (5,5,5,4,6). The size-two state W=10 has products
+
+  36,42,42,45,
+
+whose record gives [1,3] at T=41. The W=9 state contributes exactly three
+products, and the remaining size-two states are rejected. Thus the complete
+bracket is [10,12]. The plateau refinement also remains [10,12]: M=11340,
+D=270,A=B=41,E=275, and its complementary interior uncertainty survives.
+The script verifies all of these values with independent enumeration.
+
+A safe repair is to intersect certified COUNT FUNCTIONS across resolutions:
+
+  L_history(T)=max_j L_j(T), U_history(T)=min_j U_j(T).
+
+This guarantees nesting by definition and can retain the earlier exact answer.
+It does not assume a false refinement relation between the state partitions.
+Since each bound is a nondecreasing step function with at most 3S_j events,
+the history envelope can be represented on the union of the event positions,
+using O(sum_j S_j) events. Merge sorted lists and evaluate pointwise max/min;
+both resulting functions remain nondecreasing and certified.
+
+For dyadic resolutions Q_j=2^j, the worst-case dense bound gives
+
+  sum_{j=0}^t (e+1)(Q_j L+1)=O((e+1)Q_t L),
+
+where L=sum bit_length(u_i). Thus retaining this history need not change the
+order of the final worst-case dense state bound. It can still cost an extra
+log Q factor relative to a particularly small sparse index. This history
+construction is an analytical remedy, not an implemented extra feature in
+the supplied verifier; the explicit failure witness is executed.
+
+9. Cost ledger
+--------------
+Let L=sum_i bit_length(u_i), so every stored product is <=M and has O(L) bits.
+Counts and endpoint multiplicities have O(r) bits. Let S_j be the occupied
+state count after j components, S=max_j S_j, and S_f the final count. All are
+bounded by S_dense=(e+1)(J+1), with J<=QL. State keys have
+O(log(e+J+2)) bits. These are input-bit and state bounds, not counts of unit-
+cost arbitrary-precision operations.
+
+T_build:
+  Exact component-weight powers cost at most O(Q^2 L^2 log(2Q)) schoolbook
+  bit operations. At Q=1 the weights are just component bit lengths.
+  Each DP update scales two O(L)-bit endpoints by a supplied component,
+  compares extrema, and adds three O(r)-bit counts. There are at most rS
+  updates. A simple conservative arithmetic bound is O(rS L^2).
+  A sharper arithmetic-only bound O(S L^2) follows by charging the endpoint
+  multiplications at stage j as O(S B_{j-1} b_j), where b_j is the component
+  bit length and B_{j-1}<=sum_{i<j} b_i; the sum is O(S L^2). Comparisons
+  and count additions also fit this order because r<=L.
+  Data-structure costs are separate. Dense arrays use O(rS_dense) accesses.
+  A deterministic balanced-tree sparse alternative adds
+  O(rS log(S+1) log(e+J+2)) bit-comparison work for state keys. The Python
+  dictionary implementation does not assert a worst-case hashing bound.
+  Sorting the endpoint events costs O(S_f log(S_f+1)) comparisons of
+  O(L)-bit integers, and their prefix sums cost O(S_f r) bit additions.
+
+T_setup:
+  For a direct query, read and compare the integer threshold. There is no
+  threshold logarithm or exponentiation. A threshold longer than M is handled
+  by the elementary boundary rule. In the nontrivial range its size is O(L).
+  Plateau refinement additionally uses the four exact divisions defining
+  D,A,B,E, for O(L^2) schoolbook bit cost in total.
+
+T_online:
+  Two binary searches in the event indexes, O(log(S_f+1)) comparisons of
+  O(L)-bit positions and O(r)-bit output handling. The plateau method uses
+  a constant number of these direct queries plus the setup above.
+
+T_verify:
+  An independent verifier must reconstruct the summary recurrence or verify
+  all recurrence steps; untrusted endpoint claims alone are not sufficient.
+  Rebuilding has the same construction bound. The bounded test suite also
+  enumerates small supplied families independently, which is verification
+  evidence and is not the proposed general query algorithm.
+
+S_index:
+  O(S_f(L+r)) bits for endpoint events and prefix counts. Keeping the full
+  summary map additionally includes O(S_f log(e+J+2)) key bits.
+
+S_peak:
+  Two rolling DP maps, event construction/sorting buffers, input components,
+  and O(QL)-bit temporary exact powers. A conservative mathematical bound is
+  O(S(L+r+log(e+J+2))+QL), excluding language-object allocation overhead.
+
+First answer includes build, setup, online arithmetic, and any independent
+verification actually performed. Amortized build cost can be divided by the
+number of queries only while the components and summary construction remain
+fixed. This is a supplied-family index; it does not become an evaluator for
+an unknown factorization merely because its final lookup is small.
+
+10. Bounded exact evidence
+-------------------------
+Run verify_extrema_histogram.py with Python 3. It uses only the standard
+library and fixed synthetic component families; all assertions use exact
+integers. The result file includes the source SHA-256 and recorded counts.
+
+The completed run passed 98 multiset-homomorphism checks, 72 full summary-map
+comparisons, 2,749 complement-record checks, and 11,439 each of event-prefix,
+direct-bracket, carry-domination, and plateau-bracket checks. It also passed
+1,008 checks resolving the previous two-component family at Q=1, 720 abstract
+record-bound sharpness checks, the explicit doubling counterexample, five
+literal ambiguity-family checks, and six structural family checks.
+
+On the 11,439 fixed query instances in this suite, the old direct carry test
+was exact on 598, exact extrema on 5,205, and extrema plus plateaus on 5,589.
+The query set deliberately contains endpoint positions, where the new method
+is strong; these are finite test counts, not a statistical success-rate claim
+and not comparable to the differently selected previous-round test suite.
+The elapsed execution time is a local verification observation, not a general
+performance benchmark or an improvement claim over other counting methods.

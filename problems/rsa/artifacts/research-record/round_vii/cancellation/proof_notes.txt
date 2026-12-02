@@ -1,0 +1,230 @@
+ROUND VII: EXACT RATIONAL-AFFINE HYPERBOLA PATCHES
+December 1, 2026 (America/Los_Angeles)
+
+SCOPE
+These are finite counting results for the function floor(n/x). Every experiment
+uses fixed synthetic inputs. There is no factor recovery, hidden-factor
+evaluator, target modulus, proof-assistant verification, or novelty claim.
+
+WHAT CHANGES FROM ROUND VI
+Round VI identified an unmatched boundary and showed that an explicit
+quotient-constant representation has Theta(sqrt(n)) pieces. This round gives a
+richer exact representation: rational-affine floor patches, each certified by a
+quadratic inequality and summed by Euclidean reciprocity. A single patch can
+cover exponentially many coordinates in input bit length. We also prove that
+this PARTICULAR patch class still needs Omega(n^(1/4)) pieces to cover a whole
+central hyperbola band. Both the compression and its remaining limitation are
+quantitative.
+
+1. EXACT AFFINE FLOOR SUMS BY EUCLIDEAN RECIPROCITY
+================================================
+For integers N>=0, m>=1, and arbitrary signed a,b, define
+
+  F(N,m,a,b)=sum_(i=0)^(N-1) floor((a*i+b)/m).
+
+Write a=q_a*m+a0 and b=q_b*m+b0 with 0<=a0,b0<m. Then
+
+  F(N,m,a,b)=q_a*N*(N-1)/2+q_b*N+F(N,m,a0,b0).                 (1)
+
+If a0=0, the final term is zero. Otherwise put
+
+  Y=a0*N+b0,  H=floor(Y/m),  B=Y mod m.
+
+Then
+
+  F(N,m,a0,b0)=F(H,a0,m,B).                                    (2)
+
+Proof. Count integer points satisfying 0<=i<N and 1<=j with
+m*j<=a0*i+b0. For each 1<=j<=H their number is
+N-ceil((m*j-b0)/a0); the last value is allowed to be zero.
+Replace j by H-t, 0<=t<H, and use m*H-b0=a0*N-B. The count becomes
+floor((m*t+B)/a0), giving (2). Formula (1) is direct division with remainder.
+
+After normalization, (2) decreases the positive modulus from m to a0<m.
+Successive moduli follow the Euclidean algorithm. There are O(log(m+1))
+reciprocity steps, and only a constant number of arithmetic operations per
+step. All products and output integers have O(B) bits if the supplied input
+integers have B bits (allowing constant multiples of B). A conservative
+schoolbook bound is O(B^3) bit operations and O(B) working bits.
+
+This is the classical affine floor-sum algorithm; the signed normalization and
+the proof used here are explicit. It computes the exact integer, not machine
+overflow arithmetic. A standard implementation interface and its O(log m)
+arithmetic bound appear in the official AtCoder Library documentation:
+https://atcoder.github.io/ac-library/production/document_en/math.html
+
+2. A CERTIFIED RATIONAL-AFFINE PATCH FOR floor(n/x)
+=================================================
+Let n,a,b be positive integers. Define
+
+  c=floor(sqrt(4*a*b*n)),
+  D=(c+1)^2-4*a*b*n-4*a.
+
+If D>=0, put d=floor(sqrt(D)) and
+
+  L=max(1, ceil((c+1-d)/(2*a))),
+  U=floor((c+1+d)/(2*a)).                                      (3)
+
+If D<0 or L>U the certificate interval is empty. Otherwise EVERY integer
+x in [L,U] satisfies
+
+  floor(n/x)=floor((c-a*x)/b).                                 (4)
+
+Proof. The line ell(x)=(c-a*x)/b lies below n/x for all x>0, since
+
+  n/x-ell(x)=(a*x^2-c*x+b*n)/(b*x)>=0;
+
+the numerator's discriminant c^2-4*a*b*n is nonpositive. At integer x,
+the stronger condition
+
+  a*x^2-(c+1)*x+b*n<=-1                                      (5)
+
+is exactly equivalent to 0<=n/x-ell(x)<1/b. Also,
+
+  4*a*[a*x^2-(c+1)*x+b*n]
+    =(2*a*x-c-1)^2-[(c+1)^2-4*a*b*n].
+
+Thus (5) is equivalent to (2*a*x-c-1)^2<=D, whose integer solutions are
+precisely (3). This proves the stated endpoint construction without any
+floating-point square roots.
+
+Finally ell(x) is an integer multiple of 1/b. Adding a nonnegative quantity
+STRICTLY less than 1/b cannot cross the next integer. Hence its floor agrees
+with floor(n/x), proving (4).
+
+The interval is the exact solution set of the SUFFICIENT certificate (5).
+We do not claim that every x satisfying the floor equality must lie in it.
+The subtraction of 4*a in D is essential: the upper error inequality is
+strict, and (5) uses the integer condition <=-1 rather than <=0.
+
+3. EXACT PATCH EVALUATION AND RESTRICTION CLOSURE
+===============================================
+On a certified interval [L,U], let J=U-L+1. Formula (4) and Section 1 give
+
+  sum_(x=L)^U floor(n/x)=F(J,b,-a,c-a*L).                       (6)
+
+The interval may contain exponentially many integers in its encoding length;
+the Euclidean floor-sum cost depends on coefficient bit lengths and log b,
+not on J arithmetic steps. When b=1, (6) is just an arithmetic progression:
+
+  J*c-a*(L+U)*J/2.
+
+The certificate class is closed under restriction: every integer subinterval
+of [L,U] keeps the same a,b,c and the same proof. Consequently a covering
+algorithm can split or truncate overlapping certified intervals without
+changing the representation or repeating any per-coordinate validation.
+
+Ledger for ONE supplied patch (B bounds all input bit lengths):
+  T_build = 0 (no reusable index).
+  T_setup = O(B^3), conservatively, for the two integer square roots/endpoints.
+  T_online = O(B^3), or O(B^2) for b=1, using (6).
+  T_verify = O(B^3) for independent certificate/root and floor-sum checks.
+  S_index = 0.
+  S_peak = O(B) working bits, excluding interpreter and stored input/output.
+First-answer time includes every time term. Construction of a large patch
+dictionary is a different cost and is never absorbed into this one-patch bound.
+
+4. AN EXPONENTIALLY LONG EXACT EXAMPLE
+====================================
+For an integer s>=1 set
+
+  t=s^2+s+1,  n=t^2,  a=b=1.
+
+Then c=2*t and D=4*t-3=(2*s+1)^2. Formula (3) becomes
+
+  L=t-s,  U=t+s+1.
+
+Thus throughout this entire interval,
+
+  floor(t^2/x)=2*t-x,
+
+and its exact sum is
+
+  sum_(x=t-s)^(t+s+1) floor(t^2/x)=(s+1)*(2*t-1).              (7)
+
+There are 2*s+2 terms. For s=2^64, n has 257 bits and the interval contains
+2^65+2=36,893,488,147,419,103,234 terms. Equation (7) evaluates their sum
+using the certificate and a constant number of large-integer arithmetic
+operations, plus root setup if the patch is constructed from n.
+
+This is exact compression of a partial hyperbola count. The input is an
+explicitly constructed square; this is neither a semiprime test nor an
+evaluation of the full divisor summatory function. Large examples in the
+JSON use endpoint certificates and the proved identity, not full enumeration.
+
+5. THIS CERTIFICATE CLASS STILL NEEDS MANY PATCHES
+================================================
+Theorem. Any one of the above patches covers at most
+
+  1+4*sqrt(2)*n^(1/4)/sqrt(b)                                 (8)
+
+integer points inside the central band [sqrt(n)/2,2*sqrt(n)]. In particular,
+a complete cover of that band's integer points needs Omega(n^(1/4)) patches,
+even if the rational slopes a/b may be chosen adaptively.
+
+Proof. Take the smallest and largest covered integers L<=U in the band,
+and let g(x)=n/x-(c-a*x)/b. The certificate gives 0<=g(L),g(U)<1/b;
+global support of the line gives g((L+U)/2)>=0. Since the affine terms cancel,
+
+  g(L)+g(U)-2*g((L+U)/2)
+    =n*(U-L)^2/[L*U*(L+U)] < 2/b.
+
+As L,U<=2*sqrt(n), the denominator is at most 16*n^(3/2), so
+
+  (U-L)^2 < 32*sqrt(n)/b.
+
+Adding one to the resulting width proves (8). The whole band has
+Theta(sqrt(n)) integer points; b>=1 gives the stated lower bound on the
+number of patches needed to cover it. Overlap cannot increase the union
+size beyond the sum of individual patch lengths.
+
+This is a representation-specific lower bound. It does not apply to curved
+patches, changes of lattice coordinates, cancellation between different
+regions, or algorithms that evaluate a region without covering every
+coordinate by this certificate. Thus it does not contradict faster geometric
+counting methods. Sladkey's cited preprint describes a geometric O(n^(1/3))
+algorithm for the full divisor summatory function:
+https://arxiv.org/abs/1206.3369
+
+6. A FULLY CHARGED HYBRID EVALUATOR
+==================================
+Given P supplied candidate slopes (a,b), build their certificate intervals,
+clip them to the requested [L0,U0], and sort endpoints. A greedy sweep with
+an active-interval heap chooses disjoint certified pieces covering their
+union. Sum each piece by (6); evaluate every uncovered coordinate directly.
+Let Q be the number of selected pieces and R the number of uncovered integer
+coordinates. Then Q<=P and a conservative bound is
+
+  O(P*B^3+P*log(P+1)*B+R*B^2) bit operations,
+  O(P*B) working bits if the interval dictionary is stored.
+
+This includes slope-to-patch construction; the number P of supplied candidates
+must be charged. Finding those candidates has its own cost if they are not
+supplied. The exact count is certified, but there is no uniform small bound
+on P and R for arbitrary n. The toy verifier deliberately records both.
+
+For the fixed dictionary of all coprime a,b in 1,...,12 (91 slopes), coverage
+of the central band deteriorates as n grows in the displayed experiments.
+This agrees with the coverage theorem and prevents a finite good-looking
+example from being mistaken for a general complexity result.
+
+7. EXACT VERIFICATION AND NEXT OBLIGATIONS
+========================================
+Run python3 verify_cancellation.py. The verifier uses fixed inputs and the
+Python standard library. It checks signed Euclidean sums against literal
+summation, every node of bounded certificate intervals, certificate endpoints,
+the exact patch sums, closure under restriction, the squared central-band
+width inequality, and full hybrid sums against direct finite sums.
+
+The accompanying JSON contains actual case counts, exact outputs, source
+SHA-256, Python version, and runtime. All mathematical comparisons use exact
+integers. No novelty or Lean-verification claim is made.
+
+Next obligations:
+1. A richer family must compress more than these tangent patches do; the
+   Omega(n^(1/4)) central-band requirement is now a proved limitation of this
+   representation.
+2. A proposed coordinate transform or cancellation must have a closed exact
+   representation, a construction bound, and a bound on pieces and bit growth.
+3. The retained statistic must be specified. Exact evaluation of this partial
+   count establishes precisely that count, not an unrelated decision.

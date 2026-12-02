@@ -1,0 +1,211 @@
+ROUND VI — PRIME-ADIC CANCELLATION AND THE INFORMATION IT RETAINS
+December 1, 2026 (America/Los_Angeles)
+
+Scope
+-----
+These are elementary, unconditional statements about finite tuple counts.
+They sharpen Round V's composite cyclic-orbit correction. They do not provide
+an unknown-factor recovery procedure, a novelty claim, or a Lean verification.
+All numerical checks use fixed bounded integer families, not an RSA target.
+
+Definitions
+-----------
+For n>=0 and integer r>=1, let
+
+  C_r(n) = #{(x_1,...,x_r) in positive integers^r : product x_i <= n},
+  d_r(n) = #{(x_1,...,x_r) in positive integers^r : product x_i = n}
+
+for n>=1. Thus C_r(n)=sum_{t=1}^n d_r(t), C_1(n)=n, and C_2(n)
+is the ordinary divisor summatory function D(n). R_k(n) denotes the exact
+integer kth root, floor(n^(1/k)). No floating-point roots are used.
+
+1. GENERAL PRIME-ADIC DIMENSION COMPRESSION
+-----------------------------------------
+Theorem 1. Let ell be prime, r=s*ell^a with a>=1 and ell not dividing s.
+For every b with 1<=b<=a, set k=ell^(a-b+1). Then
+
+  C_r(n) == C_{r/k}(R_k(n))                      (mod ell^b).       (1)
+
+Proof. Let g rotate r coordinates by s positions. It generates a cyclic
+group of order ell^a. Each orbit has size ell^j for some 0<=j<=a, because
+the order of an orbit divides the group order. The product restriction is
+invariant under this action.
+
+Every orbit of size at least ell^b contributes a multiple of ell^b and
+vanishes modulo ell^b. An orbit has size less than ell^b exactly when
+g^(ell^(b-1)) fixes its tuples. That operation rotates by s*ell^(b-1)
+positions. Its fixed tuples are precisely k repetitions of a block of
+length r/k=s*ell^(b-1). The product of the full tuple is the kth power
+of the product of that block. The fixed tuples are therefore in bijection
+with the tuples counted by C_{r/k}(R_k(n)). QED.
+
+The special case r=ell^a is
+
+  C_{ell^a}(n) == C_{ell^(b-1)}(R_{ell^(a-b+1)}(n)) (mod ell^b).   (2)
+
+Consequences:
+  b=1: C_{ell^a}(n) == R_{ell^a}(n) (mod ell).
+  b=a: C_{ell^a}(n) == C_{ell^(a-1)}(R_ell(n)) (mod ell^a).
+  C_4(n) == D(R_2(n)) (mod 4).
+  C_8(n) == D(R_4(n)) (mod 4).
+  C_9(n) == C_3(R_3(n)) (mod 9).
+  C_12(n) == C_6(R_2(n)) (mod 4).
+
+The mod-4 formula for C_4 is cleaner than Round V's
+  C_4(n) == -D(R_2(n))-2 R_4(n) (mod 4),
+and equivalent to it because D(t)==R_2(t) (mod 2).
+
+IMPORTANT MODULUS LIMIT. One may not repeatedly apply (1) while retaining
+the same modulus unless its hypotheses remain true. For instance replacing
+D(R_2(n)) by R_4(n) is only justified modulo 2, not modulo 4.
+At n=4, C_4(4)=19 is 3 modulo 4, whereas R_4(4)=1.
+
+Weighted extension. If an integer-valued weight W is invariant under g,
+the same proof gives
+
+  sum_{product x_i<=n} W(x_1,...,x_r)
+    == sum_{product y_i<=R_k(n)} W(y repeated k times) (mod ell^b).
+
+There is no automatic complexity bound for evaluating the contracted weight.
+
+2. THE EXACT SURVIVING INFORMATION
+---------------------------------
+Theorem 2. Under the hypotheses of Theorem 1,
+
+  d_r(n) == 0                                      (mod ell^b)
+      if n is not an exact kth power;
+  d_r(t^k) == d_{r/k}(t)                            (mod ell^b).   (3)
+
+Proof. Apply exactly the same orbit argument to the equality-product
+domain. The surviving repeated block has product t only when n=t^k.
+Alternatively subtract (1) at n and n-1, observing that R_k changes by
+one precisely at kth powers. QED.
+
+Consequently C_r(n) modulo ell^b is constant throughout every interval
+
+  t^k <= n < (t+1)^k.                                            (4)
+
+This is an equality of residues, not merely a complexity estimate. The
+entire residue is determined by the smaller input R_k(n). Thus this
+cancellation does not retain an additional distinction among integers
+inside one such interval. Its efficient evaluation cannot by itself be
+interpreted as an efficient factor-location statistic. In particular a
+product of two distinct primes is never a kth power for k>=2, so its
+pointwise d_r contribution in (3) vanishes modulo ell^b.
+
+This conclusion is limited to these observables. It is not a lower bound
+on any general arithmetic algorithm or on other statistics of n.
+
+3. REAL FRACTIONAL-ROOT RUNTIMES FOR THE SPECIFIED RESIDUE
+------------------------------------------------------
+Corollary. For every a>=1,
+
+  C_{2^a}(n) == D(K) (mod 4),  K=R_{2^(a-1)}(n).                  (5)
+
+For a=1 this is an identity, and for a>=2 it is (2) with b=2.
+Let h=R_2(K)=R_{2^a}(n). The exact hyperbola identity gives
+
+  C_{2^a}(n) == 2 sum_{j=1}^h floor(K/j) - h^2 (mod 4).          (6)
+
+The root composition R_u(R_v(n))=R_{uv}(n) follows because
+z^u<=R_v(n) iff z^(uv)<=n for integer z>=0.
+
+Equation (6) takes exactly h floor divisions, after exact root setup.
+For fixed a its arithmetic count is O(n^(1/2^a)); this includes genuine
+1/4, 1/8, 1/16, ... exponents for these particular aggregate residues.
+It is not a factorization running-time bound: the output changes, and
+Theorem 2 states exactly what input distinctions that output discards.
+
+Conservative bit bound. Put d=max(1,bit_length(n)). Binary search plus
+capped binary exponentiation computes R_k(n) using
+O(d^3 log(max(2,k))) bit operations with schoolbook arithmetic when k<=d.
+If k>=d and n>=1, R_k(n)=1 (except n=0, whose root is 0), so no large
+power construction is needed. A loop summing (6) modulo 4 uses
+O(h d^2) bit operations and O(d+log k) working bits. This is a safe
+upper bound, not a claim of optimal integer-root or division complexity.
+
+Ledger for this evaluator:
+  T_build = 0 (no reusable index).
+  T_setup = the exact-root bit cost above.
+  T_online = O(h d^2) conservative bit cost; h actual floor divisions.
+  T_verify = O(h d^2) if independently repeating the arithmetic.
+  S_index = 0.
+  S_peak = O(d+log k) streaming arithmetic bits, excluding interpreter.
+
+Checking the bounded examples against an independent tuple recurrence is
+verification evidence. The theorem supplies correctness for larger inputs;
+computing a large example by (6) is not an independent enumeration of C_r.
+
+4. EXACT PERIOD DECOMPOSITION AND MOBIUS CORRECTION
+-------------------------------------------------
+Let P_r(n) count tuples in C_r(n) whose least cyclic period is r. Then
+
+  P_r(n) = sum_{k|r} mu(k) C_{r/k}(R_k(n)),                       (7)
+  P_r(n) >= 0,  and r divides P_r(n).                            (8)
+
+Proof. Every r-tuple has least period t dividing r, and is r/t repetitions
+of a primitive t-tuple. Therefore
+
+  C_r(n) = sum_{t|r} P_t(R_{r/t}(n)).                            (9)
+
+Substitute this identity in the right side of (7). Root composition
+combines its arguments. The coefficient of a primitive block repeated j
+times is sum_{k|j} mu(k), which equals 1 for j=1 and 0 otherwise. This
+proves (7). Primitive tuples form cyclic orbits of exactly r distinct
+tuples, proving nonnegativity and divisibility. QED.
+
+Writing A_r(n)=P_r(n)/r, equation (9) becomes the exact integer identity
+
+  C_r(n) = sum_{t|r} t A_t(R_{r/t}(n)).                          (10)
+
+This identifies the complete missing orbit contribution, not just its
+residue. For r=ell^a, terms with t>=ell^b vanish modulo ell^b, giving
+the same compression as Theorem 1. Formula (7) is a structural identity;
+it does not itself evaluate the lower-dimensional counts cheaply.
+
+5. WHAT QUOTIENT GROUPING CAN AND CANNOT COMPRESS
+-----------------------------------------------
+There is a separate, exact representation-size statement about a common
+boundary evaluator. For n>=1 let h=floor(sqrt(n)). The positive quotients
+{floor(n/x):1<=x<=n} have size
+
+  2h-1 if n<h(h+1), and 2h if n>=h(h+1).                        (11)
+
+Proof. They are exactly the union of {1,...,h} and
+{floor(n/j):1<=j<=h}. Indeed the latter captures all denominators j<=h;
+the remaining denominators give values <=h. Every value t<=h occurs:
+the interval (n/(t+1),n/t] contains an integer when t<h because its
+length exceeds one; for t=h it contains h if n<h(h+1), or some integer
+>h otherwise. The h quotients at j<=h are distinct, since differences
+n/j-n/(j+1)>1 for j<h. They are all >=h. Their intersection with
+{1,...,h} is {h} precisely when floor(n/h)=h. This is exactly the stated
+condition. QED.
+
+An explicit quotient-constant partition of the whole hyperbola staircase
+therefore has Theta(sqrt(n)) pieces. In d input bits this can be exponential
+in d. On a particular interval [L,U], quotient grouping is exact and uses
+at most min(U-L+1, floor(n/L)-floor(n/U)+1) nonempty blocks, counting a
+possible final zero block if U>n.
+
+This is only a lower bound on the number of pieces in THIS representation.
+It does not rule out a different nonlinear identity, affine or curved
+patches, another aggregate, or a faster general counting algorithm. It
+explains why merely naming quotient grouping is not yet a polynomial-bit
+bound for the asymmetric boundary left in Round V.
+
+6. REPRODUCTION AND NEXT OBLIGATIONS
+-----------------------------------
+Run python3 verify_cancellation.py. It uses only the standard library,
+fixed bounded counts, exact integers, and no unknown target input.
+results.json records the actual case counts and derived large-n examples.
+
+The next mathematical task is to combine an invariant that RETAINS the
+desired distinction with a boundary representation whose construction and
+piece count are polynomial in the input encoding. Theorems 1-3 solve the
+low-residue evaluation question for this family and expose why that alone
+does not settle the factor-location question. A candidate recursive
+boundary scheme must prove closure, number of pieces, bit growth, and
+that its retained observable distinguishes the required cases.
+
+All central arguments are included above. The cyclic-period and Mobius
+formulas are classical orbit-counting consequences; no novelty is claimed.

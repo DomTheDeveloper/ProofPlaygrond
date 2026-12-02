@@ -1,0 +1,150 @@
+ROUND X: EXACT RESIDUE OBSERVATION AUDIT
+Status: self-contained proofs plus bounded finite-field/CRT verification.
+Scope: a finite residue model. No claim of a factoring lower bound, no unknown-factor recovery implementation, and no real RSA instance is used.
+
+1. WHY THIS AUDIT MATTERS
+
+Write s=p+q and N=pq. A useful acquisition method must compute information about s from N, with construction and precision costs included. Product residues are cheap to obtain, but a residue calculation must distinguish a genuine new observation of s from the set of all s compatible with the product residue.
+
+This note gives an exact description of that compatible set, its cardinality, its probability distribution in an explicitly specified finite model, and its behavior under the Chinese remainder theorem (CRT). It also independently audits the fixed-algebraic-formula obstruction. Neither result rules out efficient integer algorithms that use additional structure.
+
+2. FIXED ALGEBRAIC FORMULAS: PRECISE OBSTRUCTION
+
+Theorem 1. Let G(X,Y) be a polynomial over a characteristic-zero field, and suppose G(pq,p+q)=0 for every pair of distinct positive rational primes p,q. Then G is the zero polynomial.
+
+Proof. Put H(U,V)=G(UV,U+V). Fix a prime p. The polynomial H(p,V) vanishes at infinitely many primes q different from p, so it is identically zero. Write H(U,V)=sum_j h_j(U)V^j. Each h_j vanishes at every prime p, so each h_j is zero. Thus H is identically zero.
+
+The substitution X=UV, Y=U+V is injective on the polynomial ring. To see this without assuming the result, extend the coefficient field to an algebraically closed field. Every pair (x,y) is the image of some (u,v), because u,v can be the two roots of T^2-yT+x. If G(UV,U+V) is identically zero, G vanishes at every (x,y), hence is the zero polynomial. This proves the theorem.
+
+Corollary 1. A fixed finite collection of algebraic branches in N cannot contain the correct value p+q for every distinct-prime product N=pq. Each branch satisfies a nonzero polynomial equation G_j(N,s)=0; the nonzero product of the finitely many G_j would contradict Theorem 1.
+
+In particular, a fixed finite rational/radical expression with fixed constants cannot universally supply p+q. This statement excludes a specific symbolic grammar. It does NOT exclude algorithms with loops, integer rounding, data-dependent modular choices, input-dependent expression size or degree, or general polynomial-time algorithms. It is not an asymptotic computational lower bound.
+
+3. EXACT SQUARED-SUM SUPPORT OVER ONE FINITE FIELD
+
+Let ell be an odd prime. Let F_ell be the field of ell elements, let r be nonzero, and let chi be the quadratic character, with chi(0)=0. Define
+
+    Y_r = { (u+r/u)^2 : u in F_ell, u != 0 }.
+
+Theorem 2 (membership). For y in F_ell,
+
+    y in Y_r  iff  chi(y) >= 0 and chi(y-4r) >= 0.
+
+Here chi >= 0 means a square including zero.
+
+Proof. If y=(u+v)^2 and uv=r, then y is a square and y-4r=(u-v)^2 is a square. Conversely choose s,d with s^2=y and d^2=y-4r. Then u=(s+d)/2 and v=(s-d)/2 satisfy uv=r and u+v=s. Because r is nonzero, u and v are nonzero. Thus y=(u+r/u)^2.
+
+Theorem 3 (fibers and support size). Set
+
+    a_r = 1 + (chi(r)+chi(-r))/2,
+    b_r = (ell-1-2a_r)/4.
+
+The map u -> (u+r/u)^2 has exactly a_r fibers of size two and b_r fibers of size four. Consequently
+
+    |Y_r| = a_r+b_r = (ell+1+chi(r)+chi(-r))/4.
+
+Proof. The four transformations u, -u, r/u, -r/u form a Klein-four group action on F_ell^*. Its orbits are exactly the fibers: equality of squares means u+r/u equals either v+r/v or its negative; the first case gives v=u or r/u, and the second gives v=-u or -r/u.
+
+No nonzero u is fixed by negation in odd characteristic. An orbit has size two exactly when u^2=r or u^2=-r; the two conditions cannot occur together because 2r is nonzero. The first equation supplies one size-two orbit if chi(r)=1, and the second supplies one if chi(-r)=1. Thus their number is a_r. Every other orbit has size four, giving b_r and the stated formula.
+
+The two exceptional output values, when present, are y=4r and y=0. They are distinct.
+
+Corollary 2 (complete collapse cases). The squared sum is determined by the product residue for every r when ell=3; for ell=5 it is determined exactly when r is a quadratic nonresidue. There is no product residue with singleton Y_r at any odd prime ell>=7.
+
+Proof. If ell=3 mod 4, chi(-r)=-chi(r), so |Y_r|=(ell+1)/4, which is one exactly for ell=3. If ell=1 mod 4, the size is (ell+3)/4 for a residue r and (ell-1)/4 for a nonresidue. The only singleton case is ell=5 with a nonresidue.
+
+This clarifies the small-modulus phenomenon: a collapse at 3 or a nonresidue class modulo 5 is real, but does not persist at larger odd primes.
+
+4. EXACT UNCERTAINTY IN AN EXPLICIT PROBABILITY MODEL
+
+All logarithms in this section are base two. Shannon entropy is H(Z)=-sum_z Pr[Z=z] log Pr[Z=z]. This section concerns a specified random residue model, not a distribution of RSA primes.
+
+First fix r and choose U uniformly from F_ell^*. Put V=r/U and Y=(U+V)^2. By Theorem 3, each of the a_r exceptional outputs has probability 2/(ell-1), and each of the b_r other outputs has probability 4/(ell-1). Therefore
+
+    H(Y | r) = log(ell-1)-2 + 2a_r/(ell-1).
+
+This equality also handles ell=3 and ell=5, including cases where no size-four fibers exist. No asymptotic approximation is used.
+
+Next choose U,V independently and uniformly from F_ell^*. Let R=UV and Y=(U+V)^2. R is uniform on F_ell^*, and conditional on R=r, U is uniform. Because sum_r chi(r)=sum_r chi(-r)=0, the average of a_r is one. Thus
+
+    H(Y | R) = log(ell-1)-2 + 2/(ell-1).
+
+For the unconditional Y distribution, Y=0 occurs for ell-1 ordered pairs (U,V); each nonzero square y occurs for 2(ell-2) ordered pairs. Put d=ell-1 and t=(ell-2)/(ell-1). Then
+
+    Pr[Y=0]=1/d,
+    Pr[Y=y]=2(d-1)/d^2 for each nonzero square y,
+    H(Y)=log d - t - t log t.
+
+Subtracting conditional entropy gives the exact mutual information
+
+    I(Y;R) = t(1-log t).
+
+Since t is in [1/2,1), the concave function f(t)=t(1-log_2 t) has endpoints f(1/2)=f(1)=1 and maximum at t=2/e. Hence
+
+    1 <= I(Y;R) <= 2/(e ln 2) < 1.062 bits.
+
+The upper bound is an elementary real-variable bound; among these prime-field parameters ell=5 gives approximately 1.061278 bits. The claim is about the information in the product residue concerning the squared sum in this random finite-field model. It is not a time lower bound and is not a bound on information obtained from the entire integer N.
+
+5. CRT PRODUCT THEOREM
+
+Let M be a product of k distinct odd primes ell_1,...,ell_k. Let r be a unit modulo M. Define
+
+    Y_(M,r) = { (u+r/u)^2 mod M : gcd(u,M)=1 }.
+
+By CRT, a residue y belongs to Y_(M,r) if and only if its coordinate y_i belongs to Y_(ell_i,r_i) for every i. This is constructive: choose a witnessing u_i in each coordinate and combine them using CRT. Thus
+
+    |Y_(M,r)| = product_i (ell_i+1+chi_i(r_i)+chi_i(-r_i))/4.
+
+In particular,
+
+    |Y_(M,r)| >= phi(M)/4^k.
+
+If every ell_i>=7, the simpler bound |Y_(M,r)|>=2^k also holds. These are lower bounds on compatible residue assignments, not counts of balanced integer prime pairs with product equal to a given N.
+
+If U is uniform among units modulo M and V=r/U, the CRT coordinates of U are independent uniform nonzero field elements. Therefore the conditional output distribution is a product, and
+
+    H(Y | r) = sum_i [log(ell_i-1)-2+2a_(r_i)/(ell_i-1)]
+             >= log phi(M)-2k.
+
+For independent uniform unit residues U,V modulo M, put R=UV and Y=(U+V)^2. All CRT pairs are independent, so
+
+    I(Y;R) = sum_i t_i(1-log t_i) <= 1.062 k,
+    t_i=(ell_i-2)/(ell_i-1).
+
+Also, every conditional probability is at most 4^k/phi(M), since a complete output fiber has at most 4^k elements. Equivalently the conditional min-entropy is at least log phi(M)-2k; a negative numerical lower bound can of course be replaced by zero. Exact maximum probabilities can be obtained by replacing each factor 4 by 2 when that coordinate has no size-four fibers.
+
+6. WHAT IS COMPUTABLE, AND WHAT IS STILL MISSING
+
+Given r and the prime moduli, the support cardinality and membership of a proposed y are inexpensive: evaluate quadratic characters by modular exponentiation, then use Theorems 2 and 3. The actual squared sum of the unknown integer factors is not obtained by this calculation. It merely lies in the explicitly described compatible set.
+
+The CRT theorem includes every pair of nonzero residue assignments with the required product residues. Many such assignments will not lift to prime factors p,q of a fixed positive integer N, or to balanced primes in a prescribed interval. Supplying the global relation pq=N can remove all ambiguity in the unordered integer factor pair. Therefore these statements cannot be used as lower bounds for integer factoring. Any proposed acquisition step must show how it exploits that additional global structure and account for its cost.
+
+A precise next obligation is: construct an N-only observable whose value distinguishes compatible squared-sum classes, prove its acquisition cost without assuming unknown factor residues or a factor-sensitive correction, and show how much ambiguity it removes beyond the product-only support above. Membership tests, support counts, and a list of candidate classes do not by themselves satisfy that obligation.
+
+7. SIX-PART RESOURCE ACCOUNT
+
+The following bounds are for the proved cardinality/membership calculation, not for computing the unknown factor sum. Prime moduli are supplied and promised prime; prime generation or certification, if desired, is an additional charge. Let b_i be their bit lengths, B=sum_i b_i, and n the input integer's bit length when r is acquired as N mod M. Use schoolbook integer arithmetic.
+
+T_build: construct M and store the modulus list in O(B^2) bit operations. No table indexed by all residues is required.
+
+T_setup: obtain r=N mod M in O(nB+B^2) bit operations, then its CRT coordinates in O(B^2). If r is already supplied, this input reduction is unnecessary. The integer product N itself is the input; no factor residues are assumed.
+
+T_online: compute all needed characters and the exact support cardinality in O(sum_i b_i^3+B^2) bit operations. A proposed y can be checked in the same bound. The entropy formula can be returned as an exact finite expression of logarithms and rational coefficients; numerical evaluation to a requested precision incurs the usual additional real-arithmetic cost.
+
+T_verify: independently recompute the modular powers, formulas, and integer products within the same bound. Exhaustively enumerating the full support is not needed to verify the theorem-based answer; the bounded test program below uses enumeration only for small prescribed examples.
+
+S_index: O(B) bits for the moduli and their product, plus O(B) bits for the count or symbolic formula data. No factor-sensitive index is built.
+
+S_peak: O(n+B) bits including a stored input N, or O(B) working bits beyond the read-only input. Straightforward modular exponentiation and successive products achieve these bounds.
+
+For many independent r queries on the same fixed moduli, construction amortizes, while reductions and character evaluations remain per-query costs. First-answer cost is the sum of build, setup, online, and verification if verification is requested. Materializing every compatible y requires output proportional to the support size and is a different task.
+
+The fixed-polynomial obstruction is a mathematical impossibility result in its symbolic grammar, not an algorithm, so it supplies no computational resource bound.
+
+8. BOUNDED VERIFICATION DESIGN
+
+verify_residue_observations.py has no unknown integer-factor input or recovery interface. It uses a fixed list of small prime fields and fixed squarefree products of supplied primes. It verifies exact membership, support size, every fiber multiplicity, conditional entropy, mutual information, collapse cases, and direct CRT counts/distributions. Floating-point comparisons are used only to check the derived entropy identities numerically; all support and fiber assertions use exact integer arithmetic.
+
+Executed verification passed on 14 prescribed prime fields, 312 nonzero product classes, 10,136 membership assertions, 9,824 exact fiber assertions, and 312 conditional-entropy identities. Five prescribed squarefree CRT moduli supplied 160 unit product classes, 11,280 membership/multiplicity assertions, 160 entropy identities, and five information-additivity identities. All 14 single-field mutual-information identities also passed. The largest floating-point entropy discrepancy was 4.440892098500626e-15. Support, membership, and fiber assertions used exact integer arithmetic.
+
+The accompanying JSON records these counts and numerical checks. The proofs above establish the general statements; bounded checks do not replace those proofs.

@@ -1,0 +1,270 @@
+ROUND XI: RAMANUJAN PREFIXES, EXACT TAILS, AND EVALUATION COSTS
+
+Status: complete mathematical derivations plus a bounded exact-arithmetic verifier.
+Scope: arithmetic identities and a specified finite-prefix observation model.
+No unknown-factor recovery interface, RSA target, or attack workflow is supplied.
+The Ramanujan identity is classical. No novelty claim is made for these formulas
+or their direct corollaries.
+
+1. PRIMARY SOURCES AND THE CLASSICAL IDENTITY
+
+NIST DLMF 27.10.4 defines the Ramanujan sum, and 27.10.5 gives
+
+  c_q(n) = sum_(d | gcd(n,q)) d mu(q/d).
+
+https://dlmf.nist.gov/27.10
+
+Laszlo Toth, "Ramanujan expansions of arithmetic functions of several
+variables," The Ramanujan Journal 47 (2018), 589-603, records the classical
+identity as equation (5):
+
+  sigma(n)/n = zeta(2) sum_(q>=1) c_q(n)/q^2.
+
+https://arxiv.org/pdf/1704.02881
+
+Matthew S. Fox and Chaitanya Karamchedu, "On Ramanujan Sums of a Real
+Variable and a New Ramanujan Expansion for the Divisor Function" (2020),
+equation (3), also states the generalized divisor expansion and its absolute
+convergence at positive integer exponents. Their Theorem 1 and Corollary 1
+show that replacing the integer argument by a noninteger real argument in
+the exponential definition does not give a convergent sigma_1 interpolation.
+
+https://arxiv.org/pdf/2010.10689
+
+This last observation prevents assuming that absolute convergence at integer
+arguments automatically permits smooth real interpolation or differentiation.
+It does not rule out other interpolations or other analytic transforms.
+
+2. SELF-CONTAINED CONVERGENCE PROOF
+
+For a fixed positive integer n and complex s with Re(s)>1, the divisor formula
+and an absolutely convergent rearrangement give
+
+  sum_(q>=1) c_q(n)/q^s
+    = sum_(d|n) d^(1-s) sum_(m>=1) mu(m)/m^s
+    = sigma_(1-s)(n)/zeta(s).
+
+To justify the rearrangement, with a=Re(s)>1,
+
+  sum_(d|n) d^(1-a) sum_(m>=1) |mu(m)|/m^a
+    <= sigma_(1-a)(n) zeta(a) < infinity.
+
+The identity sum mu(m)/m^s=1/zeta(s) follows by multiplying the absolutely
+convergent series: the coefficient at k is sum_(d|k) mu(d), equal to 1 for
+k=1 and zero otherwise. Setting s=2 proves the displayed sigma identity.
+
+3. PREFIX EQUIVALENCE: WHAT THE OBSERVATIONS ACTUALLY CONTAIN
+
+Define a_d(n)=d if d divides n, and zero otherwise. Then
+
+  c_q(n)=sum_(d|q) mu(q/d) a_d(n).
+
+Möbius inversion gives the exact converse:
+
+  q * 1_(q|n) = sum_(d|q) c_d(n).
+
+Proof of the converse: substitute the first formula, interchange the finite
+divisor sums, and use sum_(e|m)mu(e)=1_(m=1).
+
+Therefore the complete prefix (c_1(n),...,c_Q(n)) and the bounded divisor-
+indicator prefix (a_1(n),...,a_Q(n)) determine one another exactly. This is
+an equality of information in this observation model, not a lower bound on
+algorithms that also use the complete integer n.
+
+For any prescribed finite weights w_1,...,w_Q,
+
+  sum_(q<=Q) w_q c_q(n)
+    = sum_(d|n,d<=Q) d sum_(m<=Q/d) mu(m) w_(dm).
+
+Thus changing the finite weights does not change what coefficient data are
+available. If the weights themselves are n-dependent, their construction
+is an additional source of computation and must be analyzed separately.
+
+If n has no prime divisor at most Q, then it has no divisor d in [2,Q].
+Consequently
+
+  c_q(n)=mu(q) for every 1<=q<=Q.
+
+At a supplied least prime divisor p, the first possible departure is exact:
+
+  c_p(n)-mu(p)=p.
+
+The theorem does not say that two different factorizations of the same full
+integer exist. It says the indicated coefficient prefix is identical across
+all integers having the stated small-divisor exclusion.
+
+4. EXACT TRUNCATION AND THE FACTOR-SENSITIVE RESIDUAL
+
+Write
+
+  M_2(X)=sum_(1<=m<=X) mu(m)/m^2, with M_2(X)=0 for X<1,
+  S_Q(n)=sum_(q<=Q)c_q(n)/q^2,
+  R_2(X)=1/zeta(2)-M_2(X).
+
+Finite rearrangement proves
+
+  S_Q(n)=sum_(d|n,d<=Q) M_2(floor(Q/d))/d.
+
+Subtracting this from the full divisor identity gives the exact residual
+
+  sigma(n)/n-zeta(2) S_Q(n)
+    = sum_(d|n,d>Q) 1/d
+      +zeta(2) sum_(d|n,d<=Q) R_2(floor(Q/d))/d.
+
+For a distinct-prime product n=pq and Q<p<=q, this simplifies to
+
+  S_Q(n)=M_2(Q),
+  sigma(n)/n-zeta(2)M_2(Q)
+    = 1/p+1/q+1/n+zeta(2)R_2(Q).
+
+The universal Möbius tail can be separated algebraically, but the remaining
+arithmetic term is exactly the nontrivial reciprocal-divisor mass. Supplying
+that term at adequate precision is the unresolved evaluation step.
+
+Example, checked exactly with supplied small factors: for n=143,323,667 and
+Q=10, every coefficient prefix is
+
+  [1,-1,-1,0,-1,1,-1,0,0,1],
+
+and S_10=9059/14700. The three normalized divisor sums are respectively
+168/143, 360/323, and 720/667. These are distinct input integers, illustrating
+prefix information loss; they do not establish a factoring lower bound.
+
+5. A FULLY EXPLICIT TAIL CERTIFICATE
+
+For all real x>0,
+
+  sum_(m>x) 1/m^2 <= 2/x.
+
+If x<1, the sum is zeta(2)<2<2/x. If x>=1, put k=floor(x)>=x/2 and use
+sum_(m>k)1/m^2 < integral_k^infinity t^-2 dt=1/k<=2/x.
+
+Using the divisor expansion and the triangle inequality therefore gives
+
+  |sum_(q>Q)c_q(n)/q^2|
+    <= sum_(d|n) (1/d) sum_(m>Q/d)1/m^2
+    <= 2 tau(n)/Q.
+
+Consequently
+
+  |sigma(n)/n-zeta(2)S_Q(n)| <= 2 zeta(2) tau(n)/Q.
+
+If a certified upper bound T>=tau(n) is supplied, this yields a public
+certificate with T substituted. For a promised distinct-prime product,
+T=4 is valid. Verification of that input promise is separate; a generic
+divisor-count bound can be used instead.
+
+To make THIS certificate's unnormalized radius less than 1/2 requires
+
+  Q>4 zeta(2) n T.
+
+For the distinct-prime promise, Q>32n is a convenient sufficient integer
+condition since zeta(2)<2. This is a limitation of the displayed conservative
+certificate, not a theorem that actual errors cannot be much smaller or
+that every analytic evaluator must use such a cutoff.
+
+6. THE UNIVERSAL CONSTANT CAN BE CERTIFIED IN POLYNOMIAL BIT COST
+
+The cost of evaluating zeta(2) must also be included. A self-contained rapidly
+convergent expansion avoids treating arbitrary-precision constants as free:
+
+  zeta(2)=sum_(k>=0) 2^(-k) H_(k+1)/(k+1),
+  H_j=sum_(m=1)^j 1/m.
+
+Proof. The alternating zeta series equals zeta(2)/2. Its integral is
+integral_0^1 (-log t)/(1+t) dt. Expand
+1/(1+t)=sum_(k>=0)(1-t)^k/2^(k+1), using nonnegative terms.
+Integration by parts followed by a finite geometric sum gives
+
+  integral_0^1 (1-t)^k(-log t)dt=H_(k+1)/(k+1).
+
+Every last integral is at most integral_0^1(-log t)dt=1. Hence truncating
+the displayed zeta series before k=K has positive tail at most 2^(1-K).
+K=O(p) terms give p certified bits. Exact rational computation uses
+O(p log(p+2))-bit operands (a common denominator divides a power of 2 times
+(K!)^2), and a conservative schoolbook cost is O(p^3 log^2(p+2)).
+
+This constant-evaluation lemma is analytical. The bounded verifier below
+instead uses simple integral-test rational bounds at a fixed small cutoff.
+
+7. SIX-PART COST LEDGER FOR AN EXPLICIT PREFIX EVALUATOR
+
+These bounds analyze direct prefix evaluation, not a claimed fast solution
+to divisor-sum acquisition. Let B be the bit length of n, Q the cutoff, and
+p the desired absolute-accuracy bits of S_Q. Put kappa=B+p+log_2(Q+2).
+Use schoolbook arithmetic and explicitly stored tables through Q.
+
+T_build: a standard bounded sieve supplies the small-modulus factorization,
+Möbius and totient tables in a safe O(Q log^2(Q+2)) bit bound, with O(Q log Q)
+bits of storage. The universal zeta constant adds its stated certified bit
+cost. Any faster or compressed precomputation needs its own proof.
+
+T_setup: read the B-bit public input and precision request, and validate the
+chosen divisor-count bound or account for it as an input promise. No factor
+residue or factor-dependent table is assumed available.
+
+T_online: O(Q kappa^2) is a safe bound for evaluating Q integer coefficients
+and a dyadic sum. With g=gcd(n,q), the usual prime-power evaluation gives
+c_q(n)=mu(q/g) phi(q)/phi(q/g), using the precomputed tables. This identity
+also follows by checking prime powers and multiplicativity. Summing terms
+with p+ceil(log_2 Q)+2 fractional bits keeps accumulated rounding below
+2^-p. The cost includes the actual Q coefficient evaluations.
+
+T_verify: recomputation has the same prefix bound. Verify the requested
+tail radius, constant enclosure, rounding error and divisor-count premise.
+A small certificate radius is not established merely by quoting convergence.
+
+S_index: O(Q log(Q+2)) bits for the explicit small-modulus tables. If exact
+rational prefix values for every cutoff are stored, their denominator bits
+must also be charged. A crude common denominator is (Q!)^2, so an exact
+prefix can have O(Q log Q) bits and a table of all prefixes can require
+O(Q^2 log Q) bits. This is distinct from storing Möbius coefficients alone.
+
+S_peak: S_index plus O(kappa) streaming arithmetic workspace and the actual
+workspace of the constant certificate; exact-rational accumulation instead
+requires its larger denominator workspace. The exact fixture verifier uses
+Fractions and is not claimed to implement the asymptotically optimal variant.
+
+First-answer time includes build+setup+online+verify. Tables and universal
+constants may amortize only when actually reused at sufficient precision;
+input-dependent coefficient evaluation and a factor-sensitive residual do
+not disappear through amortization.
+
+If normalized precision is used to infer an integer sigma(n), multiplying by
+n requires error below 1/(2n), before allocating additional error among the
+prefix, zeta approximation, and tail. This adds O(B) precision bits, while
+the required cutoff under the displayed tail certificate is much larger.
+
+8. EXECUTED BOUNDED CHECKS
+
+verify_ramanujan_prefixes.py has fixed supplied-factor fixtures, no target
+argument, no factor-recovery interface, and no network activity. All tests
+use exact integers and Fractions. The suite passed on 11 fixtures and
+Q=1,...,96, with:
+
+  1,056 prefix-inversion identities;
+  1,056 exact truncated-series identities;
+  1,056 residual divisor-mass decompositions;
+  3,168 arbitrary-weight prefix identities;
+  1,056 rational tail-enclosure checks;
+  156 below-first-prime prefix checks;
+  10 checks at a supplied least prime;
+  3 common-prefix examples on distinct supplied integers.
+
+The infinite-series numerical enclosure used
+sum_(j<=256)1/j^2+1/257 < zeta(2) < sum_(j<=256)1/j^2+1/256,
+an entirely rational certificate. Its width is exactly 1/65792.
+The proofs establish the general claims; finite checks do not replace them.
+
+9. SHARP NEXT OBLIGATION
+
+A useful advance must compute a tail or global aggregate that contains
+information beyond the finite small-divisor prefix, with a certified error
+and full construction cost. A different weighting of the same coefficient
+prefix cannot supply new coefficient information. A compact evaluation of
+an unbounded family remains outside this prefix obstruction and would need
+an explicit constructor, a convergence/error theorem at integer arguments,
+and a cost bound including every target-dependent correction.
+
+The classical series identity, the finite-prefix equivalence, and the
+conservative tail bound do not provide that missing evaluator.

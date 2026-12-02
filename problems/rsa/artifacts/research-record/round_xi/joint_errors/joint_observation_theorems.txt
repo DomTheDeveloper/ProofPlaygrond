@@ -1,0 +1,265 @@
+ROUND XI: INTEGER OBSERVATION LATTICES AND CERTIFIED SHARED ERRORS
+
+Status: self-contained mathematical proofs and an exact bounded verifier.
+Scope: supplied finite integer sequences and their polynomial observations.
+No unknown-factor recovery, arithmetic-target evaluator, novelty claim, or
+proof-assistant verification is supplied.
+
+1. THE OBSERVATION FAMILY
+
+Let T be the backward shift, (Tf)(n)=f(n-1), and let
+  B_H(T)=1+T+...+T^(H-1).
+Fix integers H>=1 and r>=1. For k=r,...,2r-1, define the unnormalized
+observations
+  Z^+_k=(B_(H+1)^k f)(n),
+  Z^-_k=(T^k B_H^k f)(n).
+The normalized observations are g^+_k=Z^+_k/(H+1)^k and
+g^-_k=Z^-_k/H^k. Order the vector Z by all plus coordinates, then all minus
+coordinates, in increasing k. Its length is m=2r. Let d_i be the corresponding
+normalizing denominators.
+
+Put
+  c_k=(-1)^(k-r) binom(2r-1,k) binom(k-1,r-1),
+  w=(c_r,...,c_(2r-1), (-1)^r c_r,...,(-1)^(2r-1)c_(2r-1)).
+The complementary-width polynomial identity gives
+  f(n)=w Z.
+Every coordinate of w is a nonzero integer.
+
+For completeness, F_r(x)=sum_(k=r)^(2r-1)c_k x^k has derivative
+  [(2r-1)!/((r-1)!)^2] x^(r-1)(1-x)^(r-1),
+with F_r(0)=0 and F_r(1)=1. Symmetry gives F_r(x)+F_r(1-x)=1.
+Substituting B_(H+1)=1+T B_H proves the identity.
+
+2. A UNIMODULAR MINOR: NO UNIVERSAL OBSERVATION CONGRUENCES
+
+Theorem 1. Restrict f to the m coordinates n,n-1,...,n-(m-1), taking f=0
+elsewhere. The resulting integer observation matrix A has determinant 1.
+Consequently the observation image of finitely supported integer sequences is
+all of Z^m.
+
+Proof. Column j corresponds to f(n-j), for 0<=j<m. In the bottom r rows,
+the row for order k is the coefficient vector of T^k B_H^k. It is zero for
+j<k and is one at j=k. Hence the bottom-left r-by-r block is zero, and the
+bottom-right block is upper triangular with diagonal ones.
+
+In the top-left block, the entry in row k and column j is
+  p_j(k)=[z^j](1+z+...+z^H)^k,
+where r<=k<=2r-1 and 0<=j<r. Write 1+z+...+z^H=1+u(z). Then
+  p_j(k)=sum_(ell=0)^j [z^j]u(z)^ell binom(k,ell).
+Since u starts with coefficient one at z, the coefficient multiplying
+binom(k,j) is one. Thus p_j(k) is a degree-j polynomial in k with leading
+coefficient 1/j!, and its j-th forward difference is one.
+
+Apply the unit lower-triangular forward-difference row transformation to the
+top-left matrix evaluated at k=r,...,2r-1. The resulting entry in row i,
+column j is Delta^i p_j(r). It is zero for i>j and one for i=j. This matrix
+has determinant one. Both diagonal blocks of A therefore have determinant
+one, proving det A=1. Its inverse is integral, so every integer observation
+vector is realized by a finite integer sequence. The reconstruction identity
+also gives w A=e_0^T, so the first row of A^(-1) is w. QED.
+
+Example H=2,r=2:
+  A = [[1,2,3,2],
+       [1,3,6,7],
+       [0,0,1,2],
+       [0,0,0,1]],
+  w=(3,-2,3,2),
+  A^(-1) = [[ 3,-2, 3, 2],
+             [-1, 1,-3, 1],
+             [ 0, 0, 1,-2],
+             [ 0, 0, 0, 1]].
+
+This is stronger than the absence of one particular congruence: the full
+integer observation lattice is saturated and equals Z^m. Any extra relation
+must come from extra information about the sequence or its acquisition.
+
+3. EXACT INDEPENDENT-INTERVAL IDENTIFICATION
+
+Theorem 2. Suppose the only observation information is that each unnormalized
+Z_i lies in a supplied interval [l_i,u_i]. In the class of arbitrary finitely
+supported integer sequences, the observations are consistent exactly when
+every I_i=[l_i,u_i] intersect Z is nonempty. Assuming consistency, f(n) is
+uniquely determined exactly when every I_i is a singleton.
+
+Proof. Theorem 1 makes every point of the Cartesian product of the I_i
+attainable. If all coordinates are singleton, reconstruction is unique. If
+I_j contains two consecutive integers, hold every other coordinate fixed and
+change that coordinate by one. The target changes by w_j, which is nonzero.
+Thus the target is not unique. QED.
+
+The interval test uses ceil(l_i) and floor(u_i). Empty intervals prove that
+the supplied observations or promises are inconsistent. The theorem does not
+apply unchanged if additional sign, support, norm, or arithmetic constraints
+are supplied: those may remove otherwise attainable observation vectors.
+
+Theorem 3 (sharp uniform precision threshold). With normalized independent
+absolute-error bounds epsilon_i, the conditions
+  epsilon_i < 1/(2d_i) for every i
+guarantee unique target recovery by first determining each integer Z_i.
+For a common error radius, the sharp uniform threshold is
+  epsilon < 1/[2(H+1)^(2r-1)].
+At equality, uniform identification fails even over finitely supported
+nonnegative integer sequences with no further promises.
+
+Proof. Each scaled interval has length below one, so it contains at most one
+integer and contains the true one. Conversely, choose a coordinate j with
+epsilon_j>=1/(2d_j). Set h=A^(-1)e_j, which is integral and has h_0=w_j!=0.
+Let f_0(i)=max(0,-h_i) on the m selected coordinates and f_1=f_0+h. Both
+sequences are nonnegative. Their observation vectors differ only by one in
+coordinate j. Their midpoint normalized observation is within 1/(2d_j) of
+both, and their targets differ. For the common bound, max d_i is exactly
+(H+1)^(2r-1), so choose its coordinate. QED.
+
+This improves the sufficient direct-linear-rounding threshold
+  epsilon < 1/(2 Lambda),
+where Lambda=sum_i |w_i|d_i. For H=2,r=2, Lambda=109 and max d_i=27:
+the threshold improves from 1/218 to 1/54. It still requires every underlying
+integer observation to be individually identified in this independent model.
+For fixed r and large H, the threshold ratio approaches
+  2 binom(2r-2,r-1).
+This improvement concerns decoding certified observations, not their cost of
+acquisition.
+
+4. A COMPLETE INTEGER SHARED-ERROR CRITERION
+
+Let V be a supplied integer m-by-s matrix, and let a joint certificate state
+  Zhat-Z=V theta+eta,
+where theta is unknown and |eta_i|<=rho_i.
+
+Theorem 4. If w V=0, then
+  |w Zhat-f(n)| <= sum_i |w_i|rho_i,
+independently of the size of theta. An integer target is identified whenever
+the right side is below 1/2.
+
+Proof. Multiplying the certified identity by w cancels V theta exactly.
+The residual bound is the triangle inequality. QED.
+
+For exact shared errors (eta=0), with theta ranging over all of Z^s and no
+additional sequence promises, w V=0 is also necessary for uniform target
+identification. If w V has a nonzero column, two admissible parameter choices
+produce different target values. Theorem 1 realizes both integer observation
+vectors. On any bounded parameter set, sufficiently large coordinatewise
+baselines can make the corresponding finite sequences nonnegative.
+
+There is an explicit integral basis for every exact nuisance mode. Since A
+is unimodular and w A=e_0^T,
+  ker(w) intersect Z^m
+is the integer span of columns 1,...,m-1 of A. Indeed, v=A h with h integral,
+and wv=h_0. Thus the target-preserving integer errors are exactly errors
+representable by perturbing the neighboring coordinates while leaving the
+target coordinate unchanged.
+
+This criterion is not a free acquisition theorem. Verifying wV=0 verifies
+only the algebra of the proposed correlation. One must independently certify
+that the actual evaluator's errors have the stated decomposition and residual
+bound. In an arithmetic application, assuming that decomposition can contain
+the very information one is trying to obtain.
+
+5. ALL OBSERVATIONS CAN REMAIN AMBIGUOUS WHILE THE TARGET IS EXACT
+
+For H>=2, the coefficient vector of the single nuisance coordinate n-2r is
+  v^+_k=[z^(2r)]B_(H+1)^k,
+  v^-_k=[z^(2r-k)]B_H^k.
+Every component is a positive integer: the indicated exponent is inside the
+full coefficient support of the corresponding positive box-polynomial power.
+The reconstruction polynomial has no z^(2r) coefficient, so wv=0.
+Hence uncertainty in this one neighboring coordinate changes every observed
+weighted sum but leaves the target exactly unchanged.
+
+For H=2,r=2,
+  v=(1,6,1,3),   wv=3-12+3+6=0.
+Take the nonnegative sequence with f(n)=7, f(n-4)=t, and all other entries
+zero, where t ranges over the integers 0,...,10. Then
+  Z(t)=(7+t, 7+6t, t, 3t).
+All four observations have eleven distinct possibilities. Their normalized
+versions have denominators (9,27,4,8). Nevertheless
+  w Z(t)=7
+for every t.
+
+At t=5, Zhat=(12,37,5,15). A joint certificate of the form
+  Zhat-Z(t)=(5-t)v
+proves the exact answer. Separate intervals lose this correlation and leave
+target ambiguity. If each unnormalized observation also has a residual error
+of at most 1/100 after the shared term is removed, the reconstructed target
+error is at most
+  (3+2+3+2)/100 = 1/10,
+so integer rounding still identifies 7. The individual weighted sums remain
+ambiguous throughout the nuisance range.
+
+The nuisance interval can be enormous in binary without enumerating it. For
+M=2^128, use t in [0,2M] and center t=M. The same polynomial identity verifies
+every member at once, and all corresponding sequences are nonnegative. The
+bounded program checks the center and endpoints; it does not enumerate that
+large range.
+
+6. SIX-PART COST ACCOUNT
+
+The following costs concern decoding and checking supplied certificates.
+They do not supply an arithmetic observation oracle. Let m=2r, let s be the
+number of supplied shared-error directions, and let kappa bound all actual
+intermediate bit lengths, including rational interval arithmetic.
+
+T_build: construct c_k and d_i using polynomially many operations in r and
+log(H+r); a safe schoolbook bound is O(r^3 log^2(H+r)). If the explicit minor
+is desired, only polynomial coefficients through degree 2r-1 are needed.
+Truncated multiplication requires O(r^3) integer operations on O(r)-bit
+coefficients, hence O(r^5) bit work, independent of the magnitude of H beyond
+its encoded comparisons. Computing this minor is not required for each query.
+
+T_setup: acquire normalized observations and either their independent
+intervals or a proved joint decomposition V theta+eta. Call this full cost
+A. Scaling interval endpoints costs O(r kappa^2). V must be read at its
+actual encoding size; its validity cannot be inferred merely from wV=0.
+
+T_online: independent interval classification and reconstruction cost
+O(r kappa^2) bit operations. Checking wV=0 and the joint residual certificate
+costs O(rs kappa^2), plus O(r kappa^2) for the reconstructed value and bound.
+
+T_verify: the same local arithmetic bounds, plus the actual verification cost
+of the acquisition/correlation certificate, denoted V_acq. The unimodular
+minor can be checked by its triangular and finite-difference structure in
+polynomial time. No sequence enumeration is required for that theorem.
+
+S_index: weights and denominators require O(r^2 log(H+r)) bits. A supplied
+shared-error matrix with B_V-bit entries adds O(rs B_V). Storing the optional
+explicit minor adds O(r^3) bits.
+
+S_peak: index and input storage, plus O(r kappa) if all observations are
+retained, or a streaming accumulator when the acquisition interface allows
+it. The workspace of the actual observation/correlation constructor and
+verifier must be added.
+
+First-answer time includes T_build+A+setup+online+V_acq. Reuse amortizes only
+data genuinely shared across queries. Large theta ranges cost their encoded
+bit lengths if used; they are not enumerated. A claim of polynomial bit cost
+in another input length also needs r,s,kappa and certificate size polynomial
+in that length.
+
+7. EXECUTED BOUNDED VERIFICATION
+
+verify_joint_observations.py uses fixed H=1,...,16 and r=1,...,6. It checks
+the full polynomial identity, det A=1, the integral inverse and its first
+row, nonnegative sequence witnesses for every unit observation change, and
+the exact common-precision boundary. Smaller prescribed Cartesian boxes
+check the independent-interval criterion. It also checks the all-positive
+nuisance vectors, the eleven-member example, and every residual-error corner.
+All arithmetic uses Python integers and exact fractions; no floating-point
+checks are used.
+
+The executed suite passed 96 operator identities, 96 unimodular minors,
+96 inverse-first-row checks, 672 nonnegative unit-ambiguity witnesses,
+96 sharp common-precision boundaries, 90 all-coordinate shared-error modes,
+54 independent-box classifications, 11 nuisance-family members, 176 robust
+joint-error corners, and three endpoints/center checks for a large encoded
+nuisance range. The accompanying JSON records the run and source hash.
+
+8. THE NEXT ACQUISITION OBLIGATION
+
+An improved evaluator must provide an actual joint error decomposition whose
+dominant directions lie in ker(w), and certify the remaining weighted error
+below 1/2. That could avoid separately identifying all weighted sums. The
+unimodular theorem shows that independent intervals and universal observation
+congruences alone cannot achieve this improvement in the unrestricted
+integer-sequence model. The nuisance example proves that useful joint
+certificates are mathematically possible; it does not show that a particular
+arithmetic transform supplies one cheaply.

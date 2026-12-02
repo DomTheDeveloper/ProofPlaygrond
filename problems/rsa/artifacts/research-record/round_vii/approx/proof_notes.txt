@@ -1,0 +1,210 @@
+ROUND VII: A SHARPER POLYNOMIAL FOR EXACT AGGREGATE COUNTING
+December 1, 2026 (America/Los_Angeles)
+
+Scope
+-----
+The input is an explicitly supplied finite collection of real coordinates or
+its explicitly supplied moments. All experiments use fixed synthetic rational
+coordinates. There is no unknown-factor input, factor-recovery procedure,
+claim of publication novelty, or proof-assistant verification.
+
+Main advance relative to Round VI
+--------------------------------
+Round VI used a binomial-tail polynomial with sufficient degree
+O(gamma^(-2) log C). A rational Legendre-series construction reduces this to
+O(gamma^(-1) log(C/gamma)). A bounded-feature basis also gives a moment-error
+budget requiring O(log(C/gamma)) absolute precision bits, independent of the
+polynomial degree. These are conditional evaluator results: producing the
+coordinates, moments and margin certificates still has its own cost.
+
+1. TWO CLASSICAL LEGENDRE FACTS, WITH PROOFS
+=========================================
+Define P_0(x)=1, P_1(x)=x, and
+
+  (j+1)P_(j+1)(x)=(2j+1)xP_j(x)-jP_(j-1)(x).
+
+For -1<=x<=1, |P_j(x)|<=1. Also, for |t|<1,
+
+  sum_(j>=0) P_j(x)t^j = (1-2xt+t^2)^(-1/2).            (1)
+
+Bound proof. Put b=sqrt(1-x^2) and a(theta)=x+i*b*cos(theta). The averages
+I_j=(1/pi) integral_0^pi a(theta)^j dtheta have I_0=1,I_1=x.
+Integrating the derivative of sin(theta)*a(theta)^j yields
+
+  integral [a^(j+1)-x*a^j+j*b^2*sin(theta)^2*a^(j-1)] = 0.
+
+Since b^2*sin(theta)^2=a^2-2xa+1, these averages satisfy the defining
+Legendre recurrence. Hence I_j=P_j(x). But |a(theta)|<=1, proving the bound.
+
+Generating-function proof. The bound gives absolute convergence inside the
+unit disk. Multiply the recurrence by t^j and sum. The resulting function G
+satisfies (1-2xt+t^2)G'=(x-t)G and G(0)=1. The right side of (1) is the
+solution of this differential equation with that initial value. This proves
+(1), including x=+-1 by the same convergent series.
+
+2. EXPLICIT RATIONAL APPROXIMATION OF A THRESHOLD
+==============================================
+Let 0<gamma<1 and put
+
+  t=(1-gamma)/(1+gamma),
+  X(z)=(2z^2-1-gamma^2)/(1-gamma^2),
+  H_K(z)=1/2+z/(1+gamma) sum_(j=0)^K (-t)^j P_j(X(z)).   (2)
+
+H_K is a polynomial of degree 2K+1, with rational coefficients whenever
+gamma is rational. It obeys H_K(-z)=1-H_K(z). On the promised support
+gamma<=|z|<=1, the uniform error is
+
+  |H_K(z)-1{z>0}| <= t^(K+1)/(2gamma).                 (3)
+
+Proof. The support promise gives -1<=X(z)<=1. Direct substitution gives
+
+  1+2tX(z)+t^2 = 4z^2/(1+gamma)^2.
+
+Use (1) at -t to obtain the exact infinite-series identity
+
+  1/2+z/(1+gamma) sum_(j>=0)(-t)^jP_j(X(z))
+     =1/2+z/(2|z|)=1{z>0}.
+
+The omitted tail is at most |z|/(1+gamma)*t^(K+1)/(1-t), which is at most
+t^(K+1)/(2gamma). This proves (3).
+
+Unlike the binomial polynomial, H_K is not asserted to lie in [0,1] on all
+of [-1,1], or to be bounded inside the excluded gap. Only the stated
+support error is needed for aggregate rounding.
+
+3. EXACT COUNTING AND IMPROVED DEGREE
+===================================
+For C coordinates satisfying the promise and K_+=sum_i 1{z_i>0}, let eta
+bound numerical error in the total evaluation of sum_i H_K(z_i). Then
+
+  C*t^(K+1)/(2gamma)+eta<1/2                          (4)
+
+guarantees exact recovery of K_+ by nearest-integer rounding. This follows
+by summing (3), adding eta, and using integer spacing.
+
+One convenient exact certificate for approximation error <=1/4 is
+
+  2C*t^(K+1)<=gamma.                                  (5)
+
+No logarithm or floating-point arithmetic is required to check (5) for
+rational gamma. Since
+
+  log((1+gamma)/(1-gamma)) >= 2gamma,
+
+it suffices to take
+
+  K+1 >= log(2C/gamma)/(2gamma).
+
+The logarithm inequality follows by differentiating its left side minus
+2gamma: the derivative is 2gamma^2/(1-gamma^2)>=0, and the difference
+vanishes at zero. Consequently
+
+  degree = O(gamma^(-1) log(C/gamma)).                 (6)
+
+This improves the sufficient degree of Round VI, not an established
+optimality bound. If gamma is exponentially small in another parameter,
+the degree can still be exponential in that parameter.
+
+4. A BOUNDED-FEATURE BASIS HAS A SMALL NOISE BUDGET
+===============================================
+Define the normalized feature moments
+
+  ell_j=(1/C) sum_i z_i P_j(X(z_i)),   0<=j<=K.
+
+Each individual feature has absolute value <=1 on the promised support.
+Equation (2) gives
+
+  sum_i H_K(z_i)=C/2+C/(1+gamma) sum_(j=0)^K (-t)^j ell_j.
+
+If every feature moment has absolute error <=delta, the total resulting
+error is bounded by
+
+  C*delta/(1+gamma) sum_(j=0)^K t^j <= C*delta/(2gamma).
+
+Thus
+
+  delta <= gamma/(4C)                                  (7)
+
+contributes at most 1/8. Together with (5), exact arithmetic leaves total
+error at most 3/8, safely below 1/2. Remaining arithmetic error must be
+less than 1/8 if it is not exact.
+
+The absolute precision requirement in this feature basis is only
+O(log(C/gamma)) bits, conditional on obtaining each ell_j at that accuracy.
+It does not show that converting uncertain raw moments into these features
+is stable; the conversion may amplify their errors.
+
+5. RAW-MOMENT COSTS AND A RATIONAL CONSTRUCTION RECURRENCE
+=======================================================
+To account for that conversion, set Q_j(z)=t^j P_j(X(z)). Then
+
+  Q_0=1,
+  Q_1=G(z)=(2z^2-1-gamma^2)/(1+gamma)^2,
+  Q_(j+1)=[(2j+1)/(j+1)]G Q_j-[j/(j+1)]t^2 Q_(j-1).
+
+This recurrence avoids the factor 1/(1-gamma^2) in explicit construction.
+Its coefficient l1 norms obey ||G||_1<=3 and t^2<=1. Induction gives
+
+  ||Q_j||_1<=7^j,
+  sum_(d>=1) |[z^d]H_K| <= (7^(K+1)-1)/6.              (8)
+
+Indeed the recurrence bounds the next norm by 6*7^j+7^(j-1)<=7^(j+1).
+The nonconstant coefficients of H_K come from z times the Q_j sum, divided
+by 1+gamma; triangle inequality proves the second bound.
+
+For normalized raw moments m_d=(1/C)sum_i z_i^d, let c_d be the coefficients
+of H_K. Their errors contribute at most C sum_(d>=1)|c_d|delta_d. A common
+error satisfying
+
+  delta <= 3/[4C(7^(K+1)-1)]                          (9)
+
+therefore contributes at most 1/8. A binary precision of
+O(K+log C) bits suffices by this conservative bound. The exact computed
+coefficient norm can give a less conservative budget.
+
+For gamma=a/b in lowest terms with input bit length L, let D=(a+b)^2.
+The denominator of every coefficient of Q_j divides D^j*j!, by induction
+on the rational recurrence. After summing the Q_j, the coefficient bit
+length is O(K(L+log(K+1))). The norm bound controls numerator growth.
+
+Expanding all coefficients uses O(K^2) rational arithmetic operations;
+all integers have polynomially bounded size in K,L. Storage can be streamed
+with O(K) rational coefficients. Given the resulting coefficients and supplied
+raw moments, online evaluation takes O(K) rational arithmetic operations.
+Feature evaluation from supplied ell_j also takes O(K) operations.
+
+Exact bit costs additionally depend on the supplied moment numerators and
+denominators. Arbitrary exact rational moment denominators may have a large
+least common multiple; a prescribed fixed-precision representation avoids
+that unrelated encoding growth but must satisfy the error bounds above.
+
+Ledger:
+  T_build: O(K^2) rational operations for expanded coefficients, polynomial
+           operand bits as above; O(K) scalar weights in the feature basis.
+  T_setup: construction of support/margin/moments, not bounded by this theorem.
+  T_online: O(K) arithmetic on supplied representations.
+  T_verify: check exact inequality (5) and error budget; verifying supplied
+            moment certificates is a separate cost.
+  S_index: O(K) stored coefficient/weight entries.
+  S_peak: O(K) entries plus input representations.
+First-answer and amortized costs must include all setup and build terms.
+
+6. BOUNDED VALIDATION AND LIMITS
+==============================
+verify_approx.py uses exact Python integers/Fractions and fixed synthetic
+coordinate sets. It independently compares the coefficient recurrence with
+direct Legendre values, verifies pointwise error bounds, computes raw and
+feature aggregates, and perturbs moments in adverse coefficient directions.
+It also compares the exact sufficient degree certificates of Rounds VI/VII.
+The 1024-node example is precisely the supplied Round VI point set.
+
+All claims are about the named finite counting problem. This construction
+does not evaluate hidden coordinates, create a public unknown-input moment
+oracle, prove an optimal approximation rate, or establish a general
+factorization algorithm. Numerical checks supplement the supplied proofs.
+
+Classical source context (not novelty evidence):
+NIST DLMF 14.7.19: Legendre generating function.
+https://dlmf.nist.gov/14.7.E19
+NIST DLMF 18.14.1 at alpha=beta=0: |P_j(x)|<=1 on [-1,1].
+https://dlmf.nist.gov/18.14.E1

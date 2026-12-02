@@ -1,0 +1,149 @@
+ROUND VII: ADDITIONAL PROOFS FOR DATA-DEPENDENT COUNT CERTIFICATES
+
+Status: Theorems proved below. The constructed examples in this file are
+analytically derived, not separately executed numerical experiments. The
+three other Round VII branches have their own executed verifiers/results.
+No hidden-input evaluator, factor recovery, novelty, or Lean claim is made.
+
+1. A POLYNOMIAL ERROR ENVELOPE
+
+Let B_m(z) be the degree-(2m+1) binomial-majority polynomial from Round VI:
+ B_m(z)=sum_(j=m+1)^(2m+1) binom(2m+1,j)
+              ((1+z)/2)^j ((1-z)/2)^(2m+1-j).
+It satisfies B_m(0)=1/2, B_m(1)=1, B_m(-z)=1-B_m(z), and
+ B_m'(z)=a_m(1-z^2)^m,
+ a_m=(2m+1)binom(2m,m)/2^(2m+1).
+
+For every z in [-1,1], with the strict threshold indicator h(z)=1{z>0},
+ |B_m(z)-h(z)| <= (1/2)(1-z^2)^(m+1).                 (1)
+
+Proof. For 0<=z<=1 put
+ F(z)=(1/2)(1-z^2)^(m+1)-(1-B_m(z)).
+Then F(0)=F(1)=0 and
+ F'(z)=(1-z^2)^m[a_m-(m+1)z].
+The central-binomial bound binom(2m,m)<=4^m gives
+0<a_m< m+1. Thus F increases and then decreases, with a single derivative
+sign change, and is nonnegative. At z=0 the error of either threshold
+convention is 1/2. Reflection proves the other half. QED.
+
+2. EXACT COUNT FROM A COMPUTABLE ERROR ENVELOPE
+
+For C supplied coordinates in [-1,1], define
+ K=sum_i h(z_i), A_m=sum_i B_m(z_i),
+ E_m=sum_i(1-z_i^2)^(m+1).
+Then
+ |A_m-K| <= E_m/2.                                      (2)
+
+Consequently E_m<1 certifies exact recovery of K by rounding A_m. More
+generally, the interval [A_m-E_m/2,A_m+E_m/2] certifies K whenever it
+contains just one integer.
+
+The error certificate itself is a polynomial aggregate. For normalized
+moments mu_j=(1/C)sum_i z_i^j,
+ E_m=C sum_(j=0)^(m+1)(-1)^j binom(m+1,j) mu_(2j).
+A_m uses moments through degree 2m+1; E_m uses even moments through degree
+2m+2. No separately supplied minimum-gap bound is necessary to check E_m<1.
+
+An exact zero coordinate contributes one to E_m. Therefore this strict
+certificate cannot succeed in the presence of an unaccounted threshold
+tie. Failure of this certificate is not proof of count ambiguity.
+
+For m=0 the statement is particularly simple:
+ A_0=C(1+mu_1)/2, E_0=C(1-mu_2).
+Thus
+ C(1-mu_2)<1
+is a sufficient condition for rounding C(1+mu_1)/2 to the exact sign count.
+The only required observations are the first two normalized moments.
+
+3. NUMERICAL ERROR BUDGET
+
+Write B_m(z)=sum_j c_j z^j. Suppose approximate normalized moments obey
+|mu_hat_j-mu_j|<=delta_j, with mu_0=1 exact. Certified aggregate errors are
+ e_A=C sum_(j>=1)|c_j|delta_j + arithmetic_error_A,
+ e_E=C sum_(j=1)^(m+1)binom(m+1,j)delta_(2j)+arithmetic_error_E.
+Let A_hat,E_hat be the computed aggregates, and E_upper=E_hat+e_E.
+If
+ E_upper/2+e_A<1/2,                                    (3)
+rounding A_hat gives K exactly.
+
+All alternating coefficients must be charged. The coefficient l1 bounds
+sum|c_j|<=2^(2m) and sum_j binom(m+1,j)=2^(m+1) show that a sufficient
+absolute moment precision uses polynomially many bits in m, log C, and
+log(1/slack), where slack measures the certified distance from the strict
+one-half limit. Construction of the observed moments remains a separate
+cost. Small arithmetic-operation counts do not make those observations free.
+
+4. AN ANALYTIC 1024-NODE EXAMPLE WITH GAP 2^-40
+
+Let C=1024, D=2^110. Choose sigma=+1 or -1, and put
+ z_0=sigma*2^-40,
+ z_i=s_i(1-i/D), 1<=i<=1023,
+where s_i=-1 if 3 divides i and s_i=+1 otherwise.
+
+All coordinates are distinct and lie in [-1,1]. Among i=1,...,1023 there
+are 341 negative and 682 positive signs. Thus K=683 when sigma=+1 and
+K=682 when sigma=-1.
+
+The degree-one aggregate is exactly
+ A_0=682+1/2+sigma*2^-41-86955/D.
+This follows from sum s_i=341 and sum s_i*i=173910. It rounds to K in
+both cases.
+
+More importantly, the degree-two error certificate verifies that rounding:
+ E_0=1-2^-80 + 1047552/D
+              -[1023*1024*2047/6]/D^2.
+Hence
+ 1-E_0 > (1-2^-10)2^-80 >0.
+
+No pointwise enumeration or timing measurement is asserted here; these are
+finite sum identities. The example shows that an exponentially small
+minimum gap need not force a high polynomial degree for every dataset:
+the distribution of points matters, and the needed moment accuracy matters.
+
+ROBUST VERSION. If each of mu_1 and mu_2 has absolute error at most
+delta=2^-94, exact arithmetic on those approximations gives
+ e_A=C delta/2.
+The upper certificate can be at most E_0+2C delta, including both its
+actual adverse perturbation and its interval allowance. Therefore
+ E_upper/2+e_A <= E_0/2+(3/2)C delta
+                 =E_0/2+3*2^-85 <1/2.
+Thus (3) still certifies the correct count. Other arithmetic error would
+need its own allowance.
+
+5. WHY RAISING TAYLOR DEGREE ALONE DOES NOT SOLVE FLOOR TRANSFER
+
+This is a scope check for future curved-patch proposals.
+Let n=H^2, H>=2 integer, and x=H+t>0 with integer t. The degree-j Taylor
+polynomial, j>=1, is
+ T_j(t)=sum_(k=0)^j (-1)^k t^k H^(1-k).
+The exact remainder is
+ H^2/(H+t)-T_j(t)
+   =(-1)^(j+1)t^(j+1)/[H^(j-1)(H+t)].                  (4)
+
+At integer t, T_j(t) lies on the grid with denominator b=H^(j-1).
+On a side where the remainder is nonnegative, the generic floor-transfer
+certificate 0<=remainder<1/b is therefore precisely
+ |t|^(j+1)<H+t.                                       (5)
+
+For odd j the remainder is nonnegative on both sides; for even j this
+argument applies to t<=0. Near the center, (5) permits a scale roughly
+H^(1/(j+1)). The increased denominator cancels the apparent benefit of
+the smaller real approximation error in this particular certificate.
+
+This is not a lower bound for all curved patches. A different basis,
+fractional-part information, a lattice transform, or a stronger floor
+certificate could improve it. It explains exactly why coefficient
+denominators must be included before claiming a larger exact patch.
+
+6. COST AND NEXT QUESTION
+
+The envelope coefficients are constructible in polynomial work in numeric
+m. With accurate normalized moments supplied, both the aggregate and its
+certificate take O(m) arithmetic operations. Count integrality then gives a
+short exactness check. Setup must include how moments and their error
+certificates are acquired. The analytic examples supply their entire
+finite family and do not provide an evaluator for any hidden family.
+
+Next: classify families for which a small-degree envelope E_m<1 can be
+certified economically, combine it with certified finite-state count
+brackets, and prove total construction, precision, and storage bounds.

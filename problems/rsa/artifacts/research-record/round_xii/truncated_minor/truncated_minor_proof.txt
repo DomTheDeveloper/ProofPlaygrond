@@ -1,0 +1,180 @@
+ROUND XII: BOUNDED-DEGREE BOX-POLYNOMIAL MINORS
+
+Status: implemented generic integer-polynomial constructor, complete proof,
+and executed exact bounded checks. No arithmetic observation acquisition,
+unknown-factor recovery, RSA experiment, or proof-assistant run is supplied.
+
+1. THE IMPLEMENTATION GAP ADDRESSED
+
+The Round XI verification function observations(H,r) constructs [1]*H and
+full powers of that polynomial. That is appropriate for its bounded fixture
+suite but does not implement the previously stated construction bound in
+log H. The new standalone box_minor.py constructs only the needed 2r-by-2r
+minor, without allocating a list or iterating through a range of length H.
+The Round XI source and results remain unchanged.
+
+2. EXACT COEFFICIENT FORMULA AND WIDTH SATURATION
+
+Let B_L(z)=1+z+...+z^(L-1), with L>=1, and k>=1. As formal power series,
+
+  B_L(z)^k=(1-z^L)^k (1-z)^(-k).
+
+The binomial theorem gives
+
+  [z^j]B_L(z)^k
+    =sum_(t=0)^min(k,floor(j/L))
+       (-1)^t binom(k,t) binom(k+j-Lt-1,k-1),                 (1)
+
+for j>=0; negative-degree coefficients are zero. The second factor follows
+from the formal expansion (1-z)^(-k)=sum_(a>=0)binom(k+a-1,k-1)z^a.
+Multiplying and extracting degree j proves (1).
+
+For any requested cutoff D, replacing L by min(L,D+1) preserves every
+coefficient through degree D: both box polynomials have the same coefficients
+through D, and multiplication cannot make a larger degree contribute below D.
+In particular, if L>j, equation (1) has just its t=0 term:
+
+  [z^j]B_L(z)^k=binom(k+j-1,j).                             (2)
+
+The implementation saturates the widths before all coefficient loops. Its
+loop bounds therefore depend on r and the requested degree, not H.
+
+3. THE RETURNED OBSERVATION MINOR
+
+Set D=2r-1 and use orders k=r,...,2r-1. The top rows contain coefficients
+of B_(H+1)(z)^k through degree D; the bottom rows contain coefficients of
+z^k B_H(z)^k through degree D.
+
+The returned matrix A has 2r rows and 2r columns. Reconstruction weights are
+
+  c_k=(-1)^(k-r)binom(2r-1,k)binom(k-1,r-1),
+  w=(c_r,...,c_(2r-1), (-1)^r c_r,...,(-1)^(2r-1)c_(2r-1)).
+
+The constructor also retains H and r. Its denominator_specification method
+returns two bases, H+1 and H, and the order interval r,...,2r-1. This is an
+exact compact representation of the normalization denominators.
+materialize_denominators is optional and explicitly computes the actual
+powers by successive multiplication when those encodings are required.
+
+The standard complementary-width identity gives w A=e_0. One direct proof
+defines F_r(x)=sum c_k x^k; its derivative is a constant multiple of
+x^(r-1)(1-x)^(r-1), with endpoint values F_r(0)=0,F_r(1)=1. Thus
+F_r(x)+F_r(1-x)=1. Substitute B_(H+1)=1+z B_H and extract coefficients
+through degree D.
+
+Also det A=1. The lower-left block is zero; the lower-right block is upper
+triangular with unit diagonal. In the upper-left block, column j consists
+of [z^j]B_(H+1)^k at consecutive k. This is a degree-j polynomial in k
+whose leading binomial-basis coefficient is one. Forward differences turn
+that block into a unit upper triangular matrix. The determinant is therefore
+one. This proof does not depend on the numerical magnitude of H.
+
+4. EXACT STABILIZATION FOR LARGE ENCODED WIDTHS
+
+If H>=2r-1, the entire minor and its weights stabilize:
+
+  A^+_(k,j)=binom(k+j-1,j),
+  A^-_(k,j)=0 for j<k, and binom(j-1,j-k) otherwise.
+
+Indeed, H+1>j for every top coefficient, while every nonnegative lower
+coefficient degree j-k is at most r-1<H. Equation (2) applies.
+
+The normalization denominators still depend on H. Stabilization of the
+integer matrix does not make normalized observations or their error
+certificates available, and does not eliminate their encoding sizes.
+
+5. STRUCTURAL VERIFICATION AND ITS LIMITS
+
+verify_minor_structure checks the zero/triangular lower blocks, the forward-
+difference structure of the upper-left block, and w A=e_0 by exact arithmetic.
+These checks prove det A=1 and the reconstruction equation for the supplied
+matrix. They do not independently prove that arbitrary supplied entries are
+the box coefficients for the claimed H, or that numerical observations came
+from the required source. To verify full constructor provenance, recompute
+the coefficient formula from H,r and compare. Acquisition of observations
+and any correlation certificate remains outside this module.
+
+6. ACTUAL BIT COMPLEXITY
+
+Let B=max(1,bit_length(H)). The constructor builds a Pascal table through
+4r. It has O(r^2) entries, each O(r) bits. Each matrix coefficient is a sum
+of O(r) products of O(r)-bit binomial coefficients; the intermediate signed
+sums also have O(r) bits. There are 4r^2 matrix entries. The code therefore
+uses O(r^3) bounded-size arithmetic operations and, with schoolbook integer
+arithmetic, a safe O(B+r^5) bit bound. Pascal construction is within that
+bound. No operation count proportional to H is present.
+
+The matrix uses O(r^3) bits. Including H, the weights, and the Pascal table,
+peak mathematical storage is O(B+r^3) bits, excluding Python object overhead.
+The degree parameter r itself is charged numerically; an output with 4r^2
+entries cannot generally be produced in time polynomial in log r alone.
+
+The standalone box_coefficient(L,k,j) similarly uses a binomial table only
+through k+j and a width saturated at j+1. Its cost depends polynomially on
+k+j and the encoded width; it does not allocate a length-L array.
+
+Optional denominator materialization costs O(r^2 B^2) bit operations using
+the implemented successive multiplications. Its output occupies O(r^2 B)
+bits. These bounds charge the actual large integer powers rather than
+pretending they are constant-size objects.
+
+7. SIX-PART LEDGER
+
+T_build: O(B+r^5) bit operations for the minor, weights and compact
+normalizer specification. Add O(r^2 B^2) if actual denominators are requested.
+
+T_setup: read and validate H,r in their actual encodings. This component has
+no arithmetic target-dependent constructor and acquires no observations.
+An application must add any such acquisition and certificate costs.
+
+T_online: retrieving the cached minor/specification has output-size cost.
+Any later arithmetic on supplied observations is a separate task. Optional
+denominator materialization has the bound above, whether charged at build
+or online time; it is counted once rather than hidden by the choice of label.
+
+T_verify: full recomputation and comparison costs O(B+r^5). The structural
+determinant/reconstruction check alone uses O(r^4) bit operations for the
+bounded-size returned entries. For arbitrary external entries, charge their
+actual bit lengths. The independent Fraction elimination in the test suite
+is validation evidence and is not asserted to share the constructor bound.
+
+S_index: O(B+r^3) bits for matrix, weights and compact specifications.
+Actual denominator storage, when requested, adds O(r^2 B) bits.
+
+S_peak: O(B+r^3) during construction, plus optional denominator output.
+The theoretical bounds exclude interpreter-object overhead. First-answer
+cost includes build, setup, requested materialization and verification.
+Reusing the same (H,r) can amortize the matrix construction only.
+
+8. EXECUTED EXACT VERIFICATION
+
+The fixed test suite passed:
+  3,456 coefficient comparisons with full small polynomials;
+  96 exact equivalences with the original Round XI fixtures;
+  96 independent Fraction determinant checks;
+  96 independent inverse-first-row checks;
+  96 structural and reconstruction checks;
+  24 large encoded-width stabilization checks;
+  24 independent stable closed-form matrix checks;
+  24 large structural/reconstruction checks;
+  216 optional large-denominator comparisons with built-in integer powers;
+  4 rejected corrupted structural certificates;
+  8 invalid-input rejections.
+
+The large widths were H=2^b+19 for b=32,128,1024, with r=1,...,8. They are
+abstract polynomial-width parameters, not integer-factorization instances.
+At r=8 every case allocates a 16-by-16 matrix with 256 entries, whose largest
+entry has 27 bits. The optional largest denominator encodings have 481,
+1,921 and 15,361 bits respectively. No full-width polynomial was constructed.
+
+The suite completed in about 0.25 seconds in this environment. This is a
+bounded verification run, not a cryptographic performance measurement.
+The results JSON records exact counts and hashes. The original Round XI
+source hash remains 3894bed8bdf78e5e8f129e932b72acac2ec86dc7470dad39cf3c529c7a21d8a3.
+
+9. WHAT THIS CHANGES
+
+This closes one concrete implementation/theory gap: the minor constructor
+now has a cost controlled by the requested degree and encoded width, as
+claimed by its proof. It does not provide a public-input arithmetic
+observation evaluator, a general semantic certificate, or factor recovery.

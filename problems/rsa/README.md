@@ -1,10 +1,10 @@
 # RSA, factorization and cryptography
 
-## Reversible ordered-prime multiplication
+## Collective evaluation: exact checks and RSA applicability
 
-[Reversible Ordered-Prime Multiplication](papers/reversible-prime-multiplication/) · [PDF](papers/reversible-prime-multiplication/paper.pdf) · [LaTeX](papers/reversible-prime-multiplication/paper.tex) · [Verifier](code/reversible-prime-multiplication/) · [Checks](artifacts/reversible-prime-multiplication/)
+[Experiment and reproduction](experiments/collective-evaluation/) · [Original research record](artifacts/research-record/)
 
-A same-register permutation exists for every ordered prime pair, with canonical cycles of length at most `k + ceil(log2 k) + 1`. Finite NCT circuits need no temporary data wires. Uniform polynomial-time synthesis and polynomial gate count remain conjectural.
+The small-ring identity passed 215,595 exact output comparisons. All five generated 1,024-bit products pass a supplied-factor structural audit for 2,048 geometric evaluation points, although none supports the earlier roots-of-unity transform at that length. The package preserves the original fixed-field benchmark and 65 historical research files, with source hashes, scoped proofs and executable validation. Point count, modulus bits, proof, runtime and recovery status are distinguished. It is separate from the existing batched-evaluation study below; no unknown-factor recovery or higher-bit speedup is claimed.
 
 ## Reversible prime-pair graphs
 

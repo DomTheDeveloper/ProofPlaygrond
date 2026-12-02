@@ -23,7 +23,7 @@ by Dom the Developer
 
 ## Number theory
 
-- [Generalized finite sieves and equation families](problems/rsa/lean/projects/generalized-sieve/README.md) · [Lean entry point](problems/rsa/lean/RSA/GeneralizedFramework.lean) · [Kernel audit](problems/rsa/lean/projects/generalized-sieve/receipts/axioms.txt) — 283 completed theorems for preservation, exact representative reconstruction, shared tests, periodic aggregates, and explicit cost accounting.
+- [Collective evaluation: exact checks and RSA applicability](problems/rsa/experiments/collective-evaluation/) · [Preserved research record](problems/rsa/artifacts/research-record/) — 215,595 exact small-ring output comparisons; a 2,048-point geometric grid passes the supplied-factor structural check on all five generated 1,024-bit products. Evaluation-point count and RSA bit length are recorded separately; no factor recovery is claimed.
 
 - [The Geometry of Empty Cavities](problems/rsa/papers/cavity-lattice/) · [Complete paper](problems/rsa/papers/cavity-lattice/paper.md) · [C/GMP](problems/rsa/papers/cavity-lattice/count.c) · [Measured evidence](problems/rsa/papers/cavity-lattice/results.json) — Exact modular lattice counts and ranked local recovery; no general factoring exponent improvement.
 

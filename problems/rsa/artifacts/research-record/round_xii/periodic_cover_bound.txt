@@ -1,0 +1,180 @@
+ROUND XII: A LIMIT ON EXPLICIT PERIODIC FLOOR-PROFILE COVERS
+
+Status: analytical proof. The single-block bound and covering corollary were
+independently checked by a second agent. No additional numerical test suite,
+proof-assistant verification, or novelty claim is made.
+
+1. QUESTION AND SCOPE
+
+The supplied-profile verifier certifies a repeated integer base word in time
+polynomial in its explicit base length and the encoded parameters. Does this
+allow a polynomial-size list of such profiles to cover a whole central
+interval of the quotient function floor(N/x)?
+
+The answer is no for the precise representation below. This is a limitation
+of explicitly listed periodic-increment blocks with pointwise floor semantics.
+It is not a lower bound for factoring, general nonperiodic recursive grammars,
+aggregate-only identities, or a separately computed residual.
+
+2. DEFINITIONS
+
+Let N>=1 be an integer and U=sqrt(N). Define the integer interval
+
+  I_N = {ceil(U/2), ..., floor(U)}.
+
+Its cardinality is (1/2)sqrt(N)+O(1).
+
+A block contains L integer coordinates c+i, for 0<=i<L, entirely in I_N.
+Write L=mK+r, where m>=1, K>=0, and 0<=r<m are integers.
+
+Supply an explicit integer base word w of length m. The increment word is
+K complete copies of w followed by its first r entries. Let S_i be the sum
+of the increments preceding position i, with S_0=0.
+
+Assume, at every represented coordinate,
+
+  q_i = Q-S_i = floor(N/(c+i)).
+
+This is the same convention as the Round XII periodic-profile validator:
+the L values precede the L increments, so the final increment is unused.
+The endpoint value at i=L is not counted.
+
+3. SINGLE-BLOCK BOUND
+
+Claim:
+
+  L < 2 N^(1/4) + 3m.
+
+If K<=2, then L=mK+r<3m and the claim follows immediately.
+
+Suppose K>=3. Put
+
+  ell = floor((K-1)/2),     h = m ell.
+
+Then h>=1 and
+
+  2h <= m(K-1) <= L-1,
+
+so the coordinates c, c+h, c+2h belong to the block. They have the same
+position within the repeated base word. Writing s for the sum of one base,
+
+  S_0=0, S_h=ell s, S_(2h)=2 ell s.
+
+Consequently,
+
+  q_0 - 2q_h + q_(2h) = 0.                              (1)
+
+For f(x)=N/x, exact rational arithmetic gives
+
+  f(c)-2f(c+h)+f(c+2h)
+    = 2Nh^2 / [c(c+h)(c+2h)].                           (2)
+
+All three coordinates are positive and at most U. Their product is at most
+U^3=N^(3/2). Hence (2) is at least
+
+  2h^2/sqrt(N).                                        (3)
+
+Write f(c+i)=q_i+delta_i, where 0<=delta_i<1. Combining this with (1),
+
+  f(c)-2f(c+h)+f(c+2h)
+    = delta_0 - 2delta_h + delta_(2h) < 2.              (4)
+
+The upper inequality is strict because delta_0+delta_(2h)<2 and delta_h>=0.
+Equations (3) and (4) imply h^2<sqrt(N), or
+
+  h<N^(1/4).
+
+Finally, ell>=(K-2)/2, so
+
+  m(K-2)/2 <= h < N^(1/4),
+  mK < 2N^(1/4)+2m.
+
+Adding r<m proves the claim.
+
+No assumption about the signs of the base increments was used beyond the
+stated equality with the floor function. The proof charges m explicitly.
+
+4. COVERING COROLLARY
+
+Suppose J>=1 such blocks cover I_N except for E coordinates. Blocks may
+overlap. Let
+
+  A = sum_(j=1)^J m_j
+
+be the total number of explicit base entries.
+
+The union bound and the single-block result give
+
+  |I_N| <= E + sum_j L_j
+         < E + 2J N^(1/4) + 3A.                        (5)
+
+Each base has at least one entry, so J<=A. Therefore
+
+  |I_N|-E < (2N^(1/4)+3) A,                            (6)
+
+or, equivalently,
+
+  A > (|I_N|-E)/(2N^(1/4)+3).
+
+If the blocks cover a fixed positive fraction of I_N, then
+
+  A = Omega(N^(1/4)).
+
+In particular, the same lower bound applies if E=o(sqrt(N)). If J=0,
+the appropriate conclusion is simply |I_N|<=E.
+
+Thus J, A, and E cannot all be bounded by fixed polynomials in log N while
+covering the whole interval as N grows. An explicit list of these periodic
+bases cannot serve as a general poly(log N)-size pointwise certificate for
+the entire central interval.
+
+This counts representation size. It does not assume that every possible
+method must enumerate the E residual coordinates. A method that handles
+a large residual by a different compressed or aggregate argument lies
+outside this covering result and must account for that argument separately.
+
+5. THE EXPONENT CAN OCCUR IN A SUPPLIED FAMILY
+
+The already verified transparent family supplies an example at this scale.
+For an integer M>=0, define
+
+  T=M^2+M+1, N=T^2,
+  c=T-M, Q=T+M,
+  base=(1), K=M+1, r=0.
+
+At 0<=i<=M, put j=M-i. Then x=T-j and q=T+j, and
+
+  N-xq = j^2 >= 0,
+  x(q+1)-N-1 = T-j-j^2-1 >= 0.
+
+Thus the profile is exact. Its domain lies inside I_N: its upper endpoint is
+T=sqrt(N), and T-M>=T/2 because M^2-M+1>0.
+
+Here m=1 and L=M+1, while N^(1/4)=sqrt(M^2+M+1). Therefore
+
+  L = Theta(N^(1/4)) as M tends to infinity.
+
+This shows that the single-block exponent is attained by a transparent
+constructed-square family. It is not a statement about generic semiprimes,
+a global covering construction, or factor recovery. The earlier executed
+M=2^80 example belongs to this family; no new experiment is claimed here.
+
+6. CONSEQUENCE FOR THE RESEARCH DIRECTION
+
+The periodic certificate remains useful for local structured regions. Its
+fast verification does not imply that a small explicit periodic cover of
+the central quotient profile exists.
+
+Any representation-based continuation must establish something beyond this
+class: a nonperiodic recursive structure, a sound compressed certificate
+that avoids listing all periodic bases, or an aggregate identity that avoids
+the assumed pointwise coverage. Whether any such representation can be
+constructed economically from N remains unresolved.
+
+For explicitly listed periodic bases covering a fixed fraction of I_N,
+the input alone requires Omega(N^(1/4)) base entries. Costs of reading and
+storing that explicit representation cannot be charged as poly(log N).
+
+The statement is intentionally restricted to the class defined above.
+If a block instead includes all L+1 prefix values, add +J to (5);
+the Omega(N^(1/4)) consequence is unchanged.
