@@ -1,6 +1,10 @@
-# Two bounds for Erdős problem 1052
+# Unitary perfect numbers and Erdős problem 1052
 
 Dom the Developer
+
+**Twelve-prime classification.** Wall’s number, 146361946186458562560000, is the unique unitary perfect number with exactly twelve distinct prime factors. The proof first excludes all exponents of 2 at least 768, reduces the 758 remaining exponents to 18, and exhausts the odd components at that exponent. The Python verifier checks the classification. Lean checks the residual inequalities and the displayed product identity.
+
+[Paper (PDF)](classification/paper.pdf) · [TeX source](classification/paper.tex) · [Verifier and reproduction](classification/README.md) · [Lean lemmas](classification/ResidualGap.lean)
 
 **Theorem 1.** A unitary perfect number coprime to 3 has at least 606 distinct odd prime factors. Its exponent of 2 is at least 606, and it exceeds $10^{2295}$.
 
@@ -51,7 +55,7 @@ The exhaustive search returns $2^{18}$ with odd components $3,7,11,13,19,37,79,1
 
 ## Reproduction
 
-Run the file three_free.py with Python 3.10 or newer. Run twelve.py with SymPy installed. Every factorization used by the twelve-component search is checked by multiplying its factors back and testing their primality below $2^{64}$, the deterministic range of SymPy's primality test. Use ordinary Python with assertions enabled. Finiteness over all component counts and uniqueness over the other twelve-component exponent classes remain open here.
+Run the file three_free.py with Python 3.10 or newer. Run twelve.py with SymPy installed. Every factorization used by the twelve-component search is checked by multiplying its factors back and testing their primality below $2^{64}$, the deterministic range of SymPy's primality test. Use ordinary Python with assertions enabled. The classification linked above extends Theorem 2 to every exponent. Finiteness over all component counts remains open.
 
 Frei's earlier three-free bound, as recorded by OEIS, gives 144 distinct odd prime factors and $n>10^{440}$. Wall identified the twelve-component example. No priority claim is made over all earlier work.
 
