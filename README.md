@@ -6,7 +6,7 @@ by Dom the Developer
 
 ## Featured work
 
-- [Main RSA papers: six PDF and LaTeX editions](problems/rsa/main/) · [Complete download](problems/rsa/main/rsa-main-papers.zip)
+- [Main RSA papers: seven PDF and LaTeX editions](problems/rsa/main/) · [Complete download](problems/rsa/main/rsa-main-papers.zip)
 - [Binary Multiplication with Missing Digits Is NP-Complete](problems/rsa/binary-multiplication/) · [PDF](problems/rsa/binary-multiplication/paper.pdf)
 - [Perfect 2048](problems/perfect-2048/) · [PDF](problems/perfect-2048/paper.pdf)
 - [Geometric Repair Theory](problems/repair-geometry/) · [PDF](problems/repair-geometry/paper.pdf)
@@ -108,6 +108,8 @@ by Dom the Developer
 - [Which Orbits Can Still Escape?](https://domthedeveloper.com/math/problems/collatz-avoidance/) · [PDF](problems/collatz-avoidance/paper.pdf)
 
 ## RSA and integer factorization
+
+- [Knowing N: Exact Reversible Dynamics and the Missing Factor Selector](problems/rsa/main/known-n-reversibility/) · [PDF](problems/rsa/main/known-n-reversibility/paper.pdf) · [Lean](problems/rsa/main/known-n-reversibility/lean/) — Exact orbits, public-seed coverage, fast coordinates, conditional gap recovery, and mixed-end completion. The 26 Lean theorems certify the algebraic core; efficient general factor selection remains open.
 
 - [Exact Degree Laws and Optimal Autonomous Routes](problems/rsa/papers/reverse-route-followup/) · [PDF](problems/rsa/papers/reverse-route-followup/paper.pdf) · [Lean](problems/rsa/lean/projects/reverse-route-followup/) — Complete all-width written degree classification, a Lean-verified five-bit current-word decoder, and the exact 316-edge optimum across all 32 constant codes for the smaller prime two. The efficient uniform selector remains open.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the six publication PDFs without running research computations."""
+"""Build the seven publication PDFs without running research computations."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,6 +12,7 @@ PAPERS = (
     "small-width-circuits",
     "full-period-barrier",
     "geometric-aggregation",
+    "known-n-reversibility",
 )
 
 
@@ -34,7 +35,7 @@ def main() -> int:
                 print(result.stdout, file=sys.stderr)
                 print(f"See {directory / 'paper.log'}", file=sys.stderr)
                 return result.returncode
-    print("All six PDFs built successfully.")
+    print(f"All {len(PAPERS)} PDFs built successfully.")
     return 0
 
 

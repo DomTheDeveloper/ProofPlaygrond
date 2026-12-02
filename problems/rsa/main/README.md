@@ -2,9 +2,9 @@
 
 **Dom the Developer · Collection edition: December 2, 2026**
 
-Six papers from the RSA research program, with a PDF and editable LaTeX source for each result. The dates inside the existing manuscripts are retained. Each paper states its mathematical hypotheses, prior-work attribution, and the scope of its formal or computational evidence.
+Seven papers from the RSA research program, with a PDF and editable LaTeX source for each result. The dates inside the existing manuscripts are retained. Each paper states its mathematical hypotheses, prior-work attribution, and the scope of its formal or computational evidence.
 
-[Reading page](https://domthedeveloper.com/math/problems/rsa/main/) · [Download all six PDFs and LaTeX sources](rsa-main-papers.zip) · [Build and publication record](publication-verification.json) · [RSA collection](../)
+[Reading page](https://domthedeveloper.com/math/problems/rsa/main/) · [Download all seven PDFs and LaTeX sources](rsa-main-papers.zip) · [Current publication inventory](publication-update.json) · [RSA collection](../)
 
 | Paper | Main result | Downloads |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ Six papers from the RSA research program, with a PDF and editable LaTeX source f
 | [Exact Small Circuits and Lower Bounds for Reversible Prime Multiplication](small-width-circuits/) | In the stated positive-control NCT model: $L_2=1$, $L_3=8$, $11\le L_4\le40$, and the written lower bound $L_n\ge2n$ for $n\ge3$. | [PDF](small-width-circuits/paper.pdf) · [LaTeX](small-width-circuits/paper.tex) |
 | [The Full-Period Barrier](full-period-barrier/) | A parity identity proves that the root-indicator row and aggregate quadratic collision count have full period for every positive odd modulus. | [PDF](full-period-barrier/paper.pdf) · [LaTeX](full-period-barrier/paper.tex) |
 | [Geometric Aggregation and the Cost of Curved Centers](geometric-aggregation/) | Exact rectangular and box-product aggregation, certified affine enclosures, a quadratic-phase reduction, and a bounded construction-inclusive benchmark. | [PDF](geometric-aggregation/paper.pdf) · [LaTeX](geometric-aggregation/paper.tex) |
+| [Knowing N: Exact Reversible Dynamics and the Missing Factor Selector](known-n-reversibility/) | Exact orbit classes, public-seed coverage, efficient coordinates, conditional gap recovery, mixed-end completion, and a restricted-information candidate-list bound. | [PDF](known-n-reversibility/paper.pdf) · [LaTeX](known-n-reversibility/paper.tex) |
 
 ## Proof and evidence scope
 
@@ -25,12 +26,13 @@ Six papers from the RSA research program, with a PDF and editable LaTeX source f
 | Small-width circuits | Gate-model reductions and an all-width target-count lower bound | Recorded exhaustive finite searches; Lean checks of finite witnesses, inverse behavior, and masks | Lean does not certify the exhaustive-search optimality claim or the entire all-width argument. No uniform polynomial-size construction is established. |
 | Full-period barrier | Normalization, root-indicator, parity, and aggregate-period theorems | Standalone Lean source and retained audit; bounded arithmetic controls | The obstruction concerns shorter explicit period tables. A full-period sequence can still admit a faster summation identity. |
 | Geometric aggregation | Algebraic aggregation identities, geometric enclosures, and reduction to a published evaluator | Recorded construction-inclusive algebra benchmarks | The imported multivariate evaluator was not implemented or timed in this study; competitive global coverage and proper-divisor localization remain open. |
+| Knowing N | Orbit classification, isometry, conditional recovery, residue boxes, and a scoped information/list tradeoff | 26 Lean theorems for the algebraic core and product-window certificate; fixed exact controls | Full modular orbit formalization and efficient general factor selection remain open. |
 
-The collection build record reports document compilation and layout inspection performed for this edition. Earlier proof audits and benchmark receipts retain their original status; compiling the papers does not rerun those computations.
+The [original six-paper build record](publication-verification.json) retains its historical status. The [current inventory](publication-update.json) adds the Knowing N edition and links its separate rendering, proof-audit, and finite-control receipts. Compiling a manuscript does not rerun its research computations.
 
 ## Build the papers
 
-Install a TeX Live distribution with the packages named in the six source files, then run:
+Install a TeX Live distribution with the packages named in the seven source files, then run:
 
 ```sh
 python3 build.py
@@ -38,7 +40,7 @@ python3 build.py
 
 The script runs `pdflatex` twice for each manuscript, with shell escape disabled. Each manuscript is self-contained, including its bibliography and any figures. It only builds documents; it does not run proof assistants, exhaustive circuit searches, benchmarks, or factoring experiments.
 
-The download archive contains the six PDFs, their LaTeX sources and required document assets, this reading guide, the build script, and a checksum manifest. The repository additionally retains the supporting proof sources and historical evidence linked from the papers.
+The download archive contains the seven PDFs, their LaTeX sources and required document assets, this reading guide, the build script, and a checksum manifest. The repository additionally retains the supporting proof sources and historical evidence linked from the papers.
 
 ## Related papers
 

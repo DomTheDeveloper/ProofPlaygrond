@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Knowing N: Exact Reversible Dynamics | Dom the Developer</title>
+  <meta name="author" content="Dom the Developer">
+  <meta name="description" content="Exact reversible dynamics from a known product: orbit classification, fast coordinates, conditional gap recovery, residue boxes, and a precisely scoped candidate-list lower bound. Paper, Lean proof core, and reproducible small controls.">
+  <link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/main/known-n-reversibility/">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#fcfbf8;color:#222a30;font:1.08rem/1.65 Georgia,"Times New Roman",serif}main,nav,footer{max-width:65rem;margin:auto;padding:1.5rem 1.4rem}nav,footer,.eyebrow,.files,.scope,th{font-family:system-ui,sans-serif;font-size:.9rem}nav{border-bottom:1px solid #d8d8ce}a{color:#174b5b;text-underline-offset:.18em}a:focus-visible{outline:3px solid #b77926;outline-offset:4px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(2.5rem,7vw,4.3rem);letter-spacing:-.035em;margin:.3rem 0 1rem;max-width:17ch}h2{font-size:1.8rem;margin:2.1rem 0 1rem}h3{font-size:1.3rem}.eyebrow{letter-spacing:.09em;text-transform:uppercase;color:#6b5942}.lead{max-width:49rem;font-size:1.22rem}.downloads{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.4rem 0 2rem}.downloads a{border:1px solid #174b5b;padding:.6rem .85rem;text-decoration:none;font:600 .9rem/1.4 system-ui,sans-serif}.downloads a:first-child{background:#174b5b;color:white}.formula{padding:1.4rem;background:#f0eee7;border-left:3px solid #8a673a;overflow-wrap:anywhere;font-size:1.15rem}.formula p{margin:.3rem 0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}.cards article{border-top:1px solid #d8d8ce;padding-top:.4rem}.scope{padding:1.15rem 1.3rem;background:#eaf0ef;line-height:1.6}.scope strong{color:#174b5b}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.98rem}th,td{text-align:left;vertical-align:top;padding:.75rem .6rem;border-bottom:1px solid #d8d8ce}th:first-child,td:first-child{padding-left:0}code{font-size:.88em}pre{background:#f0eee7;padding:1rem;overflow:auto;font-size:.9rem}.files{display:flex;flex-wrap:wrap;gap:1.1rem}footer{border-top:1px solid #d8d8ce;color:#536069;padding-bottom:2.5rem}@media(max-width:44rem){.cards{grid-template-columns:1fr}h2{font-size:1.55rem}}@media print{body{background:white}.downloads{display:none}a{color:inherit}.cards{display:block}article{break-inside:avoid}}
+  </style>
+</head>
+<body>
+<nav aria-label="Breadcrumb"><a href="../../../../">Mathematics work</a> / <a href="../../">RSA research</a> / <a href="../">Main papers</a></nav>
+<main>
+  <header>
+    <p class="eyebrow">Research paper · December 2, 2026</p>
+    <h1>Knowing N</h1>
+    <p class="lead">Exact Reversible Dynamics and the Missing Factor Selector</p>
+    <p>Dom the Developer</p>
+    <p class="lead">A known product defines an exactly reversible graph. We classify every orbit, give a public seed that reaches a factor, and prove what fast coordinates preserve and what additional information a useful selector needs.</p>
+    <div class="downloads"><a href="paper.pdf">Read the paper</a><a href="paper.tex">LaTeX source</a><a href="lean/README.md">Lean proof core</a><a href="README.md">Results and reproduction</a></div>
+  </header>
+
+  <section aria-labelledby="mechanism">
+    <h2 id="mechanism">An exact mechanism from N</h2>
+    <div class="formula" aria-label="Forward and reverse transitions on odd residues modulo two to the k">
+      <p><strong>Forward:</strong> T<sub>N</sub>(x) = 2 + Nx<sup>−1</sup> mod 2<sup>k</sup></p>
+      <p><strong>Reverse:</strong> T<sub>N</sub><sup>−1</sup>(y) = N(y−2)<sup>−1</sup> mod 2<sup>k</sup></p>
+    </div>
+    <p>For odd N, every state and every denominator is odd. If s is the truncated power-of-two valuation of N + 1 − (x₀ − 1)², the orbit is exactly x₀ modulo 2<sup>s</sup>, with 2<sup>k−s</sup> states. Matrix powering gives efficient specified jumps; the coordinate of a supplied target state is also efficiently invertible.</p>
+    <p>Use seed 3 when N is 7 modulo 8, and seed 1 otherwise. For an odd distinct-prime product whose factors fit in the state space, that orbit contains a factor.</p>
+    <p class="scope"><strong>Coverage and navigation are proved.</strong> A polynomial-time rule selecting a factor-revealing index for general N remains open. The map belongs to the established inversive-congruential family; the paper does not claim novelty priority.</p>
+  </section>
+
+  <section aria-labelledby="advances">
+    <h2 id="advances">Four further results</h2>
+    <div class="cards">
+      <article><h3>Exact low-bit correspondence</h3><p>The valuation of the difference between two orbit states equals the valuation of their index difference plus s. Normalized coordinates are a bijective 2-adic isometry: low index bits and low state bits carry the same distinctions.</p></article>
+      <article><h3>A positive short-period case</h3><p>If a factor has period at most L, where L is a power of two, at most 2L explicit factor gaps need discriminant checks. This gives efficient recovery under a precise promise. It does not establish that general inputs satisfy that promise.</p></article>
+      <article><h3>Completion from both ends</h3><p>A proposed factor interval forces its partner's quotient envelope. Low residues restrict both intervals. A complete family with aᵢ and bᵢ compatible coordinates per box needs at most Σ min(aᵢ,bᵢ) exact quotient checks, plus the cost of constructing the family.</p></article>
+      <article><h3>A scoped information bound</h3><p>Some products with the same low-bit signature require Ω(2<sup>k</sup>/k²) distinct witnesses from any guaranteed list using only that signature. Additional product information can distinguish those inputs. This is not a general factoring lower bound.</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="examples">
+    <h2 id="examples">Two exact examples</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Known input and promise</th><th>Mechanism</th><th>Verified result</th></tr></thead>
+      <tbody>
+        <tr><td>N = 6179; eight-bit storage bound for both factors; a factor period at most 2</td><td>Four candidate gaps: 2, 126, 130, 254</td><td>Only 130 gives a square discriminant; factors 167 and 37</td></tr>
+        <tr><td>N = 8051; seven-bit factors</td><td>High quotient envelopes plus residues modulo 8</td><td>13 odd candidates become 9 exact checks; factors 97 and 83</td></tr>
+      </tbody>
+    </table></div>
+    <p>These small synthetic examples check the mechanisms. They are not cryptographic-size benchmarks or evidence of a general asymptotic speedup.</p>
+  </section>
+
+  <section aria-labelledby="evidence">
+    <h2 id="evidence">Proofs and reproducible evidence</h2>
+    <p>The companion contains <strong>26 general Lean theorems</strong>, compiled under Lean 4.35.0 with zero warnings and a complete terminal axiom audit. It checks inverse and erasure identities, exact matrix coefficient divisibility, factor-gap identities, the product-window certificate, public-seed residue coverage, and boundary-list completeness.</p>
+    <p>The complete modular orbit/cardinality theorem, isometry, candidate-list bound, and complexity accounting are written proofs. Their full Lean formalization remains open. The evidence guide identifies these boundaries explicitly.</p>
+    <p class="files"><a href="lean/KnownNReversibility.lean">Lean source</a><a href="lean/Audit.lean">Axiom audit</a><a href="lean/verification.json">Lean receipt</a><a href="verification/publication.json">Publication record</a></p>
+    <p class="files"><a href="verification/toy_reversible_experiments.py">Original controls</a><a href="verification/toy_reversible_results.json">Original results</a><a href="verification/selector_controls.py">Selector controls</a><a href="verification/selector-results.json">Selector results</a></p>
+    <pre><code>python3 verification/toy_reversible_experiments.py
+python3 verification/selector_controls.py</code></pre>
+    <p>Both programs use fixed bounded domains and accept no target input. See the <a href="README.md#reproduce-the-bounded-checks">reproduction guide</a> for the pinned local Lean audit and document build.</p>
+  </section>
+
+  <section aria-labelledby="next">
+    <h2 id="next">Paths forward</h2>
+    <ol>
+      <li>Finish the formal link from the checked coefficient valuation to finite modular orbit classes.</li>
+      <li>Construct small complete families of high-prefix and low-residue boxes, including their construction cost.</li>
+      <li>Find a full-N statistic that locates a useful orbit coordinate with a proved evaluation bound.</li>
+      <li>Extend the short-period result under a proved structural promise or a bounded complete gap list.</li>
+    </ol>
+  </section>
+</main>
+<footer><a href="../">Main RSA papers</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/main/known-n-reversibility">Repository</a> · <a href="build_pdf.py">Document renderer</a></footer>
+</body>
+</html>
