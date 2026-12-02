@@ -1,5 +1,7 @@
 # The curved floor-sum reduction for integer factorization, and its class-number barrier
 
+**Correction (December 1, 2026):** Read the [mathematical erratum](erratum.md) before interpreting the reduction or class-number claims. It proves an elementary complete-period symmetry and documents endpoint, denominator and complexity qualifications; those corrections take precedence over the original statements below.
+
 **An honest open-problem note.** This write-up states, as precisely as we can, a reduction
 that the sawtooth/cavity program keeps rediscovering from different directions — *factoring
 reduces to fast exact counting of lattice points in a thin strip under a polynomial
