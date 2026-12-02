@@ -1,0 +1,168 @@
+EXACT SCALAR COUNTS BY QUOTIENT AGGREGATION
+By Dom the Developer
+
+Scope. This is a classical summatory-totient construction, specialized to the
+collision count already studied. It is not a new factoring algorithm. The
+point of this iteration is constructive: the scalar can be evaluated without
+enumerating all N units, all accepted words, or a dense N-by-N truth table.
+The implementation and the cost of its arithmetic base table remain charged.
+
+1. DIVISOR IDENTITY AND THE EXACT RECURRENCE
+
+Set phi(1)=1 and let phi(m) count the units modulo m. For every m>=1,
+
+  sum_{d|m} phi(d) = m.                                      (1)
+
+Proof. Partition the integers a=1,...,m by g=gcd(a,m). For each g|m,
+write a=g*b and d=m/g. Then 1<=b<=d and gcd(b,d)=1, giving exactly
+phi(d) members. These disjoint classes exhaust all m integers. This also
+handles m=1.
+
+Define S(0)=0 and S(n)=sum_{m=1}^n phi(m). Summing (1) and reindexing
+the finite divisor pairs m=d*k gives
+
+  n(n+1)/2 = sum_{k=1}^n S(floor(n/k)).                       (2)
+
+The k=1 term is S(n). Therefore, for n>=1,
+
+  S(n)=n(n+1)/2 - sum_{k=2}^n S(floor(n/k)).                  (3)
+
+Every argument on the right is at most floor(n/2), so (3), together with
+S(0)=0, uniquely specifies a terminating exact recursion. For odd N,
+the already proved invertible change of variables x-y=u, x+y=v identifies
+x^2-y^2=1 modN with uv=1 modN, so
+
+  R_N(1)=phi(N)=S(N)-S(N-1).                                 (4)
+
+No prime factorization is an input to (3) or (4).
+
+2. EXACT QUOTIENT BLOCKS
+
+For 1<=l<=n put q=floor(n/l) and r=floor(n/q). Then q>=1 and l<=r<=n.
+For every integer k in [l,r], floor(n/k)=q.
+
+Proof. The definition of q gives q*l<=n<(q+1)*l. The first inequality
+implies l<=floor(n/q)=r, while q>=1 implies r<=n. If l<=k<=r, then
+q*k<=q*r<=n and n<(q+1)*l<=(q+1)*k, which force floor(n/k)=q.
+For k=r+1, q*k>n, so the quotient is smaller. Thus r is the exact final
+index of this quotient block.
+
+Start at l=2, add (r-l+1)*S(q), and continue at l=r+1 until l>n.
+Every step advances, the intervals are adjacent and disjoint, and they
+partition [2,n]. Hence this grouped sum equals the ungrouped sum in (3).
+
+There are at most 2*floor(sqrt(n)) distinct positive floor quotients.
+Indeed, at most floor(sqrt(n)) denominators are at most sqrt(n), and
+every larger denominator has quotient at most floor(sqrt(n)). This is
+an operation-count bound; it does not make division constant-time in bits.
+
+3. A FACTORIZATION-FREE FINITE BASE TABLE
+
+Choose 1<=B<=N. Initialize a[j]=j for 0<=j<=B. Process d=1,...,B in
+increasing order, subtracting a[d] from a[2d],a[3d],...,a[floor(B/d)*d].
+At the end a[j]=phi(j) for j>=1; a[0]=0. Prefix sums supply S(j) for j<=B.
+
+Proof. Before d is processed, exactly the proper divisors e<d of d have
+subtracted their finalized values phi(e) from its initial value d.
+Inductively those values are correct, so (1) gives
+a[d]=d-sum_{e|d,e<d}phi(e)=phi(d). The subtraction from later multiples
+therefore uses the correct contribution. No later step changes an earlier
+index. This proves the claim by induction.
+
+The exact number of divisor subtractions is
+
+  D(B)=sum_{d=1}^B (floor(B/d)-1) <= B*log(B),                (5)
+
+using the harmonic-sum bound; D(1)=0. There are O(B) initialization and
+prefix operations. This table is universal for its bound B and uses no
+prime list or factorization of the requested N. In the retained experiment
+each case builds its own table and pays this cost in full.
+
+4. QUOTIENT CLOSURE AND DETERMINISTIC CACHE ADDRESSES
+
+For a fixed root a>=1, let Q(a)={floor(a/i):1<=i<=a}. Positive integer
+division obeys
+
+  floor(floor(a/i)/j)=floor(a/(i*j)).                         (6)
+
+Proof. Write a=i*t+s with 0<=s<i, and t=j*u+v with 0<=v<j.
+Then a=i*j*u+(i*v+s), with 0<=i*v+s<i*j. Both sides of (6) equal u.
+Consequently every positive recursive argument of the root a lies in Q(a).
+
+If q is in Q(a), then
+
+  floor(a/floor(a/q))=q.                                    (7)
+
+Proof. Write q=floor(a/k) and i=floor(a/q). The relation q*k<=a gives
+k<=i, so floor(a/i)<=floor(a/k)=q. Also q*i<=a gives q<=floor(a/i).
+Thus equality holds. In particular q->floor(a/q) is injective on Q(a).
+
+All q>B therefore have distinct cache addresses in
+1,...,floor(a/(B+1)). An array of length floor(a/(B+1))+1 suffices;
+no hash-table average-case assumption is needed. Values at most B come
+from the base prefix table. Memoized values are strictly positive, so a
+zero sentinel can denote an uncomputed cache cell. Each dependency is
+smaller than its parent, and each large quotient is evaluated once.
+
+The implemented scalar query uses separate cache arrays anchored at N
+and N-1. This avoids assuming that one root's address map works for the
+other root. Both arrays and all work for both roots are charged.
+
+5. TOTAL GROUP WORK AND STORAGE
+
+For a root a, large states q>B have distinct addresses i<=a/(B+1) and
+q=floor(a/i). A state's grouped recurrence has at most 2*sqrt(q) blocks.
+Writing m=floor(a/(B+1)), the total number of evaluated quotient blocks is
+
+  <=2*sum_{i=1}^m sqrt(a/i)
+  <=4*sqrt(a*m)
+  <=4*a/sqrt(B+1).                                         (8)
+
+The integral bound sum_{i=1}^m i^(-1/2)<=2*sqrt(m) gives the middle step.
+Roots already covered by the base table perform no recurrence blocks.
+For the two roots N and N-1, a convenient common upper bound is
+8*N/sqrt(B+1).
+
+Combining base construction with the two recurrences gives
+
+  O(B*log(B)+N/sqrt(B)) elementary arithmetic/index operations,
+  O(B+N/B+log(N)) live integer cells.                         (9)
+
+The logarithmic term allows the recursion stack; values and addresses
+have O(logN) bits, and S(q)<=q(q+1)/2. Thus (9) is an arithmetic-operation
+and integer-cell bound, not unit-cost unbounded arithmetic or a measured
+wall-time guarantee. A bit-cost analysis must charge division,
+multiplication, addition and indexing on these integers.
+
+The fixed rule B=min(N,2^ceil(2*b/3)), b=bit_length(N), has B=Theta(N^(2/3))
+as N grows. It yields O(N^(2/3)*logN) elementary operations and
+O(N^(2/3)) integer cells. A word-scale exact scalar has therefore been
+constructed without the previous linear-N enumeration. The exponential
+dependence on input bit length remains: N^(2/3) is about 2^(2*b/3).
+
+The direct totient prefix recurrence, quotient grouping, and sublinear
+summatory-function algorithms are established mathematics. This elementary
+implementation does not claim the more advanced space bounds in the
+literature. In particular, Lucas Augustus Brown, Computation of the Totient
+Summatory Function, arXiv:2506.07386 (2025), studies a different optimized
+construction with lower space requirements. That paper is context, not a
+claim that its algorithm was reproduced here.
+
+6. WHAT THE CONSTRUCTION DOES AND DOES NOT ESTABLISH
+
+The scalar recurrence is a distinct route from sparse graph construction.
+It need not materialize the unit set or the Boolean graph. This addresses
+the specific full-enumeration bottleneck of the previous counting program.
+It is not evidence of fast general RSA factorization, and a gain over the
+linear histogram does not establish a gain over general factoring methods.
+
+Formal Lean scope is tracked separately: generic quotient-block correctness
+is not, by itself, a formalization of the number-theoretic divisor identity,
+the entire totient implementation, its cache refinement, or this complexity
+bound. Numerical counts and timings must come from the retained experiment,
+with all base, query, verification, index and allocation costs stated.
+
+Paths forward: use the exact scalar evaluator as a reproducible reference
+for proposed implicit aggregation identities; investigate representations
+that avoid the N^(2/3)-scale base as well as the quotient states; and require
+a proved total-cost reduction before drawing any cryptographic-scale claim.

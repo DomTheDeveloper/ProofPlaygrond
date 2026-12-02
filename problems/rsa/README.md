@@ -1,8 +1,20 @@
 # RSA, factorization and cryptography
 
-## Algebraic sequences and exact compression
+## Cancellation before construction
 
-[Algebraic Sequences for Prime Products](papers/algebraic-sequences/) proves an exact cutoff sequence, its run-length compression, an eventually correct rational-polynomial family, and precise construction-cost distinctions. [PDF](papers/algebraic-sequences/paper.pdf) · [TeX](papers/algebraic-sequences/paper.tex) · [Lean core](lean/projects/algebraic-sequences/) · [Fixed checks](code/algebraic-sequences/) · [Exact records](artifacts/algebraic-sequences/). Existence and compression are proved. Follow-up notes add product-only XOR features through five bits on specified residue classes, 44 Lean theorems, and synthetic feature checks through 4096 product bits. A fast general constructor remains open.
+**[Cancellation Before Construction](papers/adjacent-quotient-cancellation/)** · [PDF](papers/adjacent-quotient-cancellation/paper.pdf) · [LaTeX](papers/adjacent-quotient-cancellation/paper.tex) · [Lean](papers/adjacent-quotient-cancellation/lean/AdjacentCancellation.lean) · [Evidence](papers/adjacent-quotient-cancellation/experiment/cancellation-results.json)
+
+Exact adjacent-floor cancellation removes the summatory base table. All 140 fixed counts pass independent verification; the largest 24-bit case takes 2.016831 ms versus 283.339535 ms for a fresh paired summatory baseline. The paper proves exact divisor-dependent work counts and a sharp square-root arithmetic bound for this evaluator on distinct semiprimes. This is classical divisor enumeration, with full costs and formalization limits stated.
+
+## Exact collision counts and constructive aggregation
+
+**[Beyond the Truth Table](papers/sparse-collision-graphs/)** · [PDF](papers/sparse-collision-graphs/paper.pdf) · [LaTeX](papers/sparse-collision-graphs/paper.tex) · [Sparse Lean](papers/sparse-collision-graphs/lean/SparsePrefix.lean) · [Quotient Lean](papers/sparse-collision-graphs/lean/QuotientBlocks.lean)
+
+A sparse constructor avoids the quadratic truth table and reproduces all 768 prior dense graphs, with 54 further order instances. A separate classical summatory-totient recurrence computes the scalar with O(N^(2/3) log N) arithmetic operations, including base construction. Full timing and storage accounting is retained. The bound remains exponential in input bit length; no fast general factorization is claimed. [Scalar experiment](papers/sparse-collision-graphs/scalar/) · [Sparse experiment](papers/sparse-collision-graphs/experiment/)
+
+**[Exact Binary Collision Graphs](papers/binary-collision-graphs/)** · [PDF](papers/binary-collision-graphs/paper.pdf) · [LaTeX](papers/binary-collision-graphs/paper.tex) · [Lean](papers/binary-collision-graphs/lean/BinarySplit.lean)
+
+The dense baseline: parity splitting, semantic residual merging, a blocked-order width theorem, and 768 fixed small graphs with full construction costs.
 
 ## Main papers
 

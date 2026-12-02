@@ -1,0 +1,499 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,hyperref}
+\setlength{\textwidth}{6.6in}
+\setlength{\oddsidemargin}{-0.05in}
+\setlength{\evensidemargin}{-0.05in}
+\setlength{\textheight}{9in}
+\setlength{\topmargin}{-0.4in}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{18pt}
+\setlength{\parskip}{0.2em}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\labelitemi}{$\bullet$}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+pdftitle={Cancellation Before Construction},pdfauthor={Dom the Developer},
+pdfsubject={Exact Differences and Quotient Endpoints}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\bits}{\{0,1\}}
+\numberwithin{equation}{section}
+\title{\textbf{Cancellation Before Construction}\\[0.55em]
+\large Exact Differences and Quotient Endpoints}
+\author{Dom the Developer}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+The difference between adjacent summatory-totient queries admits exact
+cancellation before either query is constructed. We prove a general
+floor-prefix difference identity and show that each constant-quotient
+block has at most one surviving term, at its right endpoint. This yields
+a streamed scalar recurrence with no summatory base table. We count its
+states, quotient blocks, and nonzero recursive edges exactly. Deterministic
+sorted-vector memoization gives a divisor-dependent bound and, by an
+elementary divisor estimate, $N^{1/2+o(1)}$ arithmetic/comparison work.
+For distinct semiprimes the specified evaluator uses exactly four states
+and six calls but still performs $\Theta(\sqrt N)$ arithmetic work.
+The identities expose classical divisor incidence; no novelty or
+competitive general-factoring claim is made. Bounded measurements and
+formal certificates are reported with their own scopes, including the
+independent verification cost.
+\end{abstract}
+
+\section{The difference to evaluate}
+For odd $N\ge1$, the earlier collision count is
+\[
+R_N(1)=\#\{(x,y):0\le x,y<N,\ x^2-y^2\equiv1\pmod N\}.
+\]
+For $N>1$, the invertible substitution $u=x-y$, $v=x+y$ takes this
+predicate to $uv=1$ in $\mathbb Z/N\mathbb Z$. A unit $u$ has exactly one
+inverse $v$, so $R_N(1)=\varphi(N)$. At $N=1$, the sole pair $(0,0)$
+gives the same equality with $\varphi(1)=1$.
+
+The preceding construction evaluated
+$S(N)-S(N-1)$, where $S(n)=\sum_{j=1}^n\varphi(j)$ and $S(0)=0$,
+using a fresh base and two quotient caches. Its elementary charged bound
+was $O(N^{2/3}\log N)$ arithmetic operations \cite{prior}. The present
+question is whether subtraction can happen \emph{before} those large
+summatory values are computed. The answer is exact, but its surviving
+terms carry divisibility information. The divisor identity used below
+is classical \cite{dlmf}; summatory-totient algorithms have a substantial
+existing literature \cite{brown}. The comparison here concerns specified
+implementations, not a state-of-the-art factoring benchmark.
+
+\clearpage
+\section{Universal cancellation and one surviving endpoint}
+Let $a(1),a(2),\ldots$ be any integer sequence and set
+$A(0)=0$, $A(t)=\sum_{j=1}^t a(j)$.
+
+\begin{theorem}[Adjacent floor-prefix difference]\label{thm:adjacent}
+For positive integers $n,k$,
+\begin{align}
+\left\lfloor\frac nk\right\rfloor-
+ \left\lfloor\frac{n-1}k\right\rfloor&=\ind_{k\mid n},\label{eq:jump}\\
+A(\lfloor n/k\rfloor)-A(\lfloor(n-1)/k\rfloor)
+ &=\begin{cases}a(n/k),&k\mid n,\\0,&k\nmid n.\end{cases}\label{eq:prefixjump}
+\end{align}
+\end{theorem}
+\begin{proof}
+Write $n=qk+s$ with $0\le s<k$. If $s>0$, then
+$n-1=qk+(s-1)$ and both quotients are $q$. If $s=0$, then
+$n-1=(q-1)k+(k-1)$ and the quotients are $q$ and $q-1$.
+This proves \eqref{eq:jump}; the prefix sums either agree or differ
+by the single term $a(q)$. If $k>n$, both quotients are zero.
+\end{proof}
+
+Fix a positive start $\ell\le n$ and set
+\begin{equation}
+q=\lfloor n/\ell\rfloor,\qquad r=\lfloor n/q\rfloor.
+\label{eq:block}
+\end{equation}
+Then $q>0$, $\ell\le r\le n$, and $\lfloor n/k\rfloor=q$ throughout
+$\ell\le k\le r$. Indeed, $q\ell\le n<(q+1)\ell$, while
+$qk\le qr\le n$ for $k\le r$. These bounds force the quotient.
+
+\begin{theorem}[One possible endpoint contribution]\label{thm:endpoint}
+In the block \eqref{eq:block}, the only possible divisor of $n$ is
+$r$, and it is a divisor exactly when $qr=n$. Consequently
+\begin{equation}
+\sum_{k=\ell}^{r}\bigl[A(\lfloor n/k\rfloor)-A(\lfloor(n-1)/k\rfloor)\bigr]
+=\ind_{qr=n}\,a(q).
+\label{eq:cancelblock}
+\end{equation}
+\end{theorem}
+\begin{proof}
+If $k$ in the block divides $n$, its quotient is $q$, so $n=qk$.
+Thus $k=n/q=r$ and $qr=n$. Conversely $qr=n$ makes the endpoint a
+divisor. Apply Theorem~\ref{thm:adjacent} to every term.
+\end{proof}
+The surviving coefficient is \emph{one}, not $r-\ell+1$. Every interior
+term vanishes. Starting at $\ell=2$ and advancing to $r+1$ partitions
+$\{2,\ldots,n\}$ into adjacent, disjoint blocks. Every step advances,
+so this construction terminates and covers the entire summation range.
+
+\clearpage
+\section{A direct scalar recurrence and its exact states}
+The classical identity
+\begin{equation}
+\sum_{d\mid m}\varphi(d)=m\label{eq:divisor}
+\end{equation}
+follows by partitioning $1,\ldots,m$ by $g=\gcd(a,m)$: for $d=m/g$,
+the corresponding $a/g$ are exactly the $\varphi(d)$ integers coprime to
+$d$. Summing and reindexing finite divisor pairs gives
+\[
+\frac{n(n+1)}2=\sum_{k=1}^n S(\lfloor n/k\rfloor).
+\]
+Separate $k=1$, subtract the identity for $n-1$, and extend its sum to
+$k=n$ using $S(0)=0$. The two cancellation theorems yield
+\begin{equation}
+\varphi(n)=n-\sum_{\substack{k\mid n\\k\ge2}}\varphi(n/k)
+          =n-\sum_{\text{blocks from }\ell=2}\ind_{qr=n}\varphi(q).
+\label{eq:recurrence}
+\end{equation}
+\begin{theorem}[Correctness and termination]\label{thm:recurrence}
+The streamed recurrence \eqref{eq:recurrence}, with $\varphi(1)=1$,
+computes the totient for every positive integer.
+\end{theorem}
+\begin{proof}
+Each surviving argument is $q=n/k$ for $k\ge2$, so $1\le q\le n/2$.
+Induction makes all recursive values correct, after which
+\eqref{eq:divisor} gives the result. Every block loop terminates and
+every recursive argument decreases.
+\end{proof}
+Let $D(N)$ be the positive divisors of $N$, and $t=\tau(N)=|D(N)|$.
+Preseed the base value and memoize every other state once.
+\begin{theorem}[Exact state and edge sets]\label{thm:states}
+The retained mathematical states are exactly $D(N)$. The number of
+nonzero recursive edges and total calls are
+\begin{equation}
+E(N)=\sum_{d\mid N}(\tau(d)-1),\qquad C(N)=E(N)+1.
+\label{eq:edges}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Every child divides its parent, hence divides $N$. Conversely every
+proper divisor $d$ occurs directly in the root expansion at $k=N/d$;
+the root itself is $N$. Each freshly computed state contributes one
+nonzero block per proper divisor. These give $E(N)$ edges and calls,
+in addition to the root call.
+\end{proof}
+Cache hits and base hits are parts of the call count, not new states.
+The set $D(N)$ is discovered by the computation and is never supplied.
+No summatory table, precomputed totient, or factorization enters this
+constructor. The classical identity has become an executable recurrence;
+the cost of locating its surviving terms remains to be counted.
+
+\clearpage
+\section{Exact block work and deterministic cache bounds}
+\begin{lemma}[Number of floor quotients]\label{lem:g}
+For $n\ge1$, put $m=\lfloor\sqrt n\rfloor$ and
+\begin{equation}
+g(n)=m+\left\lfloor\frac{n}{m+1}\right\rfloor.
+\label{eq:g}
+\end{equation}
+There are exactly $g(n)$ distinct positive quotients $\lfloor n/k\rfloor$,
+and $2m-1\le g(n)\le2m\le2\sqrt n$.
+\end{lemma}
+\begin{proof}
+Every $j\le m$ occurs: $k=\lfloor n/j\rfloor\ge j$ satisfies
+$jk\le n<j(k+1)\le(j+1)k$, forcing quotient $j$. Quotients greater
+than $m$ occur exactly for $k\le h=\lfloor n/(m+1)\rfloor$.
+These $h$ values are distinct: for $k<h$,
+$n\ge h(m+1)\ge h(h+1)\ge k(k+1)$, so
+$n/k-n/(k+1)\ge1$. The two sets are disjoint. Finally
+$m^2\le n<(m+1)^2$ gives $h\in\{m-1,m\}$.
+\end{proof}
+Starting at $k=2$ removes the unique quotient $n$. Thus the exact
+whole-construction block count is
+\begin{equation}
+G(N)=\sum_{d\mid N}(g(d)-1).
+\label{eq:G}
+\end{equation}
+The zero-block count is $G(N)-E(N)$. For reference, if
+$N=\prod_i p_i^{a_i}$, exponent counting gives
+$\sum_{d\mid N}\tau(d)=\prod_i (a_i+1)(a_i+2)/2$.
+The factorization in this analysis is not a constructor input.
+
+\begin{theorem}[Charged deterministic construction]\label{thm:cost}
+A streamed evaluator with a sorted-vector cache uses
+\begin{equation}
+O\!\left(G(N)+(E(N)+t)\log(t+1)+t^2\right)
+\label{eq:cost}
+\end{equation}
+arithmetic/comparison operations and $O(t+\log N)$ integer cells,
+where $t=\tau(N)$.
+\end{theorem}
+\begin{proof}
+Each block performs a constant number of arithmetic operations. Binary
+search costs $O(\log(t+1))$ comparisons per call or insertion search.
+The $t-1$ nonbase insertions can shift $O(t^2)$ records in total.
+No blocks are retained as a list. A proper divisor is at most half its
+parent, so stack depth is $O(\log N)$. Cache records plus stack frames
+give the storage bound. This argument assumes no average-case hashing.
+\end{proof}
+Since $G(N)\le2t\sqrt N$ and $E(N)\le t(t-1)$, the bound is
+$O(t\sqrt N+t^2\log(t+1))$. All arithmetic operands have $O(\log N)$
+bits; integer cells are not constant-bit storage.
+
+\begin{corollary}[Generic subpower divisor dependence]
+The constructor uses $N^{1/2+o(1)}$ arithmetic/comparison work and
+$N^{o(1)}$ integer cells.
+\end{corollary}
+\begin{proof}
+For any $\delta>0$, sufficiently large primes satisfy $p^\delta\ge2$,
+so $a+1\le2^a\le p^{\delta a}$. For each of the finitely many smaller
+primes, $(a+1)/p^{\delta a}$ is bounded over $a\ge0$. Multiplication
+gives $\tau(N)\le C_\delta N^\delta$, hence $\tau(N)=N^{o(1)}$.
+Substitute into \eqref{eq:cost}; the logarithmic stack is also subpower.
+\end{proof}
+
+\clearpage
+\section{Four states do not locate themselves}
+\begin{theorem}[Sharp bound on distinct semiprimes]\label{thm:semiprime}
+If $N=pq$ with distinct primes, the mathematical cache has four states,
+the evaluation makes six calls, and
+\begin{equation}
+G(N)=g(N)+g(p)+g(q)-3.
+\label{eq:semiprimeG}
+\end{equation}
+The specified constructor uses $\Theta(\sqrt N)$ arithmetic work and
+$O(1)$ integer cells on this input family.
+\end{theorem}
+\begin{proof}
+The divisor states are exactly $\{1,p,q,N\}$. Therefore
+$E(N)=(1-1)+(2-1)+(2-1)+(4-1)=5$, giving six calls. The three
+nonbase states are computed once and there are three base calls.
+Equation~\eqref{eq:G} gives \eqref{eq:semiprimeG}.
+Its upper bound is $2(\sqrt N+\sqrt p+\sqrt q)-3=O(\sqrt N)$.
+The root alone visits $g(N)-1\ge\lfloor\sqrt N\rfloor-1$ blocks,
+so this evaluator also takes $\Omega(\sqrt N)$ arithmetic work.
+The cache has four records and the stack has depth at most three;
+streaming and sorted lookup therefore use a constant number of cells.
+\end{proof}
+This lower bound concerns the stated evaluator. It is not a lower bound
+on all exact-count or factoring algorithms. Elementary long division
+and multiplication give an $O(\sqrt N\,b^2)$ bit-work upper bound for
+this constant-state family, where $b=\operatorname{bit\_length}(N)$.
+The constant number of integer cells still contains $O(b)$ bits.
+
+Only three root blocks survive, yet the constructor tests
+$\Theta(\sqrt N)$ boundaries to find them. A constant number of
+nonzero recursive branches does not imply constant construction work.
+The disappearance of the summatory base is a real change to this
+implementation; the boundary scan remains exponential in $b$.
+
+\subsection*{The exact obligation for skipping larger intervals}
+Summing Theorem~\ref{thm:adjacent} over any positive interval gives
+\begin{equation}
+\sum_{k=\alpha}^{\beta}
+ \bigl[A(\lfloor N/k\rfloor)-A(\lfloor(N-1)/k\rfloor)\bigr]
+=\sum_{\substack{k\mid N\\\alpha\le k\le\beta}}a(N/k).
+\label{eq:interval}
+\end{equation}
+If every $a(j)>0$, the left side vanishes exactly when the interval
+contains no divisor of $N$. This holds for $a=\varphi$, by positivity
+of every surviving summand. It characterizes a possible zero-skipping
+rule; it does not implement one or rule out a faster construction.
+
+A useful successor must evaluate such an aggregate, or an equivalent
+exact certificate, more cheaply than visiting its boundaries. Its
+preparation, representation, arithmetic, and intermediate storage must
+be charged. Renaming divisor absence as a zero test does not establish
+that reduction. The fixed experiments below test the present recurrence;
+they neither supply this missing aggregate nor predict random
+cryptographic-size key behavior.
+
+\clearpage
+\section{Retained paired experiment}
+The retained experiment covers \textbf{140 distinct odd inputs through
+24 bits}: all odd $N\le255$ and the same twelve
+extensions as the preceding scalar study. They are chosen small integers,
+not random RSA samples. Both methods receive only $N$ and finish before
+the independent histogram is built. All \textbf{140 inputs verified}. Numerical observations below come from
+\path{cancellation-results.json} in the \path{experiment/} directory.
+
+A fresh copy of the earlier summatory constructor is executed on each
+input; prior timing records are not substituted. Method order alternates,
+with 70 direct-first and 70 summatory-first cases. This is one paired
+observation per input, not a repeated or randomized performance study.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & Count & Direct first (ms) & Summatory first (ms) & Histogram (ms)\\
+\midrule
+253 & 220 & 0.011898 & 0.064297 & 0.032729\\
+64,507 & 64,000 & 0.144338 & 4.061503 & 20.989145\\
+99,991 & 99,990 & 0.134983 & 5.818002 & 21.593576\\
+1,022,117 & 1,020,096 & 0.527535 & 37.545987 & 324.005450\\
+16,777,207 & 16,769,016 & 2.016831 & 283.339535 & 8,358.464711\\
+\bottomrule
+\end{tabular}
+\caption{Selected cold method timings from the retained run. Direct was
+faster than the fresh summatory method on 139/140 inputs and faster than
+the histogram on 114/140. No universal timing claim follows.}
+\label{tab:times}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Largest direct input: stage & Milliseconds\\
+\midrule
+Initialization & 0.019069\\
+Cold count and memo construction & 1.997762\\
+\textbf{First answer} & \textbf{2.016831}\\
+Independent structural verification & 0.475547\\
+Independent histogram & 8,358.464711\\
+Pair and scalar comparison & 0.001542\\
+\textbf{First validated answer} & \textbf{8,360.958631}\\
+\bottomrule
+\end{tabular}
+\caption{The complete direct method ledger. Verification remains charged
+even though the histogram dominates the validated result.}
+\label{tab:ledger}
+\end{table}
+
+Each cold method timer begins before initialization and ends after its
+answer returns. The direct method constructs its memo while counting;
+the baseline pays for its threshold, complete base, both caches, and
+both queries. Process/interpreter startup, imports, input-list creation,
+receipt serialization, and postanswer diagnostics are outside per-case
+cold timers. The measured baseline import was 3.843555 ms, recorded
+separately. The largest baseline first answer was 283.339535 ms, including
+110.102769 ms base construction and 173.215012 ms for both queries.
+
+The histogram is physically built once per input but its full cost is
+charged to each hypothetical validated answer. Direct-specific structural
+checks are charged additionally. They verify sorted uniqueness, divisor
+state completeness, exact group and edge counts, and instrumentation
+identities after construction. All histogram references completed within
+the declared 128 MiB payload and periodically checked 60 s budgets.
+
+\clearpage
+\section{Work, retained storage, allocation, and reuse}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Direct logical counter & All 140 inputs & Largest input\\
+\midrule
+Calls & 823 & 6\\
+Base hits / filled-cache hits & 360 / 104 & 3 / 0\\
+Computed nonbase states & 359 & 3\\
+Retained states, including preseeded ones & 499 & 4\\
+Quotient blocks & 16,400 & 8,440\\
+Nonzero / zero blocks & 683 / 15,717 & 5 / 8,435\\
+Quotient divisions & 32,800 & 16,880\\
+Endpoint products / equality checks & 16,400 each & 8,440 each\\
+Lookup search / equality comparisons & 763 / 211 & 4 / 1\\
+Insertion search / equality comparisons & 592 / 107 & 5 / 1\\
+Shifted memo pairs / integer fields & 134 / 268 & 1 / 2\\
+Represented original terms & 18,059,876 & 16,785,396\\
+\bottomrule
+\end{tabular}
+\caption{Source-level counters, excluding separate memory probes.
+Represented terms are interval cardinalities, not performed evaluations.
+The 499 state records include a separate base record for every input.}
+\label{tab:work}
+\end{table}
+
+The fresh summatory baseline performs 902,313 base subtractions,
+97,516 prefix additions, and 597,507 quotient-block visits across the
+same inputs. At the largest input it performs 671,438 base subtractions
+and 498,578 quotient-block visits. Direct construction uses no such base;
+its sorted key and value vectors contain four entries each. Binary
+search, equality checks, insertion searches, and both shifted fields
+are explicitly counted. Neither constructor receives prime labels.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Largest input: storage measure & Direct & Fresh summatory\\
+\midrule
+Retained core array payload (bytes) & 64 & 528,392\\
+Additional diagnostic array payload (bytes) & 0 & 4,096\\
+Peak traced Python bytes & 1,300 & 1,058,956\\
+Current traced Python bytes & 1,204 & 536,528\\
+\bottomrule
+\end{tabular}
+\caption{Separate fresh constructor probes. Traced allocation is not
+process RSS or the complete verified-run peak.}\label{tab:space}
+\end{table}
+
+The fixed suite uses unsigned 64-bit constructor arrays and a 32-bit
+histogram. Payload excludes headers, slack, recursion, and metadata.
+Fresh traces include initialization, complete construction/query,
+diagnostics, and comparison. They exclude structural verification and
+the histogram's \textbf{67,108,828-byte} largest payload, whose time
+remains charged. Traced times of 0.059958 s and 6.010665 s include
+instrumentation overhead.
+
+A separate direct-only allocation sweep reused all 140 verified inputs.
+Its observed maximum was also \textbf{1,300 bytes}; this is a suite
+observation, not a general bound. Maximum core payload was 144 bytes
+at $N=225$ and maximum depth was six at $N=243$. The sweep took
+0.220070 s, with no repeated histogram, baseline, or structural checks;
+\path{experiment/memory-sweep.json} records its separate scope.
+
+One warm read of the largest cached scalar took 0.010746 ms; it is not
+a fresh construction or a new input. Main cases took 9.095773 s, both
+allocation probes 6.074783 s, and the overall preassembly total
+15.178870 s. These nested times exclude final JSON assembly/writing.
+
+\clearpage
+\section{Formal certificate, reproducibility, and paths forward}
+The module \path{lean/AdjacentCancellation.lean} proves the adjacent
+floor increment, the prefix identity for arbitrary nonnegative
+increments, endpoint localization, and exact collapse of each block.
+It also proves correctness of the actual endpoint fold and the complete
+endpoint routine, together with guard, function-evaluation, and call
+counters. The total adjacent-prefix difference is connected to that
+routine. The unchanged \path{QuotientBlocks.lean} supplies the previously
+certified quotient partition.
+
+The fresh Lean 4.19.0 receipt contains \textbf{16 new theorem declarations
+and 16 unchanged dependency declarations}, compiled with warnings as
+errors. The standard axioms \texttt{propext}, \texttt{Quot.sound}, and
+\texttt{Classical.choice} are audited. Choice is inherited through
+\texttt{Std}'s \texttt{Nat.succ\_div} in the adjacent-floor and increment
+chain; endpoint execution and counters do not depend on it. No custom
+axiom is declared.
+
+The fixed probe uses three increment functions, $n=0,\ldots,64$, and
+positive starts through $n+2$. It checks 6,630 sums, 17,502 block records,
+and 2,272 floor cases, including 64 zero-denominator cases under Lean's
+natural-division convention. There are \textbf{235,178 correlated result
+comparisons}, not independent trials. The actual fold totals are
+17,502 guards, 10,209 surviving function evaluations, 24,132 calls,
+and 137,280 original terms accounted for. Fresh compilation and checking
+took 5.690829 s before receipt assembly.
+
+\paragraph{The representation boundary.}
+The certified public endpoint routine first materializes the complete
+block list, then folds over it. Its fold counters exclude that prior
+construction. The separate Python routine streams blocks and memoizes
+totient states. Lean does not certify their implementation equivalence,
+the totient divisor identity, the full recursive cache, or the paper's
+asymptotic work and storage bounds. In particular, the constant-cell
+semiprime result is a written analysis of the streamed constructor,
+not a storage theorem about the materialized Lean block list.
+
+\paragraph{Reproduction.}
+The experiment and its fresh baseline copy are in \path{experiment/}
+and \path{reference/scalar/}. The fixed command is
+\texttt{python3 experiment/cancellation\_experiment.py}.
+The formal README gives the Lean 4.19.0 verifier command and exact
+scope. The complete source, retained JSON, compiler audits, and separate
+review/document receipts accompany this paper. Preparing the document
+reran no numerical experiment or Lean check.
+
+\paragraph{Paths forward.}
+Develop an exact interval aggregate that reduces the charged boundary
+scan; prove a fused implementation and its cache invariant; and compare
+new constructions using complete cold costs and independently verified
+counts. The current construction establishes neither a polynomial-time
+method in input bit length nor an advantage over general factoring.
+Its $O(N)$ reference verification remains part of the validated ledger.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions.
+Equation (27.5.4), $n=\sum_{d\mid n}\varphi(d)$.
+\url{https://dlmf.nist.gov/27.5#E4}.
+\bibitem{brown} Lucas Augustus Brown.
+\emph{Computation of the Totient Summatory Function}.
+\href{https://arxiv.org/abs/2506.07386}{arXiv:2506.07386}, 2025.
+\bibitem{prior} Dom the Developer.
+\emph{Beyond the Truth Table: Sparse Collision Graphs and Exact Quotient
+Aggregation}. December 2, 2026. Preserved baseline and formal sources in
+\href{https://github.com/DomTheDeveloper/math/pull/300}{GitHub PR\ \#300}.
+\end{thebibliography}
+\end{document}

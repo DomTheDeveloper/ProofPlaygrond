@@ -1,0 +1,770 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,hyperref}
+\setlength{\textwidth}{6.6in}
+\setlength{\oddsidemargin}{-0.05in}
+\setlength{\evensidemargin}{-0.05in}
+\setlength{\textheight}{9in}
+\setlength{\topmargin}{-0.4in}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{18pt}
+\setlength{\parskip}{0.2em}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\labelitemi}{$\bullet$}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+pdftitle={Exact Binary Collision Graphs},pdfauthor={Dom the Developer},
+pdfsubject={N-only Construction, State Merging, and Fully Charged Costs}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\numberwithin{equation}{section}
+\title{\textbf{Exact Binary Collision Graphs}\\[0.55em]
+\large N-only Construction, State Merging, and Fully Charged Costs}
+\author{Dom the Developer}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact, modulus-only construction for finite square-difference
+collision predicates using parity splitting and canonical layered binary
+diagrams. The construction is correct, but its full truth-vector preparation is
+explicitly exhaustive: it touches $4^b$ padded positions for $b$ bits per
+coordinate. We prove quadratic closure under splitting, injectivity of literal
+normalized coefficient states at specified depths, and an exact blocked-order
+cut width $K+1$ for distinct odd semiprimes. These are separate statements about
+different state models. A fixed experiment on all 128 odd moduli through 255
+checks six orders, complete truth functions, and independent histogram counts.
+Every tested interleaving uses more total states than a blocked order on each
+of the 46 distinct odd semiprimes. Lean verifies exact splitting and an
+uncompressed counting recursion; it does not certify the Python graph
+constructor or the rank theorem. All construction, counting, verification,
+index, and memory costs are kept visible. No efficient factor-recovery or
+cryptographic-size result is established.
+\end{abstract}
+
+\section{Question, model, and scope}
+For a positive integer $N$ and an integer shift $h$, define
+\begin{equation}
+ R_N(h)=\sum_{0\le x,y<N}\ind_{\,x^2-y^2\equiv h\pmod N}.
+ \label{eq:count}
+\end{equation}
+The computational question here is whether an exact recursive description
+can be merged into a useful finite graph, and what the construction actually
+costs. A description closed under substitution need not have few states;
+a small final graph need not be inexpensive to discover.
+
+Put $b=(N-1).\mathrm{bit\_length}()$ and $L=2^b$. The tested Boolean function is
+\begin{equation}
+ F_N(x,y)=\ind_{x<N}\ind_{y<N}
+          \ind_{\,x^2-y^2\equiv1\pmod N},\qquad 0\le x,y<L.
+ \label{eq:guard}
+\end{equation}
+Its sum is $R_N(1)$. For $N=1$, $b=0$ and the diagram consists of one true
+terminal. For larger tested moduli the input has $2b$ Boolean variables.
+
+The graph is layered: every path reads one declared variable at every layer.
+Equal ordered child pairs merge \emph{within} a layer; a node whose two children
+agree is retained. This convention makes multiplicity explicit. It differs
+from a fully reduced ordered binary decision diagram, which also removes such
+nodes. The standard decision-diagram framework and Shannon decomposition are
+background, not a novelty claim \cite{bryant1986,bryant2018}.
+
+All reported numerical results are bounded mathematical checks. The supplied
+constructor accepts the fixed moduli and declared orders, and receives no
+prime factors, totient, expected answer, or decomposition. The prime labels
+used for a separate theorem check are generated only after construction.
+
+\clearpage
+\section{Exact parity partitions and finite domains}
+For a nonnegative length $A$ and $\epsilon\in\{0,1\}$, let
+\[
+ n_\epsilon(A)=\left\lfloor\frac{A+1-\epsilon}{2}\right\rfloor,
+ \qquad n_0(A)=\lceil A/2\rceil,\quad n_1(A)=\lfloor A/2\rfloor.
+\]
+
+\begin{theorem}[Rectangle parity partition]\label{thm:parity}
+For a function $f$ into a commutative additive monoid and any nonnegative
+lengths $A,B$,
+\begin{equation}
+ \sum_{x<A}\sum_{y<B}f(x,y)
+ =\sum_{\epsilon,\delta\in\{0,1\}}
+   \sum_{u<n_\epsilon(A)}\sum_{v<n_\delta(B)}
+       f(2u+\epsilon,2v+\delta).
+ \label{eq:parity}
+\end{equation}
+All indices in finite sums are nonnegative integers.
+\end{theorem}
+\begin{proof}
+Every $x$ has a unique expression $x=2u+\epsilon$, with
+$\epsilon\in\{0,1\}$. The inequality $x<A$ is equivalent to
+$u<n_\epsilon(A)$. Applying the same unique decomposition to $y$ gives a
+bijection between the original rectangle and the disjoint union of the four
+displayed rectangles. Reindexing a finite sum along this bijection proves the
+identity. If a side is zero, both corresponding child lengths are zero and
+the same argument applies.
+\end{proof}
+
+The domain sizes are part of the state. For sides $2a+1$ and $2c+1$, the four
+child rectangles, in parity order $(0,0),(0,1),(1,0),(1,1)$, have dimensions
+\[
+ (a+1,c+1),\quad(a+1,c),\quad(a,c+1),\quad(a,c).
+\]
+An even side $2a$ instead gives two lengths $a$. The independent rule for
+each coordinate handles mixed parity without approximation.
+
+\begin{lemma}[Zero-guard padding]\label{lem:padding}
+If $A\le U$ and $B\le V$, and
+$g(x,y)=\ind_{x<A}\ind_{y<B}f(x,y)$ for a numerical function $f$, then
+\[
+ \sum_{x<U,y<V}g(x,y)=\sum_{x<A,y<B}f(x,y).
+\]
+\end{lemma}
+\begin{proof}
+Every original term appears once in the larger rectangle. Every other term
+has at least one zero guard and contributes zero.
+\end{proof}
+
+Padding therefore preserves \eqref{eq:count}; it does not make the additional
+assignments disappear from an exhaustive constructor. In \eqref{eq:guard}
+the full padded truth vector has $L^2=4^b$ positions, including zero entries
+outside the original rectangle.
+
+\begin{corollary}[Uncompressed work]\label{cor:work}
+A recursion that applies all four parity branches for $b$ levels on a
+$2^b$-by-$2^b$ square, and evaluates every resulting leaf, has exactly
+$4^b$ leaf evaluations and returns the sum of the original predicate.
+\end{corollary}
+\begin{proof}
+For $b=0$ there is one assignment and one leaf. Each further level produces
+four children of one smaller depth, so the leaf recurrence is
+$W(0)=1$, $W(b+1)=4W(b)$, giving $W(b)=4^b$. Applying
+Theorem~\ref{thm:parity} at every internal node proves equality of the sums.
+\end{proof}
+
+This is a correctness and exact-work statement for the uncompressed
+recursion. Any saving from merging must be justified separately. The Lean
+results described in Section~\ref{sec:lean} cover this recursion and its leaf
+counter, not a bound on the number of semantically distinct graph states.
+
+\clearpage
+\section{Quadratic closure and literal state growth}
+Let
+\[
+ Q(x,y)=Ax^2+Bxy+Cy^2+Dx+Ey+F
+\]
+have coefficients in $\Z/N\Z$, and let $B_N(Q;U,V)$ count its zeros on
+$0\le x<U$, $0\le y<V$. Substitution in Theorem~\ref{thm:parity} yields
+\begin{equation}
+ B_N(Q;U,V)=\sum_{\epsilon,\delta\in\{0,1\}}
+ B_N(Q_{\epsilon,\delta};n_\epsilon(U),n_\delta(V)),
+ \label{eq:quadraticrec}
+\end{equation}
+where $Q_{\epsilon,\delta}(u,v)=Q(2u+\epsilon,2v+\delta)$.
+
+\begin{lemma}[Coefficient closure]
+The six child coefficients are
+\begin{align}
+ A'&=4A,& B'&=4B,& C'&=4C,\notag\\
+ D'&=4A\epsilon+2B\delta+2D,&
+ E'&=2B\epsilon+4C\delta+2E,\notag\\[-0.4em]
+ F'&=A\epsilon+B\epsilon\delta+C\delta+D\epsilon+E\delta+F.
+ \label{eq:coeffs}
+\end{align}
+\end{lemma}
+\begin{proof}
+Expand each substituted monomial and collect terms. Since
+$\epsilon^2=\epsilon$ and $\delta^2=\delta$, the constant coefficient is the
+stated expression. Reduction modulo $N$ does not change the zero predicate.
+\end{proof}
+
+For $Q=x^2-y^2-h$ the child is
+$4u^2-4v^2+4\epsilon u-4\delta v+\epsilon-\delta-h$.
+Empty rectangles contribute zero, and a one-by-one rectangle contributes one
+exactly when its constant coefficient is zero modulo $N$. Every side larger
+than one shrinks to at most its ceiling half, so finite-domain recursion
+terminates. Closure and termination do not give a small state count.
+
+After $r$ low-bit splits, write $m=2^r$, $x=mu+a$, $y=mv+c$, with
+$0\le a,c<m$. The remaining side for an original length $U$ is
+\[
+ \left\lfloor\frac{U+m-1-a}{m}\right\rfloor.
+\]
+The square-difference polynomial becomes
+\begin{equation}
+ m^2u^2-m^2v^2+2ma\,u-2mc\,v+a^2-c^2-h.
+ \label{eq:depthpoly}
+\end{equation}
+
+\begin{theorem}[Literal normalized coefficient injectivity]
+Suppose $N$ is odd and $m=2^r\le N$. Normalize
+\eqref{eq:depthpoly} by multiplying every coefficient by the inverse of
+$m^2$ modulo $N$. The $m^2=4^r$ pairs $(a,c)$ give distinct normalized
+coefficient tuples. Starting from sides $N,N$, all these branches have
+nonempty domains.
+\end{theorem}
+\begin{proof}
+The normalized leading coefficients are $1,0,-1$; the two linear
+coefficients are $2a m^{-1}$ and $-2c m^{-1}$ modulo $N$.
+Both multipliers are units. Equal coefficient tuples therefore imply
+$a\equiv a'$ and $c\equiv c'\pmod N$. All representatives are in
+$[0,m)\subseteq[0,N)$, so the integer pairs agree. Also $a,c<N$, so
+$u=v=0$ belongs to every indicated branch. The case $N=1$, necessarily
+$r=0$, is the single tuple.
+\end{proof}
+
+This theorem concerns \emph{literal coefficient tuples}. Distinct tuples
+may define identical Boolean functions on their remaining finite domains;
+distinct functions may also have equal totals. It supplies no lower bound
+for all semantic diagrams or all scalar counting algorithms. In particular,
+replacing each shrinking child domain by a full residue square is invalid:
+for odd $N$, each map $u\mapsto2u+\epsilon$ is a residue permutation, so that
+replacement would count four full-domain copies.
+
+\clearpage
+\section{Canonical layered diagrams and exact counting}
+Fix an ordering $z_1,\ldots,z_d$ of the $d=2b$ Boolean input variables.
+At layer $i$, a prefix assignment to $z_1,\ldots,z_i$ leaves a Boolean
+function of the remaining $d-i$ bits. We call this its \emph{residual
+function}. A layered diagram has a root at layer zero, terminals at layer
+$d$, and two labeled outgoing edges from every nonterminal: bit zero and
+bit one. Both edges go to the next layer, even when they share a child.
+
+\begin{theorem}[Layerwise canonical construction]\label{thm:canonical}
+Merge equal terminal values at layer $d$. Inductively, at each earlier layer
+merge exactly the nodes with equal ordered pairs of child identifiers.
+The resulting reachable states at layer $i$ are in bijection with the
+distinct residual functions at that layer. For the fixed variable order
+and this layered convention, the diagram is canonical up to renaming
+identifiers within layers.
+\end{theorem}
+\begin{proof}
+At layer $d$, a function has no arguments and is its Boolean terminal value,
+so the claim holds. Suppose it holds at layer $i+1$. A residual function
+at layer $i$ is completely determined by its zero and one cofactors on
+$z_{i+1}$: on a first bit $e$, it returns the corresponding cofactor's
+value on the suffix. Thus two residual functions agree if and only if both
+ordered cofactors agree. By the inductive hypothesis this holds if and only
+if their ordered child identifiers agree. Layerwise interning therefore
+creates exactly one state per function. Every stored state arises from at
+least one prefix of the full truth vector and is reachable by that prefix.
+Induction gives the result and the stated uniqueness.
+\end{proof}
+
+For a state $v$, define its weight $C(v)$ by
+\begin{equation}
+ C(0)=0,\qquad C(1)=1,\qquad
+ C(v)=C(v_0)+C(v_1)\quad\hbox{at every nonterminal.}
+ \label{eq:weight}
+\end{equation}
+
+\begin{theorem}[Weighted count correctness]
+The weight of a state is the number of satisfying assignments to its
+remaining variables. In particular the root weight is $R_N(1)$.
+\end{theorem}
+\begin{proof}
+There is one empty suffix at a terminal, satisfying exactly when its value
+is one. At a nonterminal the suffix assignments partition into those
+starting with zero and those starting with one. Induction on the number
+of remaining variables makes their sizes $C(v_0)$ and $C(v_1)$, so their
+sum is \eqref{eq:weight}. Even if $v_0=v_1$, the two sets have different
+first bits and are disjoint. The contribution is then $2C(v_0)$, not
+$C(v_0)$. At the root, Lemma~\ref{lem:padding} identifies the padded count
+with \eqref{eq:count}.
+\end{proof}
+
+The implementation first constructs a dense truth vector, permutes it into
+the declared bit order, and repeatedly interns consecutive ordered pairs
+from the bottom upward. These passes inspect
+\[
+ 2^{d-1}+2^{d-2}+\cdots+1=2^d-1=4^b-1
+\]
+child pairs, irrespective of how small the final graph becomes. The
+interning dictionary is an implementation choice; this exact visit count
+does not assume a worst-case constant-time dictionary operation.
+
+If $w_i$ is the complete width of layer $i$, the reported retained state
+count is $S=\sum_{i=0}^{d}w_i$, including terminals. The number of edges
+with multiplicity is $E=2\sum_{i<d}w_i$. A weighted evaluation performs
+one addition per nonterminal state. Its integers are bounded by $2^d$;
+additions are not constant-time arithmetic at unbounded bit length.
+The full truth construction remains part of any first-answer cost.
+
+\clearpage
+\section{An exact rank formula for distinct odd semiprimes}
+Let $N=pq$ for distinct odd primes and consider the $N$-by-$N$ matrix
+\[
+ M_N(x,y)=\ind_{\,x^2-y^2\equiv1\pmod N}.
+\]
+Entries may be interpreted in any field. Let $S_N$ be the set of square
+residues, including zero, and set
+\[
+ T_N=\{t\in\Z/N\Z:t\in S_N,\ t-1\in S_N\},\qquad K_N=|T_N|.
+\]
+
+\begin{lemma}[Disjoint row supports]\label{lem:rows}
+The matrix has exactly $K_N$ distinct nonzero row types, and its rank over
+every field is $K_N$.
+\end{lemma}
+\begin{proof}
+A row with $x^2=t$ has support $Y_{t-1}=\{y:y^2=t-1\pmod N\}$.
+It is nonempty exactly when $t\in T_N$. Every such $t$ occurs as some
+$x^2$. Distinct $t$ yield disjoint nonempty supports, because $y^2$ has
+only one residue. Choose one coordinate in each support. In any linear
+combination of these row types, that coordinate isolates its row's
+coefficient. Hence the $K_N$ row types are linearly independent. Every
+row is one of these or zero, so they span the row space.
+\end{proof}
+
+For an odd prime $\ell$, write $\chi_\ell(-1)=1$ if $-1$ is a square
+and $-1$ otherwise. Thus its value is $1$ for $\ell\equiv1\pmod4$ and
+$-1$ for $\ell\equiv3\pmod4$.
+
+\begin{lemma}[Prime active residues]\label{lem:prime}
+The number $k_\ell$ of residues $t$ for which both $t$ and $t-1$ are
+squares modulo $\ell$ is
+\begin{equation}
+ k_\ell=\frac{\ell+2+\chi_\ell(-1)}4.
+ \label{eq:kprime}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $a(t)$ count the square roots of $t$ modulo $\ell$. It is one at zero,
+two at every nonzero square, and zero otherwise. Since two is invertible,
+$(x,y)\mapsto(x-y,x+y)$ bijects solutions of $x^2-y^2=1$ with pairs
+$uv=1$. There are $\ell-1$ such pairs. Grouping the original solutions
+by $t=x^2$ gives $\ell-1=\sum_t a(t)a(t-1)$.
+
+Each of the $k_\ell$ active terms is four except at the distinct boundary
+values $t=1$ and $t=0$. The first is always active with value two; the
+second is active with value two exactly when $-1$ is a square. There are
+$z=(3+\chi_\ell(-1))/2$ such exceptions. Therefore
+$\ell-1=4k_\ell-2z$, which rearranges to \eqref{eq:kprime}.
+\end{proof}
+
+\begin{theorem}[Semiprime rank]\label{thm:rank}
+For $N=pq$ as above,
+\begin{equation}
+ \rank M_N=K_N=
+ \frac{(p+2+\chi_p(-1))(q+2+\chi_q(-1))}{16}
+ >\frac{N}{16}.
+ \label{eq:rank}
+\end{equation}
+\end{theorem}
+\begin{proof}
+The Chinese remainder bijection identifies square residues modulo $pq$
+with independent square residues modulo $p$ and $q$. It also preserves
+subtraction by one. Consequently $T_N$ corresponds exactly to
+$T_p\times T_q$, so $K_N=k_p k_q$. Lemmas~\ref{lem:rows} and
+\ref{lem:prime} give the formula. Each numerator factor exceeds its
+corresponding prime, which proves the strict inequality.
+\end{proof}
+
+This rank is a restriction on a matrix representation. For example, an
+exact separable expansion $M_N(x,y)=\sum_{j=1}^s f_j(x)g_j(y)$ over a field
+requires $s\ge K_N$: all rows would otherwise lie in a span of fewer than
+$K_N$ functions. A restriction of this kind is not a general lower bound
+for computing the sum of all entries.
+
+\clearpage
+\section{The blocked-order cut: exactly \texorpdfstring{$K_N+1$}{K+1} states}
+We first account for the zero row, which contributes a state but no rank.
+
+\begin{lemma}[A zero row and a zero column]\label{lem:zero}
+For $N=pq$ with distinct odd primes, $M_N$ has a zero row and a zero column.
+It has exactly $K_N+1$ distinct row types and exactly $K_N+1$ distinct
+column types, including zero.
+\end{lemma}
+\begin{proof}
+There are $(\ell+1)/2$ square residues modulo an odd prime $\ell$,
+including zero: each nonzero square has precisely two opposite roots.
+By \eqref{eq:kprime},
+\[
+ \frac{\ell+1}{2}-k_\ell=\frac{\ell-\chi_\ell(-1)}4>0.
+\]
+Hence some local square $t$ has $t-1$ nonsquare. Choose $x$ modulo $p$
+with such a square, and any $x$ modulo $q$. The Chinese remainder theorem
+gives a global $x$; its row is zero because a solution $y$ would contradict
+the chosen local condition modulo $p$.
+
+For columns, a fixed value $s=y^2$ has support $\{x:x^2=s+1\}$.
+Its nonzero types correspond bijectively to $t\in T_N$ via $s=t-1$,
+and their supports are again pairwise disjoint. Locally there are only
+$k_\ell$ active square values $s$, fewer than $(\ell+1)/2$, so a square
+$s$ with $s+1$ nonsquare supplies a zero column by the same CRT argument.
+Together with Lemma~\ref{lem:rows}, these observations give both type counts.
+\end{proof}
+
+\begin{theorem}[Exact blocked cut]\label{thm:cut}
+Consider deterministic layered diagrams for the guarded predicate
+\eqref{eq:guard}, with every $x$ bit read before any $y$ bit. At the cut
+after all $x$ bits, at least $K_N+1$ reachable states are necessary.
+The canonical layered construction has exactly $K_N+1$ states there.
+The same assertion holds with $x$ and $y$ exchanged.
+\end{theorem}
+\begin{proof}
+After $x$ is read, the residual function of $y$ is its guarded matrix row.
+For $x<N$, padding with $y\ge N$ appends zero columns and preserves all
+distinctions among original rows. For $x\ge N$, the residual function is
+zero, a type already present by Lemma~\ref{lem:zero}. Thus precisely
+$K_N+1$ different residual functions occur.
+
+If two distinct residual functions reached the same state, every future
+$y$ assignment would follow the same transitions and receive the same
+answer, a contradiction. The lower bound follows. Conversely,
+Theorem~\ref{thm:canonical} places exactly one state at this cut for each
+residual function, proving equality. For the reversed block order,
+replace rows by columns and apply Lemma~\ref{lem:zero}.
+\end{proof}
+
+The ordering of bits \emph{within} each block does not affect this cut
+argument. The model assumes that the current state is all retained
+information and that future transitions read only the remaining bits.
+Rereading the first coordinate or retaining external information about
+its prefix changes the model.
+
+For $b=\lceil\log_2N\rceil$ and odd $N>1$, $N>2^{b-1}$, so
+Theorem~\ref{thm:rank} implies a cut width greater than
+$2^{b-5}+1$. This is an exponential lower bound in $b$ for these
+\emph{blocked orders}, derived from the proof rather than from the data.
+It does not cover interleaved orders, arbitrary representations, or
+algorithms that compute only a scalar total. High matrix rank alone does
+not make that total difficult: an identity matrix has full rank and an
+immediate entry sum.
+
+The proof-derived cut widths for $N=15,35,143,253$ are respectively
+$3,5,13,19$. Section~\ref{sec:experiment} checks the theorem on the fixed
+bounded semiprime subset after construction has finished.
+
+\clearpage
+\section{Fixed experiment and complete verification}\label{sec:experiment}
+The retained experiment uses every odd modulus $N=1,3,\ldots,255$.
+These are \textbf{128 mathematical inputs}, each represented in six
+orders, giving \textbf{768 order instances}. These encodings and their
+cross-checks are not independent samples. The release contains one
+retained correctness run, with descriptive timings rather than repeated
+speed measurements.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{4.5in}@{}}
+\toprule
+Order & Exact variable sequence \\
+\midrule
+$x$ then $y$ & All $x$ bits from most significant to least, then all $y$ bits likewise.\\
+$y$ then $x$ & The same two bit blocks in reverse coordinate order.\\
+Interleaved LSB & $x_0,y_0,x_1,y_1,\ldots,x_{b-1},y_{b-1}$.\\
+Interleaved MSB & Interleaved pairs in descending bit position.\\
+Middle-out & Positions sorted by $|2j-(b-1)|$, ties by smaller $j$; $x_j$ then $y_j$.\\
+Outside-in & Positions $0,b-1,1,b-2,\ldots$, without repeats; $x_j$ then $y_j$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each $N$, the constructor allocates a zeroed $4^b$-byte truth vector.
+It visits each of the $N^2$ valid coordinate pairs and writes the exact
+congruence predicate; padded invalid assignments remain zero. The same
+natural-order truth vector is physically reused for the six orderings.
+Every order is checked to be a permutation of all $2b$ input variables.
+Rearrangement and graph compilation are separately measured.
+
+The compiled graph is expanded back into its \emph{complete ordered truth
+vector}. Byte equality with the reordered predicate checks every output
+assignment, including padded zeros. Separately, an N-only reference forms
+\[
+ A_N(t)=\#\{x<N:x^2\equiv t\pmod N\},\qquad
+ R_N(1)=\sum_{t=0}^{N-1}A_N(t)A_N(t-1\bmod N).
+\]
+The identity follows by grouping ordered pairs according to $t=x^2$.
+This reference uses a histogram and cyclic correlation, independently of
+the diagram's transitions and weighted recursion. All six root counts
+must equal it.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Coverage or operation & Exact total \\
+\midrule
+Distinct moduli / order instances & 128 / 768\\
+Distinct padded $(N,x,y)$ assignments & 4,793,489\\
+Valid-domain pair predicate evaluations & 2,796,160\\
+Truth-vector zero initializations & 4,793,489\\
+Truth assignments compared across orders & 28,760,934\\
+Compilation child-pair visits across orders & 28,760,166\\
+Independent histogram source visits / products & 16,384 / 16,384\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only after all construction and count comparisons have finished does a
+separate bounded label generator enumerate the distinct odd semiprimes in
+this range. There are \textbf{46}. Their generated prime labels are used
+solely to evaluate \eqref{eq:rank} and check both blocked cuts against
+$K_N+1$. All 92 cut comparisons pass. This ordering of work prevents the
+rank formula or factor labels from serving as constructor input.
+
+The JSON record retains the complete width vector, state and edge counts,
+count additions, child-pair visits, stage timings, and validation totals
+for every order instance. It does not embed dense truth tables.
+
+\clearpage
+\section{Observed state counts and ordering effects}
+Table~\ref{tab:states} reports total reachable layer states, including
+terminals. The two populations are displayed separately. Maximum columns
+refer to maxima within their stated population, not to asymptotic bounds.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{All 128 odd moduli}&\multicolumn{3}{c}{46 distinct odd semiprimes}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Order & Sum & Median & Max & Sum & Median & Max\\
+\midrule
+$x$ then $y$ &27,183&186&523&9,351&205.5&345\\
+$y$ then $x$ &27,223&192.5&512&9,619&218&358\\
+Interleaved LSB &42,277&323&682&16,178&367&680\\
+Interleaved MSB &43,213&329&714&16,462&372&672\\
+Middle-out &43,588&327.5&714&16,690&370&663\\
+Outside-in &43,657&333&698&16,622&391.5&653\\
+\bottomrule
+\end{tabular}
+\caption{Saved state-count observations. The same modulus occurs in all six orders.}
+\label{tab:states}
+\end{table}
+
+On every one of the 46 semiprimes, each of the four interleavings has
+strictly more total states than the better blocked order. The $x$-then-$y$
+order attains the minimum in 37 cases and the reverse order in 12, with
+three ties: 34 exclusive wins, nine exclusive wins, and three shared wins.
+This finding concerns these six orders and this range. It proves neither
+that a blocked order is globally optimal nor that interleaving must be
+asymptotically worse.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/layer-widths-253.pdf}
+\caption{All recorded layers for $N=253$. The blocked cut follows eight
+input bits and has 19 states in both blocked orders. Total state count
+sums the whole profile, including its two terminals.}
+\label{fig:widths}
+\end{figure}
+
+At $N=253$, all six orders count 220 solutions, after truth construction
+on 65,536 padded positions. Their total states are respectively
+$306,318,680,672,663,653$; their peak widths are
+$43,48,150,140,140,142$. The cut formula gives
+$K_N=18$ and width 19. A low cut at one layer is not the same quantity
+as either peak width or total state count.
+
+The largest all-modulus state count is 714, attained by interleaved MSB
+at $N=251$ and middle-out at $N=241$. Among semiprimes the largest is
+680 for interleaved LSB at $N=253$. Complete widths and all ties remain
+available in the raw record; no extrapolation from these extrema is used.
+
+\clearpage
+\section{Fully charged costs and allocation scope}\label{sec:costs}
+The first-answer ledger is
+\begin{align*}
+ T_{\rm first}={}&T_{\rm setup}+T_{\rm truth}+T_{\rm reorder}
+                  +T_{\rm compile}+T_{\rm online},\\
+ T_{\rm validated}={}&T_{\rm first}+T_{\rm expand/check}
+                  +T_{\rm reference}+T_{\rm compare}.
+\end{align*}
+Although truth construction is shared physically among six orders of one
+modulus, each hypothetical first answer is charged for it once. The setup
+charge conservatively includes creation of all six order lists. The
+scalar comparison charge includes comparison of all six order counts.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+$N=253$, $x$ then $y$: recorded stage & Milliseconds\\
+\midrule
+Setup &0.017136\\
+Truth construction &6.851870\\
+Order rearrangement &5.739993\\
+Graph compilation &8.569619\\
+Weighted online count &0.013770\\
+\midrule
+First answer, fully charged &\textbf{21.192388}\\
+Full reconstruction and truth equality &0.074803\\
+Independent histogram construction &0.029685\\
+All-order scalar comparison &0.001212\\
+First validated answer &\textbf{21.298088}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This graph has 306 retained states, including two terminals, and 608
+edges with multiplicity. The $0.013770$ ms online evaluation is meaningful
+only for an already constructed index. It does not replace the
+$21.192388$ ms first-answer cost. The independent histogram reference
+also illustrates that this exhaustive graph construction is not an
+improvement over the direct $O(N)$-operation histogram method. In these
+operation counts, modular arithmetic and integer arithmetic must still
+be charged at their actual bit costs.
+
+For repeated evaluations of the \emph{same} compiled
+$N$/predicate/order, an average ledger can divide the once-paid
+construction cost plus all later evaluation and verification costs by
+the number of evaluations. It cannot reuse that preprocessing for a new
+modulus. The raw physical case-wall time divided by six is merely a
+batch average across six orderings, not such an amortization claim.
+
+The retained main cases took 7.179727 s before label checks. The later
+label/rank stage took 0.510780 ms. A separate allocation stage took
+414.125687 ms; overall time before result assembly was 7.598436 s.
+These are nested stage measurements from one run. JSON assembly,
+encoding, and file writing lie outside the stated overall measurement.
+
+\paragraph{Separate peak-allocation probe.}
+At $N=255$, interleaved MSB was selected as the largest-state order
+\emph{at that modulus}: 537 states, 535 nonterminals, two terminals,
+1,070 edges, peak width 97, and ten equal-child nodes. Fresh truth
+construction, rearrangement, compilation, counting, and full expansion
+were traced together. Python reported \textbf{973,938 peak traced bytes}
+and 233,587 current traced bytes at the reading; both truth vectors,
+the graph, and the expanded vector were then alive. Batch records and
+the scalar reference existed outside tracing. This is not RSS, native
+allocation total, or a maximum over all moduli and orders. Tracing
+callback time was 409.188494 ms and is not a normal-speed benchmark.
+
+\clearpage
+\section{Lean guarantees and executable comparison scope}\label{sec:lean}
+The new module \texttt{BinarySplit.lean} contains \textbf{24 audited
+theorems}. It imports unchanged copies of \texttt{CollisionProfile.lean}
+and \texttt{SquareHistogram.lean}, which contain \textbf{52 dependency
+theorems}. The recorded verification uses Lean 4.19.0 with Std, a fresh
+isolated import directory, and warnings treated as errors. Audits allow
+only \texttt{propext} and \texttt{Quot.sound}; no admitted theorem or
+custom axiom is accepted.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.85in}p{3.35in}@{}}
+\toprule
+Principal interface & Certified statement\\
+\midrule
+\texttt{rectangleSum\_four\_parities} & Exact four-parity partition, including arbitrary side lengths.\\
+\texttt{rectangleGuard\_padding} & Extending a zero-guarded rectangle preserves its sum.\\
+\texttt{power\_two\_padding} & Padded square sum equals the independent shifted collision count.\\
+\texttt{binaryCount\_duplicate\_children} & Equal child functions still contribute twice.\\
+\texttt{binaryCollisionCount\_correct} & The executable bit recursion returns the collision count.\\
+\texttt{binaryCollisionCount\_work} & Its actual leaf counter equals $4^{\rm bits}$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These interfaces certify exact splitting and an uncompressed recursive
+evaluator. The formal artifact does \emph{not} refine Python's
+layerwise hash-consing into Lean, and the matrix-rank and blocked-cut
+proofs in Sections 5--6 are mathematical proofs in this note, not
+Lean-certified theorems. Nor does the module prove compact intermediate
+state growth, polynomial bit complexity, or performance at
+cryptographic input sizes.
+
+The executable comparison record covers moduli 1 through 32. Its 592
+distinct collision inputs contain 528 canonical cyclic classes and 64
+extra noncanonical shifts that repeat those classes. Four count
+constructions and one leaf counter are checked for each input.
+Additional fixed families check rectangle partition, one-dimensional
+parity, and duplicate-child behavior.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Family & Input instances & Compared scalars\\
+\midrule
+Four collision counts per input &592&2,368\\
+Leaf counter per collision input &592&592\\
+Rectangle identities, two outputs &169&338\\
+One-dimensional parity, two outputs &65&130\\
+Duplicate-child identities, two outputs &6&12\\
+\midrule
+Total scalar comparisons &&\textbf{3,440}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All compared scalars agree with independent Python integer sums. The
+collision reference visits 11,440 residue pairs. The 3,440 figure is a
+count of compared outputs, not independent mathematical samples; several
+outputs deliberately certify the same input by different constructions.
+Likewise the Lean cases and the graph experiment have separate scopes
+and are not combined into a larger independent-sample claim.
+
+All fresh compilation and execution steps returned zero. Source hashes
+were identical before and after verification. The recorded verification
+elapsed time, 8.694429 s before receipt assembly, includes compiler work
+and is not a graph-counting timing comparison.
+
+\clearpage
+\section{Reproduction, conclusions, and remaining obligation}
+The accompanying files preserve a complete audit path:
+\begin{itemize}
+ \setlength{\itemsep}{0.1em}\setlength{\parsep}{0pt}
+ \item \texttt{experiment/diagram\_experiment.py} is the fixed bounded
+ constructor and verifier; it accepts no arbitrary-target command-line input.
+ \item \texttt{experiment/diagram-results.json} contains every layer width,
+ graph size, exact operation counter, and measured stage for the retained run.
+ \item \texttt{lean/BinarySplit.lean} and its two dependency modules give
+ the formal statements. \texttt{lean/theorems.tsv} and the audit text files
+ expose the theorem and axiom checks.
+ \item \texttt{lean/binary-values.json} holds the executable outputs;
+ \texttt{lean/binary-verification.json} holds the verification receipt.
+ \item \texttt{figures/make\_figure.py} plots the saved $N=253$ data;
+ it does not run another counting experiment.
+ \item \texttt{verification/document-checks.json} records compilation,
+ extraction, font, layout, and page-by-page visual checks for this document.
+\end{itemize}
+
+From the package directory the fixed experiment can be run with
+\begin{quote}\ttfamily\small
+python3 experiment/diagram\_experiment.py
+\end{quote}
+and the formal executable comparison with
+\begin{quote}\ttfamily\small
+python3 lean/compare\_binary.py --lean /path/to/lean-4.19.0/bin/lean
+\end{quote}
+The only comparison option chooses the compiler; the input families are
+fixed. A rerun changes timestamped and timed receipts, so the supplied
+JSON files are the source of the numerical observations in this paper.
+The Python constructor uses the standard library. Figure reproduction
+additionally uses Matplotlib; the supplied PDF figure needs no such
+dependency for viewing or paper compilation.
+
+The remaining obligation is an explicit N-only construction with proved
+useful bounds on \emph{total} preprocessing, intermediate states,
+evaluation, and memory, together with a correctness proof matched to
+its implementation. A cheap lookup after exhaustive preparation or a
+finite ordering preference does not discharge that obligation. The current
+procedure enumerates $4^b$ truth positions and does not improve on the
+direct histogram. This package contains no factor-recovery routine,
+cryptographic-size trial, global ordering optimality claim, or
+external-publication claim.
+
+\begin{thebibliography}{9}
+\bibitem{bryant1986}
+Randal E. Bryant.
+\newblock Graph-Based Algorithms for Boolean Function Manipulation.
+\newblock \emph{IEEE Transactions on Computers}, C-35(8):677--691, 1986.
+\newblock \href{https://doi.org/10.1109/TC.1986.1676819}{doi:10.1109/TC.1986.1676819}.
+
+\bibitem{bryant2018}
+Randal E. Bryant.
+\newblock Binary Decision Diagrams: An Algorithmic Basis for Symbolic Model Checking.
+\newblock Author manuscript for \emph{Handbook of Model Checking}, 2018.
+\newblock \url{https://www.cs.cmu.edu/~bryant/pubdir/hmc-bdd18.pdf}.
+\end{thebibliography}
+These references support the standard decision-diagram framework. The
+scoped arithmetic proofs, retained experiment, and formal verification
+claims are stated and checked separately in this package.
+
+\end{document}

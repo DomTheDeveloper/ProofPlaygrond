@@ -1,0 +1,122 @@
+SPARSE PREFIX COUNTING AND CANONICAL COLLISION GRAPHS
+By Dom the Developer
+
+Scope. These are exact finite mathematical results, not a factor-recovery routine or cryptographic-size experiment. The unit parameterization and binary cofactor principles are classical; no novelty claim is made. Enumeration, construction, queries, and verification have separate costs.
+
+1. UNIT PARAMETERIZATION
+
+Let N be positive and odd. Let U_N be its units, represented in 0,...,N-1. For u in U_N, let v=u^{-1} mod N and t=2^{-1} mod N. Define
+ x(u)=t(u+v) mod N, y(u)=t(v-u) mod N.                         (1)
+
+Theorem. This is a bijection from U_N to the ordered residue pairs satisfying x^2-y^2=1 mod N.
+
+Proof. The formulas give x-y=u and x+y=v, so their product is uv=1. Conversely, a solution gives u=x-y and v=x+y with uv=1. Thus u is a unit and v its unique inverse. Invertibility of two then uniquely recovers (1). Both compositions are identities. At N=1, the one canonical residue u=0 corresponds to the one pair (0,0); all assertions reduce to the trivial one-element case.
+
+No prime factors are needed for this construction. For odd N>1, t=(N+1)/2. A Euclidean/Bezout computation obtains the gcd and an inverse when the gcd is one: au+cN=1 implies a mod N is an inverse. Scanning all N candidate residues and applying (1) at the units emits every accepted pair once. The number emitted is k=|U_N|=phi(N). This does not evaluate k without enumeration.
+
+2. ARBITRARY BIT PREFIXES
+
+Put b=ceil(log_2 N), with b=0 for N=1, and d=2b. Encode the canonical coordinates using b bits each, in any chosen permutation pi of the d coordinate-bit positions. Let w_pi(u) be the resulting d-bit word. The accepted-word set W={w_pi(u):u in U_N} has k distinct members, by the bijection and the injectivity of coordinate encoding. It is precisely the support of
+ [x<N][y<N][x^2-y^2=1 mod N]
+on the full padded bit domain.
+
+For every prefix s of length i, its exact number of satisfying completions is
+ C_i(s)=sum_{u in U_N} [prefix_i(w_pi(u))=s].                  (2)
+The summand can equivalently be written as the product of the i indicators imposing the declared bits on x(u) and y(u).
+
+Proof. Restrict the bijection in Section 1 to those accepted assignments that have the specified prefix. Each qualifying unit contributes once, and every qualifying assignment is obtained. Therefore the two cardinalities agree.
+
+In particular,
+ C_i(s)=C_{i+1}(s0)+C_{i+1}(s1), i<d,                         (3)
+because the two sets of completions are disjoint and exhaust the completions of s. At depth d the count is the membership indicator of W. At the empty prefix it is k=phi(N). The construction and identity apply to every fixed bit order, not just a contiguous-coordinate or interval constraint.
+
+3. SPARSE PREFIX BOUNDS
+
+For any set W of k distinct d-bit words, define
+ P_i={prefix_i(w):w in W}, n_i=|P_i|, 0<=i<=d.
+Then
+ n_i<=min(2^i,k).                                            (4)
+
+Proof. There are only 2^i possible prefixes, and the prefix map from W onto P_i is surjective. These give the two bounds independently. If k>0, n_0=1 and n_d=k; if k=0 all n_i are zero.
+
+Every prefix outside P_i has the same identically zero residual function. Thus there is at most one zero residual per layer; it is reachable exactly when n_i<2^i. If w_i is the number of distinct residual functions at layer i, then
+ w_i<=n_i+[n_i<2^i]<=min(2^i,k)+1.                            (5)
+For the total reachable state count S,
+ S<=sum_{i=0}^d min(2^i,k)+(d+1).                             (6)
+For k>0 the zero residual is absent at layer zero, improving the additive term by one.
+
+Set
+ B(d,k)=sum_{i=0}^{d-1} min(2^i,k).
+The number of nonempty parent prefixes is at most B(d,k), and processing the zero residual at most once per nonterminal layer adds at most d. Thus unique-parent visits are bounded by
+ B(d,k)+d.                                                   (7)
+The graph has at most B(d,k)+k+d+1 states and at most 2(B(d,k)+d) edges with multiplicity.
+
+For 1<=k<=2^d put m=ceil(log_2 k). Splitting the sum at m gives
+ B(d,k)=2^m-1+(d-m)k.                                        (8)
+This includes k=1, k=2^d, and d=0. Set B(d,0)=0. Consequently B(d,k)<=dk, and B(d,k)=O(k(1+d-log_2 k)) for k>=1.
+
+4. CANONICAL SPARSE CONSTRUCTION
+
+A prefix is encoded as its integer in the chosen reading order. At depth d, store only accepted words, mapped to the true terminal; a missing word means false. Given the sparse child map at layer i+1:
+ a. Group each stored prefix a by parent floor(a/2) and side a mod 2.
+ b. For each represented parent, take the two child identifiers; a missing side means the common zero residual of layer i+1.
+ c. Intern each ordered child pair within layer i.
+ d. Store only the represented parent prefixes in the next sparse map.
+
+The represented parents are exactly P_i, and each has at least one nonempty child. No dense map of all 2^i possible prefixes is required.
+
+Theorem. The reachable sparse graph is isomorphic, up to renaming identifiers within layers, to the canonical layered graph built from the complete dense truth vector for the same variable order.
+
+Proof. At depth d both constructions assign the same Boolean value to every word. Suppose the residuals agree at layer i+1. The residual at any prefix s of length i is uniquely determined by the ordered pair of its zero and one cofactors. For a stored prefix the sparse child lookups give exactly those two cofactors, with a missing child correctly replaced by the zero residual. For an absent prefix both cofactors, and its entire residual, are zero. Two residual functions agree exactly when their ordered cofactors agree. Therefore interning the sparse ordered pairs merges precisely the same equivalence classes as the dense construction. Induct up to the root. Nonempty prefixes are reachable along their own prefix paths. The zero residual is reachable exactly at the layers containing some empty prefix. The resulting reachable states and transitions coincide.
+
+Zero-state implementation detail. A precreated zero chain can contain unreachable states, for example a zero root state when k>0. To claim the same graph size as the dense constructor, either retain zero at layer i only when n_i<2^i or prune unreachable precreated zero states. A missing child denotes zero at the correct remaining arity; an untyped early terminal is not the same strictly layered graph.
+
+Equal-child nodes retain both edges. Their completion count is twice their child's count, because assignments whose next bits are zero and one are disjoint even when their remaining truth functions agree.
+
+5. ACTUAL COMPILATION WORK AND STORAGE
+
+The exact number of nonempty-parent records processed is sum_{i<d} n_i, bounded by B(d,k). Zero handling adds at most d parent records. Grouping also visits child-prefix keys, whose total is
+ sum_{i=1}^d n_i=sum_{i=0}^{d-1} n_i+k-[k>0]
+and hence at most B(d,k)+k. A B-parent bound must not be reported as B total machine operations: both grouping and interning passes are charged.
+
+At one stage the old and new prefix maps have at most n_{i+1}+n_i<=2k entries. Grouping work maps add only a constant-factor number of entries, and the old map can be discarded. Thus O(k) live prefix records suffice in addition to the retained graph. Unit enumeration can insert encoded words directly into the leaf map; a separate retained coordinate-point list is not required.
+
+These are record and visit bounds. Prefix keys may have d bits, and graph identifiers and counters also have finite bit lengths. Dictionary operations, allocation, comparisons, encoding, graph-node writes, and reachability handling must be charged. Hash interning is not a proof of worst-case constant-time operations. A deterministic map may instead be used with its search/comparison cost included.
+
+For the unit construction k<=N and d=2 ceil(log_2 N), so the sparse-parent bound is O(N log N) logical visits. The old dense truth table has 4^b positions, and for N>1,
+ N^2<=4^b<4N^2.
+Thus the exhaustive construction domain is reduced. The enumeration and arithmetic costs remain separate, and these bounds are still exponential in the input bit length.
+
+6. THE N-ONLY COST LEDGER
+
+A direct implementation scans N residues, tests their unit status, and obtains inverses. If G(b) is the cost of a unit/inverse computation on b-bit inputs and A(b) bounds the remaining modular coordinate arithmetic, this stage costs at most
+ N G(b)+k A(b),
+with word encoding charged separately. This explicitly retains both N candidate visits and k emitted accepted words.
+
+After sparse compilation, weighted counting uses one addition per retained nonterminal. A prefix query follows its i labeled edges and returns the completion count of the reached state. All prefix queries share the same graph, but compilation and weight preparation are paid first.
+
+The ledger is
+ T_first=T_setup+T_enumerate+T_encode+T_compile+T_count,
+ T_validated=T_first+T_verify.
+Index and peak storage include the graph, live maps, arithmetic workspace, any separately retained accepted words, and verification data.
+
+A bounded check against the previous dense constructor or a full expansion of all assignments can itself require 4^b work. This remains a valid independent verifier but must be recorded separately and included in a first-validated-answer measurement. It is not part of the sparse-construction bound and cannot disappear from the experimental wall time.
+
+An index may be reused for the same N, predicate, and variable order. A different modulus needs its own construction. Cheap repeated lookups do not remove preparation cost.
+
+7. SCALAR CANCELLATION AND THE NEXT CRITERION
+
+The bijection avoids testing all N^2 coordinate pairs when constructing the accepted set. Sparse compilation then avoids the complete padded truth vector. This is a constructive improvement over the previous dense graph builder.
+
+For the root scalar, however, (2) at the empty prefix is exactly
+ R_N(1)=|U_N|=phi(N).
+Enumeration has already determined k before the graph is built. Counting the graph returns the same k and supplies no additional scalar cancellation. For the sole query R_N(1), the unit counter already gives the graph's answer. The graph adds utility for exact prefix queries and representation studies.
+
+For distinct odd primes N=pq,
+ k=(p-1)(q-1)>=4N/9.
+Thus explicitly emitting every accepted word costs Omega(N) output operations for this family, even without a balance assumption. This is a restriction on explicit materialization, not on arbitrary implicit counting methods.
+
+Further scalar progress needs compression before all candidate units or accepted words are enumerated. A useful precise criterion is an N-computable implicit block representation whose exact prefix-contribution counts close under splitting or aggregation, together with proved bounds on constructing blocks, computing weights, determining zero contributions, intermediate state, and arithmetic. Its empty-prefix count must come from that representation rather than a scan that has already counted all units.
+
+A small final graph, a sparse accepted-word list, and cheap postprocessing queries are different achievements. These proofs establish sparse N-only construction and equality with the dense canonical graph. They do not establish a polynomial-in-log(N) constructor or scalar evaluator.
+
