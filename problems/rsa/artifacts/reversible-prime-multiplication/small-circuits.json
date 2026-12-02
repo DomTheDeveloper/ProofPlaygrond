@@ -1,0 +1,296 @@
+{
+  "title": "Small reversible prime-product circuits",
+  "byline": "Dom the Developer",
+  "bit_convention": "Bit0 is least significant; input=(p<<k)+q.",
+  "scope": "All prime pairs below2^k for k2 and k3 only. No asymptotic gate bound is inferred.",
+  "optimality_claim": "Gate counts are presented as verified upper bounds. SMT UNSAT records are retained as finite search evidence, not a separately checked proof certificate.",
+  "circuits": [
+    {
+      "k": 2,
+      "wires": 4,
+      "gates": [
+        {
+          "target": 3,
+          "controls": []
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "states": 16,
+        "valid_pair_count": 1,
+        "valid_pairs": [
+          {
+            "p": 3,
+            "q": 2,
+            "encoded": 14,
+            "product": 6
+          }
+        ],
+        "gate_count": 1,
+        "type_counts": {
+          "NOT": 1,
+          "CNOT": 0,
+          "Toffoli": 0
+        }
+      },
+      "verification_seconds": 2.4888002371881157e-05
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "gates": [
+        {
+          "target": 1,
+          "controls": [
+            0,
+            4
+          ]
+        },
+        {
+          "target": 2,
+          "controls": [
+            5
+          ]
+        },
+        {
+          "target": 3,
+          "controls": [
+            2,
+            4
+          ]
+        },
+        {
+          "target": 5,
+          "controls": [
+            2
+          ]
+        },
+        {
+          "target": 2,
+          "controls": [
+            3
+          ]
+        },
+        {
+          "target": 4,
+          "controls": [
+            1,
+            2
+          ]
+        },
+        {
+          "target": 3,
+          "controls": [
+            1,
+            2
+          ]
+        },
+        {
+          "target": 2,
+          "controls": [
+            0,
+            1
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "states": 64,
+        "valid_pair_count": 6,
+        "valid_pairs": [
+          {
+            "p": 3,
+            "q": 2,
+            "encoded": 26,
+            "product": 6
+          },
+          {
+            "p": 5,
+            "q": 2,
+            "encoded": 42,
+            "product": 10
+          },
+          {
+            "p": 5,
+            "q": 3,
+            "encoded": 43,
+            "product": 15
+          },
+          {
+            "p": 7,
+            "q": 2,
+            "encoded": 58,
+            "product": 14
+          },
+          {
+            "p": 7,
+            "q": 3,
+            "encoded": 59,
+            "product": 21
+          },
+          {
+            "p": 7,
+            "q": 5,
+            "encoded": 61,
+            "product": 35
+          }
+        ],
+        "gate_count": 8,
+        "type_counts": {
+          "NOT": 0,
+          "CNOT": 3,
+          "Toffoli": 5
+        }
+      },
+      "verification_seconds": 6.941500032553449e-05
+    }
+  ],
+  "bounded_synthesis_attempts": [
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 0,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "unsat",
+      "build_seconds": 0.024657870002556592,
+      "solve_seconds": 0.0004171189975750167,
+      "z3_version": "5.4.1",
+      "total_seconds": 0.025100057002418907
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 1,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "unsat",
+      "build_seconds": 0.0024449080010526814,
+      "solve_seconds": 0.0011055780014430638,
+      "z3_version": "5.4.1",
+      "total_seconds": 0.003572649002308026
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 12,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "sat",
+      "build_seconds": 0.037675978001061594,
+      "solve_seconds": 0.6317462139995769,
+      "z3_version": "5.4.1",
+      "total_seconds": 0.6703357299993513
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 2,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "unsat",
+      "build_seconds": 0.0050273220003873575,
+      "solve_seconds": 0.005867271000170149,
+      "z3_version": "5.4.1",
+      "total_seconds": 0.010913431000517448
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 3,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "unsat",
+      "build_seconds": 0.004185574001894565,
+      "solve_seconds": 0.008479339998302748,
+      "z3_version": "5.4.1",
+      "total_seconds": 0.012684353001532145
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 4,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "unsat",
+      "build_seconds": 0.005028755997045664,
+      "solve_seconds": 0.018999739000719273,
+      "z3_version": "5.4.1",
+      "total_seconds": 0.024051540000073146
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 5,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "unsat",
+      "build_seconds": 0.005967170000076294,
+      "solve_seconds": 0.07506196499889484,
+      "z3_version": "5.4.1",
+      "total_seconds": 0.08105740700193564
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 6,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "unsat",
+      "build_seconds": 0.07379561999914586,
+      "solve_seconds": 0.5541774739976972,
+      "z3_version": "5.4.1",
+      "total_seconds": 0.6280094789981376
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 7,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "unsat",
+      "build_seconds": 0.09239308799806167,
+      "solve_seconds": 3.721231050003553,
+      "z3_version": "5.4.1",
+      "total_seconds": 3.813660522999271
+    },
+    {
+      "k": 3,
+      "wires": 6,
+      "length": 8,
+      "timeout_ms": 30000,
+      "seed": 0,
+      "status": "sat",
+      "build_seconds": 0.057106119998934446,
+      "solve_seconds": 4.647668410001643,
+      "z3_version": "5.4.1",
+      "total_seconds": 4.705966196997906
+    },
+    {
+      "k": 4,
+      "wires": 8,
+      "length": 24,
+      "timeout_ms": 60000,
+      "seed": 0,
+      "status": "unknown",
+      "build_seconds": 0.11165463699944667,
+      "solve_seconds": 60.034776384,
+      "z3_version": "5.4.1",
+      "reason_unknown": "timeout",
+      "total_seconds": 60.14648200699958
+    },
+    {
+      "k": 4,
+      "wires": 8,
+      "length": 48,
+      "timeout_ms": 60000,
+      "seed": 0,
+      "status": "unknown",
+      "build_seconds": 0.09000575900063268,
+      "solve_seconds": 60.124250623997796,
+      "z3_version": "5.4.1",
+      "reason_unknown": "timeout",
+      "total_seconds": 60.21430723999947
+    }
+  ]
+}

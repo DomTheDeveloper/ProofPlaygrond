@@ -1,70 +1,10 @@
 # RSA, factorization and cryptography
 
-[Generated 20-bit semiprimes: a fixed recovery experiment](experiments/bounded-semiprimes/README.md) — 100 separately labelled products, public-input-only elementary scans, and independent replay. Plain and modular-filtered scans each recover 66/100 within the same finite window. Filtering reduces exact square-root calls from 81,727 to 2,729 but takes 1.95 times as long in the instrumented Python run. Shared-product reuse is tested separately as a component identity; no cryptographic-size performance claim is made.
+## Reversible ordered-prime multiplication
 
-[Generalized finite sieves and equation families](lean/projects/generalized-sieve/README.md) — 337 completed public Lean theorems in twenty Std-only modules for certified filtering, weighted equations, exact floor crossings, reconstruction, periodic aggregation, and explicit cost accounting. [Kernel audit](lean/projects/generalized-sieve/receipts/axioms.txt) · [Source mapping](lean/projects/generalized-sieve/SOURCES.md)
+[Reversible Ordered-Prime Multiplication](papers/reversible-prime-multiplication/) · [PDF](papers/reversible-prime-multiplication/paper.pdf) · [LaTeX](papers/reversible-prime-multiplication/paper.tex) · [Verifier](code/reversible-prime-multiplication/) · [Checks](artifacts/reversible-prime-multiplication/)
 
-The Std-only arithmetic proofs give the sharp positive shared-coordinate collision threshold under coprime natural factor parameters, the exact support endpoint for integer discriminant squareness, and the least raw residue period for every positive modulus. The integrated result rules out a positive global period for an exact squareness test with positive discriminant product. These statements distinguish raw residues, modular necessary conditions, and exact integer acceptance; they establish no factoring speedup. [Completed results and assumptions](lean/projects/generalized-sieve/README.md#13-arithmetic-restrictions-on-coordinate-and-period-reuse)
-
-[Quadratic residue counts, periods, and interval information](lean/projects/quadratic-residue-structure/README.md) — 220 completed public theorems in a separate twenty-three-module Mathlib project. The classical prime-field count is `(p + χ(K))/2` for odd prime `p` and nonzero `K`. CRT gives exact product counts, and the Boolean square-acceptance predicate has least positive period `m` for every odd squarefree modulus `m` with unit `K`. Exact interval identities retain their residual boundary terms, with sharp count-only bounds. An actual modulo-seven example proves that equal complete-period counts can conceal different prefix counts.
-
-The [exact-decision extension](lean/projects/quadratic-residue-structure/DECISION_CRITERIA.md) proves that neighboring floor sums count actual divisors, certified paired-error precision gives exact divisor decisions, and supplied genuine-witness interval decisions support logarithmic isolation with construction and verification costs retained. These conditional results do not supply an efficient evaluator.
-
-The [certified-block extension](lean/projects/quadratic-residue-structure/EVALUATOR_AUDIT.md) proves finite affine progression exclusions, including arbitrarily long blocks in a constructed family, and identifies the limits of equal-quotient grouping and harmonic substitution. The [implicit-family extension](lean/projects/quadratic-residue-structure/IMPLICIT_FAMILIES.md) supplies endpoint interpolation and exact distinct-image counting. A common-step, common-drop group still has clipped distinct cardinality squared below `16*t`; the [varying-family extension](lean/projects/quadratic-residue-structure/VARYING_FAMILIES.md) now proves finite changing-step certificates, bilinear block-product identities, and balanced construction size bounds. Inexpensive useful-family construction and global coverage remain separate obligations.
-
-The guide distinguishes the incomplete character sum needed for a structured quadratic interval from the query lower bound for a deterministic tree that must count **every arbitrary Boolean predicate**. That oracle hypothesis is essential and supplies no lower bound for structured arithmetic evaluators or factoring. [Verified sources and inventory](lean/projects/quadratic-residue-structure/receipts/verification.json) · [501-case modular count/period checks](lean/projects/quadratic-residue-structure/receipts/bounded-checks.json). This package changes no Std dependency and establishes no novel factoring algorithm or practical speedup.
-
-The [separate external proof and rate audits](lean/projects/generalized-sieve/SOURCES.md#completed-explicit-rate-audit) now contain 29 theorems and 42 public declarations: 20 rate-audit theorems and nine sufficient-cutoff growth theorems. The growth lower bound concerns one particular sufficient binary-input-length cutoff; it is neither a necessary threshold nor a lower bound on actual running time. These inventories remain separate from both packages. [Growth replay](lean/projects/generalized-sieve/receipts/external-growth-verification.json)
-
-## Main papers
-
-[The seven-paper collection](main/) brings together binary restoration, prime-product hulls, power-sum fibers, small-width reversible circuits, full-period barriers, geometric aggregation, and known-product reversible dynamics. Each has a PDF, editable LaTeX, and an explicit account of its proof and evidence scope. [Download all seven](main/rsa-main-papers.zip) · [Reading page](https://domthedeveloper.com/math/problems/rsa/main/)
-
-## Knowing N: exact reversible dynamics
-
-[Knowing N: Exact Reversible Dynamics and the Missing Factor Selector](main/known-n-reversibility/) · [PDF](main/known-n-reversibility/paper.pdf) · [LaTeX](main/known-n-reversibility/paper.tex) · [Lean](main/known-n-reversibility/lean/) · [Exact controls](main/known-n-reversibility/verification/)
-
-Complete orbit classification, a public seed with factor coverage, efficient jumps and inverse coordinates, and an exact low-bit correspondence. New conditional results give short-gap recovery and completion from mixed high-bit and low-bit boxes. A matching argument bounds candidate lists restricted to a low-product signature. The 26 Lean theorems certify the algebraic core and product-window certificate; full modular orbit formalization and efficient general selection remain open.
-
-## Faster Bounded Factor Recovery
-
-[Paper and web page](papers/reverse-route-speed/) · [PDF](papers/reverse-route-speed/paper.pdf) · [LaTeX](papers/reverse-route-speed/paper.tex) · [Recomputed evidence](papers/reverse-route-speed/evidence.json)
-
-[Code](code/reverse-route-speed/) · [Fixed experiments and receipts](artifacts/reverse-route-speed/) · [Main Lean file](lean/RSA.lean) · [Proof scope](lean/RSA/BoundedRecovery/README.md) · [172-theorem verification receipt](lean/receipts/bounded-recovery.json)
-
-Faster affine-row traversal is evaluated alongside a separate classical Fermat residue-wheel control. The fixed synthetic experiments extend through **32 product bits**, with only `N` passed to each solver. The **172 public Lean theorems** (151 additions and 21 ported certificates) are imported by the main file and prove finite N-only recovery, square-test comparison, wheel limits and declared arithmetic-model bounds. Program cost correspondence and timings remain separate from these proofs. No polynomial-time or cryptographic-scale factor recovery is claimed.
-
-## Euclidean Descent in Reverse Multiplication
-
-[Euclidean Descent in Reverse Multiplication](papers/reverse-route-blocks/) · [PDF](papers/reverse-route-blocks/paper.pdf) · [LaTeX](papers/reverse-route-blocks/paper.tex) · [Code](code/reverse-route-blocks/) · [Lean project](lean/projects/reverse-route-blocks/) · [Data and receipts](artifacts/reverse-route-blocks/)
-
-Exact affine rectangle counting and direct selection of the least compatible witness operate on compressed modular extensions, with measurements through **4096-bit coordinate precision**. All **4,042 fixed small `N`-only controls** recover their factors. The new project adds **43 public Lean theorems** for count and moment identities, conditional exact-factor certificates, and the behavior of a specific grid update; the [integrated receipt](artifacts/reverse-route-blocks/lean-verification.json) records their compilation and axiom audits. No 4096-bit factorizer or polynomial-cost global selector is claimed.
-
-## Precision doubling and the cost of reverse multiplication
-
-[Precision Doubling and the Cost of Reverse Multiplication](papers/reverse-route-scaling/) · [Lean project](lean/projects/reverse-route-scaling/) · [Integrated verification receipt](artifacts/reverse-route-scaling/lean-verification.json)
-
-This publication closes the earlier degree proof's formal gaps and separates modular arithmetic scaling from ordinary factor selection. Its **196 new public Lean theorems** are audited in three groups:
-
-| Group | New public theorems | Proved scope and exact sources |
-| --- | ---: | --- |
-| Degree | 128 | The actual odd modular-partner degree law, end to end at every precision at least three, including the 8192-bit corollary: [OddPartnerDegree.lean](lean/projects/reverse-route-scaling/OddPartnerDegree.lean). |
-| Routing | 37 | Four-bit top-slot code 14 cannot pack all routes at their individual shortest lengths; a complete current-word decoder attains the exact aggregate optimum of 64 edges: [obstruction](lean/projects/reverse-route-scaling/FourBitTopObstruction.lean), [repair](lean/projects/reverse-route-scaling/FourBitTopRemedy.lean). |
-| Precision | 31 | Exactly `2^d` modular-compatible block extensions, the affine doubling formula, and Newton evaluation of a supplied operand's partner: [BlockLifting.lean](lean/projects/reverse-route-scaling/BlockLifting.lean), [BlockFormula.lean](lean/projects/reverse-route-scaling/BlockFormula.lean), [NewtonPartner.lean](lean/projects/reverse-route-scaling/NewtonPartner.lean). |
-
-The four-bit repair covers all 15 promised prime pairs in the existing eight-bit word, using 79 words and at most seven steps. The Newton theorem holds at every doubling stage; [measurements through 8192-bit precision](artifacts/reverse-route-scaling/arithmetic/kernel_benchmark.json) receive the odd operand as input. Thirteen updates at that precision are arithmetic stages, not bit operations or factor-selection steps. An efficient uniform selector of ordinary factors from `N` alone remains open. The earlier papers and their original verification receipts are retained below.
-
-## Exact degree laws and optimal autonomous routes
-
-[Exact Degree Laws and Optimal Autonomous Routes for Prime Multiplication](papers/reverse-route-followup/) · [PDF](papers/reverse-route-followup/paper.pdf) · [LaTeX](papers/reverse-route-followup/paper.tex) · [Lean](lean/projects/reverse-route-followup/) · [Code](code/reverse-route-followup/) · [Data and receipts](artifacts/reverse-route-followup/)
-
-The follow-up originally proved the observed all-width Boolean-degree classification in writing and constructs a complete five-bit decoder using only its current ten-bit word. All 55 routes are shortest, use 316 active edges, and finish within nine steps. Lean proves the exact 316 optimum over all 32 constant codes for the smaller prime two, with the odd-prime code fixed; it also proves all-width endpoint encoding and the four modular graph classes under odd multiplicative relabelling. Its original 225 new public Lean theorems include components of the degree argument; the [new scaling project](papers/reverse-route-scaling/) supplies the final formal connections. Efficient uniform factor selection remains open.
-
-## Exact routes and the next-bit equation
-
-[Exact Routes for Reverse Prime Multiplication](papers/reverse-route-atlas/) · [PDF](papers/reverse-route-atlas/paper.pdf) · [LaTeX](papers/reverse-route-atlas/paper.tex) · [Lean project](lean/projects/reverse-route-atlas/) · [Reproduction code](code/reverse-route-atlas/) · [Data and receipts](artifacts/reverse-route-atlas/)
-
-The low-bit atlas explicitly lists 1,632,333 shortest paths through operand width five and gives exact compact catalogs through width eight. A complete three-bit decoder uses only the current six-bit word, reaches all six factor encodings in at most four steps, and attains the minimum total of 17 route edges. Lean verifies the shortest-path count, decoder, unique-mask equation, separated-encoding cost, all-width next-bit recurrence, and modular-partner nonlinearity. The branch selector required for efficient general recovery remains open; the claim register distinguishes formal proofs from measured patterns.
+A same-register permutation exists for every ordered prime pair, with canonical cycles of length at most `k + ceil(log2 k) + 1`. Finite NCT circuits need no temporary data wires. Uniform polynomial-time synthesis and polynomial gate count remain conjectural.
 
 ## Reversible prime-pair graphs
 
