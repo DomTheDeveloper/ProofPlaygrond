@@ -1,5 +1,15 @@
 # RSA, factorization and cryptography
 
+## Exact collision counts and constructive aggregation
+
+**[Beyond the Truth Table](papers/sparse-collision-graphs/)** · [PDF](papers/sparse-collision-graphs/paper.pdf) · [LaTeX](papers/sparse-collision-graphs/paper.tex) · [Sparse Lean](papers/sparse-collision-graphs/lean/SparsePrefix.lean) · [Quotient Lean](papers/sparse-collision-graphs/lean/QuotientBlocks.lean)
+
+A sparse constructor avoids the quadratic truth table and reproduces all 768 prior dense graphs, with 54 further order instances. A separate classical summatory-totient recurrence computes the scalar with O(N^(2/3) log N) arithmetic operations, including base construction. Full timing and storage accounting is retained. The bound remains exponential in input bit length; no fast general factorization is claimed. [Scalar experiment](papers/sparse-collision-graphs/scalar/) · [Sparse experiment](papers/sparse-collision-graphs/experiment/)
+
+**[Exact Binary Collision Graphs](papers/binary-collision-graphs/)** · [PDF](papers/binary-collision-graphs/paper.pdf) · [LaTeX](papers/binary-collision-graphs/paper.tex) · [Lean](papers/binary-collision-graphs/lean/BinarySplit.lean)
+
+The dense baseline: parity splitting, semantic residual merging, a blocked-order width theorem, and 768 fixed small graphs with full construction costs.
+
 ## Reversible prime-pair graphs
 
 [All-Width Existence and the Cost of Recovery](papers/reversible-prime-graphs/) proves a reversible realization for every distinct prime pair with p > q. [PDF](papers/reversible-prime-graphs/paper.pdf) · [LaTeX](papers/reversible-prime-graphs/paper.tex) · [Lean](papers/reversible-prime-graphs/lean/) · [C++ verification](papers/reversible-prime-graphs/verification/) · [Current comparison](papers/reversible-prime-graphs/SOURCES.md). Explicit construction is exponential; efficient uniform routing remains open.

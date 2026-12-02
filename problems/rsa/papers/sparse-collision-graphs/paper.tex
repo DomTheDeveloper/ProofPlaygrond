@@ -1,0 +1,969 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,hyperref}
+\setlength{\textwidth}{6.6in}
+\setlength{\oddsidemargin}{-0.05in}
+\setlength{\evensidemargin}{-0.05in}
+\setlength{\textheight}{9in}
+\setlength{\topmargin}{-0.4in}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{18pt}
+\setlength{\parskip}{0.2em}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\labelitemi}{$\bullet$}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+pdftitle={Beyond the Truth Table},pdfauthor={Dom the Developer},
+pdfsubject={Sparse Collision Graphs and Exact Quotient Aggregation}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\bits}{\{0,1\}}
+\numberwithin{equation}{section}
+\title{\textbf{Beyond the Truth Table}\\[0.55em]
+\large Sparse Collision Graphs and Exact Quotient Aggregation}
+\author{Dom the Developer}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Exact collision graphs can be constructed without their complete truth
+tables, and their root scalar can be evaluated by a separate arithmetic
+route. For odd $N$, the classical unit parameterization of
+$x^2-y^2\equiv1\pmod N$ supplies accepted words from $N$ alone. We prove
+that their sparse prefixes compile to the same canonical layered graph as
+dense construction, with at most $\min(2^i,k)$ nonempty prefixes at depth
+$i$ for $k$ accepted words. A retained experiment checks 137 moduli in six
+orders and exactly matches all 768 historical overlap graphs. At
+$N=64507$, 64,000 accepted words replace a padded domain of $2^{32}$
+positions. For the scalar alone, a classical summatory-totient recurrence
+avoids unit enumeration, with a fully charged bound of
+$O(N^{2/3}\log N)$ arithmetic operations and $O(N^{2/3})$ integer cells
+for the stated construction. A separate scalar run verifies 140 inputs
+through 24 bits; its first answer beats the histogram in 15 cases.
+Separate Lean certificates address weighted
+prefix aggregation and generic quotient blocks; they do not certify the
+entire Python implementations. Enumeration, base-table construction,
+compilation, evaluation, verification, and allocation remain visible.
+These are exact finite constructions with explicit cost models, not a
+novelty claim or a polynomial-in-bit-length result.
+\end{abstract}
+
+\section{The construction question}
+For odd $N\ge1$, define the finite collision count
+\begin{equation}
+ R_N(1)=\#\{(x,y):0\le x,y<N,\ x^2-y^2\equiv1\pmod N\}.
+ \label{eq:collision}
+\end{equation}
+Set $b=\lceil\log_2 N\rceil$, with $b=0$ when $N=1$, and $d=2b$.
+The Boolean function on the padded square is
+\begin{equation}
+ F_N(x,y)=\ind_{x<N}\ind_{y<N}
+          \ind_{\,x^2-y^2\equiv1\pmod N},\qquad 0\le x,y<2^b.
+ \label{eq:guard}
+\end{equation}
+The earlier dense builder materialized all $4^b$ values of this function.
+The first objective is to construct the \emph{same} finite graph without
+that materialization. The second is to evaluate its scalar count without
+constructing the accepted set. Their preparation costs are different and
+are accounted for separately.
+
+The graph reads one variable at every layer in a fixed order. Identical
+ordered child pairs merge within a layer; equal-child nodes remain. Thus
+counts retain branch multiplicity. This layered convention differs from a
+fully reduced ordered binary decision diagram, which also removes equal-child
+nodes. Shannon cofactors, unique tables, and canonical ordered diagrams are
+classical background \cite{bryant2018}. The change of variables to a modular
+hyperbola is also classical; see Shparlinski's survey \cite{shparlinski}.
+No novelty claim is made for these principles or the elementary proofs below.
+
+\clearpage
+\section{Units give every accepted assignment}
+Let $U_N=(\Z/N\Z)^\times$ and write canonical representatives in
+$\{0,\ldots,N-1\}$. For $N>1$ odd, put $t=(N+1)/2$, the inverse of two
+modulo $N$. For $u\in U_N$, let $v=u^{-1}\pmod N$ and define
+\begin{equation}
+ x(u)=t(u+v)\pmod N,\qquad y(u)=t(v-u)\pmod N.
+ \label{eq:unitmap}
+\end{equation}
+
+\begin{theorem}[Unit parameterization]\label{thm:units}
+The map \eqref{eq:unitmap} is a bijection from $U_N$ to the ordered pairs
+counted by \eqref{eq:collision}. Consequently $R_N(1)=|U_N|=\varphi(N)$.
+\end{theorem}
+\begin{proof}
+In $\Z/N\Z$ the displayed formulas give $x-y=u$ and $x+y=v$.
+Their product is $uv=1$, so $x^2-y^2=1$. Conversely, from any solution set
+$u=x-y$ and $v=x+y$. Then $uv=1$, which makes $u$ a unit and $v$ its
+unique inverse. Invertibility of two uniquely recovers \eqref{eq:unitmap}.
+The two transformations are inverse maps. For $N=1$, the single canonical
+residue and the single pair $(0,0)$ give the one-element version, with
+$\varphi(1)=1$.
+\end{proof}
+
+This is an $N$-only construction: a Euclidean computation tests whether
+$\gcd(u,N)=1$ and obtains an inverse when it exists. Indeed, a Bezout
+identity $au+cN=1$ makes $a\bmod N$ an inverse. Scanning $0\le u<N$
+therefore emits every accepted pair once. The number $k=\varphi(N)$ is
+the \emph{output count}, not a supplied input or an uncharged oracle.
+The retained implementation uses the modular inverse operation
+\texttt{pow(u,-1,N)} and handles $N=1$ explicitly.
+
+\subsection*{Any declared bit prefix}
+Let $\pi$ be any permutation of the $d$ coordinate-bit positions, and let
+$w_\pi(u)\in\bits^d$ be the word obtained from \eqref{eq:unitmap} in that
+reading order. Coordinate encoding and Theorem~\ref{thm:units} are injective,
+so $W_\pi=\{w_\pi(u):u\in U_N\}$ has exactly $k$ elements. It is precisely
+the support of \eqref{eq:guard} after reordering its bits.
+
+\begin{theorem}[Exact arbitrary-prefix count]\label{thm:prefix}
+For a prefix $s\in\bits^i$, $0\le i\le d$, its number of satisfying
+completions is
+\begin{equation}
+ C_i(s)=\sum_{u\in U_N}\ind_{\operatorname{pref}_i(w_\pi(u))=s}.
+ \label{eq:prefix}
+\end{equation}
+For $i<d$, $C_i(s)=C_{i+1}(s0)+C_{i+1}(s1)$; at depth $d$ the count is
+membership in $W_\pi$, and at the empty prefix it is $k$.
+\end{theorem}
+\begin{proof}
+Restrict the bijection to accepted words whose first $i$ bits are $s$.
+Every qualifying unit contributes once and every qualifying assignment
+arises once, proving \eqref{eq:prefix}. The next bit partitions this set
+into disjoint zero and one extensions. At full depth no bits remain; at
+depth zero no constraint has been imposed.
+\end{proof}
+Prefixes need not describe contiguous intervals in either coordinate.
+The statement applies equally to blocked and interleaved orders.
+
+\clearpage
+\section{Exact prefix growth and sparse bounds}
+The combinatorial bounds do not depend on modular arithmetic. Let
+$W\subseteq\bits^d$ contain $k$ distinct words, and set
+\[
+ P_i=\{\operatorname{pref}_i(w):w\in W\},\qquad n_i=|P_i|.
+\]
+A prefix is called nonempty when at least one accepted word extends it.
+Its residual is the Boolean function on the remaining $d-i$ bits.
+
+\begin{theorem}[Prefix and residual bounds]\label{thm:bounds}
+For $0\le i\le d$,
+\begin{equation}
+ n_i\le\min(2^i,k),\qquad
+ w_i\le n_i+\ind_{n_i<2^i}\le\min(2^i,k)+1,
+ \label{eq:widthbound}
+\end{equation}
+where $w_i$ is the number of distinct residual functions after $i$ bits.
+The zero residual is reachable at layer $i$ exactly when $n_i<2^i$.
+If $k>0$, then $n_0=1$ and $n_d=k$; if $k=0$, all $n_i$ vanish.
+\end{theorem}
+\begin{proof}
+There are $2^i$ possible prefixes, and the prefix map from $W$ onto $P_i$
+is surjective. These give the two bounds on $n_i$. Every nonempty prefix
+has a nonzero residual, contributing at most one distinct residual.
+Every missing prefix has the same all-false residual. Such a prefix exists
+exactly when $n_i<2^i$, and its assignment reaches that zero state.
+The endpoint statements follow directly from the definitions.
+\end{proof}
+
+Define the parent bound
+\begin{equation}
+ B(d,k)=\sum_{i=0}^{d-1}\min(2^i,k).
+ \label{eq:B}
+\end{equation}
+There are at most $B(d,k)$ nonempty parent prefixes. Processing a shared
+zero residual at most once per nonterminal layer adds at most $d$ records.
+The total reachable state count $S$ and edge count $E$, counting both
+labeled edges even when their targets agree, therefore satisfy
+\begin{equation}
+ S\le B(d,k)+k+d+1,\qquad E\le2\bigl(B(d,k)+d\bigr).
+ \label{eq:states}
+\end{equation}
+These are upper bounds; semantic merging can make the graph much smaller
+than the number of prefix records processed.
+
+\begin{lemma}[Closed form and exact work identities]\label{lem:closed}
+For $1\le k\le2^d$, let $m=\lceil\log_2 k\rceil$. Then
+\begin{align}
+ B(d,k)&=2^m-1+(d-m)k,\label{eq:closed}\\
+ \sum_{i=1}^{d}n_i&=\sum_{i=0}^{d-1}n_i+k-\ind_{k>0}.
+ \label{eq:childvisits}
+\end{align}
+Set $B(d,0)=0$. In particular $B(d,k)\le dk$ and, for $k\ge1$,
+$B(d,k)=O(k(1+d-\log_2 k))$.
+\end{lemma}
+\begin{proof}
+For $i<m$, the minimum in \eqref{eq:B} is $2^i$; for $i\ge m$, it is $k$.
+The geometric sum gives \eqref{eq:closed}, including $k=1$, $k=2^d$, and
+$d=0$. Subtracting the two prefix sums leaves $n_d-n_0$, giving
+\eqref{eq:childvisits}. The crude bound follows termwise; the sharper
+order bound follows from $2^m<2k$ and $m\ge\log_2 k$.
+\end{proof}
+
+\clearpage
+\section{Canonical compilation without a truth vector}
+Encode a prefix as the integer represented by its bits in reading order.
+The following bottom-up construction stores maps only for $P_i$.
+\begin{enumerate}
+ \setlength{\itemsep}{0.1em}\setlength{\parsep}{0pt}
+ \item At depth $d$, map each accepted word to terminal one. Missing
+ words denote terminal zero.
+ \item From the stored child prefixes $a$, form the parents
+ $\lfloor a/2\rfloor$ and record whether $a$ is a zero or one child.
+ \item For each represented parent, look up its two child identifiers.
+ A missing child means the zero residual at layer $i+1$.
+ \item Intern each ordered child pair within layer $i$ and store only
+ the represented parent prefixes in the next map.
+\end{enumerate}
+The represented parents are exactly $P_i$. Each has at least one nonempty
+child, so its pair cannot be the all-zero pair. An all-zero input set can
+be handled directly by the layered zero chain; the collision experiments
+always have at least one accepted word.
+
+\begin{theorem}[Sparse and dense canonical graphs agree]\label{thm:canonical}
+For the same $W$ and variable order, the reachable sparse graph is
+isomorphic, up to renaming identifiers within layers, to the canonical
+layered graph constructed from the complete dense truth vector.
+\end{theorem}
+\begin{proof}
+At depth $d$, both constructions assign the same truth value to every
+word. Assume equality of residuals at depth $i+1$. For a stored prefix of
+length $i$, the sparse lookups provide exactly its zero and one cofactors;
+a missing child correctly supplies the all-false cofactor. For an absent
+prefix, both cofactors and the parent residual are zero.
+
+A Boolean function on a nonempty ordered set of remaining variables is
+uniquely determined by its ordered pair of cofactors. Two such functions
+agree if and only if both corresponding cofactors agree. Therefore
+interning child pairs merges precisely the same equivalence classes as
+the dense construction. Induction reaches the root. Every nonempty
+prefix is reachable by its own bit path, and the zero residual is reachable
+exactly at the layers specified in Theorem~\ref{thm:bounds}. Retaining
+these states gives the same reachable states and labeled transitions.
+\end{proof}
+
+The zero residual has a remaining arity: a missing child at depth $i+1$
+means the zero function on $d-i-1$ bits. An untyped early terminal would
+describe a different graph convention. Precreating every zero state may
+also add unreachable states, including a zero root when $k>0$. The
+implementation retains zero at a layer only when some prefix is missing.
+
+\begin{corollary}[Weighted evaluation]
+Assign weights zero and one to the terminal states and give each parent
+the sum of its two child weights. Its weight is the number of accepted
+suffix assignments of its residual. In particular the root weight is $k$.
+\end{corollary}
+\begin{proof}
+Induct from the terminals using the disjoint zero and one extensions of
+each prefix. If the two children coincide, their weights must still be
+added twice: the two possible next bits are distinct assignments.
+\end{proof}
+
+\clearpage
+\section{What the construction actually costs}
+The sparse compiler has two distinct logical passes at each layer.
+Grouping child keys visits exactly $\sum_{i=1}^{d}n_i$ records; processing
+nonempty parent pairs visits exactly $\sum_{i=0}^{d-1}n_i$. Thus their
+bounds are $B(d,k)+k$ and $B(d,k)$ respectively, with at most $d$ extra
+zero-state records. A bound on parent pairs is not a bound on all machine
+operations: dictionary lookups, grouping, interning, allocation, and node
+writes remain part of compilation.
+
+Two adjacent prefix maps have at most $n_i+n_{i+1}\le2k$ entries.
+Temporary grouping maps add only a constant-factor number of records.
+Discarding the previous map after a layer therefore needs $O(k)$ live
+prefix records in addition to the retained graph. Enumeration can insert
+encoded words directly into a leaf map. The measured implementation
+additionally retains a coordinate-pair list and encoded words for
+verification, so its allocation record includes more than this minimal
+storage argument.
+
+\subsection*{Record counts and bit costs}
+For the unit construction, $k\le N$ and $d=2\lceil\log_2N\rceil$, giving
+$O(N\log N)$ parent-prefix visits. In contrast the dense domain satisfies
+\[
+ N^2\le4^b<4N^2\qquad(N>1).
+\]
+The smaller construction domain remains exponential in the input bit
+length. If $G(b)$ bounds one unit/inverse computation on $b$-bit inputs
+and $A(b)$ bounds the remaining coordinate arithmetic, enumeration costs
+at most $NG(b)+kA(b)$, before word encoding. Encoding visits $dk$ bit
+positions. Prefix keys can have $d$ bits; identifiers, counters, and
+weights also require nonconstant-length arithmetic. Hash interning does
+not prove worst-case constant-time dictionary operations. Deterministic
+maps can be substituted with their comparison and search costs charged.
+
+Weighted graph evaluation uses one addition per nonterminal state.
+To answer a prefix of length $i$ by following $i$ edges and returning a
+stored weight, all needed node weights must first be retained. The Python
+measurement instead evaluates one layer at a time and returns the root;
+its reported index does not store a complete prefix-query weight cache.
+The semantic prefix theorem and the separately certified trie justify
+prefix aggregation, without asserting measured query throughput.
+
+\subsection*{First-answer and verification ledgers}
+The retained accounting uses
+\begin{align}
+ T_{\rm first}&=T_{\rm setup}+T_{\rm enum}+T_{\rm encode}
+                 +T_{\rm compile}+T_{\rm count},\label{eq:ledger}\\
+ T_{\rm validated}&=T_{\rm first}+T_{\rm verify}.\notag
+\end{align}
+Verification includes pair checks, complete accepted-path reconstruction
+and decoding, an independent histogram, and count comparisons. The
+histogram sets $A_N(t)=\#\{x<N:x^2\equiv t\pmod N\}$ and evaluates
+\[
+ \sum_{t=0}^{N-1}A_N(t)A_N(t-1)=R_N(1),
+\]
+where arguments are reduced modulo $N$. This identity follows by
+grouping each solution according to its $x$-square residue. Construction
+and verification costs are measured separately, then charged together.
+
+\clearpage
+\section{Retained experiment and exact agreement}
+All numerical graph observations in Sections~6--9 come from
+\path{experiment/sparse-diagram-results.json}; the generating source is
+\path{experiment/sparse_diagram_experiment.py}.
+The fixed suite contains all 128 odd moduli through 255 and the nine
+extensions in Table~\ref{tab:extensions}: \textbf{137 moduli and 822 order
+instances}, with at most 16 bits per coordinate. The program receives
+only $N$ and the declared order. It takes no factors, totient, expected
+count, or decomposition. Historical answers are loaded after fresh
+construction has completed. Its fixed input list is not an arbitrary-target
+interface.
+
+The six orders are $x$ then $y$, $y$ then $x$, and four interleavings.
+Blocked coordinates are read most-significant-bit first. Interleavings
+read $x_j$ before $y_j$ at every selected position $j$: least-significant
+first (LSB), most-significant first (MSB), middle-out (MO), or outside-in
+(OI). Middle-out sorts by $(|2j-(b-1)|,j)$; outside-in alternates the
+lowest and highest unused positions. Each order reads every bit once.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4.7pt}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$N$ & $k$ & $x$ then $y$ & $y$ then $x$ & LSB & MSB & MO & OI\\
+\midrule
+257 & 256 & 598 & 584 & 717 & 720 & 741 & 730\\
+289 & 272 & 595 & 617 & 818 & 802 & 882 & 889\\
+323 & 288 & 449 & 468 & 870 & 829 & 890 & 952\\
+899 & 840 & 1,165 & 1,129 & 2,365 & 2,421 & 2,486 & 2,569\\
+1,763 & 1,680 & 2,208 & 2,235 & 4,645 & 4,702 & 4,949 & 5,063\\
+3,599 & 3,480 & 4,396 & 4,478 & 9,782 & 9,953 & 9,640 & 10,153\\
+10,403 & 10,200 & 13,029 & 13,370 & 28,249 & 28,505 & 29,230 & 29,373\\
+47,053 & 46,620 & 57,377 & 57,828 & 128,279 & 127,739 & 130,167 & 130,385\\
+64,507 & 64,000 & 75,601 & 76,330 & 176,127 & 175,388 & 177,811 & 177,396\\
+\bottomrule
+\end{tabular}
+\caption{Retained reachable state counts, including terminals. All six
+orders have root count $k$. These are fixed observations from the supplied
+result file, not additional experiments.}\label{tab:extensions}
+\end{table}
+
+Every emitted pair passes range, congruence, and uniqueness checks. For
+each graph, verification reconstructs all accepted paths, pruning only
+the structurally checked zero residual; it compares the resulting set
+with the encoded words and decodes it back to the original pairs.
+No dense padded square is needed for this verification. Agreement with
+the independent complete histogram count also checks completeness of
+the unique, predicate-valid emitted pairs on these cases.
+
+All \textbf{768 historical overlap instances} agree in their entire
+layer-width vectors, counts, total states, nonterminals, terminals,
+edges with multiplicity, equal-child-node counts, and peak widths.
+This finite validation is separate from Theorem~\ref{thm:canonical}'s
+general proof. The six orders are repeated representations of the same
+predicate; historical audits, paired dense runs, and the allocation
+probe reuse inputs. They are not additional independent mathematical
+samples.
+
+Each tested interleaving has more states than the better blocked order
+on each extension. This bounded observation establishes neither global
+order optimality nor asymptotic behavior. Fewer states also need not mean
+less measured construction time.
+
+\clearpage
+\section{Exact work and prefix records}
+Table~\ref{tab:work} records the complete main-suite work counters. Shared
+enumeration occurs once per modulus; encoding, compilation, counting,
+and path reconstruction occur once per order. The separate dense paired
+blocks and allocation probe are excluded from these totals.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Recorded operation or validation & Total\\
+\midrule
+Candidate visits, including the $N=1$ special case & 145,477\\
+Inverse attempts & 145,476\\
+Successful inverses / rejected nonunits & 140,866 / 4,610\\
+Special $N=1$ output & 1\\
+Accepted pairs / pair predicates verified & 140,867 / 140,867\\
+Histogram source visits / products & 145,477 / 145,477\\
+Order count comparisons & 822\\
+Present child-prefix visits & 13,184,513\\
+Nonempty parent-pair visits & 12,340,133\\
+Child dictionary lookups & 24,680,266\\
+Intern dictionary lookups & 12,340,133\\
+Accepted-word map insertions & 845,202\\
+Present prefix entries over all layers and orders & 13,185,335\\
+Encoding bit-position visits & 25,081,440\\
+Weighted count additions & 1,955,177\\
+Accepted graph paths reconstructed & 845,202\\
+\bottomrule
+\end{tabular}
+\caption{Exact logical counters from the retained main sparse suite.
+They are not a machine-instruction count or a bit-complexity bound.}\label{tab:work}
+\end{table}
+
+At $N=253$, $x$ then $y$ processes 1,654 sparse parent pairs rather than
+65,535 dense child pairs, retaining the same 306 states and 608 edges.
+At $N=64507$, $x$ then $y$ processes 962,292 parent pairs and 1,026,291
+child-prefix records; its total prefix entries are 1,026,292. Middle-out
+processes 1,033,546 parent pairs and 1,097,545 child records. Their common
+padded truth domain has 4,294,967,296 positions and was not allocated.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+Depth $i$ & \multicolumn{2}{c}{$x$ then $y$} & \multicolumn{2}{c}{Middle-out}\\
+ & prefixes $n_i$ & states $w_i$ & prefixes $n_i$ & states $w_i$\\
+\midrule
+0 & 1 & 1 & 1 & 1\\
+8 & 252 & 253 & 256 & 256\\
+12 & 4,009 & 4,010 & 4,096 & 4,096\\
+16 & 16,254 & 4,096 & 40,983 & 37,021\\
+24 & 63,996 & 258 & 63,832 & 424\\
+32 & 64,000 & 2 & 64,000 & 2\\
+\bottomrule
+\end{tabular}
+\caption{Selected exact prefix and residual counts at $N=64507$.
+The zero residual can add one state; semantic merging can remove many.
+The full 33-layer vectors are in the JSON record.}\label{tab:prefixgrowth}
+\end{table}
+
+\clearpage
+\section{Fully charged timings}
+The retained run used Python 3.12.16 on Linux x86-64 with
+\texttt{perf\_counter\_ns}. Table~\ref{tab:timings} charges setup,
+enumeration, encoding, compilation, and evaluation to a first answer.
+Setup conservatively creates all six order lists. Common stages are
+physically shared within a modulus but charged once to each hypothetical
+first answer. No construction is shared across new moduli.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Stage, milliseconds & $N=253$ & $N=64507$\\
+\midrule
+Setup & 0.024997 & 0.117366\\
+Inverse candidate scan & 0.086440 & 39.555681\\
+Word encoding & 0.224137 & 154.733403\\
+Sparse compilation & 0.579033 & 597.044622\\
+Online weighted count & 0.020871 & 8.283620\\
+\textbf{First answer} & \textbf{0.935478} & \textbf{799.734692}\\
+\midrule
+Pair validation & 0.047942 & 24.808321\\
+Accepted-path reconstruction and decoding & 0.667074 & 535.343365\\
+Independent histogram & 0.025498 & 8.438402\\
+All-order scalar comparison & 0.000461 & 0.005448\\
+\textbf{First validated answer} & \textbf{1.676453} & \textbf{1,368.330228}\\
+\bottomrule
+\end{tabular}
+\caption{Complete retained $x$-then-$y$ cost ledger. The histogram
+computes the scalar much faster than constructing this graph.}\label{tab:timings}
+\end{table}
+
+The largest example makes the distinction explicit: 799.734692 ms for
+the graph's first answer versus 8.438402 ms for the histogram reference.
+Even the inverse enumeration alone visits all $N$ candidates. The result
+improves graph construction, without improving this scalar baseline.
+
+\subsection*{Fresh small dense comparisons}
+Fresh dense work is restricted to $N=15,143,253,255$, giving 24 paired
+order observations. The sparse block always ran first, followed by the
+dense block. Both first-answer timings include each method's own input
+preparation and construction. The original dense source and its full
+truth-vector verification are retained unchanged.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rrr}
+\toprule
+$N$, $x$ then $y$ & Sparse first answer (ms) & Dense first answer (ms)\\
+\midrule
+15 & 0.040912 & 0.141524\\
+143 & 0.518812 & 17.181404\\
+253 & 0.935478 & 20.322835\\
+255 & 0.615477 & 19.721471\\
+\bottomrule
+\end{tabular}
+\caption{One retained paired pass. Sparse first-answer time was lower
+in all 24 order pairs; no extension input was benchmarked densely.}\label{tab:paired}
+\end{table}
+
+These observations include Python allocation, dictionaries, garbage
+collection, and process state. There is no randomized order, repeated
+timing sample, statistical speed estimate, or asymptotic inference.
+The mathematical work bounds and the measured implementation times
+answer different questions.
+
+\clearpage
+\section{Index storage, allocation, and reuse}
+The logical index counter includes stored node identifiers, two child
+identifiers per nonterminal, terminal values, and the root identifier.
+For $S$ states, $I$ nonterminals, and $T$ terminals it records
+\begin{equation}
+ L_{\rm fields}=S+2I+T+1.
+ \label{eq:indexfields}
+\end{equation}
+This excludes container overhead, integer object sizes, layer and order
+metadata, prefix records, verification sets, and a retained weight for
+every state. Sparse dictionaries explicitly store node identifiers;
+their field counts are not interchangeable with the earlier list-based
+format's byte costs.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+$N=64507$ & $x$ then $y$ & Middle-out\\
+\midrule
+Accepted words & 64,000 & 64,000\\
+Reachable states, including terminals & 75,601 & 177,811\\
+Nonterminal states & 75,599 & 177,809\\
+Edges with multiplicity & 151,198 & 355,618\\
+Peak layer width & 11,092 & 37,021\\
+Peak nonempty-prefix map entries & 64,000 & 64,000\\
+Logical index integer fields & 226,802 & 533,432\\
+\bottomrule
+\end{tabular}
+\caption{Logical retained graph size and peak size of one prefix map.
+Live allocation includes other structures and is measured separately.}
+\end{table}
+
+A separate fresh \texttt{tracemalloc} probe selected middle-out at the
+largest modulus, because it has the greatest state count there. It
+reported \textbf{52,620,944 peak traced Python bytes} and 34,042,064
+current bytes after verification returned. It includes setup, inverse
+enumeration, encoding, compilation, root counting, pair checks, and
+complete accepted-path reconstruction and decoding. Pair lists, words,
+and the graph remain alive at the reading; verification's temporary
+sets have returned. Batch metadata and the independent scalar reference
+exist outside tracing. This is neither process RSS nor a worst-case peak
+over all cases and orders. Its 12.348609 s elapsed time includes tracing
+overhead and is not an ordinary-speed measurement.
+
+\subsection*{Reuse is charged only within one compiled problem}
+The JSON provides arithmetic projections for $q=1,10,100$ evaluations
+of the same $N$, predicate, and order:
+\[
+ \overline T_q=T_{\rm construction}/q+T_{\rm online}.
+\]
+Its validated projections add the full measured verification cost to
+every evaluation. They use one observed online time, not measured
+repeated-query performance. The physical six-order case wall time
+divided by six is a batch average, not this amortization.
+
+The main sparse suite plus small paired dense blocks took 15.297647 s;
+the historical audit took 10.757759 ms; the separate allocation stage
+took 12.472780 s. The overall boundary before result assembly was
+27.781200 s. These are nested stages rather than independent additive
+totals. Result-dictionary assembly, JSON encoding, and file writing lie
+outside the overall boundary. The allocation probe reuses one case and
+does not enlarge the mathematical input sample.
+
+\clearpage
+\section{The Lean trie certificate and its boundary}\label{sec:lean}
+The module \texttt{lean/SparsePrefix.lean} implements a sparse weighted
+trie using Lean 4.19.0 and \texttt{Std}. Its input is a list of pairs
+$(a_j,\lambda_j)$ of natural-number codes and weights. It consumes the
+low $d$ bits, least-significant first. Duplicate codes retain their
+multiplicity, and zero-weight entries remain present. No distinctness
+or Boolean-weight assumption is silently imposed.
+
+An independent list predicate tests whether a code matches a path $s$.
+The corresponding direct sum is
+\begin{equation}
+ P(E,s)=\sum_{(a,\lambda)\in E}
+             \lambda\ind_{\text{low-bit prefix of }a\text{ equals }s}.
+ \label{eq:weightedsum}
+\end{equation}
+The executable builder returns immediately on empty input; at depth zero
+it aggregates every remaining entry weight; otherwise it partitions the
+list by the next low bit and recursively builds its two children. Every
+node caches the sum of its child weights.
+
+\begin{theorem}[Weighted sparse-trie specification]\label{thm:trie}
+For a list $E$ of length $k$, depth $d$, and path $s$ with $|s|\le d$,
+the constructed trie answers $P(E,s)$. Its source-level bit visits are
+exactly $dk$, and its terminal aggregation visits exactly $k$. If $J$ is
+the number of actual nonempty branch nodes, its branch additions equal
+$J$ and its recursive calls, including empty children, equal $2J+1$.
+The number of nonempty nodes at level $i$ is at most $\min(2^i,k)$;
+the total is at most $\sum_{i=0}^{d}\min(2^i,k)$.
+\end{theorem}
+\begin{proof}
+Partition places each list occurrence in exactly one child and removes
+its consumed bit. Thus child lengths sum to $k$, and selecting a child
+then testing the remaining path is the same as testing the complete
+path on the original list. Induction on depth proves the query equation.
+At every nonterminal depth each occurrence is classified once and reaches
+one child, giving $dk$ visits; every occurrence reaches exactly one
+terminal aggregation. Each nonempty branch performs one addition and
+two recursive calls, proving the branch and call identities. Binary
+branching bounds width by $2^i$; disjoint ownership of at least one input
+occurrence bounds it by $k$. Summing the actual level widths counts all
+nonempty trie nodes and proves the final bound.
+\end{proof}
+
+The retained \texttt{lean/sparse-verification.json} receipt reports
+\textbf{24 audited theorems}, with only
+\texttt{propext} and \texttt{Quot.sound} in their axiom dependencies.
+The fresh executable comparison passed on 70 fixed lists: 54 toy weighted
+cases and 16 weighted or unweighted collision cases on the eight odd
+moduli through 15. At most eight code bits were read. Its 1,165 input
+occurrences yield 10,738 prefix queries, 382 width rows, 54 root-branch
+rows, and 33,840 correlated scalar comparisons. Actual builder totals are
+8,007 bit classifications, 1,165 terminal additions, 1,910 branch
+additions, 3,890 recursive calls, and 3,046 nonempty nodes. Eight designed
+identical-child cases retain the doubled count.
+
+The receipt's 2.917835257 s includes fresh compilation, execution,
+reference comparisons, output writes, and hash checks, excluding receipt
+assembly and writing. This is one correctness run. Codes above $d$ bits
+are truncated by the stated low-bit semantics; queries require $|s|\le d$.
+Unit arithmetic, input generation, coordinate-order encoding, Python
+hash-consing and refinement, deduplication, input-generation costs,
+full bit complexity, and memory bounds are outside the certificate.
+Theorem~\ref{thm:canonical} remains a mathematical proof, and the Python
+checks cover the declared cases rather than a Lean refinement theorem.
+
+\clearpage
+\section{An exact scalar route through quotient aggregation}\label{sec:scalar}
+The sparse graph's enumeration already obtains $k$ before compilation;
+its root count adds no further scalar cancellation. A distinct arithmetic
+route computes $R_N(1)$ without enumerating units or accepted words.
+It uses the classical summatory-totient recurrence proved here. Related
+summatory algorithms, including substantially different optimized space
+bounds, are established literature \cite{brown2025}; this implementation
+does not reproduce Brown's optimized algorithm.
+
+Put $\varphi(1)=1$, $S(0)=0$, and
+$S(n)=\sum_{m=1}^{n}\varphi(m)$. The divisor identity is
+\begin{equation}
+ \sum_{d\mid m}\varphi(d)=m.\label{eq:divisor}
+\end{equation}
+To prove it, partition $a=1,\ldots,m$ by $g=\gcd(a,m)$. For each divisor
+$g\mid m$, write $a=gc$ and $d=m/g$. The condition becomes
+$1\le c\le d$, $\gcd(c,d)=1$, with exactly $\varphi(d)$ members.
+These disjoint classes exhaust all $m$ integers, including when $m=1$.
+
+\begin{theorem}[Summatory recurrence]\label{thm:scalar}
+For $n\ge1$,
+\begin{equation}
+ S(n)=\frac{n(n+1)}2-\sum_{j=2}^{n}S(\lfloor n/j\rfloor).
+ \label{eq:scalarrec}
+\end{equation}
+For odd $N$, $R_N(1)=S(N)-S(N-1)$.
+\end{theorem}
+\begin{proof}
+Summing \eqref{eq:divisor} over $m\le n$ and reindexing divisor pairs
+$m=dj$ gives
+\[
+ \frac{n(n+1)}2=\sum_{m\le n}\sum_{d\mid m}\varphi(d)
+ =\sum_{j=1}^{n}\sum_{d\le n/j}\varphi(d)
+ =\sum_{j=1}^{n}S(\lfloor n/j\rfloor).
+\]
+The $j=1$ term is $S(n)$, proving the recurrence. Every other argument
+is at most $\lfloor n/2\rfloor$, so it terminates recursively from the
+base $S(0)=0$. The final assertion follows from
+$S(N)-S(N-1)=\varphi(N)$ and Theorem~\ref{thm:units}.
+\end{proof}
+
+\begin{lemma}[Exact quotient blocks]\label{lem:blocks}
+For $1\le l\le n$, set $q=\lfloor n/l\rfloor$ and
+$r=\lfloor n/q\rfloor$. Then $q\ge1$, $l\le r\le n$, and
+$\lfloor n/j\rfloor=q$ for every $l\le j\le r$. The quotient is
+strictly smaller at $r+1$.
+\end{lemma}
+\begin{proof}
+We have $ql\le n<(q+1)l$, so $l\le r\le n$. For $l\le j\le r$,
+$qj\le qr\le n<(q+1)l\le(q+1)j$, which forces quotient $q$.
+Since $q(r+1)>n$, the next quotient is smaller.
+\end{proof}
+Starting at $l=2$, contribute $(r-l+1)S(q)$ and advance to $r+1$.
+The adjacent disjoint blocks exhaust $[2,n]$ exactly. There are at most
+$2\lfloor\sqrt n\rfloor$ distinct positive quotients: at most
+$\lfloor\sqrt n\rfloor$ denominators are small, while all larger
+denominators give quotients at most $\lfloor\sqrt n\rfloor$.
+
+\clearpage
+\section{A charged base table and deterministic cache}\label{sec:scalarcost}
+Choose $1\le B\le N$. Initialize $a[j]=j$ for $0\le j\le B$.
+In increasing order $d=1,\ldots,B$, subtract $a[d]$ from every proper
+multiple $a[2d],a[3d],\ldots,a[\lfloor B/d\rfloor d]$.
+Before processing $d$, precisely its proper divisors have subtracted
+their finalized values. Induction and \eqref{eq:divisor} give
+$a[d]=d-\sum_{e\mid d,e<d}\varphi(e)=\varphi(d)$. Later steps never
+change an earlier index. Prefix sums therefore supply every $S(j)$ for
+$j\le B$, without a prime list or a factorization of $N$.
+
+The exact number of divisor subtractions is
+\begin{equation}
+ D(B)=\sum_{d=1}^{B}\bigl(\lfloor B/d\rfloor-1\bigr)
+ \le B\log B,\label{eq:basework}
+\end{equation}
+using $\sum_{d\le B}1/d\le1+\log B$; $D(1)=0$.
+Initialization and prefix sums add $O(B)$ operations. Every retained
+case constructs its own base table and pays for it in full.
+
+\begin{lemma}[Quotient closure and cache addresses]\label{lem:cache}
+For a root $a\ge1$, put $Q(a)=\{\lfloor a/i\rfloor:1\le i\le a\}$.
+Recursive arguments stay in $Q(a)$, and $q\mapsto\lfloor a/q\rfloor$
+is injective on $Q(a)$. States $q>B$ can be stored in an array of length
+$\lfloor a/(B+1)\rfloor+1$.
+\end{lemma}
+\begin{proof}
+Integer division satisfies
+$\lfloor\lfloor a/i\rfloor/j\rfloor=\lfloor a/(ij)\rfloor$.
+Indeed, write $a=it+s$, $0\le s<i$, and $t=ju+v$, $0\le v<j$.
+Then $a=iju+(iv+s)$ with $0\le iv+s<ij$, so both quotients equal $u$.
+This proves closure. If $q=\lfloor a/k\rfloor$ and $i=\lfloor a/q\rfloor$,
+then $qk\le a$ gives $k\le i$ and $\lfloor a/i\rfloor\le q$;
+$qi\le a$ gives the reverse inequality. Thus
+$\lfloor a/\lfloor a/q\rfloor\rfloor=q$, proving injectivity.
+For $q>B$, its address lies between one and
+$\lfloor a/(B+1)\rfloor$, which proves the array bound.
+\end{proof}
+Values at most $B$ come from the base table. Larger values are positive,
+so zero is an unused-cell sentinel. Dependencies are smaller than their
+parents, and each large state is evaluated once. Separate arrays for
+$N$ and $N-1$ avoid assuming that one root's addresses work for the other.
+
+\begin{theorem}[Total arithmetic and storage bounds]\label{thm:scalarcost}
+The two-root construction uses
+\[
+ O(B\log B+N/\sqrt B)\ \text{arithmetic/index operations},\qquad
+ O(B+N/B+\log N)\ \text{live integer cells}.
+\]
+With $\ell=\lfloor\log_2 N\rfloor+1$ and the fixed rule
+$B=\min(N,2^{\lceil2\ell/3\rceil})$, these are
+$O(N^{2/3}\log N)$ operations and $O(N^{2/3})$ cells.
+\end{theorem}
+\begin{proof}
+For root $a$, put $m=\lfloor a/(B+1)\rfloor$. By
+Lemma~\ref{lem:cache}, large states have distinct addresses $i\le m$
+and values $\lfloor a/i\rfloor$. Their total block work is at most
+$2\sum_{i=1}^m\sqrt{a/i}\le4\sqrt{am}\le4a/\sqrt{B+1}$.
+Here $\sum_{i=1}^m i^{-1/2}\le2\sqrt m$ follows by integration.
+The two roots cost at most $8N/\sqrt{B+1}$ blocks; add the base work.
+The base and arrays use $O(B+N/B)$ cells and halving dependencies give
+an $O(\log N)$ stack. The stated cutoff is $\Theta(N^{2/3})$.
+\end{proof}
+Values, addresses, and partial sums have $O(\log N)$ bits, since
+$S(q)\le q(q+1)/2$. Division, multiplication, addition, and array indexing
+must be charged in a bit-cost model. These bounds still grow exponentially
+in the bit length of $N$ and are not measured wall-time guarantees.
+
+\clearpage
+\section{Retained scalar results and complete first-answer cost}
+The fixed source \path{scalar/scalar_experiment.py} and its retained
+\path{scalar/scalar-results.json} cover the 137 graph moduli plus
+99,991, 1,022,117, and 16,777,207: \textbf{140 inputs, all independently
+verified}, with at most 24 input bits. Each receives a fresh base and
+two fresh root caches. No inverse-candidate scan, accepted words,
+factorization, prime list, or prior answer enters the scalar construction.
+The implementation uses unsigned 64-bit base and cache arrays because
+all fixed summatory values fit; it is not an arbitrary-size integer
+implementation. The independent histogram uses bounded 32-bit entries.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & $B$ & Count & Scalar first (ms) & Histogram (ms)\\
+\midrule
+253 & 64 & 220 & 0.048724 & 0.032319\\
+64,507 & 2,048 & 64,000 & 4.280162 & 14.860613\\
+99,991 & 4,096 & 99,990 & 6.821073 & 20.970024\\
+1,022,117 & 16,384 & 1,020,096 & 31.186685 & 332.198293\\
+16,777,207 & 65,536 & 16,769,016 & 235.587736 & 8,263.203637\\
+\bottomrule
+\end{tabular}
+\caption{Selected scalar cases from one retained correctness run.
+Scalar first-answer time was lower in only 15 of all 140 cases.}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Largest input: stage & Milliseconds\\
+\midrule
+Threshold selection & 0.004987\\
+Full base construction & 81.488709\\
+Both root cache allocations & 0.010005\\
+Cold query $S(N)$ & 70.146420\\
+Cold query $S(N-1)$ & 83.936294\\
+Both-query total, including subtraction and overhead & 154.084035\\
+\textbf{First scalar answer} & \textbf{235.587736}\\
+\midrule
+Independent histogram & 8,263.203637\\
+Scalar comparison & 0.002844\\
+\textbf{First validated answer} & \textbf{8,498.794217}\\
+\bottomrule
+\end{tabular}
+\caption{Largest-case ledger. The two individual query rows are
+contained in the both-query total and are not added to it again.}
+\end{table}
+
+The base contains 2.642214 ms initialization, 74.475787 ms divisor
+subtractions, and 4.364790 ms prefix sums, plus measured base overhead.
+The two summatory values are 85,558,049,537,476 and 85,558,032,768,460;
+their difference is 16,769,016. A separate filled-cache evaluation took
+0.002573 ms. Projections for $q=1,10,100$ use
+$[T_{\rm first}+(q-1)T_{\rm warm}]/q$ for this same retained problem;
+they are not repeated-query measurements and exclude reference validation.
+
+Every histogram completed within its 128 MiB payload and 60 s budgets.
+The main cases,
+including references and warm checks, took 8.939800 s; the separate
+allocation stage took 6.556778 s; the overall boundary before record
+assembly was 15.526996 s. These nested times exclude JSON assembly and
+writing. Comparisons with the earlier graph timings involve different
+runs and outputs, and are not paired speed benchmarks. No universal
+timing gain or cryptographic-scale conclusion follows from this run.
+
+\clearpage
+\section{Scalar work, allocation, and the quotient certificate}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Exact recorded work & All 140 inputs & Largest input\\
+\midrule
+Base divisor subtractions & 902,313 & 671,438\\
+Base prefix additions & 97,516 & 65,536\\
+Cold recurrence calls & 597,787 & 498,580\\
+Base-table hits & 593,851 & 496,174\\
+Filled-cache hits & 2,484 & 1,896\\
+Memoized large states & 1,452 & 510\\
+Quotient-block visits & 597,507 & 498,578\\
+Original terms represented by block lengths & 216,776,277 & 205,366,985\\
+Cache-index divisions / fixed-point checks & 3,936 / 3,936 & 2,406 / 2,406\\
+Histogram visits / products & 18,044,792 each & 16,777,207 each\\
+\bottomrule
+\end{tabular}
+\caption{All 280 cold roots are charged. Represented terms are interval
+cardinalities, not performed termwise evaluations.}
+\end{table}
+
+At the largest input, each cache allocates 256 entries, fills 255, and
+reaches depth nine. The retained base and cache payload is 528,392 bytes,
+plus 4,096 diagnostic-array bytes. During base construction its two
+array payloads total 1,048,592 bytes. A separate fresh scalar probe
+measured \textbf{1,058,892 peak traced Python bytes} and 535,044 current
+bytes after the temporary base array was released. It includes base
+construction, both cold queries, diagnostics, and final comparison, but
+excludes the histogram's \textbf{67,108,828-byte payload}, earlier batch
+records, and the existing reference scalar. Histogram time remains
+charged to validation. Tracing is not RSS or native-total memory; its
+6.552691 s elapsed time includes tracing overhead.
+
+\subsection*{What the separate quotient proof certifies}
+The \texttt{lean/QuotientBlocks.lean} module proves, for every
+$f:\mathbb N\to\mathbb N$ and positive start $l$, that its grouped
+routine equals $\sum_{j=l}^{n}f(\lfloor n/j\rfloor)$, with empty ranges
+interpreted as zero. Its emitted blocks expand to the complete ordered
+range; sufficient recursion fuel, valid constant-quotient endpoints,
+strict quotient drops, floor nesting, self-duality, and index injectivity
+are proved. Function evaluations equal block count, calls equal that
+count plus one, and covered terms equal $\max(0,n+1-l)$.
+
+The \path{lean/quotient-verification.json} receipt reports
+\textbf{16 audited theorems}, using only \texttt{Std} and the standard
+\texttt{propext}/\texttt{Quot.sound} axioms. For $n=0,\ldots,64$, every
+$l=1,\ldots,n+2$, and three functions, 6,630 sums and their complete
+traces, containing 17,502 block records, match independent exhaustive
+adjacent-quotient runs.
+Additional checks cover 2,080 legal starts, 5,265 nesting cases
+(4,160 positive-divisor and 1,105 zero-divisor cases under Lean's
+convention), and 603 distinct quotient/index pairs. The 143,978 result
+scalars are correlated outputs. Actual counters are 17,502 function
+evaluations, 24,132 calls, and 137,280 represented terms.
+
+The fresh correctness run took 6.195228092 s, including compilation and
+comparisons but excluding receipt assembly/writing. It does not certify
+the totient identity, the Python recurrence, cache-array bounds or
+refinement, or the asymptotic time, bit, and memory analysis. Those
+remain the separate mathematical proofs and bounded checks stated here.
+
+\clearpage
+\section{Paths forward and reproducibility}\label{sec:forward}
+The two constructions address different outputs. Sparse compilation
+represents every accepted word and its prefix restrictions. Quotient
+aggregation computes the root scalar without constructing that set; it
+does not supply arbitrary bit-prefix counts or a collision graph.
+
+\begin{lemma}[Explicit-output obstruction]\label{lem:output}
+For $N=pq$ with distinct odd primes, materializing every accepted word
+requires $\Omega(N)$ output operations.
+\end{lemma}
+\begin{proof}
+Among the $pq$ residues, exactly $q$ are divisible by $p$ and $p$ by $q$,
+with one overlap. Hence $k=pq-p-q+1=(p-1)(q-1)$. Both primes are at least
+three, so $k=N(1-1/p)(1-1/q)\ge4N/9$. Emitting $k$ distinct words
+requires at least $k$ output operations.
+\end{proof}
+The restriction concerns explicit output. The scalar recurrence avoids
+that output, but still prepares a base of order $N^{2/3}$. The next useful
+criterion is an $N$-computable implicit representation that improves the
+\emph{combined} costs of base preparation, exact weights, zero tests,
+intermediate states, and arithmetic. For prefix aggregation, its exact
+contributions must also close under the specified bit restrictions.
+A cheap postprocessing query or a small final graph is insufficient.
+
+The exact scalar evaluator can serve as a reproducible reference for
+proposed aggregation identities on bounded cases. A stronger result
+requires a proved total-cost reduction over the charged construction,
+with implementation validation matched to the theorem. These results
+establish neither a polynomial-in-bit-length method nor an advantage over
+general factoring algorithms. No factor-recovery routine or
+cryptographic-size experiment is part of this package.
+
+The \texttt{experiment/} and \texttt{scalar/} directories contain the
+fixed sources, retained JSON records, and run logs;
+\texttt{reference/dense/} preserves the prior
+dense source and results. The \texttt{lean/} directory contains the
+formal sources, fixed executable comparisons, theorem inventories,
+axiom audits, and receipts. Accompanying READMEs give reproduction commands.
+Numerical statements in this paper use those retained records; preparing
+the document ran no additional experiment. Reruns change timings and
+timestamps. \texttt{verification/document-checks.json} records this
+document's compilation, extraction, font checks, and visual review of
+every final page.
+
+\begin{thebibliography}{9}
+\bibitem{bryant2018}
+Randal E. Bryant.
+\newblock Binary Decision Diagrams: An Algorithmic Basis for Symbolic Model Checking.
+\newblock Author manuscript for \emph{Handbook of Model Checking}, 2018.
+\newblock \url{https://www.cs.cmu.edu/~bryant/pubdir/hmc-bdd18.pdf}.
+\bibitem{shparlinski}
+Igor E. Shparlinski.
+\newblock Modular Hyperbolas.
+\newblock \href{https://arxiv.org/abs/1103.2879v4}{arXiv:1103.2879v4},
+version submitted June 3, 2012.
+\bibitem{brown2025}
+Lucas Augustus Brown.
+\newblock Computation of the Totient Summatory Function.
+\newblock \href{https://arxiv.org/abs/2506.07386}{arXiv:2506.07386}, 2025.
+\end{thebibliography}
+
+\end{document}
