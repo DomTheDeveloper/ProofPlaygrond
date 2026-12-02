@@ -1,0 +1,816 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.87in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem,fancyhdr,hyperref,tikz,needspace}
+\usetikzlibrary{arrows.meta}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,
+  urlcolor=MidnightBlue,pdftitle={Precision Doubling and the Cost of Reverse Multiplication},pdfauthor={Dom the Developer}}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Precision Doubling and Reverse Multiplication}
+\fancyhead[R]{\small Dom the Developer}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\adeg}{\operatorname{deg}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{\LARGE\bfseries Precision Doubling and the Cost\\of Reverse Multiplication}
+\author{Dom the Developer}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+We distinguish three scaling questions for reverse multiplication: modular
+partner evaluation, simultaneous routing, and factor selection. An exact
+block theorem gives $2^d$ compatible extensions when $d$ new operand bits
+are added: each chosen operand block has one partner block. Newton/Hensel
+inversion supplies a uniform precision-doubling evaluator, proved equal
+to the modular partner. Its total arithmetic cost is $O(M(w))$, with only
+13 updates from one-bit to 8192-bit precision; these are updates, not bit
+operations. The original odd-partner ANF degree laws are now proved
+end to end in Lean, including normalization, actual bit extraction,
+finite parity, and affine degree preservation.
+
+For autonomous one-bit routes, we prove a four-bit obstruction: two
+shortest demands require the same word 158. The exact repair has 64 edges,
+79 occupied words, and maximum length seven, without a larger state word.
+Thus the top-slot encoding does not admit simultaneous shortest routes
+at every width. We also derive an explicit-table size bound: covering all
+distinct prime pairs in 4096-bit factor fields requires at least
+$2^{8168}$ separate active-root entries. This bound concerns explicit
+tables, not compact formulas. A full construction, setup, execution,
+verification, and memory ledger makes precise why these results do not
+yet establish an efficient uniform selector of ordinary factors.
+\end{abstract}
+
+\section{Widths, promises, and the question being scaled}
+
+This article continues the reverse-route atlas and its degree-law
+follow-up~\cite{atlas,followup}. Three widths must be kept distinct.
+The input word has $w$ bits. In the finite factor encodings, each factor
+occupies an $n$-bit field, $B=2^n$, and $w=2n$. The promised pairs are
+\[
+ \mathcal P_n=\{(p,q):p,q\text{ prime},\ 2\le q<p<2^n\}.
+\]
+This is a restriction on the factors: some semiprimes fitting in $2n$ bits
+have a larger factor requiring more than $n$ bits. General coverage by
+product length alone is a stronger requirement.
+
+For modular arithmetic, $w$ instead denotes the precision, with modulus
+$2^w$. For an odd supplied operand $a$, define
+\[
+ F_{N,w}(a)=Na^{-1}\bmod2^w,\qquad 0\le F_{N,w}(a)<2^w.
+\]
+The target $N$ need not be factored to evaluate this function. Choosing an
+operand that gives the ordinary factors is a separate task. The widths
+$w=2^k$ through 8192 refer to numbers of bits, not to the values of the
+moduli; an 8192-bit arithmetic stage uses modulus $2^{8192}$.
+
+An autonomous route is an iteration of a fixed function of the current
+$2n$-bit word. A nontrivial transition changes one bit, and each promised
+root $pq$ must reach its prescribed absorbing terminal. Distinct terminals
+force the terminating routes to be vertex-disjoint: from a shared word,
+their future would be identical. The transition description is part of the
+program and has a cost even when no route label is retained in the state.
+
+\section{Every chosen operand block has exactly one partner block}
+\label{sec:blocks}
+
+Fix $m\ge1$, an odd low operand $0\le p<2^m$, and
+$q=F_{N,m}(p)$. Extend the precision by $d\ge0$ bits. Write candidate
+extensions as
+\[
+ P=p+2^m u,\qquad Q=q+2^m v,
+ \qquad 0\le u,v<2^d.
+\]
+
+\begin{theorem}[Exact block family]\label{thm:block}
+For every $u\in\{0,\ldots,2^d-1\}$ there is exactly one such $v$ with
+\[
+ PQ\equiv N\pmod{2^{m+d}}.
+\]
+Consequently this fixed low-prefix pair has exactly $2^d$ distinct
+compatible extended pairs. At precision doubling, $d=m$, the count is
+exactly $2^m$.
+\end{theorem}
+
+\begin{proof}
+$P$ is odd, so it has a unique inverse modulo $2^{m+d}$. Its unique
+partner $Q=F_{N,m+d}(P)$ reduces modulo $2^m$ to $F_{N,m}(p)=q$.
+Euclidean division therefore gives
+\[
+ Q=q+2^m v,\qquad
+ v=\left\lfloor F_{N,m+d}(p+2^m u)/2^m\right\rfloor,
+ \quad 0\le v<2^d.
+\]
+Any other compatible $v$ gives the same reduced partner and hence the same
+integer $Q$, so it equals this $v$. Different $u$ give different first
+coordinates. Enumerating the $2^d$ choices of $u$ gives a duplicate-free,
+complete list of all compatible pairs.
+\end{proof}
+
+The Lean module \code{BlockLifting} checks the construction, bounds,
+uniqueness, and completeness of that list. The cardinality is not merely
+the number of generated candidates: membership is proved equivalent to
+bounded modular compatibility.
+
+\begin{proposition}[Affine block formula]\label{prop:affineblock}
+If $0\le d\le m$, put $s=(N-pq)/2^m$, an integer. Then
+\begin{equation}\label{eq:blockaffine}
+ v(u)\equiv p^{-1}(s-qu)\pmod{2^d}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Expansion gives
+\[
+ PQ-N=2^m\bigl(pv+qu-s+2^muv\bigr).
+\]
+The last term inside the parentheses vanishes modulo $2^d$ because
+$d\le m$. The compatibility equation is therefore $pv+qu-s\equiv0$
+modulo $2^d$, which has the displayed unique solution since $p$ is odd.
+\end{proof}
+
+Equation~\eqref{eq:blockaffine} is an explicit block relation: after $u$
+is chosen, $v$ is forced. It does not force $u$. Doubling precision retains
+an entire freely chosen $m$-bit block. This exact distinction prevents a
+unique-partner statement from being mistaken for a unique-factor selector.
+The module \code{BlockFormula} checks the doubling case $d=m$: the exact
+carry identity $N=pq+2^m s$, the linear compatibility criterion, and
+equality of the constructed block with $F_{s-qu,m}(p)$. The extension
+to every $d\le m$ follows by the displayed expansion.
+
+\section{A uniform precision-doubling evaluator}
+\label{sec:newton}
+
+Newton/Hensel inversion already provides the required arithmetic scaling
+rule~\cite[\S2.5, pp.~65--66]{mca}. We state and verify its connection to the
+partner map; no novelty claim is made for the inverse iteration.
+
+\begin{theorem}[Error squaring]\label{thm:newton}
+For integers $a,x$,
+\begin{equation}\label{eq:newton}
+ 1-a\bigl[x(2-ax)\bigr]=(1-ax)^2.
+\end{equation}
+If $ax\equiv1\pmod{2^r}$, then $x(2-ax)$ is an inverse of $a$ modulo
+$2^{2r}$. Reducing the new value, and reducing $a$ to the target precision
+before the update, preserve this conclusion.
+\end{theorem}
+
+\begin{proof}
+Expanding the left side proves the identity. Write $1-ax=2^r e$; its
+square is divisible by $2^{2r}$. Reduction changes each relevant product
+only by a multiple of the target modulus.
+\end{proof}
+
+For odd $a$, begin with $x_0=1$ at one-bit precision. Define
+\begin{equation}\label{eq:stages}
+ w_j=2^j,\qquad
+ x_{j+1}=x_j\bigl(2-(a\bmod2^{w_{j+1}})x_j\bigr)
+               \bmod2^{w_{j+1}}.
+\end{equation}
+Induction using Theorem~\ref{thm:newton} gives
+$ax_j\equiv1\pmod{2^{w_j}}$ and $0\le x_j<2^{w_j}$.
+The final partner is
+\begin{equation}\label{eq:fastpartner}
+ \operatorname{FastPartner}(N,a,j)=Nx_j\bmod2^{w_j}
+                               =F_{N,w_j}(a).
+\end{equation}
+Thus the algorithm is proved equal to the previously defined mathematical
+partner, rather than merely checked on examples. For odd $N$, it inherits
+the partner involution at the chosen precision. The module
+\code{NewtonPartner} proves these claims for arbitrary stage $j$.
+
+There are exactly $k$ updates from the one-bit initial inverse to
+$w=2^k$ bits: 13 at 8192 bits. An arbitrary target precision can cap the
+final update, or compute at the next power-of-two precision and reduce.
+This counts updates; every update contains arithmetic on a growing word.
+
+\subsection{The bit-operation recurrence}
+
+The complexity statement takes $N$ and $a$ as $w$-bit residues; reading
+or reducing longer input encodings must be charged separately.
+Let $M(t)$ be a valid upper bound for multiplying two $t$-bit integers.
+An update at target precision $2r$ uses a constant number of products,
+plus $O(r)$ additions and truncations. Its cost satisfies
+\begin{equation}\label{eq:work}
+ C(2r)\le C(r)+cM(2r)+O(r).
+\end{equation}
+There is one recursive inverse computation. Assume $M(t)/t$ is
+nondecreasing and $M(2t)=O(M(t))$. For $w=2^k$,
+\[
+ \sum_{j=0}^{k}M(2^j)
+ \le M(w)\sum_{j=0}^{k}2^{j-k}<2M(w).
+\]
+The final product in~\eqref{eq:fastpartner} has the same asymptotic cost.
+The full evaluator therefore uses $O(M(w))$ bit operations. With
+schoolbook multiplication this is $O(w^2)$. The existence theorem of
+Harvey and van der Hoeven supplies $M(w)=O(w\log w)$ in the multitape
+Turing model~\cite{multiplication}, giving a theoretical quasi-linear
+evaluator. This theorem does not predict a practical crossover for any
+particular implementation or tested width.
+
+For a simple unit quadratic stage model, the exact sum is
+\[
+ \sum_{j=0}^{k}(2^j)^2=\frac{4^{k+1}-1}{3}.
+\]
+The formal \code{stageWork\_bound} theorem checks the weighted sum bound
+under a supplied doubling-regularity hypothesis on $M$. Connecting those
+weights to an actual machine's multiplication, allocation, and access
+costs is the written complexity argument above, not a formal operational
+semantics for an executable implementation.
+
+With a multiplication routine using $S_M(w)$ scratch bits, reusable stage
+buffers give $O(w)+S_M(w)$ live arithmetic storage. A constant-size
+uniform program suffices; the evaluator neither stores the partner truth
+table nor expands its ANF.
+
+\section{Actual modular degree and compact evaluation}
+\label{sec:degree}
+
+The previous degree proof has now been connected to the actual
+principal-unit modular map. For an arbitrary integer $a$, define
+\[
+ G_{a,m}(x)=\frac{a-x}{1+4x}\pmod{2^m},\qquad 0\le x<2^m.
+\]
+The denominator is odd, and the quotient means multiplication by its
+modular inverse. Degree is the maximum squarefree ANF degree of its
+Boolean output coordinates.
+
+\begin{theorem}[Actual principal-map degree]\label{thm:principaldegree}
+For every integer $a$ and every $m\ge1$,
+\[
+ \adeg(G_{a,m})=
+ \begin{cases}
+ \max(1,m-1),&a\equiv0\pmod2,\\
+ \max(1,m-2),&a\equiv1\pmod4,\\
+ \max(1,m-3),&a\equiv3\pmod4.
+ \end{cases}
+\]
+\end{theorem}
+
+The \code{PrincipalDegree} theorems now apply to the actual finite map
+\code{cubePartner}, obtained by encoding a Boolean cube as an integer,
+evaluating the proved modular partner, and decoding its residue back into
+bits. The earlier abstract coefficient-tree recurrence is no longer an
+unconnected hypothesis for this theorem.
+
+The connection uses the top-bit decomposition
+\[
+ (G_{a,m}(x))_{m-1}=x_{m-1}\xor h_m(x_0,\ldots,x_{m-2})
+\]
+and, for $m\ge2$, the actual recurrence
+\[
+ h_m(v,t)=A_m(v)\xor t\bigl(1\xor h_{m-1}(v)\bigr).
+\]
+The modular half- and quarter-period translations prove this identity
+after bit extraction. Involutivity makes $A_m$ invariant under the lower
+partner. For odd $a$ and $m\ge3$, that partner swaps parity and has no
+fixed point; the lower cube then has positive dimension.
+
+The finite pairing lemma is proved for the actual Boolean-cube parity:
+if $T(Tx)=x$, $T(x)\ne x$, and $A(Tx)=A(x)$, then the XOR of the truth
+table of $A$ is zero. Its proof removes one point and its partner from a
+duplicate-free complete enumeration; the two equal Boolean values cancel,
+and the remaining domain stays closed. Thus the full ANF monomial has
+coefficient zero. Actual small-width bases and the three growth
+inductions complete Theorem~\ref{thm:principaldegree}. The maximum over
+the actual output coordinates is proved in the same module.
+
+\subsection{The original odd-partner theorem is now fully connected}
+
+Let $N$ be odd and $w\ge3$. The free input bits of an odd word $p$ are
+$p_1,\ldots,p_{w-1}$; its bit zero is fixed. Put $s=p_1$ and
+\[
+ p'=(-1)^s p\bmod2^w=1+4x.
+\]
+Negation of an odd word complements every bit above bit zero. Thus
+$x_i=p_{i+2}\xor s$, an invertible affine change of the free input bits.
+For $q=F_{N,w}(p)$, multiplication modulo four gives
+$t=q_1=N_1\xor s$. Normalize $q$ by the same sign rule. With
+\[
+ (-1)^{N_1}N=1+4a,\qquad m=w-2,
+\]
+as an equality of signed integers, the normalized product equation is
+\[
+ x+y+4xy\equiv a\pmod{2^m}.
+\]
+It identifies the conjugated map as
+$(s,x)\mapsto(N_1\xor s,G_{a,m}(x))$. The parameter is kept signed;
+truncating it prematurely would lose useful residue information at the
+smallest widths.
+
+The new affine modules prove the normalization on actual odd-word
+encodings and prove degree preservation by the required input and output
+affine maps. They also prove the degree effect of adjoining the sign
+coordinate. Combining them with Theorem~\ref{thm:principaldegree} gives
+the original classification as one compiled theorem.
+
+\begin{theorem}[Original odd-partner degree, fully formalized]
+\label{thm:originaldegree}
+For every odd integer $N$ and every $w\ge3$,
+\[
+ \adeg(F_{N,w})=
+ \begin{cases}
+ \max(1,w-3),&N\bmod8\in\{1,7\},\\
+ \max(1,w-4),&N\bmod16\in\{5,11\},\\
+ \max(1,w-5),&N\bmod16\in\{3,13\}.
+ \end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+The conjugacy preserves vectorial degree and gives
+$\adeg(F_{N,w})=\max(1,\adeg(G_{a,w-2}))$.
+The three target classes correspond respectively to $a$ even,
+$a\equiv1\pmod4$, and $a\equiv3\pmod4$.
+Apply Theorem~\ref{thm:principaldegree}.
+\end{proof}
+
+The declaration \code{oddPartner\_degree\_all\_width} proves this
+statement for the original modular partner and its actual ANFs. All four
+formal connections left open in the preceding paper are now supplied.
+Its corollary \code{oddPartner\_degree\_8192} gives degrees 8189, 8188,
+or 8187 in the same three classes. That is an application of the universal
+theorem, not an enumeration of an 8191-variable truth table.
+
+
+Theorem~\ref{thm:principaldegree} and the evaluator in
+Section~\ref{sec:newton} describe compatible facts: an arithmetic map can
+have degree growing linearly with width and still admit a compact,
+quasi-linear evaluator. ANF degree is not a lower bound on arbitrary
+circuit size or total algorithmic time.
+
+\section{Shortest routes do not always coexist}
+\label{sec:obstruction}
+
+The all-width top-slot encoding is
+\begin{equation}\label{eq:encoding}
+ A_n(p,q)=2^n p+
+ \begin{cases}2^n-2,&q=2,\\q-1,&q\text{ odd}.\end{cases}
+\end{equation}
+It fits in $2n$ bits and recovers both ordered factors for every $n\ge2$.
+The previous work established this encoding theorem and a five-bit
+shortest disjoint family. It left open whether such a shortest family
+exists at every width. The following four-bit obstruction answers that
+stronger universal claim negatively.
+
+\begin{theorem}[Shared-word obstruction and exact repair]
+\label{thm:repair}
+For every pair in $\mathcal P_4$, use the terminal~\eqref{eq:encoding},
+so that the smaller factor two has code 14. No complete disjoint route
+family makes every route Hamming-shortest. The exact minimum aggregate
+length is 64 edges. A single current-word transition attains it on all
+15 pairs, using 79 distinct eight-bit words and at most seven steps.
+\end{theorem}
+
+\begin{proof}[Lower bound]
+The two required demands $(11,2)$ and $(13,2)$ have roots and terminals
+\[
+ 22\longrightarrow190,\qquad26\longrightarrow222.
+\]
+Both Hamming distances are three. Their possible shortest penultimate
+words are, respectively,
+\[
+ \{62,158,182\},\qquad\{94,158,218\}.
+\]
+Four words are already required terminals of other pairs:
+\[
+\begin{array}{c|cccc}
+ \text{word}&62&182&94&218\\\hline
+ \text{owner}&(3,2)&(11,7)&(5,2)&(13,11).
+\end{array}
+\]
+Disjointness excludes these four words. Each shortest route would have to
+use 158, which two disjoint routes cannot share.
+
+At least one competing route must avoid 158. For that route, all three
+shortest terminal predecessors are excluded. Every remaining one-bit
+terminal predecessor has distance four from its root, so the route needs
+at least five edges. All other routes retain their Hamming lower bounds.
+The total Hamming sum is 62, giving aggregate length at least $62+2=64$.
+This argument applies to arbitrary competing disjoint one-bit walks.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},
+ box/.style={draw,rounded corners=2pt,minimum width=17mm,minimum height=7mm}]
+ \node[box] (a) at (0,0.9) {22};
+ \node[box] (b) at (0,-0.9) {26};
+ \node[box,fill=gray!10] (x) at (3.3,0) {158};
+ \node[box] (c) at (6.6,0.9) {190};
+ \node[box] (d) at (6.6,-0.9) {222};
+ \draw[->,dashed] (a) -- node[above,sloped]{two steps} (x);
+ \draw[->,dashed] (b) -- node[below,sloped]{two steps} (x);
+ \draw[->] (x) -- node[above,sloped]{one bit} (c);
+ \draw[->] (x) -- node[below,sloped]{one bit} (d);
+\end{tikzpicture}
+\caption{Incompatible shortest-route demands, not a valid transition
+function. After other required terminals are excluded, both routes demand
+the word 158 and then prescribe different successors. Dashed arrows
+abbreviate two cube edges.}
+\label{fig:obstruction}
+\end{figure}
+
+\begin{proof}[Attaining construction]
+Use the complete paths in Appendix~\ref{app:routes}. Assign each listed
+nonterminal word its displayed successor and fix every other eight-bit
+word. All listed words are distinct across the paths. The only detour is
+\[
+ 22\to23\to31\to63\to191\to190.
+\]
+It flips coordinates $0,3,5,7,0$, temporarily using and then restoring
+bit zero within the existing word. The other competing demand uses
+$26\to30\to158\to222$. The other 13 routes are also shortest.
+The total is 64, and the maximum length is seven. These finite assertions,
+complete ordinary-prime coverage, and the current-word decoder are all
+kernel checked in Lean.
+\end{proof}
+
+With $T$ the displayed transition, seven fixed applications suffice:
+\[
+ z=T^7(N),\qquad p=\lfloor z/16\rfloor,\qquad
+ q=\begin{cases}2,&z\bmod16=14,\\(z\bmod16)+1,&\text{otherwise}.
+ \end{cases}
+\]
+Absorption makes additional applications harmless on shorter routes. The
+negative result concerns simultaneous shortestness for this encoding;
+the attaining construction proves that complete autonomous routing is
+possible at the same width. Its first detour step increases distance to
+the terminal, so always decreasing that distance cannot meet all demands.
+
+\Needspace{13\baselineskip}
+\section{The unavoidable cost of explicitly listing every pair}
+\label{sec:tables}
+
+\begin{theorem}[Explicit family size]\label{thm:count}
+For $n\ge2$, put $P_n=\pi(2^n)$. There are exactly
+\[
+ K_n=\binom{P_n}{2}=P_n(P_n-1)/2
+\]
+distinct product roots in $\mathcal P_n$. If their simple positive-length routes
+are disjoint and have aggregate length $E$, they contain exactly $E+K_n$
+words. Therefore $E\ge K_n$ and $E+K_n\le2^{2n}$.
+\end{theorem}
+
+\begin{proof}
+Choose two different primes and put the larger one first. Unique
+factorization makes their products distinct. Every allowed field terminal
+$2^n p+\operatorname{code}(q)$ exceeds $pq$, since $q<2^n$ and the code is
+nonnegative; its route has at least one edge. A path of length $\ell$
+contains $\ell+1$ words. Summing over disjoint paths proves the counts and
+the cube-capacity bound.
+\end{proof}
+
+The capacity bound is necessary, not sufficient. Conditional on a
+simultaneously shortest family, $E\le2nK_n$, but Theorem~\ref{thm:repair}
+shows that this condition cannot be presumed from encoding validity.
+
+For explicit representations, the following bit counts exclude framing,
+allocation, and index overhead:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Representation of a $w$-bit transition&Stored bits\\
+\midrule
+Sparse full key and flip index&$E\bigl(w+\lceil\log_2w\rceil\bigr)$\\
+Dense flip-or-stop array&$2^w\lceil\log_2(w+1)\rceil$\\
+Dense full-successor array&$w2^w$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Writing an explicit array or list costs at least its output length in a
+bit model. This is a lower bound on those representations. It is not an
+information-theoretic lower bound on every compact arithmetic program.
+
+The prime number theorem~\cite{pnt} gives
+\[
+ K_n\sim\frac{2^{2n}}{2(n\log2)^2},\qquad
+ K(w)\sim\frac{2^{w+1}}{w^2(\log2)^2}\quad(w=2n).
+\]
+In particular,
+\begin{equation}\label{eq:tablegrowth}
+ \frac{K(2w)}{K(w)}\sim\frac{2^w}{4}.
+\end{equation}
+This exponential enumeration cost coexists with the quasi-linear partner
+evaluator. A formula can represent many values without listing them.
+
+\subsection{A finite lower bound at the requested widths}
+
+Rosser and Schoenfeld prove $\pi(x)>x/\log x$ for $x\ge17$
+\cite[Corollary~1, equation~(3.5)]{rosser}. Using $\log2<7/10$, define
+\[
+ R_n=\left\lfloor\frac{10\,2^n}{7n}\right\rfloor\quad(n\ge5).
+\]
+Then $P_n\ge R_n+1$ and
+\begin{equation}\label{eq:finitebound}
+ K_n\ge\frac{R_n(R_n+1)}2.
+\end{equation}
+This finite integer bound needs no prime enumeration at large widths.
+The following entries are exact small counts or rigorous consequences
+of~\eqref{eq:finitebound}; they are not asymptotic time predictions.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Word bits $w$&Factor cap $n$&Newton updates&Required active roots\\
+\midrule
+4&2&2&$1$ (exact)\\
+8&4&3&$15$ (exact)\\
+16&8&4&$1{,}431$ (exact)\\
+32&16&5&$21{,}395{,}611$ (exact)\\
+64&32&6&$\ge 2^{54}$\\
+128&64&7&$\ge 2^{116}$\\
+256&128&8&$\ge 2^{242}$\\
+512&256&9&$\ge 2^{496}$\\
+1024&512&10&$\ge 2^{1006}$\\
+2048&1024&11&$\ge 2^{2028}$\\
+4096&2048&12&$\ge 2^{4074}$\\
+8192&4096&13&$\ge 2^{8168}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $w=8192,n=4096$, an explicit all-pair transition list requires at least
+$2^{8168}$ distinct active-root entries. The conclusion applies even to
+the existing restricted factor-field promise. It does not rule out a
+compact uniform decoder, and it does not measure the difficulty of any
+particular factorization instance.
+
+\section{Six costs and a uniform simulation theorem}
+\label{sec:costs}
+
+The route length is only one part of a computation. Let a width-dependent
+builder output a description $D_w$, and let a per-input setup prepare the
+specific input. An execution evaluates transitions, tests for completion,
+and decodes a terminal. The relevant accounting is:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Quantity&Included work or storage\\
+\midrule
+$T_{\rm build}$&Width-dependent generation, pair enumeration, graph synthesis,
+compilation, and writing the representation.\\
+$T_{\rm setup}$&Input reading, input-dependent preprocessing, and index loading;
+lazy loading is charged to the accesses that perform it.\\
+$T_{\rm online}$&Transition evaluation, memory accesses, stopping, and terminal decoding.\\
+$T_{\rm verify}$&Checking that returned nontrivial factors multiply to $N$;
+one multiplication and comparison cost $O(M(w))$.\\
+$S_{\rm index}$&The stored transition representation or program description.\\
+$S_{\rm peak}$&Maximum simultaneous representation, input, current state,
+loading buffers, arithmetic scratch, and verification workspace.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Primality certificates for outputs on arbitrary inputs require additional
+work; a promised semiprime factorization and its verified theorem have a
+different obligation. Likewise, a mathematical state containing only the
+current word does not imply that an implementation has no scratch space
+or no stored program.
+
+\Needspace{12\baselineskip}
+\begin{proposition}[Uniform decoder simulation]\label{prop:simulation}
+Suppose a correct decoder for a specified factorization promise has width
+construction cost $T_{\rm build}$, setup cost $T_{\rm setup}$, at most $L$
+steps, transition and stopping costs $T_{\rm step},T_{\rm stop}$, and
+terminal decoding and verification costs $T_{\rm decode},T_{\rm verify}$.
+Its full cost from an unprepared width is at most
+\begin{equation}\label{eq:totalcost}
+ T_{\rm build}+T_{\rm setup}
+ +L(T_{\rm step}+T_{\rm stop})+T_{\rm decode}+T_{\rm verify}.
+\end{equation}
+If every term, including $L$, is polynomial in $w$, this is a uniform
+polynomial-time factoring algorithm on that promise.
+\end{proposition}
+
+\begin{proof}
+Construct the description, perform the setup, execute and test each step,
+then decode and verify. Sum the stated operation bounds. A product and a
+sum of finitely many polynomial bounds remain polynomial.
+\end{proof}
+
+If the graph is constructed separately for each input, that construction
+belongs in the per-input cost. If width preprocessing is shared over $Q$
+queries, its amortized contribution is $T_{\rm build}/Q$. A table supplied
+as uncharged advice changes the computational model. Constant-time
+word-RAM lookup, where justified, does not remove the table's storage,
+construction, or bit-level input cost.
+
+The evaluator in Section~\ref{sec:newton} already simulates each modular
+partner query in polynomial time. Therefore polynomially many such
+queries, together with polynomial classical work, can be replaced by a
+polynomial classical computation. This does not preclude a useful
+selection theorem derived from the partner's structure; it identifies the
+missing work. Iterating this particular partner map from an odd $N$ gives
+the trivial orbit $N\leftrightarrow1$ modulo the precision, not an
+ordinary nontrivial factor pair.
+
+Conversely, an efficient factoring procedure can compute a factor endpoint,
+but that observation alone does not construct a one-bit autonomous route
+with the specified state restriction. The simulation proposition asserts
+only the direction proved above.
+
+\section{Supplied-operand arithmetic measurements}
+\label{sec:benchmarks}
+The companion experiment evaluates~\eqref{eq:stages}--\eqref{eq:fastpartner}
+on supplied odd targets and supplied odd operands. It does not search for
+factors. Each precision $2,4,\ldots,8192$ uses 64 pseudorandom input pairs
+with their high and low bits set, generated with seed 20261202. The run
+uses Python 3.12.16 on an x86\_64 environment.
+
+Every inverse is compared with Python's independent modular-inverse
+operation. Every stage checks its inverse congruence; each completed
+partner checks both multiplication back to the target and involutivity.
+All 832 cases and all 5824 checked stage invariants pass.
+
+For each pair, eight evaluations are timed as a batch and divided by
+eight; the table reports the median of those 64 per-pair averages. Input
+generation and reference verification are measured separately, outside
+the online interval. The memory column is the peak allocation reported
+by \code{tracemalloc} during the evaluation loop, after the input cases
+already exist. It is not the total process resident set or the full
+$S_{\rm peak}$ from Section~\ref{sec:costs}.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Precision bits&Updates&Median $\mu\mathrm{s}$&Peak traced bytes\\
+\midrule
+2&1&0.263&96\\
+4&2&0.404&112\\
+8&3&0.548&112\\
+16&4&0.791&204\\
+32&5&1.110&248\\
+64&6&1.383&280\\
+128&7&1.706&340\\
+256&8&2.086&464\\
+512&9&2.932&756\\
+1024&10&5.319&1272\\
+2048&11&13.078&2292\\
+4096&12&39.776&4336\\
+8192&13&126.267&10796\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+At 8192 bits, the observed median is $126.267\,\mu\mathrm{s}$ per supplied
+partner evaluation, with 13 Newton updates and 10,796 traced bytes.
+Generating its 64 input pairs takes $0.239\,\mathrm{ms}$ and the separate
+reference/invariant verification takes $318.807\,\mathrm{ms}$ in this run.
+The archived receipt records every width, input digest, source hash, and
+measurement; changing the environment can change the timings.
+
+The algebraic theorem supplies correctness for every precision. The finite
+experiment checks this Python realization and shows its observed costs.
+Neither timing ratios nor the small number of update stages prove linear
+Python execution time, and these measurements are not factor-recovery
+performance measurements. No factor table is precomputed for the experiment.
+
+\section{Verification boundary and the remaining construction}
+\label{sec:verification}
+
+The accompanying new modules use Lean 4.35.0 and the standard library,
+with local imports from the frozen preceding projects. The kernel checks
+finite certificates by ordinary reduction. The solver discovers bounded
+witnesses; no solver result is a theorem assumption. The principal-map
+degree classification is now connected to the concrete modular function
+through its bits, its ANF semantics, and the finite pairing lemma. The
+affine modules then connect it to the original odd-partner classification.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}X@{}}
+\toprule
+Source group&Checked scope\\
+\midrule
+\code{BlockLifting}&Every operand block has exactly one bounded partner;
+the complete family has exactly $2^d$ distinct members.\\
+\code{BlockFormula}&Exact carry identity, linear compatibility criterion,
+and the explicit affine partner-block formula at precision doubling.\\
+\code{NewtonPartner}&Error squaring, stage bounds, precision doubling,
+equality of the algorithm with the existing partner, involution, and the
+weighted stage-sum inequality under its stated regularity hypothesis.\\
+\code{FiniteParity}&Fixed-point-free finite pairing implies actual
+Boolean-cube parity zero and a vanishing full ANF coefficient.\\
+\code{PrincipalBits}, \code{PrincipalDegree}&Actual modular bit extraction,
+recurrence, integer-parameter bases, and exact principal-map vectorial degree.\\
+Affine modules; \code{OddPartnerDegree}&Actual odd-word normalization,
+affine degree preservation, and the full original-map degree theorem for
+every odd target and every precision at least three.\\
+\code{FourBitTopObstruction}, \code{FourBitTopRemedy}&The shared-word
+obstruction, arbitrary-walk lower bound 64, full attaining table,
+current-word transitions, and ordinary-prime factor recovery.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The integrated clean rebuild checks all 196 new public theorems across
+13 modules, together with 13 reused dependencies. The receipts identify
+the exact sources, compilation results, and complete audits of the new
+public declarations. Their only reported
+axiom dependencies are Lean's standard \code{propext},
+\code{Classical.choice}, and \code{Quot.sound}. No unfinished proof,
+added axiom, or native decision shortcut is used.
+The bit-operation connection, explicit representation costs, simulation
+proposition, prime-distribution bounds, and the affine block extension
+to $d\le m$ are written mathematical arguments. The benchmark program is an
+independently checked implementation, not an extracted implementation
+with a proved machine-time semantics.
+
+Companion source, data, and reproduction instructions are available in the
+publication directory:
+\url{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/reverse-route-scaling}.
+
+What remains is a uniform construction that selects the correct ordinary
+bounded factors from the product while controlling every term
+in~\eqref{eq:totalcost}, as well as the stored representation and peak
+memory. Exact partner evaluation supplies the forced partner after an
+operand is chosen. The complete block family quantifies the choices that
+remain. Neither the growing ANF degree nor the large explicit-table bound
+proves that a compact efficient selector is impossible.
+
+\clearpage
+\appendix
+\section{The complete 64-edge repair}\label{app:routes}
+Each row gives one route for the encoding in~\eqref{eq:encoding} at $n=4$.
+The transition sends each nonfinal listed word to its successor and fixes
+every other eight-bit word. Pair labels identify the witnesses; they are
+not runtime inputs. All numbers are decimal.
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}rrrp{0.75\textwidth}@{}}
+\toprule
+$p$&$q$&Edges&Word sequence\\
+\midrule
+\endfirsthead
+\toprule
+$p$&$q$&Edges&Word sequence (continued)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+3&2&3&$6\to38\to46\to62$\\
+5&2&3&$10\to74\to90\to94$\\
+7&2&3&$14\to78\to110\to126$\\
+11&2&5&$22\to23\to31\to63\to191\to190$\\
+13&2&3&$26\to30\to158\to222$\\
+5&3&5&$15\to79\to71\to67\to66\to82$\\
+7&3&5&$21\to17\to16\to48\to112\to114$\\
+11&3&4&$33\to32\to34\to50\to178$\\
+13&3&6&$39\to7\to3\to2\to18\to146\to210$\\
+7&5&5&$35\to99\to98\to96\to100\to116$\\
+11&5&3&$55\to53\to181\to180$\\
+13&5&4&$65\to64\to68\to84\to212$\\
+11&7&7&$77\to13\to5\to4\to20\to52\to54\to182$\\
+13&7&4&$91\to83\to87\to86\to214$\\
+13&11&4&$143\to139\to138\to154\to218$\\
+\end{longtable}
+\normalsize
+
+\begin{thebibliography}{9}
+\bibitem{atlas}
+Dom the Developer. \emph{Exact Routes for Reverse Prime Multiplication:
+A Low-Bit Atlas and Verified Next-Bit Structure}. December 2, 2026.
+\url{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/reverse-route-atlas}.
+\bibitem{followup}
+Dom the Developer. \emph{Exact Degree Laws and Optimal Autonomous Routes
+for Prime Multiplication}. December 2, 2026.
+\url{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/reverse-route-followup}.
+\bibitem{mca}
+Richard P. Brent and Paul Zimmermann. \emph{Modern Computer Arithmetic}.
+Cambridge University Press, 2010. Author-hosted version 0.5.5.
+\url{https://members.loria.fr/PZimmermann/mca/mca-cup-0.5.5.pdf}.
+\bibitem{multiplication}
+David Harvey and Joris van der Hoeven. Integer multiplication in time
+$O(n\log n)$. \emph{Annals of Mathematics} 193 (2021), 563--617.
+\url{https://doi.org/10.4007/annals.2021.193.2.4}.
+\bibitem{pnt}
+D. J. Newman. Simple analytic proof of the prime number theorem.
+\emph{American Mathematical Monthly} 87 (1980), 693--696.
+\url{https://doi.org/10.1080/00029890.1980.11995126}.
+\bibitem{rosser}
+J. Barkley Rosser and Lowell Schoenfeld. Approximate formulas for some
+functions of prime numbers. \emph{Illinois Journal of Mathematics}
+6 (1962), 64--94.
+\url{https://doi.org/10.1215/ijm/1255631807}.
+\end{thebibliography}
+
+\end{document}

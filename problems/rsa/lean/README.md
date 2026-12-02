@@ -1,5 +1,25 @@
 # Lean proofs and conjectures
 
+## Completed reverse-route scaling project
+
+[Precision Doubling and the Cost of Reverse Multiplication](../papers/reverse-route-scaling/)
+adds **196 public theorems: 128 degree, 37 routing, and 31 precision**, all
+compiled and axiom-audited in the separate Lean 4.35.0
+[scaling project](projects/reverse-route-scaling/).
+The [integrated receipt](../artifacts/reverse-route-scaling/lean-verification.json)
+records exact source hashes and the ordinary Lake build.
+
+- [OddPartnerDegree.lean](projects/reverse-route-scaling/OddPartnerDegree.lean): the actual all-width degree law, end to end, with its 8192-bit corollary.
+- [FourBitTopObstruction.lean](projects/reverse-route-scaling/FourBitTopObstruction.lean) and [FourBitTopRemedy.lean](projects/reverse-route-scaling/FourBitTopRemedy.lean): the four-bit top-slot code-14 shortest-route obstruction and exact 64-edge repair.
+- [BlockLifting.lean](projects/reverse-route-scaling/BlockLifting.lean), [BlockFormula.lean](projects/reverse-route-scaling/BlockFormula.lean), and [NewtonPartner.lean](projects/reverse-route-scaling/NewtonPartner.lean): exact modular-compatible block families, the affine doubling formula, and supplied-operand Newton evaluation.
+
+The [verifier](projects/reverse-route-scaling/verify.py) checks this standalone
+project; it is separate from the shared edition below. Measurements through
+8192-bit precision concern the modular partner of a supplied odd operand.
+An efficient uniform factor selector from `N` alone remains open.
+
+## Other projects
+
 [Certified sawtooth search, real-quadratic regulators, and unconditional midpoint bands](projects/sawtooth-regulator/)
 
 [Factor-error formulas, proofs and the case 21 certificate checks](projects/factor-error/README.md)

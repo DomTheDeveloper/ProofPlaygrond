@@ -10,11 +10,25 @@
 
 Complete orbit classification, a public seed with factor coverage, efficient jumps and inverse coordinates, and an exact low-bit correspondence. New conditional results give short-gap recovery and completion from mixed high-bit and low-bit boxes. A matching argument bounds candidate lists restricted to a low-product signature. The 26 Lean theorems certify the algebraic core and product-window certificate; full modular orbit formalization and efficient general selection remain open.
 
+## Precision doubling and the cost of reverse multiplication
+
+[Precision Doubling and the Cost of Reverse Multiplication](papers/reverse-route-scaling/) · [Lean project](lean/projects/reverse-route-scaling/) · [Integrated verification receipt](artifacts/reverse-route-scaling/lean-verification.json)
+
+The newest publication closes the earlier degree proof's formal gaps and separates modular arithmetic scaling from ordinary factor selection. Its **196 new public Lean theorems** are audited in three groups:
+
+| Group | New public theorems | Proved scope and exact sources |
+| --- | ---: | --- |
+| Degree | 128 | The actual odd modular-partner degree law, end to end at every precision at least three, including the 8192-bit corollary: [OddPartnerDegree.lean](lean/projects/reverse-route-scaling/OddPartnerDegree.lean). |
+| Routing | 37 | Four-bit top-slot code 14 cannot pack all routes at their individual shortest lengths; a complete current-word decoder attains the exact aggregate optimum of 64 edges: [obstruction](lean/projects/reverse-route-scaling/FourBitTopObstruction.lean), [repair](lean/projects/reverse-route-scaling/FourBitTopRemedy.lean). |
+| Precision | 31 | Exactly `2^d` modular-compatible block extensions, the affine doubling formula, and Newton evaluation of a supplied operand's partner: [BlockLifting.lean](lean/projects/reverse-route-scaling/BlockLifting.lean), [BlockFormula.lean](lean/projects/reverse-route-scaling/BlockFormula.lean), [NewtonPartner.lean](lean/projects/reverse-route-scaling/NewtonPartner.lean). |
+
+The four-bit repair covers all 15 promised prime pairs in the existing eight-bit word, using 79 words and at most seven steps. The Newton theorem holds at every doubling stage; [measurements through 8192-bit precision](artifacts/reverse-route-scaling/arithmetic/kernel_benchmark.json) receive the odd operand as input. Thirteen updates at that precision are arithmetic stages, not bit operations or factor-selection steps. An efficient uniform selector of ordinary factors from `N` alone remains open. The earlier papers and their original verification receipts are retained below.
+
 ## Exact degree laws and optimal autonomous routes
 
 [Exact Degree Laws and Optimal Autonomous Routes for Prime Multiplication](papers/reverse-route-followup/) · [PDF](papers/reverse-route-followup/paper.pdf) · [LaTeX](papers/reverse-route-followup/paper.tex) · [Lean](lean/projects/reverse-route-followup/) · [Code](code/reverse-route-followup/) · [Data and receipts](artifacts/reverse-route-followup/)
 
-The follow-up proves the observed all-width Boolean-degree classification in writing and constructs a complete five-bit decoder using only its current ten-bit word. All 55 routes are shortest, use 316 active edges, and finish within nine steps. Lean proves the exact 316 optimum over all 32 constant codes for the smaller prime two, with the odd-prime code fixed; it also proves all-width endpoint encoding and the four modular graph classes under odd multiplicative relabelling. The 225 new public Lean theorems include components of the degree argument, whose final formal links are explicitly listed. Efficient uniform factor selection remains open.
+The follow-up originally proved the observed all-width Boolean-degree classification in writing and constructs a complete five-bit decoder using only its current ten-bit word. All 55 routes are shortest, use 316 active edges, and finish within nine steps. Lean proves the exact 316 optimum over all 32 constant codes for the smaller prime two, with the odd-prime code fixed; it also proves all-width endpoint encoding and the four modular graph classes under odd multiplicative relabelling. Its original 225 new public Lean theorems include components of the degree argument; the [new scaling project](papers/reverse-route-scaling/) supplies the final formal connections. Efficient uniform factor selection remains open.
 
 ## Exact routes and the next-bit equation
 

@@ -3,7 +3,12 @@
 By **Dom the Developer**.
 
 `Lean checked` means the named theorem is in the exact source set compiled by
-the published verifier. A measurement is not promoted to a universal theorem.
+the corresponding published verifier. Original atlas results retain their
+[original receipt](../../artifacts/reverse-route-atlas/lean-verification.json).
+Later results below explicitly link the [scaling publication](../reverse-route-scaling/)
+and its [196-theorem receipt](../../artifacts/reverse-route-scaling/lean-verification.json):
+128 degree, 37 routing, and 31 precision theorems. The original PDF remains
+the earlier research snapshot. A measurement is not promoted to a universal theorem.
 
 | Result | Status | Evidence |
 | --- | --- | --- |
@@ -27,11 +32,16 @@ the published verifier. A measurement is not promoted to a universal theorem.
 | Full catalog and explicit path counts | Complete finite Python audit | Builder, data manifests, reproduction logs |
 | Minimum finite ANF degrees and held-out accuracies | Exact GF(2) audit and specified finite holdout | `anf_audit/` |
 | Fixed ordinary bivariate polynomial degree at least `m-1` on all pairs of `m` primes | Written proof | Paper; no Lean claim |
-| Exact three-case formula for partner ANF degree at every width | Resolved in the follow-up by a complete written proof; final Lean links remain | [Follow-up proof and scope](../reverse-route-followup/CLAIMS.md); the original PDF records the earlier conjecture |
+| Exact three-case formula for actual partner ANF degree at every precision at least three | Now proved end to end in Lean in the scaling project | `ReverseRoutes.DegreeBridge.oddPartner_degree_all_width` in [OddPartnerDegree.lean](../../lean/projects/reverse-route-scaling/OddPartnerDegree.lean); the original PDF records the earlier conjecture |
+| Four-bit top-slot code 14 cannot admit a complete disjoint all-shortest family | Lean checked in the scaling project, for this encoding and one-bit graph | `ReverseRouteScaling.FourBit.all_shortest_disjoint_impossible` in [FourBitTopObstruction.lean](../../lean/projects/reverse-route-scaling/FourBitTopObstruction.lean) |
+| Exact four-bit repair: 64 aggregate edges, 79 words, at most seven steps | Lean checked in the scaling project, all 15 promised pairs in the existing eight-bit state word | `exact_aggregate_optimum`, `remedy_recovers_both_factors` in [FourBitTopRemedy.lean](../../lean/projects/reverse-route-scaling/FourBitTopRemedy.lean) |
+| Newton precision doubling evaluates a supplied odd operand's modular partner | Lean checked at every doubling stage; measurements extend through 8192-bit precision | `ReverseRoutes.NewtonPartner.fastPartner_eq_partner` in [NewtonPartner.lean](../../lean/projects/reverse-route-scaling/NewtonPartner.lean); [arithmetic receipt](../../artifacts/reverse-route-scaling/arithmetic/kernel_benchmark.json) |
 | Uniform efficient selector of the correct factor mask | Open | Neither uniqueness, short route length, nor finite fitting proves this |
 
 The full modular partner map takes a *chosen* odd operand as input. Its
 nonlinearity theorem does not exclude all product-to-factor algorithms.
+The later exact degree law and supplied-operand Newton evaluator likewise do
+not select ordinary factors from `N` alone or establish a factoring lower bound.
 
 The finite decoder's transition table was constructed from known small pairs.
 Its runtime input is only the current word; the paper does not infer an

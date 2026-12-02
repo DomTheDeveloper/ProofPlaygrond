@@ -1,5 +1,15 @@
 # Reproducing the calculations
 
+[Reverse-route scaling](reverse-route-scaling/) ·
+[Paper and exact proof scope](../papers/reverse-route-scaling/) ·
+[196-theorem Lean verifier](../lean/projects/reverse-route-scaling/verify.py) ·
+[Integrated receipt](../artifacts/reverse-route-scaling/lean-verification.json).
+Reproduce the bounded four-bit top-slot obstruction and exact 64-edge repair,
+modular block lifts, explicit-table bounds, and supplied-operand Newton
+measurements through 8192-bit precision. The degree law is proved end to end
+in the accompanying Lean project. The arithmetic benchmark receives the odd
+operand; an efficient factor selector from `N` alone remains open.
+
 [Batched public evaluation, implicit geometric products, and ten generated 1024-bit trials](batched-evaluation/) · [Paper and complete proof companions](../papers/batched-evaluation/) · [Measured evidence](../artifacts/batched-evaluation/). The fixed-budget large-input experiment found no factors; bounded algebra timings are reported separately.
 
 [Missing-sum extraction: bounded solve(N), multiplier search and public challenge attempts](missing-sum-extraction/) · [Results and complete proofs](../artifacts/missing-sum-extraction/)

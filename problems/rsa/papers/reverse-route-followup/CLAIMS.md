@@ -2,11 +2,22 @@
 
 By **Dom the Developer** · December 2, 2026
 
-The authoritative formal receipt is
+The authoritative receipt for this original follow-up is
 [`lean-verification.json`](../../artifacts/reverse-route-followup/lean-verification.json).
 It records the exact source hashes, declaration inventory, complete axiom audit,
 and both clean compilation and ordinary Lake-build results. Finite solver
 searches and Python audits are identified separately.
+
+The later [scaling publication](../reverse-route-scaling/) closes the full
+degree formalization and proves the four-bit top-slot obstruction with an exact
+64-edge repair. Its separate
+[integrated receipt](../../artifacts/reverse-route-scaling/lean-verification.json)
+audits **196 new public theorems: 128 degree, 37 routing, and 31 precision**.
+The new [Newton evaluator](../../lean/projects/reverse-route-scaling/NewtonPartner.lean)
+is proved at every doubling stage and measured through
+[8192-bit precision](../../artifacts/reverse-route-scaling/arithmetic/kernel_benchmark.json)
+with the odd operand supplied. Efficient factor selection from `N` alone remains
+open. The original PDF, source set, and 225-theorem receipt retain their historical scope.
 
 | Result | Status and scope | Evidence |
 | --- | --- | --- |
@@ -29,10 +40,12 @@ searches and Python audits are identified separately.
 | Principal-unit relation, exact translations, involution, parity swapping | Lean checked at arbitrary precision with the module's hypotheses | `PrincipalPartner.lean`, 18 public theorems |
 | Explicit ANF evaluation/transform inverse laws, parity/top-coefficient identity, even-weight bound | Lean checked, arbitrary Boolean dimension | `DegreeStructure.lean`: `eval_anf`, `anf_eval`, `top_anf`, `even_weight_degree_bound` |
 | Three degree-growth inductions | Lean checked conditional theorems about coefficient-tree recurrences | `even_parameter_growth`, `delayed_once_growth`, `delayed_twice_growth` |
-| Exact three-case degree formula for the actual partner map at every width | Complete written proof; not a fully connected Lean theorem | Paper, `degree/degree_theorem.md`, `degree/formal_scope.md` |
+| Exact three-case degree formula for the actual partner map at every precision at least three | Now proved end to end in Lean in the scaling project | `ReverseRoutes.DegreeBridge.oddPartner_degree_all_width` and `oddPartner_degree_8192` in [OddPartnerDegree.lean](../../lean/projects/reverse-route-scaling/OddPartnerDegree.lean) |
 | Degree formula matches all odd targets and operands at precisions 3–11 | Exhaustive finite Python audit, 1,398,096 input/output pairs | `degree/exhaustive_degree_audit.json` |
 | Further encoding searches and solver SAT/UNSAT reports | Bounded computational measurements | `alternative_results/`, compressed SMT models and hash manifest |
-| Top-slot shortest disjoint packing exists for every width | Not established; the four-bit case has a bounded UNSAT result | `alternative_results/n4_sentinel14/result.json`; this negative solver result has no separate Lean obstruction theorem |
+| Top-slot shortest disjoint packing exists for every width | False for this encoding: the four-bit code-14 obstruction is now Lean proved | `ReverseRouteScaling.FourBit.all_shortest_disjoint_impossible` in [FourBitTopObstruction.lean](../../lean/projects/reverse-route-scaling/FourBitTopObstruction.lean); the original UNSAT archive is retained |
+| Four-bit top-slot code-14 exact repair has 64 edges, 79 words, and maximum length seven | Lean checked in the scaling project, including the arbitrary-walk lower bound and both-factor recovery for all 15 pairs | `exact_aggregate_optimum`, `remedy_recovers_both_factors` in [FourBitTopRemedy.lean](../../lean/projects/reverse-route-scaling/FourBitTopRemedy.lean) |
+| Supplied-operand modular partner has a Newton precision-doubling evaluator | Lean checked at every doubling stage; weighted cost recurrence has an explicit regularity hypothesis | `ReverseRoutes.NewtonPartner.fastPartner_eq_partner`, `stageWork_bound` in [NewtonPartner.lean](../../lean/projects/reverse-route-scaling/NewtonPartner.lean); this is not an `N`-only factor selector |
 | Uniform efficient current-word decoder from `N` to its factors | Open | Finite known-pair synthesis and short paths do not bound general construction or evaluation cost |
 | General factoring impossibility or circuit lower bound | Not established | ANF degree is not a lower bound on arbitrary circuit size or algorithmic running time |
 
@@ -42,7 +55,15 @@ The transition is an absorbing graph map, not a bijective reversible circuit.
 The four multiplicative classes concern modular partner graphs; multiplication
 need not preserve the Hamming edges used by the finite decoders.
 
-The missing links for the full ANF formalization are stated explicitly in the
-[formal scope note](../../artifacts/reverse-route-followup/degree/formal_scope.md):
-affine normalization, bit extraction and the recurrence, the pairing-to-parity
-application, and the concrete initial functions for the three inductions.
+The four gaps recorded by the original
+[formal scope note](../../artifacts/reverse-route-followup/degree/formal_scope.md)
+are now closed: [AffineNormalization.lean](../../lean/projects/reverse-route-scaling/AffineNormalization.lean)
+and [AffineVector.lean](../../lean/projects/reverse-route-scaling/AffineVector.lean)
+connect the required affine coordinates and degree;
+[PrincipalBits.lean](../../lean/projects/reverse-route-scaling/PrincipalBits.lean)
+extracts the actual recurrence;
+[FiniteParity.lean](../../lean/projects/reverse-route-scaling/FiniteParity.lean)
+supplies the finite pairing argument; and
+[PrincipalDegree.lean](../../lean/projects/reverse-route-scaling/PrincipalDegree.lean)
+proves the concrete bases and all-width principal-map degree before the final
+original-map theorem.

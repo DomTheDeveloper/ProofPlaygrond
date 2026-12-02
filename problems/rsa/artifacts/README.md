@@ -1,5 +1,15 @@
 # Semiprime research from the factoring and restoration study
 
+[Precision Doubling and the Cost of Reverse Multiplication](../papers/reverse-route-scaling/)
+now supplies an end-to-end Lean degree theorem, the four-bit top-slot code-14
+obstruction and exact 64-edge repair, and supplied-operand Newton evaluation.
+[Integrated receipt: 196 new public theorems](reverse-route-scaling/lean-verification.json)
+(128 degree, 37 routing, 31 precision) ·
+[Routing evidence](reverse-route-scaling/obstruction/README.md) ·
+[8192-bit supplied-operand measurements](reverse-route-scaling/arithmetic/kernel_benchmark.json) ·
+[Scaling and cost scope](reverse-route-scaling/scaling/SCALING_NOTES.md).
+An efficient uniform selector of ordinary factors from `N` alone remains open.
+
 [The Missing Sum: completed solver, challenge attempts, exact CRT counts and proofs](missing-sum-extraction/)
 
 [From Residues to Recovery: 29 actual challenge attempts, bounded solve(x), exact continuation and multiplier measurements](challenge-solver/) · [Per-target results](challenge-solver/summary.csv)

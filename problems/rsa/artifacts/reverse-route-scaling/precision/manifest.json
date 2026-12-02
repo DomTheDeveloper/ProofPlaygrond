@@ -1,0 +1,65 @@
+{
+  "modules": [
+    {
+      "module": "BlockLifting",
+      "sha256": "b5d056331300aa01877051eb0eb326aa4bda5d6ca05a0f8d9296bb3347fd1a99",
+      "public_theorems": [
+        "ReverseRoutes.BlockLifting.modulus_add",
+        "ReverseRoutes.BlockLifting.appendBlock_mod",
+        "ReverseRoutes.BlockLifting.appendBlock_high",
+        "ReverseRoutes.BlockLifting.appendBlock_injective",
+        "ReverseRoutes.BlockLifting.appendBlock_bounds",
+        "ReverseRoutes.BlockLifting.appendBlock_odd",
+        "ReverseRoutes.BlockLifting.lifted_partner_prefix",
+        "ReverseRoutes.BlockLifting.partnerBlock_bounds",
+        "ReverseRoutes.BlockLifting.partnerBlock_reconstruct",
+        "ReverseRoutes.BlockLifting.partnerBlock_correct",
+        "ReverseRoutes.BlockLifting.partnerBlock_unique",
+        "ReverseRoutes.BlockLifting.every_block_has_unique_partner",
+        "ReverseRoutes.BlockLifting.precision_doubling_unique_partner",
+        "ReverseRoutes.BlockLifting.blockFamily_length",
+        "ReverseRoutes.BlockLifting.blockFamily_nodup",
+        "ReverseRoutes.BlockLifting.mem_blockFamily_iff",
+        "ReverseRoutes.BlockLifting.precision_doubling_exact_family"
+      ]
+    },
+    {
+      "module": "BlockFormula",
+      "sha256": "70c88e5b67032f7d43ab4cae62a4d94188d3fd58c73c5b627bd9758f0547f291",
+      "public_theorems": [
+        "ReverseRoutes.BlockLifting.carry_identity",
+        "ReverseRoutes.BlockLifting.doubling_linear_criterion",
+        "ReverseRoutes.BlockLifting.doubling_block_formula"
+      ]
+    },
+    {
+      "module": "NewtonPartner",
+      "sha256": "9d08984e7491cb09cfa44ee8b2d900e29b1e7d615519d26e375ac237bee0fafc",
+      "public_theorems": [
+        "ReverseRoutes.NewtonPartner.newton_error_square",
+        "ReverseRoutes.NewtonPartner.newton_doubles",
+        "ReverseRoutes.NewtonPartner.newton_operand_reduce",
+        "ReverseRoutes.NewtonPartner.precision_doubles",
+        "ReverseRoutes.NewtonPartner.doubledInverse_correct",
+        "ReverseRoutes.NewtonPartner.doubledInverse_bounds",
+        "ReverseRoutes.NewtonPartner.doubledInverse_eq_partner",
+        "ReverseRoutes.NewtonPartner.fastPartner_eq_partner",
+        "ReverseRoutes.NewtonPartner.fastPartner_correct",
+        "ReverseRoutes.NewtonPartner.fastPartner_involution",
+        "ReverseRoutes.NewtonPartner.stageWork_bound"
+      ]
+    }
+  ],
+  "public_theorem_count": 31,
+  "all_compiled": true,
+  "all_audited": true,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "evidence_source": "../lean-verification.json and ../lean-logs/Audit.log",
+  "integrated_receipt_sha256": "96d61faef7214ef15f4f1b10f96b14c26d7263c4d60c7eacd3e778f30c330b84",
+  "cost_scope": "stageWork_bound is a proved weighted-stage recurrence; its connection to implementation bit-operation costs is a written analysis.",
+  "selection_scope": "The operand is supplied to modular inversion/partner evaluation. The block family exhausts modular compatibility, not ordinary prime-factor conditions."
+}

@@ -2,6 +2,25 @@
 
 Research proof by Dom the Developer · December 2, 2026
 
+## Current formal status
+
+The written proof below is preserved from the earlier follow-up. The later
+[scaling publication](../../../papers/reverse-route-scaling/) now proves this
+actual all-width theorem **end to end in Lean**:
+`ReverseRoutes.DegreeBridge.oddPartner_degree_all_width` in
+[OddPartnerDegree.lean](../../../lean/projects/reverse-route-scaling/OddPartnerDegree.lean),
+with the `oddPartner_degree_8192` corollary in the same file.
+The [new receipt](../../reverse-route-scaling/lean-verification.json) audits
+196 public theorems: 128 degree, 37 routing, and 31 precision. The
+[formal scope note](formal_scope.md) maps each former gap to its completed source.
+
+The scaling work also supplies the [four-bit top-slot code-14 obstruction](../../../lean/projects/reverse-route-scaling/FourBitTopObstruction.lean),
+an [exact 64-edge repair](../../../lean/projects/reverse-route-scaling/FourBitTopRemedy.lean),
+and [Newton precision doubling](../../../lean/projects/reverse-route-scaling/NewtonPartner.lean)
+with [supplied-operand measurements through 8192-bit precision](../../reverse-route-scaling/arithmetic/kernel_benchmark.json).
+These results do not select an unknown ordinary factor from `N` alone;
+an efficient uniform selector remains open.
+
 ## Theorem
 
 For k >= 3 and odd N, regard F_N,k(p) = N p^(-1) mod 2^k as a vectorial Boolean function of the free odd-input bits p_1,...,p_(k-1). Then
@@ -149,4 +168,14 @@ The last product is just x_0 at m=4. At each extension, the new highest argument
 
 ## Verification status
 
-The argument above is a complete written all-width proof, independent of the original finite tables. It passed two independent mathematical reviews, including the invariant-remainder argument, class-C base, and signed-parameter normalization. PrincipalPartner.lean checks the modular partner identities. DegreeStructure.lean compiles with 19 public theorems covering explicit ANF coefficient trees and evaluation semantics, the ANF transform and its inverse, complement and Shannon laws, full coefficient equals truth-table parity, the even-weight degree bound, invariant-remainder cancellation, and all three conditional degree-growth inductions. Its declaration audit uses only propext and Quot.sound. The complete theorem is not yet one linked Lean theorem: the connection from modular bit extraction to the coefficient-tree recurrence, the fixed-point-free pairing-to-parity application, and affine normalization remain in the written proof. See `formal_scope.md` and the integrated `../lean-verification.json` for precise formal scope and source hashes.
+The argument above is a complete written all-width proof, independent of the original finite tables. It passed two independent mathematical reviews, including the invariant-remainder argument, class-C base, and signed-parameter normalization. In the original follow-up, PrincipalPartner.lean checked the modular partner identities. DegreeStructure.lean supplied 19 public theorems covering explicit ANF coefficient trees and evaluation semantics, the ANF transform and its inverse, complement and Shannon laws, full coefficient equals truth-table parity, the even-weight degree bound, invariant-remainder cancellation, and all three conditional degree-growth inductions. Its declaration audit used only propext and Quot.sound. The [original receipt](../lean-verification.json) preserves that source inventory.
+
+The later scaling project completes the actual bit-extraction bridge, the
+fixed-point-free pairing-to-parity application, the concrete initial functions,
+and the required affine normalization and degree preservation. Its
+[OddPartnerDegree.lean](../../../lean/projects/reverse-route-scaling/OddPartnerDegree.lean)
+therefore proves the complete original-map theorem without assuming the desired
+degree bound. See the [updated formal scope](formal_scope.md) and
+[scaling verification receipt](../../reverse-route-scaling/lean-verification.json)
+for the exact completed source set and audited dependencies. The original
+follow-up's Lean sources have not been changed by this documentation update.
