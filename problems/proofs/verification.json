@@ -453,9 +453,177 @@
           "sha256": "43ad47152e1ecbc04c27a110cc80a601ef07ae38a5ffaa4d850eec2341d001c6"
         }
       ]
+    },
+    {
+      "title": "A uniform supercongruence for polynomial Legendre transforms",
+      "author": "Dominic Aziz Dabish (@DomTheDeveloper), with Codex",
+      "kind": "Complete written theorem with a standalone Lean audit of shuffle depth and the finite signature calculation",
+      "source_commit": "9220448b00a00b09446a6f0b7ffdfd6137b00303",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/9220448b00a00b09446a6f0b7ffdfd6137b00303/problems/proofs/legendre-towers/paper.tex",
+      "source_definition": "Peter Bala’s Legendre array (OEIS A364113) and special rows A364118 and A364119.",
+      "verified_claim": "For every p ≥ 7 prime, r ≥ 1, and integral formal series Q(1+z), the two Legendre tower increments are (5c1+4c2+6c3)D and (−5c1+8c2)D modulo p^E, where E=5 at r=1 and E=3r+3 thereafter, D=p^r times the sum of reciprocals of the positive indices below p^r prime to p, and cj=[z^j]Q(1+z).",
+      "dependencies": [
+        {
+          "author": "@antanairesis",
+          "theorem": "A364118.harmonic_witness_increment_of_Gamma_zero",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/612c0dd1d7369129dad7ded69c9088f3193ba6f4/proofs/oeis-a364118.lean",
+          "sha256": "5fc3823f606651018a616922e61f2f3ee57b6352c4e7d3fc2ba2935bad7d6ba3"
+        }
+      ],
+      "prior_work": [
+        "https://oeis.org/A364113",
+        "https://oeis.org/A364118",
+        "https://oeis.org/A364119",
+        "https://github.com/lefttosolve2/open-math-agents/pull/133172",
+        "https://github.com/DomTheDeveloper/ProofPlaygrond/blob/ef1f82b08265a7bc60a9940a9f5017eff2c8cf45/proofs/oeis-a364114-prime-defect/README.md"
+      ],
+      "lean_claim": "Every interleaving adds depths. The signed-word algorithm returns the displayed endpoint and interior signature table.",
+      "lean_formalizer": "Dominic Aziz Dabish with Codex",
+      "lean_toolchain": "leanprover/lean4:v4.35.0",
+      "lean_replay": "lean problems/proofs/legendre-towers/WordAudit.lean",
+      "kernel_output": [
+        "'LegendreWordAudit.depth_add' depends on axioms: [propext, Quot.sound]",
+        "'LegendreWordAudit.signature_table' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "arithmetic_replay": "python3 -I problems/proofs/legendre-towers/verify.py",
+      "arithmetic_scope": "Full symbolic low-depth table. Independent direct coefficient checks of moments 1 to 8 and rows −7, −1, 5 and 19 at seven prime/level pairs, including 7 cubed.",
+      "project_status": "Independent general theorem in the Mathematics catalogue. The cited row-three upstream submission was open at the time of verification.",
+      "files": [
+        {
+          "path": "legendre-towers/WordAudit.lean",
+          "sha256": "92dd4424f17a405c7f900cfe0ba0e0d84b7dcb6f2045e39319e1709d275ea35b"
+        },
+        {
+          "path": "legendre-towers/index.html",
+          "sha256": "7de3fc536d243149ebbb59bf64b49af2da5415e07537ac513501c0482ee6a5fa"
+        },
+        {
+          "path": "legendre-towers/paper.pdf",
+          "sha256": "9fcc62dd2a5059eb8e893590056d49c725e3994a0540d250233c0cefb5a26762"
+        },
+        {
+          "path": "legendre-towers/paper.tex",
+          "sha256": "a532ede284ae82b80e647bee57f33d4eddcabcdeceeef9ade484e85640b9c35b"
+        },
+        {
+          "path": "legendre-towers/verify.py",
+          "sha256": "8ebfb832ffd1fc6ff1487d5df002b93aa7914b2b39cb682fb498b7579f7296f3"
+        }
+      ]
+    },
+    {
+      "title": "The first eight-step proper-factor orbit",
+      "author": "Dominic Aziz Dabish (@DomTheDeveloper), with Codex",
+      "kind": "Complete computer-assisted disproof",
+      "source_commit": "94372e3ed2e8d156b7aadc17445189919d214261",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/94372e3ed2e8d156b7aadc17445189919d214261/problems/proofs/first-eight-step-orbit/paper.pdf",
+      "source_definition": [
+        "https://oeis.org/A394543",
+        "https://oeis.org/A362684",
+        "https://oeis.org/A362681"
+      ],
+      "credits": "Conjecture by Ruud H. G. van Tol. Sequences by Kevin L. Schwartz and Christian N. K. Anderson. Earlier lower bound by Michel Marcus. @nijv supplied the seven-step tail and parity observation, and @romechenko supplied the zero-stop criterion.",
+      "verified_claim": "A362684(8)=15742220288 and A394543 excludes that starter. The exact signed terminal is -4535. Two independently implemented enumerations classify the relevant square and twice-square inputs and the complete bounded inverse of 7678441.",
+      "arithmetic_replay": [
+        "python3 -I verify.py",
+        "c++ -O3 -std=c++17 independent.cpp -o independent && ./independent"
+      ],
+      "project_status": "Written disproof with two exact checkers. A project Lean disproof would require a separate kernel verification.",
+      "files": [
+        {
+          "path": "first-eight-step-orbit/paper.pdf",
+          "sha256": "e639a841973ca122b15be18d8002756297a485e433fcd2b2bdd5dbc3915f03c1"
+        },
+        {
+          "path": "first-eight-step-orbit/paper.tex",
+          "sha256": "e614af55ad98976799141ece643dcce15122874df6db28e2db6dba6d6d8dd216"
+        },
+        {
+          "path": "first-eight-step-orbit/index.html",
+          "sha256": "53f6a2c3cbb6134ad055ffde55db392d0b7c66de608798f75e36a8184b85228d"
+        },
+        {
+          "path": "first-eight-step-orbit/verify.py",
+          "sha256": "2b95b56f9e663654b3ea2007e9f841d8d0680cc5f10f2a5f4d493302ffc744ab"
+        },
+        {
+          "path": "first-eight-step-orbit/independent.cpp",
+          "sha256": "640ab8c5e5b3e961f777e6eb29f332d84656e2876839f60e23d004e0aaa3ab42"
+        }
+      ]
+    },
+    {
+      "title": "Stopping times and the power-of-two basin of the proper-factor iteration",
+      "author": "Dominic Aziz Dabish with Codex",
+      "kind": "Complete written mathematical proofs with supplemental exact finite checks",
+      "source_commit": "c8a68cc0d3c0ed79375ea5f1260480acf69d5121",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/c8a68cc0d3c0ed79375ea5f1260480acf69d5121/problems/proofs/proper-factor-stopping/paper.pdf",
+      "verified_claim": "Theorems 1–4 and Corollary 5 give the special-input characterization at every lifetime at least five, an all-input logarithmic lifetime bound, a three-step signed terminal estimate outside sets of upper Buck density zero, and Buck-nullity of the entire power-of-two basin.",
+      "dependencies": [
+        "Dirichlet reciprocal-sum divergence in reduced prime residue classes",
+        "Chinese remainder theorem",
+        "Multiplicativity and prime-power formula for the divisor sum"
+      ],
+      "arithmetic_replay": "python3 -I verify.py",
+      "arithmetic_scope": "The finite program checks the stated discrete constraints through 250,000. The density and universal statements are established by the written proof.",
+      "source_problems": [
+        "https://oeis.org/A362681",
+        "https://oeis.org/A362684",
+        "https://oeis.org/A394543"
+      ],
+      "project_status": "Independent general theorems; no Left to Solve kernel verdict for these statements.",
+      "files": [
+        {
+          "path": "proper-factor-stopping/paper.tex",
+          "sha256": "7a0393032bb888fc4e2b5b47432d32caf844201046c67424375068737d964877"
+        },
+        {
+          "path": "proper-factor-stopping/paper.pdf",
+          "sha256": "9c446a4be5c379de8c0e283a4cfce6beb58b8c46a84083ba02af2fea5ec03571"
+        },
+        {
+          "path": "proper-factor-stopping/index.html",
+          "sha256": "09141fe90858fb44a1b7434679bc143e5429a9902c445caf37657fb9e5dd9ab3"
+        },
+        {
+          "path": "proper-factor-stopping/verify.py",
+          "sha256": "264907470d8166f441657a32ab35e8390dcb4ca4358211764639070c9800eec8"
+        }
+      ]
     }
   ],
   "independent_formalizations": [
+    {
+      "title": "The range of Perry’s binary weight sum",
+      "verified_claim": "For every nonnegative integer s, some n has w(n) + w(n²) = s if and only if s is different from 1 and 3, where w counts ones in binary.",
+      "formalizer": "Dominic Aziz Dabish (@DomTheDeveloper) with Codex",
+      "source_author": "Jon Perry, OEIS A232245 (2013). Perry also gave the witness for 5.",
+      "prior_work": [
+        "https://oeis.org/A232245"
+      ],
+      "source_commit": "d314c37808d528938c72e8967a0185adaa3c34f2",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/d314c37808d528938c72e8967a0185adaa3c34f2/problems/proofs/lean/PerryWeight.lean",
+      "lean": "4.35.0",
+      "replay": "From the repository root run lean problems/proofs/lean/PerryWeight.lean using Lean 4.35.0 and its bundled Std. The source was retrieved and rerun from source_commit.",
+      "kernel_output": [
+        "'PerryWeight.range_iff' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Independently kernel-checked proof in the Mathematics catalogue. The Left to Solve problem search returned no entry for A232245.",
+      "files": [
+        {
+          "path": "short/perry-weight.html",
+          "sha256": "ab78d97ed55adae4d4a0c1688f211f3c0f99ded59876ce8b1b39f7b3d98ade74"
+        },
+        {
+          "path": "short/perry-weight.pdf",
+          "sha256": "efb59326e48c19c5e72d1e52f918ed7701cc0c135691efc1090e96f83b73d8cb"
+        },
+        {
+          "path": "lean/PerryWeight.lean",
+          "sha256": "ba4d471a08fbfa3e777de96183ccf7828a15df6878ce6f649ed1b52564fadb8f"
+        }
+      ]
+    },
     {
       "title": "Square-root peaks in Van Eck’s sequence",
       "verified_claim": "For positive A, B with AB < 2, arbitrarily late n satisfy a(n) > A√n or both a(n−1) = 0 and a(n) > B√n. In particular limsup a(n)/√n ≥ √2.",
@@ -556,6 +724,75 @@
         {
           "path": "lean/LatticeSphere.lean",
           "sha256": "7b9b9214a8864d3660dc04adc4a568799b9a7ac7a2e0f6c5d54ba031c0e9386c"
+        }
+      ]
+    },
+    {
+      "title": "Fixed points of the decimal digit-sum power",
+      "verified_claim": "For every nonnegative integer n, the decimal digit sum of n raised to its decimal length equals n if and only if n ≤ 9 or n is 81, 512, or 2401.",
+      "formalizer": "Dominic Aziz Dabish (@DomTheDeveloper) with Codex",
+      "source_author": "Felice Russo, A038178. Ulrich Schimke supplied the completeness argument. Alexandre Wajnberg posed the fixed-point question in A113009. Chai Wah Wu reported the correct finite search list.",
+      "prior_work": [
+        "https://oeis.org/A038178",
+        "https://oeis.org/A113009"
+      ],
+      "source_commit": "a4e6388f41ad110e916da78dfb55144ede8aba73",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/a4e6388f41ad110e916da78dfb55144ede8aba73/problems/proofs/lean/DigitSumPowers.lean",
+      "lean": "4.35.0",
+      "replay": "From the repository root run lean problems/proofs/lean/DigitSumPowers.lean with Lean 4.35.0 and bundled Std. Replayed from the immutable source commit.",
+      "kernel_output": [
+        "'DigitSumPowers.fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Independent formalization. A038178 and A113009 returned no project catalogue entries.",
+      "files": [
+        {
+          "path": "short/digit-sum-powers.html",
+          "sha256": "d842c281267f76240ca5bee51e295a47868900bf2fd47c94adda446de90f44fe"
+        },
+        {
+          "path": "short/digit-sum-powers.pdf",
+          "sha256": "8811b3757e2949d349554d6a19f9ac4eb3856b092f55734afbcb21bc71d4feda"
+        },
+        {
+          "path": "lean/DigitSumPowers.lean",
+          "sha256": "c76d5234957c9971fed746124c2c1fc3c39f3537a4d0537cd245b055f7904ab8"
+        }
+      ]
+    },
+    {
+      "title": "The cycles of two digital-root power maps",
+      "verified_claim": "Every A113018 orbit reaches a fixed point or 16 ↔ 49. Every A113019 orbit reaches a fixed point or 43046721 ↔ 134217728. The Lean file specifies every endpoint and verifies its image.",
+      "formalizer": "Dominic Aziz Dabish (@DomTheDeveloper) with Codex",
+      "source_author": "Alexandre Wajnberg defined the two maps. Ivan N. Ianakiev recorded the A113018 fixed points. Kenta Kitamura identified the third A113019 fixed point, and Kuberwastaken/c5-k4 records their completeness.",
+      "prior_work": [
+        "https://oeis.org/A113018",
+        "https://oeis.org/A113019",
+        "https://oeis.org/A246605",
+        "https://github.com/google-deepmind/formal-conjectures/pull/4953",
+        "https://github.com/Kuberwastaken/c5-k4"
+      ],
+      "source_commit": "8564ad53e9ac3fc28f0aba5bf323518a2981e7d6",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/8564ad53e9ac3fc28f0aba5bf323518a2981e7d6/problems/proofs/lean/DigitalRootOrbits.lean",
+      "lean": "4.35.0",
+      "replay": "From the repository root run lean problems/proofs/lean/DigitalRootOrbits.lean with Lean 4.35.0 and bundled Std. The source was retrieved and rerun from source_commit.",
+      "kernel_output": [
+        "'DigitalRootOrbits.forward_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'DigitalRootOrbits.reverse_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'DigitalRootOrbits.endpoints' depends on axioms: [propext, Quot.sound]"
+      ],
+      "project_status": "Independent Mathematics catalogue theorem on iteration of both maps.",
+      "files": [
+        {
+          "path": "lean/DigitalRootOrbits.lean",
+          "sha256": "b311e79bc9c4bb8c85e6eac4f132a759f52bbf0bba9f54fc1fa5c2a797dc75f4"
+        },
+        {
+          "path": "short/digital-root-orbits.html",
+          "sha256": "7d0e3a047e68bea3c9236abf7230b1538b48555d24f3194be686adc5497bea14"
+        },
+        {
+          "path": "short/digital-root-orbits.pdf",
+          "sha256": "7917ca9ca02fd71e1a34d760d94821d0057aed40690128dffd133d8274180d74"
         }
       ]
     }

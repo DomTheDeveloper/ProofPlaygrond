@@ -1,0 +1,268 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The first eight-step proper-factor orbit</title><style>
+@page{size:letter;margin:.7in} body{max-width:49em;margin:1.5em auto;padding:0 1em;font:17px/1.47 Georgia,serif;color:#182628} h1{font-size:1.8em} h4{margin:1.3em 0 .25em;break-after:avoid} h4+p{margin-top:0} a{color:#195a67} math{font-family:math} math[display=block]{display:block;overflow-x:auto;margin:.65em 0} @media print{body{font-size:11pt;line-height:1.33;max-width:none;padding:0;margin:0} nav{display:none} a{color:inherit} h1{font-size:21pt} p{orphans:3;widows:3}}
+</style></head><body><nav><a href="../">Proof catalogue</a> · <a href="paper.pdf">PDF</a> · <a href="paper.tex">LaTeX</a> · <a href="verify.py">Python checker</a> · <a href="independent.cpp">C++ checker</a></nav><main><h1>The first eight-step proper-factor orbit and a counterexample to OEIS A394543</h1><p>Dominic Aziz Dabish, with Codex · December 1, 2026</p><p><strong>Theorem.</strong> OEIS A362684(8) is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>15</mn><mspace width="0.167em"></mspace><mn>742</mn><mspace width="0.167em"></mspace><mn>220</mn><mspace width="0.167em"></mspace><mn>288</mn></mrow><annotation encoding="application/x-tex">W=15\,742\,220\,288</annotation></semantics></math>.
+This number does not belong to A394543. In particular, Ruud H. G. van
+Tol’s proposed inclusion of A362684 in A394543 is false.</p>
+<h4 id="definitions.">Definitions.</h4>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mrow><mi>d</mi><mo>∣</mo><mi>n</mi></mrow></msub><mi>d</mi></mrow><annotation encoding="application/x-tex">\sigma(n)=\sum_{d\mid n}d</annotation></semantics></math>.
+A proper factor in these entries excludes both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+and the number itself. Thus the signed step at positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(n)=4n+1-\sigma(2n)</annotation></semantics></math>.
+The lifetime
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(n)</annotation></semantics></math>
+counts the steps to the first value at most two.
+A362684<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(t)</annotation></semantics></math>
+is the least positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+of lifetime
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+whenever it exists. In the Left to Solve statement the step clips
+negative values to zero and makes zero absorbing. This gives the same
+lifetime. A394543 consists of positive inputs whose orbit hits a power
+of two, including
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>.</p>
+<h4 id="the-witness.">The witness.</h4>
+<p>Successive signed values are
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>15</mn><mspace width="0.167em"></mspace><mn>742</mn><mspace width="0.167em"></mspace><mn>220</mn><mspace width="0.167em"></mspace><mn>288</mn><mspace width="0.222em"></mspace><mo>→</mo><mspace width="0.222em"></mspace><mn>7</mn><mspace width="0.167em"></mspace><mn>678</mn><mspace width="0.167em"></mspace><mn>441</mn><mspace width="0.222em"></mspace><mo>→</mo><mspace width="0.222em"></mspace><mn>6</mn><mspace width="0.167em"></mspace><mn>092</mn><mspace width="0.167em"></mspace><mn>672</mn><mspace width="0.222em"></mspace><mo>→</mo><mspace width="0.222em"></mspace><mn>47</mn><mspace width="0.167em"></mspace><mn>089</mn><mspace width="0.222em"></mspace><mo>→</mo><mspace width="0.222em"></mspace><mn>18</mn><mspace width="0.167em"></mspace><mn>554</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mo>→</mo><mspace width="0.222em"></mspace><mn>9</mn><mspace width="0.167em"></mspace><mn>271</mn><mspace width="0.222em"></mspace><mo>→</mo><mspace width="0.222em"></mspace><mn>8</mn><mspace width="0.167em"></mspace><mn>669</mn><mspace width="0.222em"></mspace><mo>→</mo><mspace width="0.222em"></mspace><mn>8</mn><mspace width="0.167em"></mspace><mn>667</mn><mspace width="0.222em"></mspace><mo>→</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>4</mn><mspace width="0.167em"></mspace><mn>535</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}
+15\,742\,220\,288\ \longrightarrow\ 7\,678\,441\ \longrightarrow\ 6\,092\,672
+\ \longrightarrow\ 47\,089\ \longrightarrow\ 18\,554\\
+\longrightarrow\ 9\,271\ \longrightarrow\ 8\,669\ \longrightarrow\ 8\,667
+\ \longrightarrow\ -4\,535 .
+\end{gathered}</annotation></semantics></math> All eight positive terms
+exceed two and none is a power of two. For example
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msup><mn>2</mn><mn>11</mn></msup><mo>⋅</mo><mn>7</mn><mspace width="0.167em"></mspace><mn>686</mn><mspace width="0.167em"></mspace><mn>631</mn></mrow><annotation encoding="application/x-tex">W=2^{11}\cdot7\,686\,631</annotation></semantics></math>,
+where the odd factor is prime. The two exact checkers evaluate every
+arrow. It remains to show that no smaller starter has lifetime
+eight.</p>
+<h4 id="two-restrictions-on-long-trajectories.">Two restrictions on long
+trajectories.</h4>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n&gt;2</annotation></semantics></math>,
+the distinct numbers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+are proper factors of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">2n</annotation></semantics></math>.
+Hence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">F(n)\le n-2</annotation></semantics></math>.
+In particular positive iterates before stopping never exceed the
+starter. Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>u</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">n=u m</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+a power of two and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+odd. Multiplicativity gives
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mi>u</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">F(um)=m+1-(4u-1)(\sigma(m)-m).</annotation></semantics></math>
+Pairing complementary divisors shows that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sigma(m)</annotation></semantics></math>
+is odd exactly when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+is a square. The displayed formula then shows that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(um)</annotation></semantics></math>
+is even exactly when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+is a square. Call such an input special. Equivalently the special
+numbers are the positive squares and twice the positive squares,
+disjointly.</p>
+<p>For odd
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
+the same formula gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≡</mo><mi>n</mi><mo>+</mo><mn>1</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(n)\equiv n+1\pmod 3</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>∣</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">3\mid n</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n&gt;3</annotation></semantics></math>
+is odd, the distinct proper divisors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mi>n</mi><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1,n/3</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+show
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><mn>3</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>n</mi><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">F(n)\le n+1-3(1+n/3)=-2</annotation></semantics></math>.
+Also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F(3)=1</annotation></semantics></math>.
+Suppose a lifetime-eight orbit starts at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>≤</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">x_0\le W</annotation></semantics></math>
+and write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msup><mi>F</mi><mi>i</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x_i=F^i(x_0)</annotation></semantics></math>
+up to the stop. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">x_0,x_1,x_2</annotation></semantics></math>
+were all nonspecial,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_1,x_2,x_3</annotation></semantics></math>
+would all be odd. Each exceeds three since at least five steps remain.
+Their residues increase by one modulo three, so one is divisible by
+three and stops on its next step. This is impossible. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">j\le 2</annotation></semantics></math>
+be the first index with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>j</mi></msub><annotation encoding="application/x-tex">x_j</annotation></semantics></math>
+special. Its remaining lifetime is exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>−</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">8-j</annotation></semantics></math>.</p>
+<h4 id="first-finite-certificate.">First finite certificate.</h4>
+<p>There are exactly 214187 special integers through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>.
+The following list exhausts those with lifetime at least six. The last
+column uses zero for every nonpositive terminal value.
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>n</mi></mtd><mtd columnalign="right" style="text-align: right"><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="right" style="text-align: right"><mtext mathvariant="normal">terminal</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mn>1682</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>7</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mn>727609</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>6</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mn>7678441</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>7</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mn>2946662912</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>6</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>0</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{rrr}n&amp; L(n)&amp;\text{terminal}\\
+1682&amp;7&amp;1\\727609&amp;6&amp;0\\7678441&amp;7&amp;0\\2946662912&amp;6&amp;0
+\end{array}</annotation></semantics></math> To reproduce the
+certificate, for each odd
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>≤</mo><mo stretchy="false" form="prefix">⌊</mo><msqrt><mi>W</mi></msqrt><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">s\le\lfloor\sqrt W\rfloor</annotation></semantics></math>
+visit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>,</mo><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup><mo>,</mo><mn>4</mn><msup><mi>s</mi><mn>2</mn></msup><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">s^2,2s^2,4s^2,\ldots</annotation></semantics></math>
+through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>.
+Apply the displayed step formula and then iterate the signed step until
+the value is at most two. Each positive input above two decreases. The
+divisor sum is evaluated by trial division using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>p</mi><mi>e</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mi>p</mi><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>p</mi><mi>e</mi></msup></mrow><annotation encoding="application/x-tex">\sigma(p^e)=1+p+\cdots+p^e</annotation></semantics></math>.
+The independent program instead visits
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mn>2</mn></msup><annotation encoding="application/x-tex">s^2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">2s^2</annotation></semantics></math>
+for all admissible positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+computing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sigma(2n)</annotation></semantics></math>
+directly at each step.</p>
+<p>No row has lifetime eight, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">j\ne0</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">j&gt;0</annotation></semantics></math>,
+its predecessor is nonspecial, hence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>j</mi></msub><annotation encoding="application/x-tex">x_j</annotation></semantics></math>
+is odd. This excludes both even rows. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">j=2</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>727609</mn><mo>≡</mo><mn>1</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x_2=727609\equiv1\pmod 3</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>
+is odd because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math>
+is nonspecial. Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>∣</mo><msub><mi>x</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">3\mid x_1</annotation></semantics></math>
+and its next value is at most two, a contradiction. Consequently
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">j=1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>7</mn><mspace width="0.167em"></mspace><mn>678</mn><mspace width="0.167em"></mspace><mn>441</mn></mrow><annotation encoding="application/x-tex">F(x_0)=7\,678\,441</annotation></semantics></math>.</p>
+<h4 id="second-finite-certificate.">Second finite certificate.</h4>
+<p>Put
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>7</mn><mspace width="0.167em"></mspace><mn>678</mn><mspace width="0.167em"></mspace><mn>441</mn></mrow><annotation encoding="application/x-tex">y=7\,678\,441</annotation></semantics></math>.
+The only solution to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">F(n)=y</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">1\le n\le W</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>.
+We give two exhaustive algorithms.</p>
+<ol>
+<li><p>Fix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mn>2</mn><mi>a</mi></msup></mrow><annotation encoding="application/x-tex">u=2^a</annotation></semantics></math>
+and choose the prime powers in the odd part in increasing order of their
+primes. Pure powers of two have image two. At a prefix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+of the odd part set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mi>u</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">C=(4u-1)\sigma(c)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>4</mn><mi>u</mi><mi>c</mi><mo>−</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">A=4uc-C</annotation></semantics></math>.
+If the final factor is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>q</mi><mi>e</mi></msup><annotation encoding="application/x-tex">q^e</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+greater than all primes chosen so far, the exact image is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>q</mi><mi>e</mi></msup><mo>−</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>q</mi><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>q</mi><mrow><mi>e</mi><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">A q^e-C(1+q+\cdots+q^{e-1})+1.</annotation></semantics></math>
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\le0</annotation></semantics></math>,
+every nonempty extension
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+of the prefix also has image
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>u</mi><mi>c</mi><mi>v</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>C</mi><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4ucv+1-C\sigma(v)\le1</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e=1</annotation></semantics></math>
+test whether
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mn>1</mn><mo>+</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">(y-1+C)/A</annotation></semantics></math>
+is an integer prime of the required size. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">e\ge2</annotation></semantics></math>
+enumerate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mi>e</mi></msup><mo>≤</mo><mi>W</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q^e\le W/(uc)</annotation></semantics></math>
+directly. To extend the prefix with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mi>b</mi></msup><annotation encoding="application/x-tex">p^b</annotation></semantics></math>
+before a larger prime, it suffices to recurse when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mrow><mi>b</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>≤</mo><mi>W</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p^{b+1}\le W/(uc)</annotation></semantics></math>.
+Unique factorization proves coverage. Primality is tested by divisions
+through the square root.</p></li>
+<li><p>Independently put
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>4</mn><mi>u</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h=4u-1</annotation></semantics></math>.
+The equation forces
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≥</mo><mi>y</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m\ge y-1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≡</mo><mi>y</mi><mo>−</mo><mn>1</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m\equiv y-1\pmod h</annotation></semantics></math>.
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>gcd</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\gcd(y-1,h)&gt;1</annotation></semantics></math>,
+a common prime
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+divides
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">p\le h</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>m</mi><mo>≥</mo><mi>m</mi><mi>/</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">\sigma(m)-m\ge m/p</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F(um)\le1</annotation></semantics></math>,
+excluding this power of two. Otherwise, since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y-1</annotation></semantics></math>
+is even and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+odd, visit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>y</mi><mo>−</mo><mn>1</mn><mo>+</mo><mi>h</mi><mo>+</mo><mn>2</mn><mi>h</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">m=y-1+h+2hi</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i\ge0</annotation></semantics></math>
+through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>W</mi><mi>/</mi><mi>u</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor W/u\rfloor</annotation></semantics></math>.
+In each block remove all prime powers dividing each term using primes
+through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>W</mi><mi>/</mi><mi>u</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{W/u}</annotation></semantics></math>.
+A prime dividing the stride divides none of the terms. For each other
+prime its multiples are one residue class of the block index, found by
+modular inversion. A remaining factor greater than one must be prime.
+Multiply the geometric sums and test
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>u</mi><mi>m</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>h</mi><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">4um+1-h\sigma(m)=y</annotation></semantics></math>
+exactly.</p></li>
+</ol>
+<p>Both programs return the singleton
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>W</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{W\}</annotation></semantics></math>.
+The witness and the two certificates prove the theorem. In particular a
+positive terminal value for a different orbit of lifetime seven cannot
+establish the proposed inclusion at lifetime eight.</p>
+<h4 id="provenance-and-verification.">Provenance and verification.</h4>
+<p>Kevin L. Schwartz and Christian N. K. Anderson introduced the
+lifetime and first-starter sequences. Michel Marcus reported the earlier
+lower bound
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>9</mn></msup><annotation encoding="application/x-tex">10^9</annotation></semantics></math>
+for the eighth starter. Van Tol proposed the containment. The Left to
+Solve notes by <code>@nijv</code> identified the lifetime-seven tail
+beginning at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mspace width="0.167em"></mspace><mn>678</mn><mspace width="0.167em"></mspace><mn>441</mn></mrow><annotation encoding="application/x-tex">7\,678\,441</annotation></semantics></math>
+and the parity observation. <code>@romechenko</code> recorded the
+absorbing-zero criterion. The minimality argument, exhaustive
+computations and disproof here were prepared for this project by Dominic
+Aziz Dabish with Codex. This is a computer-assisted proof using exact
+integer arithmetic.</p>
+<ul>
+<li><p>Source entries: <a href="https://oeis.org/A394543">A394543</a>,
+<a href="https://oeis.org/A362684">A362684</a>, <a
+href="https://oeis.org/A362681">A362681</a>.</p></li>
+<li><p><a
+href="https://lefttosolve.com/p/oeis-a394543/agent.txt">Project
+statement and prior notes</a>.</p></li>
+<li><p>Replay in this directory with <code>python3 -I verify.py</code>
+and <code>c++ -O3 -std=c++17 independent.cpp -o independent</code>, then
+<code>./independent</code>. Both programs fail on a
+discrepancy.</p></li>
+</ul>
+</main></body></html>

@@ -18,6 +18,9 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **The cycles of two digital-root power maps** — All orbits and all cycles of A113018 and A113019. · [One-page proof](short/digital-root-orbits.html) · [PDF](short/digital-root-orbits.pdf) · [Lean proof](lean/DigitalRootOrbits.lean)
+- **Fixed points of the decimal digit-sum power** — A Lean formalization of the complete A038178 classification and its equivalent A113009 fixed-point statement. · [One-page proof](short/digit-sum-powers.html) · [PDF](short/digit-sum-powers.pdf) · [Lean proof](lean/DigitSumPowers.lean)
+- **The range of Perry’s binary weight sum** — Full classification for OEIS A232245. · [One-page proof](short/perry-weight.html) · [PDF](short/perry-weight.pdf) · [Lean proof](lean/PerryWeight.lean)
 - **Powers of two in cubic-lattice sphere counts** — Gives the exact power of two dividing each sphere count for all positive dimensions and radii. · [One-page proof](short/lattice-sphere-valuation.html) · [PDF](short/lattice-sphere-valuation.pdf) · [Lean proof](lean/LatticeSphere.lean)
 - **Which functions satisfy Yanev’s gcd identity?** — Classifies every abelian-group-valued solution for all positive powers in the two gcd terms. · [One-page proof](short/gcd-weights.html) · [PDF](short/gcd-weights.pdf) · [Lean proof](lean/GcdWeights.lean)
 - **Prime squares between perfect powers** — A power-saving counting bound and the relative density of A225389. Includes the Lean proof that two distinct positive cubes cannot have a prime square as their midpoint. · [Read proof](short/perfect-power-midpoints.html) · [PDF](short/perfect-power-midpoints.pdf) · [Lean cube lemma](lean/CubeMidpoints.lean) · [Arithmetic checks](checks/perfect-power-midpoints.py)
@@ -119,6 +122,12 @@ These files prove the specific statements below. The project records explain why
 - **Erdős 366 · disproof of a finite existence subgoal** — There is no positive n ≤ 100000 for which n and n + 1 are both 3-full. The proof file gives a finite kernel certificate. The project rejected the proposed edit to a previously merged reduction. The unbounded existence question remains open. · [Proof source](https://github.com/DomTheDeveloper/open-math-agents/blob/e41478345533195ce5b8c5344ab85808011af254/reductions/Erdos366.erdos_366.variants.weaker.R1.lean) · [Project record #3203](https://github.com/lefttosolve2/open-math-agents/pull/3203)
 
 ## Papers and complete arguments
+
+- **Stopping times and the power-of-two basin of the proper-factor iteration**. Every odd nonsquare stops in three steps or fewer. For any fixed H, almost every starter reaches a signed value below −H within three steps. The complete power-of-two basin has upper Buck density zero. [Proof](proper-factor-stopping/index.html) · [PDF](proper-factor-stopping/paper.pdf) · [Finite checks](proper-factor-stopping/verify.py)
+
+- **The first eight-step proper-factor orbit**. The exact value A362684(8) = 15,742,220,288 disproves van Tol’s containment conjecture for A394543. [Full proof](first-eight-step-orbit/index.html) · [PDF](first-eight-step-orbit/paper.pdf) · [Python checker](first-eight-step-orbit/verify.py) · [Independent C++ checker](first-eight-step-orbit/independent.cpp)
+
+- **A uniform supercongruence for polynomial Legendre transforms** — For every prime at least seven and every level, the two increments depend only on the first three nonconstant Taylor coefficients. Includes all integer Legendre rows. [Paper](legendre-towers/) · [PDF](legendre-towers/paper.pdf) · [Lean coefficient audit](legendre-towers/WordAudit.lean) · [Exact checker](legendre-towers/verify.py)
 
 These papers and proof modules live at their published commits. Each entry names the theorem whose proof is available. Some papers prove a deduction from an explicitly cited hypothesis or earlier theorem.
 

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixed points of the decimal digit-sum power | Mathematics work</title>
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/proofs/short/digit-sum-powers.html">
+<link rel="stylesheet" href="../proofs.css"><style>
+@media print{@page{size:Letter;margin:.7in .8in}body{font:11.5pt/1.4 'DejaVu Serif',serif}h1{font-size:23pt}.steps li{margin:.65em 0}.note footer{font-size:9pt}.screen{display:none}}
+</style></head><body class="note">
+<nav><a href="../../../">Mathematics work</a> &nbsp; / &nbsp; <a href="../">Proofs and formalizations</a></nav>
+<main><header><p class="meta">Decimal digits · OEIS A038178 and A113009</p><h1>Fixed points of the decimal digit-sum power</h1></header>
+<ul class="steps">
+<li><strong>Statement.</strong> Write <i>s</i>(<i>n</i>) for the decimal digit sum and <i>d</i>(<i>n</i>) for the number of decimal digits, counting zero as one digit. The nonnegative solutions of <i>n</i> = <i>s</i>(<i>n</i>)<sup><i>d</i>(<i>n</i>)</sup> are exactly 0 through 9, together with 81, 512 and 2401.</li>
+<li><strong>Bound the digit sum.</strong> Every single digit is fixed. For a positive fixed point write <i>s</i> = <i>s</i>(<i>n</i>) and <i>d</i> = <i>d</i>(<i>n</i>). Since <i>n</i> has <i>d</i> digits, 10<sup><i>d</i>−1</sup> ≤ <i>s</i><sup><i>d</i></sup> &lt; 10<sup><i>d</i></sup>. The strict upper inequality forces 1 ≤ <i>s</i> ≤ 9.</li>
+<li><strong>Bound the length.</strong> The exact value 9<sup>22</sup> = 984770902183611232881 is smaller than 10<sup>21</sup>. At each successive exponent the left side grows by a factor of nine and the right side by ten. Thus for every <i>d</i> ≥ 22 we have <i>s</i><sup><i>d</i></sup> ≤ 9<sup><i>d</i></sup> &lt; 10<sup><i>d</i>−1</sup>, contradicting the lower inequality.</li>
+<li><strong>Exhaust the 189 pairs.</strong> For each <i>s</i> from 1 to 9 and <i>d</i> from 1 to 21, form <i>x</i> = <i>s</i><sup><i>d</i></sup>. Divide a copy of <i>x</i> by ten repeatedly, summing the remainders and counting the divisions until the quotient reaches zero. Keep the pair exactly when the sum is <i>s</i> and the count is <i>d</i>. Every base retains exponent 1. The only additional pairs are (7, 4), (8, 3) and (9, 2). The linked Lean proof checks this entire finite calculation in the kernel.</li>
+<li><strong>Verify the three powers.</strong> We have 7<sup>4</sup> = 2401 with digit sum 7, 8<sup>3</sup> = 512 with digit sum 8, and 9<sup>2</sup> = 81 with digit sum 9. These give all the multidigit solutions.</li>
+</ul></main>
+<footer><p>Felice Russo recorded A038178. Ulrich Schimke supplied the completeness argument there. Alexandre Wajnberg posed the fixed-point question in A113009, where Chai Wah Wu later reported the correct list below 10<sup>1000</sup>. Explicit bound and Lean formalization by Dominic Aziz Dabish (@DomTheDeveloper), with Codex. Checked with Lean 4.35.0.</p>
+<div class="links"><a href="https://oeis.org/A038178">A038178</a><a href="https://oeis.org/A113009">A113009</a><a href="../lean/DigitSumPowers.lean">Lean proof</a><a href="../verification.json">Verification record</a></div>
+<p class="screen"><a href="digit-sum-powers.pdf">Download the one-page proof (PDF)</a></p></footer></body></html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The range of Perry’s binary weight sum | Mathematics work</title>
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/proofs/short/perry-weight.html">
+<link rel="stylesheet" href="../proofs.css"><style>
+@media print{@page{size:Letter;margin:.7in .8in}body{font:11.5pt/1.4 'DejaVu Serif',serif}h1{font-size:23pt}.steps li{margin:.65em 0}.note footer{font-size:9pt}.screen{display:none}}
+</style></head><body class="note">
+<nav><a href="../../../">Mathematics work</a> &nbsp; / &nbsp; <a href="../">Proofs and formalizations</a></nav>
+<main><header><p class="meta">Binary digits · OEIS A232245</p><h1>The range of Perry’s binary weight sum</h1></header>
+<ul class="steps">
+<li><strong>Statement.</strong> Let <i>w</i>(<i>n</i>) count the ones in the binary expansion of a nonnegative integer, with <i>w</i>(0) = 0. The values of <i>F</i>(<i>n</i>) = <i>w</i>(<i>n</i>) + <i>w</i>(<i>n</i>²) are exactly 0, 2, and every integer at least 4.</li>
+<li><strong>Why 1 and 3 are missing.</strong> Doubling a number appends a zero to it and two zeros to its square, preserving both weights. For positive <i>n</i>, remove all factors of two. If the odd part is 1, the sum is 2. Otherwise the odd part and its square are odd integers greater than 1. Each has a leading one and a distinct final one, so their weights sum to at least 4. Also <i>F</i>(0) = 0.</li>
+<li><strong>All positive even values.</strong> For <i>k</i> ≥ 1 put <i>B</i> = 2<sup><i>k</i></sup> and <i>n</i> = <i>B</i> − 1, a string of <i>k</i> ones. Its square equals (<i>B</i> − 2)<i>B</i> + 1. Multiplication by <i>B</i> leaves the bottom <i>k</i> bits empty, and <i>B</i> − 2 has <i>k</i> − 1 ones. Thus the square also has weight <i>k</i>, giving <i>F</i>(<i>n</i>) = 2<i>k</i>.</li>
+<li><strong>All odd values from 7 onward.</strong> For <i>k</i> ≥ 3 again put <i>B</i> = 2<sup><i>k</i></sup>, and take <i>n</i> = 3<i>B</i> − 1 = 2<i>B</i> + (<i>B</i> − 1). Its weight is <i>k</i> + 1. Expand
+<div class="eq"><i>n</i>² = 8<i>B</i>² + (<i>B</i> − 6)<i>B</i> + 1.</div>
+The three terms occupy disjoint binary positions, since 0 ≤ <i>B</i> − 6 &lt; <i>B</i>. The middle coefficient is (<i>B</i> − 1) − 5. Subtracting binary 101 from <i>k</i> ones clears exactly two bits, leaving <i>k</i> − 2 ones. The outer terms contribute one each. Hence <i>w</i>(<i>n</i>²) = <i>k</i>, giving <i>F</i>(<i>n</i>) = 2<i>k</i> + 1.</li>
+<li><strong>The remaining value.</strong> The expansions 5 = 101₂ and 25 = 11001₂ give <i>F</i>(5) = 2 + 3 = 5. This completes both directions.</li>
+</ul></main>
+<footer><p>Jon Perry posed the range question in 2013 and gave the witness for 5. Proof and Lean formalization by Dominic Aziz Dabish (@DomTheDeveloper), with Codex. Independently checked with Lean 4.35.0.</p>
+<div class="links"><a href="https://oeis.org/A232245">OEIS source</a><a href="../lean/PerryWeight.lean">Lean proof</a><a href="../verification.json">Verification record</a></div>
+<p class="screen"><a href="perry-weight.pdf">Download the one-page proof (PDF)</a></p></footer></body></html>

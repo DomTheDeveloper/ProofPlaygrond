@@ -10,6 +10,10 @@ The guide distinguishes the incomplete character sum needed for a structured qua
 
 The [separate external proof and rate audits](lean/projects/generalized-sieve/SOURCES.md#completed-explicit-rate-audit) now contain 29 theorems and 42 public declarations: 20 rate-audit theorems and nine sufficient-cutoff growth theorems. The growth lower bound concerns one particular sufficient binary-input-length cutoff; it is neither a necessary threshold nor a lower bound on actual running time. These inventories remain separate from both packages. [Growth replay](lean/projects/generalized-sieve/receipts/external-growth-verification.json)
 
+**[The Full-Period Barrier](papers/full-period-barrier/)** · [PDF](papers/full-period-barrier/paper.pdf) · [LaTeX](papers/full-period-barrier/paper.tex) · [Lean](papers/full-period-barrier/lean/FullPeriodBarrier.lean)
+
+Complete normalization and true-period theorems for shifted quadratic collisions. An exact parity identity proves that aggregation retains the full odd-modulus period. The scope is explicit period-table compression; alternative summation laws remain open.
+
 [The Geometry of Semiprime Factorization](papers/constant-floors/) · [PDF](papers/constant-floors/paper.pdf) · [LaTeX](papers/constant-floors/paper.tex) · [Exact verifier](papers/constant-floors/verify.py)
 
 Sharp floor spectra for shared prime prefixes, midpoint bounds, and local sieve equivalence.
