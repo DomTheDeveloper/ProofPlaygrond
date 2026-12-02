@@ -9,6 +9,14 @@ Polynomial and linear bit-time factorization of distinct semiprimes, and a
 strict improvement over the conventional real L[1/3] reference, remain conjectures.
 Their definitions add no mathematical assumptions to the proof system.
 
+The latest [better.lean foundation extension](BETTER-FOUNDATIONS.md) proves
+both general discrete/real L13 bridges, the zero-leading equivalence, the real
+exponent hierarchy, exponent-zero/polynomial equivalence, attained exact worst
+times, and unconditional sublinear output-size exclusions. Its
+[integration receipt](audit/better-foundations/verification.json) supersedes
+earlier closure counts for the current efficiency agenda; the historical
+inventories below retain their original scope.
+
 ## 1. Inventory and evidence
 
 The pinned source snapshot is `5a551c3e328ff432b8ea5e566426f34a97748a98`.
@@ -305,12 +313,22 @@ traces. Batch accounting charges a reusable prefix once, while application
 correctness must justify reuse. Peak-space bounds cover every execution prefix.
 The input contains only N, so input-dependent advice is not free.
 
-The checked hierarchy connects linear, polynomial and discrete leading-cube
-targets. `Research/PolynomialLBridge.lean` now proves the polynomial special
-case of transport to every positive real L[1/3] target, preserving the same
-machine and traces. The polynomial and linear consequences in `better.lean`
-therefore no longer require an additional analytic bridge premise. General
-sharp discrete/real transport still retains its explicit bridge parameters.
+The checked hierarchy now connects linear, polynomial, smaller-exponent,
+every-positive-real and discrete leading-cube targets. The
+[foundation extension](BETTER-FOUNDATIONS.md) proves both general analytic
+bridges with the same machine and actual executions. In `better.lean`,
+`BetterDiscreteL13` is equivalent to `MainConjecture`, and
+`ZeroLeadingDiscreteL13` is equivalent to `EveryPositiveRealL13Constant`.
+The exact worst-time envelope supplies one common runtime function for the
+latter equivalence. Polynomial time is also equivalent, on the same machine,
+to some positive exponent-zero real L bound. The charged first-answer theorem
+requires no additional analytic bridge premise.
+
+Exact worst times exist and are attained at every nonempty admitted size.
+Pointwise speedups transport to these maxima. Arbitrarily long admitted inputs
+are proved to exist, so the output-size floor unconditionally excludes every
+sublinear runtime envelope in this model. If a correct linear baseline exists,
+it admits no uniform little-o speedup; constant-factor improvements remain possible.
 The conventional reference is fixed; this package
 does not certify an evolving state-of-the-art ranking. Global negative
 questions are explicit too, but a restricted-family barrier reaches all
@@ -318,7 +336,7 @@ algorithms only after a proof that the family covers every correct machine.
 
 The consequential next obligations are efficient public-input comparators and
 selectors, label construction, bit-cost refinements, the missing rank and
-six-piece theorems, analytic normalization bridges, and exact OEIS conventions.
+six-piece theorems, and exact OEIS conventions.
 Each should be discharged with its own statement and cost model. Neither a
 successful finite experiment nor a representation-specific obstruction settles
 the general efficiency conjecture.
