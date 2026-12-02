@@ -1,0 +1,1090 @@
+REVERSE MULTIPLICATION GRAPH: OPTIMAL LINEAR PROJECTIONS AND EXACT PRODUCT COUNTS
+Dom the Developer — 2026-12-02
+Iteration 5
+
+RESULT
+
+At a supplied binary residue state and residue-rounded factor rectangle, the
+minimum aligned-candidate count over every nonzero integer linear projection
+is computable in polynomial bit time. This extends the previous r+1 exact
+one-weight theorem to all integer coefficient pairs, including axes.
+
+The proof reduces the odd two-weight cutoff to three-variable integer linear
+programming. The all-integer extension follows by canceling common scaling,
+dominating primitive opposite-parity pairs, and comparing the two axes.
+
+A second construction computes the number of carry-compatible points under a
+product threshold exactly, one weighted slice at a time, in polynomial bit
+work per slice. A slice may contain many points; they are counted together.
+Combining these constructions gives an exact local nonlinear counter with
+polynomial overhead plus min(Q,C_all) times polynomial work, where Q is the
+modular-point count and C_all is the optimal aligned-slice count.
+
+General polynomial-time classical factorization is still unproved. Finding a
+good direction at a supplied state does not identify the true state from N.
+The previous complete construction retains its conservative
+O(N^(1/3)*n^4) bit-operation upper bound. No improved general exponent is
+claimed for the current bounded graph prototype.
+
+1. EXACT LOCAL OPTIMIZATION
+
+Use m=2^r, R odd, and normalized intervals X in[0,a],Y in[0,b], with a,b>=0.
+The carry relation is X+R*Y=H modulo m. For weights alpha,beta, not both zero,
+put g=gcd(m,alpha*R-beta), and let [L,U] be the enclosing interval of
+J=alpha*X+beta*Y. The count is
+
+  C(alpha,beta)=floor((U-alpha*H)/g)-floor((L-1-alpha*H)/g).
+
+This is an aligned-value count in an enclosing interval. It is not the number
+of factor pairs or necessarily the exact number of nonempty projected slices.
+A counted value can have no integer preimage in the rectangle.
+
+For odd alpha>0 and odd beta, every pair is dominated by one with
+alpha<D,abs(beta)<D at some D=2^j. The deduplicated canonical menu has exactly
+3m/2-1 pairs. Enumerating it is exponential in r; the theorem avoids this
+enumeration by fixed-dimensional integer programming.
+
+For fixed D, sign(beta), and count threshold K, put
+
+  alpha=2A+1,
+  beta=(R modD)*(2A+1)-D*k,
+  P=alpha*(H modD)+D*z.
+
+The variables are A,k,z, all integers. Impose canonical coefficient bounds,
+then the three linear conditions
+
+  L-D<=P<=L-1,
+  U<=P+(K+1)D-1.
+
+P is the aligned value immediately before the interval; the last inequality
+places its (K+1)-st successor above the interval. These are exactly the
+cutoff conditions. Using modulus D can overcount relative to the actual gcd,
+but every pair appears at its actual gcd, so minimizing all these cases gives
+the exact optimum. All variables have explicit polynomial-bit bounds.
+
+There are at most 2r programs per cutoff. Binary search up to C(1,1)<=a+b+1
+uses O(log(a+b+2)) cutoffs. Lenstra's fixed-dimensional integer-programming
+theorem supplies polynomial bit complexity and a witness in each case.
+
+For arbitrary integer coefficients, cancel a positive common factor d.
+Writing F=alpha0*R-beta0 and g0=gcd(m,F), one has
+
+  gcd(m,dF)=g0*gcd(m/g0,d), which divides d*g0.
+
+Scaling injects reduced aligned values into the original aligned values, so
+canceling the common factor cannot worsen the count. A primitive nonaxis
+pair of opposite parity has g=1 and count at least a+b+1, dominated by (1,1).
+The two primitive axes have counts a+1,b+1. Therefore
+
+  C_all=min(C_odd,a+1,b+1).
+
+The supplied implementation constructs and audits the exact integer programs;
+it does not implement Lenstra's algorithm. The end-to-end Python prototype
+uses a complete finite cutoff enumeration capped at small inputs. Its
+coefficient search is not claimed polynomial in input-bit length.
+
+2. A STRICTLY BETTER DIRECTION
+
+For N=14453=149*97,m=16,u=5,v=1, take p in[133,213],q in[49,129], rounded
+to the state residues. Then p=133+16X,q=49+16Y, with X,Y in[0,5],R=5,H=0.
+Every odd one-weight choice p+tq has at least two aligned values.
+
+Weights (alpha,beta)=(3,-1) yield J=3X-Y in[-5,15], congruent to0 modulo16.
+There is exactly one aligned J, namely0. Thus L=3p-q=350 and
+
+  L^2+12N=295936=544^2,
+  p=(350+544)/6=149, q=(350-544)/(-2)=97.
+
+The figure shows the two carry points (0,0),(1,3). They give products 6517
+and14453. Both share the new weighted slice; the exact quadratic isolates
+N's factors. This is a specified-state example, not a global selector.
+
+3. NONLINEAR COUNTS BY WHOLE SLICES
+
+For a fixed aligned J, solve alpha*X+beta*Y=J. After dividing by the common
+gcd, Bezout coefficients give a particular solution and every solution is
+
+  (X,Y)=(Xb,Yb)+k*(beta/d,-alpha/d).
+
+The rectangle clips k to an interval; the carry condition restricts k to
+one arithmetic progression. Along that progression S=alpha*p-beta*q is an
+arithmetic progression as well. With L=alpha*p+beta*q fixed,
+
+  S^2=L^2-4*alpha*beta*p*q.
+
+For alpha*beta>0, product<=Z is S^2>=L^2-4*alpha*beta*Z. Count the progression
+outside a central interval. For alpha*beta<0, reverse the inequality and
+count inside the central interval. Signed integer division and one exact
+integer square root suffice per slice. Empty and nonprimitive slices are
+handled exactly. An axis fixes one factor; its product inequality is linear
+in the other factor and is counted by the same residue-interval arithmetic.
+
+Thus, for the same fixed target-N carry relation,
+
+  local nonlinear count cost = poly(n)+O(min(Q,C_all)*poly(n)).
+
+If min(Q,C_all) is polynomially bounded, this is a polynomial-time local
+algorithm. Its counts at Z=N and Z=N-1 differ by the exact number of factor
+pairs in the rectangle. A polynomial global counter would permit factor
+recovery by O(n) interval bisections, even starting from m=2,u=v=1. The
+current result does not ensure a polynomial number of slices or states.
+
+A larger counting illustration uses the generated semiprime
+N=503369729=40961*12289. With m=256,u=v=1 and residue-rounded intervals
+p in[26881,53249],q in[1,26369], there are104 carry-compatible points, all
+on the single sum slice L=p+q=53250. The difference S takes values
+512,1024,...,53248. At N its boundary is sqrt(L^2-4N)=28672. There are 49
+qualifying progression terms at N and 48 at N-1. Their difference singles
+out p=40961,q=12289. The count uses endpoints and an integer square root,
+without enumerating the 104 points. These are supplied-state bounds.
+
+4. CONSTRUCTIVE PRODUCT-LAYER CONDITION
+
+Let the residue-rounded positive endpoints be P0,P1,Q0,Q1. Every carry
+product lies in[P0*Q0,P1*Q1] and equals N+k*m^2. Let K be the number of such
+integers in the corner-product interval. Choose the explicit gradient weights
+alpha=Q0,beta=P0; their g equals m. Their aligned slices map injectively to
+
+  T=P0*Q0+Q0*(p-P0)+P0*(q-Q0),
+
+which is N modulo m^2 and lies inside the full corner-product interval.
+Therefore C_all<=C_odd<=C_gradient<=K. A box spanning polynomially many
+product layers admits polynomial-time local nonlinear counting. This does
+not factor the neighboring integers N+k*m^2 or invoke a divisor oracle.
+
+5. THE REMAINING SLICE COST IS REAL
+
+Let m=s^2 with s an even power of two, R=s+1, H=0, and a=b=m. The exact
+minimum over odd two-weight projections is s+1. The axes have count m+1,
+and other integer directions are dominated as above, so
+
+  C_all=sqrt(m)+1.
+
+The rectangle contains m+3 modular points. This is an explicit family where
+both Q and the optimal slice count grow exponentially in their bit description.
+It rules out a uniform polynomial-small-count assertion for arbitrary local
+boxes. It is not a lower bound on general factoring or on counters that can
+process many slices together. Other product constraints may resolve a box.
+
+A stronger density theorem shows that, in any fixed odd ratio class modulo8,
+more than three quarters of ratios obey
+
+  F_R(alpha,beta)>=sqrt(a*b/m)/8
+
+for every nonzero odd coefficient pair, independently of phase. The full
+proof uses a weighted-norm triangle count and a union bound over powers of2.
+For balanced boxes, axes do not escape the resulting scale.
+
+With broad balanced factor widths Theta(sqrt(N)), a,b have size
+Theta(sqrt(N)/m). A model that visits all Theta(m) states and explicitly
+checks their slices has the workload lower bound
+
+  Omega(m+m*floor(c*sqrt(N)/m^(3/2))).
+
+Optimizing this model still gives Omega(N^(1/3)). Its scope is explicit:
+this does not constrain early stopping, prior nonlinear pruning, aggregate
+slice evaluation, direct state selection, or every factoring algorithm.
+
+6. END-TO-END BOUNDED EXPERIMENT
+
+All methods use the same ordered 565 synthetic semiprimes with distinct
+factors p>q, seed 20261202. Recovery functions receive N and public work
+settings only. Stored factors are used solely for harness verification.
+The cap remains 32 input bits, 200,000 graph states, and at most 2 locally
+enumerated projected values. The latest pass comprises 3,390 solves across
+six methods; every pair was verified and all 1,130 old baseline count
+dictionaries matched. Earlier passes are preserved in the bundle.
+
+all_565:
+  one_weight: 23,290 states; 495.261 ms; 0 alpha steps; 0 two-weight counts.
+  two_weight: 18,618 states; 540.901 ms; 14,715 alpha steps; 2,884 two-weight counts.
+  carry_one_weight: 20,822 states; 728.606 ms; 0 alpha steps; 0 two-weight counts.
+  carry_two_weight: 18,618 states; 815.087 ms; 9,243 alpha steps; 1,475 two-weight counts.
+  all_projections: 18,603 states; 497.457 ms; 14,715 alpha steps; 2,884 two-weight counts.
+  carry_all_projections: 18,603 states; 702.576 ms; 9,243 alpha steps; 1,475 two-weight counts.
+
+balanced_32_bits:
+  one_weight: 7,374 states; 134.937 ms; 0 alpha steps; 0 two-weight counts.
+  two_weight: 5,350 states; 210.619 ms; 6,796 alpha steps; 1,249 two-weight counts.
+  carry_one_weight: 6,452 states; 259.100 ms; 0 alpha steps; 0 two-weight counts.
+  carry_two_weight: 5,350 states; 315.713 ms; 4,834 alpha steps; 730 two-weight counts.
+  all_projections: 5,350 states; 180.245 ms; 6,796 alpha steps; 1,249 two-weight counts.
+  carry_all_projections: 5,350 states; 242.499 ms; 4,834 alpha steps; 730 two-weight counts.
+
+The all-direction version saves 4,687 visits (20.1%) against the exact
+one-weight baseline: 48 inputs improve, 517 match, and none regress.
+It saves 2,024 visits (27.4%) on the ten balanced 32-bit inputs; all ten
+improve. Against the prior carry-plus-one-weight method it saves 2,219
+visits. Its largest-input run uses 540 states instead of 720.
+
+The latest all-input times are 497.457 ms for all directions and 495.261 ms
+for the one-weight baseline. They do not establish a runtime speedup. Earlier
+passes vary, and all are preserved. Adding the carry counter leaves the
+same 18,603 total states on this dataset but adds substantial work. This
+observed equality does not prove that carry counting is always redundant.
+
+The practical cutoff is complete for its class. If a qualifying pair exists,
+reducing coefficients to signed representatives yields a witness at a dyadic
+modulus D with width <=(K+1)D-2. The code tries the exact single-weight rule
+first, then enumerates the remaining bounded coefficients and checks all at
+most two projected values with the full quadratic. It reuses the computed
+phase and skips moduli excluded by a proved minimum-width bound. Axes with
+at most two values are checked by exact division.
+
+This finite coefficient enumeration is not polynomial in the input-bit
+length in general. Its purpose is to test the stronger local criterion on
+bounded instances; the separate three-variable ILP proof establishes the
+polynomial local optimization theorem.
+
+7. PROOF AND IMPLEMENTATION AUDITS
+
+The two-weight proof audit checked 4,092 normalized cases, 508,764 coefficient
+pairs, 982,502 surrogate comparisons, 3,943,656 literal ILP encoding checks,
+and 16,372 cutoff decisions. Its exhaustive coefficient range is certified
+from a known count upper bound. The exact two-weight minimum improves the
+one-weight minimum in 500 normalized cases.
+
+The separate all-integer corollary audit checked 5,456 normalized cases,
+1,571,328 directions, 611,072 nontrivial scalings (436,480 even), 916,608
+opposite-parity directions, 174,592 axis reductions, and 23,040 counts by
+direct interval enumeration. Earlier audit totals were preserved separately.
+
+The nonlinear counter checked 15,000 threshold counts against direct small
+point enumeration, including 3,666 nonprimitive and 7,278 opposite-sign cases.
+It separately checked 2,500 gradient-weight bounds. The sharp-scale audit
+checked 18 exact-family cases, 36,828 ratio/width cases, and 377,668 candidate
+violation tests. All checks passed. Finite audits support the implementations;
+the proofs, not extrapolation from the samples, establish the local theorems.
+
+8. CONCRETE REMAINING TARGETS
+
+A. Sum product counts across many weighted values at once. Along aligned
+   L=L0+Tj, the discriminants have the form (L0+Tj)^2-4*alpha*beta*Z.
+   A fast aggregate square-root/progression count could remove the linear
+   dependence on the number of slices. The ordinary affine floor-sum
+   algorithm does not already do this.
+
+B. Select a factor-containing state or box without enumerating a full residue
+   layer. A proof must establish that the true pair survives, that all state
+   descriptions have polynomial bit size, and that total selection work is
+   polynomial. Polynomial graph width is not required if a selector can
+   avoid enumerating the graph.
+
+C. Use the exact local optimum as a benchmark for every proposed projection
+   rule. The linear-direction selection subproblem is now settled for this
+   objective; any further claim should improve aggregate work or use more
+   than first-order linear projection information. The sharp family identifies
+   why merely searching a larger coefficient menu cannot suffice uniformly.
+
+PRIMARY ATTRIBUTION
+
+The fixed-dimensional integer-programming theorem is classical:
+H. W. Lenstra, Jr., Integer Programming with a Fixed Number of Variables,
+Mathematics of Operations Research 8(4), 538–548, 1983.
+https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1983i/art.pdf
+
+The continued-fraction bound used in the scale comparison is documented in
+Ben Lynn's authored notes:
+https://crypto.stanford.edu/pbc/notes/contfrac/converge.html
+
+Related geometric counting context, not a subroutine invoked here:
+Richard Sladkey, A Successive Approximation Algorithm for Computing the
+Divisor Summatory Function, 2012, https://arxiv.org/abs/1206.3369
+Its advertised O(N^(1/3)) result concerns the divisor summatory function;
+it is not a polynomial-time evaluation of this entire constrained counter.
+
+No literature-wide novelty or state-of-the-art factoring claim is made.
+The appended proofs state exactly what was derived and what remains open.
+
+
+APPENDIX A — EXACT OPTIMIZATION OVER ALL INTEGER DIRECTIONS
+
+EXACT TWO-WEIGHT ALIGNMENT OPTIMIZATION IN POLYNOMIAL BIT TIME
+Dom the Developer — 2026-12-02
+
+STATUS
+
+This is a local optimization theorem for a supplied residue state and factor
+rectangle. Its polynomial-time conclusion uses fixed-dimensional exact
+integer linear programming. The companion code builds the integer programs
+and audits them by bounded enumeration; it does not implement Lenstra's
+algorithm. No polynomial-time general factoring claim is made.
+
+1. THE LOCAL OBJECTIVE
+
+Let m=2^r, r>=1, and let R be odd modulo m. Normalize residue-rounded factor
+intervals to X in[0,a],Y in[0,b], with a,b>=0 integers. The carry relation is
+
+  X+R*Y=H modulo m.
+
+For odd alpha,beta define
+
+  g=gcd(m,alpha*R-beta),
+  J=alpha*X+beta*Y,
+  L=min(0,alpha*a)+min(0,beta*b),
+  U=max(0,alpha*a)+max(0,beta*b).
+
+Every carry-compatible point has J=alpha*H modulo g. Define
+
+  C(alpha,beta)=floor((U-alpha*H)/g)
+               -floor((L-1-alpha*H)/g).                 (1)
+
+This is the exact number of aligned integer J VALUES in the enclosing
+interval. It is not the number of carry points or exact factors. Different
+points may share a J, and some counted values may have no rectangle preimage.
+
+The objective C_* is the minimum of (1) over all nonzero odd alpha,beta.
+Simultaneous negation reflects the interval and residue class bijectively,
+so it suffices to require alpha>0 and allow either sign of beta.
+
+2. COMMON ODD SCALING CANNOT IMPROVE THE COUNT
+
+Let d=gcd(alpha,abs(beta)) and put alpha=d*alpha0,beta=d*beta0. The number d
+is odd. Therefore gcd(m,d*(alpha0*R-beta0))=gcd(m,alpha0*R-beta0), so the
+modulus is unchanged. The larger interval is d times the smaller interval.
+Multiplication by d injects each smaller aligned value J0 into the larger
+aligned class, because J0=alpha0*H modulo g implies d*J0=alpha*H modulo g.
+Hence
+
+  C(alpha0,beta0)<=C(alpha,beta).                         (2)
+
+An optimum can thus be made primitive. It is unnecessary to impose gcd=1 in
+the integer program: normalize its output by its odd common gcd afterwards.
+At a global optimum the normalized count must still equal C_*.
+
+3. CANONICAL FINITE REPRESENTATIVES
+
+Take any alpha>0 odd and beta odd, and let its actual gcd be D0=2^j. Reduce
+alpha to its positive representative alpha' modulo D0, and beta to its
+nearest-to-zero representative beta' of the SAME SIGN modulo D0. Then
+
+  1<=alpha'<D0,  0<abs(beta')<D0,
+  alpha'<=alpha, abs(beta')<=abs(beta).
+
+The enclosing interval shrinks. Its phase alpha'*H equals alpha*H modulo D0,
+and D0 divides alpha'*R-beta'. The new actual gcd D' may be larger than D0.
+The new aligned class modulo D' is a subset of the old class modulo D0.
+Consequently
+
+  C(alpha',beta')<=C(alpha,beta).                         (3)
+
+Moreover alpha'<D0<=D' and abs(beta')<D0<=D'. At the FINAL actual modulus
+D', the pair is therefore of the canonical form
+
+  1<=alpha'<D', alpha' odd,
+  beta'=s or s-D', where s=alpha'*R modulo D'.             (4)
+
+No iteration is needed to establish completeness. The reduced pair is
+already inside the signed representative range at its final actual gcd.
+Thus an optimum has alpha<m and abs(beta)<m.
+
+There are exactly 3m/2-1 distinct canonical pairs in the union over all
+D=2,4,...,m. Level D=2 gives two pairs. Passing from D to 2D, the D/2 old
+alpha values each retain one beta representative and add one. The D/2 new
+alpha values each contribute two pairs. This adds 3D/2 pairs. A lost beta
+representative cannot return at a later level: for fixed alpha, its positive
+representative is nondecreasing and its negative representative is
+nonincreasing as the modulus doubles. Summing gives 3m/2-1.
+
+This finite menu is exponential in r. Its existence is useful for bounded
+audits and cutoff implementations, but enumerating it does not establish
+polynomial complexity in the binary input length.
+
+4. COARSER MODULI NEED NO EXACT-GCD CONSTRAINT
+
+For D dividing m with D dividing alpha*R-beta, define C_D by (1) using
+modulus D. If the actual gcd is g>=D, the actual aligned class is a subset,
+so C(alpha,beta)<=C_D(alpha,beta).
+
+Conversely, every pair occurs at D equal to its actual gcd, where the counts
+are equal. The canonical reduction of Section 3 preserves this property at
+its final actual gcd. Therefore
+
+  C_*=min over canonical (D,alpha,beta) of C_D(alpha,beta). (5)
+
+The two inequalities are explicit: C_* is no greater than any surrogate
+C_D; and reducing any original pair to its canonical form at its actual
+gcd supplies a surrogate no greater than the original count. This is why
+the integer program need not encode gcd(m,alpha*R-beta)=D exactly.
+
+5. EXACT THREE-VARIABLE INTEGER PROGRAM FOR A CUTOFF
+
+Fix a threshold K>=0, a modulus D=2^j, and one sign for beta. Write
+
+  R_D=R modulo D, H_D=H modulo D,
+  alpha=2*A+1,
+  beta=R_D*(2*A+1)-D*k.                                 (6)
+
+The integer variables are only A,k,z. Both coefficients are automatically
+odd. Impose canonical bounds
+
+  1<=alpha<=D-1,
+  1<=beta<=D-1, or -(D-1)<=beta<=-1.                     (7)
+
+For positive beta, set L=0,U=alpha*a+beta*b. For negative beta, set
+L=beta*b,U=alpha*a. For the chosen sign these are linear expressions in A,k.
+
+Let P=alpha*H_D+D*z. The following three inequalities are linear:
+
+  L-D<=P<=L-1,
+  U<=P+(K+1)*D-1.                                      (8)
+
+The first pair makes P the unique residue value immediately before L.
+The aligned values in the interval are then P+D,P+2D,... up to U.
+There are at most K exactly when P+(K+1)D>U, which is the last inequality
+in (8), since all quantities are integers. Thus (6)-(8) are equivalent to
+the canonical cutoff condition C_D<=K.
+
+All variables can be explicitly bounded. The canonical bounds imply
+0<=k<=D-1. Since H_D>=0 and L<=0, P<=-1 implies z<=-1. Also
+
+  alpha*H_D<= (D-1)^2,
+  L>=-(D-1)*b,
+
+so z>=-(D+b+1) is a safe lower bound. The program is therefore bounded even
+when a=0 or b=0. Degenerate rectangles require no limiting argument.
+
+6. BIT-COMPLEXITY THEOREM
+
+The integer program has three integer variables and a constant number of
+linear inequalities, with coefficients of polynomial bit length in the
+binary descriptions of m,R,H,a,b,K. Fixed-dimensional integer feasibility
+and witness construction are polynomial-time by Lenstra's theorem [1].
+
+To decide whether C_*<=K, solve the two sign cases for each of the r powers
+of two. Equation (5) proves exact equivalence. This requires at most 2r
+fixed-dimensional feasibility calls.
+
+An explicit upper bound is C(1,1)<=a+b+1. Binary search over K between zero
+and this bound takes O(log(a+b+2)) cutoff decisions. A final feasible program
+returns alpha,beta. Its actual count is C_*; if it were smaller, the cutoff
+decision would have been feasible at a smaller K. Cancel any common odd
+gcd using Section 2.
+
+Therefore the exact minimum over EVERY odd two-weight pair, and a primitive
+optimizing pair, can be computed in polynomial bit time at a supplied state.
+No exponent or practical speed improvement for this generic ILP procedure
+is claimed here. The provided audit is not the polynomial ILP implementation.
+
+7. PRACTICAL FINITE CUTOFF ENUMERATION
+
+For an integer interval of width W=U-L, having C_D<=K implies
+
+  W<=(K+1)*D-2.                                        (9)
+
+Proof: P<=L-1 and U<=P+(K+1)D-1 give the bound directly. Equivalently,
+an integer interval of length at least (K+1)D contains at least K+1 members
+of every residue class modulo D.
+
+When a,b>0, every qualifying canonical pair satisfies
+
+  alpha<=min(D-1, floor(((K+1)D-2-b)/a)).                (10)
+
+Thus a bounded implementation can enumerate each D, each positive odd alpha
+up to (10), and beta=s or s-D with s=alpha*R modulo D. Reject widths above
+(9), compute the actual gcd and actual aligned count, and retain witnesses
+at most K. If the exact one-weight procedure already failed to reach K,
+alpha=1 need not be repeated.
+
+Completeness follows from the canonical reduction at the final actual gcd.
+The witness there meets (9) and (10), so it appears in the enumeration.
+Recomputing a possibly larger actual gcd in other iterations is safe.
+This enumeration is finite and exact, but its alpha loop can be exponential
+in r. It is not a replacement for the fixed-dimensional complexity theorem.
+
+8. ZERO-WIDTH SPECIAL CASES
+
+If a=0, choose beta=1 and alpha=R^(-1) modulo m, with 1<=alpha<m. Then
+g=m and the projection count equals the exact number of Y in[0,b] satisfying
+R*Y=H modulo m. Every other allowed projection is injective on this one-row
+point set, so it cannot have a smaller count.
+
+If b=0, choose alpha=1,beta=R. Again g=m, and the count is exactly the number
+of X in[0,a] with X=H modulo m. These formulas also cover a=b=0.
+They provide a direct arithmetic alternative to the generic ILP in flat cases.
+
+9. STRICT IMPROVEMENT OVER EVERY SINGLE WEIGHT
+
+Take N=14453=149*97, m=16,u=5,v=1, with
+
+  p in[133,213], q in[49,129].
+
+The normalized data are a=b=5,R=5,H=0. The exact one-weight menu is
+{-11,-3,-1,1,5}; its minimum count is two. The pair alpha=3,beta=-1 has
+g=16 and J interval[-5,15], with phase zero. Only J=0 is aligned, so its
+count is one. The full weighted value is
+
+  L=3*133-49+16*0=350.
+
+Its discriminant is
+
+  L^2-4*alpha*beta*N=350^2+12*14453=295936=544^2.
+
+Exact division gives p=(350+544)/6=149 and q=(350-544)/(-2)=97.
+This is a state-and-interval example, not a claim that the local theorem
+alone identifies the state from N. At least one carry point exists, so no
+projection can have count zero; the two-weight optimum is exactly one.
+
+10. SCOPE AND CONNECTION TO PRODUCT-BOUNDED COUNTING
+
+Once an optimizing primitive pair is available, C_* aligned slices cover
+every modular point in the rectangle. A separate exact method can process
+one weighted slice by a Diophantine parametrization and a quadratic product
+inequality. This gives an output-sensitive route whose cost depends on C_*.
+The present theorem optimizes that slice count; it does not prove C_* is
+polynomially bounded at all required states or provide a global selector.
+
+The known input N enters this theorem through the supplied state, phase,
+and bounds. All relevant arithmetic is explicit. Primality is not used in
+the local proof. A general polynomial-time factoring conclusion would need
+an additional bound or selection theorem for the global search.
+
+11. COROLLARY: OPTIMIZATION OVER ALL INTEGER DIRECTIONS
+
+Allow every integer pair (alpha,beta)!=(0,0), including axes, and define
+the same aligned-value count with g=gcd(m,alpha*R-beta). Formula (1), with
+both signed endpoint contributions from Section 1, remains valid.
+
+General common scaling can be removed. Write alpha=d*alpha0,beta=d*beta0
+for a positive common divisor d, and set F=alpha0*R-beta0. If
+
+  g0=gcd(m,F), g1=gcd(m,d*F),
+
+then
+
+  g1=g0*gcd(m/g0,d), so g1 divides d*g0.                 (11)
+
+To prove the identity, divide m and F by g0; the quotients are coprime,
+so gcd(m/g0,d*(F/g0))=gcd(m/g0,d). This also covers F=0, where g0=m.
+Thus J0=alpha0*H modulo g0 implies d*J0=alpha*H modulo g1. The enclosing
+interval scales by d. Multiplication by d is injective, proving
+
+  C(alpha0,beta0)<=C(alpha,beta)
+
+even when d is even. All common integer factors can therefore be canceled.
+
+A primitive pair with both coordinates nonzero is either both odd or of
+opposite parity. In the latter case, R is odd, so alpha*R-beta is odd and
+g=1. Every integer in its interval is aligned, giving
+
+  C(alpha,beta)=abs(alpha)*a+abs(beta)*b+1>=a+b+1.
+
+The odd pair (1,1) has at most a+b+1 aligned values, so it dominates every
+primitive opposite-parity pair. Therefore the minimum over all nonaxis
+integer pairs is exactly the odd-pair optimum C_* already proved polynomial.
+
+Primitive axis pairs, up to simultaneous negation, are (1,0) and (0,1).
+Their gcd modulus is one and their counts are respectively a+1 and b+1.
+Consequently the optimum over ALL nonzero integer linear directions is
+
+  C_integer=min(C_*,a+1,b+1).                            (12)
+
+It is polynomial-time locally, with a witnessing primitive direction.
+No positivity of a or b is needed: a,b>=0 suffices, including both zero.
+For zero widths, the direct odd-pair formulas in Section 8 already attain
+the exact carry-point count, while axis counts remain a+1 and b+1.
+
+The separate general_integer_audit.py and general_integer_audit_results.json
+audit this extension without changing the earlier audit totals. The proof
+and implementation distinction remains: the polynomial claim uses exact
+fixed-dimensional integer programming; the audit uses bounded enumeration.
+
+REFERENCE
+
+[1] H. W. Lenstra, Jr., Integer Programming with a Fixed Number of Variables,
+Mathematics of Operations Research 8(4), 538-548 (1983).
+DOI: https://doi.org/10.1287/moor.8.4.538
+Author-hosted primary text:
+https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1983i/art.pdf
+Publisher abstract:
+https://pubsonline.informs.org/doi/abs/10.1287/moor.8.4.538
+
+The reduction in this note is proved explicitly; the fixed-dimensional
+integer-programming algorithm is an established external theorem. No
+literature-wide novelty claim is made for the local optimization result.
+
+
+APPENDIX B — EXACT NONLINEAR PRODUCT COUNTS BY SLICES
+
+EXACT PRODUCT-REGION COUNTING BY WEIGHTED SLICES
+Dom the Developer — 2026-12-02
+
+STATUS
+
+This note gives an exact parameterized algorithm for the nonlinear carry-region
+counter. It counts a whole weighted slice with polynomially many bit operations,
+even when the slice contains many modular points. It does not establish a
+polynomial bound on the number of slices or on the global state-selection cost.
+
+1. STATE AND NORMALIZED BOX
+
+Let m=2^r, r>=1, and let u,v be odd residues with uv=N modulo m. Let the
+positive, residue-rounded factor box be
+
+  p=P0+m*X, q=Q0+m*Y, 0<=X<=a, 0<=Y<=b,
+
+where P0=u+m*x0>0, Q0=v+m*y0>0 and a,b are nonnegative integers. Put
+
+  h=(N-uv)/m,
+  R=u*inverse(v,m) modulo m,
+  H=h*inverse(v,m)-x0-R*y0 modulo m.
+
+The full first-order carry condition is
+
+  X+R*Y=H modulo m.                                      (1)
+
+It is equivalent to p*q=N modulo m^2. The target N fixes H once. Changing
+the threshold Z below does not change the carry line.
+
+For Z>=0, C_N(Z;B) counts the points in this box satisfying (1) and p*q<=Z.
+
+2. A WEIGHTED SLICE HAS ONE ARITHMETIC PROGRESSION OF CARRY POINTS
+
+Take nonzero odd integers alpha,beta; simultaneous negation permits alpha>0
+without changing the slice count. Set
+
+  J=alpha*X+beta*Y,
+  g=gcd(m,alpha*R-beta),
+  L=alpha*P0+beta*Q0+m*J.
+
+The aligned J values in the enclosing interval satisfy
+
+  J=alpha*H modulo g.                                    (2)
+
+The interval is
+
+  [min(0,alpha*a)+min(0,beta*b),
+   max(0,alpha*a)+max(0,beta*b)].
+
+Its arithmetic-progression count is C(alpha,beta). This count includes
+potentially empty slices, not only slices containing a rectangle point.
+
+Fix one aligned J. Let d=gcd(abs(alpha),abs(beta)), which is odd. If d does
+not divide J, the slice has no integer points. Otherwise put
+
+  alpha'=alpha/d, beta'=beta/d, J'=J/d.
+
+Bezout coefficients s,t with s*alpha'+t*beta'=1 give the particular solution
+
+  Xb=s*J', Yb=t*J'.
+
+All integer points on the weighted line are
+
+  X=Xb+beta'*k, Y=Yb-alpha'*k.                            (3)
+
+Each coordinate bound is a linear inequality in k, so the box determines an
+integer interval k_low<=k<=k_high, possibly empty. Signed floor and ceiling
+division compute these endpoints exactly.
+
+Substitution in (1) gives
+
+  (beta'-R*alpha')*k=H-Xb-R*Yb modulo m.                   (4)
+
+Because d is odd,
+
+  gcd(m,beta'-R*alpha')=g.
+
+If g does not divide the right side, the slice is empty. Otherwise (4) gives
+one residue class
+
+  k=k0 modulo M, M=m/g.
+
+When M=1 the residue restriction is vacuous. Thus every full carry point on
+the slice is obtained from
+
+  k=k_first+M*j, 0<=j<ell,
+
+where k_first is the first permitted k in the clipped interval and ell is its
+arithmetic-progression length. Computing ell does not enumerate its points.
+
+For an aligned J divisible by d, the solvability condition in (4) follows
+from (2); checking it explicitly is nevertheless harmless and useful in code.
+
+3. THE NONLINEAR INEQUALITY BECOMES AN INTERVAL TEST ON AN AP
+
+Define S=alpha*p-beta*q. The exact identity is
+
+  S^2=L^2-4*alpha*beta*p*q.                               (5)
+
+Along the progression above, S itself is an arithmetic progression. Its step is
+
+  delta_S=2*m*M*alpha*beta/d,                             (6)
+
+which is nonzero. Let its first term be S0 and its length be ell.
+
+Put D_Z=L^2-4*alpha*beta*Z.
+
+Case alpha*beta>0:
+
+  p*q<=Z iff S^2>=D_Z.
+
+If D_Z<=0, all ell slice points qualify. If D_Z>0, let
+
+  w=floor(sqrt(D_Z-1)).
+
+The excluded points are exactly those with -w<=S<=w. Therefore the count is
+
+  ell - #{0<=j<ell : -w<=S0+delta_S*j<=w}.                (7)
+
+Case alpha*beta<0:
+
+  p*q<=Z iff S^2<=D_Z.
+
+If D_Z<0 there are no qualifying points. Otherwise let w=floor(sqrt(D_Z));
+the count is
+
+  #{0<=j<ell : -w<=S0+delta_S*j<=w}.                      (8)
+
+An arithmetic-progression interval count uses two signed integer divisions
+and clipping to 0<=j<ell. Consequently a whole slice costs polynomial bit
+time: gcd/Bezout, one modular inverse, linear interval intersections, and at
+most one exact integer square root. It does not cost ell operations.
+
+This includes negative weights, nonprimitive odd weights, zero box widths,
+empty slices, repeated discriminant roots, and exact equality at p*q=Z.
+
+4. EXACT PARAMETERIZED NONLINEAR COUNTER
+
+Enumerate the C(alpha,beta) aligned J values. Each rectangle carry point
+belongs to exactly one such slice. Summing (7) or (8) therefore gives C_N(Z;B)
+exactly in
+
+  O((C(alpha,beta)+1)*poly(Bbits))
+
+bit operations, where Bbits is the total bit description of the state, box,
+weights, and threshold. Its memory can be polynomial by streaming the slices.
+
+Let C_* be the minimum aligned count over all odd two-weight pairs. The
+companion exact two-weight optimization theorem uses fixed-dimensional
+integer feasibility to find an optimizing pair with polynomially many bits.
+Combining it with the present slice counter gives
+
+  T_opt(n)+O((C_*+1)*poly(n)).                            (9)
+
+Here n bounds the bit length of the state, box, and threshold data. Thus
+C_*=poly(n) is sufficient for polynomial exact nonlinear counting at this
+state. The one-weight r+1 signed-representative optimizer gives the analogous
+result using its own minimum, without invoking the two-weight optimizer.
+
+The affine rectangle counter independently gives the total modular point
+count Q in polynomial time and supports selecting a point by rank. We may
+choose between enumerating all Q points and counting all C_* slices. This
+gives the stronger parameterized guarantee
+
+  poly(n)+O(min(Q,C_*)*poly(n)).                          (10)
+
+Zero points or zero aligned slices immediately gives count zero.
+
+Finding an exact factor within a state with polynomially many slices was
+already possible by discriminant equality checks. The new result computes
+the entire cumulative nonlinear count, including all products below a varying
+threshold Z, without enumerating every point on each slice.
+
+5. ODD COMMON FACTORS CAN BE CANCELED
+
+The raw aligned count never improves when both weights are multiplied by a
+positive odd d. The modulus g is unchanged. Every aligned J' for the smaller
+pair maps injectively to J=d*J' for the larger pair: the enclosing interval
+scales by d and the residue alpha'*H scales to alpha*H.
+
+Thus an optimal pair may be taken primitive. The direct slice algorithm above
+also handles nonprimitive coefficients correctly, including empty J slices.
+
+6. A CONSTRUCTIVE PRODUCT-LAYER BOUND
+
+Let P1=P0+m*a and Q1=Q0+m*b. Since all factors in the box are positive,
+every carry-compatible product lies in
+
+  [P0*Q0, P1*Q1]
+
+and equals N+k*m^2 for some integer k. The number of possible product levels is
+
+  K=max(0,
+    floor((P1*Q1-N)/m^2)-ceil((P0*Q0-N)/m^2)+1).          (11)
+
+Choose the gradient weights
+
+  alpha=Q0, beta=P0.
+
+They are odd and have g=m. For the corresponding J=Q0*X+P0*Y, form the
+linearized product
+
+  T=P0*Q0+m*J
+   =P0*Q0+Q0*(p-P0)+P0*(q-Q0).
+
+Every aligned J gives T=N modulo m^2. Moreover the whole enclosing T interval is
+
+  [P0*Q0, P0*Q0+Q0*(P1-P0)+P0*(Q1-Q0)],
+
+which is contained in [P0*Q0,P1*Q1], since the omitted term
+(P1-P0)*(Q1-Q0) is nonnegative. Mapping J to T is injective. Therefore
+
+  C_* <= C(Q0,P0) <= K.                                 (12)
+
+This yields an explicit sufficient condition: a box spanning only polynomially
+many possible product layers admits polynomial-time nonlinear carry counting.
+It does not require factoring the neighboring integers N+k*m^2. Enumerating
+those layers and asking for their divisors would hide a separate hard task;
+the weighted slices avoid that step and use only quadratic inequalities.
+
+The bound does not make K polynomial for arbitrary boxes. Deep precision,
+narrow intervals, or a further global grouping theorem is still required.
+
+7. CONCRETE ORDERED EXAMPLE WITH FIFTEEN MODULAR POINTS
+
+Use N=718849=1601*449, m=64,u=v=1, and the box
+
+  p in[1025,1985], q in[65,961], each restricted to1 modulo64.
+
+Here p>q throughout. In raw high blocks x=(p-1)/64 and y=(q-1)/64,
+x ranges16..31, y ranges1..15, and the carry line is x+y=32 modulo64.
+There are exactly fifteen carry points. The weights alpha=beta=1 have only
+one aligned full weighted value,
+
+  L=p+q=2050.
+
+Along this slice, S=p-q is the progression128,256,...,1920. For Z=N,
+
+  D_N=2050^2-4*718849=1327104=1152^2.
+
+Seven progression terms satisfy S^2>=D_N. At Z=N-1, only six qualify.
+Hence C_N(N;B)=7, C_N(N-1;B)=6, and the exact product count is1.
+The equality term gives S=1152 and therefore p=1601,q=449.
+
+The computation uses AP endpoint arithmetic and one integer square root per
+threshold, rather than fifteen point evaluations. This is a specified-state
+example, not a global selector from N alone.
+
+The larger symmetric box p,q in[65,1985], each1 modulo64, has31 carry points
+on the same single slice. Its two counts are14 and12, so their difference2
+counts the two ordered pairs (1601,449) and (449,1601).
+
+8. AUDIT
+
+slice_counter_audit.py uses only small synthetic arithmetic and enforces a
+32-bit parameter cap and2,048-slice budget. It records:
+
+  15,000 exact product-region comparisons against direct enumeration;
+  3,666 checks using nonprimitive coefficients;
+  7,278 checks using coefficients of opposite sign;
+  2,643 threshold calls equal to a sampled integer product;
+  2,500 separate gradient-weight comparisons and C_gradient<=K checks.
+
+All passed. The bounded random audit includes zero widths and empty slices.
+The general statements follow from the proofs above, not from extrapolating
+the finite audit. No large key, challenge number, or uncapped factorization
+was attempted.
+
+
+APPENDIX C — SHARP SLICE COUNTS AND THE SCOPED SWEEP BOUND
+
+WEIGHTED SLICE COUNTS: A SHARP FAMILY AND A DENSITY BOUND
+Dom the Developer
+2026-12-02
+
+Scope
+
+These are local geometric bounds for a compatible state. They concern all
+odd nonzero two-weight projections, not only a particular coefficient menu.
+They do not lower-bound general factoring algorithms or prove that the true
+factor state is hard to select. The density bound counts residue states in a
+common broad box before any state-dependent nonlinear pruning.
+
+1. Definitions
+
+Let m=2^r, r>=3, and let R be odd modulo m. Normalize residue-rounded factor
+intervals to X in[0,a],Y in[0,b], where a,b are positive integers. The carry
+line has the form X+R*Y=H modulo m.
+
+For odd nonzero integers alpha,beta define
+
+  g_R(alpha,beta)=gcd(m,alpha*R-beta),
+  F_R(alpha,beta)=(abs(alpha)*a+abs(beta)*b)/g_R(alpha,beta).
+
+The projected coordinate J=alpha*X+beta*Y has a closed enclosing interval
+of width abs(alpha)*a+abs(beta)*b and residue alpha*H modulo g. Its aligned
+count C_R(alpha,beta;H) satisfies
+
+  floor(F_R) <= C_R <= floor(F_R)+1.                     (1)
+
+Simultaneously changing both coefficient signs leaves F and C unchanged.
+It therefore suffices to consider alpha>0, beta nonzero of either sign.
+
+Let F_* and C_* denote the respective minima over all allowed pairs.
+These optimize different quantities; the bounds below do not confuse them.
+
+2. Exact balanced family
+
+Let m=s^2 with s=2^k even, R=s+1, and a=b=A>0. Then
+
+  F_* = A/s = A/sqrt(m).                                (2)
+
+This family statement also holds for m=4; the density theorem below uses m>=8.
+
+Proof. Put S=alpha+abs(beta) and g=g_R(alpha,beta).
+If g<=s, then S/g>=2/s because both weights are nonzero.
+If g>s, write g=s*t where t is an even power of two. Since
+alpha*(s+1)-beta is divisible by g,
+
+  beta-alpha = s*(alpha-ell*t)
+
+for an integer ell. The parenthesized integer is odd, hence nonzero. Thus
+S>=abs(beta-alpha)>=s, and S/g>=s/m=1/s.
+
+Equality is attained by alpha=s-1,beta=-1: the gcd is m and S=s. Multiplying
+by A proves (2). End of proof.
+
+Therefore every phase satisfies
+
+  floor(A/s) <= C_* <= floor(A/s)+1.                    (3)
+
+There is an exact aligned-count specialization. If H=0 and A is a positive
+multiple of m, both projected endpoints are multiples of every possible g.
+The phase alpha*H is zero, so every projection has C_R=F_R+1. Consequently
+
+  C_* = A/s+1.                                         (4)
+
+In particular A=m gives C_*=sqrt(m)+1. No choice of odd two-weight direction
+can reduce this local family to a bounded number of aligned slices as m grows.
+
+The modular-point count is also large in this family. For A=k*m and H=0,
+there are exactly m*k^2+2*k+1 carry-compatible points in [0,A]^2. Every
+nonzero residue occurs k times in each coordinate, whereas residue zero
+occurs k+1 times. Since R is a unit, the carry line pairs these residues
+bijectively, giving (k+1)^2+(m-1)*k^2. In particular A=m gives m+3 points.
+Thus neither a bounded-slice cutoff nor a bounded-point cutoff resolves
+these normalized local boxes merely from the first-order congruence.
+
+3. A positive fraction of every attainable ratio class has the same scale
+
+Fix any odd residue class R0 modulo8. Among the m/8 residues
+
+  R in[0,m), R=R0 modulo8,
+
+strictly more than three quarters satisfy, simultaneously for EVERY odd
+nonzero pair alpha,beta,
+
+  F_R(alpha,beta) >= (1/8)*sqrt(a*b/m).                  (5)
+
+The same good residues therefore satisfy, for EVERY phase H,
+
+  C_*(R,H) >= floor(sqrt(a*b/m)/8).                     (6)
+
+Proof. Consider a potentially violating weight pair with actual gcd g=2^j.
+Violation implies
+
+  a*alpha+b*abs(beta) < T_g,
+  T_g = (g/8)*sqrt(a*b/m).
+
+For positive alpha and positive abs(beta), assign the unit square
+[alpha-1,alpha] times[abs(beta)-1,abs(beta)]. It lies inside the nonnegative
+triangle a*x+b*y<T_g. Distinct pairs have disjoint interiors. The triangle
+area is T_g^2/(2*a*b). Accounting for both signs of beta, the number of pairs
+is at most T_g^2/(a*b)=g^2/(64*m). Ignoring the oddness restriction only
+enlarges this upper bound.
+
+For g<=8 there are no violating pairs: by AM-GM,
+
+  T_g/(a+b) <= g/(16*sqrt(m)) < 1,
+
+whereas every nonzero pair has norm at least a+b.
+
+For a fixed allowed pair and g>=16, alpha is odd and invertible modulo g.
+The condition g divides alpha*R-beta specifies one class modulo g. Among
+the fixed R0 modulo8 class, its probability is either zero or exactly8/g.
+Using divisibility by g rather than actual gcd exactly g only enlarges the
+event, which is safe for a union bound.
+
+Thus the fraction of ratios allowing ANY violating pair is at most
+
+  sum_{g=16,32,...,m} [g^2/(64*m)]*[8/g]
+    = sum_{g=16,32,...,m} g/(8*m)
+    < 1/4.
+
+For m<16 the sum is empty and no violation occurs. This proves (5).
+Equation (1) then proves (6), independently of phase. End of proof.
+
+The strict bound is uniform in aspect ratio: no assumption a=b is needed.
+There is also a pointwise bound for every R, namely F_*>=(a+b)/m, because
+g<=m and both weights have absolute value at least one.
+
+4. Matching upper scale
+
+In the balanced case a=b=A, take the last continued-fraction convergent c/z
+of R/m with z<=sqrt(m), with next denominator z_next>sqrt(m). Its nonzero
+remainder w=z*R-c*m satisfies abs(w)<=m/z_next<sqrt(m). Cancel the common
+power of two d from z,w to obtain odd alpha=z/d,beta=w/d. Reducedness of
+the convergent gives g=m/d, so
+
+  F_R=(z+abs(w))*A/m < 2*A/sqrt(m).
+
+Consequently C_*<=ceil(2*A/sqrt(m)). The explicit family in section2 attains
+A/sqrt(m) in width, while section3 shows that the square-root scale is a
+lower bound up to a constant for most compatible ratios, not just one ratio.
+
+More generally, if 1/m < b/a < m, the anisotropic threshold
+z<=sqrt(m*b/a) gives F_*<2*sqrt(a*b/m), by the same convergent argument.
+Extreme aspect ratios also incur the pointwise term (a+b)/m. One simple
+uniform upper bound is
+
+  F_* <= (a+b)/m + 2*sqrt(a*b/m).
+
+For a>=m*b use alpha=1 and the least-absolute odd representative beta of R
+modulo m. Then F<=a/m+b/2. The opposite extreme follows by swapping the
+coordinates and inverting R. These estimates, together with the balanced
+threshold, give the displayed uniform upper bound.
+
+5. Consequence for a broad-box explicit sweep
+
+For a fixed odd N, the ratios R=N*v^(-2) modulo m attain exactly the m/8
+classes R=N modulo8, each from four odd v residues. Thus the density result
+applies to more than three quarters of compatible ordered states when their
+normalized widths share common positive lower bounds a,b. Using such common
+lower bounds is essential if residue rounding makes widths vary by one.
+
+If factors range in balanced broad intervals of ordinary width Theta(sqrt N),
+then normalized widths have a,b=Theta(sqrt N/m), away from the singleton
+regime. The optimal slice count has the scale
+
+  sqrt(a*b/m) = Theta(sqrt N/m^(3/2)).
+
+For a full sweep of all Theta(m) states that explicitly inspects their aligned
+slices, the corresponding geometric workload is at least of order
+
+  m * floor(c*sqrt N/m^(3/2)),
+
+for a positive absolute constant c in that regime. Balancing small-divisor
+work of order m with this slice term naturally yields m near N^(1/3).
+
+For a strategy that charges at least one operation for each of its Theta(m)
+states and explicitly checks every aligned slice, the bound can be written
+Omega(m + m*floor(c*sqrt(N)/m^(3/2))). Minimizing this expression over m
+still gives Omega(N^(1/3)): for m at least a fixed small multiple of N^(1/3)
+the first term suffices; below that multiple the expression inside the floor
+exceeds two, so the floor is at least half its argument. This is a lower
+bound on the specified broad-box full-sweep model, conditional on those
+widths, and not a lower bound on all factoring methods.
+
+This statement is about the named broad-box full-sweep strategy. It does not
+lower-bound an early-stopping factor search, the actual factor state's rank,
+a method that narrows boxes first, a collective sum over slices, a direct
+selector, or all factoring algorithms. Exact coefficient optimization alone
+cannot remove the slice count in these examples; an improvement beyond this
+tradeoff needs another aggregate operation or selection mechanism.
+
+6. Computational audit
+
+The companion slice_tradeoff_audit.py checks the explicit family and the
+density theorem with exact integers. It does not call a factoring algorithm.
+The density audit examines all odd ratios for moduli8 through4096 and several
+aspect ratios. Candidate coefficients for a violation are exhaustively
+bounded by their necessary weighted-norm inequality. Hence weights outside
+the tested finite set cannot violate the claimed threshold.
+
+The family audit bounds every potential improving pair by S<=sqrt(m), using
+the known attaining coefficient. Its finite comparison is therefore globally
+certified, rather than an arbitrary coefficient window. The output is saved
+as slice_tradeoff_results.json.
+
+Standard continued-fraction bound (primary authored notes):
+https://crypto.stanford.edu/pbc/notes/contfrac/converge.html
