@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Tactic.Positivity
+import Lean.Elab.Tactic.Omega
 
 namespace PascalPrediction.Interpolation
 open Polynomial

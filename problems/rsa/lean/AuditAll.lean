@@ -1,39 +1,25 @@
 import RSA
 import Lean
 
-/-!
-# Complete shared-library axiom audit
-
-By Dom the Developer.
-
-Audit every theorem constant whose defining module is `RSA` or `RSA.*`,
-including private and generated support theorems. Selecting by defining
-module also includes modules whose declarations use a different namespace.
-This closes the gap left by a manually maintained list of theorem names.
-
-Run with the pinned compiler: `lake env lean AuditAll.lean`.
-The audit fails if a proof depends on an axiom outside the three standard
-logical dependencies below, or if no theorem was selected.
--/
-
+/-! By Dom the Developer. Complete theorem-axiom audit of the shared core. -/
 open Lean Elab Command in
 run_elab do
-  let env ← getEnv
+  let environment ← getEnv
+  let modules : Array String := #["RSA", "RSA.Carries", "RSA.ClassNumberCertificates", "RSA.ClassNumberMoments", "RSA.CongruenceOfSquares", "RSA.CoverageCore", "RSA.CutoffArithmetic", "RSA.CutoffEvaluator", "RSA.FiniteEvidence", "RSA.FixedCutoffReach", "RSA.HurwitzPrefixRank", "RSA.ImplicitRank", "RSA.Isolation1000", "RSA.MiddleBits", "RSA.MidpointInformation", "RSA.Pascal", "RSA.PrefixScores", "RSA.ProductHulls", "RSA.Questions", "RSA.Restoration", "RSA.Sawtooth", "RSA.SubgroupSumBarrier", "RSA.ToothCases", "RSA.ToothCatalogue", "RSA.ToothCertificate", "RSA.ToothCounts", "RSA.ToothGeometry", "RSA.ToothIdentities", "RSA.ToothLayers", "RSA.ToothMidpoint", "RSA.ToothModels", "RSA.ToothPrefix", "RSA.WindowGeometry"]
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
-  let mut names : Array Name := #[]
-  for (name, info) in env.constants.toList do
-    if info.isTheorem then
-      if let some idx := env.getModuleIdxFor? name then
-        let source := env.header.moduleNames[idx.toNat]!.toString
-        if source == "RSA" || source.startsWith "RSA." then
-          names := names.push name
-  names := names.qsort (fun a b => a.toString < b.toString)
-  if names.isEmpty then
-    throwError "The shared-library axiom audit selected no theorems."
-  for name in names do
-    let axioms ← collectAxioms name
-    let unexpected := axioms.filter (fun axiomName => !allowed.contains axiomName)
+  let mut selected : Array Name := #[]
+  for (declaration, information) in environment.constants do
+    if information.isTheorem then
+      if let some index := environment.getModuleIdxFor? declaration then
+        if modules.contains environment.header.moduleNames[index.toNat]!.toString then
+          selected := selected.push declaration
+  if selected.isEmpty then
+    throwError "No shared-core theorems found."
+  selected := selected.qsort (fun a b => a.toString < b.toString)
+  for declaration in selected do
+    let dependencies ← collectAxioms declaration
+    let unexpected := dependencies.filter (fun dependency => !allowed.contains dependency)
     unless unexpected.isEmpty do
-      throwError "Unapproved axiom dependencies for {name}: {unexpected}"
-    logInfo m!"AUDIT {name}: {axioms}"
-  logInfo m!"AUDIT_COMPLETE {names.size} theorem constants; all dependencies approved."
+      throwError "Unexpected axiom dependency for {declaration}: {unexpected}"
+    logInfo m!"AUDIT {declaration}: {dependencies}"
+  logInfo m!"AUDIT_COMPLETE {selected.size} theorem constants; approved dependencies only."

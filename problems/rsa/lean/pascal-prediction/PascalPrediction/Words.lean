@@ -1,5 +1,6 @@
 import PascalPrediction.Arithmetic
 import PascalPrediction.Challenge
+import Mathlib.RingTheory.Coprime.Lemmas
 
 namespace PascalPrediction.Words
 open PascalPrediction.Challenge PascalPrediction.Arithmetic

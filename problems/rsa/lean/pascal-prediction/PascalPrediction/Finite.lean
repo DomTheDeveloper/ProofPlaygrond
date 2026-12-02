@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Data.Nat.Bitwise
+import Mathlib.Data.Nat.Log
+import Lean.Elab.Tactic.Omega
 
 namespace PascalPrediction.Finite
 
