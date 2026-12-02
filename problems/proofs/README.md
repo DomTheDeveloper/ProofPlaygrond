@@ -123,6 +123,8 @@ These files prove the specific statements below. The project records explain why
 
 ## Papers and complete arguments
 
+- **A uniform supercongruence for polynomial Legendre transforms** — For every prime at least seven and every level, the two increments depend only on the first three nonconstant Taylor coefficients. Includes all integer Legendre rows. [Paper](legendre-towers/) · [PDF](legendre-towers/paper.pdf) · [Lean coefficient audit](legendre-towers/WordAudit.lean) · [Exact checker](legendre-towers/verify.py)
+
 These papers and proof modules live at their published commits. Each entry names the theorem whose proof is available. Some papers prove a deduction from an explicitly cited hypothesis or earlier theorem.
 
 - **Cycles of clocked XOR recurrences** — A single change of coordinates at all binary precisions classifies the cycles and the unique continuous 2-adic invariant graph. · [Proof](short/xor-cycle-conjugacy.html) · [One-page PDF](short/xor-cycle-conjugacy.pdf) · [Exact checks](short/xor-cycle-conjugacy.py)

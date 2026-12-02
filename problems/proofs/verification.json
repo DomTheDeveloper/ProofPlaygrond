@@ -453,6 +453,63 @@
           "sha256": "43ad47152e1ecbc04c27a110cc80a601ef07ae38a5ffaa4d850eec2341d001c6"
         }
       ]
+    },
+    {
+      "title": "A uniform supercongruence for polynomial Legendre transforms",
+      "author": "Dominic Aziz Dabish (@DomTheDeveloper), with Codex",
+      "kind": "Complete written theorem with a standalone Lean audit of shuffle depth and the finite signature calculation",
+      "source_commit": "9220448b00a00b09446a6f0b7ffdfd6137b00303",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/9220448b00a00b09446a6f0b7ffdfd6137b00303/problems/proofs/legendre-towers/paper.tex",
+      "source_definition": "Peter Bala’s Legendre array (OEIS A364113) and special rows A364118 and A364119.",
+      "verified_claim": "For every p ≥ 7 prime, r ≥ 1, and integral formal series Q(1+z), the two Legendre tower increments are (5c1+4c2+6c3)D and (−5c1+8c2)D modulo p^E, where E=5 at r=1 and E=3r+3 thereafter, D=p^r times the sum of reciprocals of the positive indices below p^r prime to p, and cj=[z^j]Q(1+z).",
+      "dependencies": [
+        {
+          "author": "@antanairesis",
+          "theorem": "A364118.harmonic_witness_increment_of_Gamma_zero",
+          "source": "https://github.com/lefttosolve2/open-math-agents/blob/612c0dd1d7369129dad7ded69c9088f3193ba6f4/proofs/oeis-a364118.lean",
+          "sha256": "5fc3823f606651018a616922e61f2f3ee57b6352c4e7d3fc2ba2935bad7d6ba3"
+        }
+      ],
+      "prior_work": [
+        "https://oeis.org/A364113",
+        "https://oeis.org/A364118",
+        "https://oeis.org/A364119",
+        "https://github.com/lefttosolve2/open-math-agents/pull/133172",
+        "https://github.com/DomTheDeveloper/ProofPlaygrond/blob/ef1f82b08265a7bc60a9940a9f5017eff2c8cf45/proofs/oeis-a364114-prime-defect/README.md"
+      ],
+      "lean_claim": "Every interleaving adds depths. The signed-word algorithm returns the displayed endpoint and interior signature table.",
+      "lean_formalizer": "Dominic Aziz Dabish with Codex",
+      "lean_toolchain": "leanprover/lean4:v4.35.0",
+      "lean_replay": "lean problems/proofs/legendre-towers/WordAudit.lean",
+      "kernel_output": [
+        "'LegendreWordAudit.depth_add' depends on axioms: [propext, Quot.sound]",
+        "'LegendreWordAudit.signature_table' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "arithmetic_replay": "python3 -I problems/proofs/legendre-towers/verify.py",
+      "arithmetic_scope": "Full symbolic low-depth table. Independent direct coefficient checks of moments 1 to 8 and rows −7, −1, 5 and 19 at seven prime/level pairs, including 7 cubed.",
+      "project_status": "Independent general theorem in the Mathematics catalogue. The cited row-three upstream submission was open at the time of verification.",
+      "files": [
+        {
+          "path": "legendre-towers/WordAudit.lean",
+          "sha256": "92dd4424f17a405c7f900cfe0ba0e0d84b7dcb6f2045e39319e1709d275ea35b"
+        },
+        {
+          "path": "legendre-towers/index.html",
+          "sha256": "7de3fc536d243149ebbb59bf64b49af2da5415e07537ac513501c0482ee6a5fa"
+        },
+        {
+          "path": "legendre-towers/paper.pdf",
+          "sha256": "9fcc62dd2a5059eb8e893590056d49c725e3994a0540d250233c0cefb5a26762"
+        },
+        {
+          "path": "legendre-towers/paper.tex",
+          "sha256": "a532ede284ae82b80e647bee57f33d4eddcabcdeceeef9ade484e85640b9c35b"
+        },
+        {
+          "path": "legendre-towers/verify.py",
+          "sha256": "8ebfb832ffd1fc6ff1487d5df002b93aa7914b2b39cb682fb498b7579f7296f3"
+        }
+      ]
     }
   ],
   "independent_formalizations": [
