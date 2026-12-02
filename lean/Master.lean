@@ -13,6 +13,10 @@ import Research.Bitmaps
 import Research.PatternAgenda
 import Research.CompressionFrontier
 import Research.CompressionStability
+import Research.CompressionInteger
+import Research.CompressionIntegerBoundary
+import Research.CompressionSumBoundary
+import Research.CompressionConstruction
 import better
 
 /-!

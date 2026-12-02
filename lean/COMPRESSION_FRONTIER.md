@@ -138,3 +138,11 @@ running time. No factoring impossibility claim follows from these new proofs.
    and comparisons against appropriate classical baselines.
 4. Replay the sixth-grid theorem with its exact patched dependency before calling
    it freshly integrated. Keep the read-k refinement at its actual proof status.
+
+## Executable integer and sharp sum extension
+
+The follow-up [integer construction report](INTEGER_COMPRESSION_CONSTRUCTION.md)
+adds exact integer capacity, a proved minimum-budget constructor, power-only
+certificates, a sharp sum constant, and reproducible integer tests. Its
+verification records live in `audit/compression-construction/`; the original
+frontier receipt remains the record of the earlier 25-theorem contribution.
