@@ -2,7 +2,7 @@ import Std
 
 /-! OEIS A038178 by Felice Russo classifies the fixed points of Alexandre
 Wajnberg’s A113009. Ulrich Schimke gave the completeness argument.
-Explicit bounds and Lean formalization by Dominic Aziz Dabish (@DomTheDeveloper), with Codex. -/
+Explicit bounds and Lean formalization by Dom the Developer (@DomTheDeveloper), with Codex. -/
 namespace DigitSumPowers
 
 /-- Decimal length and digit sum, counting zero as one digit. -/
