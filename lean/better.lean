@@ -2,6 +2,7 @@ import RSAMap.StrongerTarget
 import RSAMap.ExecutionComparison
 import RSAMap.RealLTargets
 import RSAMap.PatternQuestions
+import Research.PolynomialLBridge
 
 /-!
 # Better: the master efficiency questions
@@ -22,6 +23,7 @@ the family covers every correct candidate machine.
 `MainConjecture` uses literal real L[1/3] with a strictly smaller conventional
 leading constant. The discrete leading-cube goals remain separately named.
 Their equivalence with real L-notation is an explicit open analytic bridge.
+The polynomial special case is proved directly in Research.PolynomialLBridge.
 
 The reference cube 64/9 is fixed and conventional, not a claim to certify the
 latest state of the art. This is deterministic classical worst-case time in the
@@ -152,20 +154,18 @@ theorem main_negative_excludes_everyPositive :
     MainNegative → ¬ EveryPositiveRealL13Constant :=
   fun noBetter h => noBetter (everyPositiveReal_implies_main h)
 
-/-- This real conclusion records its still-open analytic bridge explicitly. -/
-theorem polynomial_implies_main (bridge : RealTargets.DiscreteToRealBridge) :
+/-- The polynomial special case has a direct, proved real-rate bridge. -/
+theorem polynomial_implies_main :
     PolynomialFactoring → MainConjecture :=
-  fun h => RealTargets.discrete_bridge_transports_root bridge
-    (RSAMap.Goals.polynomial_implies_root h)
+  RealTargets.polynomial_implies_conventional_realL13
 
-theorem linear_implies_main (bridge : RealTargets.DiscreteToRealBridge) :
+theorem linear_implies_main :
     LinearFactoring → MainConjecture :=
-  fun h => RealTargets.discrete_bridge_transports_root bridge
-    (RSAMap.Goals.linear_implies_root h)
+  fun h => polynomial_implies_main (linear_implies_polynomial h)
 
-theorem main_negative_implies_no_polynomial (bridge : RealTargets.DiscreteToRealBridge) :
+theorem main_negative_implies_no_polynomial :
     MainNegative → NoPolynomialFactoring :=
-  fun noFast poly => noFast (polynomial_implies_main bridge poly)
+  fun noFast poly => noFast (polynomial_implies_main poly)
 
 theorem no_polynomial_implies_no_linear : NoPolynomialFactoring → NoLinearFactoring :=
   fun noPoly linear => noPoly (linear_implies_polynomial linear)

@@ -306,8 +306,12 @@ correctness must justify reuse. Peak-space bounds cover every execution prefix.
 The input contains only N, so input-dependent advice is not free.
 
 The checked hierarchy connects linear, polynomial and discrete leading-cube
-targets. Transport to the real L target retains explicit, unproved-here
-analytic bridge parameters. The conventional reference is fixed; this package
+targets. `Research/PolynomialLBridge.lean` now proves the polynomial special
+case of transport to every positive real L[1/3] target, preserving the same
+machine and traces. The polynomial and linear consequences in `better.lean`
+therefore no longer require an additional analytic bridge premise. General
+sharp discrete/real transport still retains its explicit bridge parameters.
+The conventional reference is fixed; this package
 does not certify an evolving state-of-the-art ranking. Global negative
 questions are explicit too, but a restricted-family barrier reaches all
 algorithms only after a proof that the family covers every correct machine.

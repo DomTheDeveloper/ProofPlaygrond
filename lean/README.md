@@ -11,13 +11,23 @@ compression, transformations and reverse multiplication.
 is a definition of type `Prop`, never an added mathematical axiom or an unfinished
 theorem presented as a result.
 
-The integrated check freshly compiled **123 modules** and audited **2,035 public
+The baseline integrated check, before the frontier extension, freshly compiled
+**123 modules** and audited **2,035 public
 theorem declarations**, with exact returned-name coverage. See the
 [verification summary](audit/master/summary.json),
 [complete receipt](audit/master/verification.json), and
 [searchable theorem index](audit/theorem-index.json). These are declaration
 counts, including helper lemmas and reused foundations, rather than counts of
 independent discoveries.
+
+The [frontier audit](FRONTIER-AUDIT.md) adds a finite-cover contraction theorem,
+a direct polynomial-to-real-L implication, and a source-based comparison with
+current factoring bounds. Its [targeted verification](audit/frontier/verification.json)
+distinguishes newly compiled modules from baseline objects whose source and
+object hashes were checked. The extended Master closure has **125 modules** and
+**2,050 public theorem declarations**, all included in the successful final axiom
+audit. The polynomial special case no longer needs the general open
+discrete-to-real bridge.
 
 ## Reading the evidence
 

@@ -12,6 +12,7 @@ import Research.Hilo
 import Research.Bitmaps
 import Research.PatternAgenda
 import better
+import Research.ContractionCover
 
 /-!
 # Master proof and efficiency-question entry point
