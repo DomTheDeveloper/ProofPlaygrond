@@ -1,0 +1,205 @@
+PRODUCT RESIDUES, LOW XOR BITS, AND A GRAPH JOIN COORDINATE
+By Dom the Developer
+December 2, 2026 (America/Los_Angeles)
+
+Scope. This is an elementary congruence result under a stated equal-width
+odd-operand promise. It computes three low XOR bits and a join coordinate,
+or a bound on that coordinate, from the product. It does not compute full
+arithmetic edge labels or recover factors. No novelty, priority, or
+fast-factorization claim is made.
+
+1. DEFINITIONS AND WIDTH
+========================
+Let p>q be distinct odd b-bit positive integers and N=pq. In particular,
+the result applies to distinct odd primes of the same bit length. The
+congruence arguments themselves do not require primality.
+
+Use the fixed-width words w_0=p||q and w_1=q||p of length m=2b. Number
+block positions from 1 at the most significant bit. Let r be the last
+position where the block encodings of p and q differ. In the two-word
+partial live quotient, the final joining layer is the last differing
+position of the complete words, namely
+
+  d=b+r.                                                   (1)
+
+Define ell=v_2(p-q), where v_2 of a positive nonzero integer is the largest
+exponent of 2 dividing it. It is finite because p>q, and ell>=1 because
+the operands are odd.
+
+If B=bit_length(N), the equal-width promise gives
+
+  2^(2b-2)<=N<2^(2b),
+
+so B is either 2b-1 or 2b. Consequently
+
+  b=ceil(B/2).                                             (2)
+
+This inference of b is not asserted for unequal-width operands.
+
+2. DIFFERENCE VALUATION, XOR, AND JOIN POSITION
+===============================================
+THEOREM 1. With H=p XOR q, the exact identities are
+
+  ell=v_2(p-q)=v_2(H),
+  r=b-ell,
+  d=2b-ell.                                               (3)
+
+PROOF. Let t be the least-significant position where p and q have
+different bits, counting from zero at the right. H has zeros below t
+and a one at t, so v_2(H)=t. Writing p_i,q_i for the operand bits gives
+
+  p-q=(p_t-q_t)2^t+K*2^(t+1)
+
+for an integer K. Since p_t-q_t is 1 or -1, the quotient by 2^t is odd.
+Thus v_2(p-q)=t as well. The same bit is position b-t counted from the
+left, and it is the last differing block position r. This proves r=b-ell;
+equation (1) then gives d=2b-ell. QED.
+
+The shared leading bit implies r>=2. The shared trailing odd bit implies
+ell>=1. Thus this nonempty promised domain has b>=3 and 1<=ell<=b-2.
+These are width-consistency conditions, not a factor-recovery procedure.
+
+3. AN EXACT PRODUCT-ONLY IDENTITY FOR THREE XOR BITS
+====================================================
+THEOREM 2. For any odd positive integers p,q,
+
+  ((p XOR q) mod 8)=((pq-1) mod 8).                        (4)
+
+PROOF. Write the low residues using Boolean digits u,v,s,t in {0,1}:
+
+  p=1+2u+4v modulo 8,
+  q=1+2s+4t modulo 8.
+
+Multiplication gives
+
+  pq=1+2(u+s)+4(v+t+us) modulo 8.
+
+For bits, u+s=(u XOR s)+2us. Substitution makes the two contributions
+4us add to 8us, which vanishes modulo 8. Also
+4(v+t)=4(v XOR t) modulo 8. Therefore
+
+  pq=1+2(u XOR s)+4(v XOR t) modulo 8.
+
+The last two terms are precisely the three low bits of p XOR q, since
+the odd low bits cancel under XOR. Subtracting one proves (4). QED.
+
+The entire value of H modulo 8 is therefore observable from N, rather
+than only the valuation cases visible at that precision.
+No such identity for all the remaining XOR bits is asserted.
+
+4. EXACT RESIDUE CLASSIFICATION
+================================
+THEOREM 3. Under the distinct odd-operand assumptions,
+
+  ell=1     if and only if N=3 modulo 4;
+  ell=2     if and only if N=5 modulo 8;
+  ell>=3    if and only if N=1 modulo 8.                   (5)
+
+PROOF. By (3), ell=v_2(H). By (4), H modulo 8 is N-1 modulo 8. An
+even integer has valuation one exactly when it is 2 modulo 4, valuation
+two exactly when it is 4 modulo 8, and valuation at least three exactly
+when it is 0 modulo 8. These three facts give (5). QED.
+
+An independent residue derivation uses odd squares. Write q=2u+1. Then
+q^2-1=4u(u+1), divisible by 8, and
+
+  N-1=q(p-q)+(q^2-1)
+
+implies N-1=q(p-q) modulo 8. Multiplication by odd q preserves valuation
+one modulo 4 and valuation two modulo 8; it is invertible modulo 8 and
+preserves whether the residue is zero. This proves the same classification.
+
+The classes exhaust all odd residues: N=3 or 7 modulo 8 gives ell=1,
+N=5 modulo 8 gives ell=2, and N=1 modulo 8 gives ell>=3.
+
+5. THE DIRECTLY CALCULABLE GRAPH FEATURE
+========================================
+Combining (2)-(5) yields:
+
+  Observed product class    Valuation conclusion     Join conclusion
+  N=3 modulo 4             ell=1                    d=2b-1 exactly
+  N=5 modulo 8             ell=2                    d=2b-2 exactly
+  N=1 modulo 8             ell>=3                   d<=2b-3
+
+Here b is computed from B under the equal-width promise. The first two
+classes give an exact joining layer from N alone. In the third class,
+these congruences give only the displayed bound.
+
+This is a topological feature: it identifies or bounds where the two
+factor-word paths finally rejoin. It does not determine their first
+divergence position, full edge labels, complete graph, or either factor.
+The complete topology depends on the first divergence as well as the join.
+
+6. SHARP LIMITS OF THE STATED CONGRUENCES
+========================================
+The residue-one class is only a bound in general. These supplied examples
+have six-bit prime operands, twelve-bit products, and primes at most 63:
+
+  N       p    q    p-q    ell    N mod 8    d=12-ell
+  3233    61   53      8      3        1            9
+  2537    59   43     16      4        1            8
+
+Thus the same operand widths, product width, and residue 1 modulo 8 do
+not distinguish ell=3 from ell=4. It is not valid to replace the third
+table conclusion by d=2b-3 on every input in that class.
+
+Nor may ell=v_2(N-1), valid in the first two classes, be extended without
+qualification to the third. Here
+
+  3233-1=32*101, so v_2(N-1)=5 although ell=3;
+  2537-1=8*317,  so v_2(N-1)=3 although ell=4.
+
+The q^2-1 term can affect higher valuations, including by cancellation.
+
+The low-XOR identity (4) also must not be extrapolated to modulo 16.
+The following supplied examples have six-bit prime operands and eleven-
+bit products:
+
+  N       p    q    N mod 16    p XOR q    (p XOR q) mod 16
+  1591    43   37          7           14                14
+  1927    47   41          7            6                 6
+
+Indeed 43*37=1591 and 47*41=1927. In six-bit binary,
+
+  101011 XOR 100101 = 001110 = 14,
+  101111 XOR 101001 = 000110 = 6.
+
+The products have the same residue modulo 16 and the same bit lengths,
+yet the operand XOR residues modulo 16 differ. The first row also directly
+refutes H mod 16=(N-1) mod 16, since its right side is 6 while H mod 16
+is 14. Both rows agree with the proved modulo-8 identity: H mod 8=6.
+
+These counterexamples concern only the stated coarse residues and widths.
+They do not prove that other computations using the full N cannot provide
+additional topological or arithmetic information. No larger target or
+recovery experiment is involved.
+
+7. INPUT AND BIT-COST CONVENTIONS
+================================
+The feature calculation needs B and at most the last three bits of N.
+For a canonical B-bit binary input presented as a stream, one scan can
+count its length and retain the three-bit suffix. A binary length counter
+uses O(log B) bits and has O(B) total bit-update work over the scan, so
+this gives O(B) bit operations and O(log B) auxiliary workspace.
+
+After obtaining B and the suffix, computing ceil(B/2), 2b-1, 2b-2 or the
+bound 2b-3 uses O(log B) bit arithmetic on the metadata integers. H mod 8
+comes from a constant-size residue and subtraction. If bit length and
+indexed input storage are already supplied, only the constant-size suffix
+need be inspected, plus the metadata arithmetic. This differs from charging
+for a full input read; the complete operation is not asserted constant-time
+in every input model.
+
+The procedure does not validate that N is a product of distinct odd
+equal-width primes. That is the theorem's promise. Given that promise,
+no factor is needed to calculate the stated feature. It does not specify
+the individual factor bitstrings or complete arithmetic edge labels.
+
+8. CONCLUSION
+==============
+For odd operands, N gives the exact three low bits of p XOR q through
+(4). Under the equal-width promise, this also supplies the exact graph
+join d=2b-1 when N=3 modulo 4, and d=2b-2 when N=5 modulo 8. The residue-
+one case supplies the rigorous bound d<=2b-3. These are elementary,
+directly calculable product features; no cheap complete-graph construction
+or fast factor recovery follows from them alone.

@@ -23,6 +23,14 @@
       "source_sha256": "c304636138e9fb368fbe4a29c64ec2f6945edf87c110799acea406992365c9b5",
       "passed": true,
       "mathematical_records_match_original": true
+    },
+    {
+      "source": "problems/rsa/code/algebraic-sequences/round16/product_join/validate_fixed_join.py",
+      "source_sha256": "a42d30ef5daa236d72b4b8270cfcba09c18a07fa5469d1a974c9bf28d4466f51",
+      "predictor_source_sha256": "591d904d9bb5dc43edbdbfd90694b629facf6f09a3c9bcd0609e521b75e79dbb",
+      "passed": true,
+      "mathematical_records_match_original": true,
+      "reference_is_packaged_gzip": true
     }
   ],
   "publication_layout_reproduced": true,
@@ -58,10 +66,10 @@
   },
   "formal": {
     "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-    "theorem_count": 25,
+    "theorem_count": 36,
     "Std_only": true,
     "publication_directory_rebuild_exit": 0,
-    "scope": "Conditional least-divisor cutoff/extraction and explicit run encoding; natural-number geometric identities; supplied-word XOR transport algebra. No full-paper, primality-domain, complexity, or graph-classification formalization."
+    "scope": "Conditional least-divisor cutoff/extraction and explicit run encoding; natural-number geometric identities; supplied-word XOR transport algebra; general product residue equivalences modulo 4 and 8, parity consequences, and the low-three-bit XOR identity. No full-paper, primality-domain, bit-position, complexity, or graph-classification formalization."
   },
   "document": {
     "pages": 7,
@@ -70,5 +78,66 @@
     "pdf_sha256": "07ee9ce477f6b949a2fa9214875d745ab842d42d9ead42edb8beca5f464d460c"
   },
   "new_target_recovery": false,
-  "limitations": "Existence, compression, and supplied-data graph transport; no low-cost N-only constructor or fast factoring result."
+  "limitations": "Exact existence and compression, supplied-data graph transport, and a limited N-only low-XOR/join feature. No low-cost complete labelled-graph constructor or fast factoring result.",
+  "product_only_feature": {
+    "counts": {
+      "cases": 33,
+      "width_predictions_correct": 33,
+      "low_three_xor_predictions_correct": 33,
+      "exact_join_predictions": 28,
+      "exact_predictions_by_condition": {
+        "N mod4 =3": 20,
+        "N mod8 =5": 8
+      },
+      "upper_bound_predictions": 5,
+      "all_upper_bounds_valid": true,
+      "upper_bounds_tight_in_this_catalogue": 3,
+      "upper_bounds_strict_in_this_catalogue": 2,
+      "N_mod4_populations": {
+        "1": 13,
+        "3": 20
+      },
+      "N_mod8_populations": {
+        "1": 5,
+        "3": 9,
+        "5": 8,
+        "7": 11
+      },
+      "predicted_low3_xor_populations": {
+        "0": 5,
+        "2": 9,
+        "4": 8,
+        "6": 11
+      },
+      "product_bit_length_populations": {
+        "6": 1,
+        "8": 1,
+        "9": 4,
+        "10": 6,
+        "11": 7,
+        "12": 14
+      }
+    },
+    "predictor_input_fields": [
+      "N"
+    ],
+    "fixed_numeric_cap": 3599,
+    "equal_width_odd_operand_promise_assumed": true,
+    "factor_recovery_performed": false,
+    "general_congruences_formalized": true,
+    "join_interpretation_formalized": false,
+    "cost_scope": "O(B) work and O(log B) auxiliary space for the described streaming construction; no asymptotic benchmark or unbounded Python space claim."
+  },
+  "proof_reviews": {
+    "product_join.txt": {
+      "sha256": "5d2d2ce0d1ac61a31863974ba196ac4252693a300ea647d8b2ade42f582d483f",
+      "review": "round16/proofs/product_join_review.txt",
+      "blocking_defects": 0
+    },
+    "graph_transport.txt": {
+      "sha256": "033099dce4b1c2a38ac054025496c94f9d74f19c1ab071fe6325a51c42785d2f",
+      "review": "round16/proofs/graph_transport_review.txt",
+      "blocking_defects": 0
+    }
+  }
 }

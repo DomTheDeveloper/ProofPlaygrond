@@ -5,6 +5,8 @@ By **Dom the Developer**.
 This companion contains compiled proofs for precisely specified parts of the
 sequence and transport work. It uses **Lean 4.35.0 and its bundled `Std`**.
 There is no mathlib dependency and no external package requirement.
+There are **36 theorems**: 18 about cutoff sequences and geometric segments,
+7 about supplied-word XOR transport, and 11 about product residues.
 
 ## Formalized statements
 
@@ -35,6 +37,41 @@ bit words and masks:
   in at most `b` bits, including leading zeros; it does not preserve an exact
   nonzero bit length without additional hypotheses.
 
+`ProductResidues.lean` proves general natural-number residue constraints.
+For odd `p` and `q`, it establishes all three equivalences:
+
+| Product residue | Equivalent operand relation |
+| --- | --- |
+| `(p * q) % 4 = 3` | `p % 4 != q % 4` |
+| `(p * q) % 8 = 5` | `p % 4 = q % 4` and `p % 8 != q % 8` |
+| `(p * q) % 8 = 1` | `p % 8 = q % 8` |
+
+It also proves the exact low-three-bit identity, where `^^^` is Lean's
+natural-number XOR:
+
+```text
+(p % 8) ^^^ (q % 8) = (p * q) % 8 - 1
+(p ^^^ q) % 8       = (p * q) % 8 - 1
+```
+
+The connection to the second form uses `Nat.xor_mod_two_pow`, already
+available in bundled `Std`. The odd product has a positive residue modulo
+eight, so the displayed natural-number subtraction does not underflow.
+
+The remaining results give the possible residues of an odd number modulo
+four and eight, characterize an odd product as having two odd operands,
+and establish three implications whose only hypothesis is one of the
+displayed product residues. Those implications derive the oddness of both
+operands as well as the associated residue relation. No primality,
+distinctness, or width hypothesis is needed for these congruence statements.
+
+For distinct odd operands, their familiar informal bit interpretation is
+that the least significant differing bit has zero-based position one, two,
+or at least three in the three respective table rows. The Lean proofs
+establish the congruences and the low-three-bit XOR identity; bit positions
+and graph joining layers are outside their formalized scope. Product
+residues constrain the operands without determining their values.
+
 ## Explicit limits
 
 The least-divisor property is a visible hypothesis, not an axiom declaration
@@ -46,7 +83,9 @@ constant coefficient of a polynomial remainder.
 The geometric segment lemmas are evaluated over natural numbers. They are
 not a formalization of the whole rational-function or formal-power-series
 discussion. The XOR lemmas do not formalize graph isomorphism, path counts,
-or construction of arithmetic labels from a product.
+or construction of arithmetic labels from a product. The product-residue
+lemmas do not construct a route, recover factors, or determine unspecified
+higher operand bits.
 
 The interpolation sequence, recurrence of interpolating polynomials,
 fixed-polynomial classification, and bit-complexity analysis remain outside
@@ -67,6 +106,7 @@ Each source can also be checked directly:
 ```bash
 lean CutoffSequence.lean
 lean GraphTransport.lean
+lean ProductResidues.lean
 ```
 
 The source files print the axiom dependencies of every stated theorem.

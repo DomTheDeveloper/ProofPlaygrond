@@ -20,21 +20,32 @@
 <a href="../../lean/projects/algebraic-sequences/">Lean proofs</a>
 <a href="../../code/algebraic-sequences/">Reproduce the checks</a>
 </nav>
-<div class="result"><strong>Proved:</strong> exact sequence construction, its run-length compression, a rational-polynomial family, and explicit graph transport laws. <strong>Open:</strong> a fast general construction of the factors from their product.</div>
+<div class="result"><strong>Proved:</strong> exact sequence construction, its run-length compression, a rational-polynomial family, explicit graph transport laws, and a limited graph feature calculated directly from the product. <strong>Open:</strong> a fast general construction of the factors from their product.</div>
 <h2>The exact pattern</h2>
 <p>For N = pq with distinct primes p &gt; q, the divisor-indicator prefix sequence contains q − 1 ones followed by zeros. Its generating polynomial is a finite geometric sum. The compact run length determines the factors, so obtaining that explicit encoding from N has the same computational difficulty up to polynomial overhead.</p>
 <h2>From graph to graph</h2>
 <p>The two accepted operand words form a graph with a common prefix, two paths, and a common suffix. Its unlabelled shape is determined by the first and last differing positions. One common bitwise XOR mask transports both paths precisely when the operand XORs agree. The proof accounts separately for obtaining the operands or their changes.</p>
 <p><a href="../../artifacts/algebraic-sequences/round16/proofs/graph_transport.txt">Complete graph transport proofs</a> · <a href="../../artifacts/algebraic-sequences/round16/experiment/summary.json">Census summary</a> · <a href="../../artifacts/algebraic-sequences/round16/experiment/results.json.gz">All graph records</a></p>
+<h2>A direct product-only graph feature</h2>
+<p>For odd operands, (p XOR q) mod 8 = (N − 1) mod 8. The product therefore determines the three low bits of the path-difference word, including its known zero low bit. For distinct odd operands of equal bit width b, derive b = ceil(bitlength(N)/2). The final joining layer d of the swapped-word graph then satisfies:</p>
+<table><thead><tr><th>Product observation</th><th>Join result</th></tr></thead><tbody>
+<tr><td>N mod 4 = 3</td><td>d = 2b − 1</td></tr>
+<tr><td>N mod 8 = 5</td><td>d = 2b − 2</td></tr>
+<tr><td>N mod 8 = 1</td><td>d ≤ 2b − 3</td></tr>
+</tbody></table>
+<p>The streaming construction in the proof takes one scan of the binary product, with logarithmic auxiliary space. The operand-width promise is assumed. The calculation supplies a structural feature; full path labels and factor recovery remain outside this result.</p>
+<p><a href="../../artifacts/algebraic-sequences/round16/proofs/product_join.txt">Complete follow-up proof</a> · <a href="../../code/algebraic-sequences/round16/product_join/predictor.py">Separate N-only predictor</a> · <a href="../../artifacts/algebraic-sequences/round16/product_join/results.json">All prediction records</a></p>
 <h2>Checked evidence</h2>
 <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
-<tr><td>Scoped Lean theorems</td><td>25 compiled</td></tr>
+<tr><td>Scoped Lean theorems</td><td>36 compiled</td></tr>
 <tr><td>Fixed forward prime pairs</td><td>33</td></tr>
 <tr><td>Unlabelled graph shapes</td><td>18</td></tr>
 <tr><td>Distinct labelled languages</td><td>33</td></tr>
 <tr><td>Exhaustive word checks</td><td>96,576</td></tr>
 <tr><td>Same-width graph comparisons</td><td>255</td></tr>
+<tr><td>N-only low-XOR predictions</td><td>33 correct</td></tr>
+<tr><td>N-only join predictions</td><td>28 exact; 5 valid bounds</td></tr>
 </tbody></table>
-<p>The formal companion covers explicit cutoff hypotheses, run arithmetic, geometric identities, and XOR transport. It does not formalize the entire paper or prove efficient factoring. The experiments use fixed small, known prime pairs.</p>
+<p>The formal companion covers explicit cutoff hypotheses, run arithmetic, geometric identities, XOR transport, and the product-residue identities. The interpretation of residues as graph positions is proved in the written note. The experiments use fixed small, known prime pairs; their counts measure structural predictions, not factor recoveries. The seven-page paper and the linked follow-up notes state their respective scopes.</p>
 <footer><a href="https://domthedeveloper.com/">Dom the Developer</a> · <a href="https://github.com/DomTheDeveloper/math">Mathematics repository</a></footer>
 </main></body></html>

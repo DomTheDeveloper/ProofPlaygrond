@@ -9,7 +9,7 @@
     "toolchain_pin": "leanprover/lean4:v4.35.0"
   },
   "dependencies": [
-    "Std bundled with Lean4.35.0"
+    "Std bundled with Lean 4.35.0"
   ],
   "external_packages": [],
   "compilation": {
@@ -19,10 +19,15 @@
     ],
     "working_directory": "/workspace/scratch/0ece07553f52/round16/lean",
     "PATH_prefix": "/workspace/scratch/91b4d25a24a5/toolchains/lean-4.35.0-linux/bin",
+    "clean_build": true,
+    "preparation_command": [
+      "/workspace/scratch/91b4d25a24a5/toolchains/lean-4.35.0-linux/bin/lake",
+      "clean"
+    ],
     "exit_code": 0,
     "warnings": 0,
     "log": "lake-build.log",
-    "build_marker": "Build completed successfully (5 jobs)."
+    "build_marker": "Build completed successfully (7 jobs)."
   },
   "theorems": {
     "CutoffSequence.lean": [
@@ -53,9 +58,22 @@
       "common_mask_iff",
       "shared_mask_exists_iff",
       "xor_preserves_bit_bound"
+    ],
+    "ProductResidues.lean": [
+      "odd_mod_four_cases",
+      "odd_mod_eight_cases",
+      "product_odd_iff",
+      "product_mod_four_eq_three_iff",
+      "product_mod_eight_eq_five_iff",
+      "product_mod_eight_eq_one_iff",
+      "xor_residues_eight_eq_product_residue_sub_one",
+      "xor_mod_eight_eq_product_residue_sub_one",
+      "residues_of_product_mod_four_eq_three",
+      "residues_of_product_mod_eight_eq_five",
+      "residues_of_product_mod_eight_eq_one"
     ]
   },
-  "theorem_count": 25,
+  "theorem_count": 36,
   "axiom_dependencies": {
     "DomTheDeveloper.GraphTransport.xor_involutive": [
       "propext",
@@ -155,6 +173,50 @@
     ],
     "DomTheDeveloper.AlgebraicSequences.geom_at_one": [
       "propext"
+    ],
+    "DomTheDeveloper.ProductResidues.odd_mod_four_cases": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.odd_mod_eight_cases": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.product_odd_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.product_mod_four_eq_three_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.product_mod_eight_eq_five_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.product_mod_eight_eq_one_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.xor_residues_eight_eq_product_residue_sub_one": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.xor_mod_eight_eq_product_residue_sub_one": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.residues_of_product_mod_four_eq_three": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.residues_of_product_mod_eight_eq_five": [
+      "propext",
+      "Quot.sound"
+    ],
+    "DomTheDeveloper.ProductResidues.residues_of_product_mod_eight_eq_one": [
+      "propext",
+      "Quot.sound"
     ]
   },
   "no_sorry_or_new_axiom_declarations": true,
@@ -162,12 +224,13 @@
   "hashes": {
     "CutoffSequence.lean": "9df8eed2ef966bd187b72ae11ae2e4cf5136a38bdbd885ac3f05581aa4127c01",
     "GraphTransport.lean": "037da97d2a5480c4381ca4d13e92eec96bffac3d0b955b3abe180527ed09d55e",
+    "ProductResidues.lean": "3fcd038cf54ad7340de17f5f8d51fc7f38c991e17d564c62eff06d5a48deba66",
     "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
-    "lakefile.toml": "67fdbcb0ec6d9645b4f866e54354c87bc18093861caeb0599dd48455faae7a5f",
+    "lakefile.toml": "ab90e4c7083ff231538af7e5ce764ee63652cbc2b3f56554c00406bbb2daab0d",
     "lake-manifest.json": "8b5b2bff2bf4e698116a9a877dbeb80351bd483b9a751d46c0db8842e55ce592",
-    "README.md": "a8cfe3b0da070160aa7255caad35c9bcbd978cb1080d72fe2fc4a4a82037a6f2",
-    "lake-build.log": "2bb36d001d4f43cfe71468d7652714bf3df14f129473fe3d1f0b60056a20ef36",
+    "README.md": "7b54b656084ff9b1002518c8aaffdd7590115d171f3d26df41ebfe12701ebdb8",
+    "lake-build.log": "d3bb756743a11dfebc91fe2bf16e9aaebc8bbd25a712aab5ced9a0e94ecf0bfb",
     "compiler-version.log": "d1c112961f34f45444173a423f9bbe72c98cd3d632f7f10d0554ce192e966c3c"
   },
-  "scope": "Conditional least-divisor cutoff/extraction and explicit run encoding; natural-number geometric identities; supplied-word XOR transport algebra. No full-paper, primality-domain, complexity, or graph-classification formalization."
+  "scope": "Conditional least-divisor cutoff/extraction and explicit run encoding; natural-number geometric identities; supplied-word XOR transport algebra; general product residue equivalences modulo 4 and 8, parity consequences, and the low-three-bit XOR identity. No full-paper, primality-domain, bit-position, complexity, or graph-classification formalization."
 }

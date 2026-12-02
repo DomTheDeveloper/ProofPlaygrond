@@ -36,9 +36,34 @@ The [complete transport proofs](../../artifacts/algebraic-sequences/round16/proo
 
 These transfer constructions use supplied words, masks, or operand changes. The cost of obtaining those data from products is explicitly charged; the transport laws do not supply an inexpensive N-only selector.
 
+## A graph feature calculated directly from N
+
+The follow-up [product-residue proof](../../artifacts/algebraic-sequences/round16/proofs/product_join.txt) establishes, for arbitrary odd positive operands,
+
+$$
+(p\mathbin{\mathrm{XOR}}q)\bmod8=(pq-1)\bmod8.
+$$
+
+Thus the product gives the three low XOR bits, including the known zero least-significant bit. For distinct odd operands of the same bit width $b$, let $d$ be the final joining layer of the two-word graph for $p\Vert q$ and $q\Vert p$, with positions counted from the left starting at one. Then
+
+$$
+b=\left\lceil\frac{\operatorname{bitlength}(N)}2\right\rceil,
+\qquad d=2b-\nu_2(p-q).
+$$
+
+| Product observation | Direct conclusion |
+| --- | --- |
+| $N\bmod4=3$ | $d=2b-1$ exactly |
+| $N\bmod8=5$ | $d=2b-2$ exactly |
+| $N\bmod8=1$ | $d\le2b-3$ |
+
+The streaming construction in the proof uses one scan of a binary input of length $B$, taking $O(B)$ bit operations and $O(\log B)$ auxiliary space. This is a bound on that described construction, not an asymptotic measurement of the bounded Python fixture. The equal-width promise is assumed, not tested. The result determines a structural feature without recovering factors; it does not construct the full labelled graph. The proof includes examples showing why the residue-one bound and the modulo-eight precision must be stated exactly.
+
+The [separate fixed predictor](../../code/algebraic-sequences/round16/product_join/predictor.py) receives only $N$. Across the existing 33-case catalogue it correctly predicts all 33 widths and low-three-XOR residues, gives 28 exact joins, and gives valid bounds on the remaining five. These counts concern structural predictions, not factor recoveries. [All prediction records](../../artifacts/algebraic-sequences/round16/product_join/results.json) are included. This follow-up accompanies the seven-page paper; its full proof is in the linked note.
+
 ## Verification
 
-The [Std-only Lean 4.35.0 companion](../../lean/projects/algebraic-sequences/) contains **25 checked theorems** for conditional cutoff/extraction, explicit run arithmetic, natural-number geometric identities, and supplied-word XOR transport. Its least-divisor hypothesis is explicit. It does not formalize the entire paper, prime-domain reduction, bit complexity, or graph classification.
+The [Std-only Lean 4.35.0 companion](../../lean/projects/algebraic-sequences/) contains **36 checked theorems**: 18 for conditional cutoff/extraction and geometric identities, seven for supplied-word XOR transport, and 11 for product residues, including the low-three-XOR-bit identity. Its least-divisor hypothesis is explicit. It does not formalize the entire paper, prime-domain reduction, bit complexity, graph classification, or the interpretation of residues as graph positions.
 
 The fixed Python checks verify:
 
@@ -46,6 +71,7 @@ The fixed Python checks verify:
 - 35 interpolation-node evaluations and four coefficient-level recurrences.
 - All 33 distinct prime pairs in the fixed 3-, 4-, 5-, and 6-bit operand intervals.
 - 96,576 exhaustive language checks, 255 same-width graph comparisons, and 32 consecutive-product transitions.
+- 33 N-only low-XOR predictions, 28 exact join predictions, and five valid join bounds.
 
 The graph census has 18 unlabelled topologies and 33 different labelled languages. Of 28 same-topology comparisons, nine admit a common layerwise XOR mask and 19 do not. All use known forward-generated factors. No RSA-sized recovery or arbitrary-target solver is included.
 
