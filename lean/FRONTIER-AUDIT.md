@@ -268,3 +268,12 @@ Consult [verification.json](audit/frontier/verification.json) for the complete
 receipt, [builder evidence](audit/frontier/builders/copies.json) for the original
 module checks, and [verify_frontier.py](audit/frontier/verify_frontier.py) for the
 procedure. Baseline reuse is not described as a fresh rebuild.
+
+## Subsequent constructive extension
+
+The [contraction boundary study](CONTRACTION-BOUNDARY.md) advances the support
+model beyond this first audit: executable covers attain its universal bound,
+the exact grade-mixing penalty is proved, overlaps are constructively removed,
+and the aggregate integer-budget optimum is attained. Its five new modules,
+bounded exhaustive experiment, closed Lean examples, and separate verification
+receipt preserve the distinction between support dimensions and machine time.

@@ -1,0 +1,3055 @@
+{
+  "schema": "contraction-boundary-exhaustive-v1",
+  "public_byline": "Dom the Developer",
+  "success": true,
+  "status": "all_bounded_exact_checks_passed",
+  "started_utc": "2026-12-02T23:18:42.987154+00:00",
+  "source": {
+    "path": "/workspace/scratch/5c9eca6d9a98/math-rsa-audit/lean/audit/contraction-boundary/exhaustive_supports.py",
+    "sha256": "90ce2a9c9b447471d77933490ee8b2ca222ba27270ecd1426005ad1de61c525d"
+  },
+  "lean_formula_reference": {
+    "path": "/workspace/scratch/5c9eca6d9a98/math-rsa-audit/lean/Research/ContractionCover.lean",
+    "sha256": "2a2878492bf99d5cf861cdd5c942898dd78cebc05165bf6e18fa64bc23adb503",
+    "scope": "Reference only; this experiment does not invoke Lean."
+  },
+  "python": {
+    "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "external_dependencies": []
+  },
+  "bounds": {
+    "support_t_min": 0,
+    "support_t_max": 4,
+    "partition_t_min": 0,
+    "partition_t_max": 3,
+    "maximum_supports_at_one_t": 65536,
+    "maximum_partitions_at_one_t": 4140
+  },
+  "formulas": {
+    "dimension_product": "P_t(S) = (sum over Q in S of 8^t*7^|Q|) * (sum over Q in S of 8^t*7^(t-|Q|))",
+    "local_bound": "448^t * |S|^2 <= P_t(S)",
+    "pairwise_slack": "P_t(S)-448^t*|S|^2 = sum over unordered pairs {Q,R} in S of 64^t*7^(t-d)*(7^d-1)^2, d=abs(|Q|-|R|)",
+    "equality": "Local equality iff all labels in S have the same cardinality; empty support satisfies this vacuously.",
+    "mixed_support_bound": "For nonhomogeneous S, 7*(P_t(S)-448^t*|S|^2) >= 36*448^t*(|S|-1).",
+    "mixed_support_equality": "Equality in the mixed bound iff exactly two adjacent cardinalities occur and one of their multiplicities is one.",
+    "low_cap_homogeneity": "7*P_t(S) < 64*448^t implies all labels in S have the same cardinality.",
+    "rational_cover_bound": "1792^t / m^2"
+  },
+  "scope": [
+    "All mathematical calculations and certificates use integers and reduced rational fractions.",
+    "Set-partition optimality is exhaustive only for the listed finite t and m.",
+    "At-most-m optima are prefix minima of the exact-piece-count optima.",
+    "Arbitrary overlapping-cover optimality requires a separate disjointization proof.",
+    "No factoring algorithm, cryptographic target, or recovery experiment is run."
+  ],
+  "mathematical_results_sha256": "073b827dd87e64f47058ac19e7a4890b0cd6604610fca0d374fbc9aa66673a6a",
+  "mathematical_results": {
+    "support_checks": [
+      {
+        "t": 0,
+        "label_count": 1,
+        "supports_checked": 2,
+        "nonempty_supports_checked": 1,
+        "local_bound_checks": 2,
+        "equality_characterization_checks": 2,
+        "pairwise_identity_checks": 2,
+        "unordered_pair_terms_evaluated": 0,
+        "equality_support_count_including_empty": 2,
+        "strict_support_count": 0,
+        "mixed_support_quantitative_bound_checks": 0,
+        "mixed_support_equality_pattern_checks": 0,
+        "mixed_support_bound_attaining_count": 0,
+        "low_cap_homogeneity_checks": 2,
+        "cardinality_layer_sizes": [
+          1
+        ],
+        "full_support_cost": 1,
+        "first_strict_example": null,
+        "all_checks_passed": true
+      },
+      {
+        "t": 1,
+        "label_count": 2,
+        "supports_checked": 4,
+        "nonempty_supports_checked": 3,
+        "local_bound_checks": 4,
+        "equality_characterization_checks": 4,
+        "pairwise_identity_checks": 4,
+        "unordered_pair_terms_evaluated": 1,
+        "equality_support_count_including_empty": 3,
+        "strict_support_count": 1,
+        "mixed_support_quantitative_bound_checks": 1,
+        "mixed_support_equality_pattern_checks": 1,
+        "mixed_support_bound_attaining_count": 1,
+        "low_cap_homogeneity_checks": 4,
+        "cardinality_layer_sizes": [
+          1,
+          1
+        ],
+        "full_support_cost": 4096,
+        "first_strict_example": {
+          "labels": [
+            0,
+            1
+          ],
+          "cost": 4096,
+          "local_lower_bound": 1792,
+          "slack": 2304,
+          "pairwise_slack": 2304
+        },
+        "all_checks_passed": true
+      },
+      {
+        "t": 2,
+        "label_count": 4,
+        "supports_checked": 16,
+        "nonempty_supports_checked": 15,
+        "local_bound_checks": 16,
+        "equality_characterization_checks": 16,
+        "pairwise_identity_checks": 16,
+        "unordered_pair_terms_evaluated": 24,
+        "equality_support_count_including_empty": 6,
+        "strict_support_count": 10,
+        "mixed_support_quantitative_bound_checks": 10,
+        "mixed_support_equality_pattern_checks": 10,
+        "mixed_support_bound_attaining_count": 6,
+        "low_cap_homogeneity_checks": 16,
+        "cardinality_layer_sizes": [
+          1,
+          2,
+          1
+        ],
+        "full_support_cost": 16777216,
+        "first_strict_example": {
+          "labels": [
+            0,
+            1
+          ],
+          "cost": 1835008,
+          "local_lower_bound": 802816,
+          "slack": 1032192,
+          "pairwise_slack": 1032192
+        },
+        "all_checks_passed": true
+      },
+      {
+        "t": 3,
+        "label_count": 8,
+        "supports_checked": 256,
+        "nonempty_supports_checked": 255,
+        "local_bound_checks": 256,
+        "equality_characterization_checks": 256,
+        "pairwise_identity_checks": 256,
+        "unordered_pair_terms_evaluated": 1792,
+        "equality_support_count_including_empty": 17,
+        "strict_support_count": 239,
+        "mixed_support_quantitative_bound_checks": 239,
+        "mixed_support_equality_pattern_checks": 239,
+        "mixed_support_bound_attaining_count": 47,
+        "low_cap_homogeneity_checks": 256,
+        "cardinality_layer_sizes": [
+          1,
+          3,
+          3,
+          1
+        ],
+        "full_support_cost": 68719476736,
+        "first_strict_example": {
+          "labels": [
+            0,
+            1
+          ],
+          "cost": 822083584,
+          "local_lower_bound": 359661568,
+          "slack": 462422016,
+          "pairwise_slack": 462422016
+        },
+        "all_checks_passed": true
+      },
+      {
+        "t": 4,
+        "label_count": 16,
+        "supports_checked": 65536,
+        "nonempty_supports_checked": 65535,
+        "local_bound_checks": 65536,
+        "equality_characterization_checks": 65536,
+        "pairwise_identity_checks": 65536,
+        "unordered_pair_terms_evaluated": 1966080,
+        "equality_support_count_including_empty": 96,
+        "strict_support_count": 65440,
+        "mixed_support_quantitative_bound_checks": 65440,
+        "mixed_support_equality_pattern_checks": 65440,
+        "mixed_support_bound_attaining_count": 666,
+        "low_cap_homogeneity_checks": 65536,
+        "cardinality_layer_sizes": [
+          1,
+          4,
+          6,
+          4,
+          1
+        ],
+        "full_support_cost": 281474976710656,
+        "first_strict_example": {
+          "labels": [
+            0,
+            1
+          ],
+          "cost": 368293445632,
+          "local_lower_bound": 161128382464,
+          "slack": 207165063168,
+          "pairwise_slack": 207165063168
+        },
+        "all_checks_passed": true
+      }
+    ],
+    "set_partition_optima": [
+      {
+        "t": 0,
+        "label_count": 1,
+        "partitions_enumerated": 1,
+        "coverage_nonempty_disjoint_checks": 1,
+        "enumeration_count_checked_against_bell_and_stirling": true,
+        "optimality_domain": "set partitions into nonempty pieces",
+        "witness_tie_break": "lexicographically smallest tuple of sorted pieces; pieces ordered by minimum label",
+        "at_most_tie_break": "fewest pieces, then the exact-piece-count witness tie break",
+        "frontier_exactly_m": [
+          {
+            "m": 1,
+            "partitions_enumerated": 1,
+            "optimal_maximum_cost": 1,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 1,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ]
+              ],
+              "piece_costs": [
+                1
+              ],
+              "maximum_cost": 1,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ],
+        "frontier_at_most_m": [
+          {
+            "m": 1,
+            "partitions_considered": 1,
+            "optimal_maximum_cost": 1,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 1,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ]
+              ],
+              "piece_costs": [
+                1
+              ],
+              "maximum_cost": 1,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ]
+      },
+      {
+        "t": 1,
+        "label_count": 2,
+        "partitions_enumerated": 2,
+        "coverage_nonempty_disjoint_checks": 2,
+        "enumeration_count_checked_against_bell_and_stirling": true,
+        "optimality_domain": "set partitions into nonempty pieces",
+        "witness_tie_break": "lexicographically smallest tuple of sorted pieces; pieces ordered by minimum label",
+        "at_most_tie_break": "fewest pieces, then the exact-piece-count witness tie break",
+        "frontier_exactly_m": [
+          {
+            "m": 1,
+            "partitions_enumerated": 1,
+            "optimal_maximum_cost": 4096,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 1792,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 2304,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 16,
+              "denominator": 7
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 1792,
+            "additive_gap_from_integer_bound": 2304,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "piece_costs": [
+                4096
+              ],
+              "maximum_cost": 4096,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 2,
+            "partitions_enumerated": 1,
+            "optimal_maximum_cost": 448,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 448,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 448,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "piece_costs": [
+                448,
+                448
+              ],
+              "maximum_cost": 448,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ],
+        "frontier_at_most_m": [
+          {
+            "m": 1,
+            "partitions_considered": 1,
+            "optimal_maximum_cost": 4096,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 1792,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 2304,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 16,
+              "denominator": 7
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 1792,
+            "additive_gap_from_integer_bound": 2304,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "piece_costs": [
+                4096
+              ],
+              "maximum_cost": 4096,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 2,
+            "partitions_considered": 2,
+            "optimal_maximum_cost": 448,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 2,
+            "rational_cover_lower_bound": {
+              "numerator": 448,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 448,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "piece_costs": [
+                448,
+                448
+              ],
+              "maximum_cost": 448,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ]
+      },
+      {
+        "t": 2,
+        "label_count": 4,
+        "partitions_enumerated": 15,
+        "coverage_nonempty_disjoint_checks": 15,
+        "enumeration_count_checked_against_bell_and_stirling": true,
+        "optimality_domain": "set partitions into nonempty pieces",
+        "witness_tie_break": "lexicographically smallest tuple of sorted pieces; pieces ordered by minimum label",
+        "at_most_tie_break": "fewest pieces, then the exact-piece-count witness tie break",
+        "frontier_exactly_m": [
+          {
+            "m": 1,
+            "partitions_enumerated": 1,
+            "optimal_maximum_cost": 16777216,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 3211264,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 13565952,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 256,
+              "denominator": 49
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 3211264,
+            "additive_gap_from_integer_bound": 13565952,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1,
+                  1,
+                  2
+                ]
+              ],
+              "piece_costs": [
+                16777216
+              ],
+              "maximum_cost": 16777216,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 2,
+            "partitions_enumerated": 7,
+            "optimal_maximum_cost": 1835008,
+            "optimal_partition_count": 2,
+            "rational_cover_lower_bound": {
+              "numerator": 802816,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 1032192,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 16,
+              "denominator": 7
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 802816,
+            "additive_gap_from_integer_bound": 1032192,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "piece_costs": [
+                1835008,
+                1835008
+              ],
+              "maximum_cost": 1835008,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 3,
+            "partitions_enumerated": 6,
+            "optimal_maximum_cost": 802816,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 3211264,
+              "denominator": 9
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 4014080,
+              "denominator": 9
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 9,
+              "denominator": 4
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 802816,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "piece_costs": [
+                200704,
+                802816,
+                200704
+              ],
+              "maximum_cost": 802816,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 4,
+            "partitions_enumerated": 1,
+            "optimal_maximum_cost": 200704,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 200704,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 200704,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "piece_costs": [
+                200704,
+                200704,
+                200704,
+                200704
+              ],
+              "maximum_cost": 200704,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ],
+        "frontier_at_most_m": [
+          {
+            "m": 1,
+            "partitions_considered": 1,
+            "optimal_maximum_cost": 16777216,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 3211264,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 13565952,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 256,
+              "denominator": 49
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 3211264,
+            "additive_gap_from_integer_bound": 13565952,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1,
+                  1,
+                  2
+                ]
+              ],
+              "piece_costs": [
+                16777216
+              ],
+              "maximum_cost": 16777216,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 2,
+            "partitions_considered": 8,
+            "optimal_maximum_cost": 1835008,
+            "optimal_partition_count": 2,
+            "witness_piece_count": 2,
+            "rational_cover_lower_bound": {
+              "numerator": 802816,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 1032192,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 16,
+              "denominator": 7
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 802816,
+            "additive_gap_from_integer_bound": 1032192,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "piece_costs": [
+                1835008,
+                1835008
+              ],
+              "maximum_cost": 1835008,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 3,
+            "partitions_considered": 14,
+            "optimal_maximum_cost": 802816,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 3,
+            "rational_cover_lower_bound": {
+              "numerator": 3211264,
+              "denominator": 9
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 4014080,
+              "denominator": 9
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 9,
+              "denominator": 4
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 802816,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "piece_costs": [
+                200704,
+                802816,
+                200704
+              ],
+              "maximum_cost": 802816,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 4,
+            "partitions_considered": 15,
+            "optimal_maximum_cost": 200704,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 4,
+            "rational_cover_lower_bound": {
+              "numerator": 200704,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 200704,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "piece_costs": [
+                200704,
+                200704,
+                200704,
+                200704
+              ],
+              "maximum_cost": 200704,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ]
+      },
+      {
+        "t": 3,
+        "label_count": 8,
+        "partitions_enumerated": 4140,
+        "coverage_nonempty_disjoint_checks": 4140,
+        "enumeration_count_checked_against_bell_and_stirling": true,
+        "optimality_domain": "set partitions into nonempty pieces",
+        "witness_tie_break": "lexicographically smallest tuple of sorted pieces; pieces ordered by minimum label",
+        "at_most_tie_break": "fewest pieces, then the exact-piece-count witness tie break",
+        "frontier_exactly_m": [
+          {
+            "m": 1,
+            "partitions_enumerated": 1,
+            "optimal_maximum_cost": 68719476736,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 5754585088,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 62964891648,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 4096,
+              "denominator": 343
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 5754585088,
+            "additive_gap_from_integer_bound": 62964891648,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1,
+                  1,
+                  2,
+                  1,
+                  2,
+                  2,
+                  3
+                ]
+              ],
+              "piece_costs": [
+                68719476736
+              ],
+              "maximum_cost": 68719476736,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 2,
+            "partitions_enumerated": 127,
+            "optimal_maximum_cost": 2825912320,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 1438646272,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 1387266048,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 55,
+              "denominator": 28
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 1438646272,
+            "additive_gap_from_integer_bound": 1387266048,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1,
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  5,
+                  6,
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  2,
+                  3
+                ]
+              ],
+              "piece_costs": [
+                2825912320,
+                2825912320
+              ],
+              "maximum_cost": 2825912320,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 3,
+            "partitions_enumerated": 966,
+            "optimal_maximum_cost": 1734082560,
+            "optimal_partition_count": 27,
+            "rational_cover_lower_bound": {
+              "numerator": 5754585088,
+              "denominator": 9
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 9852157952,
+              "denominator": 9
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1215,
+              "denominator": 448
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 809238528,
+            "additive_gap_from_integer_bound": 924844032,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  3,
+                  4
+                ],
+                [
+                  5,
+                  6,
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  3
+                ]
+              ],
+              "piece_costs": [
+                822083584,
+                1734082560,
+                1734082560
+              ],
+              "maximum_cost": 1734082560,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 4,
+            "partitions_enumerated": 1701,
+            "optimal_maximum_cost": 809238528,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 359661568,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 449576960,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 9,
+              "denominator": 4
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 359661568,
+            "additive_gap_from_integer_bound": 449576960,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  5,
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                809238528,
+                809238528,
+                89915392
+              ],
+              "maximum_cost": 809238528,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 5,
+            "partitions_enumerated": 1050,
+            "optimal_maximum_cost": 809238528,
+            "optimal_partition_count": 6,
+            "rational_cover_lower_bound": {
+              "numerator": 5754585088,
+              "denominator": 25
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 14476378112,
+              "denominator": 25
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 225,
+              "denominator": 64
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 359661568,
+            "additive_gap_from_integer_bound": 449576960,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  5,
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                89915392,
+                359661568,
+                809238528,
+                89915392
+              ],
+              "maximum_cost": 809238528,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 6,
+            "partitions_enumerated": 266,
+            "optimal_maximum_cost": 359661568,
+            "optimal_partition_count": 9,
+            "rational_cover_lower_bound": {
+              "numerator": 1438646272,
+              "denominator": 9
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 1798307840,
+              "denominator": 9
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 9,
+              "denominator": 4
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 359661568,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                89915392,
+                359661568,
+                89915392,
+                359661568,
+                89915392
+              ],
+              "maximum_cost": 359661568,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 7,
+            "partitions_enumerated": 28,
+            "optimal_maximum_cost": 359661568,
+            "optimal_partition_count": 6,
+            "rational_cover_lower_bound": {
+              "numerator": 117440512,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 242221056,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 49,
+              "denominator": 16
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 359661568,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  4
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  1
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                359661568,
+                89915392
+              ],
+              "maximum_cost": 359661568,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 8,
+            "partitions_enumerated": 1,
+            "optimal_maximum_cost": 89915392,
+            "optimal_partition_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 89915392,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 89915392,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  4
+                ],
+                [
+                  5
+                ],
+                [
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392
+              ],
+              "maximum_cost": 89915392,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ],
+        "frontier_at_most_m": [
+          {
+            "m": 1,
+            "partitions_considered": 1,
+            "optimal_maximum_cost": 68719476736,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 5754585088,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 62964891648,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 4096,
+              "denominator": 343
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 5754585088,
+            "additive_gap_from_integer_bound": 62964891648,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1,
+                  1,
+                  2,
+                  1,
+                  2,
+                  2,
+                  3
+                ]
+              ],
+              "piece_costs": [
+                68719476736
+              ],
+              "maximum_cost": 68719476736,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 2,
+            "partitions_considered": 128,
+            "optimal_maximum_cost": 2825912320,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 2,
+            "rational_cover_lower_bound": {
+              "numerator": 1438646272,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 1387266048,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 55,
+              "denominator": 28
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 1438646272,
+            "additive_gap_from_integer_bound": 1387266048,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1,
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  5,
+                  6,
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  2,
+                  3
+                ]
+              ],
+              "piece_costs": [
+                2825912320,
+                2825912320
+              ],
+              "maximum_cost": 2825912320,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 3,
+            "partitions_considered": 1094,
+            "optimal_maximum_cost": 1734082560,
+            "optimal_partition_count": 27,
+            "witness_piece_count": 3,
+            "rational_cover_lower_bound": {
+              "numerator": 5754585088,
+              "denominator": 9
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 9852157952,
+              "denominator": 9
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1215,
+              "denominator": 448
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 809238528,
+            "additive_gap_from_integer_bound": 924844032,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  3,
+                  4
+                ],
+                [
+                  5,
+                  6,
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  3
+                ]
+              ],
+              "piece_costs": [
+                822083584,
+                1734082560,
+                1734082560
+              ],
+              "maximum_cost": 1734082560,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 4,
+            "partitions_considered": 2795,
+            "optimal_maximum_cost": 809238528,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 4,
+            "rational_cover_lower_bound": {
+              "numerator": 359661568,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 449576960,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 9,
+              "denominator": 4
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 359661568,
+            "additive_gap_from_integer_bound": 449576960,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  5,
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                809238528,
+                809238528,
+                89915392
+              ],
+              "maximum_cost": 809238528,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 5,
+            "partitions_considered": 3845,
+            "optimal_maximum_cost": 809238528,
+            "optimal_partition_count": 7,
+            "witness_piece_count": 4,
+            "rational_cover_lower_bound": {
+              "numerator": 5754585088,
+              "denominator": 25
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 14476378112,
+              "denominator": 25
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 225,
+              "denominator": 64
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 359661568,
+            "additive_gap_from_integer_bound": 449576960,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  5,
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                809238528,
+                809238528,
+                89915392
+              ],
+              "maximum_cost": 809238528,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 6,
+            "partitions_considered": 4111,
+            "optimal_maximum_cost": 359661568,
+            "optimal_partition_count": 9,
+            "witness_piece_count": 6,
+            "rational_cover_lower_bound": {
+              "numerator": 1438646272,
+              "denominator": 9
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 1798307840,
+              "denominator": 9
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 9,
+              "denominator": 4
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 359661568,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                89915392,
+                359661568,
+                89915392,
+                359661568,
+                89915392
+              ],
+              "maximum_cost": 359661568,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 7,
+            "partitions_considered": 4139,
+            "optimal_maximum_cost": 359661568,
+            "optimal_partition_count": 15,
+            "witness_piece_count": 6,
+            "rational_cover_lower_bound": {
+              "numerator": 117440512,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 242221056,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 49,
+              "denominator": 16
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 359661568,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                89915392,
+                359661568,
+                89915392,
+                359661568,
+                89915392
+              ],
+              "maximum_cost": 359661568,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "m": 8,
+            "partitions_considered": 4140,
+            "optimal_maximum_cost": 89915392,
+            "optimal_partition_count": 1,
+            "witness_piece_count": 8,
+            "rational_cover_lower_bound": {
+              "numerator": 89915392,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 89915392,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  4
+                ],
+                [
+                  5
+                ],
+                [
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392
+              ],
+              "maximum_cost": 89915392,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ]
+      }
+    ],
+    "explicit_constructions": [
+      {
+        "t": 0,
+        "label_count": 1,
+        "constructions": [
+          {
+            "construction": "full_support",
+            "m": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 1,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ]
+              ],
+              "piece_costs": [
+                1
+              ],
+              "maximum_cost": 1,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "cardinality_layers",
+            "m": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 1,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ]
+              ],
+              "piece_costs": [
+                1
+              ],
+              "maximum_cost": 1,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "singletons",
+            "m": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 1,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ]
+              ],
+              "piece_costs": [
+                1
+              ],
+              "maximum_cost": 1,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ]
+      },
+      {
+        "t": 1,
+        "label_count": 2,
+        "constructions": [
+          {
+            "construction": "full_support",
+            "m": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 1792,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 2304,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 16,
+              "denominator": 7
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 1792,
+            "additive_gap_from_integer_bound": 2304,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "piece_costs": [
+                4096
+              ],
+              "maximum_cost": 4096,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "cardinality_layers",
+            "m": 2,
+            "rational_cover_lower_bound": {
+              "numerator": 448,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 448,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "piece_costs": [
+                448,
+                448
+              ],
+              "maximum_cost": 448,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "singletons",
+            "m": 2,
+            "rational_cover_lower_bound": {
+              "numerator": 448,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 448,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "piece_costs": [
+                448,
+                448
+              ],
+              "maximum_cost": 448,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ]
+      },
+      {
+        "t": 2,
+        "label_count": 4,
+        "constructions": [
+          {
+            "construction": "full_support",
+            "m": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 3211264,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 13565952,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 256,
+              "denominator": 49
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 3211264,
+            "additive_gap_from_integer_bound": 13565952,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1,
+                  1,
+                  2
+                ]
+              ],
+              "piece_costs": [
+                16777216
+              ],
+              "maximum_cost": 16777216,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "cardinality_layers",
+            "m": 3,
+            "rational_cover_lower_bound": {
+              "numerator": 3211264,
+              "denominator": 9
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 4014080,
+              "denominator": 9
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 9,
+              "denominator": 4
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 802816,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "piece_costs": [
+                200704,
+                802816,
+                200704
+              ],
+              "maximum_cost": 802816,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "singletons",
+            "m": 4,
+            "rational_cover_lower_bound": {
+              "numerator": 200704,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 200704,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "piece_costs": [
+                200704,
+                200704,
+                200704,
+                200704
+              ],
+              "maximum_cost": 200704,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ]
+      },
+      {
+        "t": 3,
+        "label_count": 8,
+        "constructions": [
+          {
+            "construction": "full_support",
+            "m": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 5754585088,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 62964891648,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 4096,
+              "denominator": 343
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 5754585088,
+            "additive_gap_from_integer_bound": 62964891648,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1,
+                  1,
+                  2,
+                  1,
+                  2,
+                  2,
+                  3
+                ]
+              ],
+              "piece_costs": [
+                68719476736
+              ],
+              "maximum_cost": 68719476736,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "cardinality_layers",
+            "m": 4,
+            "rational_cover_lower_bound": {
+              "numerator": 359661568,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 449576960,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 9,
+              "denominator": 4
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 359661568,
+            "additive_gap_from_integer_bound": 449576960,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  5,
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                809238528,
+                809238528,
+                89915392
+              ],
+              "maximum_cost": 809238528,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "singletons",
+            "m": 8,
+            "rational_cover_lower_bound": {
+              "numerator": 89915392,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 89915392,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  4
+                ],
+                [
+                  5
+                ],
+                [
+                  6
+                ],
+                [
+                  7
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "piece_costs": [
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392,
+                89915392
+              ],
+              "maximum_cost": 89915392,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ]
+      },
+      {
+        "t": 4,
+        "label_count": 16,
+        "constructions": [
+          {
+            "construction": "full_support",
+            "m": 1,
+            "rational_cover_lower_bound": {
+              "numerator": 10312216477696,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 271162760232960,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 65536,
+              "denominator": 2401
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 10312216477696,
+            "additive_gap_from_integer_bound": 271162760232960,
+            "witness": {
+              "pieces": [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0,
+                  1,
+                  1,
+                  2,
+                  1,
+                  2,
+                  2,
+                  3,
+                  1,
+                  2,
+                  2,
+                  3,
+                  2,
+                  3,
+                  3,
+                  4
+                ]
+              ],
+              "piece_costs": [
+                281474976710656
+              ],
+              "maximum_cost": 281474976710656,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "cardinality_layers",
+            "m": 5,
+            "rational_cover_lower_bound": {
+              "numerator": 10312216477696,
+              "denominator": 25
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 25941669576704,
+              "denominator": 25
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 225,
+              "denominator": 64
+            },
+            "rational_bound_attained": false,
+            "integer_cardinality_lower_bound": 644513529856,
+            "additive_gap_from_integer_bound": 805641912320,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  2,
+                  4,
+                  8
+                ],
+                [
+                  3,
+                  5,
+                  6,
+                  9,
+                  10,
+                  12
+                ],
+                [
+                  7,
+                  11,
+                  13,
+                  14
+                ],
+                [
+                  15
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  2,
+                  2,
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  3,
+                  3,
+                  3
+                ],
+                [
+                  4
+                ]
+              ],
+              "piece_costs": [
+                40282095616,
+                644513529856,
+                1450155442176,
+                644513529856,
+                40282095616
+              ],
+              "maximum_cost": 1450155442176,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          },
+          {
+            "construction": "singletons",
+            "m": 16,
+            "rational_cover_lower_bound": {
+              "numerator": 40282095616,
+              "denominator": 1
+            },
+            "additive_gap_from_rational_bound": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "ratio_to_rational_bound": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "rational_bound_attained": true,
+            "integer_cardinality_lower_bound": 40282095616,
+            "additive_gap_from_integer_bound": 0,
+            "witness": {
+              "pieces": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  4
+                ],
+                [
+                  5
+                ],
+                [
+                  6
+                ],
+                [
+                  7
+                ],
+                [
+                  8
+                ],
+                [
+                  9
+                ],
+                [
+                  10
+                ],
+                [
+                  11
+                ],
+                [
+                  12
+                ],
+                [
+                  13
+                ],
+                [
+                  14
+                ],
+                [
+                  15
+                ]
+              ],
+              "piece_label_cardinalities": [
+                [
+                  0
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  3
+                ],
+                [
+                  4
+                ]
+              ],
+              "piece_costs": [
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616,
+                40282095616
+              ],
+              "maximum_cost": 40282095616,
+              "independent_double_sum_recomputation_passed": true,
+              "coverage_nonempty_disjoint_checks_passed": true
+            }
+          }
+        ]
+      }
+    ],
+    "totals": {
+      "supports_checked": 65814,
+      "set_partitions_checked": 4158,
+      "exact_m_frontier_entries": 15,
+      "at_most_m_frontier_entries": 15,
+      "equality_supports_including_empty": 124,
+      "mixed_support_bound_checks": 65690,
+      "mixed_support_bound_attaining_count": 720,
+      "unordered_pair_terms_evaluated": 1967897
+    }
+  },
+  "timings": {
+    "total_elapsed_ns": 432986873,
+    "total_elapsed_seconds_decimal": "0.432986873",
+    "stages": [
+      {
+        "stage": "all_supports",
+        "t": 0,
+        "elapsed_ns": 23756
+      },
+      {
+        "stage": "all_set_partitions",
+        "t": 0,
+        "elapsed_ns": 79310
+      },
+      {
+        "stage": "all_supports",
+        "t": 1,
+        "elapsed_ns": 26270
+      },
+      {
+        "stage": "all_set_partitions",
+        "t": 1,
+        "elapsed_ns": 68153
+      },
+      {
+        "stage": "all_supports",
+        "t": 2,
+        "elapsed_ns": 122685
+      },
+      {
+        "stage": "all_set_partitions",
+        "t": 2,
+        "elapsed_ns": 152239
+      },
+      {
+        "stage": "all_supports",
+        "t": 3,
+        "elapsed_ns": 1066618
+      },
+      {
+        "stage": "all_set_partitions",
+        "t": 3,
+        "elapsed_ns": 15298282
+      },
+      {
+        "stage": "all_supports",
+        "t": 4,
+        "elapsed_ns": 414494046
+      }
+    ]
+  }
+}

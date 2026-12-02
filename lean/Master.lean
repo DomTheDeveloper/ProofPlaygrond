@@ -13,6 +13,8 @@ import Research.Bitmaps
 import Research.PatternAgenda
 import better
 import Research.ContractionCover
+import Research.ContractionBoundary
+import Research.ContractionThreshold
 
 /-!
 # Master proof and efficiency-question entry point

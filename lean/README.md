@@ -24,10 +24,19 @@ The [frontier audit](FRONTIER-AUDIT.md) adds a finite-cover contraction theorem,
 a direct polynomial-to-real-L implication, and a source-based comparison with
 current factoring bounds. Its [targeted verification](audit/frontier/verification.json)
 distinguishes newly compiled modules from baseline objects whose source and
-object hashes were checked. The extended Master closure has **125 modules** and
+object hashes were checked. That first frontier extension checked **125 modules** and
 **2,050 public theorem declarations**, all included in the successful final axiom
 audit. The polynomial special case no longer needs the general open
 discrete-to-real bridge.
+
+The subsequent [constructive boundary study](CONTRACTION-BOUNDARY.md) adds
+explicit cardinality-layer and singleton covers, exact mixing surplus,
+first-owner disjointization, optimal aggregate integer budgets, and a sharp
+low-cap threshold. It includes exhaustive integer experiments and closed Lean
+examples. Its [separate receipt](audit/contraction-boundary/verification.json)
+records the current Master integration and distinguishes baseline reuse from
+new compilation. This latest check passed with **130 modules**, **2,096 public
+theorem declarations**, and exact returned-name coverage.
 
 ## Reading the evidence
 
