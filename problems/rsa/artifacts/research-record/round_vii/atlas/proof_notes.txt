@@ -1,0 +1,265 @@
+ROUND VII: FINITE-STATE COUNTING WITH A COMPUTABLE UNCERTAINTY CERTIFICATE
+December 1, 2026 (America/Los_Angeles)
+
+SCOPE
+All components and thresholds are explicitly supplied finite mathematical
+inputs. The verification uses fixed synthetic examples, including known
+pairwise-coprime prime-power families. No unknown-factor recovery, public-only
+hidden-factor evaluator, attack target, publication novelty, or Lean verification
+is claimed. The new results construct the aggregate and its uncertainty
+certificate together; they do not presume a favorable margin without checking.
+
+1. EXACT INTEGER QUANTIZATION OF SUBSET PRODUCTS
+================================================
+Let u_1,...,u_r be supplied integers >=2, r>=1. An assignment epsilon in
+{0,1}^r selects the product a(epsilon)=product_i u_i^epsilon_i. Assignments
+are counted with multiplicity; pairwise-coprime components ensure their
+products are distinct, but the counting theorem does not require this.
+
+Choose an integer resolution Q>=1 and define
+
+ w_i=floor(Q log_2 u_i)=bit_length(u_i^Q)-1,
+ W(epsilon)=sum_i epsilon_i w_i,
+ J=sum_i w_i.
+
+The powers and bit lengths compute the weights EXACTLY. There are no floating
+point logarithms or numerical classifications in the algorithm. The elementary
+floor inequality gives
+
+ W(epsilon) <= Q log_2 a(epsilon) < W(epsilon)+r.             (1)
+
+Define the integer histogram D_j(w) of assignments of components 1,...,j
+having quantized sum w. Then
+
+ D_0(0)=1,
+ D_j(w)=D_(j-1)(w)+D_(j-1)(w-w_j),                          (2)
+
+with absent indices zero. This is an explicitly constructed finite-state
+representation with J+1 states. It takes O(rJ) additions, and every count
+has at most r+1 bits. The final histogram and its cumulative sums are exact.
+
+2. AN EXPLICIT CERTIFICATE FOR THE ENTIRE COUNTING ERROR
+======================================================
+For an integer threshold T>=0 let F(T)=#{epsilon:a(epsilon)<=T}. Use the
+half-integer tau=T+1/2, so no integer product equals tau. Set
+
+ t=floor(Q log_2 tau)=bit_length((2T+1)^Q)-1-Q.
+
+Let P(v)=sum_(w<=v) D_r(w), with P(v)=0 for v<0 and P(v)=2^r for v>=J.
+Then
+
+                P(t-r) <= F(T) <= P(t).                    (3)
+
+Proof. If W<=t-r, (1) gives Q log_2 a<W+r<=t<=Q log_2 tau,
+so a<tau and hence a<=T. If W>=t+1, Q log_2 a>=W>=t+1>
+Q log_2 tau, so a>T. Thus only the weights t-r+1,...,t can be
+uncertain. Summing the assignments in the certified regions proves (3).
+
+The entire bracket width is the COMPUTED integer
+
+             A_Q(T)=sum_(w=t-r+1)^t D_r(w).                 (4)
+
+If A_Q(T)=0, the count is certified EXACT. This sufficiency test uses the
+same constructed histogram; it requires neither enumeration of the 2^r
+assignments nor an independently asserted margin. A nonzero window does
+not prove that the count itself is difficult; it only says this certificate
+has not resolved it. The bracket need not be the sharpest possible bracket.
+
+An integer interval [L,U], L>=1, is handled by F(U)-F(L-1). If their
+brackets are [l_U,h_U] and [l_L,h_L], the valid result bracket is
+[max(0,l_U-h_L), h_U-l_L]. Exact endpoint counts give an exact interval count.
+
+For a supplied known atlas S=qa+pM/a, Round VI converts S<=T to an integer
+interval in a. Applying this theorem to that interval is legitimate when
+p,q and the multiplier decomposition are supplied. That conversion still
+does not furnish the hidden p,q from their product.
+
+3. DOUBLING RESOLUTION PRODUCES NESTED CERTIFICATES
+==================================================
+For Q'=2Q, every component weight satisfies
+
+ w_i'=2w_i+delta_i,  delta_i in {0,1},
+ t'=2t+delta_tau,   delta_tau in {0,1}.
+
+Hence every assignment satisfies 2W<=W'<=2W+r. If W<=t-r,
+then W'<=2t-r<=t'-r, so a previously certified accepted assignment
+remains certified accepted. If W>=t+1, then W'>=2t+2>=t'+1,
+so a previously certified rejected assignment remains rejected.
+
+Consequently the lower bounds in (3) are nondecreasing and the upper
+bounds are nonincreasing along Q,2Q,4Q,... . The uncertainty window can
+never gain an assignment along this sequence. Rebuilding at doubled
+resolutions gives a certified refinement procedure, rather than an
+uncontrolled numerical approximation.
+
+4. A MARGIN THEOREM AND AN HONEST TERMINATION BOUND
+=================================================
+Suppose the actual finite family has a logarithmic gap
+
+ |log_2(a(epsilon)/tau)| >= gamma >0 for every epsilon.
+
+An assignment in the uncertainty window has t-r+1<=W<=t. From (1)
+and t<=Q log_2 tau<t+1 it follows that
+
+ |log_2(a/tau)| < r/Q.
+
+Therefore
+
+                   Q*gamma >= r                           (5)
+
+guarantees A_Q(T)=0. Under an inverse-polynomial gap, the required numeric
+resolution is polynomial. The computed zero-window condition can certify
+exactness sooner; (5) is a sufficient worst-case condition.
+
+There is a general finite termination bound, but it is not a polynomial-bit
+bound. An integer a lies on one side of T+1/2. Its nearest possible relative
+distance is at least (T+1)/(T+1/2)=1+1/(2T+1). Bernoulli's inequality gives
+
+ (1+1/(2T+1))^(2T+2) >= 1+(2T+2)/(2T+1) >2.
+
+The lower-side distance, when present, is even larger. Thus gamma can be
+bounded below by a number strictly larger than 1/(2T+2). In particular,
+
+                   Q>=2r(T+1)                              (6)
+
+is sufficient for exactness. Since T can be exponential in its written
+bit length, (6) proves termination only. It is not evidence of general
+polynomial-time exact counting. A useful gap or another structural property
+is still needed for a favorable complexity guarantee.
+
+5. CONSTRUCTION, PRECISION, SPACE, AND AMORTIZATION
+==================================================
+Put L=sum_i bit_length(u_i) and B=bit_length(2T+1). Then J<=Q log_2 M<=QL,
+where M=product_i u_i. The numeric parameter Q must be charged, not merely
+its binary encoding length. All arithmetic here is exact; moment or floating
+point noise does not enter these counts.
+
+A conservative schoolbook ledger is:
+
+ T_build: exact component weights and histogram/cumulative index;
+          O(Q^2 L^2 log(2Q) + r^2 J) bit operations.
+ T_setup: exact threshold t;
+          O(Q^2 B^2 log(2Q)) bit operations.
+ T_online: two cumulative-table accesses and a difference;
+           O(1) accesses, with O(r+log(QB+J)) bit arithmetic/address sizes.
+ T_verify: independent construction verification can repeat build and setup;
+           the small zero-window check alone presumes a trusted histogram.
+ S_index: O(Jr) bits for the cumulative counts, plus stored component weights.
+ S_peak: O(Jr+Q*max(L,B)) arithmetic bits, apart from input and interpreter.
+
+Justification. Binary powering of u_i^Q uses O(log(2Q)) multiplications
+of at most O(Q bit_length(u_i)) bits; summing their squared size bounds
+gives the stated weight cost. The dynamic program performs O(rJ) additions
+on O(r)-bit counts. Threshold powering is analogous. This is deliberately
+conservative; faster multiplication and logarithm algorithms are possible.
+
+The index depends on the components and Q, but NOT T. It may be reused for
+H thresholds on exactly that family at the same resolution. A previously
+verified index contributes T_build/H to the amortized cost. Changing the
+components or Q requires construction again. First-answer time includes
+build, setup, online evaluation, and the chosen independent verification.
+The bit-cost statement does not charge large integer powers at unit cost.
+
+The construction is a finite-state sum over the component bits. Its width
+bound J+1=O(QL) is an upper bound, not a minimal-rank theorem. A small
+uncertainty certificate does not imply the full exact threshold function
+has that width unless the window has vanished for every assignment.
+
+6. A COMPLETE CONSTANT-WIDTH CLASS: MULTIPLICATIVE DOMINATION
+============================================================
+Suppose supplied components additionally satisfy
+
+                    u_j > product_(i<j) u_i.                (7)
+
+Then subset products are ordered exactly by the binary integer
+code(epsilon)=sum_(j=1)^r epsilon_j 2^(j-1).
+
+Proof. For two distinct assignments, let j be their largest differing index.
+Cancel common higher components. The product with epsilon_j=1 is at least
+u_j, whereas the other is at most product_(i<j)u_i. Condition (7) orders
+them strictly in the same way as their binary codes.
+
+Every interval of products therefore becomes an interval of r-bit codes.
+Its endpoints can be found without enumerating the products. For T>=1,
+process j=r,...,1. If u_j<=T, add 2^(j-1) to the count and replace T by
+floor(T/u_j); otherwise retain T. After the final bit add one. For T<1
+return zero. When the high bit can be one, all high-bit-zero products are
+below T by (7), giving the added term. The remaining branch obeys the same
+recurrence. This proves exact F(T) in r comparisons and at most r divisions.
+
+Thus any product interval count costs O(r) divisions after verifying the
+domination promise. With B_* bounding component products and endpoints,
+O(r B_*^2) schoolbook bit work and O(B_*+r) streaming arithmetic bits is
+a conservative bound after supplied input storage. Promise verification
+and forming products cost another polynomial amount of the same scale.
+
+EXACT WIDTH AT MOST THREE. Read the r code bits from most significant to
+least. For a code interval [A,B], a live prefix is either equal to the lower
+prefix, equal to the upper prefix, or strictly between them. If the bound
+prefixes are identical, only the shared-equality state is reachable. Once
+they differ, at most the three stated states are reachable. A prefix already
+outside the bounds is rejected and represented by the zero vector.
+
+This gives stage-dependent 0/1 transition matrices of width at most three,
+constructible from the r-bit endpoints in O(r) small transitions. A single
+one-sided bound needs at most two live states. Summing the matrices computes
+the count in O(r) arithmetic operations on O(r)-bit integers. For a product
+interval, the arithmetic work finding its code endpoints remains charged.
+
+The width-three upper bound is sharp: on five bits take the code interval
+[5,25] and cut after the first two bits. Among its rows are indicators of
+suffixes [5,7], [0,7], and [0,1]. On columns 0,3,6 the resulting 3-by-3
+minor has determinant -1. Thus the cut rank is three over every field.
+
+INPUT-SIZE QUALIFICATION. If P_j=product_(i<=j)u_i, condition (7) gives
+P_j>P_(j-1)^2, so log_2 P_r grows at least exponentially in r once a
+nontrivial first component is fixed. This class explains an exact small
+representation, but its large component magnitudes must remain in the
+complexity ledger. It is not a general hardness result or a new fast method
+for densely spaced arbitrary components.
+
+7. FRESH EXACT VERIFICATION
+===========================
+Run python3 verify_atlas.py. Standard library only; all families and cutoffs
+are fixed. The histogram is checked against explicit weighted assignments;
+count brackets against independent exact subset-product counts; and the
+gap implication by integer power inequalities. No floating-point logarithm
+is used. The checks include 15 bounded component families, resolutions
+1,2,4,...,128, and separate domination families of 1 through 8 components.
+
+Fresh counts:
+  120 exact histogram equalities;
+  1392 count brackets;
+  775818 classified-assignment checks;
+  1218 dyadic nesting checks;
+  520 exact zero-window certificates;
+  36 verified margin implications;
+  502 lexicographic order comparisons;
+  1013 greedy exact counts;
+  40 width-at-most-three interval automata;
+  40 queries on a larger supplied family.
+
+All assertions passed. Results JSON contains source SHA-256, Python version,
+exact brackets, state counts, and elapsed time.
+
+The larger example uses the first 32 primes, so M has 169 bits and there
+are 2^32 assignments. At Q=512 the dense state space has 86254 entries.
+The resulting brackets are:
+  T=3:    [3,3];
+  T=10:   [7,7];
+  T=100:  [60,61], with independent exact answer 61;
+  T=1000: [343,353], with independent exact answer 352.
+
+Independent checking here enumerates only the integers 1,...,T and tests
+divisibility by the supplied squarefree M. THESE SMALL CUTOFFS ARE ALSO EASY
+FOR ORDINARY PRUNING. The example verifies a compressed certificate across
+a large assignment family; it is not a claim of a new counting speed record.
+
+8. THE NEXT PRECISE QUESTION
+============================
+Can the uncertainty window be certified empty or otherwise evaluated with
+polynomial total work on a broader, mathematically specified family?
+The aggregate and the certificate are now explicit. The unresolved parameter
+is required resolution, or a structural way to handle the unresolved window.
+For domination families the representation is completely constructed; for
+general supplied components the brackets remain rigorous at every resolution.

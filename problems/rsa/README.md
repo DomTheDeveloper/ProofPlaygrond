@@ -1,5 +1,11 @@
 # RSA, factorization and cryptography
 
+## Collective evaluation: exact checks and RSA applicability
+
+[Experiment and reproduction](experiments/collective-evaluation/) · [Original research record](artifacts/research-record/)
+
+The small-ring identity passed 215,595 exact output comparisons. All five generated 1,024-bit products pass a supplied-factor structural audit for 2,048 geometric evaluation points, although none supports the earlier roots-of-unity transform at that length. The package preserves the original fixed-field benchmark and 65 historical research files, with source hashes, scoped proofs and executable validation. Point count, modulus bits, proof, runtime and recovery status are distinguished. It is separate from the existing batched-evaluation study below; no unknown-factor recovery or higher-bit speedup is claimed.
+
 ## Reversible prime-pair graphs
 
 [All-Width Existence and the Cost of Recovery](papers/reversible-prime-graphs/) proves a reversible realization for every distinct prime pair with p > q. [PDF](papers/reversible-prime-graphs/paper.pdf) · [LaTeX](papers/reversible-prime-graphs/paper.tex) · [Lean](papers/reversible-prime-graphs/lean/) · [C++ verification](papers/reversible-prime-graphs/verification/) · [Current comparison](papers/reversible-prime-graphs/SOURCES.md). Explicit construction is exponential; efficient uniform routing remains open.

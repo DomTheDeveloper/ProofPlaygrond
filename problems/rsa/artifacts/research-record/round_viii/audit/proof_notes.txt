@@ -1,0 +1,396 @@
+ROUND VIII: DEPENDENCY, PRECISION, AND REPRESENTATION AUDIT
+========================================================
+
+Scope and status
+----------------
+This note audits the finite mathematical constructions in Round VII. It
+contains proofs and restricted-model counterexamples. It does not implement
+unknown-factor recovery, use an external modulus, or claim a new general
+factoring algorithm. The companion check uses only a fixed, bounded family
+of explicitly supplied one-component counting examples. None of the results
+is presented as a publication-novelty or proof-assistant verification claim.
+
+The strongest new negative result within this project is Section 1: the
+quantized atlas certificate can actually require exponentially large
+resolution, even for one component whose exact count is immediate. The
+strongest positive bridge is Section 3: a public-input weighted aggregate
+has an adjacent difference equal to the desired symmetric statistic, with
+an exact statement of the missing evaluation guarantee.
+
+1. AN EXPLICIT EXPONENTIAL-RESOLUTION FAMILY FOR THE ATLAS CERTIFICATE
+--------------------------------------------------------------------
+
+Round VII uses supplied components u_i, integer Q >= 1, weights
+
+  w_i = floor(Q log_2 u_i),
+
+and, for a threshold T, t = floor(Q log_2(T+1/2)). If r is the number of
+components and P(v) counts assignments of weight at most v, its certified
+bracket is
+
+  P(t-r) <= #{assignment products <= T} <= P(t).
+
+Theorem 1. Let b >= 2, use exactly one component
+
+  a = u_1 = T = 2^b - 1,
+
+and let 1 <= Q <= 2^(b-1) be any integer. Then
+
+  w_1 = t = bQ - 1,
+
+and the Round VII bracket is [1,2], although the exact count is 2.
+
+Proof. Bernoulli's inequality gives
+
+  (1 - 2^(-b))^Q >= 1 - Q*2^(-b) >= 1/2.
+
+Since the same expression is strictly less than 1,
+
+  2^(bQ-1) <= a^Q < 2^(bQ).
+
+Similarly,
+
+  ((T+1/2)/2^b)^Q = (1 - 2^(-b-1))^Q
+                         >= 1 - Q*2^(-b-1) >= 3/4,
+
+and this expression is less than 1. Thus the floors of both logarithms
+are bQ-1. There are only two assignment weights, 0 and w_1. Since w_1
+is positive, P(t-1)=1 and P(t)=2. Both actual products, 1 and a, are at
+most T, so the actual count is 2. QED.
+
+Consequences and scope. Empty-window certification on this family requires
+Q > 2^(b-1). The input component and threshold have b bits. Consequently,
+the pseudo-polynomial resolution issue is not merely a loose termination
+bound. In the dense histogram representation used in Round VII, the state
+range J+1 is already bQ throughout the displayed unresolved range; it is
+exponential in b at the last displayed resolution. Constructing the exact
+powers a^Q as specified there also creates integers with Theta(bQ) bits.
+
+This is NOT a lower bound on the underlying product-counting problem.
+The exact answer in this example follows from a single integer comparison.
+A direct or specially compressed representation bypasses the issue. Nor
+does the theorem say that every possible implementation of logarithmic
+weights must materialize all J+1 histogram entries. It diagnoses precisely
+the stated quantized certificate and dense implementation.
+
+2. SMALL PRECISION DOES NOT IMPLY CHEAP OBSERVATION ACQUISITION
+------------------------------------------------------------
+
+Proposition 2. Consider C independent signs z_i in {-1,+1}, accessible
+only through individual coordinate queries. Let K be their positive count
+and mu = C^(-1) sum_i z_i. Then
+
+  K = C(1+mu)/2.
+
+An approximation to mu of error strictly less than 1/C determines K by
+nearest-integer rounding. Thus O(log C) precision bits suffice. However,
+every deterministic algorithm which must determine K exactly for every
+sign array makes C queries in the worst case.
+
+Proof. The algebraic identity is immediate. A mu-error less than 1/C
+causes a count error less than 1/2. For the query statement, run an
+algorithm on the all-negative array. If it finishes without querying
+some coordinate j, changing only z_j to +1 leaves its complete observed
+transcript unchanged but changes K from 0 to 1. Its answer cannot be
+correct on both arrays. QED.
+
+This is an observation-model lower bound, not a lower bound for a
+structured arithmetic input. In a factoring-related application, the
+public integer already determines its prime factorization mathematically.
+The missing issue is a computational construction of the required
+observation. Arbitrary-array ambiguity or moment ambiguity cannot, by
+itself, establish information-theoretic ambiguity for one fixed integer.
+
+Applied to Round VII: the bounded Legendre features have a useful error
+budget once their values are supplied. Neither that budget nor a short
+output encoding supplies an N-only evaluator for those features. The
+stated degree bound is also a sufficient bound for that construction,
+not a lower bound on all possible approximating representations.
+
+3. A PUBLIC-INPUT WEIGHTED AGGREGATE AND THE EXACT MISSING GUARANTEE
+----------------------------------------------------------------
+
+Define, for an integer n >= 0,
+
+  A(n) = sum_{x=1}^n x floor(n/x),     A(0)=0,
+  sigma(n) = sum_{d | n} d            for n >= 1.
+
+Theorem 3. For every n >= 1,
+
+  A(n) = sum_{m=1}^n sigma(m),
+  A(n) - A(n-1) = sigma(n).
+
+Proof. In the finite sum defining A(n), x contributes weight x once for
+each positive multiple of x at most n. Reversing the order of this finite
+sum gives one contribution x for each divisor x of each m <= n. Taking
+adjacent differences proves the second identity. QED.
+
+Corollary 3.1. Under the explicit promise N=pq for distinct primes p,q,
+
+  A(N)-A(N-1)-N-1 = p+q.
+
+The promise matters: if N=p^2, the same expression equals p, not 2p.
+For arbitrary integers it equals the sum of all proper nontrivial
+divisors, and therefore does not have the semiprime interpretation.
+
+For comparison, the unweighted summatory function
+
+  D(n) = sum_{x=1}^n floor(n/x)
+
+satisfies D(n)-D(n-1)=tau(n), the number of positive divisors. This is 4
+throughout the distinct-prime semiprime family. That unweighted adjacent
+difference does not locate the factors, even though the weighted one
+encodes their sum.
+
+An exact constructive baseline is available without hidden components.
+Let h=floor(sqrt(n)) and q_i=floor(n/i). Then
+
+  A(n) = sum_{i=1}^h [i*q_i + q_i*(q_i+1)/2]
+         - h^2*(h+1)/2.
+
+Proof. Every positive lattice pair (x,y) with xy<=n has x<=h or y<=h.
+Sum its weight x first over x<=h, then over y<=h, and subtract the
+intersection x,y<=h. The three contributions are respectively
+sum_i i*q_i, sum_i q_i*(q_i+1)/2, and h*h*(h+1)/2. QED.
+
+This baseline has O(sqrt(n)) terms involving O(log n)-bit integers.
+For B-bit n, that term count is exponential in B; this is an upper bound
+for a direct evaluation, not a lower bound on other methods.
+
+For nonsquare N, h is unchanged between N-1 and N. Writing
+
+  delta_i = floor(N/i)-floor((N-1)/i),
+
+the same identity yields the entirely public-input formula
+
+  A(N)-A(N-1) = sum_{i=1}^h (i+floor(N/i))*delta_i.
+
+Here delta_i is exactly 1 if i divides N and 0 otherwise. Indeed, write
+N=ki+r with 0<=r<i: the quotient decreases at N-1 exactly when r=0.
+For a supplied distinct-prime semiprime the i=1 term is N+1, and the
+only remaining nonzero contribution is p+q. This is an algebraic
+observability statement; it has not supplied a fast aggregate evaluator.
+
+A threshold-decision form uses the unweighted truncated difference
+
+  J_N(T) = sum_{x=2}^T [floor(N/x)-floor((N-1)/x)].
+
+For a supplied integer threshold 2<=T<=floor(sqrt(N)), and under the
+promise N=pq with distinct primes, J_N(T) is exactly the indicator of
+min(p,q)<=T. Proof: each bracket is the divisor indicator, and the only
+possible nontrivial divisor in this range is the smaller prime. Thus a
+sound approximation Z_T with |Z_T-J_N(T)|<1/2 decides that explicitly
+stated threshold proposition by whether Z_T>1/2. A uniform polynomial
+bound for construction, evaluation, and verification of this certificate
+would give the same bound for this decision. No such bound is supplied
+by writing the identity, and no adaptive search or recovery procedure is
+implemented here. At T=floor(sqrt(N)) the value is already 1 under the
+semiprime promise; the useful decisions concern intermediate thresholds.
+
+Conditional evaluation theorem. Suppose a uniformly specified routine,
+given only an integer N, returns an approximation Z to
+
+  Delta(N)=A(N)-A(N-1)
+
+and a sound certificate |Z-Delta(N)|<1/2, with total construction,
+evaluation, verification, and storage cost polynomial in bit_length(N).
+Then, on the promised distinct-prime semiprime family, nearest-integer
+rounding and subtracting N+1 determines p+q with that total polynomial
+cost. The substantive missing hypothesis is the uniformly constructible
+certificate for Delta, not the arithmetic after receiving it.
+
+One can instead use an interval certificate: a certified interval for
+Delta must contain exactly one point of the known admissible output
+lattice. This formulation can exploit stronger promises. If p,q are
+both odd, Delta=(p+1)(q+1) belongs to 4Z. Then a symmetric error bound
+strictly less than 2 suffices for nearest-point rounding in 4Z. Equivalently,
+p+q is congruent to N+1 modulo 4. These lattice refinements change a
+constant in the accuracy budget; they do not construct the observable.
+
+4. ADJACENT ERRORS: CANCELLATION, PRECISION, AND ACQUISITION
+---------------------------------------------------------
+
+Write approximations as Ahat(N)=A(N)+e_N and
+Ahat(N-1)=A(N-1)+e_(N-1). Their difference error is exactly
+
+  e_N - e_(N-1).
+
+Independent bounds |e_N|<=epsilon and |e_(N-1)|<=epsilon imply a
+difference-error bound 2*epsilon. Thus epsilon<1/4 is sufficient for
+generic integer rounding. It is not necessary: errors which are both
+equal to the same arbitrarily large constant cancel exactly. Conversely,
+equal-sized errors of opposite signs attain the 2*epsilon bound. A useful
+joint certificate may therefore control the difference much more sharply
+than two separate error bars do.
+
+There is no exponential-precision obstacle inherent in the size of A.
+For n>=1,
+
+  n(n+1)/2 <= A(n) <= n^2,
+
+because floor(n/x)>=1 and x floor(n/x)<=n. In particular A(n) has
+O(log n) output bits. For common normalization by N^2, approximating
+each of A(N)/N^2 and A(N-1)/N^2 to error at most 1/(8N^2) gives a
+difference error at most 1/4 after rescaling. A B-bit input therefore
+needs only O(B) precision bits for this sufficient numerical budget.
+That says nothing about the time to obtain those certified bits.
+
+Consequently, a proof that sufficient precision is polynomial is progress
+in conditioning or numerical representation. It is not a polynomial-time
+construction theorem for the public-input aggregate.
+
+5. A SHARED AFFINE CERTIFICATE FOR ADJACENT FLOORS
+------------------------------------------------
+
+Theorem 5. Let N>=2 and a,b>=1 be integers. Put
+
+  c = floor(sqrt(4ab(N-1))),
+  D = (c+1)^2 - 4abN - 4a.
+
+If D>=0, let d=floor(sqrt(D)) and define
+
+  L=max(1, ceil((c+1-d)/(2a))),
+  U=floor((c+1+d)/(2a)).
+
+For each integer x in [L,U],
+
+  floor(N/x) = floor((N-1)/x) = floor((c-a*x)/b).
+
+In particular no x in this interval divides N.
+
+Proof. Set ell(x)=(c-a*x)/b. The quadratic
+
+  a*x^2-c*x+b(N-1)
+
+has nonpositive discriminant, so ell(x)<=(N-1)/x for every real x>0.
+The integer endpoint formula is exactly the condition
+
+  (2a*x-c-1)^2 <= D,
+
+equivalently
+
+  a*x^2-(c+1)*x+bN <= -1.
+
+Thus, at each certified integer x,
+
+  0 <= N/x-ell(x) < 1/b.
+
+Since ell(x) belongs to (1/b)Z, adding a nonnegative amount strictly
+less than 1/b cannot reach its next integer boundary. Both adjacent
+quotients lie between ell(x) and N/x, so they have the same floor.
+The divisor-exclusion conclusion follows from the delta_i identity in
+Section 3. QED.
+
+The coefficients and endpoint expressions depend only on the public
+integer and supplied a,b. A single supplied certificate is therefore
+locally observable and checkable. The theorem does not bound the cost
+of finding a collection that resolves an entire desired interval.
+
+6. EXACT CANCELLATION DOES NOT ERASE THE AFFINE COVERAGE OBSTRUCTION
+------------------------------------------------------------------
+
+Consider certificates having a rational affine ell(x) with
+
+  g(x)=N/x-ell(x)>=0 for all real x>0,
+
+and 0<=g(x)<1/b at all their certified integer coordinates, where b>=1
+is the denominator. The shared certificates in Section 5 have this form.
+
+Theorem 6. One interval certificate covers strictly fewer than
+
+  1 + 2*N^(1/4)/sqrt(b)
+
+integer coordinates inside the half-band [sqrt(N)/2, sqrt(N)].
+
+Proof. If it covers at most one such coordinate the assertion is
+immediate. Otherwise let L<U be its extreme covered coordinates and
+m=(L+U)/2. Affine terms cancel in the identity
+
+  g(L)+g(U)-2g(m) = N*(U-L)^2 / [L*U*(L+U)].
+
+The left side is less than 2/b, since g(L),g(U)<1/b and g(m)>=0.
+The denominator is at most 2*N^(3/2), because L,U<=sqrt(N).
+Therefore (U-L)^2 < 4*sqrt(N)/b. The number of covered integer
+coordinates is at most U-L+1, which proves the bound. QED.
+
+Corollary 6.1. If a representation covers that whole half-band using
+P certificates of this class and R additional individually treated
+coordinates, then necessarily
+
+  R + P*(1+2*N^(1/4)) >=
+      floor(sqrt(N))-ceil(sqrt(N)/2)+1.
+
+The right side is Theta(sqrt(N)). Consequently P and R cannot both
+be polynomial in log N on an unbounded family. If R is polynomial
+in log N, P must be Omega(N^(1/4)). The result still applies if all
+shared intervals cancel for free after being certified: the union
+must first cover the coordinates which the representation claims to
+resolve.
+
+This lower bound is ONLY for the specified local interval certificate
+class plus individually treated residual coordinates. It is not a lower
+bound on arbitrary divisor sums, weighted cancellation, coordinate
+changes, curved certificates, global identities, or integer factoring.
+
+7. DEPENDENCY CHECKLIST FOR INTERPRETING THE THREE ROUND VII BRANCHES
+-------------------------------------------------------------------
+
+Approximation branch: the support, moment/feature values, and valid
+margin or mass certificate are inputs to the postprocessing theorem.
+The theorem controls degree, coefficient encoding, and observation error
+after these inputs exist. An application must separately supply their
+construction from its actual allowed data. Replacing raw moments by
+better-conditioned features changes this interface; it does not make
+the new feature values free.
+
+Atlas branch: its component list is explicitly supplied. If this list
+is the factorization of a separate auxiliary integer M, the count is
+about that known M. If the list is instead asserted to contain the
+unknown factors of a target integer N, the constructor has assumed the
+information it is meant to produce. In the known atlas
+
+  S(a)=q*a+p*M/a,
+
+conversion of an S-threshold into an a-interval uses p and q. A fast
+known-component count therefore does not, by itself, remove those
+hidden parameters from the threshold conversion.
+
+Affine cancellation branch: the local coefficients and endpoint
+certificates can be constructed from N and supplied slopes; this is a
+genuine public-input dependency. Its unresolved issue is the total
+number and discovery cost of pieces, residual coordinates, coefficient
+sizes, and their verification. A long compressed patch is not a bound
+on complete coverage.
+
+All branches: charge first-answer setup. An index built for fixed
+components and fixed resolution can be reused over thresholds for those
+same components and that same resolution. An index whose construction
+depends on the unknown answer is not an evaluator. Reuse over many
+queries does not establish a fast first answer for a new integer.
+
+A formal caution about representation size. For every integer-valued
+function F(N) of bounded output bit length, a width-one representation
+can consist of the 1-by-1 matrix [F(N)]. Its width and coefficient bit
+length are small. Constructing its entry still requires evaluating F.
+Thus even polynomial width and polynomial coefficient size together
+are insufficient without a uniform construction bound from allowed
+inputs. This is a logical counterexample to a representation-only
+inference, not a hardness theorem for any chosen F.
+
+8. WHAT WOULD CLOSE A GENUINE GAP
+--------------------------------
+
+The concrete public-input target in Section 3 removes the earlier
+ambiguity about which aggregate should carry the desired statistic.
+A stronger result must now give a uniform construction of a sound
+certificate for that aggregate or its adjacent difference, while
+charging every observation, preprocessing step, piece, coefficient bit,
+and coverage or verification obligation. A correlated error theorem
+would count if it supplies a computable certificate, not merely a
+hypothesis that adjacent errors cancel.
+
+The new exponential atlas example and affine half-band bound eliminate
+two representation-specific routes to inferring such a theorem from
+the present certificates. They do not rule out a different global
+representation. The finite checks accompanying this audit concern only
+Theorem 1; all other statements above are proved analytically here.

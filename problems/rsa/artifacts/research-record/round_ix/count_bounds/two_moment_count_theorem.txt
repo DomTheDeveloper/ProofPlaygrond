@@ -1,0 +1,321 @@
+ROUND IX: EXACT SIGN-COUNT FEASIBILITY FROM TWO MOMENTS
+
+Status and scope
+This note proves an exact characterization over REAL coordinates r_i in
+[-1,1], with K counting strictly positive coordinates; zero coordinates
+are not positive. It also gives a conservative noisy-data certificate and
+an application to the preceding majority envelope. All executed examples
+have explicitly supplied rational synthetic coordinates. No hidden-support
+evaluator, unknown-factor search, or factor-recovery procedure is supplied.
+The proofs are elementary derivations in this work; no literature novelty
+or proof-assistant verification is claimed.
+
+Files: verify_two_moment_counts.py and two_moment_results.json.
+
+1. A UNIT-INTERVAL ENERGY LEMMA
+
+Define, for every real t,
+  Phi(t)=floor(t)+(t-floor(t))^2.
+This function is continuous and strictly increasing. It satisfies
+  Phi(t+j)=Phi(t)+j for every integer j,
+  Phi(t)-Phi(-t)=2t,
+  Phi(t)=t-eta(t), where eta(t)={t}(1-{t}) in [0,1/4].
+
+If x_1,...,x_n are in [0,1] and sum x_i=P, then
+  P^2/n <= sum x_i^2 <= Phi(P),                  (1)
+with the n=0 case interpreted separately as P=0 and energy 0.
+The minimum is attained when all x_i=P/n. The maximum is attained by
+floor(P) entries equal to 1, one entry {P} when nonzero, and zeros elsewhere.
+
+Proof of the maximum: if 0<x<=y<1, transfer
+delta=min(x,1-y) from x to y. The squared sum increases by
+2 delta(y-x)+2 delta^2, and one coordinate reaches an endpoint. Repeating
+leaves at most one fractional coordinate and gives Phi(P). Cauchy--Schwarz
+gives the minimum.
+
+If all n coordinates must be STRICTLY positive, with 0<P<=n, the same
+upper value is the supremum. It is attained exactly when P>n-1.
+Indeed, every maximizer of the closed problem has at most one coordinate
+in (0,1), so positivity of all n entries forces n-1 ones and a positive
+last entry, or n ones. Otherwise, the zero entries can be replaced by
+small positive numbers while subtracting their total from a positive
+entry; this approaches the supremum while keeping the sum fixed.
+
+2. COMPLETE FEASIBILITY THEOREM FOR A PRESCRIBED COUNT
+
+Fix an integer C>=1 and real totals
+  S=sum_{i=1}^C r_i,   Q=sum_{i=1}^C r_i^2,
+with -1<=r_i<=1. We ask which integers K can be the number of r_i>0.
+Let M=C-K.
+
+Case K=0. Such a support exists exactly when
+  -C<=S<=0,
+  S^2/C <= Q <= Phi(-S).                         (2)
+Both endpoints are included.
+
+Case 1<=K<=C. First require
+  -M<S<=K.                                      (3)
+For S>0 define L_K(S)=S^2/K; this lower endpoint is attained.
+For S<=0 define L_K(S)=S^2/M; this lower endpoint is NOT attained.
+The second case necessarily has M>0 under (3).
+
+Define the upper value
+  U_K(S)=min(2K+Phi(-S), 2(C-K)+Phi(S)).          (4)
+This upper endpoint is attained exactly when
+  S>2K-C-1.                                     (5)
+
+The full necessary-and-sufficient conditions are (3), together with
+  Q>=L_K(S) when S>0, and Q>L_K(S) when S<=0,
+  Q<=U_K(S) when (5) holds, and Q<U_K(S) otherwise.
+Thus every intermediate Q is attainable, with precisely the indicated
+endpoint inclusions.
+
+Proof. Write the positive coordinates as x_1,...,x_K in (0,1], and the
+nonpositive coordinates as -y_1,...,-y_M with y_j in [0,1]. Put
+P=sum x_i and Z=sum y_j. Then
+  P-Z=S, 0<P<=K, 0<=Z<=M.
+These sum constraints are feasible exactly when (3) holds.
+
+For fixed P and Z, Cauchy--Schwarz gives Q>=P^2/K+Z^2/M whenever both
+groups are nonempty. For S>0 this expression is minimized at P=S,Z=0,
+yielding S^2/K, attained by equal positive coordinates and zero others.
+For S<=0, the infimum is at P=0,Z=-S and equals S^2/M. It is not attained
+because K>0 requires P>0, but it is approached by taking the positive
+coordinates sufficiently small and the negative magnitudes equal.
+The all-positive case M=0 has S>0 and follows directly from (1).
+
+For the upper bound, (1) gives Q<=Phi(P)+Phi(Z). Both terms increase
+with P, since Z=P-S. Thus the supremum occurs at
+  P_max=min(K,S+M),  Z_max=P_max-S.
+If S>=K-M, this gives K+Phi(K-S)=2K+Phi(-S).
+If S<K-M, it gives M+Phi(M+S)=2M+Phi(S).
+These are the two branches of (4), meeting at S=2K-C.
+The positive group attains its supremum iff P_max>K-1, exactly (5).
+The negative group permits zero coordinates and always attains its own
+maximum. The approximation argument after (1) handles unattained maxima.
+
+Finally, for fixed K and S the domain of these sign-labeled coordinates
+is a nonempty convex set, possibly with open faces. The map sum r_i^2
+is continuous. Its image is a connected interval in R. We have identified
+its infimum, supremum, and endpoint attainability, so every interior value
+occurs. This proves sufficiency as well as necessity.
+
+The theorem is exact for real coordinates. If one additionally insists on
+a particular rational grid or denominator, these conditions remain safe
+but need not characterize that smaller discrete domain. For example,
+C=2,S=0,Q=1 requires irrational magnitudes 1/sqrt(2).
+
+3. INTEGER PHASE AND A CONSTANT-OPERATION CLASSIFIER
+
+Let A=(C+S)/2, D=C-Q, and eta={S}(1-{S}). Equation (4) becomes
+  U_K(S)=C-2|K-A|-eta.
+Hence every support satisfies the phase-sensitive bound
+  2|K-A|+eta <= D.                               (6)
+For K>0 the equality endpoint is excluded when K>=A+1/2.
+
+This sharp upper-energy restriction uses the integrality of K. It can
+certify counts even when D>=1. It must be combined with the lower-energy
+and sign-sum restrictions for a complete characterization.
+
+All feasible counts form one integer interval, possibly empty. The interval
+can be computed using a constant number of exact rational operations,
+floor/ceiling operations, and comparisons. There is no loop over C.
+
+Explicit formula for Q>0:
+  a=max(1, ceil(S), ceil((Q-Phi(-S))/2)),
+  b=min(C, ceil(C+S)-1, floor(C+(Phi(S)-Q)/2)).
+If S>0, also replace a by max(a,ceil(S^2/Q)).
+If S<=0, also replace b by min(b,ceil(C-S^2/Q)-1).
+If a<=b and BOTH
+  Q=2(C-b)+Phi(S) and S<=2b-C-1,
+decrease b by one. This is the forbidden upper endpoint in (5).
+The positive feasible counts are exactly a,...,b when a<=b.
+
+Count zero is feasible precisely when (2) holds. If it is feasible and
+the positive interval is nonempty, its lower endpoint is necessarily 1:
+S<=0, Q<=Phi(-S), and every lower bound defining a is then at most 1.
+Thus adjoining count zero preserves the integer-interval form.
+
+For Q=0, every coordinate is zero. The answer is {0} if S=0 and empty
+otherwise. Inputs Q<0, Q>C, or |S|>C are inconsistent. The empty-support
+case C=0, if desired, is the separate trivial case S=Q=K=0.
+
+Why only one endpoint adjustment is needed: an unattained upper equality
+must be on the decreasing branch Q=2(C-K)+Phi(S), because K>=A+1/2.
+There is at most one integer K satisfying that equality, and it is the
+preliminary upper endpoint if it survives all other inequalities.
+
+4. A ROBUST CERTIFICATE FOR INTERVAL MOMENTS
+
+Suppose certified intervals contain the true totals:
+  s_-<=S<=s_+,  q_-<=Q<=q_+.
+First intersect these with [-C,C] and [0,C]. An empty intersection is
+inconsistent. If q_+=0, the only possible support is all zeros, provided
+the S interval contains zero.
+
+For q_+>0 define
+  L=max(0, ceil(s_-), ceil((q_- - Phi(-s_-))/2)),
+  U=min(C, floor(C+(Phi(s_+)-q_-)/2),
+          max(0,ceil(C+s_+)-1)).                 (7)
+If s_->0, also replace L by max(L,ceil(s_-^2/q_+)).
+If s_+<=0, also replace U by
+  min(U,max(0,ceil(C-s_+^2/q_+)-1)).
+Every actual count lies in [L,U]. Therefore L=U certifies the count.
+An empty resulting interval signals inconsistent claims; it is not a count.
+
+Proof: Phi is increasing. Thus
+  2K >= Q-Phi(-S) >= q_- - Phi(-s_-),
+  2K <= 2C+Phi(S)-Q <= 2C+Phi(s_+)-q_-.
+The sum restrictions give K>=s_- and, for K>0, K<C+s_+.
+If s_->0, KQ>=S^2 gives K>=s_-^2/q_+.
+If s_+<=0 and K>0, (C-K)Q>S^2 gives K<C-s_+^2/q_+.
+The max with zero keeps the separately allowed K=0 case. Taking the stated
+integer floors and ceilings proves (7).
+
+This interval-data rule is a SUFFICIENT enclosure, not a claimed exact
+optimization over every point of the moment rectangle. The exact theorem
+in Sections 2-3 applies when S and Q themselves are exact.
+
+If normalized moments mu_1,mu_2 are observed, total errors are
+  e_S=C*delta_1, e_Q=C*delta_2.
+Coefficient and arithmetic errors must also be included. The floor and
+ceiling decisions require certified rational interval endpoints; uncertain
+floating-point comparisons at integers are not valid substitutes.
+
+5. SAME-DEGREE MAJORITY ENVELOPES CAN CERTIFY ABOVE ONE
+
+Let R be independently sign-correct on the original support, with |R|<=1
+and R(0)=0. Apply the preceding theorems to r_i=R(z_i). The desired positive
+count is unchanged. If a proved nonnegative envelope satisfies
+  E>=sum_i(1-r_i^2),
+then Q_R=sum r_i^2 obeys
+  max(0,C-E)<=Q_R<=C.
+A certified E_upper therefore supplies q_-=max(0,C-E_upper), q_+=C
+to (7). This uses the envelope and the signed total S_R, without computing
+the exact squared-residual polynomial. There is no blanket requirement
+E_upper<1: the location of the resulting integer interval decides.
+
+For the preceding majority estimator R_m=2B_m-1, the proved inequality
+  1-R_m(z)^2 <= (1-z^2)^(m+1)
+supplies the OLD envelope E_m. S_R uses moments through degree 2m+1;
+E_m uses degree 2m+2. Thus this extension needs no additional moment degree.
+It improves the use of available information; it does not acquire moments.
+
+Executed mixed-sign example, m=1:
+  z=(3/5,9/10,-1/2),
+  R_1(z)=(99/125,1971/2000,-11/16),
+  S_R=109/100=1.09,
+  E_1=5041/5000=1.0082>1.
+The former E_1<1 test fails. Substituting q_-=3-E_1 and q_+=3 into (7)
+gives the singleton count interval [2,2]. Only moments through degree 4
+are used; the degree-6 exact second moment of R_1 is not supplied.
+
+This survives certified errors of 1/20 in EACH observed total S_R and E_1,
+for all observation values in those error bounds. In the worst case, the
+resulting intervals have s_->=0.99, s_+<=1.19, and q_->=1.8918.
+Then
+  ceil((1.8918-Phi(-0.99))/2)=ceil(1.44585)=2,
+  floor(3+(Phi(1.19)-1.8918)/2)=floor(2.57215)=2.
+All four exact observation-error corners were checked in the script.
+
+In normalized raw-moment terms, R_1(z)=(3z-z^3)/2 has coefficient norm 2,
+and (1-z^2)^2 has nonconstant coefficient norm 3. For C=3, errors at most
+1/120 in each used odd moment and 1/180 in each used even moment therefore
+give total errors at most 1/20 in S_R and E_1, respectively, when coefficients
+and arithmetic are exact. Other arithmetic errors must share these budgets.
+
+The earlier two-positive-point example was never a necessity argument for
+the higher-degree residual: its transformed sum already exceeds 1, so the
+mean alone forces both coordinates positive. The mixed-sign example above
+needs the additional envelope information to exclude count three.
+
+6. EXAMPLES, AMBIGUITY, AND PRECISION BOUNDARIES
+
+Energy example. For r=(2/5,3/5), C=2, S=1, Q=13/25, D=37/25>1.
+Count one would require Q>=S^2=1, so only K=2 is feasible. The previous
+full-range residual-radius interval contains both 1 and 2; the conditional
+lower-energy inequality removes count one. The robust rule still gives
+[2,2] when each observed total has certified error 1/100, for every allowed
+observation. All four error corners were checked.
+
+Mixed-sign example before transformation. For r=(3/5,9/10,-1/2),
+C=3,S=1,Q=71/50,D=79/50>1 and the count is 2. Even with certified error
+1/10 in each observed total, worst interval endpoints obey
+  s_->=0.8, s_+<=1.2, q_->=1.22.
+The phase bounds give lower ceil(1.09)=2 and upper floor(2.91)=2.
+All four exact error corners were checked. This illustrates how the
+integer location of the estimate can matter when the defect exceeds one.
+
+Zero-coordinate endpoint. The exact data C=3,S=0,Q=2 uniquely imply K=1.
+One realizing support is (-1,0,1). Count two would require the unattained
+upper endpoint Q=2 and is excluded by strict positivity. This certificate
+does not require identifying the zero coordinate separately.
+It has NO positive two-sided noise margin: for any small epsilon>0,
+  (-1,epsilon,1-epsilon)
+has count two, the same S=0, and Q=2-2epsilon+2epsilon^2 approaching 2.
+The script checks epsilon=2^-j for j=2,...,16. Exact endpoint information
+must not be sold as robust finite-precision information.
+
+Genuine moment ambiguity. The two supports
+  (1,-1/2,-1/2) and (1/2,1/2,-1)
+both have C=3,S=0,Q=3/2 but counts 1 and 2. The feasible interval is [1,2].
+Appending any number of common (-1,+1) pairs preserves ambiguity, adds one
+to both counts, and leaves D=3/2 unchanged. Twelve such fixed cases were
+checked. No first-two-moment procedure can distinguish their counts.
+
+Large encoded count fixtures. For C=2^64,2^128,2^256, the script checks
+the algebraically supplied moments (S,Q)=(C-1,C-1), whose sole feasible
+count is C-1, and (C/2,C/4), whose sole feasible count is C.
+It does not construct or read C coordinates. These tests concern the
+classifier's dependence on the encoding length; they do not establish a
+cheap method of acquiring those moments on an unavailable support.
+
+7. COST AND DEPENDENCY LEDGER
+
+For exact rational C,S,Q with a total encoding length B, Sections 3 and 4
+use a fixed number of rational operations, comparisons, floors and ceilings.
+Intermediates have O(B) bits because only a fixed number of products and
+quotients are used. A conservative schoolbook bound including rational
+normalization is O(B^3) bit operations and O(B) working bits. This is a
+safe bound, not a machine-time optimization claim. No scan over C occurs.
+
+T_build: no index or polynomial is required for r_i directly. If a polynomial
+R is used first, construct and certify it separately. Its degree and
+coefficient sizes are part of that cost.
+T_setup: obtain the totals or certified intervals, plus the support, sign,
+and range guarantees. This cost is not provided by the theorem.
+T_online: O(1) rational operations; safe O(B^3) bit upper bound.
+T_verify: checking the displayed rational interval certificate has the same
+online bound. Independently validating the moment claims is a separate cost.
+S_index: none for the two-moment classifier itself.
+S_peak: O(B) for the classifier, plus all acquisition state.
+First answer: includes moment acquisition and any polynomial construction.
+Amortization: only applies when the same certified observations are reusable.
+
+For explicitly supplied r_i=x_i/H with known common denominator H of L
+bits, S and Q can be accumulated in O(C) integer arithmetic operations.
+Their numerators and common denominators have O(log C+2L) bits. Input
+reading and those C operations are still charged. Arbitrary separate
+denominators can create a much larger common denominator. If R has degree
+d, its first and second transformed moments generally require original
+moments through degree d and 2d; the cheaper-envelope route in Section 5
+avoids the second requirement only when its majorization is proved.
+
+On explicit coordinates, direct sign counting is already available. These
+experiments verify the conditional mathematics and arithmetic, not a speed
+advantage for reading explicit lists and not an unavailable-support oracle.
+
+8. EXECUTED VALIDATION
+
+Python 3 standard library, exact Fraction arithmetic throughout:
+  5,004 rational support multisets on a nine-point grid, sizes 1 through 6;
+  5,004 phase inequalities and 5,004 robust moment-box enclosures;
+  13,640 arbitrary moment pairs, compared with 99,884 per-count predicates;
+  632 constructed attained maximum witnesses and 432 minimum witnesses;
+  8 total-moment error corners for the two direct examples;
+  4 cheaper-majority-envelope error corners;
+  12 ambiguity cases and 15 exact endpoint-instability cases;
+  6 large encoded-count algebraic fixtures.
+All assertions passed. The script records its SHA-256 and execution metadata
+in two_moment_results.json. Finite checks do not replace the continuum proof
+of feasibility, connectedness, or endpoint attainment above.

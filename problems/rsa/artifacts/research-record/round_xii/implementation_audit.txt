@@ -1,0 +1,179 @@
+ROUND XII: IMPLEMENTATION AND EVIDENCE AUDIT
+
+Scope: the eight files currently under round_xi in the shared workspace.
+This is a static source/report audit, not a repository-wide search and not a
+new execution of the mathematical test suites. No factor generation, unknown-
+factor processing, recovery implementation, or recovery benchmark was run.
+
+MAIN FINDING
+
+The audited artifacts contain useful implemented mathematical components but
+no function that takes only a semiprime N and returns its unknown factors.
+The requested 100-instance, 1024-bit recovery benchmark therefore has status
+NOT RUN. It is not a result of zero successes out of 100 completed attempts.
+
+The three current script hashes exactly match the hashes in their existing
+results JSON files. That establishes source/report consistency at audit time;
+it is not a new test run or independent attestation of the recorded run.
+
+1. RECURSIVE MOMENT EVALUATOR
+
+Source: round_xi/recursive/verify_recursive_moments.py
+Report: round_xi/recursive/recursive_moment_results.json
+
+Implemented interfaces:
+- Grammar(degree) creates a grammar with a chosen moment degree.
+- Grammar.add(kind,*args) accepts supplied letter, concatenation, repetition,
+  and affine-relabeling descriptions and caches their summaries.
+- Grammar.prefix(index,length) accepts a supplied grammar node and requested
+  prefix length and returns its length, total increment, and moments.
+- MomentAlgebra.weighted_profile(summary,a,q,u,v) accepts an already computed
+  summary, a starting coordinate a, and a starting profile value q. It returns
+  a weighted aggregate of the supplied profile. Its q argument is data, not a
+  quantity derived from an unknown-factor integer N.
+- Grammar.expand is a literal decompressor used for bounded comparisons.
+  The three large constructed examples do not call it.
+
+The bounded interval examples use a=7 and q=-5. They validate a general signed
+profile identity; they are not checks that the profile equals floor(N/x).
+
+Large examples are deliberately described sequences: constant increments,
+odd increments, and Thue-Morse. Their domain lengths are 2^160+23, 2^96, and
+2^80. These are sequence lengths, not sizes of factored RSA moduli. All moments
+of the first two families receive independent closed-form checks. Only pure
+position and first-prefix-power moments of the large Thue-Morse example do;
+the JSON explicitly states that not all of its moments were independently
+checked.
+
+Missing interfaces: an N-only grammar constructor; a certificate that the
+predicted quotient profile equals floor(N/x); a compact verifier of those
+pointwise inequalities; and a complete recovery routine.
+
+2. COMPLEMENTARY-WIDTH OBSERVATIONS
+
+Source: round_xi/joint_errors/verify_joint_observations.py
+Proof: round_xi/joint_errors/joint_observation_theorems.txt
+Report: round_xi/joint_errors/joint_observation_results.json
+
+observations(H,r) returns explicit polynomial rows, reconstruction weights,
+normalizing denominators, and a finite observation matrix. determinant,
+inverse, and matvec are general exact linear-algebra helpers.
+
+main checks H=1..16 and r=1..6. It constructs synthetic input sequences and
+their observations; the shared-nuisance example has its target value 7
+explicitly supplied. The encoded 2^128 nuisance radius is an uncertainty
+parameter, not a modulus whose factors were recovered.
+
+Important implementation/proof distinction: observations(H,r) constructs
+full lists [1]*H and [1]*(H+1), then full polynomial powers. Its actual memory
+and work depend on the numerical value of H. The proof note's more economical
+truncated-minor construction, polynomial in r and the encoded parameters,
+is an analyzed construction, not this full-polynomial verifier's general-H
+implementation. The bounded tests do not validate poly(log H) performance.
+
+The generic interval criterion and joint-error criterion are mathematical
+theorems. The script checks prescribed boxes and nuisance examples; it does
+not provide an N-only observation-acquisition function or a constructor for
+an arithmetic error-correlation certificate.
+
+3. RAMANUJAN PREFIX AUDIT
+
+Source: round_xi/series/verify_ramanujan_prefixes.py
+Proof: round_xi/series/ramanujan_prefix_audit.txt
+Report: round_xi/series/ramanujan_prefix_results.json
+
+divisors_from_supplied_factors(factors) constructs a divisor support from
+factors supplied to it. c_from_supplied_support(index,support,mu) then computes
+a Ramanujan coefficient from that known support and a Mobius table.
+
+main starts from eleven fixed supplied-factor tuples, constructs n as their
+product, and computes the reference sigma(n)/n from the same divisor support.
+The fixtures include 1, primes, prime powers, and composites. The largest n
+is 667, which has 10 bits. The cutoff is Q<=96. This is identity validation
+with known data, not blind recovery from n.
+
+Important implementation/proof distinction: the note also analyzes a direct
+public-input prefix evaluator using gcd-based coefficient evaluation and
+precomputed tables. The current fixture program does not implement that
+path; it uses the supplied divisor support. Nor does it implement a global
+tail evaluator at the precision needed for the factor-sensitive statistic.
+
+4. CLAIM MATRIX
+
+Supported by code and matching records:
+- Exact recursive moment aggregation for supplied grammars.
+- Exact bounded checks of the observation identities, matrix minors, and
+  prescribed uncertainty models.
+- Exact bounded checks of Ramanujan-prefix identities on supplied-factor
+  fixtures.
+- The recorded assertion counts and example families, within their stated
+  scopes.
+
+Not established by these artifacts:
+- An N-only constructor for the required grammar or observations.
+- An arithmetic semantic certificate for a general quotient profile.
+- A general global tail evaluator.
+- A blinded factor-recovery experiment at any cryptographic size.
+- A 100-instance success rate, timeout rate, or factor-recovery runtime.
+- A comparison against GNFS or an L[1/3] baseline.
+- Proof-assistant verification in this audited set of files.
+
+5. SIX-PART COST AUDIT
+
+T_build: the files contain mathematical bounds for local constructions and
+the programs build their supplied structures inside fixed test suites.
+Construction is not separately timed as an arithmetic acquisition stage.
+
+T_setup: factor supports, grammars, and synthetic sequence values are supplied
+or explicitly constructed. The missing N-to-data acquisition is unmeasured.
+
+T_online: local evaluation formulas are implemented, but no per-modulus
+recovery operation exists. Whole-suite elapsed values cannot stand in for
+the runtime of an absent arithmetic constructor or recovery method.
+
+T_verify: existing assertions validate the stated mathematical fixtures.
+Current source hashes match the recorded hashes. This audit did not rerun
+the suites. No end-to-end arithmetic semantic verifier was found.
+
+S_index: proof notes give representation bounds. No peak or resident-memory
+measurements accompany the results; supplied data and interpreter overhead
+must not be omitted from an empirical comparison.
+
+S_peak: not measured in the three result files. Acquisition and semantic-
+verification workspace are also unresolved.
+
+First-answer and amortized recovery costs are unavailable. The recorded
+elapsed_seconds fields are 0.137434 (recursive), 0.232011 (observations), and
+0.833775 (series), each for its fixed validation suite. They are not recovery
+benchmarks and cannot be extrapolated to 1024-bit semiprimes.
+
+6. VALID BENCHMARK STATUS
+
+Requested instances: 100.
+Requested modulus size: 1024 bits, interpreted as the product size.
+Instances generated by this audit: 0.
+Recovery attempts by this audit: 0.
+Eligible N-only recovery entry points in the audited set: 0.
+Recovery successes, failures, timeouts, success rate, per-instance runtime,
+and comparative speedup: NOT MEASURED, not zero.
+
+This conclusion is limited to the audited local artifacts. It does not claim
+that no relevant code exists elsewhere in the user's repositories or chats.
+
+7. NEAREST IMPLEMENTATION OBLIGATION
+
+The most concrete missing component is a public-input producer of either
+(a) a compact arithmetic profile plus its pointwise semantic certificate, or
+(b) actual observations plus a proved joint-error certificate. The local
+aggregate and decoding interfaces can consume such data once provided.
+Another large supplied grammar or supplied-factor identity check would test
+those components again; it would not establish the missing producer.
+
+SOURCE INTEGRITY
+
+verify_recursive_moments.py:
+ed2b0200e4ae7c1b2c4abacd4a33bf59346d04db06d46393116995c4ca679280
+verify_joint_observations.py:
+3894bed8bdf78e5e8f129e932b72acac2ec86dc7470dad39cf3c529c7a21d8a3
+verify_ramanujan_prefixes.py:
+19445165abbec532fdfd37dd0a80e435014c1faab51c286bdc23b9f60af89865

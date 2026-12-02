@@ -1,0 +1,415 @@
+ROUND VIII: SHARP POLYNOMIAL RESIDUAL CERTIFICATES FOR FINITE COUNTS
+
+Scope.  The coordinates in this note are supplied real numbers in [-1,1].
+The computational checks use only fixed rational synthetic supports stated
+in verify_approx.py.  The note supplies no hidden-coordinate evaluator,
+factor-recovery procedure, unknown-target interface, or attack workflow.
+The results are derived here with full proofs; no claim of literature novelty
+is made.  Exact count recovery from supplied accurate moments is conditional
+on acquiring those moments at the stated cost and precision.
+
+1. A SHARP DEFECT-TO-COUNT THEOREM
+
+Let z_1,...,z_C belong to [-1,1], and let
+
+  K = sum_i 1_{z_i>0}.
+
+Suppose a real polynomial R satisfies, on the support under consideration,
+
+  R(z)>0 for z>0, R(z)<0 for z<0, R(0)=0, and |R(z)|<=1.
+
+The sign assertion must have an independent proof.  Define
+
+  H(z) = (1+R(z))/2,
+  A = sum_i H(z_i),
+  q(z) = 1-R(z)^2 = 4H(z)(1-H(z)),
+  D = sum_i q(z_i).
+
+Then 0<=q(z_i)<=1.  If 0<=D<=1, the sharp bound is
+
+  |A-K| <= [1-sqrt(1-D)]/2.                         (1)
+
+In particular D<1 certifies exact rounding of A to K.  Equation (1) is
+stronger than the linear bound |A-K|<=D/2, because
+1-sqrt(1-D)<=D for 0<=D<=1.
+
+Proof.  Put d_i=1-R(z_i)^2.  Sign correctness and the range bound give
+
+  |H(z_i)-1_{z_i>0}| = (1-|R(z_i)|)/2
+                     = [1-sqrt(1-d_i)]/2.           (2)
+
+The equality also holds at a zero coordinate, where both sides equal 1/2.
+Let f(x)=1-sqrt(1-x) on [0,1].  Its derivative is increasing on [0,1).
+For x,y>=0 with x+y<1,
+
+  f(x+y)-f(x) = integral_x^{x+y} f'(t) dt
+             >= integral_0^y f'(t) dt = f(y).
+
+Continuity extends this to x+y=1.  Repeated application gives
+sum_i f(d_i)<=f(sum_i d_i) when D<=1.  The triangle inequality applied
+to (2) proves (1).
+
+Sharpness.  Take R(z)=z, one coordinate -sqrt(1-D), and all remaining
+coordinates -1.  The count is zero, the defect is D, and the aggregate
+error is exactly [1-sqrt(1-D)]/2.  Thus no universally smaller error
+radius is possible using only D and these assumptions.  The construction
+includes D=1 via a zero coordinate.  Rational a in [0,1] gives rational
+sharpness instances with D=1-a^2 and the first coordinate -a.
+
+A cheaper upper envelope is sufficient.  If another polynomial Q satisfies
+1-R(z_i)^2<=Q(z_i) on the supplied support, and E=sum_i Q(z_i)<=1,
+then D<=E and monotonicity in (1) gives
+
+  |A-K| <= [1-sqrt(1-E)]/2.                         (1a)
+
+This can avoid computing R^2 when Q has lower degree or better coefficient
+conditioning.  A certified upper bound for E can replace U in (4).  A
+support-wide proof of the polynomial majorization is part of the certificate.
+
+Full-range extension.  If 0<=D<=C, write j=floor(D) and theta=D-j.
+The same assumptions imply
+
+  |A-K| <= j/2 + [1-sqrt(1-theta)]/2.                (3)
+
+To prove it, maximize sum f(d_i) subject to 0<=d_i<=1 and sum d_i=D.
+If two coordinates are fractional, transfer mass from the smaller to the
+larger until one reaches an endpoint.  The sum of a convex function cannot
+decrease: its derivative at the larger coordinate is at least its derivative
+at the smaller coordinate.  Finitely many such transfers leave j entries
+equal to 1, one equal to theta if theta>0, and all other entries 0.
+This proves (3), which is sharp using j zero coordinates, one coordinate
+-sqrt(1-theta) when theta>0, and remaining coordinates -1.  The case D=C
+has all coordinates zero.  Only D<1 yields the universal half-unit rounding
+guarantee in (1).
+
+2. CERTIFIED APPROXIMATION AND A ROOT-FREE TEST
+
+Suppose Ahat and Dhat have independently certified absolute errors
+
+  |Ahat-A|<=e_A,   |Dhat-D|<=e_D,
+
+where e_A,e_D>=0 include every observation, coefficient, and arithmetic
+error relevant to the computation.  Let U=max(0,Dhat+e_D).  If
+
+  U<1 and 4e_A^2 < 1-U,                             (4)
+
+then nearest-integer rounding of Ahat equals K.
+
+Proof.  The actual D is nonnegative and D<=U.  Bound (1) and monotonicity
+give
+
+  |Ahat-K| <= e_A + [1-sqrt(1-U)]/2 < 1/2.
+
+The final strict inequality is equivalent to 2e_A<sqrt(1-U), or (4).
+All comparisons in (4) can be made with rational arithmetic; no approximate
+square root is needed.  If a claimed error interval makes Dhat+e_D negative,
+the input claims are inconsistent with the mathematical assumptions; taking
+the maximum is not a substitute for valid error certification.
+
+The allowable error in Ahat is sqrt(1-U)/2.  The previous linear envelope
+would permit only (1-U)/2.  This improvement is an improvement to estimator
+precision.  Certification of U<1 still requires defect error below the
+defect slack.  It does not remove the high-precision requirement on D.
+
+Zero coordinates.  A zero coordinate with R(0)=0 contributes 1 to D, so the
+strict test fails.  If zeros are separately counted and removed, apply the
+theorem to the remaining support.  This is a condition, not an implicit
+procedure for discovering zeros of an unavailable support.
+
+3. FIRST TWO MOMENTS: DIFFERENT PRECISION FOR DIFFERENT OBSERVATIONS
+
+For R(z)=z, define normalized moments mu_j=C^{-1} sum_i z_i^j.  Then
+
+  A=C(1+mu_1)/2,   D=C(1-mu_2).
+
+Suppose |muhat_1-mu_1|<=delta_1 and
+|muhat_2-mu_2|<=delta_2.  Exact arithmetic gives
+
+  Ahat=C(1+muhat_1)/2,   Dhat=C(1-muhat_2),
+  e_A=C delta_1/2,       e_D=C delta_2.
+
+Consequently the explicit sufficient certificate is
+
+  C(1-muhat_2) + C delta_2 + C^2 delta_1^2 < 1.      (5)
+
+Under valid moment-error claims the first two terms form a nonnegative
+upper bound for D, so (5) also implies U<1.  The crucial distinction is
+quadratic sensitivity to the first-moment error in this certificate and
+linear sensitivity to the second-moment error.
+
+Executed fixed support.  Let C=1024, B=2^110,
+
+  z_0 = sigma*2^-40, where sigma is either -1 or +1,
+  z_i = s_i(1-i/B), 1<=i<=1023,
+  s_i = -1 when 3 divides i, and +1 otherwise.
+
+These are the explicit coordinates from the preceding round.  The count is
+682 for sigma=-1 and 683 for sigma=+1.  Exact summation gives
+
+  A = 682 + 1/2 + sigma*2^-41 - 86955/B,
+  D = 1 - 2^-80 + 1047552/B
+      - (1023*1024*2047/6)/B^2,
+
+and
+
+  1-D > (1-2^-10)2^-80.
+
+The executed checks show that EVERY observation error satisfying
+
+  delta_1 = 2^-51,    delta_2 = 2^-94
+
+is covered by (5), for both values of sigma.  It is enough to check the
+worst upper error in Dhat, since the bound on Ahat is already two-sided.
+Indeed, the worst robust left-hand-side excess over D is
+
+  2C delta_2 + C^2 delta_1^2 = 2^-83 + 2^-82,
+
+strictly below the displayed defect slack.  Four exact error corners per
+sigma were also checked.  The two moment accuracies differ by 43 binary
+places.  The second moment still requires the finer precision, so this is
+not a 43-bit reduction in the precision of every required observation.
+
+4. THE MAJORITY ESTIMATOR HAS A BETTER POLYNOMIAL DEFECT
+
+Let B_m be the degree-(2m+1) binomial-majority estimator used previously,
+and put R_m=2B_m-1.  With
+
+  a_j=binom(2j,j)/4^j,
+
+it has the exact representation
+
+  R_m(z)=z sum_{j=0}^m a_j(1-z^2)^j.                (6)
+
+Write alpha_m=(2m+1)a_m.  Differentiation of (6), using
+2(j+1)a_{j+1}=(2j+1)a_j, telescopes to
+
+  R'_m(z)=alpha_m(1-z^2)^m.
+
+Together with R_m(0)=0 and R_m(1)=1, this proves that R_m is odd,
+sign-correct on [-1,1], and takes values in [-1,1].  It also identifies
+(6) with 2B_m-1 from the preceding derivative formula.
+
+The following pointwise comparison holds on [-1,1]:
+
+  0 <= 1-R_m(z)^2 <= (1-z^2)^(m+1).                (7)
+
+Proof.  It is equality for m=0.  Suppose m>=1 and z is in [0,1].  Set
+
+  G(z)=R_m(z)^2 - 1 + (1-z^2)^(m+1).
+
+We have G(0)=G(1)=0 and
+
+  G'(z)=2(1-z^2)^m [alpha_m R_m(z)-(m+1)z].
+
+The quotient R_m(z)/z is strictly decreasing for z in (0,1): it equals
+alpha_m times the average of the strictly decreasing function
+(1-t^2)^m over [0,z].  Its limit at zero is alpha_m, and its value at
+one is 1.  Also
+
+  alpha_m^2 > m+1 and alpha_m < m+1  (m>=1).
+
+For the first inequality, alpha_0=1 and
+
+  [alpha_{m+1}^2/(m+2)] / [alpha_m^2/(m+1)]
+   = (2m+3)^2/[4(m+1)(m+2)] > 1.
+
+For the second, alpha_0/(0+1)=1 and
+
+  [alpha_{m+1}/(m+2)] / [alpha_m/(m+1)]
+   = (2m+3)/(2m+4) < 1.
+
+Thus alpha_m R_m(z)/z-(m+1) decreases through zero exactly once.
+The derivative of G is positive before that crossing and negative after.
+Since both endpoint values are zero, G>=0 throughout.  Evenness extends
+this to negative z.  The other half of (7) follows from |R_m|<=1.
+
+For the same estimator A_m=sum_i B_m(z_i), define
+
+  D_m=sum_i [1-R_m(z_i)^2],
+  E_m=sum_i (1-z_i^2)^(m+1).
+
+Then D_m<=E_m.  The earlier result was |A_m-K|<=E_m/2.  The new
+observable D_m gives the sharper radius (1) whenever D_m<=1, and can
+certify when E_m>=1.  The cost changes: B_m has degree 2m+1, the earlier
+envelope has degree 2m+2, and the new defect has degree 4m+2.
+
+There is also an improvement at the SAME degree as the previous envelope:
+the proved inequality (7) and (1a) imply
+
+  |A_m-K| <= [1-sqrt(1-E_m)]/2  when E_m<=1.         (7a)
+
+This needs only moments through degree 2m+2, exactly as the preceding
+envelope certificate did.  It improves the error radius and the robust
+estimator-error allowance without adding higher moments.  Its strict
+zero-noise threshold E_m<1 is unchanged.  The higher-degree D_m is an
+optional stronger observed certificate, useful if the cheaper E_m does
+not pass or does not leave sufficient slack.
+
+Executed example.  With z_1=13/25, z_2=53/100, and m=1,
+
+  A_1 = 1372103/800000 = 1.71512875,
+  E_1 = 104942097/100000000 = 1.04942097,
+  D_1 = 3908490849207/4000000000000 = 0.97712271230175.
+
+The E_1<1 test fails and the D_1<1 test succeeds.  The count is 2.
+The new test uses moments through degree 6; the earlier envelope used
+degree 4.  This is an explicit information-versus-certificate tradeoff.
+The finite computation is a check of the theorem, not a replacement for
+the continuum proof of (7).
+
+5. COEFFICIENTS, MOMENTS, AND THE FULL COST
+
+If R has degree d, then A uses moments through degree d, and D uses
+moments through degree 2d.  Squaring the coefficient list takes O(d^2)
+rational operations by ordinary convolution; contracting either polynomial
+against supplied moments takes O(d) rational operations.  These are
+arithmetic-operation counts, not unit-cost bit bounds.  The acquisition of
+the moments is a separate obligation.
+
+For the specific R_m, all coefficients have denominator dividing 4^m.
+This follows from (6), since each summand's denominator divides 4^m.
+The signs of its nonzero power-basis coefficients alternate, so its exact
+coefficient l1 norm is
+
+  W_m = sum_{j=0}^m a_j*2^j
+      = sum_{j=0}^m binom(2j,j)/2^j
+      <= 2^(m+1)-1.                                (8)
+
+The coefficients of R_m^2 also alternate without cancellation between
+terms contributing to the same power, hence ||R_m^2||_1=W_m^2.
+Coefficients of R_m have O(m) bits after a common denominator is used;
+coefficients of R_m^2 have the same O(m) bit order.  Formula (6) and a
+convolution construct them in O(m^2) rational operations.  This does not
+make their conditioning constant: W_m can grow exponentially in m.
+
+Assume normalized odd moments used in Ahat have absolute error at most
+delta_odd, normalized even moments used in Dhat have error at most
+delta_even, and mu_0=1 is exact.  With exact coefficient/arithmetic
+handling,
+
+  e_A <= C W_m delta_odd / 2,
+  e_D <= C W_m^2 delta_even.
+
+Therefore a sufficient robust certificate is
+
+  Dhat + C W_m^2 delta_even
+       + C^2 W_m^2 delta_odd^2 < 1.                 (9)
+
+Any separately incurred rounding or coefficient error must first be
+added to e_A or e_D in (4); it must not be silently omitted from (9).
+For instance, to reserve a true defect slack s=1-D>0, budgets of order
+delta_even=s/(C W_m^2) and delta_odd=sqrt(s)/(C W_m)
+are relevant up to strict constants and observation uncertainty.  A
+worst-gap estimate for E_m does not assert that an actual observed D_m
+has large slack.  Its measured or otherwise certified value matters.
+
+For the cheaper SAME-DEGREE refinement (7a), the polynomial
+(1-z^2)^(m+1) has nonconstant coefficient l1 norm 2^(m+1)-1.  Hence
+even-moment errors at most delta_even give an envelope error at most
+C(2^(m+1)-1)delta_even, and the sufficient robust certificate is
+
+  Ehat + C(2^(m+1)-1)delta_even
+       + C^2 W_m^2 delta_odd^2 < 1.                 (9a)
+
+It uses odd moments through degree 2m+1 and even moments through degree
+2m+2.  Compared with computing D_m, the cheaper envelope trades a larger
+observed bound for lower degree and, in general, smaller raw coefficient
+error amplification.  Exact tests include both options; neither has been
+declared universally cheaper after precision is included.
+
+Acquisition from explicit rational coordinates.  If all z_i=x_i/B have
+a supplied common denominator with bit length L, raw moments through
+degree n can be formed by enumerating the C points and their successive
+powers.  This takes O(Cn) arithmetic operations.  Numerators and the
+denominators C B^j have O(log C+nL) bits, so arithmetic cost grows with
+these bit lengths.  If inputs instead have arbitrary denominators of at
+most b bits, a common denominator can have O(Cb) bits; using it may
+increase this bound accordingly.  One must also charge input reading and
+any common-denominator construction.  These facts rule out treating
+supplied high-precision moments as a free oracle or as automatically
+obtainable in logarithmic time.
+
+6. AN OVERSHOOT-SAFE RESIDUAL FOR THE LEGENDRE ESTIMATOR
+
+The preceding Legendre estimator can overshoot [0,1].  Its R=2H-1 need
+not satisfy |R|<=1, so a signed sum of 1-R^2 is not a valid nonnegative
+defect.  It must not be inserted into (1).
+
+There is an alternative for ANY sign-correct real polynomial R, without
+the range bound.  Set
+
+  A=sum_i (1+R(z_i))/2,
+  V=sum_i [1-R(z_i)^2]^2.
+
+For every point, sign correctness gives
+
+  |H(z_i)-1_{z_i>0}| = |1-|R(z_i)||/2
+    = |1-R(z_i)^2|/[2(1+|R(z_i)|)]
+    <= |1-R(z_i)^2|/2.
+
+Summation and Cauchy--Schwarz yield
+
+  |A-K| <= sqrt(C V)/2.                             (10)
+
+Thus C V<1 suffices for exact rounding.  With |Ahat-A|<=e_A and a
+certified upper bound V<=U_V, a root-free robust condition is
+
+  0<=e_A<1/2 and C U_V < (1-2e_A)^2.                (11)
+
+Here U_V must be nonnegative.  A certified uniform lower bound
+|R(z_i)|>=rho>=0 improves (10) to sqrt(C V)/[2(1+rho)]; the same proof
+applies.  A small V alone does not prove sign correctness.
+
+The polynomial for V has degree 4d when R has degree d.  Constructing it
+by two convolutions costs O(d^2) rational operations; moment contraction
+is O(d), with precision charged using its actual coefficient norm.
+
+Executed Legendre comparison.  Use the preceding round's supplied points
+
+  z_i = sign_i*(2049+i)/4096, i=0,...,1023,
+  sign_i=-1 for i<341, and +1 otherwise.
+
+The count is 683.  The previous Legendre polynomial has gamma=1/2,
+t=1/3, and pointwise H-error at most eps=3^(-(k+1)).  For every k>=0
+here eps<1/2, which independently proves the required sign correctness
+of R=2H-1 on this support.  At k=5 the estimator has degree 11 and
+
+  C V = 0.6351030915200112... < 1,
+  |A-683| = 0.08065341616796246... .
+
+Exact rational inequalities, direct summation, and contraction against
+raw moments through degree 44 were all checked.  The uniform aggregate
+error bound at k=5 is 1024/729>1/2, so it does not itself certify.
+The uniform half-unit bound first succeeds at k=6, degree 13.  The
+preceding round chose k=7, degree 15, for a quarter-unit margin.
+
+This comparison lowers the ESTIMATOR degree on this particular support,
+but raises the largest needed MOMENT degree to 44.  It is not an overall
+moment-complexity improvement over uniform degree 13.  It demonstrates
+how an observed residual can certify an estimator even when its coarse
+worst-gap bound cannot.  It establishes no improved worst-gap theorem.
+
+7. NECESSARY LIMITATIONS
+
+Sign certification cannot be dropped.  For two coordinates z_1=z_2=1,
+choose R(z)=-z.  Then D=V=0 and A=0, but K=2.  A perfect square-residual
+test by itself can be perfectly wrong about the desired sign.
+
+Support and precision cannot be dropped.  All statements are conditional
+on their domain/range/sign assumptions and on certified moment errors.
+The explicit checks have their coordinate data available.  Counting
+those explicit signs directly is already possible; the purpose of the
+checks is to verify polynomial identities and conditional certificates,
+not to claim that a difficult unavailable coordinate set has been found.
+
+Small observed defect is data dependent.  It may be much better than a
+bound expressed only in the minimum gap gamma, but no theorem here says
+that this happens uniformly for arbitrary gapped supports.  For example,
+if every point lies near the smallest permitted |z|, the total defect can
+remain large.  Moment precision, coefficient growth, degree, and acquisition
+are all parts of the computational obligation.
+
+Reproducibility.  Run verify_approx.py with Python 3.  It uses only the
+standard library, executes bounded exact-rational checks, and writes
+results.json beside itself.  Decimal fields are display aids only.  Every
+certificate and equality in the checks is evaluated using Fraction.

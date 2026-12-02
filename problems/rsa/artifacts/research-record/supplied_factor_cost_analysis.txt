@@ -1,0 +1,68 @@
+SUPPLIED-FACTOR COST ANALYSIS
+
+Result
+For all five previously generated 1024-bit products, fixed interleaving of
+the scans M=1,15,35 would take exactly 3*C-2 square-candidate tests, where C
+is the ordinary Fermat count. The M=1 branch wins in every case.
+
+This is an exact calculation using the already-known generation answers.
+No N-only recovery experiment ran. The proposed bounded experiment's script
+creation was aborted before dispatch; that response gave no stated reason.
+
+Count theorem
+Assume N=pq with distinct odd primes and positive odd M coprime to N.
+The modeled scan tests every integer x starting at ceil(sqrt(M*N)),
+checks x^2-M*N=y^2, and accepts only a proper gcd(x-y,N).
+
+Its first successful candidate is
+
+  x_M = min_{a|M, a>0} [a*p+(M/a)*q]/2,
+
+so its exact number of square tests is
+
+  C_M = x_M-ceil(sqrt(M*N))+1.
+
+Proof: a square identity gives positive odd factors u=x-y, v=x+y of M*N.
+A proper gcd occurs exactly when p,q occupy opposite factors. All such
+pairs have the form a*p and (M/a)*q, allowing exchange of sides. Conversely,
+each such pair gives an integer x,y and a proper gcd. Taking the minimum
+gives the first successful x; AM-GM puts it above the scan's starting root.
+For M=1, C=(p+q)/2-ceil(sqrt(N))+1.
+
+If k scans are visited in fixed order, one candidate per visit, branch j's
+success occurs at position k*(C_j-1)+j in the uninterrupted schedule. Thus
+
+  C_total = min_j [k*(C_j-1)+j].
+
+This counts all failed candidates and candidates with trivial gcds.
+
+Computed results
+Case  floor(log2 C_1)  floor(log2 C_total)  Winning M
+01          498                499              1
+02          502                503              1
+03          496                498              1
+04          504                506              1
+05          503                504              1
+
+An exponent e means 2^e <= count < 2^(e+1). Exact decimal counts are in
+supplied_factor_cost_counts.json.
+
+Decision and scope
+The proposed fixed interleaving provides no improvement on these five cases.
+It should not be presented as collective sharing of search work. The next
+relevant mathematical question is whether collective evaluation can reduce
+total candidate work while preserving coverage.
+
+This result concerns only these multipliers, visitation order, and unfiltered
+scan. It makes no claim about every multiplier choice, aggregate collision
+methods, or average behavior across an input population.
+
+Evidence and costs
+Integer arithmetic computed the counts from supplied answers and checked
+p*q=N and product width. The formulas received independent analytical review;
+no proof-assistant verification is claimed.
+
+Counts exclude setup, operand-dependent square-test costs, gcd work,
+verification, and memory. They are not elapsed-time estimates. The six
+end-to-end recovery costs, first-answer cost, and amortized cost remain
+unmeasured. Generator-known answers have not been relabeled as recoveries.

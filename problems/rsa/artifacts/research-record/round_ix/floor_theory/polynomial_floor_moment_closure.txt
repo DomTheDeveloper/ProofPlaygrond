@@ -1,0 +1,405 @@
+ROUND IX: EUCLIDEAN CLOSURE OF POLYNOMIAL AFFINE-FLOOR MOMENTS
+
+Status and scope
+This is a proof-only analytical note. No implementation or automated verifier
+was run for this task. The small examples below are hand-worked checks, not
+executed experiments. No literature-novelty or proof-assistant verification
+claim is made. The note evaluates supplied affine-floor expressions; it does
+not construct a global hyperbola cover or an unknown-factor recovery routine.
+
+MAIN RESULT
+For every fixed nonnegative integer degree D, all mixed moments
+
+  M[u,v](n,m,a,b) = sum_{i=0}^{n-1} i^u floor((a*i+b)/m)^v,
+  u,v>=0, u+v<=D,
+
+close under a single Euclidean descent in the modulus. An equivalent basis of
+mixed binomial moments has integer transformation coefficients throughout.
+The number of stored moment entries is (D+1)(D+2)/2. At fixed D the safe
+schoolbook bit bound is O_D(B^3), where B bounds the input bit lengths.
+Neither increasing the polynomial weight nor changing this basis supplies
+the missing global coverage construction.
+
+1. DEFINITIONS AND CONVENTIONS
+
+Let n>=0 and m>0 be integers, and let a,b be arbitrary signed integers.
+Put y_i=floor((a*i+b)/m) for 0<=i<n. The zeroth power of every integer,
+including zero, is 1. Empty sums are zero.
+
+For an integer z and integer k>=0, define the generalized binomial
+
+  binom(z,k) = z(z-1)...(z-k+1)/k!,  binom(z,0)=1.
+
+This is an integer even when z<0: in that case
+
+  binom(z,k)=(-1)^k binom(k-z-1,k).
+
+Define mixed binomial moments
+
+  B[u,v](n,m,a,b)=sum_{i=0}^{n-1} binom(i,u) binom(y_i,v).
+
+The pure index moments are direct:
+
+  B[u,0]=binom(n,u+1).
+
+This is the finite hockey-stick identity, obtained by telescoping Pascal's
+identity binom(i+1,u+1)-binom(i,u+1)=binom(i,u).
+
+2. AUDIT OF THE PREVIOUS THREE-MOMENT RECURRENCE
+
+Write a=qa*m+a0 and b=qb*m+b0, with 0<=a0,b0<m. Let z_i be the
+normalized floor floor((a0*i+b0)/m), and let Z0=sum z_i,
+Z1=sum i*z_i, Z2=sum z_i^2. Set
+
+  P1=n(n-1)/2, P2=n(n-1)(2n-1)/6.
+
+Expanding y_i=qa*i+qb+z_i proves
+
+  F0=qa*P1+qb*n+Z0,
+  F1=qa*P2+qb*P1+Z1,
+  F2=qa^2*P2+2*qa*qb*P1+qb^2*n
+       +2*qa*Z1+2*qb*Z0+Z2.
+
+These identities are correct for signed a and b because qa and qb use floor
+division. If n=0 or a0=0, all normalized positive-value moments vanish.
+
+For a0>0, write a0*n+b0=m*h+beta, 0<=beta<m. If h=0, again the
+normalized positive-value moments vanish. Otherwise define
+
+  r_t=floor((m*t+beta)/a0), 0<=t<h,
+  R0=sum r_t, R1=sum t*r_t, R2=sum r_t^2.
+
+The correct reciprocity formulas are
+
+  Z0=R0,
+  Z1=((2*n-1)*R0-R2)/2,
+  Z2=(2*h-1)*R0-2*R1.
+
+Proof of the layer count. For j=h-t, the indices with z_i>=j are exactly
+the suffix beginning at ceil((m*j-b0)/a0). Its length is
+
+  n-ceil((m*(h-t)-b0)/a0)
+   = floor((m*t+beta)/a0)=r_t.
+
+The suffix can be empty. In particular, h can exceed the largest z_i by
+one, but the corresponding top layer has r_0=0 and causes no exception.
+For nonempty or empty suffixes alike, the sum of index labels is
+r_t(2*n-r_t-1)/2. Counting layers gives Z0 and Z1. The identity
+z^2=sum_{j=1}^z(2*j-1) gives Z2. The numerator defining Z1 is even
+because it is twice a sum of integer index labels.
+
+The three-moment recurrence therefore passes an independent algebraic audit.
+
+3. CLOSURE IN THE ORDINARY POWER BASIS
+
+For u>=0 let P_u(X) denote the polynomial whose value at a nonnegative
+integer X is sum_{i=0}^{X-1} i^u. Its degree is u+1. For normalized
+floors and v>=1, the layer identity is
+
+  M[u,v] = sum_{t=0}^{h-1}
+     ((h-t)^v-(h-t-1)^v) * (P_u(n)-P_u(n-r_t)).       (1)
+
+The first factor has degree v-1 in t. The second is a polynomial in r_t
+of degree at most u+1 and has zero constant term. Their product therefore
+has total degree at most u+v in (t,r_t). Thus every moment on the right
+has the form M[s,j] at the reciprocal parameters (h,a0,m,beta), with
+s+j<=u+v. No higher total degree is introduced.
+
+Signed normalization also preserves total degree. Explicitly,
+
+  M[u,v](original)
+   = sum_{j=0}^v sum_{k=0}^{v-j}
+       binom(v,j) binom(v-j,k) qa^k qb^(v-j-k)
+       M[u+k,j](normalized).                         (2)
+
+Here u+k+j<=u+v. Equations (1) and (2), plus direct pure-index moments,
+already prove fixed-degree closure.
+
+A uniform denominator in this basis
+Define the integers S(u,j) by S(0,0)=1, S(u,0)=0 for u>0, and
+S(u+1,j)=j*S(u,j)+S(u,j-1). Induction gives
+
+  X^u=sum_{j=0}^u j!*S(u,j)*binom(X,j).
+
+Telescoping then gives
+
+  P_u(X)=sum_{j=0}^u j!*S(u,j)*binom(X,j+1).
+
+Consequently every coefficient of P_u, for u<=D, has denominator dividing
+Delta_D=(D+1)!. Multiplying (1) by Delta_D allows an integer numerator
+to be formed and divided exactly by Delta_D at that level. One does not
+need to carry a product of these denominators down the Euclidean chain.
+The next section gives an integer-coefficient basis that avoids even these
+rational transformation coefficients.
+
+4. EXPLICIT INTEGER RECIPROCITY IN THE BINOMIAL BASIS
+
+Let B'[s,j] denote the binomial moments at reciprocal parameters
+(h,a0,m,beta), hence of r_t. For v>=1,
+
+  B[u,v](normalized)
+   = sum_{s=0}^{v-1} sum_{j=1}^{u+1}
+       (-1)^(s+j+1)
+       binom(h-s-1, v-1-s)
+       binom(n-j, u+1-j)
+       B'[s,j].                                     (3)
+
+Every coefficient is an integer. Every required child entry satisfies
+s+j<=u+v. The formula remains valid when a binomial coefficient's top
+argument is negative; generalized binomials are required there.
+
+Proof. For v>=1, hockey-stick summation gives
+
+  binom(z_i,v)=sum_{j=1}^{z_i} binom(j-1,v-1).
+
+Use the same horizontal layers as in Section 2. The weighted suffix sum is
+
+  sum_{i=n-r}^{n-1} binom(i,u)
+   =binom(n,u+1)-binom(n-r,u+1).
+
+Therefore
+
+  B[u,v](normalized)=sum_t binom(h-t-1,v-1)
+       *[binom(n,u+1)-binom(n-r_t,u+1)].              (4)
+
+For a polynomial f, its finite Newton expansion is
+
+  f(X)=sum_k (Delta^k f)(0) binom(X,k),
+  Delta f(X)=f(X+1)-f(X).
+
+This follows from Delta binom(X,k)=binom(X,k-1), or by induction on
+the degree. Applying Pascal's identity to the factors in (4) gives
+
+  binom(h-t-1,v-1)
+   =sum_{s=0}^{v-1} (-1)^s
+       binom(h-s-1,v-1-s) binom(t,s),
+
+  binom(n,u+1)-binom(n-r,u+1)
+   =sum_{j=1}^{u+1} (-1)^(j+1)
+       binom(n-j,u+1-j) binom(r,j).
+
+Multiply these expansions and sum over t to obtain (3).
+
+5. INTEGER SIGNED NORMALIZATION
+
+Generalized Vandermonde gives
+
+  binom(qa*i+qb+z_i,v)
+   =sum_{j=0}^v binom(z_i,j) binom(qa*i+qb,v-j).
+
+For u,w>=0 define integer Newton coefficients
+
+  C[u,w,k](qa,qb)
+   =sum_{t=0}^k (-1)^(k-t) binom(k,t)
+        binom(t,u) binom(qa*t+qb,w).
+
+These vanish for k<u and for k>u+w. The first fact follows because
+binom(t,u)=0 when 0<=t<u. The second follows because the underlying
+polynomial has degree at most u+w. Thus
+
+  B[u,v](original)
+   =sum_{j=0}^v sum_{k=u}^{u+v-j}
+        C[u,v-j,k](qa,qb) * B[k,j](normalized).        (5)
+
+Again all coefficients are integers and k+j<=u+v.
+
+Generalized Vandermonde is valid for negative qa*i+qb as well: both sides
+are polynomials in the two summands, and the identity on nonnegative
+integer arguments extends to the polynomial identity. The generalized
+binomial evaluation itself uses exact integer division by a factorial;
+the claim here is integer transformation coefficients, not an absence
+of integer divisions from the arithmetic.
+
+At normalized base cases n=0, a0=0, or h=0, all B[u,v] with v>0
+vanish. The entries B[u,0]=binom(n,u+1) remain available directly.
+If D=0 the only requested entry is B[0,0]=n, so no descent is needed.
+
+6. EXPLICIT DEGREE-THREE EXTENSION
+
+Write Z and R for normalized and reciprocal binomial moments. The lower
+degree identities are
+
+  Z[0,1]=R[0,1],
+  Z[1,1]=(n-1)R[0,1]-R[0,2],
+  Z[0,2]=(h-1)R[0,1]-R[1,1].
+
+The three new mixed entries at total degree three are
+
+  Z[2,1]=binom(n-1,2)R[0,1]-(n-2)R[0,2]+R[0,3],
+
+  Z[1,2]=(h-1)(n-1)R[0,1]-(h-1)R[0,2]
+          -(n-1)R[1,1]+R[1,2],
+
+  Z[0,3]=binom(h-1,2)R[0,1]-(h-2)R[1,1]+R[2,1].
+
+The previous ordinary three moments are recovered by
+
+  F0=B[0,1], F1=B[1,1], F2=2B[0,2]+B[0,1].
+
+For the new entries,
+
+  M[2,1]=2B[2,1]+B[1,1],
+  M[1,2]=2B[1,2]+B[1,1],
+  M[0,3]=6B[0,3]+6B[0,2]+B[0,1].
+
+More generally the Stirling expansion in Section 3 converts the complete
+binomial vector to the complete power vector with integer coefficients:
+
+  M[u,v]=sum_{r=0}^u sum_{s=0}^v
+      r!*s!*S(u,r)*S(v,s)*B[r,s].
+
+7. HAND-WORKED EXAMPLES; NO EXECUTED TESTS
+
+Example A. n=5,m=7,a=3,b=2 gives y=(0,0,1,1,2), h=2,beta=3,
+and r=(1,3). The child binomial entries are
+
+  R[0,1]=4, R[1,1]=3, R[0,2]=3,
+  R[2,1]=0, R[1,2]=3, R[0,3]=1.
+
+The formulas give
+
+  B[0,1]=4, B[1,1]=13, B[0,2]=1,
+  B[2,1]=16, B[1,2]=4, B[0,3]=0.
+
+Direct hand summation gives the same entries. In the ordinary power basis,
+
+  M[2,1]=45, M[1,2]=21, M[0,3]=10.
+
+For instance M[2,1]=4+9+32=45 and also 2*16+13=45.
+
+Example B. n=4,m=2,a=-1,b=0 gives y=(0,-1,-1,-2). Normalization has
+qa=-1,a0=1,qb=b0=0 and z=(0,0,1,1). Thus (Z0,Z1,Z2)=(2,5,2),
+and (P1,P2)=(6,14). The audited formulas give
+
+  F0=-4, F1=-9, F2=6.
+
+The generalized binomial sum B[0,2] is 0+1+1+3=5. Equivalently,
+binom(z-i,2)=binom(z,2)-i*z+binom(i,2)+i, so its sum is
+0-5+4+6=5. This checks the signed normalization convention by hand.
+
+8. BIT LENGTH, ARITHMETIC COUNT, AND SPACE
+
+Let B>=1 bound the binary lengths of n,m,|a|,|b|, including a harmless
+constant for signs and zero. Let D be an explicit degree parameter.
+
+Descent length. Every reciprocal step replaces m by a0<m. After the
+next normalization, the sequence is the ordinary Euclidean remainder
+sequence. In at most two successive positive remainders the modulus
+halves: if a0<=m/2 this is immediate; otherwise m mod a0=m-a0<m/2.
+Hence there are O(B+1) levels. Also h<=n, and all subsequent parameters
+have O(B) bits.
+
+Moment sizes. For the original inputs,
+
+  |y_i| <= (|a|n+|b|)/m+1 <= 2^{O(B)}.
+
+The mixed power moments of total degree at most D have
+O((D+1)B) bits. Generalized binomial moments and coefficient construction
+can add O(D log(D+2)) bits. A safe common operand bound is
+
+  K=O((D+1)(B+log(D+2))).
+
+Integer coefficient sizes. In (3), both factors are generalized binomials
+of degree at most D in O(B)-bit integers. In (5), C is a kth finite
+difference of values on 0,...,k, k<=D. A finite difference increases an
+absolute value bound by at most 2^k. These observations prove the same
+O(K)-bit bound for transformation coefficients and partial sums.
+The Stirling conversion coefficients have O(D log(D+2)) bits.
+
+Scalar operation count. There are (D+1)(D+2)/2 moment entries.
+The reciprocity contractions (3) contain exactly
+
+  sum_{u+v<=D, v>=1}(u+1)v = binom(D+3,4)
+
+terms. Ordinary-power normalization (2) contains at most binom(D+4,4)
+terms. For integer binomial normalization, compute a finite-difference
+table for each pair (u,w), u+w<=D, then reuse it for every j with
+u+w+j<=D. Using naive exact generalized-binomial evaluations and
+finite differences costs O((D+1)^4) scalar integer operations per level.
+Reciprocity and the final Stirling conversion fit that bound as well.
+
+Safe bit bound. Schoolbook multiplication and division on K-bit integers
+cost O(K^2). Including coefficient construction gives the conservative
+bound
+
+  O((D+1)^6 (B+1) (B+log(D+2))^2)
+
+bit operations. In particular, for every fixed D this is O_D(B^3).
+This is a safe upper bound, not an optimized multiplication bound or an
+implementation benchmark. It is polynomial in D as well, but D must
+not be hidden in a claimed fixed-degree constant when D grows.
+
+Space. Store only Euclidean parameters during the descent. Their stack
+uses O(B^2) bits. Construct transformation coefficients while unwinding,
+retaining child and parent moment vectors and reusing a finite-difference
+workspace. This schedule uses O((D+1)^2 K) further arithmetic bits.
+Thus a constructive peak arithmetic-storage bound is
+
+  O(B^2+(D+1)^3(B+log(D+2))).
+
+A less careful recursion that stores coefficient workspaces at every
+level has a larger bound. No runtime implementation was supplied or
+benchmarked in this analytical task.
+
+9. APPLICATION TO ALL FIXED POLYNOMIAL WEIGHTS
+
+Any polynomial in (i,y_i) of total degree at most D is a linear
+combination of the moments above. For a supplied certificate
+
+  floor(n/x)=floor((c-a*x)/b), 1<=L<=x<=U, n>=1, b>0,
+
+substitute x=L+i. Every fixed polynomial weight can therefore be summed
+over that supplied patch using the same degree-appropriate vector.
+Input weight coefficients, their denominators, and their bit lengths
+must be charged separately.
+
+For an integer s>=0, put
+
+  A_s(n)=sum_{x=1}^n x^s floor(n/x),
+  Q_s(t)=sum_{x=1}^t x^s.
+
+Here Q_s is the usual degree-(s+1) polynomial; Q_0(t)=t. With
+h=floor(sqrt(n)) and q_i=floor(n/i), splitting the lattice region gives
+
+  A_s(n)=sum_{i=1}^h [i^s*q_i+Q_s(q_i)]-h*Q_s(h).
+
+Every point under xy<=n has x<=h or y<=h; the subtracted term is the
+weighted overlap of the h by h square. On an affine patch, its summand
+has total degree at most s+1 in (i,q_i), so D=s+1 suffices. This
+unifies all fixed polynomial weights instead of requiring a separate
+reciprocity derivation for each weight.
+
+Interchanging finite sums also gives
+
+  A_s(n)-A_s(n-1)=sum_{d|n} d^s.
+
+This identity specifies the resulting arithmetic observable. The local
+closure theorem does not by itself make the global observable cheap.
+
+10. COST LEDGER AND LIMITATIONS
+
+T_build: degree-dependent integer coefficient tables; no global index.
+T_setup: obtain and certify affine parameters and interval endpoints.
+         This acquisition/coverage work is outside the local recurrence.
+T_online: the bound in Section 8 for the supplied patch, including its
+          degree, parameter sizes, and local coefficient construction.
+T_verify: independent exact evaluation has the same local upper bound;
+          validity and completeness of all interval certificates must
+          also be established. No automated verification was run here.
+S_index: no persistent global index is required by the local theorem.
+S_peak: the arithmetic-storage bound in Section 8, plus any external
+        coverage, acquisition, or input-weight data.
+First answer: includes T_build, T_setup, T_online, and required verification.
+Amortization: reuse must identify the same coefficients/parameters; no
+             unrelated-input reuse is assumed.
+
+The representation contains Theta(D^2) scalar moment entries. A claim
+about all fixed degrees is not a claim that unbounded degree is free.
+The formulas concern affine floors. They do not evaluate floors of
+arbitrary curved polynomials by the same Euclidean descent.
+
+Most importantly, changing the polynomial weight leaves the geometric
+certificate intervals unchanged. The preceding round's lower bound on
+explicit coverage by its affine patches therefore still applies to an
+evaluation that uses that same coverage model. The present result is a
+general local arithmetic theorem, with no new global coverage theorem.

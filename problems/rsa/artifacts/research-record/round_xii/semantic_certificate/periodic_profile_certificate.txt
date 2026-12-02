@@ -1,0 +1,251 @@
+EXACT CERTIFICATES FOR SUPPLIED PERIODIC INTEGER PROFILES
+
+Status: complete analytical proof and executed exact bounded verification.
+No proof-assistant verification is claimed here.
+The parent independently checked the two slack polynomials, interval ranges,
+vertex rule, and edge cases. No novelty claim is made for quadratic extrema.
+
+1. INPUT AND PRECISE SCOPE
+
+Supply integers N>=0, c>=1, Q, a nonempty explicit integer base word
+  w=(w_0,...,w_(m-1)), m>=1,
+a repetition count K>=0 encoded in binary, and a trailing length 0<=R<m.
+The represented increment word consists of K complete copies of w followed
+by its first R letters. Its length is L=mK+R.
+
+Let S_i be the sum of increments preceding coordinate i, with S_0=0.
+The supplied quotient prediction is
+  x_i=c+i, q_i=Q-S_i, 0<=i<L.
+
+The task is to certify that this supplied prediction equals floor(N/x_i)
+at every represented coordinate. It is not to construct the word from N,
+search for factors, or solve a cryptographic instance. The base word is
+explicit input; its m entries and their bits must be charged.
+
+2. REDUCTION TO TWO QUADRATICS PER BASE POSITION
+
+Put
+  s=sum_(j=0)^(m-1) w_j,
+  s_j=sum_(h=0)^(j-1) w_h,
+  a_j=c+j, b_j=Q-s_j.
+
+At a coordinate i=mt+j, the prefix is S_i=ts+s_j. Therefore
+  x_i=a_j+mt,
+  q_i=b_j-st.
+
+For each fixed j, the allowed copy indices form the consecutive interval
+  0<=t<=T_j, where T_j=K-1+1_(j<R).
+If T_j<0, that position is absent. These intervals partition the complete
+represented coordinate set exactly, including the last partial copy.
+
+Because x_i is a positive integer and q_i is an integer,
+  q_i=floor(N/x_i)
+is equivalent to both
+  N-x_i q_i >= 0,
+  x_i(q_i+1)-N-1 >= 0.
+
+The two slacks are the following integer quadratics:
+
+  F_(0,j)(t)=ms t^2+(a_j s-mb_j)t+(N-a_j b_j),
+
+  F_(1,j)(t)=-ms t^2+[m(b_j+1)-a_j s]t
+              +a_j(b_j+1)-N-1.
+
+Proof: expand (a_j+mt)(b_j-st). The sum of the two slacks is
+  a_j+mt-1=x_i-1,
+as an additional algebraic check. Each coordinate belongs to exactly one
+residue position and one allowed t. Consequently the whole floor promise is
+equivalent to nonnegativity of these two quadratics on their stated integer
+intervals. This proof does not assume a sign for the increments, their total,
+or Q. Positivity of the denominator follows from c>=1 and i>=0.
+
+3. EXACT INTEGER MINIMUM CERTIFICATE
+
+Lemma. Let F(t)=At^2+Bt+C with integer coefficients, and let T>=0 be an
+integer. Its minimum over integer t in [0,T] is attained as follows:
+
+  If A<=0: at t=0 or t=T.
+  If A>0: at an endpoint or at a clipped floor/ceiling of -B/(2A).
+
+Clipping means replacing a candidate z by max(0,min(T,z)). The candidate set
+contains at most four integers. Duplicate candidates may be removed.
+
+Proof. If A<0, concavity puts F(t) above the linear interpolation of its
+endpoint values, so its minimum is at an endpoint. The linear and constant
+cases are immediate. If A>0, complete the square:
+  F(t)=A(t+B/(2A))^2+C-B^2/(4A).
+The nearest allowed integers to the vertex minimize the square. They are
+the clipped neighboring integers of the vertex. Including endpoints is
+harmless and avoids a separate outside-interval branch. For T=0 the only
+candidate is zero. All comparisons and divisions can be performed exactly
+with integers; floating-point evaluation of the vertex is unnecessary.
+
+The two profile slack quadratics have opposite leading coefficients ms and
+-ms. Thus at most one of them is strictly convex. Their minima need at most
+six polynomial evaluations in total per active base position: two endpoints
+for one and at most four candidates for the other. If s=0, both are linear
+and endpoints suffice.
+
+Theorem. Evaluate both slack quadratics at their corresponding minimum
+candidate sets for every active j. The supplied profile is correct on its
+entire domain if and only if every tested value is nonnegative.
+
+Proof. The lemma makes each finite candidate minimum equal to the minimum
+over its entire integer interval. Section 2 makes the pair of nonnegative
+slacks equivalent to the desired floor value at every coordinate. Combining
+these equivalences proves both directions.
+
+If a tested slack is negative, its argument t supplies an explicit violating
+coordinate i=mt+j. No search over the expanded domain is needed. A verifier
+can check that witness by one direct slack calculation.
+
+4. EDGE CASES
+
+The domain is empty when K=R=0. All T_j are negative and the promise is
+vacuously true; the input-format conditions remain part of the contract.
+
+When K=0 and R>0, only j<R is active, with T_j=0. Thus the partial-only
+case is covered without dividing by K or assuming a complete copy exists.
+
+Negative increments and a negative total s are allowed. A negative total
+exchanges which slack is convex; the proof and candidate rule are unchanged.
+If s=0, both slacks are linear. Q may be any integer. A prediction yielding
+an impossible negative quotient for N>=0 is rejected by the slack test.
+
+The represented q_i are the values before increment i. The last increment
+does not affect the last tested q_i. If the endpoint q_L is also required,
+add its two scalar slack checks; this costs one additional constant amount
+of arithmetic and does not change any asymptotic bound.
+
+5. AN EXPLICIT SMALL SEMANTIC EXAMPLE
+
+For N=286 and c=10, the true quotient values at x=10,11,12,13 are
+  (28,26,23,22).
+The supplied word with Q=28, base (2,3,1), K=1, R=1 represents those four
+values and satisfies the certificate.
+
+Changing the base to (3,1,2), with the same Q,K,R, predicts
+  (28,25,24,22).
+The endpoints and total 99 agree, and every decrement is in {1,2,3}, but
+the semantic certificate rejects it. At x=11,q=25, the upper slack equals
+-1. At x=12,q=24, the lower slack equals -2. Aggregate agreement therefore
+does not replace the pointwise certificate.
+
+6. A TRANSPARENT LARGE CERTIFIED FAMILY
+
+For any supplied integer M>=0, set
+  T=M^2+M+1,
+  N=T^2,
+  c=T-M,
+  Q=T+M,
+  base=(1), repetitions=M+1, trailing length=0.
+
+At coordinate 0<=i<=M, put j=M-i. Then x=T-j and q=T+j. Exact identities
+give
+  N-xq=j^2 >=0,
+  x(q+1)-N-1=T-j-j^2-1 >=0.
+The second expression decreases on integer j>=0 and equals zero at j=M.
+Thus the whole family is certified without enumerating its M+1 coordinates.
+
+The executed test program includes M=2^80. Its numerator is a transparent
+321-bit square; the represented domain has 2^80+1 coordinates. The validator
+used four polynomial evaluations, and the proof above certifies the complete
+family. Five supplied coordinates also received direct closed-form checks;
+the large domain was not enumerated. This family contains no hidden-factor
+challenge, and its execution time is not a factoring benchmark.
+
+7. SIX-PART RESOURCE ACCOUNT
+
+Let b bound the bit lengths of the supplied N,c,Q,K and base entries, and
+let kappa be a safe bound for the actual products, coefficients, candidate
+arguments, and slack values. One can take
+  kappa=O(b+log(m+1))
+when b also bounds the bit length of K, since log(L+1)=O(b+log(m+1)) and
+|S_i|<=L max_j |w_j|. Products add operand bit lengths rather than multiplying
+them. More explicitly, the encoded sizes of c+L and |Q|+L max|w_j| control
+the largest coordinate and predicted quotient; N is included separately.
+
+Use schoolbook exact multiplication and division, each O(kappa^2).
+
+T_build: read the explicit base and compute its total. Reusable prefix sums
+may be stored in O(m kappa) bits, but are not required if the base can be
+read twice. Optional coefficient/candidate records cost O(m kappa^2) bit
+work and O(m kappa) bits. The certificate format itself is fixed.
+
+T_setup: validate the integer-input contract, signs, tail range, and domain
+length, and obtain c,Q,N and the actual supplied word. This is O(m kappa)
+bit work after input access. Constructing a correct word from N is an
+additional unknown cost and is not included in this verification theorem.
+
+T_online: at most two quadratic coefficient constructions and six polynomial
+evaluations per active position, with exact integer vertex division. The
+total is O(m kappa^2) bit operations. Repetition count contributes only its
+encoded bit length; no loop to K is used.
+
+T_verify: independently recomputing all coefficients, candidate arguments,
+and signs has the same O(m kappa^2) bound. A supplied negative witness can
+be checked in constant many arithmetic operations after obtaining its base
+prefix. The complete correct certificate still checks all explicit base
+positions.
+
+S_index: O(m b) bits for the supplied base, plus any optional stored prefix
+or certificate records. The verifier needs no table indexed by K.
+
+S_peak: with a read-only base supporting two passes, a streaming verifier
+uses O(kappa) extra arithmetic workspace and may emit only the first failing
+witness. The supplied Python program instead retains every failing witness,
+so its worst-case additional storage is O(m kappa); interpreter-object
+overhead is not included in these mathematical bit bounds. A one-pass base
+stream must be retained or otherwise made rereadable.
+
+First-answer cost includes construction of the supplied profile, build,
+setup, evaluation and independent verification. Only a genuinely reused base
+and its prefixes can amortize. N-specific coefficients and certificates are
+still evaluated for their own input.
+
+8. WHAT IS CLOSED AND WHAT REMAINS OPEN
+
+This closes semantic verification for a precisely specified repeated-word
+class with an explicit base. The complete floor promise is certified without
+expanding the repetition count, including signed and zero-total increments
+and a trailing partial copy.
+
+It does not provide a small description from N alone. It also does not make
+an exponentially long base word cheap merely because that base has a compact
+recursive description. Applying this verifier to such a base by expansion
+costs its explicit length m. A general grammar verifier would need an
+additional compressed method for the required extrema or another sound
+certificate. No factoring-time conclusion follows from verification alone.
+
+The previous moment evaluator and this semantic verifier are distinct:
+moments aggregate a grammar-defined sequence; this certificate proves that
+a supplied periodic profile has its claimed floor semantics on every point.
+
+9. VALIDATION STATUS
+
+verify_periodic_profile_certificate.py exists. It contains fixed tests for
+quadratic minima/maxima, supplied short periodic profiles, partial-only and
+empty domains, zero/negative totals, explicit invalid witnesses, and the
+transparent large square above. There is no command-line target, recovery
+routine, or network operation.
+
+The script's contract assumes integer parameters; all fixed fixtures satisfy
+that contract. A proposed additional input-type guard and initial test
+invocation were in a call aborted before dispatch. That guard was not applied
+or retried. The already-created original script was subsequently executed
+unchanged, and all assertions passed. No claim is made that noninteger inputs
+are comprehensively rejected by the implementation.
+
+Executed counts:
+  10,032 exact quadratic minimum comparisons;
+  10,032 exact quadratic maximum comparisons;
+  3,825 periodic-profile comparisons against literal bounded domains;
+  1,487 valid and 2,338 invalid supplied profiles;
+  8,749 directly checked negative-slack witnesses;
+  2,444 partial profiles, 986 zero-total profiles, 289 negative-total profiles,
+  and 226 empty profiles within that suite;
+  five closed-form checks within the transparent large family.
+
+periodic_profile_certificate_results.json records the actual run, code hash,
+small accepted/rejected example, and large constructed domain. The source
+SHA-256 is ea8d6da8c2dac5aa050299b1b9c95c827f35a00774d761fb5c5c2738e2e8d65d.

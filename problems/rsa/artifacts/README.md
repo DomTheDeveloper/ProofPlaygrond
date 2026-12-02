@@ -1,5 +1,7 @@
 # Semiprime research from the factoring and restoration study
 
+[Preserved research record: rounds VI–XIII](research-record/) · [Collective evaluation and new exact checks](../experiments/collective-evaluation/) — 65 byte-preserved historical files, plus the separately located evaluator. Proof notes, historical receipts, generator-known answers, and new executed structural checks have explicit provenance and scope.
+
 [The Missing Sum: completed solver, challenge attempts, exact CRT counts and proofs](missing-sum-extraction/)
 
 [From Residues to Recovery: 29 actual challenge attempts, bounded solve(x), exact continuation and multiplier measurements](challenge-solver/) · [Per-target results](challenge-solver/summary.csv)

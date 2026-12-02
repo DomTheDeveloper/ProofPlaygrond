@@ -1,0 +1,427 @@
+ROUND VIII: CARDINALITY, TOTAL ROUNDING CARRY, AND COMPLEMENT PLATEAUS
+==================================================================
+
+Scope and status
+----------------
+Every integer component is supplied as part of the input. The problem here is
+to certify counts in a finite family of explicitly specified subset products.
+There is no procedure for recovering unknown factors and no implementation of
+an evaluator given only an unfactored product. These are elementary proved
+refinements of the Round VII histogram construction; no novelty or general
+cryptanalytic breakthrough is claimed.
+
+The accompanying verify_counting.py uses only the Python standard library and
+fixed synthetic families. It counts assignments, including multiplicities if
+different assignments have equal products. Pairwise coprimality is needed only
+for the stated midpoint corollary, not for the main construction.
+
+1. Definitions and exact integer construction
+--------------------------------------------
+Let u_1,...,u_r >= 2 be supplied integers, r >= 1. For epsilon in {0,1}^r, set
+
+    a(epsilon) = product_i u_i^epsilon_i,
+    M = product_i u_i,                  C = 2^r,
+    F(T) = #{epsilon: a(epsilon) <= T},  T an integer >= 0.
+
+At an integer resolution Q >= 1, define
+
+    w_i = floor(Q log_2 u_i) = bit_length(u_i^Q) - 1,
+    J = sum_i w_i,
+    d = floor(Q log_2 M) - J = bit_length(M^Q) - 1 - J.
+
+No floating point calculation is used. Let v_i = 1 if u_i is not a power of
+two, and v_i = 0 otherwise; let e = sum_i v_i. For each assignment retain
+
+    k = sum_i epsilon_i v_i,     W = sum_i epsilon_i w_i.
+
+The finite histogram D(k,W) is constructed by
+
+    D_0(0,0) = 1,
+    D_j(k,W) = D_{j-1}(k,W) + D_{j-1}(k-v_j,W-w_j),
+
+with absent entries equal to zero. Its total mass is C. Complementing all
+assignment bits proves the useful exact index identity
+
+    D(k,W) = D(e-k,J-W).                                      (1)
+
+Let P_k(z) = sum_{W <= z} D(k,W), clipped to zero below the support and to its
+row total above the support.
+
+2. Total-carry interval theorem
+------------------------------
+If e > 0, then 0 <= d <= e-1. For every retained state with k > 0, put
+
+    ell_k = max(0, d-e+k),
+    u_k   = min(k, d+1).
+
+Every assignment in that state satisfies the STRICT inequalities
+
+    W + ell_k < Q log_2 a < W + u_k.                          (2)
+
+The width of this interval is exactly
+
+    h_k = u_k - ell_k
+        = min(k, e-k+1, d+1, e-d),
+
+so
+
+    h_k <= H := min(d+1, e-d, ceil(e/2)) <= ceil(e/2).         (3)
+
+Proof. Write f_i = Q log_2 u_i - w_i. If u_i is a power of two, f_i = 0.
+Otherwise 0 < f_i < 1: if Q log_2 u_i were an integer, u_i^Q would be a power
+of two, hence u_i itself would be a power of two. The total fractional sum
+Delta = sum_i f_i lies strictly between d and d+1 because M has an odd prime
+divisor whenever e > 0. Thus d is an integer in [0,e-1].
+
+For k > 0, the selected error delta = sum_i epsilon_i f_i satisfies
+0 < delta < k and delta < d+1. Its complementary error is nonnegative and at
+most e-k, so delta = Delta - delta_complement > d-(e-k). Combining the bounds
+gives (2). Expanding min(k,d+1)-max(0,d-e+k) in the two cases for the maximum
+gives the four-way minimum in (3). The maximum of min(k,e-k+1) over integer
+1 <= k <= e is ceil(e/2), proving the final bound.
+
+Endpoint exceptions are handled explicitly, not by non-strict substitutions:
+
+* k=0: the error is exactly zero, Q log_2 a = W. All these products are powers
+  of two and W is a multiple of Q. This row is classified exactly.
+* k=e>0: all non-power-of-two components are selected, so the error is the
+  total error Delta and its strict interval is exactly (d,d+1).
+* e=0: d=0, every assignment is in the k=0 row, and all counts below are exact
+  at every resolution Q. Formula (2) is not applied to this case.
+
+3. Certified count formula and refinement of Round VII
+-----------------------------------------------------
+For integer T >= 0 set tau = T+1/2 and
+
+    t = floor(Q log_2 tau)
+      = bit_length((2T+1)^Q) - 1 - Q.
+
+Define the exact k=0 contribution
+
+    E_0(T) = 0                                    if T=0,
+    E_0(T) = P_0(Q floor(log_2 T))                 if T>=1.
+
+Then the following are certified lower and upper counts:
+
+    L_Q(T) = E_0(T) + sum_{k=1}^e P_k(t-u_k),
+    U_Q(T) = E_0(T) + sum_{k=1}^e P_k(t-ell_k),
+
+    L_Q(T) <= F(T) <= U_Q(T).                              (4)
+
+Proof. Products and T are integers, so a<=T is equivalent to a<tau. For k>0,
+W+u_k<=t proves Q log_2 a < W+u_k <= t <= Q log_2 tau, hence acceptance.
+W+ell_k>=t+1 proves Q log_2 a > W+ell_k >= t+1 > Q log_2 tau, hence rejection.
+Every other assignment contributes to the uncertainty U_Q-L_Q. The k=0 row
+is handled by an exact comparison between powers of two and T.
+
+The interval (4) is contained in the cardinality-only interval obtained by
+ell_k=0,u_k=k. That cardinality-only interval is contained in Round VII's
+[P(t-r),P(t)], where P=sum_k P_k. Indeed u_k<=k<=r and ell_k>=0; the k=0
+comparison is exact. The stronger index may cost an extra factor e in state
+space. This is a genuine accuracy/storage tradeoff, not a free improvement.
+
+For T=0, t=-Q and all contributions are zero. No exception about the
+nonintegrality of log_2(tau) is used: tau=1/2 is allowed. For T>=M, one may
+return C directly; the raw formula is retained in the tests to distinguish its
+strength from this elementary endpoint rule.
+
+4. Monotonicity under Q doubling: the intervals themselves nest
+--------------------------------------------------------------
+The stronger brackets satisfy
+
+    L_Q(T) <= L_{2Q}(T) <= U_{2Q}(T) <= U_Q(T).              (5)
+
+This is not an artificial intersection with previous answers. Each individual
+assignment's scaled interval tightens.
+
+Proof. Use primes to denote resolution 2Q. Let b_i=floor(2 f_i), in {0,1};
+b_i=0 for every power-of-two component. Put s=sum_i b_i, b=sum_i epsilon_i b_i.
+For some eta in {0,1},
+
+    w_i' = 2w_i+b_i,    W' = 2W+b,
+    d' = 2d+eta-s,
+    max(0,s-e+k) <= b <= min(k,s).
+
+The upper endpoints satisfy
+
+    b + u_k'
+      = b + min(k,d'+1)
+      <= min(2k, s+d'+1)
+      = min(2k, 2d+eta+1)
+      <= 2 min(k,d+1) = 2u_k.
+
+For the lower endpoints, b>=0 and b>=s-e+k give
+
+    b + ell_k'
+      = max(b, b+d'-e+k)
+      >= max(0, 2(d-e+k)+eta)
+      >= 2 max(0,d-e+k) = 2ell_k.
+
+Consequently
+
+    2(W+ell_k) <= W'+ell_k' < Q' log_2 a
+                  < W'+u_k' <= 2(W+u_k).
+
+For k=0, the point interval scales exactly. Also t'=2t+eta_T for some
+eta_T in {0,1}, including T=0. Previously accepted assignments remain accepted
+because W'+u_k'<=2t<=t'; previously rejected assignments remain rejected
+because W'+ell_k'>=2t+2>=t'+1. Summing these assignment-wise implications proves
+(5). Carry d itself need not be monotone; the endpoint inequalities account
+for its changes exactly.
+
+5. Exact complement identity and four-query plateau tightening
+-----------------------------------------------------------
+The complement assignment has product M/a. For every integer T>=0,
+
+    F(T) + F(floor(M/(T+1))) = C.                           (6)
+
+Proof. An integer product a>T is equivalent to a>=T+1, which is equivalent to
+the complementary integer product M/a <= floor(M/(T+1)). Complementation is
+a bijection on assignments, with multiplicities preserved.
+
+Thus any valid direct bracket [L(T),U(T)] can be intersected with
+[C-U(D),C-L(D)], D=floor(M/(T+1)). This uses two queries to the same index.
+If D=T, (6) directly gives F(T)=C/2. Mere intersection alone would not enforce
+that equality, so the implementation explicitly handles this fixed point.
+
+A stronger four-query construction uses exact integer-quotient plateaus.
+If 1<=T<M, define
+
+    D = floor(M/(T+1)),
+    A = floor(M/(D+1)),
+    B = floor(M/D)-1,
+    E = floor(M/A)-1.
+
+All denominators are positive, and
+
+    1 <= A <= T <= B < M,
+    1 <= D <= E < M.
+
+The function g(S)=floor(M/(S+1)) equals D for every integer S in [A,B].
+Moreover g(D)=A and g(A)=D, so g(S)=A for every S in [D,E]. Consequently
+
+    F(A)=F(T)=F(B),
+    F(D)=F(E)=C-F(T).                                      (7)
+
+Since the direct histogram bounds are nondecreasing in their threshold,
+
+    L_plateau(T) = max(L_Q(B), C-U_Q(D)),
+    U_plateau(T) = min(U_Q(A), C-L_Q(E))                     (8)
+
+contain F(T) and refine the two-query reflected bracket. If A=D, the two
+plateaus coincide and (7) gives the exact value C/2, even if T itself is not
+a fixed point of g. This equality is again applied explicitly.
+
+To verify the plateau claims, A<=S means S+1>M/(D+1), and S<=B means
+S+1<=floor(M/D)<=M/D. Hence D<=M/(S+1)<D+1. The same argument applies to the
+other interval after exchanging A and D. Since T>=1, D<=floor(M/2), so A>=1.
+The two boundary cases are separate: T=0 gives F=0; D=0 is equivalent to T>=M
+and gives F=C. No division by zero is performed.
+
+For fixed T and supplied M, A,B,D,E do not depend on Q. Therefore (5) implies
+that both the two-query and four-query tightened brackets are nested under
+doubling Q. The tests distinguish improvements due to selected cardinality,
+global carry, complement reflection, and quotient plateaus.
+
+The retained cardinality suggests one further refinement at the same number
+of threshold setups, but it is REDUNDANT for this particular carry interval.
+This is a useful negative result rather than an additional improvement.
+Define F_k(T) as the accepted count in row k, with row mass
+R_k=binomial(e,k)*2^(r-e). Complementation gives the row-wise identity
+
+    F_k(T) + F_{e-k}(D) = R_k = R_{e-k}.                    (8a)
+
+Write L_k(S),U_k(S) for the individual row contributions in (4), including
+the exact k=0 contribution. A valid candidate bracket takes the plateau
+intersections BEFORE summing the rows:
+
+    L_category(T) = sum_k max(L_k(B), R_k-U_{e-k}(D)),
+    U_category(T) = sum_k min(U_k(A), R_k-L_{e-k}(E)).        (8b)
+
+Each summand is a valid bracket for F_k(T), by (7) applied within each row
+and (8a). Although the sum of maxima can generally exceed the maximum of sums,
+and the sum of minima can generally be smaller, HERE (8b) EQUALS (8).
+
+Proof of no gain. Set ell_0=u_0=0. The exact k=0 row is also P_0(t), because
+the corresponding products are powers of two and are integers distinct from
+the half-integer threshold. Histogram reflection gives, for every integer z,
+
+    R_k-P_{e-k}(z) = P_k(J-z-1).
+
+For any two integer query thresholds S,V, the direct and reflected lower
+contributions are P_k(t(S)-u_k) and P_k(J-t(V)+ell_{e-k}-1). The difference
+of their two cutoff positions is
+
+    J-t(S)-t(V)-1 + ell_{e-k}+u_k.
+
+For e>0, ell_{e-k}+u_k belongs to {d,d+1} for every k, including k=0,e:
+it equals d when k<=d and d+1 otherwise. Thus the cutoff differences across
+all rows are two consecutive INTEGERS. Such differences cannot include both
+a strictly negative and a strictly positive value. One query direction
+therefore weakly dominates in every row, and summing the row-wise maxima is
+exactly the same as taking the maximum after summing.
+
+For the upper counts the analogous cutoff difference is
+
+    J-t(S)-t(V)-1 + ell_k+u_{e-k},
+
+and its last two terms again belong to {d,d+1}. The same uniform-dominance
+argument applies to the minima. Use S=B,V=D for the plateau lower bound and
+S=A,V=E for the upper bound. The e=0 case has only one row, so equality is
+automatic. Both implementations apply the same special exact rule A=D,
+F(T)=C/2; individual rows need not each contain half their own mass unless
+they are self-complementary. T=0 and T>=M are handled as before.
+
+The suite retains and checks this redundant calculation as a negative result.
+It incurs O(e) extra count operations with no benefit. This no-gain theorem
+depends on the particular ell_k,u_k formulas; it does not exclude gains from
+category-wise intersections after introducing different retained information.
+
+6. Midpoint identity: exact but elementary
+----------------------------------------
+Let R=floor(sqrt(M)), and let H_mid be the number of assignments with
+a=sqrt(M), taking H_mid=0 if M is not a square. Complementation gives
+
+    2F(R) = C + H_mid.                                    (9)
+
+If the supplied components are pairwise coprime, H_mid=0 even when M is a
+square: an equal complementary pair a=M/a would have gcd(a,M/a)=a, whereas
+products of disjoint sets of pairwise-coprime components have gcd 1. Since
+M>1, equality is impossible. Thus F(floor(sqrt(M)))=2^(r-1) in this special
+case. This is a symmetry count, not a way to locate any individual factor.
+The tests also include repeated and overlapping components so that the
+nonzero midpoint-mass case cannot be silently discarded.
+
+7. Exactness, termination, and remaining resolution barrier
+---------------------------------------------------------
+If every product satisfies |log_2(a/tau)|>=gamma, then Q*gamma>=H from (3)
+is sufficient for (4) to be exact. To see this, a selected nonzero-error
+interval has length h_k<=H and strictly contains Q log_2 a. Its upper
+integer endpoint is then below Q log_2 tau on the accepted side, or its lower
+integer endpoint is above Q log_2 tau on the rejected side. These are exactly
+the tests in Section 3. Power-of-two products are already classified exactly.
+
+For an integer threshold, the half-integer tau is separated from every
+integer product by at least 1/2. Elementary logarithm inequalities give
+|log_2(a/tau)| >= 1/[2(T+1)]. Hence, when e>0,
+
+    Q >= 2 ceil(e/2) (T+1)
+
+is a universal sufficient resolution. For e=0 every Q works. This improves a
+constant factor over the old r-based guarantee, but Q can still be exponential
+in the bit length of T. Finite exactness does not establish a polynomial-time
+algorithm in input bit length.
+
+In fact exponential resolution is NECESSARY for these particular certificate
+formulas on a simple supplied family. Let b>=3, x=2^b, components
+
+    (u_1,u_2)=(x-1,x+1),     T=x-2.
+
+For every integer 1<=Q<=x/8,
+
+    (w_1,w_2)=(bQ-1,bQ),     d=0,
+    t(T)=bQ-1,               t(x+1)=bQ.
+
+These equalities follow using only the bounds
+
+    (1-z)^Q >= 1-Qz                    for 0<=z<=1,
+    (1+z)^Q <= 1/(1-Qz)                for Qz<1.
+
+The first bound is Bernoulli's inequality; the second follows by bounding
+the binomial coefficients by Q^j and extending the resulting finite sum to
+a geometric series. Applied with z=1/x, 1/x^2, or 3/(2x), the lower ratios
+are at least 7/8, 1-1/(8x), or 13/16, all above 1/2; the upper ratios are at
+most 8/7 or 16/13, both below 2. This proves each stated floor logarithm.
+
+At T the direct interval is [1,2]. At D=x+1 it is [2,3]. Also M=x^2-1,
+
+    D=x+1,  A=T,  B=T,  E=D,
+
+so both quotient plateaus are singletons and the final reflected/plateau
+interval remains [1,2], whereas F(T)=1. Thus exactness of these formulas
+requires Q>2^(b-3) on this family. The suite checks every such Q for b=3,...,12.
+The row-wise strengthening (8b) also remains [1,2], since its only uncertain
+row is k=1=e-k and the other two rows are already exact.
+
+This is a lower bound on the RESOLUTION needed by the stated formulas, not a
+lower bound on every algorithm or even every possible representation of Q.
+There are only four occupied histogram states here, and direct comparison of
+the two supplied components immediately gives the true count. Materializing
+u_i^Q as in the exact-integer implementation incurs the charged Q-dependent
+bit cost; an alternative certified-log implementation would require its own
+bit-complexity analysis. No impossibility result for polynomial-time counting
+or general arithmetic algorithms follows from this example.
+
+8. Cost ledger and verification obligations
+------------------------------------------
+Let L=sum_i bit_length(u_i), B_T=bit_length(2T+1); J<=QL. A deterministic dense
+implementation uses at most (e+1)(J+1) states, O(r(e+1)(J+1)) additions of
+O(r)-bit counts, and O((e+1)(J+1)r) bits for its count/prefix index, ignoring
+constant-width machine addressing. Exact power construction with elementary
+integer multiplication has the conservative bound O(Q^2 L^2 log(2Q)) bit
+operations, including M^Q and the individual component powers. Thus a valid
+explicit build bound is
+
+    O(Q^2 L^2 log(2Q) + r^2(e+1)(J+1)) bit operations.
+
+The peak storage bound also includes the O(QL)-bit exact powers. Threshold
+setup costs O(Q^2 B_T^2 log(2Q)) elementary bit operations. Once the threshold
+bin t and k=0 cutoff are available, a direct dense-index query uses O(e)
+prefix accesses and O(e) additions of O(r)-bit counts. These setup costs must
+not be omitted merely because the final prefix lookup is small.
+
+The test implementation uses sparse dictionaries, sorted row positions, and
+binary search. It reports occupied states and recurrence count additions.
+Its online query has O(e log(J+1)) index comparisons rather than the dense
+O(e) access bound. Dictionary allocation, hashing, sorting, and big-integer
+arithmetic are additional work; the reported addition count is not a total
+operation count. The dense bound above is a mathematical alternative, not a
+claim that the sparse Python implementation meets every constant in it.
+
+Complement reflection requires another threshold setup. The plateau method
+requires up to four threshold setups and four exact divisions to determine
+D,A,B,E, then four direct queries. In the nontrivial range all endpoints are
+below M, so their bit lengths are O(L). With elementary division an additional
+O(L^2) bound suffices for the fixed number of quotient operations. It is not
+correct to charge only the final max/min operations.
+
+All these queries reuse one index only when the supplied components and Q are
+unchanged. An independent verifier must rebuild the index or verify its full
+recurrence. A narrow reported interval alone does not certify that an
+untrusted histogram is correct. The exact test suite rebuilds and independently
+enumerates the bounded small families, and uses an independent small-threshold
+reference for the single 32-component example.
+
+9. Exact bounded evidence and counterexample
+------------------------------------------
+See results.json for machine-readable results, the source hash, and all test
+counts. The suite uses 19 fixed supplied families and Q=1,2,...,128 by powers
+of two. It checks exact histogram recurrence values, complement symmetry,
+strict assignment intervals by integer powers, interval and count nesting,
+the full chain of count brackets, complement CDF equalities, quotient plateaus,
+and midpoint multiplicities. There are no tolerance-based assertions.
+
+At u=(2,3,5), Q=8, T=14, the cardinality-only bracket is [6,7], and the
+total-carry bracket is exactly [6,6]. This shows that the global-carry step
+can remove ambiguity on an interior threshold without relying on complement
+queries. At u=(2,3,5), Q=1, T=9, the brackets are
+
+    old [1,7], cardinality [5,7], carry [5,7],
+    reflection [5,6], quotient plateau [5,5].
+
+On the same first-32-primes family as Round VII (2^32 assignments), Q=64 and
+T=100, the old bracket [45,61] becomes [61,61]. At Q=512 and T=1000, the old
+[343,353] becomes [352,353], with exact reference 352. The residual ambiguity
+remains explicit. For these particular small thresholds the cardinality step
+accounts for the carry-bound improvement; the additional total-carry step
+does not further tighten it. Small cutoffs are also easy by ordinary pruning
+or enumeration, so these examples do not establish a speed record.
+
+A finite obstruction survives all refinements: for supplied u=(5,7,11), Q=1,
+T=5, products 5 and 7 have the same retained state (k,W)=(1,2), but lie on
+opposite sides of the threshold. The final plateau bracket is [1,3], whereas
+the exact count is 2. Therefore the retained state does not always determine
+the threshold predicate, and complement identities do not universally remove
+this lost information. Higher resolution or additional retained information
+is genuinely necessary for this example. This establishes a limitation of
+the stated certificate, not a lower bound for every conceivable algorithm.

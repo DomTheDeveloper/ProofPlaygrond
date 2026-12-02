@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collective evaluation: exact checks and RSA applicability</title>
+<meta name="author" content="Dom the Developer"><meta name="description" content="Exact polynomial checks, a supplied-factor geometric-grid audit, and preserved arithmetic measurements.">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/experiments/collective-evaluation/">
+<style>body{max-width:60rem;margin:2rem auto;padding:0 1rem;font:1.1rem/1.55 Georgia,serif;color:#20242b}a{color:#173f72}h1,h2{line-height:1.2}table{width:100%;border-collapse:collapse}th,td{padding:.45rem;text-align:left;border-bottom:1px solid #ccd0d4}.table-wrap{overflow-x:auto}.byline{font-style:italic}.scope{border-left:3px solid #73374b;padding-left:1rem}code{overflow-wrap:anywhere}</style></head>
+<body><nav><a href="../../">RSA collection</a> / <a href="../">Experiments</a></nav><main>
+<h1>Collective evaluation: exact checks and RSA applicability</h1><p class="byline">by Dom the Developer</p>
+<p><strong>215,595 exact output comparisons passed.</strong> The geometric evaluation grid also passed its supplied-factor structural audit on all five stored 1,024-bit RSA products.</p>
+<p class="scope">The grid has 2,048 evaluation points; the products have 1,024 bits. This is a correctness and information-preservation result, not a higher-bit timing benchmark or factor recovery.</p>
+<h2>Executed comparisons</h2><div class="table-wrap"><table><thead><tr><th>Check</th><th>Executed result</th></tr></thead><tbody>
+<tr><td>Finite polynomial identity</td><td>71,865 coefficient triples; 215,595 matching outputs</td></tr>
+<tr><td>Image and kernel counts</td><td>All five complete finite domains match the exact predictions</td></tr>
+<tr><td>RSA geometric grid</td><td>2,048 distinct points modulo both supplied factors in all five cases</td></tr>
+<tr><td>Known-factor grid work</td><td>20,470 modular doublings; no early return to 1</td></tr>
+</tbody></table></div>
+<h2>Mathematical consequence</h2><p>A geometric-evaluation convolution identity works over any odd modulus without the special roots required by the earlier transform. The determinant formula gives an exact information-preservation criterion. The full proofs, costs and scope are in the result record.</p>
+<p><a href="README.md">Proofs, measurements and reproduction</a> · <a href="polynomial_validation_results.json">New executed record</a> · <a href="verify_validation_record.py">Replay verifier</a></p>
+<h2>Preserved work</h2><p>The original fixed-field evaluator, explicit inputs and timings are preserved beside this record. Its largest measured evaluation ratio was 68.817 over a 30-bit prime modulus. The <a href="../../artifacts/research-record/">historical archive</a> preserves 65 earlier source, proof and evidence files with their hashes.</p>
+<p><a href="batch_polynomial_evaluation.py">Original evaluator</a> · <a href="polynomial_inputs.json">Original inputs</a> · <a href="polynomial_evaluation_results.json">Original timings</a></p>
+<h2>Paths forward</h2><p>Implement and measure a composite-compatible convolution evaluator, charging first-call construction, setup, exact verification and memory. A general fast implementation and unknown-factor recovery were not completed here.</p>
+</main><footer><p><a href="https://github.com/DomTheDeveloper/math">GitHub repository</a> · <a href="https://domthedeveloper.com/">domthedeveloper.com</a></p></footer></body></html>

@@ -1,0 +1,223 @@
+ROUND VI — ATLAS THRESHOLDS: EXACT GRAPH RANK AND AN ORDER SEPARATION
+December 1, 2026 (America/Los_Angeles)
+
+SCOPE
+
+All computations supply p and q and the complete multiplier decomposition.
+They concern exact statistics of that known finite family. They do not implement
+factor recovery, supply a public-N-only evaluator, or claim publication novelty.
+The results below strengthen the Round V finite-table rank diagnostics with an
+exact rank formula, a general meet-in-the-middle evaluator, and an explicit
+family in which variable order changes exact matrix-product width exponentially.
+
+1. EVERY ATLAS THRESHOLD IS AN INTERVAL OF COEFFICIENT PRODUCTS
+
+Let p,q,M be positive integers, let a,b>0 satisfy ab=M, and set
+
+  S(a,b)=q*a+p*b.
+
+Fix an integer T. If T<0 or Delta=T^2-4*p*q*M<0, no pair has S<=T.
+Otherwise put d=floor(sqrt(Delta)) and
+
+  L=ceil((T-d)/(2*q)),   U=floor((T+d)/(2*q)).               (1)
+
+Then S(a,b)<=T if and only if L<=a<=U. If L>U, the interval is empty.
+
+Proof. Multiplication by a>0 turns the inequality into
+q*a^2-T*a+p*M<=0. Its real solution interval has endpoints
+(T-sqrt(Delta))/(2q) and (T+sqrt(Delta))/(2q). Replacing sqrt(Delta)
+by d preserves the required ceiling and floor: their numerators differ by
+less than one, their remaining terms are integers, and the denominator is a
+positive integer. Thus no integer multiple of the denominator is crossed.
+This proves (1), including nonsquare Delta. End proof.
+
+The p,q dependence remains explicit. Knowing pq alone does not numerically
+give the denominator q in (1), nor a value of S at a specified coefficient pair.
+
+2. AN EXACT GRAPH FORMULA FOR EVERY INTERVAL-ROW MATRIX
+
+Let H be a matrix over any field, with n columns, whose rows are either zero
+or indicators of intervals [l,u] in the ordered columns 1,...,n. Form a graph G
+on vertices 0,...,n by adding the edge (l-1,u) for every nonzero row. Keep
+isolated vertices; repeated edges are allowed and do not affect connectivity.
+If c(G) is the number of connected components, then
+
+  rank(H)=n+1-c(G).                                      (2)
+
+Proof. Embed a row v=(v_1,...,v_n) into the sum-zero subspace of the field's
+(n+1)-dimensional vector space by
+
+  D(v)=(-v_1, v_1-v_2, ..., v_(n-1)-v_n, v_n).
+
+This map is injective. An interval indicator maps to e_u-e_(l-1). Hence rank(H)
+is the rank of the edge-incidence vectors of G. In each connected component,
+these vectors span all differences of its coordinate vectors: telescope along
+paths. A spanning tree's edge vectors are independent, by repeatedly removing
+a leaf. Thus a component with v vertices contributes exactly v-1 dimensions.
+Summing gives n+1-c(G). All arguments hold in characteristic two as well as in
+other fields. End proof.
+
+Consequences. The rank is identical over Q and every finite field for this
+particular class of matrices. Exact rank does not require Gaussian elimination
+or even materialization of H. A union-find operation on each interval's two
+endpoints computes it. Empty rows add no edge and contribute rank zero.
+
+3. APPLYING (2) TO THE ACTUAL ATLAS
+
+Partition the supplied prime-power components into two sets. Let X be all
+subset products of the first set, and let Y=(y_1<...<y_n) be the sorted subset
+products of the second. Every atlas coefficient a is uniquely x*y. For a
+fixed x, the accepted suffixes satisfy
+
+  ceil(L/x)<=y_j<=floor(U/x).
+
+Thus each row is an interval, and (2) gives its exact unfolding rank. This
+rank lower-bounds the width of every exact matrix-product representation in
+the selected variable order at this cut; prefix/suffix factorization through
+a width-w state gives rank<=w.
+
+There is also a constructive evaluator. Enumerate and sort the two lists.
+For each x, locate the two endpoints by binary search. Add the interval length
+to the count, and unite its endpoint vertices to get the rank. If both halves
+have size at most ceil(r/2), the method uses
+
+  O(r*2^ceil(r/2)) arithmetic/comparison operations,
+  O(2^ceil(r/2)) stored integers,
+
+plus exact square root and input construction. It handles all 2^r assignments
+without constructing their full table. This is an exponential improvement in
+the exponent over direct enumeration, still exponential in r.
+
+Let B bound all relevant integer bit lengths, including M,p,q,T and Delta.
+Schoolbook arithmetic gives the conservative bound
+
+  O(r*2^ceil(r/2)*B^2 + B^3) bit operations,
+  O(2^ceil(r/2)*B) working bits.
+
+The B^3 term safely covers square root by elementary binary search; faster
+integer arithmetic can improve it. A more unbalanced cut costs in the sizes
+of its actual two lists. Union-find adds only near-linear overhead in those
+list sizes. These are known-family costs, not unknown-input factoring costs.
+
+4. A GENUINE PRIME-POWER ATLAS WITH EXPONENTIAL ORDER SEPARATION
+
+Fix distinct primes p>q. Choose 2k distinct prime bases alpha_i,beta_i,
+none equal to p or q; put B=max(alpha_i,beta_i) and
+
+  R=(p+1)*B^k.
+
+Recursively choose u_i to be the smallest power of alpha_i strictly larger
+than R*product_{j<i}u_j. Choose v_i to be the smallest power of beta_i at
+least u_i. Then
+
+  u_i>R*product_{j<i}u_j,      1<=v_i/u_i<B.
+
+All 2k components are prime powers of distinct primes. Put
+
+  U0=product_i u_i,   V0=product_i v_i,
+  M=U0*V0,           T=q*U0+p*V0.
+
+An atlas assignment uses bits epsilon_i for u_i and eta_i for v_i:
+
+  a=product_i u_i^epsilon_i*v_i^eta_i,   b=M/a.
+
+THEOREM. For every assignment,
+
+  q*a+p*b<=T   iff   epsilon_i+eta_i=1 for every i.        (3)
+
+Proof. By section 1, the accepted real-a interval is [U0,(p/q)*V0].
+If each pair contributes exactly one component, a is between U0 and V0.
+
+For the converse let delta_i=epsilon_i+eta_i-1, and let j be the largest
+index with delta_j nonzero. Write t_i=v_i/u_i, so
+
+  a/U0=product_i u_i^delta_i * product_i t_i^eta_i.
+
+If delta_j=1, the expression is at least u_j/product_{i<j}u_i>R.
+But (p/q)*(V0/U0)<(p/q)*B^k<R, so a lies above the accepted interval.
+If delta_j=-1, the expression is less than
+
+  B^k*product_{i<j}u_i/u_j < B^k/R=1/(p+1)<1,
+
+so a lies below it. These exhaust all nonmatching assignments. End proof.
+
+GROUPED ORDER: u_1,...,u_k,v_1,...,v_k.
+At the middle cut, the threshold table has one 1 in each row and column:
+eta must equal the bitwise complement of epsilon. It is a permutation matrix
+of order 2^k. Thus exact matrix-product width is at least 2^k=2^(r/2).
+
+INTERLEAVED ORDER: u_1,v_1,u_2,v_2,...,u_k,v_k.
+The same predicate has exact width 2. Start and end in state e_0. For the u
+step use
+
+  A_u(0)=[[1,0],[0,0]],  A_u(1)=[[0,1],[0,0]],
+
+and for the v step use
+
+  A_v(0)=[[0,0],[1,0]],  A_v(1)=[[1,0],[0,0]].
+
+These matrices remember the first bit and return to e_0 exactly when the
+second is its complement. A failed pair gives the zero vector. Their product
+therefore equals (3). The sum over all assignments is exactly 2^k. Width 2
+is minimal, because the cut inside the first pair has rank 2; cuts between
+completed pairs have rank 1. Construction/evaluation of these supplied small
+matrices takes O(k) arithmetic operations and O(k)-bit output magnitudes.
+
+SCALAR MOMENTS VERSUS A DIFFERENT REPRESENTATION.
+Since gcd(M,pq)=1 and p!=q, all 2^(2k) scalar S-values are distinct. The Round V
+theorem therefore forces an explicit exact scalar-threshold polynomial to
+have degree and nonconstant monomial count at least 2^(2k)-1. Nevertheless,
+the component-bit predicate (3) has a factored expression
+
+  product_i (epsilon_i+eta_i-2*epsilon_i*eta_i),
+
+and the width-2 representation above. This is a concrete escape from the
+explicit scalar-moment model. It does not escape the need to construct the
+representation or know the family promised by the theorem.
+
+5. THE BIT-LENGTH CAVEAT IS QUANTITATIVE
+
+Write P_i=product_{j<=i}u_j. Minimality of each chosen prime power gives
+
+  R*P_(i-1)<u_i<=B*R*P_(i-1).
+
+Therefore
+
+  (2^k-1)*log2(R)<log2(U0)<=(2^k-1)*log2(B*R),
+  2*log2(U0)<=log2(M)<2*log2(U0)+k*log2(B).
+
+Thus the explicit multiplier bit length is Theta(2^k*(log p+k log B)).
+The lower bound 2^k is exponential in the number r=2k of components, but
+is NOT superpolynomial in this construction's bit length. This construction
+does not prove a general factoring lower bound or a hardness result for all
+variable orders. Its most useful positive statement is the exact order
+separation and the narrow model in which a scalar-polynomial obstruction
+can be bypassed.
+
+6. BOUNDED VERIFICATION
+
+verify_atlas.py takes no unknown target input. It checks:
+- exact integer-root endpoints, including nonsquare discriminants;
+- the graph formula against independent exact rational and finite-field ranks;
+- meet-in-the-middle counts against explicit known-family enumeration;
+- constructed prime-power families for k=1,...,6, all 2^(2k) assignments;
+- grouped-order rank 2^k and all interleaved-cut ranks 1 or 2;
+- the width-2 matrices against every bit assignment and the exact total 2^k.
+
+results.json records fresh counts, examples, source hash, and runtime. These
+checks supplement the proofs and are not factoring benchmarks. No claim of
+proof-assistant verification is made.
+
+7. NEXT PRECISE OBLIGATIONS
+
+A. For a proposed general aggregate, identify its variables and order BEFORE
+   concluding that a sampled unfolding rank is an invariant obstruction.
+B. A small-width claim needs a public-input construction, including all bit
+   costs and any promise verification. The known-factor interval reduction
+   does not supply that missing construction.
+C. Prove an input-size-sensitive theorem. Exponential width in component count
+   can coexist with polynomial width in the actual input bit length.
+D. Classify arithmetic families whose interval endpoint graph has few edges
+   joining previously disconnected components, or whose representation has
+   a provably favorable variable order. The graph rank exactly measures the
+   selected cut, but discovering a good order is a separate problem.

@@ -1,0 +1,97 @@
+{
+  "audit_kind": "static source and existing-result audit",
+  "scope": "/workspace/scratch/a0655d6723bc/round_xi",
+  "files_inspected": 8,
+  "new_test_suites_executed": 0,
+  "source_hashes_match_recorded_results": true,
+  "recovery_benchmark": {
+    "status": "not_run",
+    "requested_instances": 100,
+    "requested_product_bits": 1024,
+    "product_bits_interpretation": "1024 bits refers to N=p*q; no instances were generated",
+    "instances_generated_by_audit": 0,
+    "instances_attempted_by_audit": 0,
+    "eligible_n_only_recovery_entrypoints_in_audited_files": 0,
+    "successes": null,
+    "failures": null,
+    "timeouts": null,
+    "success_rate": null,
+    "per_instance_runtime": null,
+    "baseline_comparison": null,
+    "interpretation": "Absence of an eligible implemented solver and no experiment; not 0/100 completed failures"
+  },
+  "components": [
+    {
+      "name": "recursive_moments",
+      "source": "round_xi/recursive/verify_recursive_moments.py",
+      "results": "round_xi/recursive/recursive_moment_results.json",
+      "source_sha256": "ed2b0200e4ae7c1b2c4abacd4a33bf59346d04db06d46393116995c4ca679280",
+      "interfaces": [
+        {"function": "Grammar.add", "inputs": "supplied grammar operation and parameters", "outputs": "node index and cached Summary"},
+        {"function": "Grammar.prefix", "inputs": "supplied grammar node and prefix length", "outputs": "prefix Summary"},
+        {"function": "MomentAlgebra.weighted_profile", "inputs": "supplied summary, coordinate offset, starting profile value, exponents", "outputs": "weighted aggregate of that profile"}
+      ],
+      "reference_data": "explicit small words and constructed constant, odd-increment, and Thue-Morse grammars",
+      "weighted_fixture_parameters": {"coordinate_offset": 7, "starting_profile_value": -5},
+      "large_domain_lengths": ["2^160+23", "2^96", "2^80"],
+      "large_domain_lengths_are_modulus_sizes": false,
+      "missing": ["N-only arithmetic grammar constructor", "general floor-semantic certificate and verifier", "N-only recovery routine"],
+      "recorded_whole_validation_suite_seconds": 0.137434,
+      "peak_memory_measured": false
+    },
+    {
+      "name": "joint_observations",
+      "source": "round_xi/joint_errors/verify_joint_observations.py",
+      "proof_note": "round_xi/joint_errors/joint_observation_theorems.txt",
+      "results": "round_xi/joint_errors/joint_observation_results.json",
+      "source_sha256": "3894bed8bdf78e5e8f129e932b72acac2ec86dc7470dad39cf3c529c7a21d8a3",
+      "interfaces": [
+        {"function": "observations", "inputs": "H and r", "outputs": "full polynomial rows, reconstruction weights, denominators, finite minor"},
+        {"function": "determinant/inverse/matvec", "inputs": "supplied matrices or vectors", "outputs": "exact linear-algebra results"}
+      ],
+      "reference_data": "synthetic finite integer sequences; nuisance example target 7 is supplied",
+      "tested_ranges": {"H": [1, 16], "r": [1, 6]},
+      "implementation_cost_qualification": "observations constructs full length-H box polynomials; it is not the proof note's truncated-minor implementation with encoded-H cost",
+      "generic_interval_decoder_api_implemented": false,
+      "missing": ["N-only observation acquisition", "arithmetic correlation-certificate constructor", "N-only recovery routine"],
+      "recorded_whole_validation_suite_seconds": 0.232011,
+      "peak_memory_measured": false
+    },
+    {
+      "name": "ramanujan_prefixes",
+      "source": "round_xi/series/verify_ramanujan_prefixes.py",
+      "proof_note": "round_xi/series/ramanujan_prefix_audit.txt",
+      "results": "round_xi/series/ramanujan_prefix_results.json",
+      "source_sha256": "19445165abbec532fdfd37dd0a80e435014c1faab51c286bdc23b9f60af89865",
+      "interfaces": [
+        {"function": "divisors_from_supplied_factors", "inputs": "known factor tuple", "outputs": "complete divisor support"},
+        {"function": "c_from_supplied_support", "inputs": "coefficient index, known divisor support, Mobius table", "outputs": "Ramanujan coefficient from supplied support"}
+      ],
+      "reference_data": "eleven fixed known-factor fixtures, including 1, primes, prime powers, and composites",
+      "fixture_count": 11,
+      "largest_fixture_n": 667,
+      "largest_fixture_n_bits": 10,
+      "Q_maximum": 96,
+      "implementation_cost_qualification": "the proof note analyzes a direct public-input prefix evaluator; the script instead computes coefficients from supplied divisor support",
+      "missing": ["implemented direct N-only prefix path from the note", "global certified tail evaluator", "N-only recovery routine"],
+      "recorded_whole_validation_suite_seconds": 0.833775,
+      "peak_memory_measured": false
+    }
+  ],
+  "cost_measurement_status": {
+    "T_build": "not separated from fixed-suite execution; arithmetic acquisition absent",
+    "T_setup": "supplied data; N-to-data constructor unmeasured",
+    "T_online": "local routines exist; no per-modulus recovery operation",
+    "T_verify": "existing exact assertion records inspected; no new suite run and no end-to-end arithmetic semantic verifier",
+    "S_index": "theoretical bounds only; no empirical memory measurements",
+    "S_peak": "not measured; acquisition and semantic-verification workspace unresolved",
+    "first_answer_recovery_cost": null,
+    "amortized_recovery_cost": null
+  },
+  "limitations": [
+    "Local Round XI artifacts only; no conclusion about all other repositories or conversations",
+    "Hash consistency does not independently attest the recorded execution",
+    "Supplied-data correctness tests are not blind recovery evidence",
+    "No extrapolation of fixed-suite elapsed times to cryptographic-size inputs"
+  ]
+}
