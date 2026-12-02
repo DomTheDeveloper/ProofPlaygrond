@@ -1,5 +1,11 @@
 # RSA, factorization and cryptography
 
+## Exact routes and the next-bit equation
+
+[Exact Routes for Reverse Prime Multiplication](papers/reverse-route-atlas/) · [PDF](papers/reverse-route-atlas/paper.pdf) · [LaTeX](papers/reverse-route-atlas/paper.tex) · [Lean project](lean/projects/reverse-route-atlas/) · [Reproduction code](code/reverse-route-atlas/) · [Data and receipts](artifacts/reverse-route-atlas/)
+
+The low-bit atlas explicitly lists 1,632,333 shortest paths through operand width five and gives exact compact catalogs through width eight. A complete three-bit decoder uses only the current six-bit word, reaches all six factor encodings in at most four steps, and attains the minimum total of 17 route edges. Lean verifies the shortest-path count, decoder, unique-mask equation, separated-encoding cost, all-width next-bit recurrence, and modular-partner nonlinearity. The branch selector required for efficient general recovery remains open; the claim register distinguishes formal proofs from measured patterns.
+
 ## Reversible prime-pair graphs
 
 [All-Width Existence and the Cost of Recovery](papers/reversible-prime-graphs/) proves a reversible realization for every distinct prime pair with p > q. [PDF](papers/reversible-prime-graphs/paper.pdf) · [LaTeX](papers/reversible-prime-graphs/paper.tex) · [Lean](papers/reversible-prime-graphs/lean/) · [C++ verification](papers/reversible-prime-graphs/verification/) · [Current comparison](papers/reversible-prime-graphs/SOURCES.md). Explicit construction is exponential; efficient uniform routing remains open.

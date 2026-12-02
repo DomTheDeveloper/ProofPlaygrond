@@ -1,0 +1,509 @@
+REVERSE MULTIPLICATION: ROUTES, PATTERNS, AND EXACT EQUATIONS
+Research notes by Dom the Developer
+Date: 2026-12-02
+
+1. RESULT AND SCOPE
+
+This experiment builds every shortest route in a precisely defined
+low-bit model, tests several proposed traversal orders, derives exact
+bit identities, and tests whether equations fitted to the small cases
+predict unseen cases.
+
+The domain is distinct primes p>q>=2 with p,q<2^n, for slot widths
+n=2,...,8. Smaller operands are padded to n bits. There are 2,126
+width-specific pair cases; the same pair appears at multiple widths.
+
+The moving state is a single 2n-bit word. An allowed edge toggles one
+bit. This choice matters: if an arbitrary hard function is permitted
+as one edge, shortest-path length alone says little about computation.
+
+The raw terminal encoding is
+    E = 2^n p + q.
+The earlier separated encoding, which uses the same number of bits, is
+    A = 2^n p + c(q),
+    c(2)=0; c(q)=q-1 for odd q.
+The outputs decode to p and q without another data field. All graphs
+below are initially catalogued per endpoint pair. A pair label is NOT
+being claimed as an allowed extra runtime state in a final decoder.
+
+The completed data contains:
+  * Every shortest route as an explicit word sequence through n=5:
+    1,632,333 paths across the two encodings.
+  * Every shortest-interval vertex and edge explicitly through n=6:
+    54,738 pair-specific node instances and 216,807 edge instances.
+  * Exact, lossless subset-DAG descriptions through n=8.
+  * Reproducible equation-fitting, bit-pattern, and schedule audits.
+
+There are genuine general patterns. They specify the full family of
+routes and constrain the unknown route mask. They do not yet supply a
+uniform efficient way to choose the correct mask from N alone.
+
+2. EXACT COUNTS
+
+Counts sum separate prime-pair intervals. They do not count a union
+graph whose shared words have been identified.
+
+n   prime pairs   raw shortest paths   separated shortest paths
+2             1                    1                         2
+3             6                   63                       296
+4            15                1,082                     7,038
+5            55              168,051                 1,455,800
+6           153            9,103,034                97,306,494
+7           465        1,989,733,050            25,213,476,480
+8         1,431      113,331,479,914         1,655,716,726,860
+
+Across all widths, the descriptors represent 115,330,485,195 raw paths
+and 1,681,028,972,970 separated paths. The paths at the larger widths
+are represented exactly, not individually traversed or written out.
+
+The n=2 raw domain contains the pair (3,2): N=6, E=14. Its unique
+shortest route is 0110 -> 1110. The separated endpoint is A=12, whose
+two shortest routes are 6 -> 4 -> 12 and 6 -> 14 -> 12.
+
+All n=3 raw cases are:
+
+N    (p,q)    E     bits that must change     shortest path count
+6    (3,2)    26    {2,3,4}                   6
+10   (5,2)    42    {5}                       1
+14   (7,2)    58    {2,4,5}                   6
+15   (5,3)    43    {2,5}                     2
+21   (7,3)    59    {1,2,3,5}                24
+35   (7,5)    61    {1,2,3,4}                24
+
+Bit positions are numbered from zero, from the right.
+
+3. PROVED PATTERN: EVERY SHORTEST ROUTE IS A BIT PERMUTATION
+
+For any two fixed words N and T of the same width, define
+    D = N XOR T,
+    B = {i : bit i of D is 1},
+    h = |B|.
+Then the shortest distance is h, and there are exactly h! shortest
+routes. Each route flips every coordinate in B exactly once, in one
+of its possible orders.
+
+Proof. Every differing coordinate must change an odd number of times,
+so every path has at least h edges. Flipping precisely those coordinates
+once reaches T in h edges. A path of length h cannot spend a flip on
+an agreeing coordinate or repeat a differing coordinate. Thus its
+ordered flip list is a permutation of B, and every such permutation
+gives a different route. This proves both optimality and completeness.
+
+The complete shortest-path DAG is the Boolean subset lattice on B.
+For a subset S of B, its current word is
+    z(S) = N XOR sum(2^i for i in S).
+There is an edge S -> S union {i} for each i in B minus S. The graph
+has 2^h vertices and h*2^(h-1) edges when h>0. The h=0 case has one
+vertex, no edges, and one empty route.
+
+This is a complete all-width construction of the route family once
+the two endpoints are given. It also explains why RTL, LTR, middle-out,
+and other orders have equal length if they flip only the required bits.
+Ordering can change global collisions, but cannot beat h in this model.
+
+For a permutation pi of the differing positions, the route has the
+exact algebraic form
+    z_j = N XOR sum(2^pi(t) for t<j)
+        = N + sum((1-2*N_pi(t))*2^pi(t) for t<j).
+The signed-sum form works because each bit is flipped only once.
+
+The crucial unknown is still D. Given D, the endpoint is simply
+T=N XOR D. For the raw encoding, this immediately yields
+    p = floor(T/2^n), q = T mod 2^n.
+Thus computing the complete correct mask already recovers both factors.
+
+4. PROVED PATTERN: SEPARATING THE ENDPOINTS ADDS ONE KNOWN FLIP
+
+Let r(N)=0 for odd N and r(N)=1 for even N. Then
+    A = E XOR 2^r(N).
+For odd N, q is odd and q-1 differs from q only at bit zero. For even
+N, q=2 and its code is zero, so only bit one changes.
+
+Moreover, N and E already agree at the changed position. For odd N,
+both have low bit one. For even N=2p with p odd, both N and E have
+bit one equal to one. Consequently the modified mask adds a new bit:
+    D_A = D_E OR 2^r(N),
+    distance(N,A) = distance(N,E)+1.
+
+Every separated shortest route is a raw route with this one extra
+flip inserted in one of h+1 positions. Therefore the node count
+doubles and the route count changes from h! to (h+1)!.
+
+This is a useful exact compression rule for the complete catalog. It
+does not identify the remaining unknown bits of D_E.
+
+The separated encoding also avoids raw input/output overlap: A is
+even and at least 3*2^n. An odd prime product is odd; an even product
+2p is below 2*2^n. Thus the separated terminal set is disjoint from
+the product-root set. This uses the same 2n-bit register.
+
+5. THE FIRST MULTIPLICATION BITS HAVE A SIMPLE EXACT PATTERN
+
+Let p_i, q_i, N_i denote bits, with bit zero least significant. For
+odd p and q, at every operand width:
+    N_0 = 1,
+    N_1 = p_1 XOR q_1,
+    N_2 = p_2 XOR q_2,
+    N_3 = p_3 XOR q_3
+          XOR ((p_1 XOR p_2) AND (q_1 XOR q_2)).
+
+Derivation. Work modulo 16 and write
+    p=1+2a+4b+8c, q=1+2d+4e+8f.
+Ordinary multiplication gives
+    pq = 1+2(a+d)+4(b+e+ad)+8(c+f+ae+bd) mod16.
+Use a+d=(a XOR d)+2ad and b+e=(b XOR e)+2be. The bit-three
+coefficient becomes c XOR f XOR ad XOR ae XOR bd XOR be, which
+is c XOR f XOR ((a XOR b) AND (d XOR e)). This proves the identities.
+Since higher bits cannot affect a residue modulo 16, the proof applies
+to arbitrarily large odd operands.
+
+For the raw route mask D=N XOR E, its low-field bits therefore satisfy
+    D_0=0,
+    D_1=p_1, D_2=p_2                 (n>=3),
+    D_3=p_3 XOR ((p_1 XOR p_2) AND (q_1 XOR q_2)) (n>=4).
+
+The first two nonconstant low mask bits literally contain two bits
+of the larger prime. This is structure, but it also states exactly
+which information a rule must recover.
+
+A selector using only N mod8 cannot determine these bits: 15=5*3 and
+55=11*5 both equal 7 mod8, but their low three raw-mask bits are 100
+and 010 respectively. The full product may contain useful information;
+the low three product bits alone are insufficient.
+
+For fixed odd N, the partner bits simplify further. Define
+    gamma=1 XOR N_1 XOR N_2.
+Then
+    q_1=N_1 XOR p_1,
+    q_2=N_2 XOR p_2,
+    q_3=N_3 XOR p_3 XOR (gamma AND (p_1 XOR p_2)).
+Thus the partner map is affine in p's bits through bit three.
+
+At bit four, quadratic terms can appear. The exact expression is
+    q_4=N_4 XOR p_4 XOR a1*p_1 XOR a2*p_2 XOR a3*p_3
+        XOR gamma*(p_1*p_2 XOR p_1*p_3 XOR p_2*p_3),
+where multiplication of bits means AND and
+    a1=N_2 XOR N_1*N_2 XOR N_1*N_3 XOR N_2*N_3,
+    a2=N_1*N_2 XOR N_3 XOR N_1*N_3 XOR N_2*N_3,
+    a3=1 XOR N_1 XOR N_3.
+Hence bit four is quadratic precisely for N mod8 in {1,7}.
+For example, when N=1 mod32,
+    q_4=p_4 XOR p_3 XOR p_1*p_2 XOR p_1*p_3 XOR p_2*p_3.
+
+The supplied independent verifier checks these partner identities for
+all odd N and p residues modulo 2^k, k=3,...,8: 21,840 pairs. It also
+computes exact Boolean degrees of each output bit by a truth-table
+Mobius transform. At modulus 128 and 256, no odd N has an entirely
+affine partner map. This disproves an unrestricted extrapolation of
+the initial XOR-only pattern.
+
+The observed maximum partner-map degree through k=8 falls into three
+classes:
+  N mod8 in {1,7}:     max(1,k-3)
+  N mod16 in {5,11}:   max(1,k-4)
+  N mod16 in {3,13}:   max(1,k-5)
+These degree formulas are finite observations here, not all-width
+theorems. They concern the partner as a function of a free p residue,
+not p as a function of N.
+
+6. AN ALL-WIDTH ALGEBRAIC GENERALIZATION OF THE LOW-BIT PATTERN
+
+For odd p, write p=1+2u. For every k>=1, define
+    S_k(u)=sum((-2u)^j for j=0,...,k-1).
+The finite geometric-series identity gives
+    (1+2u)S_k(u)=1-(-2u)^k = 1 mod2^k.
+Therefore
+    q = N*S_k(u) mod2^k, p=1+2u.
+
+This parameterizes every ordered odd residue pair with pq=N mod2^k.
+For each odd p residue, q is unique. Thus there are exactly 2^(k-1)
+ordered pairs under only these low-k-bit multiplication constraints.
+
+Equivalently, from a current compatible pair u,v modulo 2^k, extend
+    u'=u+a*2^k, v'=v+b*2^k, a,b in {0,1}.
+The next product bit requires
+    a XOR b = ((N-u*v)/2^k) mod2.
+This has exactly two solutions: one free next operand bit and one
+forced partner bit. It is the precise right-to-left branching rule.
+
+The map T_N,k(p)=N*p^(-1) mod2^k is an involution on odd residues:
+T_N,k(T_N,k(p))=p. It also preserves how many initial low bits two
+residues share, because
+    T(p)-T(r) = N*(r-p)*(p*r)^(-1) mod2^k
+and the multiplier of r-p is odd. This is an exact compatible
+permutation structure on the odd-residue tree.
+
+The free parameter p is not selected by this structure. At k=2n,
+requiring both residues to be less than 2^n makes modular equality
+sufficient for exact pq=N, since both products are below 2^(2n).
+Selecting the parameter that meets those full-value conditions remains
+the inverse problem. The two-lift count is not a lower bound against
+algorithms using more than low-bit constraints.
+
+7. A COMPLETE SMALL SOLUTION: N=143 WITH FOUR-BIT SLOTS
+
+Start from N=143 and the public bound p,q<16, without inserting its
+factors. Since either factor is at most 15, both must be at least 10;
+they are odd, so both are at least 11. For the following bit expression
+the weaker bound >=9 is enough: their top and low bits are one.
+
+N=10001111 in binary, so N_1=N_2=1. The bit equations require
+    p_1 XOR q_1=1, p_2 XOR q_2=1.
+Write a=p_1 and c=p_2. The candidates have the form
+    p=9+2a+4c,
+    q=15-2a-4c,
+    a,c in {0,1}.
+Multiplying and using a^2=a, c^2=c gives
+    pq=135+8a+8c-16ac=135+8(a XOR c).
+For N=143, this requires a XOR c=1. Ordering p>q selects
+    a=0,c=1, p=13,q=11.
+The sum p+q=24 is already fixed in this parametrization.
+
+Now E=16*13+11=219 and D=143 XOR 219=84, with changed bits {2,4,6}.
+There are exactly 3!=6 shortest routes:
+    143 -> 139 -> 155 -> 219  [2,4,6]
+    143 -> 139 -> 203 -> 219  [2,6,4]
+    143 -> 159 -> 155 -> 219  [4,2,6]
+    143 -> 159 -> 223 -> 219  [4,6,2]
+    143 -> 207 -> 203 -> 219  [6,2,4]
+    143 -> 207 -> 223 -> 219  [6,4,2]
+The complete interval has eight vertices and twelve directed edges.
+This example demonstrates the entire proposed workflow on a tiny
+instance: derive constraints from N, solve the remaining Boolean
+choices, compute the mask, and enumerate its shortest routes. It
+does not assert that the Boolean choices remain this easy at all widths.
+
+8. AN EXACT N-COEFFICIENT EQUATION FOR THE ROUTE MASK
+
+Let b=2^n and split the known product as N=bH+L. Let X and Y be the
+unknown high and low halves of the raw flip mask. Write their bits as
+x_i,y_i. Define known signed weights
+    alpha_i=(1-2H_i)*2^i,
+    beta_i =(1-2L_i)*2^i.
+Then
+    P=H+sum(alpha_i*x_i)=H XOR X,
+    Q=L+sum(beta_i*y_i)=L XOR Y.
+The required Boolean mask is specified exactly by
+    (H+sum(alpha_i*x_i))*(L+sum(beta_i*y_i))=N,
+    x_i,y_i in {0,1},
+    2 <= Q < P < b.
+All coefficients are determined by N and n. The mask is D=bX+Y.
+
+On the stated distinct-semiprime promise this equation has exactly
+one Boolean solution. Existence follows from X=H XOR p, Y=L XOR q.
+For uniqueness, any other solution would give another proper ordered
+factor pair P,Q of the same product of two distinct primes, which is
+impossible by unique factorization. Separate primality constraints on
+P and Q are unnecessary under that promise.
+
+For odd N, the proved low-bit identities further yield
+    y_0=0, x_0=1 XOR H_0,
+    x_1 XOR y_1=H_1,
+    x_2 XOR y_2=H_2,
+    x_3 XOR y_3=H_3 XOR ((1 XOR L_1 XOR L_2) AND (y_1 XOR y_2)).
+The bit-one/two constraints require n>=3, the bit-three one n>=4.
+
+This is a quadratic, bilinear equation with a unique valid Boolean
+solution and N-only coefficients. It is a precise target for a future
+proof. It is not yet a fast evaluation formula: solving it retains
+the multiplication constraint. Its variables describe unknown target
+bits; an implementation respecting the no-extra-state requirement
+has not been supplied merely by writing the equation.
+
+9. FITTING DIRECT EQUATIONS: EXACT SMALL FITS, WEAK HELD-OUT RESULTS
+
+The experiment fitted q directly from the product bits using squarefree
+Boolean polynomials over GF(2), also called algebraic normal form (ANF).
+Addition is XOR and multiplication is AND. Nonprime-product inputs
+outside the domain were left unconstrained. Each output bit uses the
+same monomial basis, with independent binary coefficients.
+
+For the complete n=3 domain an exact equation is
+    q=N_0+2*(N_1 XOR N_4 XOR N_5)+4*N_5.
+It is correct on all six products {6,10,14,15,21,35}. It is not an
+all-width rule: at N=55 it returns 7, while the smaller factor is 5.
+
+The exact minimum degrees on the full finite domains were:
+n   pairs   minimum ANF degree   available monomials   row rank
+3       6          1                     7                 6
+4      15          2                    37                15
+5      55          3                   176                55
+6     153          3                   299               153
+7     465          4                 1,471               465
+8   1,431          4                 2,517             1,431
+
+For every smaller degree, a saved and independently verified GF(2)
+inconsistency certificate proves no fit exists in that basis. Every
+reported full-domain equation was evaluated on every promised case.
+
+At the first successful degree, every feature matrix has full row rank.
+It could therefore fit arbitrary assigned labels on this same set of
+input products. Low degree alone is not evidence of a factor-specific
+law, and the coefficients were constructed from known factor pairs.
+
+For held-out tests, each sorted catalog was shuffled with seed
+20261202+n. The first floor(0.8*K) cases trained the minimum feasible
+degree fit; remaining cases were evaluated without any correction,
+divisibility check, candidate search, or postprocessing. Free coefficients
+were fixed to zero under the documented pivot convention.
+
+n   training cases   held-out exact q matches   accuracy
+5        44                    2/11             18.18%
+6       122                    2/31              6.45%
+7       372                    2/93              2.15%
+8     1,144                    7/287             2.44%
+
+These results reject confidence in this particular interpolation
+procedure as a generalization method. They do not exclude every Boolean
+formula, different fitting convention, or graph mapping.
+
+Official background reference for the ANF terminology:
+https://doc.sagemath.org/html/en/reference/cryptography/sage/crypto/boolean_function.html
+The numerical results above are generated by the supplied code, not
+taken from that reference.
+
+10. A RIGOROUS LIMIT ON ONE KIND OF ALGEBRAIC EQUATION
+
+Suppose r1<...<rm are m distinct primes and a nonzero ordinary
+bivariate polynomial H(X,Y) over Q vanishes at every (pq,p), where
+p>q are drawn from these primes. Then total degree(H)>=m-1.
+
+Proof by induction. If degree(H)<=m-2, restricting to q=r1 gives the
+univariate polynomial H(r1*t,t), which has m-1 distinct roots and
+degree at most m-2. It must be identically zero. Thus X-r1*Y divides
+H. Write H=(X-r1*Y)G. For every remaining pair p>q>r1, the removed
+factor evaluates to p(q-r1), which is nonzero. G therefore vanishes
+on all pairs of the remaining m-1 primes, but has degree at most
+m-3, contradicting induction. The base case is immediate.
+The bound is attained by product(Y-ri for i=2,...,m).
+
+The same exact bound holds for H(pq,q)=0. The first removed factor
+is Y-r1, and the sharp example is product(Y-ri for i=1,...,m-1).
+
+It also holds for H(pq,p+q)=0. Now the first removed factor is
+X-r1*Y+r1^2, which evaluates on remaining pairs to
+(p-r1)(q-r1), again nonzero. The product of these line factors over
+i=1,...,m-1 attains degree m-1.
+
+Consequently no single fixed nonzero ordinary bivariate polynomial
+H(N,p), H(N,q), or H(N,p+q) works on all distinct prime products at
+arbitrarily large widths. A fixed polynomial or rational function of
+N returning one of these outputs is also excluded by clearing its
+denominator to obtain such a polynomial relation.
+
+This restriction does not concern bitwise or modular formulas,
+width-dependent equations, floor functions, recurrences, or general
+algorithms. It does not contradict the bilinear mask equation above,
+which has a width-dependent collection of Boolean variables and
+coefficients derived from the bits of N. High ordinary polynomial
+degree is also not a lower bound on arithmetic-circuit size.
+
+An exact rational interpolation audit on all products at n=2,...,6
+found degrees 0,5,14,54,152 respectively for each of p, q, and p+q.
+For n>=3 these are the full K-1 degrees for K sample products. The
+audit verifies all fitted values exactly. This is a finite measurement
+of that representation, separate from the all-prime degree theorem.
+
+11. FIXED TRAVERSAL ORDERS AND THE NO-EXTRA-STATE CONDITION
+
+Four orders were tested: RTL (ascending bit indices), LTR (descending),
+middle-out (increasing distance from n-0.5, lower-index tie break), and
+outside-in (decreasing distance, lower-index tie break).
+
+For both encodings, all four pass at n=2, with one pair, and all four
+have shared-word collisions at every tested width n=3,...,8. Every
+individual selected path is nevertheless shortest. At n=3 the numbers
+of distinct words shared by two or more pair routes are:
+              RTL   LTR   middle-out   outside-in
+raw            2     2        2             1
+separated      4     4        3             6
+
+At n=8 the raw counts are 2,116; 2,402; 2,164; and 1,856, and the
+separated counts are 2,146; 2,539; 2,286; and 1,935 respectively.
+The complete intermediate-width metrics and witnesses are supplied.
+
+A minimal raw collision is
+    6 -> 2 -> 10 -> 26   (correct endpoint for 6=3*2),
+    10 -> 42             (correct endpoint for 10=5*2).
+An unlabelled union of all these edges admits the wrong route
+    6 -> 2 -> 10 -> 42.
+The current word 10 cannot tell a memoryless transition function
+whether it came from 6 or began as 10.
+
+The separated encoding removes root/terminal overlap but does not
+automatically remove route collisions. Its n=3 RTL paths include
+    6 -> 4 -> 0 -> 8 -> 24,
+    10 -> 8 -> 40.
+They share interior word 8 and require different final terminals.
+
+The exact criterion is this: deterministic trajectories ending at
+distinct terminal words must be vertex-disjoint. Once two trajectories
+meet at the same current state, a state-only deterministic function
+gives them the same future. Conversely, disjoint selected paths define
+a deterministic router by assigning the unique next vertex on each.
+This is about autonomous memoryless routing; a globally timed circuit
+has a different control model and must account for that schedule.
+
+The failures exclude these four fixed schedules, not every intelligent
+choice. Earlier constructions already exhibit disjoint shortest paths
+at n=3 and n=4 with pair-dependent choices; those records are included.
+Finding a compatible family at more widths and computing it efficiently
+are separate proof obligations.
+
+Raw root/terminal overlap gives an additional exact obstruction from
+n=5: E(17,7)=32*17+7=551, while 551=29*19 is another product root.
+A single global raw-word terminal predicate cannot both stop there
+for the first pair and continue there for the second. The separated
+encoding avoids this particular obstruction without adding a bit.
+
+12. WHAT HAS BEEN PROVED, MEASURED, AND LEFT OPEN
+
+Proved for all widths:
+  * Complete Hamming-shortest route classification and exact counts
+    from a known endpoint mask.
+  * One extra known flip for the separated encoding.
+  * The first four odd multiplication-bit identities.
+  * The modular partner parameterization and two-lift recurrence.
+  * A unique Boolean route-mask equation under the semiprime promise.
+  * The memoryless collision criterion.
+  * The fixed ordinary polynomial degree obstruction.
+
+Measured exhaustively on the stated finite domains:
+  * All catalog counts and explicit routes/graphs at the stated widths.
+  * The fifth-bit partner identity and degree classifications through
+    modulus 256 (finite truth-table verification is complete for these
+    bit identities, since higher bits cannot affect them).
+  * Minimum finite-domain ANF degrees and inconsistency certificates.
+  * Fixed held-out prediction results.
+  * Collisions for RTL, LTR, middle-out, and outside-in schedules.
+
+Still open in this work:
+  * A uniformly efficient rule that computes the correct complete mask
+    from N without storing a precomputed factor table.
+  * A globally compatible one-word routing construction at all widths
+    with an efficient transition rule.
+  * An all-width proof of the newly observed modular-partner degree
+    pattern; finite observations alone do not establish it.
+
+PATHS FORWARD
+
+1. Target the unknown mask, not the order of already known flips.
+   Any proposed selector should use only the permitted current state
+   and the public width. Establish how it avoids incompatible branches
+   before claiming a decoder from the union of per-pair paths.
+
+2. Use the bilinear mask equation and proved low-bit constraints as
+   the precise algebraic object. A useful next theorem would show how
+   to determine additional unknown bits without preserving an expanding
+   family of unresolved assignments. A unique solution by itself is
+   insufficient; the selection mechanism must have a proved cost.
+
+3. Test structure on excluded products before calling it a law.
+   The small fitted ANF equations demonstrate how exact interpolation
+   can masquerade as discovery. Fixed validation splits and explicit
+   counterexamples make the distinction checkable.
+
+4. Keep construction cost, stored graph size, transition evaluation,
+   route length, and runtime state separate. A short route can be
+   hidden inside an expensive precomputed table. A complete efficient
+   graph theorem must bound all resources required by its chosen model.
