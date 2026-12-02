@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,geometry,hyperref}
+\geometry{margin=0.94in}
+\hypersetup{hidelinks}
+\title{Stopping times and the power-of-two basin of the proper-factor iteration}
+\author{Dominic Aziz Dabish, with Codex}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the iteration $F(n)=4n+1-\sigma(2n)$ of OEIS A362681, every odd nonsquare stops within three steps. The lifetime of every $n\ge2$ is at most $2\lfloor\log_2 n\rfloor+1$. For every fixed $H\ge0$, outside a set of upper Buck density zero the orbit reaches a signed value below $-H$ within three steps. In particular the entire power-of-two basin A394543 has density zero. We also give a necessary and sufficient characterization of the bounded search for a first starter at every lifetime $t\ge5$, using squares, twice-squares, and a single inverse step.
+\end{abstract}
+\section{Definitions and the general first-starter theorem}
+For positive $n$ let $F(n)=4n+1-\sigma(2n)$, where $\sigma$ is the sum of positive divisors. This equals twice $n$ minus the sum of factors of $2n$ other than $1,2n$. Stop at the first signed value at most two and let $L(n)$ be the number of steps. Thus $L(1)=L(2)=0$. Replacing nonpositive outputs by an absorbing zero preserves the lifetime and membership in the power-of-two basin. We use signed outputs when stating how far below zero an orbit lands.
+
+Call $n$ special if its odd part is a square. These are exactly the squares and twice the squares. For $X\ge1$, let $S_X(r)$ be the set of special $s\le X$ with $L(s)=r$. For an odd square $s$, let $P_X(s)$ consist of the positive even nonspecial $n\le X$ with $F(n)=s$.
+
+\paragraph{Theorem 1 (all lifetimes).} For every integer $t\ge5$ and $X\ge1$, the complete set of positive $n\le X$ with $L(n)=t$ is
+\[
+ S_X(t)\ \cup\!
+ \bigcup_{\substack{s\in S_X(t-1)\\2\nmid s,\;3\nmid s}} P_X(s).
+\]
+Its minimum, if the set is nonempty, is A362684$(t)$. For $t=0,1,2,3,4$ the respective first starters are $1,3,5,7,26$ (direct evaluation through 26). This gives an exact bounded decision for every $t$. Doubling $X$ finds the first starter whenever the lifetime occurs. The theorem makes no assumption about which lifetimes occur.
+
+\paragraph{Arithmetic.} For $n>2$ the two distinct proper factors $2,n$ of $2n$ give $F(n)\le n-2$. All orbits therefore stop. With $u$ a power of two and $m$ odd, multiplicativity gives
+\[
+ F(um)=m+1-(4u-1)(\sigma(m)-m).
+\]
+Pairing complementary divisors shows that $F(n)$ is even exactly for special $n$. If $n$ is odd then $F(n)\equiv n+1\pmod3$. For $n=3k$ with $k>1$, the numbers $kd$ with $d\mid6$ are divisors of $6k$ of sum $12k$. They omit $1$, so $F(n)\le0$. For $n=3$ the signed image is $1$.
+
+\paragraph{Odd runs.} Call a value active if it is greater than two. Any contiguous run of active odd values has length at most three: three successive odd inputs occupy all residues modulo three, and an odd multiple of three stops on its next step. Also, two consecutive active odd values $v,w$ cannot be followed by an active even value. If they were, $w$ would be an odd square by parity. If $3\mid w$, the next value is at most two. Otherwise $w\equiv1\pmod3$, so $3\mid v$ and $F(v)=w>2$ is impossible. In particular an odd nonsquare starter cannot produce an active even value: its first image is odd, and the first later active even would follow two active odds. It stops within three steps. The bound is attained by $7,5,3,1$.
+
+\paragraph{Proof of Theorem 1.} A nonspecial starter of lifetime at least five must be even by the odd-run bound. Its first image is odd. If there is no subsequent active even, the starter and the at most three trailing odds give lifetime at most four. The next active even must therefore occur exactly at step two, since two consecutive active odds cannot precede it. The first image is consequently an odd square coprime to three, smaller than the starter, with lifetime $t-1$. This proves inclusion in the displayed union. Conversely, each listed predecessor takes one step to a state of lifetime $t-1$, and each listed starter in $S_X(t)$ has lifetime $t$ by definition. To compute the sets one can enumerate the squares and twice-squares, evaluate their decreasing orbits, and solve a bounded inverse equation for each retained square. Even a direct integer scan suffices for this last finite operation.
+
+\paragraph{Theorem 2 (worst-case lifetime).} For $n\ge2$,
+\[
+ L(n)\le 2\lfloor\log_2 n\rfloor+1.
+\]
+If an even input $e=um$ has an active image, then $m>1$, since $F(u)=2$ for pure powers of two. The formula above gives $F(e)\le m+1-(4u-1)\le e/2$. Between consecutive active even values there is at most one active odd, and before the first active even there is at most one active odd. After the last active even there are at most three active odds. If there are $E\ge1$ active even values, the last is at least four and at most $n/2^{E-1}$ by descent. Hence $E\le\lfloor\log_2 n\rfloor-1$ and $L(n)\le2E+3$. If $E=0$, at most three odds are active. This proves the bound. As a consequence, at most $2\lfloor\log_2 X\rfloor+2$ distinct first starters lie below or at $X\ge2$, counting lifetime zero.
+
+\section{Almost every orbit stops in at most three steps}
+Say that a set of integers is \emph{Buck null} if, for every $\epsilon>0$, it is contained in a union of residue classes modulo some $M$ occupying less than $\epsilon M$ classes. Such sets have natural density zero among positive integers. Finite sets are Buck null, and finite unions of Buck-null sets are Buck null by passing to a common multiple of the moduli.
+
+\paragraph{Lemma 3 (pulling back thin sets).} For any fixed $m\ge1$, the positive integers $n$ with $m\nmid\sigma(2n)$ form a Buck-null set. Moreover, if $D\subset\mathbb Z$ is Buck null then
+\[
+ T(D)=\{n>0:F(n)\in D\}
+\]
+is Buck null. The signed image may be positive, zero or negative.
+
+\emph{Proof.} For $m=1$ the first exceptional set is empty. For $m>1$, take any finite collection of odd primes $p\equiv-1\pmod m$. If $p$ divides $n$ exactly once then $p$ divides $2n$ exactly once, so $p+1$ divides $\sigma(2n)$ and $m\mid\sigma(2n)$. The Chinese remainder theorem bounds the proportion of residue classes containing exceptions, modulo the product of the $p^2$, by
+\[
+ \prod_p (1-1/p+1/p^2).
+\]
+Indeed $p-1$ classes modulo $p^2$ give exact valuation one. Dirichlet's theorem in its reciprocal-sum form gives $\sum_{p\equiv-1\bmod m}1/p=\infty$. Removing $2$ does not change divergence; $\sum_p1/p^2$ converges. The product can therefore be made arbitrarily small.
+
+Cover $D$ by $b$ classes modulo $m$ with $b/m<\epsilon/8$. Outside the first exceptional set we have $F(n)\equiv4n+1\pmod m$. The inverse image of one class under this affine map has at most $\gcd(4,m)\le4$ classes. Cover the exceptional set with cost less than $\epsilon/2$ and combine both covers. The resulting cost is less than $\epsilon$. This proves the second assertion. In particular $T^j(D)$ is Buck null for every fixed $j$; the intermediate inputs in this notation must be positive. \hfill$\square$
+
+\paragraph{Theorem 4 (signed terminal value).} Fix any real $H\ge0$. Except on a Buck-null set of starters $n$, the signed terminal is less than $-H$ and
+\[
+ L(n)\le 1+((-n)\bmod 3),
+\]
+where the remainder belongs to $\{0,1,2\}$.
+
+\emph{Proof.} Write $E=\{v>0:3\nmid\sigma(2v)\}$. Exclude $E\cup T(E)$ and the finite starters $1,2$. Put $j=(-n)\bmod3$. If the orbit is still active at time $j$, every preceding step, of which there are at most two, advances the residue by one modulo three. The active value at time $j$ is a multiple of three, hence its next step stops. If the orbit stopped sooner, the same upper bound holds. Now let $D$ be the finite set of integers in $[-H,2]$. A terminal in $D$ within three steps puts the starter in one of $D,T(D),T^2(D),T^3(D)$. Lemma 3 makes this finite union Buck null. \hfill$\square$
+
+\paragraph{Corollary 5 (the full basin).} A394543 has upper Buck density zero. In fact the set of all positive starters that visit \emph{any} prescribed Buck-null set of positive integers before or at stopping is Buck null. For a target $D$, exclude the null set of starters with $L>3$ by Theorem 4. All other hits are contained in $D\cup T(D)\cup T^2(D)\cup T^3(D)$. The powers of two are Buck null since they occupy only $k+1$ classes modulo $2^k$. A continuation from $1$ or $2$ can visit only $2$, and either terminal is itself a power of two. This identifies the stated basin with the OEIS convention.
+
+\paragraph{Scope and credit.} Ruud H. G. van Tol conjectured the containment of A362684 in A394543. Kevin L. Schwartz and Christian N. K. Anderson introduced the stopping-time and first-starter sequences. The earlier eight-step disproof and the Left to Solve observations by \texttt{@nijv} and \texttt{@romechenko} supply the historical context for the special-input and terminal-value arguments. The present proofs are written mathematical arguments. The finite verifier independently tests instances of Theorems 1 and 2; the density conclusions follow analytically from Lemma 3.
+\begin{itemize}
+\item \href{https://oeis.org/A394543}{A394543}, \href{https://oeis.org/A362681}{A362681}, \href{https://oeis.org/A362684}{A362684}.
+\item \href{https://github.com/DomTheDeveloper/math/blob/3e83e9193aed3653f8c3192f2a85bc4d0ab51406/problems/proofs/first-eight-step-orbit/paper.pdf}{The first eight-step proper-factor orbit and a counterexample to OEIS A394543}.
+\item Andrew V. Sutherland, \href{https://math.mit.edu/classes/18.785/2021fa/LectureNotes18.pdf}{18.785 Lecture 18, Dirichlet $L$-functions and primes in arithmetic progressions}, section 18.4. The positive Dirichlet density of a reduced prime residue class implies divergence of its reciprocal sum.
+\end{itemize}
+\end{document}
