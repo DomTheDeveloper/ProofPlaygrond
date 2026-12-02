@@ -1,6 +1,6 @@
 # Formal source catalogue
 
-[Generalized finite sieves and equation families: 192 theorems in twelve modules](projects/generalized-sieve/README.md) · [Every new declaration audited](projects/generalized-sieve/receipts/axioms.txt) · [Source and paper mapping](projects/generalized-sieve/SOURCES.md)
+[Generalized finite sieves and equation families: 283 public theorems in seventeen modules](projects/generalized-sieve/README.md) · [Every new declaration audited](projects/generalized-sieve/receipts/axioms.txt) · [Source and paper mapping](projects/generalized-sieve/SOURCES.md)
 
 [Harvey–Hittmeir full-family coverage in Lean](RSA/CoverageCore.lean) · [Kernel axiom report](receipts/coverage-core.txt)
 

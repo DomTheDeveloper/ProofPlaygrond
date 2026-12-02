@@ -1,12 +1,14 @@
 # Generalized finite sieves and equation families
 
-This completed formalization provides a common interface for necessary conditions, exact exclusion certificates, shared tests, finite coverage, and predicate-call accounting. It connects the weighted equation families to the interface by proved coordinate maps.
+This completed formalization provides a common interface for necessary conditions, exact exclusion certificates, shared tests, finite coverage, representative reconstruction, periodic aggregation, and explicit cost accounting. It connects the weighted equation families to the interface by proved coordinate maps.
 
-**Verification:** Lean **4.35.0**, standard library only; **12 new modules, 192 theorems, and 255 named declarations audited**. All proofs compile without warnings. The transitive axiom audit reports only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. There are no added axioms, proof placeholders, or native-evaluation proof shortcuts. Nine terminal theorems from the existing coverage and window-geometry modules were separately replayed and audited.
+**Verification:** Lean **4.35.0**, standard library only; **17 modules, 283 public theorems, and 376 public named declarations audited**. All proofs compile without warnings. The transitive axiom audit reports only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. There are no added axioms, proof placeholders, or native-evaluation proof shortcuts. Nine terminal theorems from the existing coverage and window-geometry modules were separately replayed and audited.
 
 [Verification record and source hashes](receipts/verification.json) · [New declaration axiom report](receipts/axioms.txt) · [Existing theorem axiom report](receipts/existing-axioms.txt) · [Source and literature mapping](SOURCES.md)
 
 The second extension adds **63 completed theorems**: exact removal costs for redundant tests, actual predicate-call nonincrease under stable key sharing, mixed-power evaluation normal forms, signed point-dependent floor increments, a complete closed-endpoint criterion, and observation-fibre separation rules. [Bounded independent checks](receipts/toy-checks.json) accompany the universal Lean proofs.
+
+The third extension adds **91 public theorems** across five additional modules and the integrated entry point: exact representative reconstruction, a concrete periodic aggregate evaluator, nonuniform filter charges, weighted compression guarantees, and exact first-answer/reuse comparisons. Five private supporting theorems complete these proofs. [Additional bounded checks](receipts/compression-checks.json) exercise the semantic and cost distinctions.
 
 ## Reproduce this result
 
@@ -16,7 +18,7 @@ From `problems/rsa/lean`, using the repository's pinned toolchain:
 python3 projects/generalized-sieve/verify.py
 ```
 
-The replay builds only `RSA.GeneralizedFramework`, `RSA.CoverageCore`, and `RSA.WindowGeometry`. It audits every explicit named definition, structure, inductive type, and theorem, checks the declared standard-axiom allowlist, and records source hashes. It also runs the bounded Python identity checks. It does not run a repository-wide build. The supplementary source-token scan is separate from the kernel axiom audit.
+The replay builds only `RSA.GeneralizedFramework`, `RSA.CoverageCore`, and `RSA.WindowGeometry`. It audits every public named definition, structure, inductive type, and theorem, checks the standard-axiom allowlist, and records source hashes. Five private proof helpers are inventoried separately and covered transitively by the public theorem audits. It also runs both bounded Python check suites. It does not run a repository-wide build. The supplementary source-token scan is separate from the kernel axiom audit.
 
 For the new library alone:
 
@@ -40,9 +42,14 @@ lake env lean projects/generalized-sieve/Audit.lean
 | [VariableFloorCrossing](../../RSA/VariableFloorCrossing.lean) | 14 | Signed point-dependent increments and denominators, exact zero-total criteria, and closed-interval boundaries. |
 | [RedundantFilters](../../RSA/RedundantFilters.lean) | 17 | Exact savings from redundant-test removal and actual predicate-call nonincrease under stable deduplication. |
 | [ObservationFibres](../../RSA/ObservationFibres.lean) | 15 | Fibre-preserving derived observations and the exact limits of tests restricted to those observations. |
-| [GeneralizedFramework](../../RSA/GeneralizedFramework.lean) | 6 | Integrated shared-pipeline correctness, actual call comparison, bounds, singleton correctness, and an ordering counterexample. |
+| [FiniteCompression](../../RSA/FiniteCompression.lean) | 20 | Exact fibre reconstruction, complete solution images, singleton distinctions, and representative call counts. |
+| [PeriodicAggregate](../../RSA/PeriodicAggregate.lean) | 13 | Exact repeated-block representation and a cached aggregate evaluator using `min(n,d)` supplied-value calls. |
+| [WeightedPredicateCost](../../RSA/WeightedPredicateCost.lean) | 28 | Candidate-dependent declared work, exact removal savings, and stable sharing with nonuniform charges. |
+| [WeightedCompression](../../RSA/WeightedCompression.lean) | 10 | Exact reconstruction and declared-work nonincrease under closure or a pointwise charge bound. |
+| [ReuseAccounting](../../RSA/ReuseAccounting.lean) | 18 | Complete supplied query charges, exact break-even thresholds, and sequential query-stage peak accounting. |
+| [GeneralizedFramework](../../RSA/GeneralizedFramework.lean) | 8 | Integrated sharing, singleton correctness, weighted ordering counterexample, and preparation-aware improvement criterion. |
 
-The theorem totals exclude definitions, structures, previously existing results, and historical versions.
+The public theorem totals exclude definitions, structures, five private supporting theorems, previously existing results, and historical versions.
 
 ## 1. What a certified sieve proves
 
@@ -234,13 +241,13 @@ For practical measurements, the remaining resources must be accounted for separa
 
 | Resource | Treatment here |
 | --- | --- |
-| `T_build` | Signature/index/certificate construction is outside the predicate counter. |
-| `T_setup` | Per-instance domain construction and preparation are outside the counter. |
-| `T_online` | The counter measures only supplied-predicate invocations; their internal bit costs are not represented. |
-| `T_verify` | Kernel replay evidence is recorded; arithmetic certificate-generation and verification complexity are not bounded. |
-| `S_index`, `S_peak` | No storage or peak-memory theorem is asserted. |
+| `T_build` | Charged once in the reuse ledger; no implementation construction bound is inferred. |
+| `T_setup` | Explicit per-query charge; domain construction and preparation require justified entries. |
+| `T_online` | Instrumented predicate calls and supplied nonnegative weights; weight validity as bit costs is separate. |
+| `T_verify` | Explicit per-query charge; proof replay evidence is recorded separately from algorithmic certificate complexity. |
+| `S_index`, `S_peak` | A supplied sequential query-stage model retains the index and takes the maximum query scratch; whole-process memory requires additional accounting. |
 
-First-answer work includes construction and setup. Amortization requires an explicit reuse workload and cannot be inferred from equal discriminant signatures alone.
+First-answer work includes construction and setup. `ReuseAccounting` now proves exact break-even thresholds for explicitly supplied reuse workloads. Equal discriminant signatures alone do not establish the required cost bounds.
 
 ## 8. Observation fibres and independent constraints
 
@@ -253,6 +260,171 @@ $$
 $$
 
 This does not prove that a derived value is computationally useless, and it is not a factoring lower bound. A test that also inspects a candidate-dependent quantity may not respect the proposed observation. The theorem gives a precise condition to check before counting a derived formula as an independent candidate constraint.
+
+## 9. Candidate compression with exact reconstruction
+
+`FiniteCompression` supplies an explicit representative map $c$ and tests only
+the distinct labels in `representatives c domain`. It reconstructs accepted
+fibres by filtering the original domain. Its semantic premises are
+
+$$
+c(c(x))=c(x)\quad(x\in D),\qquad
+c(x)=c(y)\Longrightarrow t(x)=t(y).
+$$
+
+Under these premises, reconstruction equals direct filtering as a **list**,
+including order and repeated occurrences:
+
+$$
+\operatorname{filter}\bigl(x\mapsto c(x)\in
+  \operatorname{filter}(t,\operatorname{distinct}(c(D))),D\bigr)
+=\operatorname{filter}(t,D).
+$$
+
+`compressedPass` uses the instrumented pass on representatives and proves exactly
+$|\operatorname{distinct}(c(D))|$ supplied-predicate calls, at most $|D|$. It still
+constructs representative labels, removes duplicates, checks membership, and
+traverses the original domain to reconstruct the output. These operations are
+outside that counter. The reconstructed list need not be smaller than before.
+
+Completeness transports to the **image of solutions** without assuming that a
+representative is itself a solution. Recovering `Good` on a representative
+requires `GoodRespects`, a separate constancy premise on the solution predicate.
+A singleton reconstructed original still needs domain completeness and solution
+existence. A singleton representative identifies only one fibre.
+
+The module proves a Boolean counterexample: map both `false` and `true` to
+`false`, accept every label, and define goodness as equality to `true`. The
+domain is complete, a solution exists, and the representative map is idempotent
+and closed on the domain. Its one accepted label is nevertheless not good.
+Reconstruction correctly returns both original candidates; no separation
+hypothesis was supplied.
+
+## 10. An exact compressed aggregate evaluator
+
+`PeriodicAggregate` proves the full sequence representation for an arbitrary
+value type, supplied positive period $d$, and proof that $f(i+d)=f(i)$ for every
+natural index. For natural-valued sequences, the aggregate is
+
+$$
+\sum_{i=0}^{n-1}f(i)
+=\left\lfloor\frac nd\right\rfloor\sum_{i=0}^{d-1}f(i)
++\sum_{i=0}^{(n\bmod d)-1}f(i).
+$$
+
+`compressedSum` is a concrete evaluator. For $n<d$, it samples only the needed
+prefix. Otherwise, it samples one period, multiplies its sum by the quotient,
+and reuses the cached prefix for the remainder. It never constructs the expanded
+$n$-element sequence. `compressedSum_spec` proves equality with direct summation
+and exactly $\min(n,d)$ supplied-value evaluations. `compressedCount_spec` gives
+the corresponding result for Boolean predicates.
+
+The expansion lemmas also cover empty blocks, duplicate values, and a requested
+tail longer than its block; `take` truncates that tail. Aggregate correctness for
+the sequence evaluator requires $d>0$. Its numerical call count is meaningful
+even at $d=0$, but that does not make its output a correct general sum.
+
+The period is supplied and proved, not inferred from samples. Finding a short
+period, proving it, evaluating each supplied value, and handling growing integer
+bit lengths remain separate work. No short period for the factoring-related
+carry sequences is established by this generic theorem. A period as large as
+the requested range gives no reduction in supplied-value calls.
+
+## 11. Candidate-dependent declared work
+
+`WeightedPredicateCost.WeightedFilter` pairs a certified test with a natural
+charge $w_f(x)$. The instrumented evaluator adds that charge at every supplied
+predicate invocation, including rejected entries. Output and unit-call counts
+agree with the earlier evaluator. Its work counter satisfies
+
+$$
+W(f::F,D)=\sum_{x\in D}w_f(x)+W(F,\operatorname{filter}(f,D)).
+$$
+
+If an extra test already passes every prefix survivor $D_P$, removing it before
+any suffix preserves the exact output and saves exactly
+
+$$
+\sum_{x\in D_P}w_{\mathrm{extra}}(x).
+$$
+
+Strict savings require this sum to be positive; a nonempty survivor list does
+not suffice when charges may be zero. Stable first-occurrence key sharing
+cannot increase the accumulated work when the key selects the entire weighted
+test, including its charge function. Candidate-dependent weights need not be
+constant, but remain nonnegative.
+
+`fewer_calls_can_have_more_declared_work` is a kernel-checked counterexample to
+using the unit-call count alone as an ordering objective. On three candidates,
+a selective test costs 100 per call and a weaker test costs one. The selective
+test first uses four calls and work 301; the cheap test first uses five calls
+and work 203. Both return the same singleton.
+
+Supplied weights are not automatically valid bit-operation or runtime bounds.
+Computing a weight, preparing the input and keys, building certificates, and
+reconstruction must be charged separately when they occur in an implementation.
+
+`WeightedCompression` connects these charges to representative evaluation. If
+the representative map is closed on the original domain, its distinct labels
+form a subcollection of that domain. Therefore
+
+$$
+\sum_{r\in\operatorname{distinct}(c(D))}w(r)\le\sum_{x\in D}w(x)
+$$
+
+for arbitrary nonnegative weights. The weight function need not be constant on
+fibres. Combined with idempotence and compatible acceptance, the terminal
+theorem proves exact reconstructed output and nonincrease of both calls and
+declared work. An alternative sufficient premise allows external labels when
+$w(c(x))\le w(x)$ for every original input.
+
+A kernel-checked counterexample uses domain $[1,2]$, maps both entries to an
+external label $0$, and accepts everything. Giving the original entries weight
+one and label zero weight 1000 preserves exact output and reduces two calls to
+one, but raises declared work from 2 to 1000. Idempotence and compatible
+acceptance alone do not control cost.
+
+## 12. First-answer costs, reuse, and space
+
+`ReuseAccounting` supplies a separate ledger. Each query has setup, online, and
+verification charges; construction is charged once. For a workload of $k$
+identical queries, its declared work is
+
+$$
+T(k)=T_{\mathrm{build}}
++k(T_{\mathrm{setup}}+T_{\mathrm{online}}+T_{\mathrm{verify}}).
+$$
+
+Suppose an alternative adds construction charge $H\ge0$ and saves $s\ge0$ per
+query across **all three** per-query components. The proved balance is
+
+$$
+T_{\mathrm{alt}}(k)+ks=T_{\mathrm{base}}(k)+H.
+$$
+
+Consequently strict improvement is equivalent to $H<ks$, and nonincrease is
+equivalent to $H\le ks$. When $s>0$, the first strictly profitable integer
+workload has size $\lfloor H/s\rfloor+1$. One-query improvement requires $H<s$.
+For $s=0$, the undivided comparisons remain valid; there is no improvement when
+construction overhead is positive.
+
+The checked example uses additional construction 12 and per-query charges five
+versus two: first-answer costs are 5 versus 14, four-query costs tie at 20, and
+five-query costs are 25 versus 22. The heterogeneous theorem replaces $ks$ by
+the sum of explicitly supplied nonnegative per-query savings. It does not cover
+signed mixtures of per-query gains and losses.
+
+The declared **sequential query-stage** peak is
+
+$$
+S_{\mathrm{index}}+\max_j S_{\mathrm{temporary},j}.
+$$
+
+This models one retained index and at most one active query's temporary storage.
+Construction workspace, concurrent queries, and accumulated retained outputs
+are not included. Relating these ledger entries to an implementation remains a
+separate obligation. Construction is still charged for an empty workload;
+query scratch is not.
 
 ## Bounded independent checks
 
@@ -271,6 +443,31 @@ The Python checks use small signed integers, supplied coordinate pairs, and four
 | Derived-observation fibres | 720 |
 
 Among the bounded interval cases, 1,079 had zero floor gap but a nonempty closed interval, confirming why the lower endpoint must be checked. Among the specified deduplication cases, 5,200 had strictly fewer predicate calls. These frequencies describe only the constructed finite checks. One four-candidate example reduced calls from 12 to 8 with identical output. [Full parameters and results](receipts/toy-checks.json) · [Independent checker](toy_checks.py)
+
+The additional [compression and cost checks](receipts/compression-checks.json)
+use finite label maps, supplied periodic tables, and generic weighted filters:
+
+| Additional check | Cases passing |
+| --- | ---: |
+| Exact representative reconstruction | 432, covering all 41 idempotent maps on four labels and their compatible tables |
+| Closed-domain representative work bounds | 1,296 checks, containing 246 distinct map/domain/weight configurations |
+| Exhaustive binary periodic blocks | 6,426 |
+| Seeded natural-valued periodic blocks | 3,000 |
+| Stable weighted-test deduplication | 28,086 |
+| Exact conditional weighted removal | 8,492 eligible cases from 12,000 seeded trials |
+| Uniform reuse comparisons | 15,252 |
+| First strictly profitable workload witnesses | 492 |
+| Heterogeneous query arrays | 3,000 |
+
+The 3,508 nonredundant random trials are recorded as skipped because they do not
+satisfy the removal theorem's premise. Among eligible removals, 652 have zero
+declared saving. These counts describe constructed finite inputs; overlapping
+subcases must not be summed into a claimed number of independent inputs. The
+seven-entry period example returns 429 for 1,000 positions using seven supplied
+predicate calls. It is a generic periodic-table check, not a factoring result.
+The outside-representative example also checks identical output with calls
+decreasing from two to one while declared work rises from 2 to 1000.
+The [checker](compression_checks.py) and JSON record include bounds and seeds.
 
 ## Relationship to the existing formal work
 

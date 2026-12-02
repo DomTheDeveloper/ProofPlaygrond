@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay only the generalized-sieve targets and audit every named declaration.
+"""Replay the generalized-sieve targets and audit every public named declaration.
 
 Run from any directory with the repository's Lean 4.35.0 toolchain on PATH.
 This script does not run arithmetic searches or a repository-wide build.
@@ -22,11 +22,17 @@ MODULES = (
     "GeneralizedSieve", "EquationFamilies", "SharedSignature",
     "ArithmeticCertificates", "FloorCrossing", "PredicateCost",
     "FiniteCoverage", "SymmetricNormalForm", "VariableFloorCrossing",
-    "RedundantFilters", "ObservationFibres", "GeneralizedFramework",
+    "RedundantFilters", "ObservationFibres", "FiniteCompression",
+    "PeriodicAggregate", "WeightedPredicateCost", "WeightedCompression",
+    "ReuseAccounting", "GeneralizedFramework",
 )
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 DECLARATION = re.compile(
     r"^(?:@\[[^\n]*\]\s*)?(theorem|def|structure|inductive)\s+([A-Za-z_][A-Za-z_0-9]*)",
+    re.MULTILINE,
+)
+PRIVATE_DECLARATION = re.compile(
+    r"^private\s+(theorem|def|structure|inductive)\s+([A-Za-z_][A-Za-z_0-9]*)",
     re.MULTILINE,
 )
 FORBIDDEN = re.compile(
@@ -115,6 +121,7 @@ def main() -> None:
         raise RuntimeError(f"Expected the repository pin Lean 4.35.0, got {version}")
 
     records = []
+    private_records = []
     hashes = {}
     for module in MODULES:
         path = ROOT / "RSA" / f"{module}.lean"
@@ -129,10 +136,16 @@ def main() -> None:
             records.append({"module": f"RSA.{module}", "kind": kind,
                             "name": f"RSA.{module}.{name}", "file": relative,
                             "line": source.count("\n", 0, match.start()) + 1})
+        for match in PRIVATE_DECLARATION.finditer(code):
+            kind, name = match.groups()
+            private_records.append({"module": f"RSA.{module}", "kind": kind,
+                                    "source_name": name, "file": relative,
+                                    "line": source.count("\n", 0, match.start()) + 1})
 
     names = {record["name"] for record in records}
     audit_text = "import RSA.GeneralizedFramework\n\n"
-    audit_text += "/- Every explicit named definition, structure, inductive type, and theorem. -/\n"
+    audit_text += "/- Every public named definition, structure, inductive type, and theorem.\n"
+    audit_text += "Private proof helpers are covered transitively by these axiom audits. -/\n"
     audit_text += "".join(f"#print axioms {record['name']}\n" for record in records)
     if (HERE / "Audit.lean").read_text() != audit_text:
         raise RuntimeError("Audit.lean does not enumerate the current declaration list")
@@ -160,8 +173,14 @@ def main() -> None:
     toy = json.loads((receipts / "toy-checks.json").read_text())
     if toy["status"] != "passed":
         raise RuntimeError("Bounded checks did not pass")
+    run([sys.executable, "projects/generalized-sieve/compression_checks.py"],
+        receipts / "compression-output.txt")
+    compression = json.loads((receipts / "compression-checks.json").read_text())
+    if compression["status"] != "passed":
+        raise RuntimeError("Bounded compression checks did not pass")
     for path in (HERE / "Audit.lean", HERE / "ExistingAudit.lean", Path(__file__),
-                 HERE / "toy_checks.py", receipts / "toy-checks.json"):
+                 HERE / "toy_checks.py", receipts / "toy-checks.json",
+                 HERE / "compression_checks.py", receipts / "compression-checks.json"):
         hashes[path.relative_to(ROOT).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     summary = {
         "verified_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -170,18 +189,23 @@ def main() -> None:
         "new_module_count": len(MODULES),
         "new_theorem_count": sum(r["kind"] == "theorem" for r in records),
         "new_named_declaration_count": len(records),
+        "declaration_count_scope": "Explicit public source declarations; private helpers recorded separately",
+        "private_helper_count": len(private_records),
+        "private_helpers": private_records,
+        "private_helper_audit": "Transitive dependencies of audited public theorems",
         "new_axioms_used": sorted(used),
         "existing_terminal_theorems_audited": sorted(existing_names),
         "existing_axioms_used": sorted(existing_used),
         "source_token_scan": "passed; supplementary to kernel axiom audit",
-        "bounded_checks": "passed; see toy-checks.json; not a factoring benchmark",
+        "bounded_checks": "passed; see toy-checks.json and compression-checks.json; not a factoring benchmark",
         "repository_wide_build": False,
         "source_sha256": hashes,
         "declarations": records,
     }
     (receipts / "verification.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"PASS: {len(MODULES)} modules, {summary['new_theorem_count']} theorems, "
-          f"{len(records)} named declarations audited; only standard axioms.")
+          f"{len(records)} public declarations audited; only standard axioms.")
+    print(f"PASS: {len(private_records)} private proof helpers inventoried; audited transitively.")
     print(f"PASS: {len(existing_names)} existing terminal theorems replayed separately.")
 
 

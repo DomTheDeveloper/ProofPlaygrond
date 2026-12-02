@@ -1,0 +1,335 @@
+{
+  "status": "passed",
+  "scope": "Bounded generic compression and declared-cost identities; not a factoring benchmark or real-time cost measurement.",
+  "proof_status": "Finite checks only; the universal statements require the separate Lean proofs.",
+  "python_version": "3.12.16",
+  "seeds": {
+    "natural_periods": 20261202,
+    "weighted_redundancy": 12000,
+    "heterogeneous_reuse": 20261203
+  },
+  "representative_cache": {
+    "all_maps_considered": 256,
+    "idempotent_maps": 41,
+    "all_boolean_tables_per_idempotent_map": 16,
+    "compatible_map_table_pairs": 216,
+    "exact_list_equality_cases": 432,
+    "total_predicate_calls_saved_across_cases": 1056,
+    "bounds": {
+      "universe": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "map_range": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "domains": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          1,
+          0
+        ]
+      ]
+    },
+    "closed_weight_checks": {
+      "cases": 1296,
+      "distinct_map_domain_weight_configurations": 246,
+      "weight_vectors": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          1000,
+          0,
+          2,
+          0
+        ]
+      ],
+      "domain_condition": "Every representative label belongs to the original input domain.",
+      "multiplicity": "Each representative is charged once; original repeated occurrences are charged separately.",
+      "case_semantics": "Three vectors for every existing compatible map/table/domain case; cost does not depend on the Boolean table."
+    },
+    "outside_weight_counterexample": {
+      "map": [
+        0,
+        0,
+        0
+      ],
+      "domain": [
+        1,
+        2
+      ],
+      "table_mask": 7,
+      "predicate": "always true",
+      "weight_vector": [
+        1000,
+        1,
+        1
+      ],
+      "representatives": [
+        0
+      ],
+      "direct_output": [
+        1,
+        2
+      ],
+      "cached_output": [
+        1,
+        2
+      ],
+      "direct_calls": 2,
+      "cached_calls": 1,
+      "direct_work": 2,
+      "cached_work": 1000,
+      "interpretation": "Exact reconstruction and fewer calls need not reduce weighted work when representatives lie outside the input."
+    },
+    "incompatible_counterexample": {
+      "map": [
+        0,
+        0
+      ],
+      "table_mask": 2,
+      "domain": [
+        0,
+        1
+      ],
+      "direct_output": [
+        1
+      ],
+      "cached_output": [],
+      "lost_candidate": 1,
+      "interpretation": "Expected failure when fibre compatibility is omitted."
+    }
+  },
+  "periodic_sums": {
+    "exhaustive_binary_cases": 6426,
+    "binary_short_prefix_cases": 642,
+    "binary_bounds": {
+      "period_length_inclusive": [
+        1,
+        6
+      ],
+      "entries": [
+        0,
+        1
+      ],
+      "prefix_length_inclusive": [
+        0,
+        50
+      ]
+    },
+    "seeded_natural_cases": 3000,
+    "natural_short_prefix_cases": 91,
+    "natural_seed": 20261202,
+    "natural_bounds": {
+      "period_length_inclusive": [
+        1,
+        12
+      ],
+      "entry_inclusive": [
+        0,
+        30
+      ],
+      "prefix_length_inclusive": [
+        0,
+        200
+      ]
+    },
+    "cached_calls_identity": "min(prefix_length, period_length)",
+    "example": {
+      "period": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "prefix_length": 1000,
+      "count": 429,
+      "direct_calls": 1000,
+      "cached_calls": 7
+    }
+  },
+  "weighted_pipelines": {
+    "exhaustive_stable_deduplication_cases": 28086,
+    "strict_work_reduction_cases": 14748,
+    "strict_call_reduction_cases": 15600,
+    "exhaustive_bounds": {
+      "masks": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "sequence_length_inclusive": [
+        0,
+        4
+      ],
+      "domains": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          1
+        ]
+      ]
+    },
+    "weight_schemes": {
+      "unit": "1",
+      "affine_mod_7": "(mask + 3*x) % 7",
+      "product_mod_11": "mask*(x+1) % 11"
+    },
+    "key_semantics": "A full key is (scheme, mask), determining both predicate and weight.",
+    "random_seed": 12000,
+    "random_trials": 12000,
+    "conditional_redundant_cases_checked": 8492,
+    "nonredundant_trials_skipped": 3508,
+    "strict_redundant_savings_cases": 7840,
+    "zero_redundant_savings_cases": 652,
+    "random_bounds": {
+      "prefix_length_inclusive": [
+        0,
+        6
+      ],
+      "suffix_length_inclusive": [
+        0,
+        6
+      ],
+      "keys": "all 24 (scheme, odd mask) pairs",
+      "domains": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          1
+        ]
+      ]
+    },
+    "zero_weight_example": {
+      "prefix": [
+        [
+          "unit",
+          1
+        ]
+      ],
+      "extra": [
+        "affine_mod_7",
+        7
+      ],
+      "suffix": [
+        [
+          "product_mod_11",
+          15
+        ]
+      ],
+      "domain": [
+        0,
+        1,
+        2,
+        3,
+        1
+      ],
+      "prefix_survivors": [
+        0
+      ],
+      "extra_weight_sum": 0,
+      "original_work": 9,
+      "reduced_work": 9,
+      "original_calls": 7,
+      "reduced_calls": 6
+    }
+  },
+  "reuse_accounting": {
+    "uniform_comparison_cases": 15252,
+    "strict_improvement_cases": 12446,
+    "equal_total_cases": 123,
+    "first_profitable_threshold_witnesses": 492,
+    "uniform_bounds": {
+      "common_build": 7,
+      "alternative_per_query": 9,
+      "overhead_inclusive": [
+        0,
+        40
+      ],
+      "saving_inclusive": [
+        1,
+        12
+      ],
+      "query_count_inclusive": [
+        0,
+        30
+      ],
+      "threshold_witness_query_count_inclusive": [
+        0,
+        41
+      ]
+    },
+    "heterogeneous_cases": 3000,
+    "heterogeneous_seed": 20261203,
+    "heterogeneous_bounds": {
+      "length_inclusive": [
+        0,
+        30
+      ],
+      "overhead_inclusive": [
+        0,
+        40
+      ],
+      "alternative_charge_inclusive": [
+        0,
+        30
+      ],
+      "saving_inclusive": [
+        0,
+        12
+      ],
+      "common_build": 7,
+      "split_index": "0 through array length, inclusive"
+    },
+    "resource_semantics": "Supplied nonnegative charges; build is paid even for zero queries."
+  },
+  "script_sha256": "0d03b0ddbbff346bcf24fa0f62f83c2d99f1d532bc96b33c102494a250a0e1e4"
+}

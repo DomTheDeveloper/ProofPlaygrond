@@ -9,13 +9,19 @@ import RSA.SymmetricNormalForm
 import RSA.VariableFloorCrossing
 import RSA.RedundantFilters
 import RSA.ObservationFibres
+import RSA.FiniteCompression
+import RSA.PeriodicAggregate
+import RSA.WeightedPredicateCost
+import RSA.WeightedCompression
+import RSA.ReuseAccounting
 
 /-!
-# Generalized finite sieve: integrated correctness and predicate-call bounds
+# Generalized finite sieve: correctness, compression, and explicit costs
 
-The terminal results connect signature sharing to the instrumented evaluator.
-They separate exact output equality, a bound on Boolean predicate applications,
-and the additional coverage/existence assumptions required for a singleton.
+The imported modules connect signature sharing, representative reconstruction,
+and supplied-period aggregation to instrumented evaluators. Terminal examples
+separate predicate counts from declared work and account for extra preparation.
+Coverage and existence remain explicit when recovering a genuine singleton.
 
 The call bound does not include signature construction, duplicate removal,
 predicate internals, certificate generation, domain construction, or decoding.
@@ -96,5 +102,31 @@ theorem shared_pipeline_singleton_correct [BEq κ]
         candidates).output = [witness]) : Good witness := by
   rw [pipeline_output] at singleton
   exact singleton_correct _ candidates complete existsGood witness singleton
+
+/-- Fewer predicate calls can cost more with unequal declared call charges. -/
+theorem fewer_calls_can_have_more_declared_work :
+    let selective : RSA.WeightedPredicateCost.WeightedFilter (fun n : Nat => n = 0) :=
+      ⟨zeroOnly, fun _ => 100⟩
+    let cheap : RSA.WeightedPredicateCost.WeightedFilter (fun n : Nat => n = 0) :=
+      ⟨atMostOne, fun _ => 1⟩
+    let first := RSA.WeightedPredicateCost.pipeline [selective, cheap] [0, 1, 2]
+    let second := RSA.WeightedPredicateCost.pipeline [cheap, selective] [0, 1, 2]
+    first.output = [0] ∧ second.output = [0] ∧
+    first.calls = 4 ∧ second.calls = 5 ∧ first.work = 301 ∧ second.work = 203 := by
+  decide
+
+/-- Preparation is profitable exactly when it costs less than the removed work.
+Charges are supplied; their validity as machine costs is a separate obligation. -/
+theorem redundant_declared_total_improves_iff
+    (pre suffix : List (RSA.WeightedPredicateCost.WeightedFilter Good))
+    (extra : RSA.WeightedPredicateCost.WeightedFilter Good)
+    (candidates : List α) (preparation : Nat)
+    (redundant : RSA.WeightedPredicateCost.RedundantAfter pre extra candidates) :
+    preparation + (RSA.WeightedPredicateCost.pipeline (pre ++ suffix) candidates).work <
+        (RSA.WeightedPredicateCost.pipeline (pre ++ extra :: suffix) candidates).work ↔
+      preparation < RSA.WeightedPredicateCost.weightSum extra
+        (RSA.WeightedPredicateCost.pipeline pre candidates).output := by
+  rw [RSA.WeightedPredicateCost.redundant_work pre suffix extra candidates redundant]
+  omega
 
 end RSA.GeneralizedFramework
