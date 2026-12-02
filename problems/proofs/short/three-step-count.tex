@@ -1,0 +1,25 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype}
+\usepackage[letterpaper,margin=.84in]{geometry}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={Counting the starters that survive three proper-factor steps}]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+{\LARGE\bfseries Counting the starters that survive three proper-factor steps}\par
+\smallskip
+Dom the Developer\par
+\begin{itemize}
+\item Let $F(0)=0$ and $F(n)=\max(0,4n+1-\sigma(2n))$ for $n>0$, where $\sigma$ sums the positive divisors. Let $S(X)$ count positive $n\le X$ with $F^3(n)>2$ (superscripts on $F$ denote iteration). Let $B(Y)$ count distinct positive integers $\le Y$ of the form $a^2+ab+b^2$ with $a,b\in\mathbb Z$. For all real $X\ge1$,
+\[
+  S(X)\le \lfloor\sqrt X\rfloor+B(X/2)-B(X/6).
+\]
+Consequently $\limsup_{X\to\infty} S(X)\sqrt{\log X}/X\le C/3$, where $C=0.6389094054\ldots$ is the classical counting constant for this form.
+\item Write $x=n$, $y=F(x)$, $z=F(y)$ for a counted starter. All three exceed two, since $F$ maps $\{0,1,2\}$ into itself. None is a multiple of three: for $w=3k>0$ the four distinct divisors $k,2k,3k,6k$ of $2w$ sum to $4w$, so $F(w)\le1$. If both $\sigma(2x)$ and $\sigma(2y)$ were divisible by three, the active steps would give $y\equiv x+1$ and $z\equiv x+2\pmod3$. One of $x,y,z$ would be a multiple of three.
+\item If $3\nmid\sigma(2x)$, then $x$ is even: for odd $x$, $\sigma(2x)=3\sigma(x)$. Write $x=2m$. For each prime $p\equiv2\pmod3$, an odd exponent $e=v_p(4m)$ would give $1+p+\cdots+p^e\equiv0\pmod3$. This sum divides $\sigma(4m)$, a contradiction. Removing the factor four preserves all exponent parities, so every such prime occurs to even exponent in $m$.
+\item Otherwise $3\nmid\sigma(2y)$, so $y$ is even by the same argument. The equality $y=4x+1-\sigma(2x)>0$ gives $\sigma(2x)$ odd. Each odd prime with an odd exponent in $x$ would contribute an even geometric sum to $\sigma(2x)$. Thus the odd part of $x$ is a square, and $x$ is a square or twice a square according to the parity of $v_2(x)$.
+\item In both cases $x$ is a square or $x=2m$ with every prime $2\pmod3$ occurring to even exponent in $m$. Also $3\nmid m$ since $3\nmid x$. The classical Eisenstein norm criterion identifies these $m$ as represented integers coprime to three. Multiplication by three preserves the exponent criterion in both directions, so exactly $B(Y/3)$ of the represented integers up to $Y$ are divisible by three. Counting the two alternatives gives the finite bound. Substitution of $B(Y)\sim CY/\sqrt{\log Y}$ gives the coefficient $C(1/2-1/6)=C/3$.
+\end{itemize}
+\small
+Sequence sources: Kevin L. Schwartz and Christian N. K. Anderson, \href{https://oeis.org/A362681}{OEIS A362681} and \href{https://oeis.org/A362684}{A362684}. The earlier \href{https://github.com/DomTheDeveloper/math/blob/f626ee1c4b016c4173fcc60cabe6791326cf61f4/problems/proofs/proper-factor-stopping/paper.pdf}{stopping-time theorem} gives qualitative upper Buck density zero. The representation criterion and counting asymptotic appear in M. Waldschmidt, \href{https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FamiliesBinaryForms.pdf}{\emph{On some families of binary forms and the integers they represent}}, slides 31--32. Lean verifies the prime-exponent inclusion and a finite count. The displayed estimate uses the cited classical inputs.
+\end{document}

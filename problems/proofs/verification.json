@@ -945,43 +945,50 @@
       ]
     },
     {
-      "title": "The first starter of lifetime eight misses every power of two",
+      "title": "Counting the starters that survive three proper-factor steps",
+      "source_author": "Kevin L. Schwartz and Christian N. K. Anderson (OEIS A362681 and A362684).",
       "formalizer": "Dom the Developer",
-      "source_author": "Ruud H. G. van Tol proposed the inclusion. The iteration and first-starter sequence are due to Kevin L. Schwartz and Christian N. K. Anderson.",
+      "source_commit": "8278a4e4ce747710985c1716684a575e5b182ead",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/8278a4e4ce747710985c1716684a575e5b182ead/problems/proofs/lean/ProperFactorThreeStep.lean",
+      "verified_claim": "If F iterated three times at x exceeds two, x is a square or x=2m where 3 does not divide m and every prime congruent to 2 modulo 3 occurs to even exponent in m. A separate finite cardinality theorem counts the union before the exclusion at three.",
+      "written_consequence": "With B(Y) counting the distinct positive Eisenstein norms through Y, the positive survivors through X number at most floor(sqrt X)+B(X/2)-B(X/6). Their normalized upper limit at scale X/sqrt(log X) is at most one third of the Loeschian constant.",
+      "classical_inputs": "Eisenstein norm representation criterion and the asymptotic for B(Y), as given by Michel Waldschmidt on slides 31–32 of On some families of binary forms and the integers they represent.",
       "prior_work": [
-        "https://github.com/DomTheDeveloper/math/blob/f626ee1c4b016c4173fcc60cabe6791326cf61f4/problems/proofs/first-eight-step-orbit/paper.pdf",
-        "https://oeis.org/A394543",
+        "https://oeis.org/A362681",
         "https://oeis.org/A362684",
-        "https://github.com/lefttosolve2/open-math-agents/pull/83288"
+        "https://github.com/DomTheDeveloper/math/blob/f626ee1c4b016c4173fcc60cabe6791326cf61f4/problems/proofs/proper-factor-stopping/paper.pdf",
+        "https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FamiliesBinaryForms.pdf"
       ],
-      "verified_claim": "The least positive starter of lifetime eight exists and its orbit misses all powers of two. OMA.disproof refutes the universal containment in the merged statement. The exact numerical minimum is established separately by the written proof.",
-      "source_commit": "7fd4fd1421d840268355324f6fde0585e8d91121",
-      "source_url": "https://github.com/DomTheDeveloper/math/blob/7fd4fd1421d840268355324f6fde0585e8d91121/problems/proofs/lean/oeis-a394543.lean",
       "lean": "4.35.0",
       "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
-      "merged_statement": "https://github.com/lefttosolve2/open-math-agents/blob/0ff40e058c41fa48604898b3fa3af55ff23906da/statements/oeis-a394543.lean",
-      "statement_sha256": "dceba3a74f97be8ce064dadef597a2c56dd1b7bea5ba688e9f34ec944f0f4029",
-      "replay": "Stage the linked statement as OMAStatements/S_oeis_a394543.lean, compile it, and run Lean on the proof. Check the type against the negation of the root declaration and run #print axioms OMA.disproof.",
+      "dependency_directory": "https://github.com/DomTheDeveloper/formal-conjectures/tree/5c3a6ddc20845bc03e0c05e68cd1553cbafff761/_research/a362684",
+      "replay": "In a clean directory containing the pinned Unbounded.lean, ModuloThree.lean, SquareReturns.lean and the pinned ProperFactorThreeStep.lean, prepend that directory to LEAN_PATH inside the pinned Mathlib lake environment. Run lean -o Unbounded.olean Unbounded.lean, lean -o ModuloThree.olean ModuloThree.lean, lean -o SquareReturns.olean SquareReturns.lean, and lean ProperFactorThreeStep.lean in that order.",
       "kernel_output": [
-        "'OMA.disproof' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        "'A362684Lifetimes.ThreeStepSieve.square_or_twice_norm' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684Lifetimes.ThreeStepSieve.count_three' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684Lifetimes.ThreeStepSieve.square_or_twice_norm_away_three' depends on axioms: [propext,",
+        " Classical.choice,",
+        " Quot.sound]"
       ],
-      "project_status": "The stock Left to Solve checker accepted the disproof on the Mathematics repository. Upstream registration is pending.",
-      "pinned_checker": {
-        "date": "2026-12-02",
-        "lean": "4.33.1",
-        "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
-        "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
-        "job": "https://github.com/DomTheDeveloper/math/actions/runs/46931788545/job/143642140102",
-        "verdict": "accepted",
-        "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
-      },
+      "project_status": "Independent theorem. Lean checked the arithmetic inclusion and finite count. The asymptotic estimate is proved in the one-page note using the cited classical theorem.",
       "files": [
         {
-          "path": "lean/oeis-a394543.lean",
-          "sha256": "2cd154d9f646339ab44a8bac954187aaa3c70163e30c3a132a3245798ac8a11d"
+          "path": "short/three-step-count.html",
+          "sha256": "485727861566bc042bf01966aa4c8dffa9b5228d08958092c4053f82186fbec2"
+        },
+        {
+          "path": "short/three-step-count.pdf",
+          "sha256": "d3076b3f76ebc8397e41e3868e8a4485242225f5729408a55eb58dd007e9cb0d"
+        },
+        {
+          "path": "short/three-step-count.tex",
+          "sha256": "2f55b7f0809e94f04cde401ef6d215af32b7034faa03203583feb019ea85b50a"
+        },
+        {
+          "path": "lean/ProperFactorThreeStep.lean",
+          "sha256": "8eb9920a7de74e57b4d5c74326d665bf87d063bd0430edbdbe0e35f2d1bd2b71"
         }
-      ],
-      "pinned_replay": "https://github.com/DomTheDeveloper/math/actions/runs/46931788545"
+      ]
     }
   ],
   "upstream_verdicts": [
