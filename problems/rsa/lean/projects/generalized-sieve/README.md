@@ -1,5 +1,7 @@
 # Generalized finite sieves and equation families
 
+**Completed bounded application:** [100 generated 20-bit products](../../../experiments/bounded-semiprimes/README.md) test the formalized modular-filter and shared-product components. The elementary plain and filtered scans recover the same 66 inputs within the same candidate budget. Fewer exact-square checks did not produce a runtime improvement in the recorded instrumented implementation. The Python experiment is independently checked, not kernel-verified Lean extraction.
+
 This completed formalization provides a common interface for necessary conditions, exact exclusion certificates, shared tests, finite coverage, representative reconstruction, periodic aggregation, and explicit cost accounting. It connects the weighted equation families to the interface by proved coordinate maps, and now establishes exact arithmetic limits on coordinate collisions and global periodicity.
 
 **Verification:** Lean **4.35.0**, standard library only; **20 modules, 337 public theorems, and 437 public named declarations audited**. Nine private proof helpers are inventoried separately and covered transitively by the public theorem audits. All proofs compile without warnings. The transitive axiom audit reports only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. There are no added axioms, proof placeholders, or native-evaluation proof shortcuts. Nine terminal theorems from the existing coverage and window-geometry modules were separately replayed and audited.
