@@ -99,15 +99,103 @@ At the inspected revision the first command is expected to report the warning
 failure above, while the latter two succeed. Do not substitute the external
 default build, which also includes the intentionally unproved Challenge file.
 
-This evidence establishes acceptance of the stated theorem in the inspected
-Lean model. It does not provide numerical values or effective growth bounds
-for the constants $C_k$, a practical crossover, a machine implementation, or
-a factoring benchmark. In particular, substituting an input-dependent $k$
+This initial replay establishes acceptance of the stated theorem in the inspected
+Lean model. The terminal statement alone does not expose the constants $C_k$;
+the follow-up below extracts effective witnesses from the proof bodies. Neither
+replay supplies a practical crossover, a machine implementation, or a factoring
+benchmark. In particular, substituting an input-dependent $k$
 does not permit ignoring the accompanying $C_k$. The full list of prime factors
 is not the exported output target. `SqrtLogLogConjecture` is a definition of a
 proposition, not a proved theorem; auditing that definition's axioms does not
 prove the proposition. No external algorithm implementation or Mathlib
 dependency has been added to the Std-only RSA project.
+
+### Completed explicit rate audit
+
+[ExternalRateAudit.lean](ExternalRateAudit.lean) supplies **20 additional proved
+theorems and 13 definitions** in a separate audit namespace. All 33 declarations
+were independently replayed and axiom-audited against the same pinned external
+checkout. The file itself emits no warnings or errors; the upstream strict-build
+warning failure remains recorded separately. See the
+[verification receipt](receipts/external-rate-verification.json) and
+[complete axiom transcript](receipts/external-rate-axioms.txt).
+
+The source-body inspection shows that the witnesses in the uniform argument
+are effective. In particular, its geometric threshold has the explicit choice
+$\ell=552(a+1)$. The new `geometric_threshold` theorem verifies that choice.
+The audit replaces the existential packaging of the level estimates with
+explicit arithmetic thresholds and proves
+
+\[
+k\ge1,\quad n\ge L_k
+\quad\Longrightarrow\quad Zu(n)\le\lfloor n/k\rfloor,
+\qquad
+L_k=Kb(48,\max\{X(k),1\})^{40}.
+\]
+
+Here `X = exponentThreshold` is an explicit maximum of the checked component
+thresholds. The variable $n$ and cutoff $L_k$ are **binary input lengths**.
+`Zu_le_of_explicit_threshold` is the checked terminal theorem. Defining
+
+\[
+P(k)=\sum_{j<L_k}Zu(j)
+\]
+
+gives the checked all-input estimate
+$Zu(n)\le\lfloor n/k\rfloor+P(k)$ in `Zu_le_div_add_explicit`.
+No finite-prefix sum was numerically enumerated.
+
+The literal source-cost coefficient and degree are also checked:
+
+\[
+c_*=200(4\cdot4096^{100})^4,
+\qquad
+B(n)=c_*\bigl(2^{16Zu(n)+127}+1\bigr)^{2408}.
+\]
+
+`source_cost_literal`, `inflated_exponent_requirements`, and
+`source_cost_le_majorant` connect this expression to the imported instrumented
+source evaluator under its stated state-index hypothesis. They do not execute
+that evaluator on any input. With
+
+\[
+H(k)=16P(16k)+127,
+\qquad
+C_B(k)=c_*2^{2408(H(2409k)+1)},
+\]
+
+`source_majorant_rate` proves $B(n)\le C_B(k)2^{\lfloor n/k\rfloor}$.
+`compiled_majorant_rate` propagates this bound through the existing polynomial
+simulation majorant for supplied fixed compilation constants, using an explicit
+`compiledConstant` expression. Those syntax-dependent constants were not
+numerically evaluated.
+
+This sharpens the audit conclusion: **effective witnesses are present; the
+remaining quantitative issue is the sharpness and size of their bounds.** One
+checked component threshold already contains $24^{80696k}$. Independent exact
+integer arithmetic confirms $c_*=25\cdot2^{4811}$, a 4,816-bit integer. These
+are properties of the proved upper-bound expressions, not lower bounds on the
+machine's actual running time. The square-root-log conjecture remains unproved.
+
+To reproduce the complete new audit, run inside the pinned external checkout:
+
+```sh
+lake env lean /absolute/path/to/generalized-sieve/ExternalRateAudit.lean
+```
+
+The new source attributes the adapted proof reasoning to the upstream project
+and preserves its Apache-2.0 license. It imports the existing formal model;
+no factoring implementation was copied or extracted into the Std library.
+
+### Arithmetic structure of Boolean modular acceptance
+
+The separate [quadratic-residue structure project](../quadratic-residue-structure/README.md)
+formalizes the finite-field accepted count, CRT product cardinality, explicit
+enumeration-size bounds, and a complete period theorem for odd squarefree
+moduli with unit parameters. Its Mathlib dependency is pinned independently
+of the Std-only library. These classical algebraic results close a specific
+short-period premise; they do not impose a general storage or time lower bound
+on implicit representations or arbitrary arithmetic evaluators.
 
 ## Status of the result
 

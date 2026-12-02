@@ -2,6 +2,10 @@
 
 [Generalized finite sieves and equation families](projects/generalized-sieve/README.md): 337 completed public theorems in twenty Std-only modules, with 437 public named declarations and nine private helpers. The package covers certified filtering and costs, sharp shared-coordinate collision thresholds, exact discriminant support, and complete raw residue-period classification. [Replay and source hashes](projects/generalized-sieve/receipts/verification.json) · [Axiom audit](projects/generalized-sieve/receipts/axioms.txt)
 
+[Quadratic residue counts and exact Boolean periods](projects/quadratic-residue-structure/README.md): 48 completed public theorems in five separate Mathlib modules, with 56 public declarations and four private helpers. Exact prime-field cardinalities and CRT counts combine with a full-period theorem for every odd squarefree modulus and unit parameter. Complete explicit enumeration has an output-length bound; implicit evaluators have no such premise. [Bounded validation](projects/quadratic-residue-structure/receipts/bounded-checks.json). This independently pinned project does not change the Std-only library below.
+
+The [external proof and rate-audit source map](projects/generalized-sieve/SOURCES.md#completed-explicit-rate-audit) separately records 20 explicit threshold and arithmetic cost-majorant theorems, with 33 public declarations. They are outside both package totals and supply no practical running-time claim.
+
 [Certified sawtooth search, real-quadratic regulators, and unconditional midpoint bands](projects/sawtooth-regulator/)
 
 [Factor-error formulas, proofs and the case 21 certificate checks](projects/factor-error/README.md)

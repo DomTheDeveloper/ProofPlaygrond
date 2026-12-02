@@ -2,7 +2,7 @@
 
 [Generalized finite sieves and equation families: 337 public theorems in twenty modules](projects/generalized-sieve/README.md) · [Declaration axiom report](projects/generalized-sieve/receipts/axioms.txt) · [Source and paper mapping](projects/generalized-sieve/SOURCES.md)
 
-The current package contains 437 public named declarations and nine private proof helpers. Its latest arithmetic results are:
+The Std-only generalized-sieve package contains 437 public named declarations and nine private proof helpers. Its arithmetic results include:
 
 | Module | Public theorems | Completed statement and scope |
 | --- | ---: | --- |
@@ -12,6 +12,24 @@ The current package contains 437 public named declarations and nine private proo
 | [GeneralizedFramework](RSA/GeneralizedFramework.lean) | 9 | `exact_discriminant_not_periodic` connects exact squareness at positive `multiplier * N` to failure of the global period premise in `PeriodicAggregate`. The module also retains the completed sharing, recovery, and declared-cost results. |
 
 Raw residue values, square-residue acceptance, and exact integer squareness have different period properties. These results give no scan-union savings, runtime bound, or factoring speedup. [Assumptions and arithmetic details](projects/generalized-sieve/README.md#13-arithmetic-restrictions-on-coordinate-and-period-reuse)
+
+## Modular square-residue package
+
+The separate [quadratic-residue guide](projects/quadratic-residue-structure/README.md) covers **48 public theorems, 56 public declarations, and four private helpers in five Mathlib modules**. Its exact Lean and Mathlib pins are independent of the shared Std-only library.
+
+| Module | Public theorems | Completed statement and scope |
+| --- | ---: | --- |
+| [PrimeField](projects/quadratic-residue-structure/PrimeField.lean) | 12 | For finite fields of odd characteristic and nonzero `K`, the accepted count is `(card F + χ(K))/2`, including zero discriminants as squares. `card_accepted_pos_lt` gives a nonempty proper set; `acceptedResidues_zero` handles the full set at zero. |
+| [TranslationStabilizer](projects/quadratic-residue-structure/TranslationStabilizer.lean) | 11 | For prime modulus, nonzero translation invariance forces constancy. A nonempty proper set has only the zero residue period; natural and integer periods are prime multiples. These abstract translation statements include the prime two. |
+| [CRTCount](projects/quadratic-residue-structure/CRTCount.lean) | 17 | CRT cardinalities multiply. Translation behavior decomposes when both component sets are nonempty. `crt_enumeration_length` and `crt_nodup_enumeration_length` concern complete explicit lists only. |
+| [SquarefreePeriod](projects/quadratic-residue-structure/SquarefreePeriod.lean) | 6 | `squarefree_unit_period` proves exact zero residue stabilizer for every odd squarefree modulus and unit parameter. Its natural, integer, and least-positive versions characterize periods as multiples of the modulus. The modulus one is included. |
+| [QuadraticResidueStructure](projects/quadratic-residue-structure/QuadraticResidueStructure.lean) | 2 | `residueSquareSet_prime_eq` identifies the two set definitions. `two_prime_square_count` proves `4 * card A = (p + χ(Kp)) * (q + χ(Kq))` for coprime odd primes and nonzero component parameters. |
+
+The [501-case bounded receipt](projects/quadratic-residue-structure/receipts/bounded-checks.json) includes 1,954,285 complete Boolean coordinate comparisons. The squarefree nonunit formula `m/gcd(K,m)` remains a finite observed pattern in this package. Modulo nine, the unit parameter two has period three, so the squarefree hypothesis cannot be omitted. Full period does not impose a full-period storage requirement on every evaluator or establish factoring hardness.
+
+The [separate external rate audit](projects/generalized-sieve/SOURCES.md#completed-explicit-rate-audit) adds 20 theorems and 33 public declarations about explicit threshold and cost-majorant formulas in its external dependency environment. These counts are excluded from both package inventories above; they are not practical performance evidence.
+
+## Other current and historical results
 
 [Harvey–Hittmeir full-family coverage in Lean](RSA/CoverageCore.lean) · [Kernel axiom report](receipts/coverage-core.txt)
 
