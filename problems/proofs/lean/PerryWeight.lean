@@ -4,7 +4,7 @@ import Std
 # The range of OEIS A232245
 
 Jon Perry proposed the range in 2013. Proof and formalization prepared for
-Dominic Aziz Dabish (@DomTheDeveloper) with Codex.
+Dom the Developer (@DomTheDeveloper) with Codex.
 -/
 namespace PerryWeight
 

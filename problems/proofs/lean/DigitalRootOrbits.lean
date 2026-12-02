@@ -3,7 +3,7 @@ import Std
 /-! Iteration of Alexandre Wajnberg's A113018 and A113019.
 Ivan N. Ianakiev classified the first map's fixed points (A246605).
 Kenta Kitamura identified the third fixed point of the second map.
-Orbit proof and formalization by Dominic Aziz Dabish with Codex. -/
+Orbit proof and formalization by Dom the Developer with Codex. -/
 namespace DigitalRootOrbits
 
 def length (n : Nat) : Nat :=
