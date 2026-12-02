@@ -123,6 +123,8 @@ These files prove the specific statements below. The project records explain why
 
 ## Papers and complete arguments
 
+- **Stopping times and the power-of-two basin of the proper-factor iteration**. Every odd nonsquare stops in three steps or fewer. For any fixed H, almost every starter reaches a signed value below −H within three steps. The complete power-of-two basin has upper Buck density zero. [Proof](proper-factor-stopping/index.html) · [PDF](proper-factor-stopping/paper.pdf) · [Finite checks](proper-factor-stopping/verify.py)
+
 - **The first eight-step proper-factor orbit**. The exact value A362684(8) = 15,742,220,288 disproves van Tol’s containment conjecture for A394543. [Full proof](first-eight-step-orbit/index.html) · [PDF](first-eight-step-orbit/paper.pdf) · [Python checker](first-eight-step-orbit/verify.py) · [Independent C++ checker](first-eight-step-orbit/independent.cpp)
 
 - **A uniform supercongruence for polynomial Legendre transforms** — For every prime at least seven and every level, the two increments depend only on the first three nonconstant Taylor coefficients. Includes all integer Legendre rows. [Paper](legendre-towers/) · [PDF](legendre-towers/paper.pdf) · [Lean coefficient audit](legendre-towers/WordAudit.lean) · [Exact checker](legendre-towers/verify.py)
