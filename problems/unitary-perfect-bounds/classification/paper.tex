@@ -1,0 +1,151 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\vp}{v_2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{\bfseries The Unique Unitary Perfect Number\\with Twelve Distinct Prime Factors}
+\author{Dom the Developer}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a computer-assisted classification at a fixed number of prime factors.
+A uniform residual-ratio bound excludes every exponent of 2 at least 768.
+Exact integer searches reduce the remaining 758 exponents to 18 and recover
+Wall's number there. This leaves the finiteness problem over arbitrary
+numbers of prime factors open.
+\end{abstract}
+\section*{1. Statement and initial restrictions}
+\textbf{Theorem.} If $n$ is equal to the sum of its proper unitary divisors and
+has exactly twelve distinct prime factors, then
+\[
+ n=146361946186458562560000.
+\]
+A unitary divisor takes either the entire power of a prime or none of it.
+Thus the components $x=p^{v_p(n)}$ of a unitary perfect number satisfy
+$\prod (x+1)=2\prod x$. An odd $n$ with twelve components would give a left
+side divisible by 4 and a right side congruent to 2 modulo 4. Write the even
+component as $E=2^a$. The eleven odd components satisfy
+$\sum\vp(x+1)=a+1$, hence $a\ge10$. If $3\nmid n$, neither $x$ nor $x+1$
+can be divisible by 3. The ordered odd components would therefore satisfy
+$x_i\ge 6i+1$, and
+\[
+ \frac{\prod(x+1)}{\prod x}
+ \le (1+2^{-10})\prod_{i=1}^{11}\left(1+\frac1{6i+1}\right)<2,
+\]
+where the ratio on the left includes the even component. The last inequality
+also follows from $6i+1\ge 4i+1$ and direct multiplication. Thus $3\mid n$.
+
+\section*{2. Excluding the unbounded range}
+Let $A/B>1$ be the remaining ratio in lowest terms, so that it equals
+$\prod(1+1/x)$ over the remaining components. Set $K=A-B$ and $T=B/K$.
+If there are $h$ distinct components and their least is $z$, comparison
+with $z,z+1,\ldots,z+h-1$ gives $z\le hT$. For $h>1$, also $z>T$.
+After removing $z$, the new ratio is $Az/[B(z+1)]$. Its inverse gap is
+\[
+ T' = \frac{B(z+1)}{Kz-B}.
+\]
+This decreases with $z>T$ by cross multiplication. If $D\ge B$ and
+$t\ge\lfloor T\rfloor$, the new denominator is at most $D(z+1)$ and
+$\lfloor T'\rfloor\le D(t+2)$. For the last inequality evaluate at
+$\lfloor T\rfloor+1$, where the positive denominator is at least one.
+The next least-component bound from these integer estimates is
+$h(t+1)-1$. The rounding slack is essential.
+
+Suppose now that $a\ge768$. When the least-component bound is below a
+known lower bound for $E$, the least component must be odd. Its first
+possible value is at least the least odd integer $z_0>T$ respecting the
+ordered prefix. Use $T'(z_0)$ for the first bound and propagate the last
+paragraph for each remaining slot. If every upper bound is below $E$,
+a completion is impossible. Otherwise branch on the next odd component.
+For $s$ remaining odd components and prefix valuation $t_0$, take as $E_0$
+the least power of 2 consistent with $a\ge\max(768,t_0+s-1)$ and $E>T$.
+Telescoping the odd components alone gives
+\[
+ z\le\left\lfloor\frac{sB(E_0+1)}{KE_0-B}\right\rfloor .
+\]
+The denominator $B$ forces every known odd prime power dividing it into
+an unused component of the same base. For a previously used base $p$,
+no later successor can be divisible by $p^{v_p(A)+1}$. Both statements
+follow by clearing denominators. Bound the product of the remaining
+ratios using these restrictions and the fact that some odd component
+has $\vp(x+1)\ge\lceil(\log_2 E_0+1-t_0)/s\rceil$.
+With one odd slot left the identity
+$(Kz-B)(KE-B)=AB$ bounds $E$ explicitly. The program
+\texttt{upper.py} closes the entire unbounded range in 348 recursive states.
+
+\section*{3. Fixed exponents and completeness}
+For each $10\le a<768$, absorb $E$ at the outset and start the odd
+search at $A/B=2^{a+1}/(2^a+1)$. At an ordered prefix with $s>1$ slots
+and lower bound $L$, enumerate the possible least odd prime powers in
+$[\max(L,\lfloor T\rfloor+1),\lfloor sT\rfloor]$. At $s=1$ the unique
+candidate is $T$, which must be an odd integer. The following reductions
+make this enumeration practical.
+
+\textbf{Denominator groups.}
+Split the odd denominator into pairwise coprime divisors. Each must be
+supplied by the remaining components. After reserving known bases, suppose
+$g$ disjoint groups compete for $f$ slots. Each group $d$ uses at most
+$f-g+1$ slots, so one of its components is at least $d^{1/(f-g+1)}$.
+Different groups have distinct representatives, chosen among components
+whose bases divide the group. If $g=f$, every group must itself be a
+power of one prime. Taking the maximal perfect-power decomposition then
+determines the only possible base. This implication follows from any
+hypothetical completion even for large candidates. Factor hints are checked
+by exact division and gcd. Composite cofactors may remain unsplit.
+
+\textbf{Valuations and product bounds.}
+An odd power of an odd prime $p$ has successor valuation $v_2(p+1)$.
+An even power has successor valuation one. If $a$ is even, $2^a$ is
+a square, so every odd prime divisor of $2^a+1$ is 1 modulo 4.
+A slot with such a base contributes exactly one. For each slot with
+valuation cap $c_i$, the other slots can contribute at most
+$\sum_{j\ne i}c_j$. Hence slot $i$ must be at least
+$2^{\max(0,v_2(A)-\sum_{j\ne i}c_j)}-1$. At least one slot attains the
+average valuation. Replacing components by their lower bounds can only
+increase the product of their ratios. A product upper bound below $A/B$
+therefore excludes all choices represented by it.
+
+\textbf{Large least components.}
+The table of odd prime powers ends at 24000. If a larger least component
+remains possible, the verifier examines that entire range separately.
+It may choose a required prime base out of order and enumerate all of its
+powers between the common lower bound and the largest-component bound
+of Section~2. An upper bound $U/V$ on the other ratios, normalized by
+$B/A$, further gives $x\le U/(V-U)$ when $V>U$. With two remaining
+components, $y=B(x+1)/(Kx-B)$ is exact. The larger is at least
+$H=2^{\lceil v_2(A)/2\rceil}-1$, giving
+$x\le B(H+1)/(KH-B)$ whenever $KH>B$. A tail that cannot be decided
+is returned as a surviving exponent. No time or recursion budget can
+mark an exponent excluded.
+
+\section*{4. Result and reproduction}
+The fixed-exponent pass leaves only $a=18$. The independent program
+\texttt{wall\_exponent.py} starts at $2^{19}/(2^{18}+1)$, uses the
+denominator and telescoping bounds, and exhausts 94381 states.
+It returns precisely the eleven odd components
+\[
+ 3,\ 7,\ 11,\ 13,\ 19,\ 37,\ 79,\ 109,\ 157,\ 313,\ 625.
+\]
+Their prime bases are distinct, with $625=5^4$. Direct multiplication
+with $2^{18}$ verifies the divisor balance and the value in the theorem.
+
+Run \texttt{python verify.py} in the accompanying directory with Python
+and SymPy, with assertions enabled. The command also checks the five known
+positive examples at their respective slot counts. The numerical
+classification uses the Python programs. The companion Lean file verifies
+the inverse-gap inequalities and the displayed witness balance.
+
+\small
+\textbf{References.}
+C.~R. Wall, \emph{The Fifth Unitary Perfect Number}, Canadian Mathematical
+Bulletin 18 (1975), 115--122, \href{https://doi.org/10.4153/CMB-1975-021-9}{doi:10.4153/CMB-1975-021-9}.
+C.~R. Wall, \emph{New Unitary Perfect Numbers Have at Least Nine Odd Components},
+Fibonacci Quarterly 26 (1988), 312--318.
+The factorizations used as hints come from the
+\href{https://homes.cerias.purdue.edu/~ssw/cun/}{Cunningham Project},
+table $2+$, in the April 2022 edition reformatted by Chai Wah Wu.
+\end{document}
