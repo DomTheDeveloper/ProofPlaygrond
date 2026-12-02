@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks,pdftitle={Exact Finite Shared-Tooth Coverage and Public Pruning},pdfauthor={Dom the Developer}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\arcosh}{\operatorname{arcosh}}
+\newcommand{\mi}{\mathsf M_{\rm int}}
+\title{Exact Finite Shared-Tooth Coverage and Public Pruning}
+\author{Dom the Developer}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Scope and completed result.}
+This note proves an exact public coverage/pruning subroutine for a supplied
+finite family of dense sum windows. It also gives a continuous coverage
+bound that charges sharing across \emph{all} coprime coefficient pairs
+with the same multiplier. Neither result is a factoring lower bound,
+a guarantee of failure for a discrete semiprime, or a construction of a
+sublinear implicit collision family. The arithmetic validation is bounded
+to small synthetic inputs; it performs no large-modulus factor search.
+
+\section{Exact coverage geometry}
+Fix a real $N>0$. Parameterize its positive real factor pairs by
+\[
+ p=\sqrt N e^{x/2},\qquad q=\sqrt N e^{-x/2},
+ \qquad x=\log(p/q).
+\]
+For positive integers $a,b$, put $M=ab$ and $c=\log(a/b)$. Then
+\begin{equation}\label{eq:cosh}
+ S_{a,b}(x)=aq+bp
+   =2\sqrt{MN}\cosh\!\left(\frac{x-c}{2}\right).
+\end{equation}
+This follows by expanding the two exponentials. For a closed sum window
+$[L,U]$, its continuous coverage is
+$\mathcal C_{a,b}(L,U)=\{x:L\le S_{a,b}(x)\le U\}$.
+
+\begin{theorem}[Exact interval description]\label{thm:intervals}
+Let $s_0=2\sqrt{MN}$ and $L\le U$.
+If $U<s_0$, the coverage is empty. Otherwise define
+\[
+ r_U=2\arcosh(U/s_0),\qquad
+ r_L=2\arcosh(\max\{L,s_0\}/s_0).
+\]
+The coverage is the union
+\[
+ [c-r_U,c-r_L]\ \cup\ [c+r_L,c+r_U].
+\]
+When $r_L=0$ the two intervals join into one. Degenerate intervals,
+including the case $L=U$, are retained.
+
+For integer $N,a,b,L,U$, the same set in the real coordinate $p>0$
+has quadratic-surd endpoints. Write
+\[
+ D_V=V^2-4abN,\qquad
+ p_\pm(V)=\frac{V\pm\sqrt{D_V}}{2b}.
+\]
+If $U\le0$ or $D_U<0$, it is empty. If $U>0$, $D_U\ge0$, and either
+$L\le0$ or $D_L\le0$, it is $[p_-(U),p_+(U)]$.
+In the remaining case it is
+\[
+ [p_-(U),p_-(L)]\ \cup\ [p_+(L),p_+(U)].
+\]
+All statements remain exact after intersection with a supplied positive
+rational factor interval.
+\end{theorem}
+\begin{proof}
+Equation \eqref{eq:cosh} and monotonicity of $\cosh$ on $[0,\infty)$
+give the first description. In the factor coordinate,
+$S=aN/p+bp$. Since $p>0$, $S\le U$ is equivalent to
+$bp^2-Up+aN\le0$, whose closed sublevel set is the interval between
+its real roots. The inequality $S\ge L$ removes the \emph{open}
+interval between the roots of $bp^2-Lp+aN$ exactly when $L>s_0$.
+This proves the second description and explains the closed endpoints.
+\end{proof}
+
+\section{Coverage cost with shared multipliers}
+Here length means Lebesgue length in the log-ratio coordinate $x$.
+\begin{theorem}[Window-width bound]\label{thm:width}
+For every closed window of width $w=U-L\ge0$,
+\[
+ |\mathcal C_{a,b}(L,U)|
+ \le4\arcosh\!\left(1+\frac{w}{2\sqrt{MN}}\right)
+ \le4N^{-1/4}M^{-1/4}\sqrt w.
+\]
+These bounds hold even when the window begins far above its minimum sum.
+\end{theorem}
+\begin{proof}
+There is nothing to prove if $U<s_0$. Otherwise the exact length is
+\[
+ 4\bigl[\arcosh(U/s_0)
+       -\arcosh(\max\{L,s_0\}/s_0)\bigr].
+\]
+The function $f(z)=\arcosh(1+z)$ is increasing, concave on $z\ge0$,
+and $f(0)=0$. Indeed $f'(z)=1/\sqrt{z(z+2)}$ decreases for $z>0$.
+Consequently $f(v+d)-f(v)\le f(d)$ for $v,d\ge0$.
+If $L\ge s_0$, apply this with $v=(L-s_0)/s_0$ and $d=w/s_0$.
+If $L<s_0$, use $0\le U-s_0\le w$. Finally
+$\cosh z\ge1+z^2/2$ implies $\arcosh(1+t)\le\sqrt{2t}$.
+Substitution gives the second inequality with the stated constant.
+\end{proof}
+
+\begin{proposition}[Exact universal coprime multiplicity bound]\label{prop:constant}
+Let $t(M)$ be the number of positive \emph{ordered} pairs $(a,b)$ with
+$ab=M$ and $\gcd(a,b)=1$. Then
+\[
+ t(M)=2^{\omega(M)},\qquad
+ \boxed{\frac{t(M)}{M^{1/4}}\le C_*
+       :=\frac{64}{30030^{1/4}}.}
+\]
+The convention $\omega(1)=0$ gives $t(1)=1$. Equality in the boxed
+bound is attained by $M=30030=2\cdot3\cdot5\cdot7\cdot11\cdot13$.
+\end{proposition}
+\begin{proof}
+Coprimality forces each prime-power factor of $M$ to belong wholly to
+exactly one of $a,b$, giving two independent choices per distinct prime.
+If $M=\prod p^{e_p}$, then
+\[
+ \frac{t(M)}{M^{1/4}}=\prod_{p\mid M}\frac{2}{p^{e_p/4}}.
+\]
+For a fixed prime the largest factor uses $e_p=1$. The factor exceeds
+one precisely when $p<16$. Thus the largest possible product includes
+exactly the six primes $2,3,5,7,11,13$, each once. This proves the
+constant and its attainability without any asymptotic divisor estimate.
+\end{proof}
+
+\begin{theorem}[Finite shared-scan budget bound]\label{thm:shared}
+Suppose a scan family has $J$ rows. Row $j$ uses multiplier $M_j$ and
+a real sum window $[L_j,U_j]$ of width $w_j$. It may cover any subset
+of the coprime tooth centers for that multiplier, and may share a single
+discriminant scan across all of them. Its total continuous log-ratio
+coverage $\mathcal U$ satisfies
+\begin{align*}
+ |\mathcal U|
+ &\le4N^{-1/4}\sum_{j=1}^J
+       t(M_j)M_j^{-1/4}\sqrt{w_j}\\
+ &\le4C_*N^{-1/4}\sum_{j=1}^J\sqrt{w_j}.
+\end{align*}
+If row $j$ consists of $C_j\ge1$ ordered distinct candidate sums whose
+consecutive gaps are at most $h>0$, take $[L_j,U_j]$ to be their closed
+hull and put $C=\sum_j C_j$. Then
+\[
+ |\mathcal U|
+ \le4C_*N^{-1/4}\sqrt{hJ(C-J)}
+ \le2C_*\sqrt h\,N^{-1/4}C.
+\]
+In particular, a claimed cover of an entire real log-ratio interval of
+length $R>0$ by these hulls requires
+\[
+ \boxed{C\ge \frac{R}{2C_*\sqrt h}\,N^{1/4}.}
+\]
+The shared discriminant work is counted once per row, not once per tooth.
+\end{theorem}
+\begin{proof}
+Subadditivity of length, Theorem~\ref{thm:width}, and
+Proposition~\ref{prop:constant} give the first two bounds. The candidate
+gap hypothesis implies $w_j\le h(C_j-1)$. Cauchy--Schwarz yields
+\[
+ \sum_j\sqrt{w_j}\le\sqrt{J\sum_j w_j}
+ \le\sqrt{hJ(C-J)}\le\tfrac12\sqrt h\,C,
+\]
+where the last inequality is $(J-C/2)^2\ge0$. Rearranging the resulting
+coverage inequality proves the necessary condition.
+\end{proof}
+
+\begin{corollary}[Known ordering halves the coverage constant]
+If the target satisfies $p\ge q$, hence $x\ge0$, the bounds of
+Theorem~\ref{thm:shared} improve by a factor of two:
+\[
+ |\mathcal U\cap[0,\infty)|
+ \le2N^{-1/4}\sum_j t(M_j)M_j^{-1/4}\sqrt{w_j}
+ \le C_*\sqrt h\,N^{-1/4}C.
+\]
+Thus covering an entire interval $I\subseteq[0,\infty)$ of length $R$
+requires $C\ge R N^{1/4}/(C_*\sqrt h)$ under the same hypotheses.
+\end{corollary}
+\begin{proof}
+Enlarge each row to include every ordered coprime pair for its multiplier.
+Swapping $a,b$ maps its coverage by $x\mapsto-x$, so the enlarged union
+is symmetric. Its measure on the nonnegative half-line is exactly half
+its total measure. Apply the preceding bounds to that enlarged union.
+The possible point $x=0$ has measure zero, including the case $M=1$.
+\end{proof}
+
+\paragraph{What a strict deficit certifies.}
+For a target interval $I$ of length $R$, if an upper bound above is
+strictly less than $R$, then $I\setminus\mathcal U$ has positive length
+at least the deficit. A finite union of closed intervals cannot hide all
+of that positive measure at isolated endpoints, so there is an open gap.
+This is a certificate of incomplete \emph{continuous} coverage only.
+
+\paragraph{Why this does not lower-bound factoring.}
+For a fixed semiprime $N$, its integer prime factors give a single
+unordered log-ratio, not an interval of positive measure. For example,
+$N=35$, $M=1$, and the one-candidate window $[12,12]$ cover exactly
+$p=5$ and $p=7$. Their continuous coverage has length zero, while the
+single discriminant $12^2-4\cdot35=4$ recovers the factorization.
+The boxed scan bound therefore says nothing about failure on that input,
+failure probability on generated semiprimes, arbitrary factoring
+algorithms, or modular-collision batching. It rules out only a particular
+full-continuous-coverage claim with the stated representation and budget.
+Sparse candidate hulls are a relaxation; their hull membership alone
+does not generally prove a discrete candidate was scanned.
+
+\section{An exact public pruning subroutine}
+\begin{theorem}[Exact coverage and safe pruning]\label{thm:prune}
+Let integer $N>0$ and $K$ explicitly supplied rows $(a_i,b_i,L_i,U_i)$
+be given, with $a_i,b_i>0$, integer $L_i\le U_i$, and a positive rational
+target factor interval. Row $i$ scans \emph{every integer} in
+$[L_i,U_i]$. There is a procedure, depending only on these public inputs,
+which computes their exact continuous union and selects a subfamily
+with precisely the same union on the target interval.
+
+It constructs at most $2K$ interval branches and uses
+$O(K\log K)$ exact quadratic-surd comparisons. If all input numerators,
+denominators and integers have bit length at most $\tau$, with
+$\tau\ge\lceil\log_2(K+1)\rceil$ to include row indices, its bit cost is
+$O(K\log K\,\mi(\tau))$, with an innocuous replacement of $\tau$ by
+$\tau+1$ and constant-factor increases for products, and storage
+$O(K\tau)$. No factorization of $N$ or of the radicands is required.
+
+For every integer factor pair $pq=N$ in the target interval, membership
+in at least one original dense window is equivalent to membership in
+at least one retained dense window. The construction reads the full
+$K$-row input; no sublinear implicit-family bound is asserted.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:intervals} to construct and clip the at most $2K$
+branches. Endpoints are rationals or $(A+s\sqrt D)/C$, where $C>0$,
+$D\ge0$, and $s\in\{-1,0,1\}$. An exact comparison after clearing
+positive denominators asks for the sign of
+\[
+ Z=P+Q\sqrt D+R\sqrt F.
+\]
+For one radical, $P+Q\sqrt D$, if its two terms have opposite signs,
+compare $P^2$ and $Q^2D$; otherwise its sign is immediate. Write
+$A=P+Q\sqrt D$. If $A$ and $R\sqrt F$ have opposite signs, compare
+their squared magnitudes using the one-radical expression
+\[
+ A^2-R^2F=(P^2+Q^2D-R^2F)+2PQ\sqrt D.
+\]
+This gives the exact sign, including equality, using a constant number
+of integer operations on $O(\tau)$-bit integers. No irrational
+approximation or factorization is used.
+
+Sort the branches by their left endpoints and merge overlapping or
+touching branches to obtain the exact union components. In each component,
+start at its left endpoint. Among branches beginning no later than the
+current endpoint, choose one reaching farthest right, then repeat until
+the component's right endpoint is covered. A singleton component retains
+one branch containing that point. Sorted input permits a single linear
+scan after sorting. The selected branches cover the original union and
+are contained in it. Retain the parent row of every selected branch;
+its other branch, if any, is also already part of the original union.
+Thus the retained parents have exactly the original union.
+
+The usual exchange argument proves that the greedy choice minimizes
+the number of selected \emph{branches}: the first branch in any cover
+can be replaced by one reaching farthest without losing future reach,
+and induction completes the argument. It does not claim to minimize the
+number of parent rows, since one parent may supply two branches.
+
+For integer factors $p,q$, each retained row has integral
+$a_iq+b_ip$. If its real value belongs to its dense integer window,
+that sum is indeed scanned. Equality of the unions therefore preserves
+every covered integer factor pair. The interval construction, comparison
+bound, sorting, and linear scans give the stated complexity and storage.
+\end{proof}
+
+\paragraph{Scope of the positive improvement.}
+The procedure can remove redundant windows before their expensive scan.
+For example, the bounded audit reduces 100 nested supplied windows to
+one while preserving their entire union. There need not be any reduction
+for a disjoint family. Generating the rows, factoring a multiplier to
+enumerate its centers, constructing scan products, collision resolution,
+and factor recovery are not included in this pruning theorem and must
+be charged in any larger algorithm. In particular this is not the
+unproved cross-coefficient compression assumed in the conditional
+exponent frontier.
+
+\section{Reproducible bounded verification}
+The companion files \texttt{coverage\_windows.py} and
+\texttt{coverage\_audit.py} implement the exact construction and an
+independent small-input audit. The prototype accepts $2\le N\le2^{40}$
+and at most 4096 supplied windows. The audit uses a fixed seed, independent
+rational square-root enclosures for surd comparisons, direct rational
+sum inequalities for membership, exact union equality after pruning,
+and externally enumerated small integer factors for preservation checks.
+It also counts coprime coefficient pairs directly for small multipliers
+and verifies the universal constant with integer inequalities, including
+the equality case $M=30030$. Results and the implementation hash are
+saved in \texttt{coverage\_audit\_results.json}. No timing result or
+large-modulus factor-recovery claim is produced by this audit.
+\end{document}

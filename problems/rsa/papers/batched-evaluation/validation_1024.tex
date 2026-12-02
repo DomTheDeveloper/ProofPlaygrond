@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype,hyperref}
+\hypersetup{hidelinks,pdftitle={Ten 1024-bit Products: A Frozen Recovery Experiment},pdfauthor={Dom the Developer}}
+\setlength{\emergencystretch}{2em}
+\title{\textbf{Ten 1024-bit Products: A Frozen Recovery Experiment}}
+\author{Dom the Developer}\date{December 1, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Ten independently generated products of 512-bit probable primes were subjected
+to one frozen public-input recovery attempt each. No factor was recovered;
+every attempt completed its arithmetic budget without a timeout. After the
+attempts ended, exact factor-aware diagnostics placed the nearest compatible
+weighted sums far outside the tested windows. We report the actual counts and
+times, preserve the source and data commitments, and explain which theoretical
+and algebraic improvements remain separate from large-modulus factor recovery.
+\end{abstract}
+
+\section{Result and generation}
+
+The result is \textbf{zero recovered factors out of ten}. All ten products
+have exactly 1024 bits, with two independently sampled 512-bit probable-prime
+factors. Here 1024 bits refers to $N$, not to each factor.
+
+The generator sampled odd candidates with Python's \texttt{secrets} module.
+Every accepted factor passed SymPy 1.14.0's strong BPSW screening and 64 fresh
+random strong Miller--Rabin rounds. Both factors were discarded when their
+product did not have 1024 bits. There was no selection for closeness,
+smoothness, a special ratio, or successful recovery. Generation drew 5,993
+odd candidates and rejected six factor pairs solely for product bit length.
+Its recorded interval took 1.877805131 seconds.
+
+The factors remain explicitly labelled \emph{probable primes}. The product
+identities, bit lengths, BPSW screens and all recorded Miller--Rabin rounds
+were checked after recovery ended. No primality certificates are claimed.
+Known factors published with the evidence are the generator's original
+records, not outputs discovered by the recovery method.
+
+\section{Frozen protocol and information separation}
+
+The plan and five protocol sources were frozen before generation. Public
+corpus and factor-file hashes were recorded before the attempts. A controller
+started ten separate Python worker subprocesses. Each worker accepts only an
+index into the fixed, hash-bound public corpus and receives the corresponding
+$N$. It reads neither the factor file nor the generation randomness.
+
+The verifier opens the committed factor file only after all ten attempt
+records exist. No recovery variant or further attempt was run after that
+truth exposure. The source-level information flow was independently reviewed;
+this is a recorded experimental separation, not an operating-system security
+sandbox or a tamper-proof external timestamp.
+
+The worker performs even and exact-square checks, a factorial prefix through
+18,080, and shared-discriminant scans for the fixed multipliers
+\begin{align*}
+\mathcal M=\{&1,2,3,5,6,7,10,11,13,15,17,21,30,35,42,70,\\
+            &105,210,357,3570\}.
+\end{align*}
+For each $M$, let $S_0(M)$ be the least integer at least
+$\lceil2\sqrt{MN}\rceil$ with parity $(M+1)\bmod2$. The tested candidates are
+\[
+ S=S_0(M)+2j,\qquad 0\le j<4096,
+ \qquad D^2=S^2-4MN.
+\]
+These squarefree multipliers and odd factors make this the parity of
+$aq+bp$ whenever $ab=M$. Perfect-square discriminants would be followed by
+gcd and divisibility checks. In the recorded attempts there were no square hits.
+
+Each case completed 18,080 prefix products and 81,920 discriminant candidates,
+plus its validation and setup. The protocol total of 100,000 is a count of
+these two kinds of work, not a count of CPU instructions or bit operations.
+Each case also recorded 81,941 integer-square-root calls and 21 gcd calls.
+The two-second internal deadline and three-second subprocess limit were
+never reached.
+
+\section{Measured times}
+
+\begin{table}[htbp]\centering
+\begin{tabular}{rrrrr}\toprule
+Case & Worker (ms) & Full process (ms) & Nearest $M$ & Index bits\\\midrule
+1 & 99.777 & 132.010 & 1 & 500\\
+2 & 117.086 & 157.240 & 15 & 498\\
+3 & 110.293 & 154.007 & 35 & 503\\
+4 & 101.699 & 164.628 & 15 & 498\\
+5 & 101.144 & 127.079 & 210 & 500\\
+6 & 97.368 & 139.315 & 1 & 502\\
+7 & 99.472 & 128.874 & 210 & 498\\
+8 & 104.006 & 137.098 & 30 & 497\\
+9 & 97.307 & 123.280 & 35 & 496\\
+10 & 100.454 & 151.174 & 42 & 499\\\bottomrule
+\end{tabular}
+\caption{All ten cases returned no factor within the frozen budget. The last
+two columns are factor-aware post-hoc diagnostics, unavailable to the workers.}
+\end{table}
+
+Median worker time was 100.7986945 ms. Median full-process time was
+138.20668 ms, with a range of 123.280191--164.628191 ms. The ten full-process
+times sum to 1.414704580 seconds. Worker time includes public binding checks,
+input parsing and arithmetic setup. Full-process time additionally includes
+Python startup and imports. Generation and post-hoc verification are separate.
+These are times to finish unsuccessful bounded searches, not factoring times.
+There was one recovery attempt per case on one shared host, so no asymptotic
+runtime or distributional success rate is inferred.
+
+The unchanged factorial, joint-pointwise and weighted-floor implementations
+each enforce $N\le2^{40}$. All three rejected all ten large inputs. Those
+rejections are recorded separately: they are not completed 1024-bit
+factorial evaluations or full-scale tests of their asymptotic constructions.
+
+\section{Exact diagnosis of the missed windows}
+
+After the attempts had ended, the verifier computed
+\[
+ j_M^*=\min_{\substack{ab=M\\\gcd(a,b)=1}}
+       \frac{aq+bp-S_0(M)}2.
+\]
+The arithmetic--geometric mean inequality and parity condition make each
+index a nonnegative integer. Both orientations of every coprime coefficient
+pair are included. The nearest index over the 20 frozen multipliers has
+496--503 bits across the ten cases. Every actual scan tested only indices
+0 through 4095. The factorial prefix also ends below the smaller factor in
+every case.
+
+These calculations explain the failure of the particular windows that were
+tested. They use the generator's factors and therefore do not supply a
+public method for finding productive windows from $N$. They are neither a
+factoring lower bound nor a success-probability estimate. None of the
+post-hoc distances was fed back into a recovery attempt.
+
+\section{What the re-evaluation establishes}
+
+The companion \href{implicit_collision_compression.pdf}{Implicit geometric
+products and the remaining collision-family cost} proves a composite-ring
+method for
+\[
+ Q_K(A,u)=\prod_{k=0}^{K-1}(1-Au^k)\pmod N,
+\]
+including polynomial construction, block evaluation and exact tails. At
+$K=2^{20}$, its matched full-call median was 10.034071 ms against
+245.567567 ms for streaming, a ratio of 24.473. The modulus in that benchmark
+has \emph{40 bits}; all construction and setup were charged. This is a
+measured improvement for an implicit algebra primitive, not a 1024-bit
+factor-recovery result. Its audit passed 1,155 product cases, with 120
+additional construction checks and 10 invalid-input rejections.
+
+That note also applies Harvey--Hittmeir's 2026 large-order theorem
+\cite{HH2026}. For stride one, the theorem removes the earlier lower
+threshold on the order parameter, subject to its actual hypothesis
+$1\le D<N-1$. A compressed order guard and single-row collision-product
+localization are proved. Processing every coefficient pair efficiently
+remains additional work: compressing only offsets leaves many distinct
+pairs in the current public family. Complete cross-coefficient compression,
+including exceptions and recovery, is still unproved.
+
+The companion \href{coverage_theorem.pdf}{Exact Finite Shared-Tooth Coverage
+and Public Pruning} proves exact surd comparisons and $O(K\log K)$ pruning
+of an explicitly supplied dense-window family. Its 31,845 bounded checks
+passed. Its continuous log-ratio coverage bound is explicitly separate
+from success on the one discrete factor ratio of a fixed semiprime. Reading
+all supplied rows does not establish a sublinear implicit family generator.
+
+\section{Evidence and remaining obligation}
+
+The published package preserves all ten public integers, the frozen plan and
+source hashes, the pre-attempt truth commitment, raw attempts, exact post-hoc
+indices, original generator truth, and all algebra timing repetitions.
+The staged verifier reproduced the archived post-hoc report exactly.
+The principal records are \texttt{public\_corpus.json},
+\texttt{attempts.json}, \texttt{experiment\_summary.json}, and
+\texttt{verification\_and\_posthoc.json}, linked from the publication page.
+
+The remaining research obligation is a provably cheaper treatment of the
+full public coefficient family with coverage and recovery included. A new
+method must then be measured as a complete fresh call on independent data.
+The present experiment did not recover these ten factor pairs from $N$.
+The exact identities and bounded algebra gains remain valid, but they do
+not justify claiming practical RSA factorization.
+
+\begin{thebibliography}{9}
+\bibitem{HH2026} D. Harvey and M. Hittmeir, \emph{Deterministic methods for
+finding elements of large multiplicative order}, arXiv:2601.11131v2,
+June 5, 2026, preprint. \url{https://arxiv.org/abs/2601.11131}.
+\end{thebibliography}
+\end{document}

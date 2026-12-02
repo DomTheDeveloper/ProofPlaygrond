@@ -1,5 +1,7 @@
 # Research threads and their outcomes
 
+[Batched Public Evaluation and the Remaining Factoring Bottlenecks](papers/batched-evaluation/) supplies exact factorial batching, collision coverage, residue-stride classification, implicit geometric products, and exact dense-window pruning. The construction-inclusive implicit product measured 24.47 times faster than streaming at the largest bounded algebra input. Ten frozen attempts on generated 1024-bit products recovered **zero factors**. The 2026 large-order theorem resolves the earlier unit-stride setup threshold; complete cross-coefficient compression remains unproved. [PDF](papers/batched-evaluation/paper.pdf) · [1024-bit experiment](papers/batched-evaluation/validation_1024.pdf) · [Code](code/batched-evaluation/) · [Evidence](artifacts/batched-evaluation/)
+
 **[The Full-Period Barrier](papers/full-period-barrier/)** proves that the natural collision polynomial has no normalization gain, that its true modular period is the full odd denominator, and that both the root correction and the aggregate retain full period. The aggregate parity identity pairs nonzero roots and requires no squarefree hypothesis. [Complete paper](papers/full-period-barrier/paper.pdf) · [Standalone Lean proof](papers/full-period-barrier/lean/FullPeriodBarrier.lean). These are completed period theorems, not a lower bound against arbitrary summation algorithms.
 
 [Locating the Sawtooth](papers/candidate-location/) connects the earlier high-edge rounding rule with a sharp partial lift, exact AP range bounds, complete scalar decoding, and windows derived from an explicit candidate budget. Its [C/GMP implementation](code/candidate-location/) includes a complete-side Hilo contract and [retained correctness checks](artifacts/candidate-location/). The finite-family optimum concerns target count; global coverage and total selection cost remain explicit obligations.
@@ -66,3 +68,4 @@ Conversation titles below are included where recoverable. Two different conversa
 **Moving between problem definitions.** Hardness of restoring partially erased multiplication, high extension complexity of an exact linear representation, and limited information in a selected window each quantify a different task. Together they identify rigorous advances in understanding these models. Their proofs leave classical worst-case factorization open.
 
 [Prime-product row geometry, the exact midpoint prefix and the RSA-2048 prime-power count](artifacts/tooth-midpoint/README.md) · [Lean claim register](lean/TOOTH-FORMULAS.md).
+

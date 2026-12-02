@@ -1,0 +1,435 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{hidelinks,
+  pdftitle={Implicit geometric products and the remaining collision-family cost},
+  pdfauthor={Dom the Developer}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\softO}{\widetilde O}
+\title{Implicit geometric products and the remaining collision-family cost}
+\author{Dom the Developer}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An implicit geometric product can be evaluated without expanding its full
+factor list.  We give a division-safe proof over composite modular rings,
+an exact reduction of a rectangular baby-step/giant-step collision product
+to this primitive, and a complete compressed order-guard corollary.
+We also prove an obstruction to compressing only the offsets in the existing
+Lehman coefficient family.  The accompanying implementation is bounded to
+moduli at most $2^{40}$ and implicit lengths at most $2^{20}$.
+These results supply a proved algebraic primitive and better preprocessing;
+they do not establish a new factoring exponent or a recovery result at
+1024 bits.
+\end{abstract}
+
+\section{Primary sources and their precise scope}
+
+Three sources are directly useful here.  Bostan and Yurkevich's
+Theorem 1 gives $O(M(\sqrt K))$ field-operation evaluation of a
+$q$-Pochhammer product of length $K$; Algorithm 2 uses geometric
+multipoint evaluation.  Their theorem is over a field.  The composite-ring
+argument below explicitly avoids the potentially invalid field divisions
+\cite{BY2023}.
+
+Harvey and Hittmeir's 2026 preprint, version 2, Theorem 1.1 takes
+$N\ge3$ and $1\le D<N-1$ and returns a unit $\alpha$ with
+$\ord_N(\alpha)>D$, or a proper divisor of $N$, in
+\begin{equation}\label{eq:order-time}
+ O\!\left(\frac{\sqrt D\log D}{\sqrt{\log\log D}}\log N\right)
+\end{equation}
+bit operations, with the usual regularization for small logarithms.
+The restriction $D\ge N^{2/5}$ from an older order routine therefore need
+not be retained.  The paper states but does not work out its space bound;
+we do not rely on that unexpanded space analysis \cite{HH2026}.
+
+Fischer, Kallmayer, and Wennmann's Theorem 2 concerns an explicitly supplied
+multivariate polynomial over a field, evaluated on a trimmed grid.
+Writing
+$T=|\{\ell\in\{0,\ldots,d\}^{n}:\sum_i\ell_i\le D\}|$,
+their cost is $O^*(T)$, suppressing polynomial factors in $n,d$.
+The underlying grid coordinates are distinct within each axis in the
+Vandermonde argument.  This speeds an explicit coefficient/evaluation
+problem; it does not turn a product specified by a short rule into its
+coefficient list for free, nor supply a composite-ring interpolation theorem
+\cite{FKW2025}.
+
+The first source provides the constructive lead, the second improves the
+available order setup, and the third clarifies why fast sparse or trimmed
+evaluation alone does not discharge the implicit-family construction cost.
+
+\section{A division-safe implicit-product theorem}
+
+Let $R$ be a commutative ring with identity.  For $u\in R^\times$ and any
+$A\in R$, put
+\[
+ Q_K(A,u)=\prod_{k=0}^{K-1}(1-Au^k),\qquad Q_0(A,u)=1.
+\]
+The argument $A$ need not be invertible.  Repeated values of $u^k$ are
+permitted.
+
+\begin{theorem}\label{thm:qproduct}
+Let $K\ge1$, $s=\lceil\sqrt K\rceil$, $t=\lfloor K/s\rfloor$, and
+$r=K-st$.  Define
+\[
+ P_s(X)=\prod_{i=0}^{s-1}(1-u^iX).
+\]
+Then
+\begin{equation}\label{eq:block-product}
+ Q_K(A,u)=\left(\prod_{j=0}^{t-1}P_s(A(u^s)^j)\right)
+           \left(\prod_{i=0}^{r-1}(1-Au^{st+i})\right).
+\end{equation}
+If multiplication of polynomials of length $m$ costs $M_R(m)$ ring
+operations under the usual regularity assumptions
+$M_R(m)/m$ nondecreasing and $M_R(2m)=O(M_R(m))$, the right side is
+computable in $O(M_R(\lceil\sqrt K\rceil))$ ring operations and one
+unit inversion, with $O(\sqrt K)$ ring elements of workspace plus the
+multiplication workspace.  No inverse of $A$ or of a difference of points
+is required.
+\end{theorem}
+
+\begin{proof}
+The equality follows by partitioning the indices into $t$ blocks of $s$
+consecutive terms and a tail of $r<s$ terms.  Construct $P_s$ recursively:
+\[
+ P_{2h}(X)=P_h(X)P_h(u^hX),\qquad
+ P_{2h+1}(X)=P_{2h}(X)(1-u^{2h}X).
+\]
+Keep $u^h$ together with each recursive result.  Coefficient scaling takes
+$O(h)$ products at each level.  There is only one recursive child;
+the summed multiplication and scaling costs are $O(M_R(s))$.
+
+Absorb $A$ into the coefficients: if $P_s(X)=\sum_i p_iX^i$, set
+$F(X)=\sum_i p_iA^iX^i$.  It remains to evaluate $F(\gamma^j)$,
+$0\le j<t$, for the unit $\gamma=u^s$.  For $d=\deg F$ use the
+integer identity
+\[
+ ij=\frac{j(j-1)}2+\frac{i(i+1)}2-
+       \frac{(j-i)(j-i-1)}2.
+\]
+Form the two coefficient arrays
+\[
+ B_i=f_i\gamma^{i(i+1)/2},\quad 0\le i\le d,
+ \qquad
+ C_{k+d}=\gamma^{-k(k-1)/2},\quad -d\le k<t.
+\]
+Then coefficient $d+j$ of their convolution, multiplied by
+$\gamma^{j(j-1)/2}$, is exactly $F(\gamma^j)$.  All powers can be
+generated by first-order recurrences using $\gamma$ and its inverse.
+This costs one polynomial convolution of length $O(d+t)$ and $O(d+t)$
+additional products, without dividing by any point differences.
+Multiplying the $t$ outputs and the $r$ tail factors completes the
+calculation.  Since $d\le s$, $t\le s$, and $r<s$, the stated bound
+follows.  The recursive construction retains only a constant number of
+polynomials at the largest active degree, giving the workspace bound.
+\end{proof}
+
+For $R=\mathbb Z/N\mathbb Z$, the unit inverse and any gcd validations
+have their ordinary integer-arithmetic costs in addition to this ring count.
+The implementation reports those operations and all packing work.
+An abstract quasi-linear polynomial-multiplication bound should not be
+confused with a claim that Python's integer backend has that asymptotic
+complexity.
+
+\section{The collision product is one implicit product}
+
+Let $N=pq$ with prime factors, and use the original convention $p>q$.
+For positive coefficients $a,b$, the shared-tooth sum is
+$S=aq+bp$.  If $\alpha$ is a unit modulo $N$, then
+\[
+ \alpha^{aN+b}\equiv\alpha^{S}\pmod p,
+\]
+because $aN+b-S=a(p-1)q-b(p-1)$ is divisible by $p-1$.
+This assertion is modulo the larger factor $p$ with these labels.
+
+Fix a center $C$, stride $h\ge1$, and $E=aN+b-C$.
+Put $\gamma=\alpha^h$, and take baby values $\gamma^j$, $0\le j<B$,
+and giant values $\alpha^E\gamma^{-Bt}$, $0\le t<J$.
+
+\begin{proposition}\label{prop:collision}
+The aggregate difference product is
+\begin{equation}\label{eq:collision}
+ \prod_{t=0}^{J-1}\prod_{j=0}^{B-1}
+ (\gamma^j-\alpha^E\gamma^{-Bt})
+ =\gamma^{JB(B-1)/2}\,Q_{BJ}(\alpha^E,\gamma^{-1}).
+\end{equation}
+The prefactor is a unit.  Consequently both sides have the same gcd with
+$N$.  If the true sum satisfies $S=C+hk$ for some $0\le k<BJ$, then
+that gcd is nontrivial, possibly $N$.
+\end{proposition}
+
+\begin{proof}
+Factor $\gamma^j$ out of each difference.  The remaining factor is
+$1-\alpha^E\gamma^{-(Bt+j)}$.  The map $(t,j)\mapsto Bt+j$ is a
+bijection onto $\{0,\ldots,BJ-1\}$, proving the identity.  If
+$S=C+hk$, the preceding modular identity gives
+$\alpha^E\equiv\gamma^k\pmod p$, so the corresponding factor
+vanishes modulo $p$.
+\end{proof}
+
+Equivalently, the left side is a resultant of the two monic polynomials
+whose roots are the baby and giant lists.  The important compression is
+that neither list of all $BJ$ differences nor its expanded product is an
+input to Theorem~\ref{thm:qproduct}.  Setup of the unit, the center, and
+$\alpha^E$ must still be charged.
+
+\section{Resolving an aggregate gcd without field division}
+
+\begin{proposition}\label{prop:localization}
+Suppose the product $Q_K(A,u)$ has gcd greater than one with $N$, and
+none of its individual factors is zero modulo $N$.  A proper divisor of
+$N$ can be recovered by bisection using implicit products of consecutive
+subintervals.  Under the regularity assumptions in
+Theorem~\ref{thm:qproduct}, the total product work is
+$O(M_R(\sqrt K))$, plus $O(\log^2 K)$ scalar setup products,
+$O(\log K)$ gcds and unit inversions.
+\end{proposition}
+
+\begin{proof}
+Maintain an interval whose product has a nonunit gcd.  Compute the product
+of its left half, using $Q_\ell(Au^{\mathrm{start}},u)$, and its gcd
+with $N$.  A proper gcd finishes.  If that gcd is $N$, descend into the
+left half.  If it is one, descend into the right half, whose product must
+have a nonunit gcd.  At a leaf the gcd is nontrivial and, by hypothesis,
+is smaller than $N$.
+
+Every product is freshly constructed.  The interval lengths decrease
+geometrically, so their square roots sum to $O(\sqrt K)$.
+The regularity assumptions similarly bound the sum of the polynomial
+multiplication costs by $O(M_R(\sqrt K))$.  Binary powering of each
+shifted starting argument gives the displayed conservative scalar setup
+bound.  No product is divided by a nonunit or zero factor.
+\end{proof}
+
+\begin{corollary}[Complete compressed order guard]\label{cor:order-guard}
+Suppose $L\ge2$ and $\alpha\in(\mathbb Z/N\mathbb Z)^\times$ satisfies
+$\ord_N(\alpha)>L$.  In $O(M_R(\sqrt L))$ product work, logarithmically
+many gcds and unit inversions, and $O(\log^2 L)$ scalar setup products,
+one can either find a proper divisor of $N$ or certify
+\[
+ \ord_{\ell}(\alpha)\ge L
+ \quad\text{for every prime }\ell\mid N.
+\]
+\end{corollary}
+
+\begin{proof}
+Evaluate
+$Q_{L-1}(\alpha,\alpha)=\prod_{k=1}^{L-1}(1-\alpha^k)$.
+A gcd of one says that no prime divisor of $N$ divides any factor,
+which is exactly the asserted order lower bound.  A proper gcd finishes.
+If the gcd is $N$, apply Proposition~\ref{prop:localization}; no leaf
+is zero modulo $N$ because $k<L<\ord_N(\alpha)$.
+\end{proof}
+
+Provided $L<N-1$, combining this corollary with \eqref{eq:order-time}
+at $D=L$ removes
+the need for an explicit loop over $L$ separate order checks.
+For $L=N^{1/6+o(1)}$ and a suitable fast arithmetic backend, order setup
+and this certification each cost $N^{1/12+o(1)}$ bit operations.
+For a stride $h$, the elementary inequality
+$\ord_N(\beta^h)\ge\ord_N(\beta)/h$ requires the stronger input
+bound $D=hL$ if this is the only information about the base.
+It is not legitimate to treat the $h$-th root of an independently generated
+unit as free input.
+
+\begin{corollary}[At most one globally zero leaf]\label{cor:one-global}
+If $\ord_N(u)>K$, at most one factor in $Q_K(A,u)$ is zero modulo $N$.
+If bisection reaches that leaf, deleting it by splitting into the two
+remaining intervals retains the same asymptotic product-work bound.
+For the single-pair collision application, its integer candidate is first
+checked by the discriminant identity and verified integer multiplication.
+Thus a public interval containing the true sum is sufficient for recovery
+under this stronger order hypothesis, with $K=BJ$.
+\end{corollary}
+
+\begin{proof}
+Two globally zero factors at distinct indices $i,j$ imply
+$Au^i=Au^j=1$, hence $u^{j-i}=1$, contradicting $0<|j-i|<K<\ord_N(u)$.
+After removing the unique possible zero factor, every nonunit leaf is
+proper, so Proposition~\ref{prop:localization} applies to either remaining
+interval with nonunit aggregate gcd.  There are at most two such intervals.
+If the true integer sum is the global leaf, its verified quadratic decoding
+recovers the factors.  Otherwise a nonunit factor remains elsewhere.
+Explicitly, for $d^2=S^2-4abN\ge0$, test both signs in
+$x=(S\pm d)/(2a)$ and $y=(S\mp d)/(2b)$, require integer values
+strictly between $1$ and $N$, and verify $xy=N$.
+The true sum passes one of these two tests.
+The stronger order construction must be charged at $D=K$ for stride one;
+when $K<N-1$, the 2026 theorem gives a corresponding
+$\softO(\sqrt K)$ setup cost (including its factors in $\log N$).
+\end{proof}
+
+The order hypotheses matter.  For $N=35$, $\alpha=2$ has order $12$
+modulo $N$, but orders $3$ and $4$ modulo $7$ and $5$.  Thus global
+order exceeding a baby length $7$ does not certify prime orders exceeding
+that length.  For $(a,b,C)=(1,2,13)$ the giant is
+$2^{35+2-13}=1\pmod{35}$, giving a global collision at candidate sum
+$13$, although its discriminant is $13^2-4\cdot2\cdot35=-111$.
+The true sum is $19$.  An unqualified instruction to accept or discard
+global collisions would therefore be wrong.
+
+\section{Why offset compression does not remove the coefficient family}
+
+For the previously proved public family, write
+\[
+ C_M=\lceil2\sqrt{MN}\rceil,\qquad
+ H_M=\frac{\sqrt N}{4r\sqrt M},\qquad
+ J_M=\left\lceil\frac{H_M}{B}\right\rceil,
+ \qquad M=ab\le r.
+\]
+All positive ordered coefficient pairs are included.  This convention is
+part of the following obstruction; no statement about a different family
+or a universal factoring lower bound is intended.
+
+\begin{proposition}\label{prop:many-singletons}
+Set $r=B=\lceil N^{1/5}\rceil$ and suppose $r\ge16$.
+There are at least
+\[
+ \frac r4\sum_{a=1}^{\lfloor\sqrt r\rfloor}\frac1a
+ =\Omega(r\log r)
+\]
+ordered coefficient pairs with $r/2<ab\le r$ and $J_{ab}=1$.
+Consequently a method retaining one independent task per coefficient pair
+cannot reduce its number of tasks below this bound by compressing only
+that pair's offset progression.
+\end{proposition}
+
+\begin{proof}
+Since $N\le r^5$ and $M>r/2$,
+\[
+ 0<\frac{H_M}{B}
+ \le\frac{r^{5/2}}{4r^2\sqrt{r/2}}
+ =\frac{\sqrt2}{4}<1.
+\]
+Hence $J_M=1$.  For each $1\le a\le\lfloor\sqrt r\rfloor$, the
+number of integers $b$ in $r/(2a)<b\le r/a$ is
+\[
+ \left\lfloor\frac r a\right\rfloor-
+ \left\lfloor\frac r{2a}\right\rfloor
+ \ge\frac r{2a}-1\ge\frac r{4a},
+\]
+where the last inequality uses $a\le\sqrt r\le r/4$.
+Summing proves the bound.
+\end{proof}
+
+Applying the new product independently to every pair does not evade this
+statement.  In fact, a singleton giant still has $B$ baby differences, so
+its separate implicit product can cost $\softO(\sqrt B)$; this may be
+less favorable than sharing one baby set across a global listed family.
+
+Equal multiplier products do not automatically identify the modular giants.
+For $N=35$, $\alpha=2$, $M=6$, the shared center is $C_M=29$.
+The pairs $(6,1)$ and $(3,2)$ yield giants
+\[
+ 2^{6\cdot35+1-29}=4\pmod{35},\qquad
+ 2^{3\cdot35+2-29}=29\pmod{35}.
+\]
+Thus a discriminant cache keyed by $M$ does not justify replacing all
+coefficient pairs having product $M$ with one modular giant.
+
+There is a positive sufficient structure for further compression.  For a
+rectangular geometric root grid $cu^av^b$, with units $c,u,v$,
+$0\le a<A_0$, $0\le b<B_0$, set
+$G(Z)=\prod_{b=0}^{B_0-1}(Z-v^b)$.  Direct factorization gives
+\[
+ \prod_{a,b}(X-cu^av^b)
+ =c^{A_0B_0}u^{B_0A_0(A_0-1)/2}
+   \prod_{a=0}^{A_0-1}G(Xc^{-1}u^{-a}).
+\]
+Geometric polynomial construction and one geometric evaluation therefore
+compute this scalar product in $O(M_R(A_0+B_0))$ ring work, rather than
+listing $A_0B_0$ roots.  The remaining family has exponents
+$aN+b-\lceil2\sqrt{abN}\rceil$ over $ab\le r$; that nonlinear center
+and hyperbolic domain do not satisfy this rectangular affine-separability
+hypothesis.  A proved low-cost decomposition into such structures would
+be additional mathematical work, not a consequence of fast evaluation
+alone.
+
+\section{Bounded implementation and measurement}
+
+The source \texttt{q\_pochhammer.py} reuses the unchanged polynomial and
+geometric-evaluation kernels.  It enforces $2\le N\le2^{40}$,
+$0\le K\le2^{20}$, a unit geometric ratio, and
+$\text{block degree}+\text{evaluation count}\le2048$.
+It implements the doubling construction, coefficient scaling, one
+geometric convolution, output multiplication, and the exact tail within
+every call.  Input validation and setup are included.  It contains no
+factor search.
+
+The audit compares against direct streaming and, on a separate small
+subset, independent modular powers.  It also checks the recursively built
+polynomial against naive coefficient multiplication, composite rings,
+nonunit arguments, repeated points, $u=1$, empty products, nonsquare
+lengths, and the upper size boundary.  Detailed counts and source hashes
+are in \path{q_pochhammer_audit_results.json}.
+All 1,155 product cases passed, including 984 independent modular-power
+oracle comparisons, 640 unit-argument cases, 528 cases with repeated
+evaluation points, and 704 nonempty tails.  There were also 120 independent
+polynomial-construction checks and 10 invalid-input rejections.
+
+The frozen timing corpus uses
+$N=1000003\cdot1000033=1000036000099$, $A=5$, $u=4$ and
+$K=2^{10},2^{14},2^{18},2^{20}$.  Both small factors are prime and
+congruent to $3$ modulo $5$.  Quadratic reciprocity makes $5$ a
+nonresidue modulo each, whereas every $4^k$ is a square.  Therefore
+every $1-5\cdot4^k$ is a unit.  Also $A$ is a unit, so coefficient
+scaling preserves the full polynomial degree.  The audit checks the
+small-prime and nonresidue certificates.  These public algebra parameters
+are not a factor-recovery input.
+
+One warmup per method and input precedes three alternated paired repetitions.
+The measured call includes fresh polynomial construction and setup, without
+instrumentation; an uninstrumented inlined recurrence is the baseline.
+Instrumented operation counts are collected separately after all timing.
+Results describe a single shared host and a bounded algebra kernel.
+They do not measure a complete factoring algorithm or extrapolate to
+1024-bit moduli.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$K$ & Implicit product (ms) & Streaming (ms) & Streaming/implicit \\
+\midrule
+$1{,}024$ & $0.186191$ & $0.219632$ & $1.180$ \\
+$16{,}384$ & $0.718916$ & $3.731965$ & $5.191$ \\
+$262{,}144$ & $3.679045$ & $60.321114$ & $16.396$ \\
+$1{,}048{,}576$ & $10.034071$ & $245.567567$ & $24.473$ \\
+\bottomrule
+\end{tabular}
+\caption{Median of three matched full-call measurements per input.
+Polynomial construction and setup are included.  These are descriptive
+timings of one bounded algebra primitive on one shared host.}
+\end{table}
+
+At the largest measured length, the implicit product is about $24.47$
+times faster than the direct recurrence.  This result establishes a
+measured advantage for the implemented implicit product under the frozen
+corpus.  Neither cross-coefficient family compression nor complete
+factor recovery is part of that measurement.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{BY2023}
+Alin Bostan and Sergey Yurkevich,
+\emph{Fast computation of the $N$-th term of a $q$-holonomic sequence and
+applications}, Journal of Symbolic Computation, 2023, pp.~96--123.
+\href{https://doi.org/10.1016/j.jsc.2022.07.008}{doi:10.1016/j.jsc.2022.07.008}.
+\href{https://arxiv.org/abs/2012.08656}{arXiv:2012.08656}.
+\bibitem{HH2026}
+David Harvey and Markus Hittmeir,
+\emph{Deterministic methods for finding elements of large multiplicative order},
+arXiv:2601.11131v2, revised June 5, 2026, preprint.
+\url{https://arxiv.org/abs/2601.11131}.
+\bibitem{FKW2025}
+Nick Fischer, Melvin Kallmayer, and Leo Wennmann,
+\emph{A Simple Algorithm for Trimmed Multipoint Evaluation},
+33rd Annual European Symposium on Algorithms, LIPIcs 351, Article 89, 2025.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2025.89}{doi:10.4230/LIPIcs.ESA.2025.89}.
+\href{https://arxiv.org/abs/2507.00196}{arXiv:2507.00196}.
+\end{thebibliography}
+\end{document}

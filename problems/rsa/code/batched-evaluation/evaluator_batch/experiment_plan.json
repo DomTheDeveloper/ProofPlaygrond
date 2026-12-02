@@ -1,0 +1,21 @@
+{
+  "scope": "Bounded mathematical demonstration; all executable inputs satisfy N <= 2^40.",
+  "input_dataset": "../evaluator_joint/synthetic_inputs.json",
+  "inputs": 48,
+  "bits": [20, 24, 28, 32, 36, 40],
+  "per_cohort": 8,
+  "algorithms": [
+    "Batched exact factorial residue followed by gcd",
+    "Streamed modular factorial followed by gcd",
+    "Existing adaptive rational-block G minus 1",
+    "Odd trial division stopping at its first divisor"
+  ],
+  "contract": "Every call receives N alone. Outputs agree with the smaller prime on the semiprime dataset. Expected factors are checked only outside timers.",
+  "repeats": 5,
+  "shuffle_seed": 20261201,
+  "timed": "Complete fresh calls, including input-dependent construction, polynomial arithmetic, residue products, tail, gcd and local disposal.",
+  "excluded": "Imports, compilation, input loading, external verification, warmup and diagnostic counters.",
+  "memory": "Separate traced Python allocations; not process RSS.",
+  "comparison": "Within one matched run; no cross-run speedup claims.",
+  "stop_rule": "Freeze after correctness review. One coordinated matched benchmark; do not tune to its outcomes."
+}

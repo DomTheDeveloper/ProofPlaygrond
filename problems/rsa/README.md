@@ -1,5 +1,11 @@
 # RSA, factorization and cryptography
 
+## Batched evaluation and ten 1024-bit trials
+
+[Batched Public Evaluation and the Remaining Factoring Bottlenecks](papers/batched-evaluation/) · [PDF](papers/batched-evaluation/paper.pdf) · [LaTeX](papers/batched-evaluation/paper.tex) · [Code](code/batched-evaluation/) · [Evidence](artifacts/batched-evaluation/)
+
+Complete scoped proofs, a construction-inclusive implicit-product benchmark, and ten generated 1024-bit products. The fixed-budget recovery trials found **0 of 10 factors**. The 24.47-fold algebra speedup was measured over a 40-bit modulus; global family compression remains open. The theory incorporates the 2026 large-order theorem for unit stride. [Experiment report](papers/batched-evaluation/validation_1024.pdf)
+
 **[The Full-Period Barrier](papers/full-period-barrier/)** · [PDF](papers/full-period-barrier/paper.pdf) · [LaTeX](papers/full-period-barrier/paper.tex) · [Lean](papers/full-period-barrier/lean/FullPeriodBarrier.lean)
 
 Complete normalization and true-period theorems for shifted quadratic collisions. An exact parity identity proves that aggregation retains the full odd-modulus period. The scope is explicit period-table compression; alternative summation laws remain open.
@@ -129,4 +135,5 @@ Pages, experiments, analytic proofs, and original Lean console records are docum
 [Prime-product rows, square forms and exact midpoint counts](papers/tooth-midpoint/paper.pdf) · [Formula sources](papers/README.md) · [Formal statements](lean/TOOTH-FORMULAS.md) · [Evidence and replay](artifacts/tooth-midpoint/)
 
 [Pascal prediction on RSA-280](artifacts/pascal-prediction/README.md) · [One-bit claims, proofs and open statements](artifacts/pascal-prediction/claims.md)
+
 

@@ -2,6 +2,7 @@
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| [Batched Public Evaluation and the Remaining Factoring Bottlenecks](batched-evaluation/) | [PDF](batched-evaluation/paper.pdf) · [TeX](batched-evaluation/paper.tex) · [1024-bit trials](batched-evaluation/validation_1024.pdf) | [Code](../code/batched-evaluation/) · [Recorded evidence](../artifacts/batched-evaluation/) |
 | [The Geometry of Semiprime Factorization](constant-floors/) | [PDF](constant-floors/paper.pdf) · [TeX](constant-floors/paper.tex) | [Exact verifier](constant-floors/verify.py) |
 | [A Window for Every Factor Pair](coverage-core/) | [PDF](coverage-core/paper.pdf) · [TeX](coverage-core/paper.tex) | [Lean](../lean/RSA/CoverageCore.lean) · [Kernel audit](../lean/receipts/coverage-core.txt) |
 | The Residue Engine: Prime-Power Lifts, Compressed Sieves, and Rounded Factor Hints | [PDF](residue-lifts/paper.pdf) · [TeX](residue-lifts/paper.tex) | [Written proofs](residue-lifts/) · [Python](../code/residue-lifts/) · [Measurements](../artifacts/residue-lifts/) |
@@ -36,3 +37,4 @@ The [RSA collection](../README.md) also indexes the previously published papers 
 
 - [Exact Paired-Floor Cancellation and the Wide-Band Symmetry Theorem](paired-cancellation/) — complete restricted proofs, measured nonlinear floor-sum cancellation and weighted RSA-280 probes.
 - [Spectral Cancellation and the Geometry of Sparse Nonunits](spectral-cancellation/) — shifted quadratic collision count, batched nonunit interval tests, and [The Reciprocity of the Hidden Gap](spectral-cancellation/conic.md). [Successful Lean kernel audit](spectral-cancellation/lean/README.md) of eight core theorems; no GNFS improvement.
+

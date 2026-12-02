@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{proposition}{Proposition}
+\title{A Conditional Target for Improving the Collision-Family Exponent}
+\author{Dom the Developer}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\paragraph{Status.}
+The algebraic implication below is proved. Its compressed-family hypothesis
+is open in this work. It does not supply a new factoring algorithm or a
+new exponent. In particular, its strongest assumption includes precisely
+the efficient evaluation and recovery work that remains to be constructed.
+
+For distinct-prime semiprimes, the companion collision proof constructs a
+public family indexed by $ab\le r$ and short intervals of weighted sums.
+The ordinary construction has, up to logarithms, the budget
+\[
+ C_{\rm order}(N)+(N/r)^{1/4}+r+B+\frac{\sqrt N}{B\sqrt r}.
+\]
+Here the second term finds or excludes small factors, $B$ is the reusable
+baby length, and the last terms charge the collision family. For unit
+stride, the 2026 large-order theorem cited below supplies base construction
+in $\widetilde O(\sqrt B)$; the public prime-order checks take
+$\widetilde O(B)$ and are charged in this budget.
+
+\begin{proposition}[Conditional compression frontier]
+Fix $0<\theta\le1$. Suppose a complete, exact procedure for the specified
+public collision family has bit cost
+\[
+ \widetilde O\left(r^\theta+B+\frac{\sqrt N}{B\sqrt r}\right).
+\]
+The procedure must accept a formula for the family and include all
+input-dependent construction, metadata handling, collision checks,
+exception resolution, and successful factor recovery in this cost.
+Suppose also that suitable-base construction and its required order
+checks have separately established cost $C_{\rm order}(N)$.
+Then the existing small-factor stage and coverage proof give a conditional
+total bound
+\[
+ \boxed{\widetilde O\left(C_{\rm order}(N)
+       +N^{\theta/(4\theta+1)}\right).}
+\]
+\end{proposition}
+\begin{proof}
+Choose, up to integer rounding,
+\[
+ r=N^{1/(4\theta+1)},\qquad B=N^{\theta/(4\theta+1)}.
+\]
+The small-factor term $(N/r)^{1/4}$, the compressed pair term $r^\theta$,
+and the baby term $B$ all equal $N^{\theta/(4\theta+1)}$.
+For the remaining term,
+\[
+ \frac12-\frac{\theta}{4\theta+1}
+            -\frac{1}{2(4\theta+1)}
+ =\frac{\theta}{4\theta+1}.
+\]
+The public coverage theorem is unchanged, and the assumed exact procedure
+performs the required recovery. Ceilings change only constant factors.
+All setup costs are added as displayed.
+\end{proof}
+
+\paragraph{A precise one-sixth target.}
+For $\theta=1/2$, the parameters would be
+\[
+ r=N^{1/3},\qquad B=N^{1/6}.
+\]
+The complete collision-family phase would have to process its implicit
+pair structure in square-root cost, including recovery. Theorem 1.1 of
+Harvey--Hittmeir, \emph{Deterministic methods for finding elements of large
+multiplicative order}, arXiv:2601.11131v2 (June 5, 2026), removes the old
+lower threshold on the requested order. For $N\ge3$ and $1\le D<N-1$,
+it returns a unit of order greater than $D$ or a proper divisor in
+$\widetilde O(\sqrt D)$ bit operations. For unit stride and $D\asymp B$,
+base construction therefore costs $\widetilde O(N^{1/12})$, and the
+explicit prime-order checks cost $\widetilde O(N^{1/6})$.
+The order-threshold obstruction in the earlier draft is thereby removed
+using this cited preprint theorem. The complete compressed-family
+procedure remains unproved. For a larger stride, the order of the powered
+base still needs separate justification.
+
+\paragraph{Why dense output is insufficient.}
+The ordinary family contains order $r$ coefficient pairs before the
+additional window shifts. Explicitly listing every pair or emitting the
+full dense giant polynomial already entails that much output. A procedure
+meeting the compressed hypothesis must avoid that representation or prove
+a smaller sufficient covering family. A fast generic polynomial routine
+applied after constructing the entire list does not meet the hypothesis.
+
+\paragraph{The present budget cannot be improved by parameter tuning alone.}
+For $r,B\ge1$, set
+\[
+ C=(N/r)^{1/4}+r+B+\frac{\sqrt N}{B\sqrt r}.
+\]
+Since $r,B\le C$,
+\[
+ C\ge\frac{\sqrt N}{B\sqrt r}
+       \ge\frac{\sqrt N}{C^{3/2}},
+ \qquad C\ge N^{1/5}.
+\]
+Taking $r=B=N^{1/5}$ gives $C=4N^{1/5}$.
+This is an optimization of a displayed cost model, not a lower bound for
+arbitrary factoring algorithms or for every input of the known algorithm.
+\end{document}
