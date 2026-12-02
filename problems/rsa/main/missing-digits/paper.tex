@@ -1,0 +1,710 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1.10in,top=1.02in,bottom=1.02in,headheight=15pt,headsep=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{192831}
+\definecolor{accent}{HTML}{155759}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Binary Multiplication with Missing Digits Is NP-Complete},pdfauthor={Dom the Developer},pdfsubject={Parsimonious reductions, counting completions, and uniqueness in binary arithmetical restoration}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Binary multiplication with missing digits}
+\fancyhead[R]{\small\sffamily\color{accent}Arithmetical restoration}
+\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\sharpP}{\mathsf{\#P}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\dig}[2]{\operatorname{dig}_{#1}(#2)}
+\newcommand{\id}[1]{\texttt{\small #1}}
+\newcommand{\nextsection}[1]{\clearpage\section{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\linespread{1.055}\raggedbottom
+
+\usepackage{tikz,fancyhdr,booktabs}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{166967}
+\definecolor{tide}{HTML}{C8E5DF}
+\definecolor{clay}{HTML}{A44328}
+\definecolor{sand}{HTML}{F6D7AF}
+\definecolor{slate}{HTML}{546673}
+\definecolor{mist}{HTML}{EEF3F3}
+\setlength{\headheight}{16pt}
+\fancypagestyle{edition}{\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}Binary multiplication with missing digits}
+\fancyhead[R]{\small\sffamily\color{slate}Mathematics}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}}
+\newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
+\hypersetup{pdfauthor={Dom the Developer},bookmarksopen=false}
+\begin{document}
+\color{ink}\thispagestyle{first}
+{\small\sffamily\color{accent}Computational complexity \hfill Research paper\par}
+\vspace{5pt}
+{\LARGE\sffamily\bfseries Binary Multiplication with Missing Digits\\[2pt]Is NP-Complete\par}
+\vspace{5pt}{\normalsize\textbf{Dom the Developer}\par}
+{\small\href{https://github.com/DomTheDeveloper/math/commit/0f837dfe2b8f7213b33a631777eeee34b9827760}{Original manuscript, November 28, 2026}\par}
+\medskip
+\textbf{Abstract.}
+An arithmetical restoration asks whether the erased digits of a displayed calculation can be filled consistently. We give a parsimonious reduction from Exact Cover to restoration of an ordinary binary long multiplication with its entire multiplier printed. The low bits of the multiplicand encode a selection of sets. At designated positions the product records how often each element is covered. A high leading bit fixes all numeral widths, and the partial products are uniquely determined. We prove that counting completions is $\sharpP$-complete and that, given one completion, deciding whether there is another is $\NP$-complete. Both conclusions persist for a fully printed odd multiplier. We give a smaller block encoding, identify polynomial-time special cases, and describe the exact scope of the accompanying Lean development.
+
+\section{The binary question}
+In long multiplication, erasing one digit from a partial row may impose a constraint on a digit that also occurs elsewhere. The question is whether all the printed pieces are compatible with one pair of operands. Each blank is independent. For example, two blanks in the same printed column may receive different digits if they belong to different rows.
+
+Matsui proved NP-completeness at every fixed base at least three and explicitly raised the binary case \cite[pp.~402--403]{matsui}. In base two, a column containing two ones already produces a carry. Our construction leaves space for the entire count to be represented by consecutive binary digits. A visible operand then suffices to impose all the exact-cover constraints at once.
+
+\begin{theorem}\label{thm:main}
+Binary multiplication restoration is $\NP$-complete, including on instances with the entire multiplier printed. The reduction is polynomial-time and induces a bijection on solutions.
+\end{theorem}
+Sections~\ref{sec:words}--\ref{sec:cost} prove this theorem for an explicit encoding. Sections~\ref{sec:compact}--\ref{sec:tractable} develop its complexity consequences. Sections~\ref{sec:lean}--\ref{sec:limits} describe the formal results and what remains to formalize.
+
+\nextsection{Which strings count as puzzles?}\label{sec:words}
+A row is a nonempty list of symbols in $\{0,1,*\}$. We number positions from the least significant end. An integer $z$ fits a row of length $d$ if
+\[
+  0\le z<2^d,\qquad d>1\ \Longrightarrow\ z\ge 2^{d-1},
+\]
+and every printed digit agrees with the corresponding bit of $z$. In particular, $0$ fits a one-cell blank. It cannot fit two blanks in a two-cell row. A visible zero in the most significant position of a longer numeral makes the row impossible.
+
+A puzzle consists of rows $F,Q,M_0,\ldots,M_{\ell-1},Z$, where $\ell$ is the width of $Q$. For a candidate multiplicand $p$ and multiplier $q$, put $q_t=\lfloor q/2^t\rfloor\bmod 2$. A completion means precisely
+\[
+ p\text{ fits }F,\quad q\text{ fits }Q,\quad pq\text{ fits }Z,\quad
+ q_t p\text{ fits }M_t\quad(0\le t<\ell).
+\]
+The indentation of $M_t$ contributes the factor $2^t$ when the rows are added. It is positional whitespace, and contains no cells to fill. Accordingly $\sum_t2^tq_tp=pq$. This definition allows $p=0$ when its row is one cell, including when $q_t=1$.
+
+\paragraph{Serialization.}
+Within each row write cells least significant first. Encode $0,1,*$ by $00,01,10$, and terminate each row by $11$. Concatenate in the order above. A parser reads pairs from the beginning, checks nonempty rows and their number, and requires the last pair to close the product. An odd-length string, missing terminator or wrong row count is rejected. The printed-multiplier language additionally requires that $Q$ contain no blank.
+
+\begin{lemma}\label{lem:np}
+Both decision languages belong to $\NP$. For a fixed puzzle a completed array is uniquely specified by the ordered pair $(p,q)$.
+\end{lemma}
+\begin{proof}
+Guess exactly $|F|+|Q|$ bits and interpret the two words at their displayed widths. Test the masks, compute a schoolbook product, and compare all the indicated partial rows. The guessed lengths and all work-array lengths are bounded by a linear function of the input length. Schoolbook multiplication and repeated scans take polynomial time. Once the operands pass, each bit of every other numeral is prescribed by $pq$ or $q_tp$. Each is written in its unique numeral of the designated length.
+\end{proof}
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (2.000,0.570);
+\node[font=\small] at (1.000,0.285) {$01$};
+\path[fill=sand,draw=white] (2.000,0.000) rectangle (4.000,0.570);
+\node[font=\small] at (3.000,0.285) {$10$};
+\path[fill=mist,draw=white] (4.000,0.000) rectangle (6.000,0.570);
+\node[font=\small] at (5.000,0.285) {$11$};
+
+\end{tikzpicture}\end{center}
+\excaption{One serialized row consisting of a printed one and a blank. The final pair terminates the row.}
+
+\nextsection{An incidence matrix as the source problem}\label{sec:inc}
+Let $A=(A_{ij})\in\{0,1\}^{m\times r}$. Regard column $j$ as an indexed set of rows. For $x\in\bits^r$ define
+\[
+   s_i(x)=\sum_{j=0}^{r-1}A_{ij}x_j,\qquad
+   \mathcal C(A)=\{x\in\bits^r:s_i(x)=1\text{ for every }0\le i<m\}.
+\]
+The sums are ordinary integer sums. A parity equation would allow a row to be selected three times. Distinct columns with the same contents still represent different choices. A zero column may be selected or omitted without changing any row count. Both conventions matter when counting solutions.
+
+\paragraph{Input size.}
+Use a unary header for each dimension and the $mr$ matrix entries in row-major order. The parameter $S=1+m+r+mr$ controls the length up to fixed separators. For $m,r>0$, $m,r\le mr$ and hence $S\le 3mr+1$. The headers also ensure polynomial bounds in degenerate instances. An empty matrix with an enormous binary-encoded number of columns would describe a different, succinct input model.
+
+\paragraph{Decision hardness.}
+A monotone one-in-three clause on three distinct variables gives a row with three ones. Its satisfying assignments select exactly one of the three columns. Conjoining clauses stacks rows without introducing new variables. This is the monotone one-in-three restriction used by Matsui \cite{matsui}, following the satisfiability classification of Schaefer \cite{schaefer}. Thus exact covering by indexed columns is NP-hard already on positive-dimensional instances. Section~\ref{sec:circuit} also gives a direct construction from circuits that controls the number of solutions.
+
+Knuth gives a count-preserving Exact Cover construction for decimal skeleton multiplication \cite[exercise~68 and its answer]{knuth}. Its selector digits take values one or two. Here the selectors are binary, the multiplier is printed, and leading-bit guards fix the numeral widths. The construction specifically addresses fixed base two.
+
+\paragraph{A design requirement.}
+We need to read $m$ different sums from the product of two numbers. The multiplicand will contain the same $r$ binary choices for every row. The multiplier will contain one reversed copy of each incidence row. Multiplication slides a choice vector past all the copies. Only the alignments that compare a row to all $r$ choices need to be tested. At intermediate alignments, neighboring rows can both contribute. Bounding these intermediate coefficients is essential because a carry there could enter a tested position.
+
+\nextsection{Packing coefficients without a carry}\label{sec:packing}
+For a base $B\ge2$ write
+\[
+ [a]_B=\sum_{j=0}^{r-1}a_jB^j,\qquad
+ \dig{B}{z,k}=\left\lfloor z/B^k\right\rfloor\bmod B .
+\]
+Assume all digits are nonnegative. If $a_j,v_t\in\{0,1\}$ and $v_t=0$ outside $0\le t<L$, define the ordinary convolution
+\[
+                 c_k=\sum_{0\le j<r}a_jv_{k-j}.
+\]
+The zero extension here includes negative indices. The same convention covers empty words.
+
+\begin{lemma}\label{lem:conv}
+If $B>r$, then $\dig{B}{[a]_B[v]_B,k}=c_k$ for every $k\ge0$.
+\end{lemma}
+\begin{proof}
+Distributing the two finite sums and grouping terms by $j+t$ writes their product as $\sum_{k\ge0}c_kB^k$. Each summand of $c_k$ is at most one and there are at most $r$ summands. Thus $0\le c_k\le r<B$ at \emph{every} position. The part below position $k$ is at most $(B-1)(1+B+\cdots+B^{k-1})=B^k-1$. Division by $B^k$ discards exactly this part. Reduction modulo $B$ removes the higher terms and leaves $c_k$. This also proves the statement beyond the support, where $c_k=0$.
+\end{proof}
+
+\paragraph{A binary example.}
+Take two words with base-$B$ digits $(1,1)$ in little-endian order. Their coefficient vector is $(1,2,1)$. For $B=2$ their product is $3\cdot3=9=(1001)_2$ and its digit at position one is zero. For $B=4$ their product is $5\cdot5=25=(121)_4$. The middle base-four digit is two, visible in binary as the two-bit block $10$. The difference is the allocation of positions in the binary string.
+
+\paragraph{Interpretation.}
+Take $B=2^b$. Position $k$ in base $B$ now occupies the binary positions $bk,\ldots,bk+b-1$. Requiring its entire block to encode one is equivalent to testing $c_k=1$. A test of its least significant bit alone would accept every odd count. For example, a row of three selected entries has low bit one and next bit one.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (1.550,0.570);
+\node[font=\small] at (0.775,0.285) {1};
+\path[fill=sand,draw=white] (1.550,0.000) rectangle (3.100,0.570);
+\node[font=\small] at (2.325,0.285) {2};
+\path[fill=tide,draw=white] (3.100,0.000) rectangle (4.650,0.570);
+\node[font=\small] at (3.875,0.285) {1};
+
+\end{tikzpicture}\end{center}
+\excaption{Coefficients of $(1+B)^2$ in increasing place order. At $B=4$ all three coefficients fit; at $B=2$ the middle coefficient carries.}
+
+\nextsection{Addressing the rows of the matrix}\label{sec:address}
+Use the parameters of the Lean printer
+\[
+ b=r+2,\quad B=2^b,\quad s=r+1,\quad L=ms,\quad k_i=is+r .
+\]
+The variable and constant payloads are
+\[
+  U=\sum_{j=0}^{r-1}x_jB^j,\qquad
+  V=\sum_{i=0}^{m-1}\sum_{j=0}^{r-1}A_{ij}B^{k_i-j}.
+\]
+For each fixed $i$, the occupied slots run from $is+1$ through $is+r$, in reverse column order. The next row starts at $(i+1)s+1$. In particular, slot $is$ is reserved as zero, and the last tested slot is $L-1$ when $m>0$. All exponents that occur are nonnegative. Write $v_t$ for the digit in slot $t$ of $V$.
+
+\begin{lemma}\label{lem:address}
+For $i<m$ and $j<r$, $v_{k_i-j}=A_{ij}$. The digit of $UV$ in block $k_i$ is $s_i(x)$.
+\end{lemma}
+\begin{proof}
+The quotient and remainder of $k_i-j$ on division by $s$ are $i$ and $r-j$, with $1\le r-j\le r$. They recover the unique source address. Therefore no two entries were added at the same slot. Both payloads have digits at most one. Apply Lemma~\ref{lem:conv} with $a_j=x_j$ and substitute $v_{k_i-j}=A_{ij}$. For $r=0$ the sums on both sides vanish and the assertion about individual entries is vacuous.
+\end{proof}
+
+\paragraph{What a printer has to read.}
+To produce digit $t$ of $V$, return zero if $t\ge L$ or $t\bmod s=0$. Otherwise look up $A_{\lfloor t/s\rfloor,\,r-(t\bmod s)}$. A binary position contributes this digit only when it is the low bit of its block. Consequently the reduction can print a known operand bit-by-bit directly from matrix entries. Constructing $V$ as a unary integer would discard that size advantage.
+
+\paragraph{Why the order is reversed.}
+At one target exponent the terms of a product come from \emph{complementary} exponents whose sum is fixed. Putting the columns in forward order would pair $x_j$ with a different column. Reversal makes every term \(x_j A_{ij}\) land at exactly \(k_i\). Overlaps at other positions are harmless by the uniform coefficient bound already proved.
+
+\nextsection{Fixing the lengths of all numerals}\label{sec:guard}
+The word for $U$ could start with many zero bits, and $U$ could be zero. The word for $V$ could also be zero for a nonempty input matrix. Canonical long multiplication requires a well-defined row length before an assignment is chosen. We insert a common leading bit
+\[
+       H=b(r+L+3),\qquad R=2^H=B^{r+L+3},
+       \qquad p=R+U,\qquad q=R+V .
+\]
+The binary factor masks will therefore each have width $H+1$ independent of $x$. The margin of three base-$B$ positions makes the same estimates work even in small dimensions.
+
+\begin{lemma}\label{lem:head}
+The two operands have width $H+1$, their product has width $2H+1$, and every row target in the product retains the digit it had in $UV$.
+\end{lemma}
+\begin{proof}
+The geometric digit bound gives $0\le U<B^r$ and $0\le V<B^L$. Both powers are at most $R/B^3\le R/8$. In particular $R\le p,q<5R/4$, so
+\[
+             2^{2H}=R^2\le pq <25R^2/16<2^{2H+1}.
+\]
+Expanding $(R+U)(R+V)$ gives $R^2+R(U+V)+UV$, hence $pq\equiv UV\pmod {2^H}$. Two numbers congruent modulo $2^H$ have identical bits at all positions strictly below $H$. Every tested block ends at or before $bL-1<H$, proving the final assertion.
+\end{proof}
+
+\paragraph{Where the guard may introduce carries.}
+The sum $U+V$ can have its own carries. In fact we do not inspect any of its bits. It is multiplied by $2^H$, so changing it only changes bits at and above $H$. The bound on the \emph{total} product fixes its top bit even if these upper carries occur. The lower portion \(UV\) itself is smaller than \(B^{r+L}<R\), as a further check.
+
+\paragraph{A useful distinction.}
+The equal operand widths allow all nonzero partial rows to share a template. They do not force the numerical operands to be equal. A visibly printed multiplier belongs to each particular puzzle and can vary with the input matrix. Section~\ref{sec:tractable} gives examples of multipliers for which restoration is elementary.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (3.200,0.570);
+\node[font=\small] at (1.600,0.285) {$UV$ below bit $H$};
+\path[fill=mist,draw=white] (3.200,0.000) rectangle (7.200,0.570);
+\node[font=\small] at (5.200,0.285) {$R(U+V)$ starts at $H$};
+\path[fill=sand,draw=white] (7.200,0.000) rectangle (9.700,0.570);
+\node[font=\small] at (8.450,0.285) {$R^2$ at $2H$};
+
+\end{tikzpicture}\end{center}
+\excaption{The guard separates the inspected low coefficients from the cross terms and leading square. Bands identify place ranges schematically.}
+
+\nextsection{The explicit tableau}\label{sec:tableau}
+We can now specify every character of a puzzle $P_A$. Offsets below are ordinary binary bit positions starting at zero. A condition that matches a leading bit takes precedence in the description.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Row & Width & Entries to print\\
+\midrule
+Multiplicand $F$ & $H+1$ & Head $1$, blanks at $bj$ for $j<r$, zeros elsewhere\\
+Multiplier $Q$ & $H+1$ & All digits of $R+V$\\
+Partial $M_t$, $q_t=0$ & $1$ & A single $0$\\
+Partial $M_t$, $q_t=1$ & $H+1$ & Head $1$ and $H$ blanks\\
+Product $Z$ & $2H+1$ & Head $1$, target blocks equal one, other cells blank\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last row the bit at $bk_i$ is printed as one, and the $b-1$ higher bits of that block are printed as zero. Blocks for distinct rows are disjoint. In schoolbook notation the partial $M_t$ is drawn $t$ places to the left. The two-bit row encoding records the shift by row order.
+
+\begin{proposition}\label{prop:size}
+Let $h$ be the Hamming weight of the printed multiplier, and $e=\sum_{ij} A_{ij}$. Then $h=1+e$, the number of displayed cells is
+\[
+            C=5H+4+hH,
+\]
+and precisely $1+mb$ product digits are printed.
+\end{proposition}
+\begin{proof}
+Each nonzero incidence entry yields one distinct binary bit of $V$. The leading guard adds one more. Of the $H+1$ multiplier bits, $h$ contribute partials of length $H+1$ and the others contribute partials of length one. Hence the partials use $H+1+hH$ cells. The two operands and the product use $4H+3$. Finally the product mask fixes one whole block per row and a separate leading bit.
+\end{proof}
+
+\paragraph{Determinacy of the blanks.}
+An active partial row contains $H$ blanks, while the factor has only $r$ independent bit choices. In any completion that partial must equal the multiplicand bit for bit. Printing more such rows increases the serialized size, but it introduces no multiplicative factor in the solution count. The same applies to every untested position of the product.
+
+\nextsection{Correctness in both directions}\label{sec:bijection}
+Let $\mathcal T(P)$ be the set of completed displays with their ordinary row order. For $x\in\mathcal C(A)$ define $\Phi(x)$ by inserting $R+U(x)$ for the multiplicand, using $R+V$ for the multiplier, and computing the partial rows and product. Define $\Psi$ on a completed display by taking bit $bj$ of its multiplicand for each $0\le j<r$.
+
+\begin{theorem}\label{thm:bij}
+$\Phi:\mathcal C(A)\to\mathcal T(P_A)$ and $\Psi:\mathcal T(P_A)\to\mathcal C(A)$ are inverse bijections. Both maps on witnesses are computable in polynomial time.
+\end{theorem}
+\begin{proof}
+For a cover $x$, the separated powers of $B$ in $U(x)$ print exactly the allowed factor digits. Lemma~\ref{lem:head} supplies the widths and the leading bits. If $q_t=0$ the required partial is the single zero. If $q_t=1$ the required partial is the legal $(H+1)$-bit numeral for $p$. By Lemmas~\ref{lem:address} and~\ref{lem:head} every tested block of the product is one. All remaining cells have assigned values, so $\Phi(x)$ is legal.
+
+Conversely, in any completion the factor mask forces $p=R+\sum_{j<r} x_j B^j$, with $x_j$ determined by the factor itself. The multiplier is fixed. The product is therefore $(R+U(x))(R+V)$, and its target blocks force $s_i(x)=1$ for each $i$. This proves that $\Psi$ takes values in $\mathcal C(A)$.
+
+Reading back the separated bits in $\Phi(x)$ gives $x$. Starting with a completion and rewriting it from those bits reproduces both its operands. Lemma~\ref{lem:np} then gives the identical display. Extraction reads indexed bits. Construction uses one multiplication on polynomial-width words and writes at most the number of cells bounded in Section~\ref{sec:cost}.
+\end{proof}
+
+\paragraph{Degenerate dimensions.}
+With no rows, the cover equations are vacuous and every one of the $2^r$ selections gives a completion. With rows but no columns, all row counts are zero, so no completion exists. If both dimensions vanish, the empty selection is unique. Equal incidence columns remain distinguishable through distinct factor slots. These cases verify why using a set of unlabelled subsets in the source could change a counting statement.
+
+\nextsection{Three small instances}\label{sec:example}
+First take the matrix with rows $(1,0)$ and $(1,1)$. Then $r=m=2$, $s=3$, $B=16$, $H=44$, $(k_0,k_1)=(2,5)$ and
+\[
+              V=16^2+16^4+16^5=\mathtt{110100}_{16}.
+\]
+One hexadecimal digit is exactly one four-bit block in this example. The following table lists the low product before adding the common leading bits.
+
+\begin{center}
+\begin{tabular}{@{}ccrccc@{}}
+\toprule
+$x_0$ & $x_1$ & $UV$ in hexadecimal & block 2 & block 5 & legal\\
+\midrule
+0&0&\texttt{0}&0&0&no\\
+1&0&\texttt{110100}&1&1&yes\\
+0&1&\texttt{1101000}&0&1&no\\
+1&1&\texttt{1211100}&1&2&no\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the unique cover $x=(1,0)$ the full product is
+$\mathtt{10000011010100000110100}_{16}$. It has 89 binary digits. The multiplier has four set bits, so the 45 partials require $4\cdot45+41=221$ cells. The entire puzzle has 400 cells and 48 row terminators. Its encoded length is 896 bits. Only two bits of the multiplicand were free.
+
+\paragraph{Two covers.}
+For the matrix with rows $(1,1,0)$ and $(0,1,1)$, fixing $x_1$ decides the other two entries. If $x_1=1$, both must vanish. If $x_1=0$, both must equal one. Thus $(0,1,0)$ and $(1,0,1)$ yield distinct completions. Adding a zero column would double this count to four, although the newly printed multiplier and guard have different widths.
+
+\paragraph{No covers despite nonempty rows.}
+The three rows $(1,1),(1,0),(0,1)$ require $x_0+x_1=1$, $x_0=1$, and $x_1=1$. Each constraint can be satisfied in isolation, but the latter two make the first count two. The first product block therefore forbids the only assignment the other two blocks permit. This example exhibits a contradiction that inspecting one row at a time cannot detect.
+
+\nextsection{Size and a uniform reduction algorithm}\label{sec:cost}
+In the dense encoding of Section~\ref{sec:inc}, the height has the particularly simple expression
+\[
+        H=(r+2)(r+mr+m+3)=(r+2)(S+2)\le (S+3)^2 .
+\]
+There are $H+4$ rows. Proposition~\ref{prop:size} and $h\le H+1$ give $C\le H^2+6H+4\le(H+4)^2$. The row encoding uses exactly $2(C+H+4)$ bits. This is a polynomial bound on the length written, even when inactive partial rows greatly outnumber active ones.
+
+\paragraph{A sequential implementation.}
+Read the dimension markers, check the dense matrix length, and compute $s,b,L,H$ in binary. Visit each row in serial order and visit its bit positions from low to high. Testing a factor cell requires dividing its position by $b$ and comparing the quotient to $r$. A multiplier cell uses the address calculation in Section~\ref{sec:address}. A product cell uses the same quotient and compares its remainder modulo $s$ with $r$. For a partial, first read the appropriate multiplier bit, then emit the constant zero or the headed row. Write a terminator after each row.
+
+Even a sequential input tape allows polynomial time. For example, let $N=S+H+4$. Each position, dimension and address is $O(N)$, including an address in the dense word. Counters can be maintained in binary or unary. Comparisons, schoolbook multiplication and division of these counters, and a scan to retrieve a chosen input cell all take polynomially many tape steps in $N$. Only a fixed number of such operations is required per output cell or delimiter. This supplies a uniform Turing-machine algorithm. No numerical operand of magnitude $2^H$ is traversed as a unary counter.
+
+\paragraph{Language-level reduction.}
+On a malformed source string output a fixed legal no-instance, for example the display $1\times1$ with partial $1$ and product printed as $0$. On a valid matrix print $P_A$. Theorem~\ref{thm:bij} gives equivalence of the two decisions. Since the output always has a printed multiplier, the same map establishes hardness for the unrestricted language. This last observation uses agreement of the two predicates on the image. Combined with Lemma~\ref{lem:np}, it proves Theorem~\ref{thm:main}.
+
+\nextsection{A verifier for arbitrary printed multipliers}\label{sec:verify}
+The special shape of $P_A$ makes the reduction transparent. The verifier in the repository accepts arbitrary masks and any printed multiplier. Its input witness $w$ is a complete word of the multiplicand's width. Internally a word is least significant bit first, with
+\[
+            \operatorname{num}(d::w)=d+2\operatorname{num}(w),
+              \qquad \operatorname{num}([])=0.
+\]
+A witness of exactly the specified length represents exactly one integer, even in the all-zero case. A separate leading-digit test enforces the printed numeral convention.
+
+\paragraph{Bit-level multiplication.}
+For incoming bits $a,b,c$ let $s$ be their parity and $t$ their majority. The eight possible triples give $s+2t=a+b+c$. Induction over the columns proves the addition routine correct, including a final carry. For a multiplier word beginning with $d$ and followed by $u$, recursively form the product $z=p\operatorname{num}(u)$. Prepending a zero shifts $z$ left. Add $p$ precisely if $d=1$. The returned value is $2z+dp=p\operatorname{num}(d::u)$. Temporary words can have redundant high zeros inside the computation. Their numerical value and the required output width are checked separately.
+
+\paragraph{Two mask checks.}
+The first pass verifies every printed digit and each row's numerical value. The second pass replaces each nonempty row by the mask for its canonical width and verifies the same values. The layout check verifies the multiplier's leading digit and nonempty main rows. Length-mismatched partial lists are rejected by the row traversal. This separation catches a multi-digit all-blank product whose actual value needs only one digit.
+
+\begin{proposition}[Verified work bound]
+For a typed puzzle $P$ with a printed multiplier, put $D=P.\mathrm{cells}+\#\mathrm{partials}+4$. The Lean verifier accepts exactly the legitimate witnesses of the specified width and has charged work at most $80(D+|w|+2)^2$.
+\end{proposition}
+The multiplication traverses the multiplier once, making at most one addition per bit. Each addition scans words of length $O(|w|+|Q|)$. Row comparison scans the displayed masks and may traverse $w$ for each active partial. These terms are quadratic in the stated combined size. The formal bound is for the development's explicit charge on Boolean and list operations. The serialization parser and Turing-machine interpretation are supplied in the paper.
+
+\nextsection{How many bits does a block need?}\label{sec:compact}
+The original choice $b=r+2$ keeps the code for the printer short. Its mathematical purpose is the inequality $2^b>r$. We can choose
+\[
+       b_*=\max\{1,\lceil\log_2(r+1)\rceil\},
+       \quad B_*=2^{b_*},\quad H_*=b_*(r+L+3).
+\]
+For $r=0$ this gives one bit per block. Equivalently, start at $b=1$ and double the base until it exceeds $r$. This computes the parameter in polynomial time even if logarithms are absent from the implementation.
+
+\begin{theorem}\label{thm:compact}
+Replacing $b,B,H$ by $b_*,B_*,H_*$ preserves the solution bijection. The resulting fully expanded display uses $O(S^2\log^2(r+2))$ bits.
+\end{theorem}
+\begin{proof}
+Slot addressing depends only on $s$ and is unchanged. Lemma~\ref{lem:conv} applies since $2^{b_*}\ge r+1$. The leading-width estimates used only $B\ge2$ and the three spare positions, so Lemma~\ref{lem:head} still applies. Thus both witness maps work without any other modification. Since $r+L+3=S+2$, we have $H_*=O(S\log(r+2))$. The explicit row bound gives $O((H_*+1)^2)$ delimiter-inclusive output bits. The new indices remain polynomially bounded.
+\end{proof}
+
+\paragraph{Where equality breaks the carry argument.}
+For $r\ge2$ let one matrix row and all $r$ selector bits be ones. Its target coefficient is $r$. When $B=r$ that integer does not fit a single digit. This explains the strict inequality in the no-carry lemma. It does not assert optimality among all possible restoration reductions. The stride and the number of active partials are additional design choices.
+
+\paragraph{Numerical comparison.}
+For the two-by-two example, $b_*=2$, $B_*=4$, and $H_*=22$. There are still four active partials. The cell count becomes $5(22)+4+4(22)=202$, and the row-delimited binary encoding has $2(202+26)=456$ bits. Both displays have exactly one completion. Neither the number of variables nor the meaning of the tested blocks changes when the bit budget is reduced.
+
+\nextsection{Hardness with a printed odd multiplier}\label{sec:odd}
+The original multiplier may have many low zero bits. We can require its least significant binary digit to be one. Keep $p=R+U$ but use
+\[
+                         q_{\mathrm{o}}=R+1+B^rV .
+\]
+Now test product block $r+k_i$ instead of $k_i$. Print all digits of $q_{\mathrm{o}}$ and form its partial rows by the rule in Section~\ref{sec:tableau}. The free factor positions continue to encode the original variables.
+
+\begin{theorem}\label{thm:odd}
+The map with multiplier $q_{\mathrm{o}}$ is a polynomial-time parsimonious reduction to the fully printed odd-multiplier restriction.
+\end{theorem}
+\begin{proof}
+If $r>0$, $B^rV$ is even. If $r=0$, $V=0$. Thus $q_{\mathrm{o}}$ is odd. From $V\le B^L-1$ we obtain $1+B^rV\le B^{r+L}$, so the previous bounds on both operand and product widths hold. Below bit $H$ we have
+\[
+       p q_{\mathrm{o}}\equiv U+B^r UV \pmod R .
+\]
+Because $0\le U<B^r$, division of the integer on the right by $B^r$ gives exactly $UV$. More precisely, for every $i<m$ its digit at $r+k_i$ equals the digit of $UV$ at $k_i$. Each target block lies below bit $H$, since $r+k_i+1\le r+L$. The full product therefore encodes precisely the original row sums. Width, partial-row, and inverse-map arguments are as in Theorem~\ref{thm:bij}. The extra shift and low one are directly printable.
+\end{proof}
+
+\paragraph{Why modular inversion does not finish the puzzle.}
+For odd $q$ the map $u\mapsto qu\bmod 2^t$ is a permutation. Given every one of the $t$ low product bits, one could recover the low factor by multiplying by $q^{-1}\bmod 2^t$. A masked product instead presents a set of residues. The question is whether its inverse image meets the independently constrained factor mask. The theorem gives hard examples of precisely this intersection problem, even with all partials present. If the entire numerical product and the nonzero multiplier are known, a direct division suffices, as shown in Section~\ref{sec:tractable}.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (4.800,0.570);
+\path[fill=sand,draw=white] (4.800,0.000) rectangle (10.300,0.570);
+\node[font=\small] at (2.400,0.285) {$U$ in blocks $0$ to $r-1$};
+\node[font=\small] at (7.550,0.285) {$UV$ starts at block $r$};
+
+\end{tikzpicture}\end{center}
+\excaption{Low product for the printed odd multiplier modulo $R$. Shifting by $r$ blocks leaves the row-count digits intact.}
+
+\nextsection{A parsimonious circuit-to-cover construction}\label{sec:circuit}
+Decision hardness alone gives no counting lower bound. We supply a construction with exactly one cover per accepting assignment. Let $C$ be an acyclic Boolean circuit of bounded fan-in with named input wires and one output. Distinct input bit strings are counted separately even when a named input is unused. Introduce binary columns $X_{w,0},X_{w,1}$ for each wire $w$ and impose a unit-sum row $X_{w,0}+X_{w,1}=1$.
+
+For a gate $g$, let $W_g$ be its distinct incident wires, including its output. Let $T_g$ be the set of assignments $t:W_g\to\{0,1\}$ that satisfy its truth table. Introduce a column $Y_{g,t}$ for each allowed tuple. Impose
+\begin{align*}
+ \sum_{t\in T_g}Y_{g,t}&=1,\\
+ X_{w,0}+\sum_{\substack{t\in T_g\\t(w)=1}}Y_{g,t}&=1
+                         &&(w\in W_g).
+\end{align*}
+Repeated input wires occupy only one coordinate in $W_g$. Finally add the single-entry row $X_{\mathrm{out},1}=1$. A constant gate is described by its one allowed output tuple.
+
+\begin{lemma}\label{lem:gadget}
+The resulting system is a Boolean incidence matrix of polynomial size. Its covers correspond bijectively to the accepting input strings of $C$.
+\end{lemma}
+\begin{proof}
+The first wire row chooses one value per wire. Each gate chooses a unique local tuple. If a wire value is zero, $X_{w,0}=1$ forces its tuple coordinate to be zero. If the wire value is one, the tuple must have that coordinate equal to one. The selected tuples thus agree with the global wire assignment and enforce every gate. The output row forces acceptance. Conversely, fixing an accepting input determines each internal value by topological evaluation, and then determines exactly one allowed tuple per gate. Every required row has sum one. There are constantly many tuples per gate and constantly many rows per gate of fixed fan-in. Expanding the resulting matrix densely still takes polynomial space and time.
+\end{proof}
+For example an AND gate has four tuples for two distinct inputs. One tuple is selected even when three of them give output zero. A free choice among all tuples with the right output would overcount. The consistency rows eliminate that ambiguity.
+
+\nextsection{Counting completions and their parity}\label{sec:count}
+For a binary string representing a puzzle $P$, let $N(P)$ be the number of completed arrays. Give malformed strings value zero. A \emph{parsimonious} reduction is a polynomial-time map $f$ satisfying $N(f(z))=g(z)$ exactly. No division by a multiplicity, subtraction of invalid solutions, or oracle call is permitted in this definition.
+
+\begin{theorem}\label{thm:count}
+Counting completions is $\sharpP$-complete under parsimonious polynomial-time reductions, for general puzzles, for printed multipliers, and for printed odd multipliers.
+\end{theorem}
+\begin{proof}
+For membership, guess the two operands in their prescribed widths and run the verifier of Lemma~\ref{lem:np}. Every accepting guess represents a different completion. With a printed multiplier the witness can omit that word. If the machine model requires a fixed polynomial witness length, require all unused padding bits to be zero.
+
+For hardness, any function in $\sharpP$ counts fixed-length binary witnesses accepted by a deterministic polynomial-time predicate \cite{valiant,counting}. Fix its instance $z$ and construct a bounded-fan-in circuit for the predicate on its witness bits. The usual time-to-circuit simulation unrolls polynomially many configurations, with the input $z$ hardwired and the witness bits variable. The gate values are determined by those bits. Therefore the circuit has one accepting input for each counted witness. Lemma~\ref{lem:gadget} preserves this number in an incidence matrix. Theorems~\ref{thm:bij} and~\ref{thm:odd} preserve it in the required displays. For general puzzles use the same printed output. Its completions are identical under both conventions.
+\end{proof}
+
+\paragraph{Parity and zero tests.}
+The same maps prove $\oplus\mathsf P$-completeness for deciding whether the number of completions is odd, where $\oplus\mathsf P$ tests parity of accepting witnesses. The test $N(P)>0$ recovers ordinary NP-complete decision. Checking $N(P)\bmod2$ alone cannot distinguish the unsatisfiable and the two-cover matrices of Section~\ref{sec:example}, which both return zero.
+
+\paragraph{Size of the answer.}
+On the image of an $r$-column incidence matrix there are at most $2^r$ completions. Their count therefore needs at most $r+1$ binary digits. The hardness is the cost of determining those digits. Writing the numerical answer has polynomial length even on inputs with exponentially many restorations.
+
+\nextsection{A second completion and uniqueness}\label{sec:second}
+Puzzle constructors frequently know one answer and want to know whether it is unique. Make this a language on pairs $(P,w_0)$ where $w_0$ encodes the operands of a claimed completion. Let $\mathrm{Another}$ accept exactly when $w_0$ is valid and $P$ has a different completion. Let $\mathrm{Sole}$ accept exactly when $w_0$ is valid and is the only completion.
+
+\begin{theorem}\label{thm:another}
+$\mathrm{Another}$ is $\NP$-complete and $\mathrm{Sole}$ is $\coNP$-complete. Both hold even when the multiplier is printed and odd and every output of the hardness reduction comes with a valid completion.
+\end{theorem}
+\begin{proof}
+Verify $w_0$ deterministically and guess a different pair of operands. This proves $\mathrm{Another}\in\NP$. The complement of $\mathrm{Sole}$ accepts an invalid $w_0$, which can be detected deterministically, or guesses a second valid one.
+
+For hardness let $C(z)$ be a circuit with $n$ input bits. Form the circuit on $(s,z)$ with output
+\[
+      (\neg s\ \land\ [z=0^n])\ \lor\ (s\ \land\ C(z)).
+\]
+At $s=0$ exactly one input accepts, namely $(0,0^n)$. At $s=1$ the accepting inputs correspond one for one to the accepting inputs of $C$. Generate the incidence matrix of Section~\ref{sec:circuit} and its odd-multiplier tableau. To supply $w_0$, evaluate the circuit on the known input, choose its uniquely determined wire and tuple columns, and form the corresponding operands. All of this is polynomial time. The resulting puzzle has $1+\#\{z:C(z)=1\}$ completions. Therefore a second completion exists exactly when $C$ is satisfiable, and $w_0$ is the sole completion exactly when $C$ is unsatisfiable.
+\end{proof}
+
+\paragraph{The role of the supplied answer.}
+The original reduction preserves counts but a satisfiable source instance need not come with a known witness. The switch $s$ supplies one on every input, including unsatisfiable $C$. In Lean, \id{another\_witness\_iff} expresses the underlying bijection after one source witness has been designated. The circuit construction and complexity classifications above are mathematical consequences proved here.
+
+Chapman et al. study iterated restoration, in which a solver chooses additional clues to enforce uniqueness \cite{chapman}. Recognizing \emph{exactly one completion} when no candidate is supplied has a different input. It involves both existence and exclusion of a pair of distinct answers. The coNP-completeness claim in this section uses the supplied candidate in its membership proof.
+
+\nextsection{Recovering a solution with a decision oracle}\label{sec:search}
+Suppose an oracle answers only whether a displayed puzzle is solvable. It can still be used to recover all digits of a solution. This clarifies the distinction between a hard decision and the calculation of the remaining cells once the operands are known.
+
+\begin{proposition}
+Given a puzzle with $f$ blank operand cells, at most $f+1$ calls to its decision language and polynomial extra work suffice to report failure or return a full completion. The same bound holds when the multiplier is required to be printed, including when it is required to be odd.
+\end{proposition}
+\begin{proof}
+First ask whether $P$ has any completion. If yes, keep a working copy known to be solvable. For a blank operand cell temporarily fix a zero there and query again. Keep the zero on a yes answer. On a no answer every completion of the previous mask must place a one in that cell, so fix a one. This maintains the invariant through all operand blanks. Compute the product and every partial from the resulting operands. The initial oracle call and one call per blank give the bound. Fixing bits of a blank operand preserves the required syntax. A multiplier already printed and odd is never edited.
+\end{proof}
+
+\paragraph{Exact counts give uniform sampling.}
+If counts are available, fix an order on the operand blanks. At a prefix with $M>0$ completions let its two bit extensions have counts $M_0,M_1$. Each completion lies in exactly one child, so $M=M_0+M_1$. Sample one uniform integer from $\{0,\ldots,M-1\}$ and use the two counts as consecutive interval lengths. Descend into the chosen interval, subtracting its lower endpoint. At a leaf the two operands are fixed and there is exactly one completion. Every completion therefore has probability $1/M$. Empty intervals are skipped. This uses polynomially many exact count queries and polynomial bit arithmetic, since a count never exceeds $2^f$. Uniform integer sampling from random bits by rejection has expected polynomial cost.
+
+\paragraph{Parameterizing the unknown digits.}
+Without an oracle, try all $2^f$ settings of the operand blanks and run the verifier on each. This gives a deterministic $2^f\operatorname{poly}(|P|)$ decision and counting algorithm. On the constructed family $f=r$, even though active partial rows may display hundreds more blanks. Guessing every blank in the drawing independently would obscure this smaller parameter.
+
+\nextsection{Tractable restrictions and a row-based algorithm}\label{sec:tractable}
+\paragraph{A known numerical product.}
+When $q>0$ and $z$ are both printed, divide $z$ by $q$. A nonzero remainder rejects the puzzle. Otherwise the only possible factor is $p=z/q$ and a single verification decides the puzzle and its count, either zero or one. For $q=0$ the product and every partial must fit zero. Once those checks succeed, the count is the number of canonical numerals fitting $F$. A leading blank in a multi-cell factor must be one, so only the remaining free bits contribute powers of two.
+
+\paragraph{A power of two.}
+For a fully printed $q=2^t$ the product is $p$ shifted by $t$ bits. Check that the inactive partials fit zero. Intersect the factor mask with the unique active partial and the appropriately shifted product mask, imposing canonical widths and zero in all forced low product positions. For $p>0$ of width $d$, the product has width $d+t$. If a one-cell factor permits zero, test $p=0$ separately with a one-cell product. Every surviving free factor bit doubles the number of positive witnesses, with the positive factor's top bit fixed. Conflicting fixed digits give zero. This is a polynomial-time count by scans of the displayed words.
+
+\paragraph{A second parameter on reduction images.}
+Given the source incidence matrix, let $E_j$ be the subset of its $m$ rows incident with column $j$. After processing columns $0,\ldots,j-1$, let $D_j(T)$ count selections covering exactly $T$ with no repeated row. Initialize $D_0(\varnothing)=1$ and all other entries to zero. For each subset $T$, contribute $D_j(T)$ to $D_{j+1}(T)$ for skipping the next column. If $T\cap E_j=\varnothing$, also contribute $D_j(T)$ to $D_{j+1}(T\cup E_j)$ for choosing it. Use a fresh table for each column. Induction on $j$ proves the invariant by splitting selections on their last decision. Empty columns correctly send two contributions to the same entry. At the end $D_r(\{0,\ldots,m-1\})$ counts restorations of $P_A$.
+
+There are $2^m$ table entries, each with at most $r+1$ bits. The bit cost is $O((r+1)2^m(m+r+1))$ using explicit masks and additions with direct access to the two tables. This algorithm exploits a supplied incidence representation. Arbitrary partial masks in a user-drawn multiplication do not supply such a representation.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[fill=mist,draw=white] (0.000,0.000) rectangle (2.700,0.570);
+\node[font=\small] at (1.350,0.285) {old subset $T$};
+\path[fill=tide,draw=white] (2.700,0.000) rectangle (5.800,0.570);
+\node[font=\small] at (4.250,0.285) {skip: retain $T$};
+\path[fill=sand,draw=white] (5.800,0.000) rectangle (9.800,0.570);
+\node[font=\small] at (7.800,0.285) {take: $T\cup E_j$ if disjoint};
+
+\end{tikzpicture}\end{center}
+\excaption{The two choices add counts into a fresh subset table. For an empty column both choices have the same destination.}
+
+\nextsection{The checked Lean statements}\label{sec:lean}
+The companion project pins Lean and Mathlib to version 4.35.0. The following are names inside the \id{BinaryMultiplication} namespace. Its typed puzzle has a fully printed multiplier. The formal witness for this type is the numerical multiplicand, since the remaining cells are determined by it.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.45\linewidth}p{.51\linewidth}@{}}
+\toprule
+Declaration & Mathematical content\\
+\midrule
+\id{product\_counts\_row} & The designated payload digit is its incidence row count.\\
+\id{canonicalEquiv} & Exact covers correspond to canonical restorations of the printed puzzle.\\
+\id{solution\_counts\_equal} & The two finite witness types have equal cardinality.\\
+\id{another\_witness\_iff} & Designating one cover preserves the existence of a different witness.\\
+\id{binary\_restoration\_reduction} & Decision equivalence, a polynomial charge for the uniform printer, and a cell bound.\\
+\id{binary\_restoration\_verification} & Verifier correctness and the explicit quadratic charge of Section~\ref{sec:verify}.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Reproduction.}
+From the \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/main/missing-digits/lean/binary-multiplication}{\id{lean/binary-multiplication}} directory accompanying this paper, run the following commands with the pinned toolchain.
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean Audit.lean
+lake env lean Examples.lean
+\end{verbatim}
+The audit prints the dependencies of the top-level theorems, including the designated-witness statement. Its reported foundational axioms are \id{propext}, \id{Classical.choice}, and \id{Quot.sound}. The example program tests all 16 matrices with two rows and two columns against all four selections. Direct row evaluation and the executable tableau verifier disagree in zero of the 64 pairs. For the example of Section~\ref{sec:example} they accept only $(1,0)$.
+
+A sibling project, \id{matsui-statement}, defines the two binary languages and states their NP-completeness in a Turing-machine complexity library. The two declarations there are propositions defined as proof targets. Connecting its bit-string language and its \id{IsPolyTime} predicate to the typed printer and verifier remains a formalization task. The NP-hardness, counting, odd-multiplier and uniqueness conclusions in this paper each have mathematical proofs above.
+
+\nextsection{Implications and further questions}\label{sec:limits}
+The reduction puts the combinatorial difficulty into the information that the product mask leaves unresolved. The multiplier can be published in full, every partial product can follow the ordinary schoolbook rules, and the arithmetic can be verified with a quadratic charge. Under those conditions a procedure that decides every puzzle in polynomial time would decide every language in $\NP$ in polynomial time. An exact polynomial-time counter would compute every $\sharpP$ function in polynomial time.
+
+The odd-multiplier construction narrows the source of the difficulty further. Multiplication by the visible constant is reversible on every fixed low-bit residue ring. The masked factor and masked product nevertheless encode an entire system of exact-cover constraints. When every product bit is given, one exact division recovers the only possible factor for a positive printed multiplier. These results concern multiplication tableaux with erased digits and make no complexity assumption about factoring ordinary integers.
+
+Two quantitative questions follow. The compact printer still writes a full active partial for every one-bit in the chosen multiplier. A reduction with bounded Hamming weight would impose fewer distinct shifts. Section~\ref{sec:tractable} settles the weight-one case and leaves the general fixed-weight boundary for further work. On the verification side, an explicit compiler from the index programs to the Turing-machine model would turn the scoped polynomial-work theorems into a library-level proof for the serialized language. Such a bridge must implement parsing, delimiter emission and the witness encoding as well as arithmetic.
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{2pt}
+\bibitem{matsui} T. Matsui. NP-completeness of Arithmetical Restorations. \emph{Journal of Information Processing} 21(3), 402--404, 2013. \href{https://doi.org/10.2197/ipsjjip.21.402}{doi:10.2197/ipsjjip.21.402}.
+\bibitem{knuth} D. E. Knuth. \emph{The Art of Computer Programming}, Volume~4, Pre-Fascicle~9B: A Potpourri of Puzzles, January~13, 2025 draft, Section~7.2.2.8, exercise~68 and answer, pp.~26 and~39. \href{https://www-cs-faculty.stanford.edu/~knuth/taocp.html}{Author's publication page and pre-fascicle}.
+\bibitem{schaefer} T. J. Schaefer. The complexity of satisfiability problems. \emph{Proceedings of the Tenth Annual ACM Symposium on Theory of Computing}, 216--226, 1978. \href{https://doi.org/10.1145/800133.804350}{doi:10.1145/800133.804350}.
+\bibitem{valiant} L. G. Valiant. The Complexity of Enumeration and Reliability Problems. \emph{SIAM Journal on Computing} 8(3), 410--421, 1979. \href{https://doi.org/10.1137/0208032}{doi:10.1137/0208032}.
+\bibitem{counting} L. Trevisan. \emph{Counting Problems}, CS 278, Lecture 10, University of California, Berkeley, 2002. \href{https://users.cs.duke.edu/~reif/courses/complectures/Trevisan/lecture09.pdf}{Lecture notes, Theorem 1}.
+\bibitem{chapman} B. Chapman, L. Chung, E. D. Demaine, Y. Irino, D. Hendrickson, T. Kamata and R. Uehara. A Bookworm Climbs up the Polynomial Hierarchy. \emph{FUN 2026}, 12:1--12:15. \href{https://doi.org/10.4230/LIPIcs.FUN.2026.12}{doi:10.4230/LIPIcs.FUN.2026.12}.
+\end{thebibliography}
+\noindent\href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/main/missing-digits/lean}{Lean sources, examples and axiom audit}.
+\clearpage
+\pagestyle{edition}
+
+\phantomsection\label{edition0}\addcontentsline{toc}{section}{Reading cover counts from an incidence matrix}
+{\sffamily\small\color{accent}Illustrated examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Reading cover counts from an incidence matrix\par}\medskip
+
+Take two elements and two proposed sets. The first set contains both elements and the second contains only the second element. A selection is a two-bit vector whose coordinates indicate which sets are chosen.
+
+\[
+I=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad Ix=(x_0,x_0+x_1)^{\mathsf T}.
+\]
+
+Both row counts must equal one. The first equation forces $x_0=1$ and the second then forces $x_1=0$. The two columns of the picture are the two proposed sets. A dark cell indicates that choosing the column increments that row.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\path[draw=white,fill=tide] (0.000,0.670) rectangle (0.670,1.340);
+\node[font=\scriptsize] at (0.335,1.005) {1};
+\path[draw=white,fill=mist] (0.670,0.670) rectangle (1.340,1.340);
+\node[font=\scriptsize] at (1.005,1.005) {0};
+\path[draw=white,fill=tide] (0.000,0.000) rectangle (0.670,0.670);
+\node[font=\scriptsize] at (0.335,0.335) {1};
+\path[draw=white,fill=tide] (0.670,0.000) rectangle (1.340,0.670);
+\node[font=\scriptsize] at (1.005,0.335) {1};
+\node[anchor=east] at (-0.130,1.005) {element $0$};
+\node[anchor=east] at (-0.130,0.335) {element $1$};
+
+\end{tikzpicture}\end{center}
+\excaption{The row test acts on integer counts. Reducing them modulo two would change the constraint.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+$(x_0,x_1)$ & Row counts & Restores the product mask?\\ \midrule
+$(0,0)$ & $(0,0)$ & no\\
+$(0,1)$ & $(0,1)$ & no\\
+$(1,0)$ & $(1,1)$ & yes\\
+$(1,1)$ & $(1,2)$ & no\\
+\bottomrule\end{tabular}\end{center}
+
+
+This pins down a unique restoration because the visible multiplier and the chosen multiplicand determine every partial row. The matrix tests the same four candidates as the hexadecimal example in the main proof.
+
+\clearpage
+\phantomsection\label{edition1}\addcontentsline{toc}{section}{A convolution with two inspected blocks}
+{\sffamily\small\color{accent}Illustrated examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily A convolution with two inspected blocks\par}\medskip
+
+In the two-column construction the visible multiplier payload is $V=16^2+16^4+16^5$. The freely selected low part is $U=x_0+16x_1$. Multiplication superimposes an unshifted copy of $V$ and a copy shifted by one hexadecimal place.
+
+\[
+[UV]_2=x_0,\qquad [UV]_5=x_0+x_1,\qquad [w]_i=\lfloor w/16^i\rfloor\bmod16.
+\]
+
+The figure shows the contributions when both switches are on. Address labels increase from least to most significant. At block five both rows contribute, giving the integer 2, which is visibly different from the required block value 1.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\node[left] at (-0.150,1.800) {$j=0$};
+\path[fill=mist,draw=white] (0.000,1.500) rectangle (0.650,2.100);
+\node[] at (0.325,1.800) {0};
+\path[fill=mist,draw=white] (0.650,1.500) rectangle (1.300,2.100);
+\node[] at (0.975,1.800) {0};
+\path[fill=ocean!35,draw=white] (1.300,1.500) rectangle (1.950,2.100);
+\node[] at (1.625,1.800) {1};
+\path[fill=mist,draw=white] (1.950,1.500) rectangle (2.600,2.100);
+\node[] at (2.275,1.800) {0};
+\path[fill=ocean!35,draw=white] (2.600,1.500) rectangle (3.250,2.100);
+\node[] at (2.925,1.800) {1};
+\path[fill=ocean!35,draw=white] (3.250,1.500) rectangle (3.900,2.100);
+\node[] at (3.575,1.800) {1};
+\path[fill=mist,draw=white] (3.900,1.500) rectangle (4.550,2.100);
+\node[] at (4.225,1.800) {0};
+\node[left] at (-0.150,0.750) {$j=1$};
+\path[fill=mist,draw=white] (0.000,0.450) rectangle (0.650,1.050);
+\node[] at (0.325,0.750) {0};
+\path[fill=mist,draw=white] (0.650,0.450) rectangle (1.300,1.050);
+\node[] at (0.975,0.750) {0};
+\path[fill=mist,draw=white] (1.300,0.450) rectangle (1.950,1.050);
+\node[] at (1.625,0.750) {0};
+\path[fill=clay!35,draw=white] (1.950,0.450) rectangle (2.600,1.050);
+\node[] at (2.275,0.750) {1};
+\path[fill=mist,draw=white] (2.600,0.450) rectangle (3.250,1.050);
+\node[] at (2.925,0.750) {0};
+\path[fill=clay!35,draw=white] (3.250,0.450) rectangle (3.900,1.050);
+\node[] at (3.575,0.750) {1};
+\path[fill=clay!35,draw=white] (3.900,0.450) rectangle (4.550,1.050);
+\node[] at (4.225,0.750) {1};
+\node[font=\scriptsize] at (0.325,2.380) {0};
+\node[font=\scriptsize] at (0.975,2.380) {1};
+\node[font=\scriptsize] at (1.625,2.380) {2};
+\draw[-{Stealth},slate] (1.625,0.200) -- (1.625,-0.050);
+\node[font=\scriptsize] at (2.275,2.380) {3};
+\node[font=\scriptsize] at (2.925,2.380) {4};
+\node[font=\scriptsize] at (3.575,2.380) {5};
+\draw[-{Stealth},slate] (3.575,0.200) -- (3.575,-0.050);
+\node[font=\scriptsize] at (4.225,2.380) {6};
+
+\end{tikzpicture}\end{center}
+\excaption{Each row gives one possible shifted contribution. Arrows indicate the two product blocks inspected by the mask.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lr@{}}\toprule
+Selection & Nonzero coefficients of $UV$ in increasing block order\\ \midrule
+$(1,0)$ & positions 2,4,5 with weights 1,1,1\\
+$(0,1)$ & positions 3,5,6 with weights 1,1,1\\
+$(1,1)$ & positions 2,3,4,5,6 with weights 1,1,1,2,1\\
+\bottomrule\end{tabular}\end{center}
+
+
+No coefficient can reach sixteen in this example. Thus a carry from a neighboring block cannot turn the rejected value two into the required value one.
+
+\clearpage
+\phantomsection\label{edition2}\addcontentsline{toc}{section}{Two restorations on a Boolean cube}
+{\sffamily\small\color{accent}Illustrated examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Two restorations on a Boolean cube\par}\medskip
+
+Now choose among three sets with incidence rows $(1,1,0)$ and $(0,1,1)$. Each cube vertex is a complete selection, with its coordinates written in the order $x_0,x_1,x_2$.
+
+\[
+x_0+x_1=1,\qquad x_1+x_2=1\quad\Longrightarrow\quad x_0=x_2=1-x_1.
+\]
+
+The two highlighted vertices are the complete solution set. Cube edges indicate a single changed switch. Every neighbor of either solution fails at least one row, even though there is another restoration elsewhere in the cube.
+
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
+\draw[slate!65] (0.000,0.000) -- (0.000,2.450);
+\draw[slate!65] (0.000,0.000) -- (1.650,1.030);
+\draw[slate!65] (0.000,0.000) -- (4.200,0.000);
+\draw[slate!65] (0.000,2.450) -- (1.650,3.480);
+\draw[slate!65] (0.000,2.450) -- (4.200,2.450);
+\draw[slate!65] (1.650,1.030) -- (1.650,3.480);
+\draw[slate!65] (1.650,1.030) -- (5.850,1.030);
+\draw[slate!65] (1.650,3.480) -- (5.850,3.480);
+\draw[slate!65] (4.200,0.000) -- (4.200,2.450);
+\draw[slate!65] (4.200,0.000) -- (5.850,1.030);
+\draw[slate!65] (4.200,2.450) -- (5.850,3.480);
+\draw[slate!65] (5.850,1.030) -- (5.850,3.480);
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (0.000,0.000) {000};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (0.000,2.450) {001};
+\node[rounded corners,inner sep=2.5pt,fill=sand,draw=clay] at (1.650,1.030) {010};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (1.650,3.480) {011};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (4.200,0.000) {100};
+\node[rounded corners,inner sep=2.5pt,fill=sand,draw=clay] at (4.200,2.450) {101};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (5.850,1.030) {110};
+\node[rounded corners,inner sep=2.5pt,fill=white,draw=slate!55] at (5.850,3.480) {111};
+
+\end{tikzpicture}\end{center}
+\excaption{Oblique projection of the assignment cube. The solutions 010 and 101 are at Hamming distance three.}\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrr@{}}\toprule
+Given completion & Different completion & Which coordinates change?\\ \midrule
+010 & 101 & all three\\
+101 & 010 & all three\\
+\bottomrule\end{tabular}\end{center}
+
+
+A search restricted to single-cell changes around a known solution would miss this second solution. The reduction preserves the whole set of completions and hence the designated-witness question.
+
+\clearpage
+\phantomsection\label{edition3}\addcontentsline{toc}{section}{Counting covers with a subset table}
+{\sffamily\small\color{accent}Illustrated examples\par}\vspace{5pt}
+{\LARGE\bfseries\sffamily Counting covers with a subset table\par}\medskip
+
+For a small number of ground elements, maintain an integer for each already-covered subset. A new column can be skipped or chosen. The chosen transition is legal only when it overlaps none of the elements already covered.
+
+\[
+D_{j+1}(U)=D_j(U)+\sum_{\substack{T\cap C_j=\varnothing\\T\cup C_j=U}}D_j(T).
+\]
+
+For the cube example the three column supports, in order, are $\{0\},\{0,1\},\{1\}$. Bit zero represents ground element zero. Each line below includes decisions through the named column.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Last column & $\varnothing$ & $\{0\}$ & $\{1\}$ & $\{0,1\}$\\ \midrule
+none & 1 & 0 & 0 & 0\\
+0 & 1 & 1 & 0 & 0\\
+1 & 1 & 1 & 0 & 1\\
+2 & 1 & 1 & 1 & 2\\
+\bottomrule\end{tabular}\end{center}
+{\small\sffamily\bfseries\color{ocean}One column update\par}
+\begin{quote}\small\begin{verbatim}
+next = copy(count)                  # skip choices
+for each old subset T:
+    if T and column are disjoint:
+        next[T union column] += count[T]
+count = next
+\end{verbatim}\end{quote}
+
+
+The lower-right entry is two, agreeing with the cube. Reading exclusively from the old table prevents an input column from being selected twice. With an empty column each count doubles, correctly distinguishing the two choices of that column.
+
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/main/missing-digits/examples.py}{Run the worked examples (Python source)}\par}
+
+\end{document}

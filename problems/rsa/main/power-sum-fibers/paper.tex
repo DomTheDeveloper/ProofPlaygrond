@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.86in,top=.81in,bottom=.84in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{19323C}\definecolor{accent}{HTML}{00685F}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Sharp Power-Sum Congruences on Product Fibers},pdfauthor={Dom the Developer},pdfsubject={Exact local moduli and all-degree saturation}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\sffamily MATHEMATICS WORK}\rhead{\small\sffamily POWER SUMS AND FACTORIZATION}\cfoot{\small\thepage}
+\linespread{1.035}\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{{\color{ink}\huge\bfseries\sffamily #1}\par\vspace{3pt}}
+\newcommand{\topic}[1]{\vspace{2pt}{\color{accent}\large\bfseries\sffamily #1}\par}
+\newcommand{\T}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\FF}{\mathbb F_\ell}\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\val}{v_\ell}\newcommand{\ab}{\alpha,\beta}
+\newcommand{\I}{\mathbf1}\newcommand{\QR}{\mathrm{QR}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+{\color{accent}\small\sffamily COMPUTATIONAL NUMBER THEORY \hfill 30 NOVEMBER 2026}\par\vspace{6pt}
+\head{Sharp Power-Sum Congruences\\on Product Fibers}
+{\Large\sffamily Exact local moduli and all-degree saturation}\par\vspace{7pt}
+{\large\sffamily Dom the Developer}\par
+{\small\sffamily \href{https://domthedeveloper.com/}{domthedeveloper.com} \quad @domthedeveloper}\par\vspace{7pt}
+\topic{Abstract}
+Fix an integer $N\ge2$. For each degree $k\ge1$, we determine the largest modulus coprime to $N$ on which the power sum $u^k+v^k$ is constant over all local unit pairs satisfying $uv=N$. The formula gives exact prime-power exponents, including the dyadic cases, and witnesses show that every exponent is sharp. We then characterize the simultaneous constraints on a proposed sum $s$. At each odd prime $\ell\nmid N$, every forced degree test is equivalent to the single condition that $s^2-4N$ be a square modulo $\ell^2$, with zero included. At two, degrees one and two suffice. Thus an infinite family of degree conditions has an exact finite description at each local prime.
+
+\topic{The central statements}
+Let $D_0(s,N)=2$, $D_1(s,N)=s$ and
+$D_{k+2}(s,N)=sD_{k+1}(s,N)-ND_k(s,N)$.
+Theorem 1 explicitly determines $M_k(N)=\prod_{\ell\nmid N}\ell^{E_\ell(k,N)}$ and proves
+\[
+ u^k+v^k\equiv1+N^k\pmod m\text{ for every unit pair }uv=N
+ \quad\Longleftrightarrow\quad m\mid M_k(N),
+\]
+where $m$ is coprime to $N$ and the pair equation is taken modulo $m$.
+Theorem 2 proves, for each odd prime $\ell\nmid N$,
+\[
+ \boxed{\begin{gathered}
+ D_k(s,N)\equiv1+N^k\pmod{\ell^{E_\ell(k,N)}}\quad\text{for all }k\ge1\\
+ \Longleftrightarrow\quad s^2-4N\text{ is a square modulo }\ell^2.
+ \end{gathered}}
+\]
+The proofs include singular discriminants, where lifting a nonzero square is insufficient. A concrete example separates this family from direct tests at higher prime powers.
+
+\topic{Contribution and scope}
+The Dickson-polynomial representation is classical [1]. Modular-hyperbola sieving and the prime-power survivor counts used in the application are prior work [2]. The focus here is the sharp forced-modulus classification and the exact saturation of this particular power-sum family. The fixed-divisor viewpoint provides broader context [4]. No claim of priority for Dickson identities, quadratic-residue screening, or the local survivor counts is made.
+
+The arithmetic theorems hold without a semiprime promise. Interpreting $u,v$ as the two integer factors uses that additional promise. The application and timing records below are retained as bounded computational evidence; they do not establish polynomial-time factoring or a general factoring-exponent improvement. The universal statements are proved in the text, separately from the archived finite checks.
+
+\newpage
+\head{An explicit quadratic example}
+\topic{A factor measurement available from the product}
+Let $q<p$ be distinct primes, $N=pq$, $b=\lfloor\log_2 N\rfloor+1$, $S=p+q$ and $G=p-q$. If $q>3$, then $p^2-1$ and $q^2-1$ are both divisible by 24. Thus
+\[
+ (N+1)^2-S^2=(N-1)^2-G^2=(p^2-1)(q^2-1)\equiv0\pmod{576}.
+\]
+The full modulus forced by the local unit-product equation is
+\[
+ \boxed{M_2(N)=576\cdot2^{[N\bmod8\,\in\,\{3,5\}]}
+                         \cdot5^{[N\bmod5\,\in\,\{2,3\}]}.}
+\]
+In particular, one public computation supplies both $S^2\bmod M_2$ and $G^2\bmod M_2$. For arbitrary degree $k$, we characterize the largest modulus prime to $N$ for which $p^k+q^k$ has a single value on the local product equation. We then decide which proposed sums survive \emph{all} these power-sum tests at one prime. This equivalence leads to a search that pays once per input for screening an interval of candidate sums and reuses the result at every midpoint.
+
+\topic{Two products, two kinds of information}
+\begin{center}\begin{tabular}{rrrrrr}\toprule
+$N$ & $q,p$ (for checking) & $M_2$ & $S^2\bmod M_2$ & $G^2\bmod M_2$ & true $G$\\\midrule
+77 & 7, 11 & 5,760 & 324 & 16 & 4\\
+47,897 & 211, 227 & 2,880 & 1,764 & 256 & 16\\\bottomrule
+\end{tabular}\end{center}
+For 77 the first difference above equals exactly 5,760. For 47,897, the least nonnegative gap-square residue is $16^2$. Checking $4N+16^2=438^2$ recovers the pair. For a larger gap the true square can be one of the subsequent lifts $256+jM_2$. A bound on the gap or a successful integer check is required to select a lift.
+
+\topic{What happened in the search}
+With a fixed budget of sixteen candidate square tests and 256 blocks of 4,096 positions, a contiguous prime-square sieve and an arithmetic-progression sieve completed respectively 8 and 399 of the same 512 fresh 63--64-bit products. They used identical arithmetic predicates. All 11,683 emitted midpoint decisions of the latter were correct. Bounds prevented setup on the other 113 products. At 79--80 bits the same budget admitted none of 64. Sections below give the proofs, charged costs, per-input data and independent checks.
+
+\newpage
+\head{The exact modulus in every degree}
+Let $m$ be positive and coprime to $N$. Write $U_m=(\ZZ/m\ZZ)^\times$. A modulus is \emph{forced at degree $k$} if $u^k+v^k$ takes one value on $\{(u,v)\in U_m^2:uv=N\bmod m\}$. The value must be $1+N^k$, since $(1,N)$ belongs to the set. This definition uses every local pair, including pairs that do not lift to the fixed integer factorization $pq=N$.
+
+\topic{Theorem 1. Sharp local exponents}
+For each $k\ge1$, the forced moduli are exactly the divisors of
+$M_k(N)=\prod_{\ell\nmid N}\ell^{E_\ell}$. For odd $\ell$, put
+$h=(\ell-1)/\gcd(\ell-1,k)$ and $t=1+\val(k)$. Then
+\[
+ E_\ell=\begin{cases}
+ 2t & h=1,\\ t & h=2\text{ and }N^k\equiv-1\pmod\ell,\\ 0 & \text{otherwise}.
+ \end{cases}
+\]
+For odd $N$ the exponent at two is
+\[
+ E_2=\begin{cases}
+ 2+[N\equiv3\bmod4] & k\text{ odd},\\
+ 2(2+v_2(k))+[N\bmod8\in\{3,5\}] & k\text{ even}.
+ \end{cases}
+\]
+Primes dividing $N$ are outside the unit-fiber assertion; they can separately expose an actual divisor by a gcd. The exponent formulas also apply to every integer $N\ge2$ without a semiprime promise. The factor measurement uses the promise only in interpreting the two coordinates.
+
+\topic{Proof at an odd prime}
+In the local units put $x=u^k$ and $v=N/u$. Multiplication by a unit gives
+\[
+ v_\ell\big((u^k-1)(v^k-1)\big)=v_\ell(x-1)+v_\ell(N^k-x).
+\]
+The difference of the public and local power sums is exactly this product before taking the valuation. Infinite valuation at zero causes no problem for the minimum. The image of $u\mapsto u^k$ in the cyclic group $\FF^\times$ has $h$ elements. If some image class differs from both $1$ and $N^k$, the minimum is zero. This includes $h\ge3$ and $h=2$ with $N^k=1\bmod\ell$.
+
+Whenever $u^k=1\bmod\ell$, writing $k=k_0\ell^{t-1}$ gives $u^{k_0}=1\bmod\ell$ by Frobenius, hence $u^k=1\bmod\ell^t$ by binomial expansion. For $u=1+\ell c$, the first free digit of $x$ is $(x-1)/\ell^t\equiv k_0c\bmod\ell$. When $h=2$ and $N^k=-1\bmod\ell$, precisely one factor belongs to the class with positive valuation. Taking $c=1$ attains $t$. When $h=1$, both valuations are at least $t$. Choose $c$ so that $k_0c$ differs from $0$ and from $(N^k-1)/\ell^t\bmod\ell$. The odd field has at least three elements, so such a $c$ exists. Both valuations then equal $t$. Each construction supplies a witness at the first excluded lift.
+
+\newpage
+\head{Two-adic digits and a 960-byte chart}
+For odd $k$ put $t=1$, and for even $k$ put $t=2+v_2(k)$. Every odd unit $u$ satisfies $u^k=1\bmod2^t$. For odd $k$, $v_2(u^k-1)=v_2(u-1)$. For even $k$ and $u\ne\pm1$, factoring repeated differences of squares gives
+\[
+ v_2(u^k-1)=v_2(u-1)+v_2(u+1)+v_2(k)-1.
+\]
+The intermediate factors $u^{2j}+1$ with $u$ odd have valuation one. These facts also show that the first free binary digit of $N^k$ is odd exactly under the corresponding indicator in Theorem 1.
+
+If this digit is zero, choose $u$ with $v_2(u^k-1)=t$. Both valuations in the preceding proof then equal $t$. If the digit is one, one of the two valuations is at least $t+1$. Choose $u$ with $v_2(u^k-1)=t+1$ to attain the bound $2t+1$. For odd $k$ the witnesses for $t,t+1$ are $3,5$, and for even $k$ they are $5,9$. This proves the dyadic formula. The Chinese remainder theorem joins independent local pairs, and a witness at one excluded lift can be combined with $(1,N)$ on every coprime component. This proves maximality globally. Only odd primes with $\ell-1\mid2k$ can occur.
+
+\topic{Shifted squares and a minimal period}
+Writing $P_k=p^k+q^k$ gives
+\[
+ (p^k\pm q^k)^2=P_{2k}\pm2N^k\equiv(1\pm N^k)^2\pmod{M_{2k}(N)}.
+\]
+Adding a public value on the fiber preserves its maximal modulus. At $k=1$ this gives the two squares in the opening example. For $\gcd(N,6)=1$, both reduce from $r=N\bmod1440$ with $M=M_2(r)$,
+\[
+ y=(r+1)^2\bmod M,\qquad S^2\bmod M=y,\qquad G^2\bmod M=(y-4r)\bmod M .
+\]
+Indeed $M\mid5760$, $4\cdot1440=5760$, $1440^2$ is divisible by 5760, and $2\cdot1440(r+1)$ is divisible by 5760 for odd $r$. The modulus predicates are periodic modulo 40. Mark ineligible rows by a fixed symbol. If the chart had a shorter period, its gcd with 1440 would be a proper divisor, hence would divide 720, 480 or 288. Those shifts fail at $r=11,7,7$ respectively: shift 720 changes the gap square from 100 to 676 modulo 1152, shift 480 changes the sum square from 64 to 1984 modulo 2880, and shift 288 changes $M$ from 2880 to 576. Thus 1440 is the least positive period of the chart.
+
+There are 480 eligible classes. The moduli $576,1152,2880,5760$ occur in $144,144,96,96$ of them. Store $y$ at $2\lfloor r/6\rfloor+[r\bmod6=5]$ as a little-endian unsigned 16-bit integer. The complete payload is 960 bytes. The compact formula works with zero storage. The default degree-one and degree-two profile uses one reduction modulo 2880, which also preserves $1+N^2\bmod M_2$ for all $N$. The implementation handles primes dividing 6 by omitting the respective nonunit prime powers.
+
+\topic{How much is a lookup worth?}
+On 1,024 distinct 2,048-bit public integers, a seven-round timing experiment compared identical triples $(M,S^2\bmod M,G^2\bmod M)$. The general-degree route used 6.32 $\mu$s per query, the direct formula 0.98 $\mu$s, a fully decoded table 0.58 $\mu$s and the 960-byte payload 1.09 $\mu$s. These figures exclude the separate scalar comparison against the recorded public answer. The decoded index cost 0.541 ms to build, retained 142,248 traced bytes, and repaid its build at an estimated 1,363 distinct inputs including verification. At 40 bits its corresponding payback was 1,270 inputs. The executable and archive include all batch timings and the two crossover calculations.
+
+\newpage
+\head{When all degrees give the same sieve}
+Take a proposed integer $s$ for the factor sum. Define the Dickson polynomials by
+$D_0=2$, $D_1=s$, $D_{j+2}=sD_{j+1}-ND_j$. For roots $\alpha,\beta$ of $X^2-sX+N$, the recurrence gives $D_k=\alpha^k+\beta^k$ [1]. Write $\Delta=s^2-4N$.
+
+\topic{Theorem 2. Saturation at an odd prime}
+Fix an odd prime $\ell\nmid N$ and any integer $s$. An exponent zero gives a vacuous congruence modulo one. The following three tests are equivalent:
+\[
+\begin{split}
+ &D_k(s,N)=1+N^k\bmod\ell^{E_\ell(k,N)}\quad\text{for every }k\ge1,\\
+ &D_{\ell-1}(s,N)=1+N^{\ell-1}\bmod\ell^2,\\
+ &\Delta\text{ is a square modulo }\ell^2,\text{ including zero}.
+\end{split}
+\]
+The first line implies the second by Theorem 1. If $\Delta$ is a nonsquare modulo $\ell$, Frobenius exchanges the distinct roots in $\mathbb F_{\ell^2}$. Thus $D_{\ell-1}=\beta/\alpha+\alpha/\beta$, which differs from $2$ by $(\alpha-\beta)^2/(\alpha\beta)\ne0$. A nonzero square modulo $\ell$ lifts to a square at every precision: a root $z$ lifts uniquely one more digit by solving a linear equation with invertible coefficient $2z$. All degree tests then follow from Theorem 1 on the lifted pair.
+
+For a singular discriminant put $a=s/2$ and $\delta=\Delta/4$ in the localization $\ZZ_{(\ell)}$. Here $a$ is a unit. In the quadratic algebra with roots $a\pm\sqrt\delta$, write $(a+\sqrt\delta)^{\ell-1}-1=A+B\sqrt\delta$. If $v_\ell(\delta)=1$, the binomial theorem gives $A=0\bmod\ell$ and $B=(\ell-1)a^{\ell-2}\ne0\bmod\ell$. Therefore $A^2-\delta B^2$ has valuation one. This product is $1+N^{\ell-1}-D_{\ell-1}$, so the second test fails. If $\delta=\ell^2e$, use the free algebra $\ZZ_{(\ell)}[Y]/(Y^2-e)$ and roots $a\pm\ell Y$. Both reduce to the ordinary unit $a$. When $h=1$, raising each root to $k_0=k/\ell^{v_\ell(k)}$ gives $1\bmod\ell$, and repeated powering gives $1\bmod\ell^t$. Their two differences have product divisible by $\ell^{2t}$. If $h=2$, $N=a^2\bmod\ell$ forces $N^k=1\bmod\ell$, so the conditional exponent vanishes. This proves the theorem also when $\delta=0$.
+
+\topic{Saturation at two}
+For odd $N$, all degree tests at two are equivalent to the tests at degrees one and two. Necessity is immediate. Set $C_j=1+N^j$ and $F_j=D_j-C_j$. Then $F_{2j}=F_j(D_j+C_j)$. For even $j$, the degree-$j$ test gives $D_j+C_j=4\bmod8$, so doubling increases the guaranteed valuation by two, exactly the increase in $E_2$. Odd multipliers preserve the congruence by the integer polynomial identity $D_{uv}(s,N)=D_v(D_u(s,N),N^u)$ and preserve $E_2$. The identity follows by taking the two roots to their $u$th powers. For odd $k$, start at degree one. For even $k$, start at degree two. This finishes both directions.
+
+\newpage
+\head{Compressing a prime-square test}
+For odd $N$ the dyadic tests require $s=2a$. At $N=1,3,5,7\bmod 8$ respectively, the half-sum classes are
+\[
+ a=\pm(N+1)/2\bmod8,\quad a=2\bmod4,\quad
+ a=\pm(N+1)/2\bmod16,\quad a=0\bmod4.
+\]
+These follow by imposing degree one and factoring $s^2-(N+1)^2=(s-N-1)(s+N+1)$ at degree two. When $a$ is odd, the two factors $a\pm(N+1)/2$ are even and one has valuation one. When the half-sums are even, their forced class modulo four supplies the displayed square condition directly.
+
+At an odd prime $\ell$, screen $a$ by $a^2-N\in\QR(\ell^2)$. Put $r=N\bmod\ell$. A nonzero square modulo $\ell$ always lifts and a nonsquare always fails. If $u^2=r\ne0$, a position $a=u\bmod\ell$ has $a^2-N$ divisible by $\ell$. Such a position survives precisely when $a^2=N\bmod\ell^2$. The two surviving progressions are the residues
+\[
+ a=\pm\left(u+\ell\left[\frac{N-u^2}{\ell}(2u)^{-1}\bmod\ell\right]\right)\bmod\ell^2.
+\]
+Use the representative $N\bmod\ell^2$ inside the quotient if desired. Store masks only for the \emph{nonzero} square classes over the field, one root/inverse pair per nonzero square, and one repeated-bit mask of period $\ell^2$. Two shifts add back the lifted roots at query time. When $\ell\mid N$ but $\ell^2\nmid N$, retain exactly $a\ne0\bmod\ell$. When $\ell^2\mid N$, every $a$ passes. These rules include every input row.
+
+For unit $r$ the field-level number of admitted $a$ is $(\ell+\chi(r))/2$. To see this, pair the $\ell-1$ units $u$ by the involution $u\mapsto r/u$ and assign each orbit the single half-sum $(u+r/u)/2$. Its fixed points number $1+\chi(r)$. When $\chi(r)=-1$ every admitted class lifts $\ell$ times. When $\chi(r)=1$ the two tangent classes lift only once each. The respective local totals are
+\[
+ \ell(\ell-1)/2,\qquad (\ell^2-3\ell+4)/2 .
+\]
+The second count saves $2(\ell-1)$ candidates in each period over the simple prime filter. These two counts are the prime-square specialization of Hittmeir's Theorem 3.5 and Corollary 7.4 [2]. They are included to connect the saturation theorem to the established modular-hyperbola sieve, not as new counting formulas.
+
+\topic{Where additional exponents stop helping}
+Take $N=3649=41\cdot89$ with public factor bounds $40,100$. The proposed sum 122 lies in the public band and gives $\Delta=288=9\cdot32$. It passes every forced power-sum test at 3 by Theorem 2. Its discriminant is $18\bmod27$, a nonsquare because the unit after removing $3^2$ is $2\bmod3$. The true sum is 130. Thus a direct test at $3^3$ can supply information absent from every degree in this family at 3. Exhaustive checks included 4,631,900 local power-pair evaluations, 512,030 odd discriminant/recurrence cases and 8,192 dyadic test rows. This example concerns a single local prime. With a fixed set of odd primes, adjoining more power-sum degrees cannot improve the exact $\ell^2$ screens of Theorem 2.
+
+\newpage
+\head{Changing the index, keeping the decision}
+Public inputs are $N$ and bounds $A\le q<p\le U$. A tooth is the \emph{numeric label} $p$ of the greater-prime row in OEIS A339116 [3]. Binary search may probe any integer $x$, including a composite. No prime-rank evaluation is required. For odd $N$, monotonicity of $y+N/y$ on either side of $\sqrt N$ gives
+\[
+ q_0=\max(A,\lceil N/U\rceil),\quad
+ a\in\left[\lceil\sqrt N\rceil,\left\lfloor(q_0+\lfloor N/q_0\rfloor)/2\right\rfloor\right],
+ \quad p>x\ \Longleftrightarrow\ a>\left\lfloor(x^2+N)/(2x)\right\rfloor
+\]
+for $x>\sqrt N$ and the true half-sum $a=S/2$. The upper bound rounds the decreasing endpoint value downward. For even semiprimes, 2 gives the split directly.
+
+\topic{Line-numbered certificate and mandatory stop F}
+\begin{tabularx}{\linewidth}{rY}
+1 & Build shared masks and small Chinese-remainder rows once.\\
+2 & From the public inputs compute the numeric $p$ interval, the half-sum interval and the required number of blocks. Abstain if the block budget is exceeded.\\
+3 & Screen all planned positions and construct ordered survivor counts.\\
+4 & At the next midpoint $x$, split the active half-sum interval at $\lfloor(x^2+N)/(2x)\rfloor$. Compute left and right counts.\\
+5 & If one side is empty, certify the other. In particular, $\#\{a\text{ surviving on the left}\}=0\Rightarrow p>x$.\\
+6 & Otherwise test candidates on the smaller side, nearest the cut first. An integer square $a^2-N=d^2$ with verified factors $a\pm d$ supplies a witness. Exhausting that side certifies the opposite one. At the global candidate-test cap abstain if a further test is needed.\\
+7 & Update the intervals and descend. At the leaf certify order, bounds, exact division and multiplication.\\
+\end{tabularx}
+At line 5 the available data are $N,A,U,x$, the active interval and its two ranks, plus the shared tables and any earlier verified witness. Every legitimate factor pair survives every local screen, which proves the implication. A single candidate can decide an entire path without a candidate integer square. A total exact comparator on a public interval containing the larger prime would recover $p$ in $O(b)$ queries and $q=N/p$ by division. Conversely the supplied factor pair answers any such comparison. This gives both polynomial-time Turing reductions for the total comparator. Line 3 pays for constructing support. An unbounded scan of a balanced interval may still have $\Theta(\sqrt N)$ positions. The final division is charged even on a zero-square completion.
+
+\topic{Screening arithmetic progressions}
+Start with the dyadic classes. Try the prime-square predicates for $3,5,7,11$, in that order, adding a predicate if the resulting Chinese-remainder list fits in 256 classes. Keep the admissible prefix with the fewest planned blocks, breaking ties by the number of positions. On a class $a=a_0+dj$ all remaining odd moduli $m$ are coprime to $d$, so
+\[
+ a^2-N\in\QR(m)\iff (j+a_0d^{-1})^2-Nd^{-2}\in\QR(m).
+\]
+The remaining predicates reuse the same tables at a shifted position. Sort the resulting half-sums for rank queries. At most two raw blocks use a contiguous scan. The choice of layout uses only public residues and bounds.
+
+\newpage
+\head{Two independent holdouts}
+All primes in a cohort have the specified bit width and are distinct. The generator draws uniform odd integers in the dyadic interval, rejects composites by exact prime trial division, discards squares and deduplicates products. Its factor labels are available to generation and subsequent scoring only. The solver receives $N,A,U$, the budget and its shared tables. The second study excludes every first-study product. Each design and seed was fixed before generating its own fresh inputs. The historical cohort in the first study uses the prior ranked sampler.
+
+\topic{First study. Which predicates help?}
+\begin{center}\small\begin{tabular}{lrr}\toprule
+Method, on the same 2,048 fresh 39--40-bit products & Complete teeth & Candidate square tests\\\midrule
+Previous endpoint search &334 &7,550\\
+Entire interval, no residue index &2 &32,761\\
+Seven odd primes through 19 &522 &28,216\\
+Seven primes plus dyadic chart &1,383 &19,385\\
+Seven prime squares plus dyadic chart, dense or sparse &2,038 &6,527\\
+Fourteen odd primes through 47 plus dyadic chart &2,048 &503\\
+Their squares plus dyadic chart &2,048 &45\\\bottomrule
+\end{tabular}\end{center}
+The final rule certified all 35,809 decisions. On the historical 1,024 inputs it completed 1,024, up from 178. On 512 fresh 47--48-bit products it completed all 512 with 228 candidate square tests. The same contiguous rule completed 19/256 fresh 55--56-bit and 2/256 fresh 63--64-bit products. All remaining attempts at those two widths hit the block cap.
+
+\topic{Second study. Same predicates, different positions}
+\begin{center}\small\begin{tabular}{rrrrrrr}\toprule
+Product & Inputs & Contig. & Prog. & Contig. & Prog. & Certified / all true\\
+bits & & 47 & 47 & 97 & 97 & midpoint steps, prog.\ 97\\\midrule
+39--40 & 512 &512&512&512&512&8,956 / 8,956\\
+47--48 & 256 &256&256&256&256&5,509 / 5,509\\
+55--56 & 256 &28&247&28&256&6,524 / 6,524\\
+63--64 & 512 &8&148&8&399&11,683 / 15,072\\
+71--72 & 128 &0&3&0&9&281 / 4,287\\
+79--80 & 64  &0&0&0&0&0 / 2,416\\\bottomrule
+\end{tabular}\end{center}
+The numeric headers give the largest odd prime in the prime-square screen. Every method used 256 blocks of 4,096 and at most 16 candidate square tests. On 63--64 bits the progression-97 variant used 36 such tests in total, with 364 singleton completions. Every one of its 113 misses stopped in setup. For progression-47 the same cohort produced 113 setup abstentions and 251 additional square-budget abstentions. Wherever both layouts could screen the same input, their \emph{entire} ordered candidate sets, traces, statuses and candidate-test counts agreed (804 inputs per prime range). A zero numerator with no emitted decisions has undefined conditional accuracy. Coverage in the final column always includes missed suffixes.
+
+\newpage
+\head{Construction, query and amortization}
+Use the six fields $(B,S,L,V,I,P)$ for shared construction, per-input setup, all online probes, verification, shared index storage and peak storage. $T_1=B+S_1+L_1+V_1$ and $\overline T_Q=(B+\sum_i(S_i+L_i+V_i))/Q$ count distinct inputs. Experiments use one pinned Intel Xeon Platinum 8573C core, Linux x86-64, CPython 3.12.14. Build and query are wall-clock measurements. Storage comprises serialized bytes and separate traced heap samples. The full first and second benchmark runs took 7.115 s and 11.962 s respectively, including generation, scoring and auxiliary measurements. Sampling and setup details accompany each row in the archive.
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule
+First holdout timing, $\mu$s & Build & Warm & First & $\overline T_{256}$ & Index bytes\\\midrule
+Previous endpoints &198.44&8.73&224.82&9.37&2,842\\
+Seven prime squares, dense &27,948.05&51.03&28,015.84&165.90&592,838\\
+Seven prime squares, sparse &331.60&65.19&448.55&66.86&50,726\\
+Fourteen prime squares, sparse &1,679.33&80.32&1,780.39&86.70&186,369\\\bottomrule
+\end{tabular}\end{center}
+Medians of three rotated batch means on 256 distinct 39--40-bit inputs. Each displayed column has its own median. Dense and sparse seven-prime searches return the same answers. The dense build recovers its extra cost at an estimated 1,951 distinct inputs on this workload. On 64 fresh inputs, unindexed odd trial, plain Fermat and the 14-square algorithm with actual trial fallback took respectively 2,727.15, 772.26 and 75.85 $\mu$s per warm verified answer. The fallback was unused on these 64. Estimated payback against trial was one distinct input.
+
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule
+Second holdout timing, ms & Build & Warm & First & $\overline T_{128}$ & Index bytes\\\midrule
+47, contiguous &1.742&.0121&1.754&.0257&186,438\\
+47, progressions &2.493&.999&4.156&1.018&195,098\\
+97, contiguous &9.289&.0117&9.303&.0866&580,887\\
+97, progressions &9.611&.836&10.655&.908&589,608\\\bottomrule
+\end{tabular}\end{center}
+Medians of three rotated 128-input rounds on 63--64-bit products, including abstentions. The shorter contiguous times include many immediate cap exits. Timed search includes the leaf division and product check; the separate verification time replays the public order, bounds and product. The 97 progression index retained 752,933 traced bytes and reached 808,705 on a 54-input query sample. The build-and-serialization peak was 1,432,951 bytes. In the full 512-input traced-decision coverage pass the same variant averaged 1.057 ms setup, .0368 ms search and .0014 ms separate verification. Thus both the extra coverage and its cost are visible.
+
+For an equal-output control, both routes actually completed 32 fresh 63--64-bit products using SymPy 1.14 when needed. Clearing its factor cache before each input in each arm, \T{factorint} averaged 112.53 ms and the index with fallback averaged 44.97 ms warm (22 residue-only hits). First answers with the shared dependency loaded cost 25.77 and 16.16 ms, respectively. Their $\overline T_{32}$ values were 112.53 and 45.43 ms. Add the shared 350.45 ms import once to both cold totals. The estimated extra-index payback is one distinct input on this small cohort. No best-in-class comparison or scaling exponent follows from these reference timings.
+
+\newpage
+\head{Computational scope and reproducibility}
+\topic{Mandatory stop C. An unconditional local output}
+C1. Compute $M_k(N)$ by Theorem 1. C2. Return $(1+N^k)\bmod M_k(N)=P_k\bmod M_k(N)$. For the squared sum, the corresponding C2 line returns $(1+N)^2\bmod M_2(N)$ (or modulo 576 for $q>3$). At that line $N,k$, the public modulus/exponents and optional shared degree plan are available. The proof is sufficient to certify the output. It contains no supplied factor, training label or guessed precision.
+
+Use schoolbook bit arithmetic. Let $d=\tau(2k)$, $h=\lceil\log_2(2k+1)\rceil$, $t$ be the bit length of $M_k$. The degree plan enumerates divisors $j$ of $2k$ and tests each $j+1$ for primality by trial division. A conservative general-degree record is
+\[
+ \big(O(\sqrt{k+1}(1+d)h^3),\ O(d(bh+h^3)),\
+ O((d+1)ht^2+bt),\ O(bt+ht^2),\ O(dh),\ O(b+t+dh)\big).
+\]
+Verification here means an independent evaluation with supplied sample factors. A degree plan can be shared across all products. Since each odd base prime satisfies $\ell-1\mid2k$ and the extra valuation factors divide $k^2$ apart from the dyadic adjustment, $\log_2 M_k\le2d\log_2(2k+1)+2\log_2 k+3$. For fixed $k$, the end-to-end local computation is $O(b)$. Unrestricted binary-encoded $k$ pays for the divisor-plan construction. For the fixed quadratic formula the record is $(0,O(b),O(1),0,0,O(b))$ including the resident input. Labelled verification costs $O(b)$ at this fixed modulus.
+
+\topic{The setup behind a complete search}
+For fixed chart and 4,096-bit masks let $H$ be the processed blocks, $K$ the survivors, and $Z$ the candidate integer square tests. A conservative bit record for the implemented progression search has constant shared build and storage in $b$, setup $O((1+H)b^2+K(b^2+b\log(K+2)))$, online $O((1+b+Z)b^2\log(b+2)+(b+Z)b\log(K+2))$, and final verification $O(b^2)$. Peak beyond the index is $O((1+K)b)$ bits, plus optional $O(b^2)$ trace. Here $b$ also bounds any supplied endpoint size. The two-block contiguous shortcut has constant mask overhead. For the unbounded contiguous design, retain all $H$ masks and prefix ranks. The variable-chart costs and the finite direct lookups are listed in the accompanying \T{costs.csv}.
+
+With fixed primes the prefix stride is bounded. The remaining interval can grow on the order of $2^{b/2}$. A finite cap makes a polynomial-cost partial procedure whose coverage depends on the input. Removing the cap can charge exponential per-input setup. As an example, $N=577208518057$ with bounds $2^{19},2^{20}-1$ gives 39,779 raw positions. The progression layout tests 2,209 positions in four blocks, leaves $a=763541$, and certifies all 18 decisions with zero candidate square tests. The leaf checks $687473\cdot839609=N$.
+
+\topic{References and evidence}
+{\small [1] M. Bhargava and M. Zieve. \emph{Factoring Dickson polynomials over finite fields}. Finite Fields Appl. (1999). \href{https://websites.umich.edu/zieve/papers/manjul.pdf}{Author copy}.\par
+[2] M. Hittmeir. \emph{Integer factorization as subset-sum problem}. J. Number Theory 249 (2023), 93--118. \href{https://doi.org/10.1016/j.jnt.2023.02.010}{Published article}; \href{https://arxiv.org/abs/2205.10074v2}{corrected author version, 9 November 2026}. Theorem 3.5 and Corollary 7.4 give the prime-power survivor counts used here.\par
+[3] OEIS Foundation. \href{https://oeis.org/A339116}{A339116}, squarefree semiprimes grouped by greater prime factor.\par
+[4] G. Peruginelli. \emph{Primary decomposition of the ideal of polynomials whose fixed divisor is divisible by a prime power}. J. Algebra 398 (2014), 227--242. \href{https://doi.org/10.1016/j.jalgebra.2013.09.016}{Published article}.\par
+\href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/artifacts/power-sum-fibers}{Residue tables, designs, per-input results, cost ledger and reproduction commands}.}
+\end{document}

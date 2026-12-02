@@ -1,0 +1,208 @@
+CANCELLATION BEFORE CONSTRUCTION
+Exact differences, quotient endpoints, and the cost of locating nonzero terms
+By Dom the Developer
+December 2, 2026
+
+Scope. These are exact arithmetic identities and a bounded scalar construction,
+not a cryptographic-size experiment or a recovery routine. The underlying
+identities are classical. The improvement studied here is relative to the
+previous summatory-table construction, not general factoring methods.
+
+1. UNIVERSAL ADJACENT DIFFERENCE
+
+For positive n,k, write n=qk+s with 0<=s<k. If s>0, n-1=qk+(s-1),
+so floor(n/k)=floor((n-1)/k)=q. If s=0, n-1=(q-1)k+(k-1), so the
+floors are q and q-1. Thus
+
+ floor(n/k)-floor((n-1)/k) = [k divides n].                       (1)
+
+This includes k>n: both floors vanish and k does not divide n. For an
+arbitrary sequence a(j) in an abelian group, set A(0)=0 and
+A(t)=sum_{j=1}^t a(j). Then
+
+ A(floor(n/k))-A(floor((n-1)/k)) = [k divides n] a(n/k),           (2)
+
+where the nonzero argument n/k is an integer. Summing gives
+
+ sum_{k=alpha}^beta [A(floor(n/k))-A(floor((n-1)/k))]
+   = sum_{k|n, alpha<=k<=beta} a(n/k).                           (3)
+
+The adjacent difference is exactly a weighted divisor-incidence transform.
+The identity does not supply the locations of its nonzero support for free.
+
+2. ONE POSSIBLE SURVIVOR PER BLOCK
+
+Let 1<=l<=n, q=floor(n/l)>0 and r=floor(n/q). The inequalities
+ql<=n<(q+1)l show l<=r<=n and floor(n/k)=q for l<=k<=r.
+If such k divides n, then n=qk, so k=n/q=r and qr=n. Conversely,
+qr=n makes r a divisor in this block. Therefore
+
+ sum_{k=l}^r [A(floor(n/k))-A(floor((n-1)/k))]
+   = [q*r=n] a(q).                                             (4)
+
+The coefficient is one, not the block length: all interior terms cancel.
+Starting at l=2 and advancing to r+1 produces adjacent, disjoint blocks
+covering {2,...,n}. Each step advances and each r<=n, proving termination.
+
+3. THE SCALAR RECURRENCE
+
+The classical divisor identity sum_{d|m}phi(d)=m follows by partitioning
+1,...,m according to g=gcd(a,m): a/g is coprime to d=m/g, and exactly
+phi(d) members belong to this class. Set phi(1)=1. NIST DLMF records
+this identity at https://dlmf.nist.gov/27.5#E4.
+
+For S(n)=sum_{m=1}^n phi(m), S(0)=0, reindexing finite divisor pairs gives
+n(n+1)/2=sum_{k=1}^n S(floor(n/k)). Isolate k=1, subtract the identity
+at n-1, and extend its range to k=n with S(0)=0. Equations (2) and (4)
+yield
+
+ phi(n)=n-sum_{k=2}^n [S(floor(n/k))-S(floor((n-1)/k))]
+       =n-sum_{k|n, k>=2} phi(n/k)
+       =n-sum over quotient blocks from l=2 of [q*r=n] phi(q).  (5)
+
+Use phi(1)=1 as the base. Every surviving q=n/k is a proper positive
+divisor, hence q<=n/2. Induction proves correctness and termination.
+For odd N, the invertible substitution u=x-y,v=x+y takes the original
+collision predicate to uv=1, so its count R_N(1)=phi(N), including N=1.
+
+This recurrence never constructs S(n) or a prefix table through N^(2/3).
+Cancellation removes summatory values while exposing divisor boundaries.
+
+4. EXACT NUMBER OF QUOTIENT BLOCKS
+
+For n>=1 set m=floor(sqrt(n)), h=floor(n/(m+1)), and g(n)=m+h.
+This is exactly the number of distinct positive quotients floor(n/k).
+First, every j<=m occurs: k=floor(n/j)>=j satisfies
+jk<=n<j(k+1)<=(j+1)k, hence floor(n/k)=j. Quotients greater than m
+occur exactly for k<=h. These h quotients are distinct: for k<h,
+n>=h(m+1)>=h(h+1)>=k(k+1), so n/k-n/(k+1)>=1. They are disjoint
+from the m small values. Thus g(n)=m+h as claimed.
+
+Since m^2<=n<(m+1)^2, h is m-1 or m. Consequently
+
+ 2m-1 <= g(n) <= 2m <= 2sqrt(n).                               (6)
+
+Starting at k=2 removes the unique quotient n. One freshly computed
+state visits exactly g(n)-1 blocks. At n=1 this is zero, consistent
+with the explicit base case.
+
+5. EXACT STATE AND EDGE COUNTS
+
+Let D(N) be the positive divisors of N and t=tau(N)=|D(N)|. Start with
+cached phi(1)=1; memoize every other evaluated state once. Each state
+divides its parent and therefore divides N. Conversely, every proper
+divisor d of N occurs directly in the root expansion at k=N/d. Thus
+all and only D(N) are the retained mathematical states, including N
+and the preseeded base. This set and its size are not supplied inputs.
+
+Each state d>1 is computed once. Total quotient-block visits equal
+
+ G(N)=sum_{d|N}(g(d)-1).                                       (7)
+
+Each state d contributes one nonzero block per proper divisor, so
+
+ E(N)=sum_{d|N}(tau(d)-1)                                      (8)
+
+is exactly the number of recursive edges. Counting the root invocation
+and every recursive call, including base calls, gives E(N)+1 calls.
+There are exactly G(N)-E(N) skipped zero blocks. Base hits, cache hits,
+and fresh state computations partition calls; they are not new inputs.
+
+For N=product p_i^a_i, finite exponent counting gives
+
+ sum_{d|N}tau(d)=product_i [(a_i+1)(a_i+2)/2].                  (9)
+
+This factorization is used only for analysis or after-the-fact labels,
+not as a constructor input.
+
+6. DETERMINISTIC CACHE AND GENERIC COST
+
+A sorted vector of t key/value records permits binary search in
+O(log(t+1)) comparisons. Insertions can shift O(t) records each, so
+all shifts cost O(t^2). Charge one lookup per call and one insertion
+search per fresh state. Every streamed block uses O(1) arithmetic
+operations and comparisons. Total logical work is therefore
+
+ O(G(N)+(E(N)+t)log(t+1)+t^2).                                 (10)
+
+This avoids an average-case hash-table assumption. The concrete program
+records actual searches, comparisons and shifts separately. Since each
+proper divisor is at most half its parent, the stack has O(logN) depth.
+Live storage is O(t+logN) integer cells; blocks are streamed, not stored.
+Numbers and products have O(logN) bits. The bound charges arithmetic
+operations, not constant-time operations on arbitrary-length integers.
+
+Using g(d)<=2sqrt(d), tau(d)<=t, and d<=N gives
+
+ G(N)<=2*sum_{d|N}sqrt(d)<=2t*sqrtN,
+ E(N)<=t(t-1).
+
+Hence (10) is O(t*sqrtN+t^2 log(t+1)), valid for every positive N.
+
+For completeness, the subpower divisor bound has an elementary proof.
+Given delta>0, every sufficiently large prime p has p^delta>=2. For
+such p, a+1<=2^a<=p^(delta*a) for a>=1. For each of the finitely many
+smaller primes, (a+1)/p^(delta*a) is bounded over a>=0. Multiplying these
+finitely many maxima into C_delta yields
+
+tau(N)<=C_delta*N^delta.
+
+As delta is arbitrarily small, tau(N)=N^{o(1)}. Substitution in (10)
+gives N^{1/2+o(1)} arithmetic/comparison work and N^{o(1)} integer cells,
+allowing the logarithmic stack. These are bounds for the constructor;
+the separately measured O(N) histogram verification remains charged
+in the first validated result. This is classical divisor-enumeration
+scale, not a claim of faster general factorization.
+
+7. SHARP SPECIALIZATION TO DISTINCT SEMIPRIMES
+
+If N=pq for distinct primes, its divisor states are {1,p,q,N}. Thus
+
+ t=4,
+ E(N)=(1-1)+(2-1)+(2-1)+(4-1)=5,
+ calls=6,
+ G(N)=g(N)+g(p)+g(q)-3.                                       (11)
+
+There are three fresh nonbase computations and three base calls. The
+cache has four records; stack depth is at most three. Streaming and
+deterministic sorted lookup therefore use O(1) integer cells on this
+family. The upper bound is
+
+ G(N)<=2(sqrtN+sqrtp+sqrtq)-3=O(sqrtN).
+
+The root alone visits g(N)-1>=floor(sqrtN)-1 blocks, proving
+Omega(sqrtN) work for this specified evaluator. Its arithmetic work is
+therefore Theta(sqrtN) on distinct semiprimes. This is not a lower bound
+on all exact-count or factoring algorithms. Elementary b-bit long
+division and multiplication give an explicit O(sqrtN*b^2) bit-work upper
+bound for this constant-state family, b=bit_length(N); the arithmetic
+count does not by itself give a matching bit lower bound.
+
+Only three root blocks survive, yet Theta(sqrtN) boundaries are tested
+to locate them. Constant nonzero-state count does not imply constant
+construction time. The corresponding root scan is exponential in b.
+
+8. THE NEXT AGGREGATION OBLIGATION
+
+If all a(j)>0, the interval identity (3) implies the exact equivalence
+
+ sum_{k=alpha}^beta [A(floor(N/k))-A(floor((N-1)/k))]=0
+ iff [alpha,beta] contains no divisor of N.                     (12)
+
+This applies to a(j)=phi(j). It specifies what an exact mechanism for
+skipping several quotient blocks must establish: an efficiently
+constructed aggregate or zero test, including all preparation costs.
+Knowing that a few terms survive does not locate them. Equation (12)
+is a characterization, not a hardness theorem or a supplied oracle.
+
+A bounded experiment must compare the complete fresh endpoint routine
+with the complete preceding two-root recurrence on the same fixed small
+inputs. Verification, memory probes, instrumentation and warm reuse
+must be distinguished. The selected fixed integers are not random RSA
+keys. A small-input timing ratio supplies no cryptographic-scale result.
+
+Paths forward. Seek exact interval aggregates whose construction and
+query cost improve the boundary scan; distinguish an evaluated zero
+test from a restatement of divisor absence; extend formal verification
+through the actual recurrence and sorted-cache invariant while retaining
+full first-answer, verification, index and peak-memory accounting.

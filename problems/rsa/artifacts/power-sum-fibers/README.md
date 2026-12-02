@@ -1,6 +1,6 @@
 # What Survives the Product?
 
-The [paper](../../papers/power-sum-fibers/paper.pdf) proves the exact unit-fiber modulus of every factor power sum, the equivalence of all forced degree tests at one odd prime to a square test modulo its square, and the corresponding two-adic result. All run data below come from generated inputs. The numeric tooth is the larger prime itself.
+The [paper](../../main/power-sum-fibers/paper.pdf) proves the exact unit-fiber modulus of every factor power sum, the equivalence of all forced degree tests at one odd prime to a square test modulo its square, and the corresponding two-adic result. All run data below come from generated inputs. The numeric tooth is the larger prime itself.
 
 ## Published residues
 

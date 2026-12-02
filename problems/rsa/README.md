@@ -1,5 +1,11 @@
 # RSA, factorization and cryptography
 
+## Cancellation before construction
+
+**[Cancellation Before Construction](papers/adjacent-quotient-cancellation/)** · [PDF](papers/adjacent-quotient-cancellation/paper.pdf) · [LaTeX](papers/adjacent-quotient-cancellation/paper.tex) · [Lean](papers/adjacent-quotient-cancellation/lean/AdjacentCancellation.lean) · [Evidence](papers/adjacent-quotient-cancellation/experiment/cancellation-results.json)
+
+Exact adjacent-floor cancellation removes the summatory base table. All 140 fixed counts pass independent verification; the largest 24-bit case takes 2.016831 ms versus 283.339535 ms for a fresh paired summatory baseline. The paper proves exact divisor-dependent work counts and a sharp square-root arithmetic bound for this evaluator on distinct semiprimes. This is classical divisor enumeration, with full costs and formalization limits stated.
+
 ## Exact collision counts and constructive aggregation
 
 **[Beyond the Truth Table](papers/sparse-collision-graphs/)** · [PDF](papers/sparse-collision-graphs/paper.pdf) · [LaTeX](papers/sparse-collision-graphs/paper.tex) · [Sparse Lean](papers/sparse-collision-graphs/lean/SparsePrefix.lean) · [Quotient Lean](papers/sparse-collision-graphs/lean/QuotientBlocks.lean)
@@ -10,13 +16,23 @@ A sparse constructor avoids the quadratic truth table and reproduces all 768 pri
 
 The dense baseline: parity splitting, semantic residual merging, a blocked-order width theorem, and 768 fixed small graphs with full construction costs.
 
+## Main papers
+
+[The six-paper collection](main/) brings together binary restoration, prime-product hulls, power-sum fibers, small-width reversible circuits, full-period barriers, and geometric aggregation. Each has a PDF, editable LaTeX, and an explicit account of its proof and evidence scope. [Download all six](main/rsa-main-papers.zip) · [Reading page](https://domthedeveloper.com/math/problems/rsa/main/)
+
+## Exact routes and the next-bit equation
+
+[Exact Routes for Reverse Prime Multiplication](papers/reverse-route-atlas/) · [PDF](papers/reverse-route-atlas/paper.pdf) · [LaTeX](papers/reverse-route-atlas/paper.tex) · [Lean project](lean/projects/reverse-route-atlas/) · [Reproduction code](code/reverse-route-atlas/) · [Data and receipts](artifacts/reverse-route-atlas/)
+
+The low-bit atlas explicitly lists 1,632,333 shortest paths through operand width five and gives exact compact catalogs through width eight. A complete three-bit decoder uses only the current six-bit word, reaches all six factor encodings in at most four steps, and attains the minimum total of 17 route edges. Lean verifies the shortest-path count, decoder, unique-mask equation, separated-encoding cost, all-width next-bit recurrence, and modular-partner nonlinearity. The branch selector required for efficient general recovery remains open; the claim register distinguishes formal proofs from measured patterns.
+
 ## Reversible prime-pair graphs
 
 [All-Width Existence and the Cost of Recovery](papers/reversible-prime-graphs/) proves a reversible realization for every distinct prime pair with p > q. [PDF](papers/reversible-prime-graphs/paper.pdf) · [LaTeX](papers/reversible-prime-graphs/paper.tex) · [Lean](papers/reversible-prime-graphs/lean/) · [C++ verification](papers/reversible-prime-graphs/verification/) · [Current comparison](papers/reversible-prime-graphs/SOURCES.md). Explicit construction is exponential; efficient uniform routing remains open.
 
 ## Geometric aggregation and curved centers
 
-[Geometric Aggregation and the Cost of Curved Centers](papers/geometric-aggregation/) · [PDF](papers/geometric-aggregation/paper.pdf) · [LaTeX](papers/geometric-aggregation/paper.tex) · [Code](code/geometric-aggregation/) · [Evidence](artifacts/geometric-aggregation/)
+[Geometric Aggregation and the Cost of Curved Centers](main/geometric-aggregation/) · [PDF](main/geometric-aggregation/paper.pdf) · [LaTeX](main/geometric-aggregation/paper.tex) · [Code](code/geometric-aggregation/) · [Evidence](artifacts/geometric-aggregation/)
 
 Complete rectangular and box-product constructions, exact affine center enclosures, and a quadratic-phase reduction to published multivariate evaluation. The bounded 1024 × 1024 algebra test measured **19.16×** over independent row-wise compressed products. The quadratic-phase bit bound is theoretical; a competitive global cover and proper-divisor localization remain open.
 
@@ -26,7 +42,7 @@ Complete rectangular and box-product constructions, exact affine center enclosur
 
 Complete scoped proofs, a construction-inclusive implicit-product benchmark, and ten generated 1024-bit products. The fixed-budget recovery trials found **0 of 10 factors**. The 24.47-fold algebra speedup was measured over a 40-bit modulus; global family compression remains open. The theory incorporates the 2026 large-order theorem for unit stride. [Experiment report](papers/batched-evaluation/validation_1024.pdf)
 
-**[The Full-Period Barrier](papers/full-period-barrier/)** · [PDF](papers/full-period-barrier/paper.pdf) · [LaTeX](papers/full-period-barrier/paper.tex) · [Lean](papers/full-period-barrier/lean/FullPeriodBarrier.lean)
+**[The Full-Period Barrier](main/full-period-barrier/)** · [PDF](main/full-period-barrier/paper.pdf) · [LaTeX](main/full-period-barrier/paper.tex) · [Lean](main/full-period-barrier/lean/FullPeriodBarrier.lean)
 
 Complete normalization and true-period theorems for shifted quadratic collisions. An exact parity identity proves that aggregation retains the full odd-modulus period. The scope is explicit period-table compression; alternative summation laws remain open.
 
@@ -83,7 +99,7 @@ The outer search is logarithmic. The difficult step is the exact `hilo(N, R)` de
 - [Residue crossings and the factor sum modulo eight](papers/residue-crossings/) · [PDF](papers/residue-crossings/paper.pdf) · [LaTeX](papers/residue-crossings/paper.tex) · [Solver and checks](code/atlas-maps/#residue-crossings)
 
 - [What a product determines about its factor sum](papers/sum-residues/) · [PDF](papers/sum-residues/paper.pdf) · [75 residue rows](artifacts/sum-residues/residues.csv) · [Costs and measurements](artifacts/sum-residues/)
-- [What Survives the Product?](papers/power-sum-fibers/) · [PDF](papers/power-sum-fibers/paper.pdf) · [LaTeX](papers/power-sum-fibers/paper.tex) · [480 residue rows](artifacts/power-sum-fibers/quadratic-residues.csv) · [Costed holdouts](artifacts/power-sum-fibers/)
+- [What Survives the Product?](main/power-sum-fibers/) · [PDF](main/power-sum-fibers/paper.pdf) · [LaTeX](main/power-sum-fibers/paper.tex) · [480 residue rows](artifacts/power-sum-fibers/quadratic-residues.csv) · [Costed holdouts](artifacts/power-sum-fibers/)
 - [The fourth-root limit for Eisenstein arc certificates](papers/eisenstein-arcs/) · [PDF](papers/eisenstein-arcs/paper.pdf) · [TeX](papers/eisenstein-arcs/paper.tex) · [Atlas solver](code/atlas-maps/)
 - [A Sixth-Root Bound for Finding a Small Prime Factor with Deterministic Factorial Blocks](small-factor-sixth-root/) · [PDF](small-factor-sixth-root/paper.pdf)
 - [What Does It Cost to Break a Cryptosystem?](cryptographic-costs/) · [PDF](cryptographic-costs/paper.pdf)
@@ -101,7 +117,7 @@ Seven illustrated papers on integer multiplication, the information visible in a
 | II | [What the middle bits of a semiprime reveal](middle-bits/paper.pdf) | [TeX](middle-bits/paper.tex) · [Evidence](middle-bits/data/) · [Lean](lean/RSA/MiddleBits.lean) |
 | III | [A magnitude baseline for factor-prefix prediction](prefix-baselines/paper.pdf) | [TeX](prefix-baselines/paper.tex) · [Evidence](prefix-baselines/data/) · [Lean](lean/RSA/PrefixScores.lean) |
 | IV | [The information in a semiprime sawtooth](sawtooth/paper.pdf) | [TeX](sawtooth/paper.tex) · [Evidence](sawtooth/data/) · [Lean](lean/RSA/Sawtooth.lean) |
-| V | [Linear descriptions of prime multiplication](product-hulls/paper.pdf) | [TeX](product-hulls/paper.tex) · [Evidence](product-hulls/data/) · [Lean](lean/RSA/ProductHulls.lean) |
+| V | [Linear descriptions of prime multiplication](main/product-hulls/paper.pdf) | [TeX](main/product-hulls/paper.tex) · [Evidence](main/product-hulls/data/) · [Lean](lean/RSA/ProductHulls.lean) |
 | VI | [Pascal counts and the cost of predicting them](pascal/paper.pdf) | [TeX](pascal/paper.tex) · [Evidence](pascal/data/) · [Lean](lean/RSA/Pascal.lean) |
 | VII | [Multiplication carries and factor information](carries/paper.pdf) | [TeX](carries/paper.tex) · [Evidence](carries/data/) · [Lean](lean/RSA/Carries.lean) |
 

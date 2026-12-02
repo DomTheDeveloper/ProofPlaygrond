@@ -73,9 +73,9 @@ def check(full):
         report['sawtooth']['independent_censuses']=len(rec)
         report['sawtooth']['largest']=rec[-1]
         report['sawtooth']['primality_and_gap_certificates']=subprocess.check_output([sys.executable,ROOT/'sawtooth/data/verify_fixed.py'],text=True).splitlines()
-    geo=load_module('product-hulls/data/finite_face.py')
+    geo=load_module('main/product-hulls/data/finite_face.py')
     rows=list(geo.rows())
-    assert rows==[list(map(int,r.values())) for r in read_csv('product-hulls/data/finite-face.csv')]
+    assert rows==[list(map(int,r.values())) for r in read_csv('main/product-hulls/data/finite-face.csv')]
     assert sum(r[-1]==0 for r in rows)==4
     P=30073815041;qs=[65537,5,32833,16453]
     assert geo.prime(P) and all(geo.prime(q) for q in qs)
