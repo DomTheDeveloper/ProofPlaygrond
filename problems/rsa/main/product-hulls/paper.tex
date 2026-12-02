@@ -1,0 +1,437 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.92in,headheight=15pt,headsep=15pt]{geometry}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,listings}
+\usepackage[colorlinks=true,linkcolor=teal!60!black,urlcolor=teal!60!black,citecolor=teal!60!black]{hyperref}
+\hypersetup{pdftitle={Correlation Faces in Prime Multiplication Polytopes},pdfauthor={Dom the Developer}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Correlation faces in prime multiplication polytopes}
+\fancyhead[R]{\small Dom the Developer}\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}\setlength{\parskip}{3pt}\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{black!30}}
+\title{\textbf{Correlation Faces in Prime Multiplication Polytopes}\\[0.4em]
+\large Superpolynomial lower bounds for exact real linear descriptions}
+\author{Dom the Developer\\\small\url{https://domthedeveloper.com}}
+\date{Original research: November 28, 2026\\\small Publication edition: December 2, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+We exhibit correlation polytopes as projections of faces of two families
+of binary prime-product hulls. For every sufficiently large factor width
+$w$, the hull of ordered $w$-bit prime factors together with their binary
+product has linear extension complexity $2^{\Omega(\sqrt w)}$. The same
+bound holds when products must have full natural width. A second
+construction uses only output bits: for infinitely many padded widths
+$W$, a suitable public prime and cofactor bound give a hull of prime
+multiples with extension complexity $2^{\Omega(\sqrt W)}$. The public
+prime is fixed within each hull and may vary across the family.
+The proofs combine carry-free layouts, prime lifts, and published
+correlation-polytope bounds. We retain complete finite examples and
+state the precise scope of existing Lean checks. The asymptotic results
+are written proofs with cited external dependencies. These are bounds
+on exact real linear formulations of global hulls, not on the time to
+factor an individual integer.
+\end{abstract}
+\section{Scope and definitions}
+The cost measure is the number of inequalities in an exact real linear extended formulation. The constructions are existential in the primes. The finite examples below use direct arithmetic so that readers can check each projection.
+\subsection{The ambient polytope}
+
+Write \(\operatorname{bits}_w(a)\) for the least-significant-first bit vector of length \(w\). Define \[ R_w=\operatorname{conv}\{(\operatorname{bits}_w(p),\operatorname{bits}_w(q),\operatorname{bits}_{2w}(pq)):p>q,\quad p,q\text{ are }w\text{-bit primes}\}. \] An extended formulation is a polyhedron with an affine projection onto precisely this convex hull. We count inequalities, with arbitrary extra real coordinates and free equalities.
+
+Every binary generating vector is a vertex. In a convex combination equal to that vector, zero coordinates must come from zeroes and ones must come from ones. All positively weighted binary points are identical. Still, optimization over the entire family is a different object from processing one specified product.
+\newpage
+\section{Faces, projections, and published inputs}
+\begin{lemma}[Coordinate masks]
+If $H$ is the convex hull of a finite subset of $\{0,1\}^d$, then fixing
+any coordinates to specified values in $\{0,1\}$ gives either an empty
+set or a face. Its generating vertices are precisely the original
+binary points that satisfy the mask.
+\end{lemma}
+\begin{proof}
+Sum $z_i$ over coordinates fixed to zero and $1-z_i$ over coordinates
+fixed to one. This affine functional is nonnegative on $H$, and its
+zero set is the required face. A convex combination has value zero
+exactly when each positively weighted generating point does.
+\end{proof}
+\begin{lemma}[Transfer through a face]
+If $K$ is an affine image of a face of $H$, then $\mathrm{xc}(H)\ge
+\mathrm{xc}(K)$.
+\end{lemma}
+\begin{proof}
+Intersect an extended formulation of $H$ with the preimage of an exposing
+equation for the face. This adds a free equality, and no inequality.
+Compose its projection with the affine map to $K$. A face of a face
+is a face, so successive restrictions are allowed.
+\end{proof}
+
+
+
+Write
+\[
+\operatorname{COR}(r)=\operatorname{conv}\{xx^{\mathsf T}:x\in\{0,1\}^r\}.
+\]
+The following three established results are the external inputs used here.
+\begin{theorem}[Kaibel--Weltge, imported]\label{thm:kw}
+For every $r\ge1$, $\mathrm{xc}(\operatorname{COR}(r))\ge(3/2)^r$.
+\end{theorem}
+This is the quantitative bound of~\cite{KW}. The revised arXiv version
+corrects a definition in the journal version. The earlier exponential
+bound and its face-projection applications appear in~\cite{Fiorini}.
+\begin{theorem}[Bourgain, imported existence consequence]\label{thm:bourgain}
+There is a constant $\delta>0$ such that, for every sufficiently large
+$n$, every assignment to fewer than $\delta n$ positions among
+$1,\ldots,n-1$, together with least significant bit one, occurs in a
+prime below $2^n$.
+\end{theorem}
+Bourgain proves a stronger uniform asymptotic counting statement
+in~\cite{Bourgain}. Prescribing the highest bit to one gives natural
+width exactly $n$.
+\begin{theorem}[Linnik, imported]\label{thm:linnik}
+There are absolute constants $C\ge1$ and $L\ge1$ such that every reduced
+residue $a$ modulo $m\ge2$ contains a prime at most $Cm^L$.
+\end{theorem}
+The classical theorem and a quantitative refinement are discussed
+in~\cite{Xylouris}. Any fixed admissible constants suffice here.
+
+\section{A carry-free product rectangle}
+
+
+Let \(s=r+1\) and \(T=s^2\). Set \(x_0=y_0=1\) and prescribe low bits by \[ p\equiv\sum_{i=0}^r x_i2^i,\qquad q\equiv\sum_{j=0}^r y_j2^{sj}\pmod{2^T}. \] Reduction modulo \(s\) recovers \(i\) from the address, and division recovers \(j\). Thus each raw product column receives at most one term. The largest
+address is $r+(r+1)r=T-1$. The residue product is consequently below
+$2^T$, with no carries, and
+\begin{equation}\label{eq:conjunction}
+\operatorname{bit}_{i+sj}(pq)=x_i y_j\qquad(0\le i,j\le r).
+\end{equation}
+Unspecified bits at positions at least $T$ cannot affect these low
+product coordinates. This proves the claimed identity for every pair
+of integers with the prescribed residues, before imposing primality.
+\section{Lifting the patterns to equal-width primes}
+
+\begin{lemma}[Every selector pair has ordered prime lifts]\label{lem:lifts}
+There are constants $c_0>0$ and $w_0$ such that for $w\ge w_0$,
+$r=\lfloor c_0\sqrt w\rfloor$, and $T=(r+1)^2$, every pair of selector
+strings has prime lifts with natural width $w$, the stated low residues,
+and leading prefixes $111$ for $p$ and $110$ for $q$.
+\end{lemma}
+\begin{proof}
+Let $\delta$ be from Theorem~\ref{thm:bourgain}, decreased if necessary
+so $\delta<1/2$. Choose $c_0$ with $c_0^2<\delta/4$. For sufficiently
+large $w$, we have $T+2<\delta w$ and $T<w-3$. Prescribing all $T$
+low bits and the three high bits fixes at most $T+2$ positions other
+than parity. The two blocks do not overlap, and the parity bit is one.
+Theorem~\ref{thm:bourgain} supplies both primes independently for every
+pair of selectors. The prefixes place them in the intervals
+\[
+\frac78\,2^w\le p<2^w,\qquad
+\frac34\,2^w\le q<\frac78\,2^w.
+\]
+Thus $p>q$, and
+$pq\ge(7/8)(3/4)2^{2w}>2^{2w-1}$, so the product has its full
+natural width $2w$.
+\end{proof}
+The construction is existential in the primes. No efficient prime
+search is assumed or required for the geometric lower bound.
+
+\section{Exposing the diagonal}
+
+
+Fix the low zero masks and parity bits, leave selector positions free,
+and fix the two high prefixes from Lemma~\ref{lem:lifts}. The coordinate
+mask lemma gives a nonempty face $F$ of $R_w$. Every generating vertex
+on $F$ obeys~\eqref{eq:conjunction}; write $z_{ij}$ for its product
+coordinate at address $i+(r+1)j$.
+\begin{lemma}[Agreement face]\label{lem:agreement}
+The functional
+\[
+h=\sum_{i=1}^r(x_i+y_i-2z_{ii})
+\]
+is nonnegative on $F$. Its zero face projects through the $r^2$
+coordinates $(z_{ij})_{1\le i,j\le r}$ exactly onto $\operatorname{COR}(r)$.
+\end{lemma}
+\begin{proof}
+At a binary generating vertex, each summand is zero when $x_i=y_i$
+and one otherwise. Hence $h$ is the Hamming distance there. A convex
+combination has $h=0$ precisely when all positively weighted generating
+vertices have $x=y$, so every projected vertex is $xx^{\mathsf T}$.
+Conversely, Lemma~\ref{lem:lifts} realizes every selector pair $(x,x)$
+with primes. Thus all defining vertices of the correlation polytope
+occur. Different prime lifts may duplicate a projected vertex without
+changing the projected convex hull.
+\end{proof}
+
+\section{From the face to the exponent}
+
+\begin{theorem}[Equal-width prime multiplication hulls]\label{thm:ordered}
+There are constants $c>0$ and $w_0$ such that, for every integer $w\ge w_0$,
+\[
+\mathrm{xc}(R_w)\ge2^{c\sqrt w}.
+\]
+The same lower bound holds for the hull restricted to products of full
+natural width $2w$.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:lifts} and~\ref{lem:agreement}, the face-transfer lemma,
+and Theorem~\ref{thm:kw} give
+\[
+\mathrm{xc}(R_w)\ge\mathrm{xc}(\operatorname{COR}(r))\ge(3/2)^r.
+\]
+For large $w$, $r=\lfloor c_0\sqrt w\rfloor\ge c_0\sqrt w/2$.
+One may therefore take $c=(c_0/2)\log_2(3/2)$, after increasing $w_0$.
+Every vertex satisfying the mask already has a full-width product by
+Lemma~\ref{lem:lifts}; restricting the ambient hull to such products
+leaves the selected face unchanged. The same proof applies.
+\end{proof}
+This is a stretched-exponential lower bound in $w$, and therefore a
+superpolynomial one. It is not the stronger statement $2^{\Omega(w)}$.
+
+The implied constant depends on the prescribed-bit theorem. The proof supplies no useful numerical lower bound at the particular value \(w=1024\). It also permits every real auxiliary variable allowed in an extended formulation. An integer program or an approximate formulation has different admissible operations and requires separate analysis.
+
+The quantitative correlation bound is due to Kaibel and Weltge~\cite{KW}, building on the earlier exponential bound of Fiorini and collaborators~\cite{Fiorini}.
+\section{All sixteen prime lifts}
+For $r=2$, take $s=3$, $T=9$, and $w=20$. The strings $x_1x_2$ and
+$y_1y_2$ below name selector coordinates in that order; they are not
+ordinary binary expansions of the residue integers.
+
+\begin{center}\small\begin{tabular}{@{}llrrrrr@{}}\toprule
+$x$ & $y$ & $p$ & $q$ & $pq$ & Bits & $h$\\\midrule
+00 & 00 & 918529 & 786433 & 722361517057 & 0000 & 0\\
+00 & 01 & 918529 & 788033 & 723831163457 & 0000 & 1\\
+00 & 10 & 918529 & 789001 & 724720299529 & 0000 & 1\\
+00 & 11 & 918529 & 787529 & 723368224841 & 0000 & 2\\
+01 & 00 & 923141 & 786433 & 725988546053 & 0000 & 1\\
+01 & 01 & 923141 & 788033 & 727465571653 & 0001 & 0\\
+01 & 10 & 923141 & 789001 & 728359172141 & 0010 & 2\\
+01 & 11 & 923141 & 787529 & 727000308589 & 0011 & 1\\
+10 & 00 & 918019 & 786433 & 721960436227 & 0000 & 1\\
+10 & 01 & 918019 & 788033 & 723429266627 & 0100 & 2\\
+10 & 10 & 918019 & 789001 & 724317909019 & 1000 & 0\\
+10 & 11 & 918019 & 787529 & 722966585051 & 1100 & 1\\
+11 & 00 & 919559 & 786433 & 723171543047 & 0000 & 2\\
+11 & 01 & 919559 & 788033 & 724642837447 & 0101 & 1\\
+11 & 10 & 919559 & 789001 & 725532970559 & 1010 & 1\\
+11 & 11 & 919559 & 787529 & 724179379711 & 1111 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+The factors here have 20 bits and all products have 40. The four conjunctions occupy positions 4, 7, 5 and 8. The verifier tests primality by trial division, selects the first eligible lift of each residue in its high interval, and checks the four target bit coordinates. The sixteen ordered selector pairs give four zero-face vertices.
+\section{The tetrahedron in inequalities}
+
+With two selectors the projected polytope is given exactly by \[z\ge0,\qquad z\ge x+y-1,\qquad z\le x,\qquad z\le y.\] Assign weights \(1-x-y+z,\ x-z,\ y-z,\ z\) to \(000,100,010,111\). The four inequalities give nonnegativity, their sum is one, and the combination has the desired coordinates. Necessity follows at the vertices and then throughout their convex hull.
+
+For instance \((1/2,1/2,1/4)\) belongs to the hull with four equal weights, while \((1/2,1/2,3/4)\) violates \(z\le x\). A valid fractional mixture and a spurious relaxed point have different geometric meanings.
+\section{A Sidon address system for product bits only}
+
+\begin{lemma}[A quadratic-size Sidon address system]\label{lem:sidon}
+For every $r\ge1$ there are increasing integers
+$0=a_0<\cdots<a_r$ with $A=\max_i a_i=O(r^2)$ whose unordered pair
+sums, including repeated indices, are distinct.
+\end{lemma}
+\begin{proof}
+Choose an odd prime $s>r$ with $s=O(r)$, using Bertrand's postulate
+and the choice $s=3$ for $r=1$. Set
+\[
+a_i=2si+(i^2\bmod s),\qquad 0\le i\le r,
+\]
+using residues between zero and $s-1$. These addresses increase, and
+$a_r\le2sr+s-1=O(r^2)$.
+If $a_i+a_j=a_k+a_l$, the difference between the sums of low residues
+has absolute value less than $2s$, while it is a multiple of $2s$.
+It is therefore zero and $i+j=k+l$. Reducing the remaining equality
+modulo $s$ gives $i^2+j^2=k^2+l^2$. Subtracting from the squares of
+the equal sums yields $2ij=2kl$ modulo $s$. Since $s$ is odd,
+$ij=kl$. Both unordered pairs are the roots of the same monic quadratic
+over the field $\mathbb Z/s\mathbb Z$. Every index is below $s$,
+so the integer unordered pairs agree.
+\end{proof}
+
+Put \(S=\sum_i4^{a_i}\) and \(u=1+\sum_{i=1}^r x_i4^{a_i}\). At an off-diagonal position \(a_i+a_j\) of \(Su\), the base-four digit is \(x_i+x_j\). Its upper binary bit equals \(x_i x_j\). No base-four carry leaves the digit. Diagonal addresses have digit
+$x_i$, and every other digit is zero. The largest base-four position
+is $2A$, so the whole product $Su$ fits within $K=4A+2$ binary bits.
+In particular
+\[
+\operatorname{bit}_{2(a_i+a_j)+1}(Su)=x_i x_j\qquad(1\le i<j\le r).
+\]
+\section{The fixed public prime}
+
+Let $K=4A+2$. Every selector residue $u$ is odd and below $2^K$.
+Choose
+$B=\max\{K+1,\lfloor LK+\log_2 C\rfloor+1\}$,
+using the constants from Theorem~\ref{thm:linnik}.
+Then $B>K$, $B>LK+\log_2 C$, and $B=O(K)$. The least-prime
+bound provides a prime $q<2^B$ in every selector residue modulo $2^K$.
+The same $B$ works uniformly for all selector strings.
+
+The residue $a=1+2^B S$ is odd and satisfies
+$2^B<a<2^{B+K}$. Apply the least-prime theorem again to obtain a prime
+\[
+P\equiv1+2^B S\pmod{2^{B+K}},\qquad
+P\le C2^{L(B+K)}.
+\]
+Consequently $\operatorname{bitlength}(P)=O(B+K)=O(K)$. Every positive
+representative of this residue is at least $a$, so $P>2^B>q$.
+The prime $P$ is fixed for this entire hull, independently of the selector.
+
+Write $P=1+2^B S+t2^{B+K}$. Then
+\[
+Pq=q+2^B Sq+tq2^{B+K}.
+\]
+Because $q<2^B$, the low $B$ bits of $Pq$ equal $q$, with no carry
+into the next block from this first term. The next $K$ bits equal
+$Sq\bmod2^K$. If $q\equiv u\pmod{2^K}$, these bits equal $Su$,
+which is below $2^K$. Thus product coordinates alone expose selector
+bits and their pairwise conjunctions. The cofactors need not have the
+same natural width.
+
+\section{The output face and the padded width}
+
+Define \(W=B+\operatorname{bitlength}(P)\). Pad all binary outputs to this common width and put \[Q_{P,B}=\operatorname{conv}\{\operatorname{bits}_{W}(Pq):q<2^B,\ q\ \text{prime}\}.\] Fix the unwanted positions within the lowest \(K\) bits and leave the selector positions free. This is an exposed coordinate face. Extra prime representatives with the same low pattern duplicate a projected vertex. Existence of a lift for every pattern gives exactly the correlation polytope as the projected face.
+
+\begin{theorem}[Output-only hulls of public-prime multiples]\label{thm:output}
+There are constants $c',C'>0$ and a family $(P_r,B_r)$, with $P_r$ prime
+and $P_r>2^{B_r}$, whose padded widths
+$W_r=B_r+\operatorname{bitlength}(P_r)$ are unbounded, satisfy
+$W_r\le C'r^2$, and obey
+\[
+\mathrm{xc}(Q_{P_r,B_r})\ge(3/2)^r\ge2^{c'\sqrt{W_r}}.
+\]
+The public prime is fixed within each polytope and may vary with $r$.
+\end{theorem}
+\begin{proof}
+Fix the low $K$ product bits to the selector mask: bit zero is one,
+positions $2a_i$ for $1\le i\le r$ remain free, and all other low
+positions are zero. Since these product bits equal the low bits of $q$,
+every generating vertex of the face has a selector residue $u$.
+Project the coordinates at $2a_i$ to the diagonal correlation entries.
+For $i<j$, use product coordinate $B+2(a_i+a_j)+1$ for both symmetric
+off-diagonal entries. The base-four identity gives $x_i x_j$ there.
+Every face vertex projects to $xx^{\mathsf T}$, and the uniform prime
+lifts provide such a vertex for every selector $x$. The projected
+face is exactly $\operatorname{COR}(r)$.
+
+The face-transfer lemma and Theorem~\ref{thm:kw} give the first bound.
+The construction has $A=O(r^2)$, $K=O(r^2)$, $B=O(K)$, and
+$\operatorname{bitlength}(P)=O(K)$, so $W\le C'r^2$ for a constant
+$C'$. Also $A\ge2sr>2r^2$ for the selected construction, so the widths
+grow without bound. Finally $r\ge\sqrt{W/C'}$ gives the claimed
+$c'=\log_2(3/2)/\sqrt{C'}$. Thus the family contains infinitely many
+distinct padded widths.
+\end{proof}
+Padding and the upper bound $q<2^B$ are essential to the stated
+quantifiers. This proof does not assert that one numerical prime $P$
+works at all widths, or that all cofactors have a prescribed natural
+width. It also does not require an efficient prime-generation procedure.
+
+\section{A public-prime truth table}
+
+Take \(a_0=0,a_1=1,a_2=3\), \(S=69\), \(K=14\), \(B=17\) and \(P=30073815041\). The output bit at \(17+2(1+3)+1=26\) is the conjunction.
+
+\begin{center}\small\begin{tabular}{@{}rrr@{}}\toprule
+Cofactor residue & Prime $q$ & Bit 26 of $Pq$\\\midrule
+1 & 65537 & 0\\
+5 & 5 & 0\\
+65 & 32833 & 0\\
+69 & 16453 & 1\\
+\bottomrule\end{tabular}\end{center}
+
+The exact congruence is
+$P=1+2^{17}\cdot69+14\cdot2^{31}$. The displayed $P$ is prime,
+checkable by finite trial division at this size. The four cofactors are prime, are strictly below \(2^{17}\), and represent the declared residues modulo \(2^{14}\). Knowing \(P\) makes recovery of \(q\) from each complete product immediate by division. The exact global hull nevertheless has the lower-bound family proved above. This example isolates the meaning of the cost measure.
+\section{Finite verifier and formal scope}
+
+The existing Lean development is explicitly narrower than the written
+asymptotic theorems. In
+\href{https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/RSA/ProductHulls.lean}{\texttt{ProductHulls.lean}},
+\texttt{packed\_rectangle} checks the four two-selector product bits,
+\texttt{diagonal\_face} checks the Boolean agreement identity, and
+\texttt{distinct\_positions} proves the general arithmetic injectivity
+of $i+sj$ for $0\le i<s$. In
+\href{https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/RSA/FiniteEvidence.lean}{\texttt{FiniteEvidence.lean}},
+\texttt{public\_prime\_and} checks the four concrete bit-26 values.
+That last declaration does not certify primality. The general face
+constructions, prime-existence results, and extension-complexity bounds
+are dependencies of the written proof, not completed Lean theorems in
+these files. This publication edition does not extend or rerun Lean.
+
+The following self-contained finite verifier generates all sixteen
+rectangle witnesses and checks their primes by trial division. It is
+included inline so this LaTeX source compiles without a separate code
+or image file. The repository also retains the original
+\texttt{data/finite\_face.py}. The finite examples establish their own
+arithmetic identities; they do not replace the asymptotic proofs.
+\begin{lstlisting}[language=Python]
+"""Generate the two-selector face with proven small primes and explicit product coordinates."""
+from itertools import product
+from math import isqrt
+from pathlib import Path
+import csv
+
+def prime(n):
+    return n >= 2 and all(n % d for d in range(2, isqrt(n)+1))
+def lift(residue, prefix, width=20):
+    start=prefix<<(width-3)
+    stop=(prefix+1)<<(width-3)
+    return next(n for n in range(start+(residue-start)%512,stop,512) if prime(n))
+def rows():
+    for a,b,c,d in product(range(2),repeat=4):
+        p=lift(1+2*a+4*b,7)
+        q=lift(1+8*c+64*d,6)
+        n=p*q
+        z=tuple((n>>i)&1 for i in (4,7,5,8))
+        assert z==(a*c,a*d,b*c,b*d) and p>q and n.bit_length()==40
+        yield [a,b,c,d,p,q,n,*z,a+c-2*a*c+b+d-2*b*d]
+
+if __name__=="__main__":
+    with Path(__file__).with_name("finite-face.csv").open("w",newline="") as stream:
+        writer=csv.writer(stream,lineterminator="\n")
+        writer.writerow("x1 x2 y1 y2 p q product z11 z12 z21 z22 h".split())
+        writer.writerows(rows())
+
+\end{lstlisting}
+
+\section{Interpretation and paths forward}
+The results concern the number of inequalities needed for an exact real
+linear extended formulation of the specified global hull. They permit
+arbitrary auxiliary real variables and free equalities. They establish
+neither a factoring-time lower bound nor a new factoring algorithm.
+The output-only family makes this distinction concrete: a known public
+factor makes inversion of every individual product immediate by division,
+while the exact convex hull can still have the stated lower bound.
+
+The construction applies published prime-existence and polyhedral
+results to the displayed arithmetic encodings. These external inputs
+retain their original attribution. A finite witness table or a successful
+Lean check of an elementary component does not by itself establish
+priority or a fully formalized asymptotic theorem.
+
+Two questions have clean mathematical statements. Can the exponent be
+improved for this same exact hull? Does the product-only theorem persist
+when every cofactor has a specified natural bit length? A further useful
+formalization would establish the general convex-face and projection
+arguments and identify explicit interfaces to the prime-existence inputs.
+A claim about uniform polynomial-time factoring of an arbitrary single
+input would additionally require a reduction connecting that task to the
+size of a global real formulation; none is supplied here.
+
+\begin{thebibliography}{9}
+\bibitem{Bourgain} J. Bourgain,
+\emph{Prescribing the binary digits of the primes, II},
+arXiv:1307.0398 (2013). \url{https://arxiv.org/abs/1307.0398}.
+\bibitem{KW} V. Kaibel and S. Weltge,
+\emph{A short proof that the extension complexity of the correlation
+polytope grows exponentially}, Discrete \& Computational Geometry
+\textbf{53} (2015), 396--401.
+\href{https://doi.org/10.1007/s00454-014-9655-9}{doi:10.1007/s00454-014-9655-9}.
+Corrected author version: arXiv:1307.3543v6 (2016).
+\url{https://arxiv.org/abs/1307.3543v6}.
+\bibitem{Fiorini} S. Fiorini, S. Massar, S. Pokutta, H. R. Tiwary, and R. de Wolf,
+\emph{Exponential lower bounds for polytopes in combinatorial optimization},
+Journal of the ACM \textbf{62}(2) (2015), Article 17.
+\url{https://arxiv.org/abs/1111.0837}.
+\bibitem{Xylouris} T. Xylouris,
+\emph{On the least prime in an arithmetic progression and estimates for
+the zeros of Dirichlet $L$-functions}, Acta Arithmetica
+\textbf{150}(1) (2011), 65--91.
+\href{https://doi.org/10.4064/aa150-1-4}{doi:10.4064/aa150-1-4}.
+\end{thebibliography}
+\end{document}

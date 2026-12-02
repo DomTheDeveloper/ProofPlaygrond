@@ -29,6 +29,6 @@ receipt verifies reductions using direct evaluation, not the complexity of the
 imported fast multivariate algorithm. Correctness checks supplement the complete
 proofs and do not establish universal statements by themselves.
 
-[Complete paper](../../papers/geometric-aggregation/paper.pdf) ·
-[LaTeX](../../papers/geometric-aggregation/paper.tex) ·
+[Complete paper](../../main/geometric-aggregation/paper.pdf) ·
+[LaTeX](../../main/geometric-aggregation/paper.tex) ·
 [Source code](../../code/geometric-aggregation/)

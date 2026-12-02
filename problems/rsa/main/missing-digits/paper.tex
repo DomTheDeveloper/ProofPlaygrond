@@ -5,7 +5,7 @@
 \definecolor{ink}{HTML}{192831}
 \definecolor{accent}{HTML}{155759}
 \usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,bookmarksnumbered=true]{hyperref}
-\hypersetup{pdftitle={Binary Multiplication with Missing Digits Is NP-Complete},pdfauthor={@DomTheDeveloper},pdfsubject={Parsimonious reductions, counting completions, and uniqueness in binary arithmetical restoration}}
+\hypersetup{pdftitle={Binary Multiplication with Missing Digits Is NP-Complete},pdfauthor={Dom the Developer},pdfsubject={Parsimonious reductions, counting completions, and uniqueness in binary arithmetical restoration}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{accent}Binary multiplication with missing digits}
 \fancyhead[R]{\small\sffamily\color{accent}Arithmetical restoration}
@@ -42,13 +42,14 @@
 \fancyfoot[R]{\small\sffamily\thepage}
 \renewcommand{\headrulewidth}{0.35pt}}
 \newcommand{\excaption}[1]{\par\noindent{\small\color{slate}\textit{#1}\par}\medskip}
-\hypersetup{pdfauthor={@DomTheDeveloper},bookmarksopen=false}
+\hypersetup{pdfauthor={Dom the Developer},bookmarksopen=false}
 \begin{document}
 \color{ink}\thispagestyle{first}
 {\small\sffamily\color{accent}Computational complexity \hfill Research paper\par}
 \vspace{5pt}
 {\LARGE\sffamily\bfseries Binary Multiplication with Missing Digits\\[2pt]Is NP-Complete\par}
-\vspace{5pt}{\normalsize\texttt{@DomTheDeveloper}\hfill\href{https://github.com/DomTheDeveloper/math/commit/0f837dfe2b8f7213b33a631777eeee34b9827760}{Original manuscript, November 28, 2026}\par}
+\vspace{5pt}{\normalsize\textbf{Dom the Developer}\par}
+{\small\href{https://github.com/DomTheDeveloper/math/commit/0f837dfe2b8f7213b33a631777eeee34b9827760}{Original manuscript, November 28, 2026}\par}
 \medskip
 \textbf{Abstract.}
 An arithmetical restoration asks whether the erased digits of a displayed calculation can be filled consistently. We give a parsimonious reduction from Exact Cover to restoration of an ordinary binary long multiplication with its entire multiplier printed. The low bits of the multiplicand encode a selection of sets. At designated positions the product records how often each element is covered. A high leading bit fixes all numeral widths, and the partial products are uniquely determined. We prove that counting completions is $\sharpP$-complete and that, given one completion, deciding whether there is another is $\NP$-complete. Both conclusions persist for a fully printed odd multiplier. We give a smaller block encoding, identify polynomial-time special cases, and describe the exact scope of the accompanying Lean development.
@@ -111,6 +112,8 @@ Use a unary header for each dimension and the $mr$ matrix entries in row-major o
 
 \paragraph{Decision hardness.}
 A monotone one-in-three clause on three distinct variables gives a row with three ones. Its satisfying assignments select exactly one of the three columns. Conjoining clauses stacks rows without introducing new variables. This is the monotone one-in-three restriction used by Matsui \cite{matsui}, following the satisfiability classification of Schaefer \cite{schaefer}. Thus exact covering by indexed columns is NP-hard already on positive-dimensional instances. Section~\ref{sec:circuit} also gives a direct construction from circuits that controls the number of solutions.
+
+Knuth gives a count-preserving Exact Cover construction for decimal skeleton multiplication \cite[exercise~68 and its answer]{knuth}. Its selector digits take values one or two. Here the selectors are binary, the multiplier is printed, and leading-bit guards fix the numeral widths. The construction specifically addresses fixed base two.
 
 \paragraph{A design requirement.}
 We need to read $m$ different sums from the product of two numbers. The multiplicand will contain the same $r$ binary choices for every row. The multiplier will contain one reversed copy of each incidence row. Multiplication slides a choice vector past all the copies. Only the alignments that compare a row to all $r$ choices need to be tested. At intermediate alignments, neighboring rows can both contribute. Bounding these intermediate coefficients is essential because a carry there could enter a tested position.
@@ -366,10 +369,10 @@ Because $0\le U<B^r$, division of the integer on the right by $B^r$ gives exactl
 For odd $q$ the map $u\mapsto qu\bmod 2^t$ is a permutation. Given every one of the $t$ low product bits, one could recover the low factor by multiplying by $q^{-1}\bmod 2^t$. A masked product instead presents a set of residues. The question is whether its inverse image meets the independently constrained factor mask. The theorem gives hard examples of precisely this intersection problem, even with all partials present. If the entire numerical product and the nonzero multiplier are known, a direct division suffices, as shown in Section~\ref{sec:tractable}.
 
 \begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,line join=round,line cap=round,]
-\path[fill=tide,draw=white] (0.000,0.000) rectangle (3.100,0.570);
-\node[font=\small] at (1.550,0.285) {$U$ in blocks $0$ to $r-1$};
-\path[fill=sand,draw=white] (3.100,0.000) rectangle (8.600,0.570);
-\node[font=\small] at (5.850,0.285) {$UV$ starts at block $r$};
+\path[fill=tide,draw=white] (0.000,0.000) rectangle (4.800,0.570);
+\path[fill=sand,draw=white] (4.800,0.000) rectangle (10.300,0.570);
+\node[font=\small] at (2.400,0.285) {$U$ in blocks $0$ to $r-1$};
+\node[font=\small] at (7.550,0.285) {$UV$ starts at block $r$};
 
 \end{tikzpicture}\end{center}
 \excaption{Low product for the printed odd multiplier modulo $R$. Shifting by $r$ blocks leaves the row-count digits intact.}
@@ -490,7 +493,7 @@ Declaration & Mathematical content\\
 \end{center}
 
 \paragraph{Reproduction.}
-From \id{problems/missing-digits/lean/binary-multiplication}, run the following commands with the pinned toolchain.
+From the \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/main/missing-digits/lean/binary-multiplication}{\id{lean/binary-multiplication}} directory accompanying this paper, run the following commands with the pinned toolchain.
 \begin{verbatim}
 lake exe cache get
 lake build
@@ -508,14 +511,15 @@ The odd-multiplier construction narrows the source of the difficulty further. Mu
 
 Two quantitative questions follow. The compact printer still writes a full active partial for every one-bit in the chosen multiplier. A reduction with bounded Hamming weight would impose fewer distinct shifts. Section~\ref{sec:tractable} settles the weight-one case and leaves the general fixed-weight boundary for further work. On the verification side, an explicit compiler from the index programs to the Turing-machine model would turn the scoped polynomial-work theorems into a library-level proof for the serialized language. Such a bridge must implement parsing, delimiter emission and the witness encoding as well as arithmetic.
 
-\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{2pt}
 \bibitem{matsui} T. Matsui. NP-completeness of Arithmetical Restorations. \emph{Journal of Information Processing} 21(3), 402--404, 2013. \href{https://doi.org/10.2197/ipsjjip.21.402}{doi:10.2197/ipsjjip.21.402}.
+\bibitem{knuth} D. E. Knuth. \emph{The Art of Computer Programming}, Volume~4, Pre-Fascicle~9B: A Potpourri of Puzzles, January~13, 2025 draft, Section~7.2.2.8, exercise~68 and answer, pp.~26 and~39. \href{https://www-cs-faculty.stanford.edu/~knuth/taocp.html}{Author's publication page and pre-fascicle}.
 \bibitem{schaefer} T. J. Schaefer. The complexity of satisfiability problems. \emph{Proceedings of the Tenth Annual ACM Symposium on Theory of Computing}, 216--226, 1978. \href{https://doi.org/10.1145/800133.804350}{doi:10.1145/800133.804350}.
 \bibitem{valiant} L. G. Valiant. The Complexity of Enumeration and Reliability Problems. \emph{SIAM Journal on Computing} 8(3), 410--421, 1979. \href{https://doi.org/10.1137/0208032}{doi:10.1137/0208032}.
 \bibitem{counting} L. Trevisan. \emph{Counting Problems}, CS 278, Lecture 10, University of California, Berkeley, 2002. \href{https://users.cs.duke.edu/~reif/courses/complectures/Trevisan/lecture09.pdf}{Lecture notes, Theorem 1}.
 \bibitem{chapman} B. Chapman, L. Chung, E. D. Demaine, Y. Irino, D. Hendrickson, T. Kamata and R. Uehara. A Bookworm Climbs up the Polynomial Hierarchy. \emph{FUN 2026}, 12:1--12:15. \href{https://doi.org/10.4230/LIPIcs.FUN.2026.12}{doi:10.4230/LIPIcs.FUN.2026.12}.
 \end{thebibliography}
-\noindent\href{https://github.com/DomTheDeveloper/math/tree/main/problems/missing-digits/lean}{Lean sources, examples and axiom audit}.
+\noindent\href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/main/missing-digits/lean}{Lean sources, examples and axiom audit}.
 \clearpage
 \pagestyle{edition}
 
@@ -701,6 +705,6 @@ count = next
 
 The lower-right entry is two, agreeing with the cube. Reading exclusively from the old table prevents an input column from being selected twice. With an empty column each count doubles, correctly distinguishing the two choices of that column.
 
-\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/missing-digits/examples.py}{Run the worked examples (Python source)}\par}
+\par\medskip{\small\sffamily\href{https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/main/missing-digits/examples.py}{Run the worked examples (Python source)}\par}
 
 \end{document}

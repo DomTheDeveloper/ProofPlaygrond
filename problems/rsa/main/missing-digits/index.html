@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binary Multiplication with Missing Digits Is NP-Complete | Dom the Developer</title>
+<meta name="author" content="Dom the Developer">
+<meta name="description" content="A parsimonious Exact Cover reduction for binary long-multiplication restoration, even with a fully printed odd multiplier. Complete PDF, editable LaTeX, and precise Lean scope.">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/main/missing-digits/">
+<style>
+*{box-sizing:border-box}body{max-width:53rem;margin:auto;padding:2rem 1.3rem 3rem;color:#222a30;background:#fcfbf8;font:1.08rem/1.65 Georgia,"Times New Roman",serif}a{color:#174b5b;text-underline-offset:.18em}h1,h2{line-height:1.15}h1{font-size:clamp(2.2rem,6vw,3.5rem);margin:1.2rem 0 .6rem}h2{font-size:1.5rem;margin-top:2rem}nav,footer,.byline{font: .92rem/1.6 system-ui,sans-serif;color:#536069}.downloads{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.5rem 0}.downloads a{border:1px solid #174b5b;padding:.5rem .8rem;text-decoration:none;font:600 .9rem/1.4 system-ui,sans-serif}.theorem{border-left:3px solid #8a673a;background:#f0eee7;padding:1rem 1.2rem;margin:1.5rem 0}.theorem p{margin:.5rem 0}li{margin:.5rem 0}code{font-size:.88em}footer{border-top:1px solid #d8d8ce;margin-top:2rem;padding-top:1rem}a:focus-visible{outline:3px solid #b77926;outline-offset:4px}
+</style>
+</head>
+<body>
+<nav><a href="../../../../">Mathematics work</a> / <a href="../../">RSA research</a> / <a href="../">Main papers</a></nav>
+<main>
+<h1>Binary Multiplication with Missing Digits Is NP-Complete</h1>
+<p class="byline">Dom the Developer · Original manuscript: November 28, 2026 · Publication edition: December 2, 2026</p>
+<div class="downloads"><a href="paper.pdf">Read paper (PDF)</a><a href="paper.tex">LaTeX source</a><a href="README.md">Proof and build guide</a></div>
+<p>How hard is it to restore erased digits in a long multiplication? This paper gives a solution-preserving reduction from Exact Cover to an explicit binary multiplication tableau. The multiplier can be printed completely and required to be odd.</p>
+<section class="theorem" aria-labelledby="result">
+<h2 id="result">The result</h2>
+<p>Deciding whether a completion exists is NP-complete. The reduction is parsimonious: every exact cover produces exactly one completed tableau, and every completed tableau determines an exact cover.</p>
+<p>Consequently, counting completions is #P-complete under parsimonious reductions. With a valid completion supplied, deciding whether another completion exists is NP-complete, and deciding that the supplied completion is the sole one is coNP-complete.</p>
+</section>
+<h2>A complete binary construction</h2>
+<p>The manuscript specifies the puzzle syntax, all partial products and carries, canonical numeral widths, and an explicit polynomial-size serialization. Its illustrated examples follow the coefficient packing, selector bits, leading-bit guards, and recovery map.</p>
+<p>The complexity theorem concerns restoration of a partly erased multiplication tableau. The multiplier is supplied, while other digits, including product digits, may be erased.</p>
+<h2>Prior work</h2>
+<p><a href="https://doi.org/10.2197/ipsjjip.21.402">Matsui (2013)</a> established hardness for every fixed base at least three and explicitly identified the binary case as open. The paper also credits Knuth’s earlier count-preserving Exact Cover construction for decimal skeleton multiplication. Its claimed contribution is the specified binary construction and its consequences.</p>
+<h2>Formal scope</h2>
+<p>The Lean development checks coefficient readout, the canonical witness correspondence, equality of solution counts, preservation of a designated alternative witness, and explicit printer and verifier work bounds. The serialized-language connection to the external Turing-machine complexity framework remains a formalization task.</p>
+<p><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/main/missing-digits/lean">Lean sources and audit</a> · <a href="examples.py">Worked examples</a> · <a href="document-checks.json">Document build and layout checks</a></p>
+<h2>Source edition</h2>
+<p>The LaTeX source is self-contained, with native TikZ figures and an embedded bibliography. The <a href="README.md#build-the-pdf">build guide</a> lists its standard TeX packages. The original manuscript date is preserved.</p>
+</main>
+<footer><a href="../">All six main papers</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/main/missing-digits">Repository source</a> · <a href="https://domthedeveloper.com/">Dom the Developer</a></footer>
+</body>
+</html>

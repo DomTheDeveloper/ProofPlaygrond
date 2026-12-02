@@ -6,6 +6,7 @@ by Dom the Developer
 
 ## Featured work
 
+- [Main RSA papers: six PDF and LaTeX editions](problems/rsa/main/) · [Complete download](problems/rsa/main/rsa-main-papers.zip)
 - [Binary Multiplication with Missing Digits Is NP-Complete](problems/rsa/binary-multiplication/) · [PDF](problems/rsa/binary-multiplication/paper.pdf)
 - [Perfect 2048](problems/perfect-2048/) · [PDF](problems/perfect-2048/paper.pdf)
 - [Geometric Repair Theory](problems/repair-geometry/) · [PDF](problems/repair-geometry/paper.pdf)
@@ -14,7 +15,7 @@ by Dom the Developer
 
 [What a product determines about its factor sum](problems/rsa/papers/sum-residues/) · [Residue tables](problems/rsa/artifacts/sum-residues/residues.csv)
 
-[What Survives the Product?](problems/rsa/papers/power-sum-fibers/) · [Power-sum proof (PDF)](problems/rsa/papers/power-sum-fibers/paper.pdf) · [480 exact residues](problems/rsa/artifacts/power-sum-fibers/quadratic-residues.csv)
+[What Survives the Product?](problems/rsa/main/power-sum-fibers/) · [Power-sum proof (PDF)](problems/rsa/main/power-sum-fibers/paper.pdf) · [480 exact residues](problems/rsa/artifacts/power-sum-fibers/quadratic-residues.csv)
 
 [RSA and cryptography collection](problems/rsa/) · [Factoring research artifacts](problems/rsa/artifacts/) · [One-time-pad thesis](problems/rsa/one-time-pad-thesis/)
 
@@ -112,7 +113,7 @@ by Dom the Developer
 
 - [Reversible Prime-Pair Graphs](problems/rsa/papers/reversible-prime-graphs/) · [PDF](problems/rsa/papers/reversible-prime-graphs/paper.pdf) · [LaTeX](problems/rsa/papers/reversible-prime-graphs/paper.tex) · [Lean](problems/rsa/papers/reversible-prime-graphs/lean/) — Universal reversible existence, complete cost accounting, and 21,488 bounded strict-prime-pair checks; no GNFS advantage claimed.
 
-- **[The Full-Period Barrier](problems/rsa/papers/full-period-barrier/)**: exact periods of quadratic collision rows and their aggregate; [PDF](problems/rsa/papers/full-period-barrier/paper.pdf) · [LaTeX](problems/rsa/papers/full-period-barrier/paper.tex) · [Lean](problems/rsa/papers/full-period-barrier/lean/FullPeriodBarrier.lean). The aggregate parity theorem applies to every odd modulus; it is not a general summation lower bound.
+- **[The Full-Period Barrier](problems/rsa/main/full-period-barrier/)**: exact periods of quadratic collision rows and their aggregate; [PDF](problems/rsa/main/full-period-barrier/paper.pdf) · [LaTeX](problems/rsa/main/full-period-barrier/paper.tex) · [Lean](problems/rsa/main/full-period-barrier/lean/FullPeriodBarrier.lean). The aggregate parity theorem applies to every odd modulus; it is not a general summation lower bound.
 
 - [The Geometry of Semiprime Factorization](problems/rsa/papers/constant-floors/) · [PDF](problems/rsa/papers/constant-floors/paper.pdf) · [LaTeX](problems/rsa/papers/constant-floors/paper.tex) · [Exact verifier](problems/rsa/papers/constant-floors/verify.py)
 
@@ -153,7 +154,7 @@ by Dom the Developer
 - [Volume II. What the middle bits of a semiprime reveal](https://domthedeveloper.com/math/problems/rsa/middle-bits/) · [PDF](problems/rsa/middle-bits/paper.pdf) · [LaTeX](problems/rsa/middle-bits/paper.tex)
 - [Volume III. A magnitude baseline for factor-prefix prediction](https://domthedeveloper.com/math/problems/rsa/prefix-baselines/) · [PDF](problems/rsa/prefix-baselines/paper.pdf) · [LaTeX](problems/rsa/prefix-baselines/paper.tex)
 - [Volume IV. The information in a semiprime sawtooth](https://domthedeveloper.com/math/problems/rsa/sawtooth/) · [PDF](problems/rsa/sawtooth/paper.pdf) · [LaTeX](problems/rsa/sawtooth/paper.tex)
-- [Volume V. Linear descriptions of prime multiplication](https://domthedeveloper.com/math/problems/rsa/product-hulls/) · [PDF](problems/rsa/product-hulls/paper.pdf) · [LaTeX](problems/rsa/product-hulls/paper.tex)
+- [Volume V. Linear descriptions of prime multiplication](https://domthedeveloper.com/math/problems/rsa/main/product-hulls/) · [PDF](problems/rsa/main/product-hulls/paper.pdf) · [LaTeX](problems/rsa/main/product-hulls/paper.tex)
 - [Volume VI. Pascal counts and the cost of predicting them](https://domthedeveloper.com/math/problems/rsa/pascal/) · [PDF](problems/rsa/pascal/paper.pdf) · [LaTeX](problems/rsa/pascal/paper.tex)
 - [Volume VII. Multiplication carries and factor information](https://domthedeveloper.com/math/problems/rsa/carries/) · [PDF](problems/rsa/carries/paper.pdf) · [LaTeX](problems/rsa/carries/paper.tex)
 
