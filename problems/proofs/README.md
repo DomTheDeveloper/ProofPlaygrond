@@ -18,6 +18,7 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **The cycles of two digital-root power maps** — All orbits and all cycles of A113018 and A113019. · [One-page proof](short/digital-root-orbits.html) · [PDF](short/digital-root-orbits.pdf) · [Lean proof](lean/DigitalRootOrbits.lean)
 - **Fixed points of the decimal digit-sum power** — A Lean formalization of the complete A038178 classification and its equivalent A113009 fixed-point statement. · [One-page proof](short/digit-sum-powers.html) · [PDF](short/digit-sum-powers.pdf) · [Lean proof](lean/DigitSumPowers.lean)
 - **The range of Perry’s binary weight sum** — Full classification for OEIS A232245. · [One-page proof](short/perry-weight.html) · [PDF](short/perry-weight.pdf) · [Lean proof](lean/PerryWeight.lean)
 - **Powers of two in cubic-lattice sphere counts** — Gives the exact power of two dividing each sphere count for all positive dimensions and radii. · [One-page proof](short/lattice-sphere-valuation.html) · [PDF](short/lattice-sphere-valuation.pdf) · [Lean proof](lean/LatticeSphere.lean)
