@@ -1,0 +1,17 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{pdftitle={A square obstruction for the proper-factor iteration},pdfauthor={Dom the Developer},hidelinks}
+\renewcommand{\labelitemi}{$\bullet$}
+\pagestyle{empty}
+\begin{document}
+\section*{A square obstruction for the proper-factor iteration}
+\textit{Dom the Developer}\par
+\begin{itemize}
+\item \textbf{Statement.} Write $F(n)=\max(0,4n+1-\sigma(2n))$ for $n>0$, where $\sigma$ sums positive divisors. Let $p>8$ be prime, $p\equiv2\pmod3$, and $e\ge1$. Then $F(2p^e)$ is neither a square nor twice a square. Moreover $F(2p^e)\ne2q^f$ for every positive integer $q\equiv2\pmod3$ and every $f\ge0$.
+\item Put $D=1+p+\cdots+p^{e-1}$. Since $\sigma(4p^e)=7(D+p^e)$ and $p^e=1+(p-1)D$, the unclipped step equals $2+(p-8)D>2$. In particular its residue modulo $3$ is $2$, excluding a square.
+\item If $F(2p^e)=2t^2$, reduction modulo $p$ gives $2t^2\equiv-6$, since $D\equiv1$. In $\mathbb F_p$ put $u=(t-1)/2$. Then $u^2+u+1=(t^2+3)/4=0$, so $u^3=1$. We have $u\ne1$, because $p>3$. The order of $u$ is therefore $3$, contradicting $3\nmid p-1$.
+\item If $F(2p^e)=2q^f$ with $q\equiv2\pmod3$, the residue modulo $3$ forces $f$ even. Then $2q^f$ is twice a square, already excluded. Thus even two consecutive inputs of this form are impossible, regardless of the endpoint.
+\end{itemize}
+\small Sequence sources: Kevin L. Schwartz and Christian N. K. Anderson, \href{https://oeis.org/A362681}{OEIS A362681} and \href{https://oeis.org/A362684}{A362684}. The Lean proof uses the prime-power identity from \href{https://github.com/DomTheDeveloper/math/pull/290}{Mathematics PR 290}.
+\end{document}
