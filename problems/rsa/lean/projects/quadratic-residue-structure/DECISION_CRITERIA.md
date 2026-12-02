@@ -11,8 +11,9 @@ establish an unconditional fast factoring algorithm.
 The completed [evaluator audit](EVALUATOR_AUDIT.md) now supplies finite affine
 block exclusion certificates and an infinite constructed family, while proving
 the precise limitations of equal-quotient grouping and harmonic substitution.
-It retains the cost of constructing and verifying a complete cover as an open
-obligation.
+It also proves a block-size restriction, with a stated explicit-cover record
+bound. An efficient implicit aggregate or a different representation remains
+a separate obligation.
 
 ## 1. A public expression with the exact threshold information
 

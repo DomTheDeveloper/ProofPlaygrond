@@ -29,7 +29,8 @@ MODULES = (
     "PrimeField", "TranslationStabilizer", "CRTCount", "SquarefreePeriod",
     "OracleCount", "IntervalCounts", "IncompleteSums", "DivisorBoundary",
     "CharacterApproximation", "CertifiedDivisorDecision", "IntervalDecisionCost",
-    "QuotientPlateaus", "HarmonicBoundary", "AffineBlockCertificate", "QuadraticResidueStructure",
+    "QuotientPlateaus", "HarmonicBoundary", "AffineBlockCertificate", "AffineBlockSize",
+    "QuadraticResidueStructure",
 )
 TARGET = "QuadraticResidueStructure"
 NAMESPACE = "QuadraticResidueStructure"

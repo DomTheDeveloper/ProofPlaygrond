@@ -178,7 +178,57 @@ Six cannot replace seven in this universal statement. At N=55 and t=6, the
 count is one and the error is 9/20, below one half. At t=7, the error is
 83/140, above one half. Both are valid queries for the supplied 55=5*11.
 
-## 4. Primary-source comparison
+## 4. A size barrier for explicit covers by these certificates
+
+[AffineBlockSize.lean](AffineBlockSize.lean) proves a necessary size bound for
+the supplied certificate family. Writing b=Bh and d_L=a+hL, every valid
+certificate satisfies
+
+\[
+\boxed{bL^2\le2(a+d_L)-8.}
+\]
+
+For a block contained below a cutoff t, positive integer B and h give b>=1,
+and a<=d_L<=t. Therefore
+
+\[
+\boxed{L^2<4t.}
+\]
+
+The same reasoning applies to a clipped prefix of a certified progression.
+It bounds the number of represented denominators by less than 2*sqrt(t)+1.
+The constructed family above attains this order of block size: its cutoff is
+t=L²+L+2, with L²<=t<=4L² for L>=1. Unbounded individual compression
+therefore coexists with a precise restriction on how much each block covers.
+
+The following cover consequence is elementary cardinality arithmetic using
+the width theorem. For t>=2, suppose k explicitly represented blocks of this
+certificate form and a residual set of at most r individual denominators cover
+[2,t]. The cardinality
+of a union is at most the sum of the constituent cardinalities, even when
+blocks overlap. Hence
+
+\[
+t-1\le r+k(2\sqrt t+1),\qquad
+\boxed{k\ge\frac{t-1-r}{2\sqrt t+1}.}
+\]
+
+At t=floor(sqrt(N)), leaving only polynomially many residual candidates in
+the binary input length requires Omega(N^(1/4)) explicit block records.
+Writing that many records already has a corresponding output cost. Thus a
+polynomial-size explicit cover of this form cannot supply polynomial-time
+factoring through the proposed full-range exclusion route.
+
+The Lean module proves the algebraic width restrictions. The displayed
+asymptotic and output-cost conclusions are stated mathematical consequences,
+not mechanized bit-complexity theorems. This is a bound for a specified
+certificate representation and explicit-cover model. It does not constrain
+implicit families of blocks, another certificate representation, or general
+factoring algorithms. A separate sieve changes the universe to be covered and
+requires the corresponding cardinality in place of t-1. Streaming can reduce
+peak memory; this record-count bound is not a peak-storage lower bound.
+
+## 5. Primary-source comparison
 
 This source review inspected the stated algorithms and the passages relevant
 to boundary evaluation. It did not independently verify every imported proof.
@@ -207,16 +257,16 @@ n. Improving such an exponent can be useful, but does not establish polynomial
 time in the input length. Full summatory values, truncated denominator sums,
 and certified paired differences are different interfaces.
 
-## 5. Verification and remaining implication
+## 6. Verification and remaining implication
 
-This extension adds **25 public theorems and 30 public declarations** across
-three modules. The package now has **156 public theorems, 192 public named
-declarations, and five private helpers in fifteen modules**. The pinned
+This extension adds **31 public theorems and 36 public declarations** across
+four modules. The package now has **162 public theorems, 198 public named
+declarations, and five private helpers in sixteen modules**. The pinned
 targeted verifier builds the aggregate, audits every public declaration, and
 reruns the independent finite suites. Only `propext`, `Classical.choice`,
 and `Quot.sound` are permitted axiom dependencies.
 
-[evaluator_checks.py](evaluator_checks.py) performs **353,629** checks using
+[evaluator_checks.py](evaluator_checks.py) performs **366,183** checks using
 exact integers and rational fractions on fixed small domains. It covers the
 floor/remainder identities, quotient-image sizes, semiprime error bound,
 certificate implications, and explicit failure controls. The semiprime
@@ -234,12 +284,12 @@ with 35 represented positions and maximum target 3,365.
 [Integrated pinned verification](receipts/verification.json) ·
 [Complete axiom audit](receipts/axioms.txt).
 
-The remaining objective is a **uniform, inexpensive complete cover**: produce
-certified excluded blocks and a small residual candidate set, with a checkable
-proof that every relevant denominator is represented. The existing finite-sieve
-and decision results explain the conditional recovery implication. This
-extension proves block soundness; it does not show that a small cover always
-exists or can be constructed cheaply.
+The representation bound changes the remaining objective. A possible advance
+must aggregate a family **without explicitly materializing its block records**,
+or use a different representation that avoids this capacity bound. The
+existing finite-sieve and decision results still explain the conditional
+recovery implication, but cheap certification of one affine block does not
+produce a cheap full-range evaluator.
 
 A complexity claim must charge construction, certificate production, coverage
 verification, remaining exact checks, output, index storage, and peak storage.

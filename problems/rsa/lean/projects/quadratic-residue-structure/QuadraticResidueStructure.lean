@@ -14,6 +14,7 @@ public import IntervalDecisionCost
 public import QuotientPlateaus
 public import HarmonicBoundary
 public import AffineBlockCertificate
+public import AffineBlockSize
 
 /-! # Integrated exact modular cardinality and period statements -/
 

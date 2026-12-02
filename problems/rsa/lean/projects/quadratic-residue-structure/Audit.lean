@@ -194,5 +194,11 @@ Referenced private helpers are included transitively in these axiom audits. -/
 #print axioms QuadraticResidueStructure.affineBlock_family_certificate
 #print axioms QuadraticResidueStructure.affineBlock_family_excludes_below_square
 #print axioms QuadraticResidueStructure.affineBlock_family_paired_quotients
+#print axioms QuadraticResidueStructure.affineBlock_certificate_size_bound
+#print axioms QuadraticResidueStructure.affineBlock_certificate_prefix
+#print axioms QuadraticResidueStructure.affineBlock_certificate_prefix_size_bound
+#print axioms QuadraticResidueStructure.affineBlock_certificate_prefix_sq_lt
+#print axioms QuadraticResidueStructure.affineBlock_certificate_sq_lt
+#print axioms QuadraticResidueStructure.affineBlock_family_cutoff_scale
 #print axioms QuadraticResidueStructure.residueSquareSet_prime_eq
 #print axioms QuadraticResidueStructure.two_prime_square_count

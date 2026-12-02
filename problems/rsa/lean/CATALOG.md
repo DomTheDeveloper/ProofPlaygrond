@@ -15,7 +15,7 @@ Raw residue values, square-residue acceptance, and exact integer squareness have
 
 ## Modular square-residue package
 
-The separate [quadratic-residue guide](projects/quadratic-residue-structure/README.md) covers **156 public theorems, 192 public declarations, and five private helpers in fifteen Mathlib modules**. Its exact Lean and Mathlib pins are independent of the shared Std-only library. The [completed replay](projects/quadratic-residue-structure/receipts/verification.json) records the current source hashes and public-declaration axiom audit.
+The separate [quadratic-residue guide](projects/quadratic-residue-structure/README.md) covers **162 public theorems, 198 public declarations, and five private helpers in sixteen Mathlib modules**. Its exact Lean and Mathlib pins are independent of the shared Std-only library. The [completed replay](projects/quadratic-residue-structure/receipts/verification.json) records the current source hashes and public-declaration axiom audit.
 
 | Module | Public theorems | Completed statement and scope |
 | --- | ---: | --- |

@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "verified_at_utc": "2026-12-02T08:41:50.283027+00:00",
+  "verified_at_utc": "2026-12-02T09:02:30.155623+00:00",
   "lean_version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
   "lean_toolchain_pin": "leanprover/lean4:v4.35.0",
   "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
@@ -10,7 +10,7 @@
     "Lean standard library",
     "Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679"
   ],
-  "module_count": 15,
+  "module_count": 16,
   "modules": [
     "PrimeField",
     "TranslationStabilizer",
@@ -26,10 +26,11 @@
     "QuotientPlateaus",
     "HarmonicBoundary",
     "AffineBlockCertificate",
+    "AffineBlockSize",
     "QuadraticResidueStructure"
   ],
-  "public_theorem_count": 156,
-  "public_named_declaration_count": 192,
+  "public_theorem_count": 162,
+  "public_named_declaration_count": 198,
   "module_breakdown": {
     "PrimeField": {
       "public_theorem_count": 12,
@@ -172,6 +173,15 @@
         "def": 2,
         "structure": 1,
         "theorem": 10
+      },
+      "private_helper_count": 0,
+      "private_helpers_by_kind": {}
+    },
+    "AffineBlockSize": {
+      "public_theorem_count": 6,
+      "public_named_declaration_count": 6,
+      "public_declarations_by_kind": {
+        "theorem": 6
       },
       "private_helper_count": 0,
       "private_helpers_by_kind": {}
@@ -1092,6 +1102,36 @@
       "Quot.sound",
       "propext"
     ],
+    "QuadraticResidueStructure.affineBlock_certificate_size_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "QuadraticResidueStructure.affineBlock_certificate_prefix": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "QuadraticResidueStructure.affineBlock_certificate_prefix_size_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "QuadraticResidueStructure.affineBlock_certificate_prefix_sq_lt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "QuadraticResidueStructure.affineBlock_certificate_sq_lt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "QuadraticResidueStructure.affineBlock_family_cutoff_scale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "QuadraticResidueStructure.residueSquareSet_prime_eq": [
       "Classical.choice",
       "Quot.sound",
@@ -1214,8 +1254,8 @@
   "evaluator_checks": {
     "status": "passed",
     "receipt": "receipts/evaluator-checks.json",
-    "checker_sha256": "113bd531a7c18769e0ccdd2e9584b898082b7e197e809668c0a8b7a7d2e4a212",
-    "checks": 353629,
+    "checker_sha256": "241a0ae5dcbadebaa79752a5bce5377daf8317f455e79340230930c1d4a2924a",
+    "checks": 366183,
     "counts": {
       "current_quotient_image_card": 22384,
       "previous_quotient_image_card": 22384,
@@ -1239,6 +1279,8 @@
       "certificate_current_quotient": 9184,
       "certificate_previous_quotient": 9184,
       "certificate_no_divisor": 9184,
+      "certificate_prefix_width_bound": 9184,
+      "certificate_prefix_cutoff_bound": 3370,
       "block_example_certificate": 1,
       "block_example_values": 1,
       "endpoint_only_counterexample": 1,
@@ -1267,32 +1309,33 @@
     "QuotientPlateaus.lean": "0acb978627d431f99b6c29021d4ac0464d40f9a6e5e8b9480970b86501491dfb",
     "HarmonicBoundary.lean": "d2f27f245bf520446370da71704c8f026b391569afa6796a73c60359004ffbca",
     "AffineBlockCertificate.lean": "adbefd12cedc5a69fe84a093ca51273691d7f5ed07c639cf89292c5fa0271b1b",
-    "QuadraticResidueStructure.lean": "e882f51a2a10e4fe88a1a565c40a8f3bffe8978c700c06b9faf4c397a731b646",
+    "AffineBlockSize.lean": "8a1644430b33b597b6ceea0182ff9bab04d8ee3471b6639572b044290a55f39b",
+    "QuadraticResidueStructure.lean": "6d90a26d0aac8e38f0a39a05902361f334abd5c2b3e4204c9735d0b509baa20f",
     "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
-    "lakefile.toml": "74a22f92f6e24fa4437b64c6b66369107fc4774f4708934c59063d8840b15911",
+    "lakefile.toml": "2c2d76445c8ec2f5a1ab256e3ae4ac3b9f6facd0223040d25ab22773d8a6bf4e",
     "lake-manifest.json": "a33719b845697f9d93596fb770ed5c1f8aa07b756f36bfc850d9094bbcc46809",
-    "verify.py": "cfafe4c778433e1d5a9acd6ebe2d9d47939f0691aeaf3a2d22456cc10728a87f",
+    "verify.py": "d9d9d8ad64ec922c15e13490bbdd7715f99e1ce8845827244c3a7d3ed9bedf8c",
     "bounded_checks.py": "68c5cca663f771127c335cea18859c3a221de72e294ef119cb8d37ff1712b674",
     "interval_checks.py": "96bceb5b8302dbc5d3e5944e37dccc4087ecc98f63fc2a6a7aada0de837aacc2",
     "decision_checks.py": "52ec034c2986f34f25aaa7423ce41c45ce9125f3a8a186ed5daf28d74d8a6a02",
-    "evaluator_checks.py": "113bd531a7c18769e0ccdd2e9584b898082b7e197e809668c0a8b7a7d2e4a212",
-    "Audit.lean": "23e51856525dc585d1aae199dc24cab825566c87c0964b7820183b1d52b43628"
+    "evaluator_checks.py": "241a0ae5dcbadebaa79752a5bce5377daf8317f455e79340230930c1d4a2924a",
+    "Audit.lean": "6931e25af3457a31b0b65239973251bd39854b5b52b8cd0c0d373b1afc6b5298"
   },
   "receipt_sha256": {
     "receipts/toolchain.txt": "d8215cccddbce4bc95861e160760585002db35fd7454aaa95b4caa0950d77d12",
     "receipts/mathlib-revision.txt": "d8e057e3215a7e1dc59e653162d299450b50b26dce0a6112584fde2024cd4eb7",
     "receipts/mathlib-status.txt": "6cd04d1caea947db6e26a6d42e6316f0d2098408e7044781f6a4f3200dfa7674",
-    "receipts/build.txt": "d181c7b92d0b9e4ce3adb5a1f080a57ccf496bf07993f396a58108e11e76639e",
-    "receipts/axioms.txt": "88ca0648ab07f6660cf35535a225901eef2d5f86c461d062b5b082123cbb5a74",
+    "receipts/build.txt": "2c70bbd82e9393197f35e87fc02a46a32911ef5f4f6151b35f4812240b53ef18",
+    "receipts/axioms.txt": "abd1065c9b8bc99de0195770db368eba99f91765ec4d4287a2de47aaa176b3e9",
     "receipts/bounded-run.txt": "78144508b706150aadc06f0dc3d5852ea39069f9a281f4ddfacc746d8b14908e",
     "receipts/bounded-output.txt": "32798f6cb8d7f1b435539afc81ef7a973e74550a14def326706210e6ac982f15",
     "receipts/interval-output.txt": "1753c5f807eaf75713e0bf81a28500bfd48b9677ef0f827b1342319912097296",
     "receipts/decision-output.txt": "404092d109baab5de61c3ea1f833dea8c3162b63a58457f686039b7050d0dbe3",
-    "receipts/evaluator-output.txt": "66a9c8a0a7f760e0b81080061c1b2a255b2bc3578f5b419e8f2b6020e8a5a2d1",
+    "receipts/evaluator-output.txt": "45393befd402ebf5e9e2aa21a88593cf1ebfccf1ab10ff4f04df53098324b441",
     "receipts/bounded-checks.json": "42690b94a1bdefbdb0ca59d205be79da00a84829aedfdb5841abd21359b9537f",
     "receipts/interval-checks.json": "69966acfb97bebe47741261f55f0148d57b6acf84301cad233df170d99c1dc55",
     "receipts/decision-checks.json": "9ced007cee82ff476e1d600392d683791b651f1fe582a66b0ac9a262e69b7c41",
-    "receipts/evaluator-checks.json": "a80cd7dd345f0c1f4c4d8577e95ba28e56f29acab47be5afe0d8c53b63c275ba"
+    "receipts/evaluator-checks.json": "f1a9b655da573bb0f231cfa6e24da9b84f3517a9e65cb700bc524bc716b457f5"
   },
   "transcripts": [
     "receipts/toolchain.txt",
@@ -2828,11 +2871,59 @@
       "name": "QuadraticResidueStructure.affineBlock_family_paired_quotients"
     },
     {
+      "module": "AffineBlockSize",
+      "kind": "theorem",
+      "source_name": "affineBlock_certificate_size_bound",
+      "file": "AffineBlockSize.lean",
+      "line": 24,
+      "name": "QuadraticResidueStructure.affineBlock_certificate_size_bound"
+    },
+    {
+      "module": "AffineBlockSize",
+      "kind": "theorem",
+      "source_name": "affineBlock_certificate_prefix",
+      "file": "AffineBlockSize.lean",
+      "line": 61,
+      "name": "QuadraticResidueStructure.affineBlock_certificate_prefix"
+    },
+    {
+      "module": "AffineBlockSize",
+      "kind": "theorem",
+      "source_name": "affineBlock_certificate_prefix_size_bound",
+      "file": "AffineBlockSize.lean",
+      "line": 74,
+      "name": "QuadraticResidueStructure.affineBlock_certificate_prefix_size_bound"
+    },
+    {
+      "module": "AffineBlockSize",
+      "kind": "theorem",
+      "source_name": "affineBlock_certificate_prefix_sq_lt",
+      "file": "AffineBlockSize.lean",
+      "line": 94,
+      "name": "QuadraticResidueStructure.affineBlock_certificate_prefix_sq_lt"
+    },
+    {
+      "module": "AffineBlockSize",
+      "kind": "theorem",
+      "source_name": "affineBlock_certificate_sq_lt",
+      "file": "AffineBlockSize.lean",
+      "line": 115,
+      "name": "QuadraticResidueStructure.affineBlock_certificate_sq_lt"
+    },
+    {
+      "module": "AffineBlockSize",
+      "kind": "theorem",
+      "source_name": "affineBlock_family_cutoff_scale",
+      "file": "AffineBlockSize.lean",
+      "line": 126,
+      "name": "QuadraticResidueStructure.affineBlock_family_cutoff_scale"
+    },
+    {
       "module": "QuadraticResidueStructure",
       "kind": "theorem",
       "source_name": "residueSquareSet_prime_eq",
       "file": "QuadraticResidueStructure.lean",
-      "line": 24,
+      "line": 25,
       "name": "QuadraticResidueStructure.residueSquareSet_prime_eq"
     },
     {
@@ -2840,7 +2931,7 @@
       "kind": "theorem",
       "source_name": "two_prime_square_count",
       "file": "QuadraticResidueStructure.lean",
-      "line": 31,
+      "line": 32,
       "name": "QuadraticResidueStructure.two_prime_square_count"
     }
   ]

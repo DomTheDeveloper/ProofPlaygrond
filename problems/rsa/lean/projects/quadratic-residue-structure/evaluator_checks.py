@@ -127,6 +127,10 @@ def main():
                             check("certificate_current_quotient", n // d == value)
                             check("certificate_previous_quotient", (n - 1) // d == value)
                             check("certificate_no_divisor", n % d != 0)
+                            check("certificate_prefix_width_bound",
+                                  curvature * j * j <= 2 * (a + d) - 8)
+                            if d * d <= n:
+                                check("certificate_prefix_cutoff_bound", j * j < 4 * isqrt(n))
 
     # Supplied three-element example with distinct quotients. Its known prime
     # factors are not used by the certificate inequalities.
