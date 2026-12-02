@@ -11,6 +11,9 @@ public import DivisorBoundary
 public import CharacterApproximation
 public import CertifiedDivisorDecision
 public import IntervalDecisionCost
+public import QuotientPlateaus
+public import HarmonicBoundary
+public import AffineBlockCertificate
 
 /-! # Integrated exact modular cardinality and period statements -/
 

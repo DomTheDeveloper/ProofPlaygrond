@@ -8,6 +8,12 @@ It is distinct from the modular-survivor counts in the preceding experiments.
 The proofs do not construct an efficient evaluator for that quantity and do not
 establish an unconditional fast factoring algorithm.
 
+The completed [evaluator audit](EVALUATOR_AUDIT.md) now supplies finite affine
+block exclusion certificates and an infinite constructed family, while proving
+the precise limitations of equal-quotient grouping and harmonic substitution.
+It retains the cost of constructing and verifying a complete cover as an open
+obligation.
+
 ## 1. A public expression with the exact threshold information
 
 For a positive integer N and finite set I of natural indices, define
