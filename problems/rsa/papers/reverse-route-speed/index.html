@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faster Bounded Factor Recovery | Mathematics work</title>
+<meta name="description" content="Written proofs, measured speedups, prior work, and limits for bounded affine traversal and a classical Fermat wheel. By Dom the Developer.">
+<meta name="author" content="Dom the Developer">
+<link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/reverse-route-speed/">
+<style>
+*{box-sizing:border-box}html{color-scheme:light;background:#fff;color:#20242b}body{max-width:55rem;margin:auto;padding:1.5rem clamp(1rem,4vw,2.5rem) 3rem;font:1.075rem/1.6 Georgia,"Times New Roman",serif}a{color:#173f72;text-underline-offset:.17em}a:hover{color:#73374b}a:focus-visible{outline:2px solid #173f72;outline-offset:3px}h1,h2,h3{line-height:1.2;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3rem);margin:1.4rem 0 .5rem}h2{font-size:1.5rem;color:#73374b;border-bottom:1px solid #c8cbd0;padding-bottom:.35rem;margin-top:2rem}h3{font-size:1.13rem}p{margin:.65rem 0}nav,.files,footer,.date{font: .94rem/1.55 Arial,sans-serif}nav,.files{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}nav{border-bottom:1px solid #c8cbd0;padding-bottom:.8rem}.byline{font-style:italic}.subtitle{font-size:1.2rem}.files{margin:1.2rem 0}.scope{border-left:3px solid #73374b;padding:.3rem 0 .3rem 1rem;margin:1.3rem 0}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:1rem}th,td{text-align:left;border-bottom:1px solid #dce0e3;padding:.5rem .6rem;vertical-align:top}th{border-bottom:1px solid #8b9199}td:last-child,th:last-child{text-align:right;white-space:nowrap}caption{text-align:left;font-size:.94rem;margin-bottom:.5rem}code{font-size:.9em;overflow-wrap:anywhere}.formula{padding:.7rem 0;font-size:1.15rem;overflow-wrap:anywhere}li{margin:.4rem 0}footer{border-top:1px solid #c8cbd0;margin-top:2rem;padding-top:1rem}.skip{position:absolute;top:-10rem}.skip:focus{top:.5rem;background:#fff;padding:.5rem}.muted{color:#505966}@media(max-width:38rem){body{font-size:1rem}th,td{padding:.4rem .25rem;font-size:.9rem}}@media print{nav,.files,footer,.skip{display:none}body{max-width:none;padding:0;font-size:11pt}a{color:inherit}h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Breadcrumb"><a href="../../../../">Mathematics work</a><a href="../../">RSA and cryptography</a><a href="https://domthedeveloper.com/">Personal site</a></nav>
+<main id="main">
+<h1>Faster Bounded Factor Recovery</h1>
+<p class="subtitle">Proofs, measurements, prior work, and limits</p>
+<p class="byline">by Dom the Developer</p>
+<p class="date">December 2, 2026</p>
+<p class="files"><a href="paper.pdf">Read the paper (PDF)</a><a href="paper.tex">LaTeX source</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/code/reverse-route-speed">Code</a><a href="evidence.json">Recomputed evidence</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/lean/projects/reverse-route-speed">Lean project</a></p>
+<p>This study compares direct affine traversal with an earlier recursive box search. It also evaluates a separate classical Fermat implementation with a fixed residue wheel. The paper gives complete written coverage arguments, explicit cost bounds, a prior-work comparison, and the limits of the recorded speedups.</p>
+<p class="scope"><strong>Measured limit: 32 product bits.</strong> The largest recorded recovery is 4,134,093,077 = 64,817 × 63,781. The released programs accept odd 15 ≤ N &lt; 2<sup>32</sup>; completeness is promised for two distinct odd primes of the same bit length.</p>
+<section aria-labelledby="faster"><h2 id="faster">What is faster?</h2>
+<p>On the 100 held-out 32-bit products, direct affine traversal reduces the group median from <strong>1,911.4475 µs to 155.4195 µs, a 12.299× ratio</strong>. Refined trial division is faster than affine traversal by group median. The separate Fermat wheel is the fastest of these tested methods by the same statistic.</p>
+<table><caption>Warm timings: median across inputs of each input’s seven-call median. These are historical measurements, not worst-case bounds.</caption><thead><tr><th scope="col">Method</th><th scope="col">Median (µs)</th></tr></thead><tbody>
+<tr><td>Old boxes, without counters</td><td>1,911.4475</td></tr>
+<tr><td>Direct affine rows</td><td>155.4195</td></tr>
+<tr><td>Refined trial division</td><td>73.0150</td></tr>
+<tr><td>Parity-only Fermat</td><td>18.0225</td></tr>
+<tr><td>Fermat wheel, modulus 128</td><td>7.3110</td></tr>
+</tbody></table>
+<p>The affine method beats the old box method on all 4,342 recorded case medians. It does not beat all classical controls: refined trial division wins on 82 of the 100 held-out 32-bit cases. The wheel also loses some individual comparisons. The paper includes those counterexamples.</p>
+<p><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/reverse-route-speed/benchmark/RUN_ADDENDUM.md">Measurement schedule, protocol departures, startup, and memory scope</a></p>
+</section>
+<section aria-labelledby="complexity"><h2 id="complexity">Time complexity and limits</h2>
+<p>Let L be the bit length of N. With conservative elementary arithmetic charges, the parameterized affine traversal has the upper bound</p>
+<p class="formula">O(2<sup>L/4</sup>L<sup>3</sup> + 2<sup>L/2</sup>L<sup>2</sup>).</p>
+<p>The earlier box-search envelope is O(2<sup>L/2</sup>L<sup>4</sup>). Comparing two upper bounds does not prove that one implementation is always faster. The exponential candidate-enumeration term remains.</p>
+<p>For Fermat, let D = (p + q)/2 − ⌈√N⌉. Under an elementary quadratic-cost square-root model, work through the answer is</p>
+<p class="formula">O((D + 1)L<sup>2</sup>), plus preparation.</p>
+<p>A fixed modulus-128 wheel still performs Θ(D + 1) square tests. Equal factor widths do not force a small factor gap. These are mathematical cost statements for the traversal family; the released code is deliberately capped below 2<sup>32</sup>. The evidence does not establish a new factoring exponent or 4096-bit factor recovery.</p>
+</section>
+<section aria-labelledby="proofs"><h2 id="proofs">What is proved?</h2>
+<ul>
+<li><strong>Coverage and soundness:</strong> the stated finite affine and Fermat traversals retain the true pair under their input promise and verify returned products.</li>
+<li><strong>Square-test comparison:</strong> the wheel’s tested midpoints are a subset of parity-only Fermat’s on the same interval. This proves no more exact square tests, not universal elapsed-time superiority.</li>
+<li><strong>Fixed-wheel limitation:</strong> periodicity gives Θ(D + 1) tests. The proof limits this particular enumerative method, not integer factorization generally.</li>
+<li><strong>Lean boundary:</strong> 21 existing arithmetic theorems cover local identities and invariants. The full Python loops and runtime bounds are not Lean-verified here; the new comparison and periodicity results are written proofs.</li>
+</ul>
+</section>
+<section aria-labelledby="prior-work"><h2 id="prior-work">Prior work</h2>
+<p>The contribution is the documented bounded implementation comparison and its proofs and evidence. Fermat factorization, modular square screening, and Euclidean floor sums are established techniques.</p>
+<ol>
+<li><a href="https://doi.org/10.1090/S0025-5718-99-01133-3">James McKee, <cite>Speeding Fermat’s factoring method</cite> (1999)</a>, Section 5, page 1733, discusses modular screening before exact square tests. His full algorithm differs from the wheel studied here.</li>
+<li><a href="https://atcoder.github.io/ac-library/production/document_en/math.html">AtCoder Library, official floor_sum documentation</a>, documents the established Euclidean counting primitive and its bounded machine-word complexity.</li>
+<li><a href="https://members.loria.fr/PZimmermann/mca/mca-cup-0.5.5.pdf">Brent and Zimmermann, <cite>Modern Computer Arithmetic</cite> (2010)</a>, supplies the arithmetic model, including integer square-root analysis.</li>
+</ol>
+<p>These are concrete antecedents, not an exhaustive priority search. No benchmark superiority to general prior factoring methods is established.</p>
+</section>
+<section aria-labelledby="evidence"><h2 id="evidence">Evidence and reproduction</h2>
+<p>The new <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/papers/reverse-route-speed/verify.py">numerical verifier</a> recomputes the retained historical timing records. It checks 4,342 cases, 212,758 durations, 77 method/group summaries, 44 paired-ratio summaries, and 154 work-counter totals. It does not rerun a factorization solver or generate new timings.</p>
+<p class="files"><a href="evidence.json">Audit receipt</a><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/reverse-route-speed/benchmark/recovery-benchmark.json">Original benchmark summary</a><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/artifacts/reverse-route-speed/benchmark/recovery-benchmark-raw.jsonl.gz">Raw timings</a><a href="../../artifacts/reverse-route-speed/formal/lean-verification.json">Existing Lean receipt</a></p>
+</section>
+<section aria-labelledby="next"><h2 id="next">Paths forward</h2><p>Formalize complete scan coverage and termination, connect the implementation to a specification with a cost model, and compare future changes on a predeclared bounded synthetic workload with separate cold and warm timings. A global selection rule that avoids enumeration remains an open mathematical problem.</p></section>
+</main>
+<footer><a href="../../">Full RSA and cryptography collection</a> · <a href="../../../../">Mathematics work</a> · <a href="https://github.com/DomTheDeveloper/math">GitHub</a></footer>
+</body>
+</html>
