@@ -33,6 +33,10 @@ that they are all **the same fact wearing different clothes** — and that fact 
 | `intersection_sound` | `(∀i, q ∈ Aᵢ) ⟹ q ∈ ⋂Aᵢ` | unification: intersect every sieve (needs **no axioms**) |
 | `singleton_recovery` | `⋂Aᵢ = {m} ⟹ q = m` | exact recovery, conditional on a singleton (**no axioms**) |
 | `isolating_q_is_factoring` | `q ∣ N ⟹ N = q·(N/q)` | the singleton IS a factor — recovery is factoring |
+| `dist_diameter` | two excluded `q₁,q₂`: `a²(q₁−q₂)² < D` | **lower bound** — the DIST region is narrow |
+| `dist_diameter_small` | `a²(q₁−q₂)² < 2c` | sized: one certificate spans `O(N^{1/4})`, so covering needs `Ω(N^{1/4})` |
+| `hilo_narrows` | direction oracle restricts the interval correctly | what HILO *is* |
+| `hilo_halving` | midpoint probe halves each branch | efficient exact HILO ⟹ factor in `O(log N)` |
 
 `Audit.lean` confirms each depends only on `propext`, `Classical.choice`, `Quot.sound`.
 

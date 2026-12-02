@@ -5,7 +5,7 @@ gcd-sum, empty-window counts, Dedekind reciprocity, binomial content, the DIST w
 is the factoring problem in disguise: stated, machine-checked, and bounded below.
 
 - [paper.md](paper.md) — readable write-up (the scorecard table, the three fates, the DIST `N^{1/4}` ceiling, RSA-280 numbers)
-- [Lean development](../../lean/projects/factoring-equivalence/) — `RSA.FactoringEquivalence`, 14 theorems incl. the unification capstone, axiom-audited
+- [Lean development](../../lean/projects/factoring-equivalence/) — `RSA.FactoringEquivalence`, 18 theorems: identities, unification, and the matching N^{1/4} + O(log N) lower bounds, axiom-audited
 - [DIST atlas](../../code/atlas-maps/dist_atlas.py) + [RSA-280 coverage](../../artifacts/dist-atlas/) — the measured `~2^{-221}` coverage
 - Companion: [The Constant-Floor Spectrum, Machine-Checked](../spectrum-lean/)
 

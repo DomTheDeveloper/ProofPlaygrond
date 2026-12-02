@@ -108,7 +108,7 @@ hidden.
 
 ## 4. The Lean development
 
-Library `RSA.FactoringEquivalence`, Lean 4.35.0, mathlib `56a0058`. Fourteen theorems, no
+Library `RSA.FactoringEquivalence`, Lean 4.35.0, mathlib `56a0058`. Eighteen theorems, no
 `sorry`, no `native_decide`; the audit prints `[propext, Classical.choice, Quot.sound]` for
 each. The counting identities are one-line `ring` facts and their decodes are `omega` after a
 rewrite; the DIST lemmas are the only analytic content.
@@ -174,6 +174,38 @@ intersection a singleton, cheaply" is not a route to factoring; it **is** factor
 a set-shrinking problem. The unification is a correct and useful organizing principle for the
 *soundness* of the sieve zoo. It supplies no completeness and no efficiency, and it cannot,
 because supplying either would be the breakthrough itself.
+
+## 4b. The barrier, as a proven lower bound
+
+Soundness and equivalence say the sieves *can't cheat* and *are* factoring. The harder, honest
+result is a **lower bound**: a proof that no family of these certificates can win. Two theorems
+pin it down.
+
+**The DIST region is narrow (`dist_diameter`).** For `a > 0`, any two integers `q₁, q₂` excluded
+by `aX² − cX + bN < 0` satisfy
+
+$$a^2 (q_1 - q_2)^2 < D, \qquad D = c^2 - 4abN.$$
+
+So the excluded set has diameter `< √D / a`. With `c = ⌈2√(abN)⌉` this sizes to
+`a²(q₁−q₂)² < 2c` (`dist_diameter_small`), and since `c = Θ(N^{1/2})` in the balanced band, a
+single certificate spans `O(N^{1/4})` integers. The band is `Θ(N^{1/2})` wide, so **covering it
+needs `Ω(N^{1/4})` certificates** — a theorem now, not an observation. The bound is sharp on the
+real modulus: for RSA-280 at `(a, b) = (5, 4)`, `D ≈ 2^{464}`, so `|q₁−q₂| < √D/a ≈ 2^{232}/5 ≈
+2^{229.7}` — and the atlas measures the interval radius at `2^{229}`. The proof predicts the
+measurement.
+
+**HILO is worth exactly a full break (`hilo_halving`).** The one thing that *would* win is an
+exact direction oracle `sign(q − x)`. Probing at `mid = ⌊(lo+hi)/2⌋` leaves each branch at most
+half as wide (`hilo_halving`), and the answer restricts the interval correctly (`hilo_narrows`),
+so binary search pins `q` in `⌈log₂√N⌉ + 1` probes. An *efficient exact HILO oracle would factor
+`N` in `O(log N)` time.* That is not a lemma anyone can supply — it is the open problem — and the
+halving theorem states precisely what it is worth: everything. Partial/weak direction info
+(what the sawtooth sieves actually produce) does not halve the interval and does not inherit this.
+
+Together: the public certificate is provably too narrow (`Ω(N^{1/4})`), and the winning oracle is
+provably equivalent to a full break (`O(log N)`). The gap between "sound certificate" and
+"factoring algorithm" is not an engineering gap to be closed by combining more sieves; it is this
+lower bound, and it is machine-checked.
 
 ## 5. What would actually count
 

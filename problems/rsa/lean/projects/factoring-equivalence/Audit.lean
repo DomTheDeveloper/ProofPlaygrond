@@ -17,3 +17,7 @@ import FactoringEquivalence
 #print axioms RSA.FactoringEquivalence.intersection_sound
 #print axioms RSA.FactoringEquivalence.singleton_recovery
 #print axioms RSA.FactoringEquivalence.isolating_q_is_factoring
+#print axioms RSA.FactoringEquivalence.dist_diameter
+#print axioms RSA.FactoringEquivalence.dist_diameter_small
+#print axioms RSA.FactoringEquivalence.hilo_narrows
+#print axioms RSA.FactoringEquivalence.hilo_halving
