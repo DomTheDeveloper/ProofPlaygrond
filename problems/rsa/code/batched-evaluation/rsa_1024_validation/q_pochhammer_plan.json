@@ -1,0 +1,20 @@
+{
+  "author": "Dom the Developer",
+  "frozen_before_measurement": true,
+  "purpose": "Matched bounded algebra-only implicit-product benchmark; no factor search or whole-solver speed claim.",
+  "N": 1000036000099,
+  "modulus_bits": 40,
+  "A": 5,
+  "q": 4,
+  "lengths": [1024, 16384, 262144, 1048576],
+  "repetitions": 3,
+  "warmups_per_method_per_length": 1,
+  "methods": ["implicit_block_product", "streamed_product"],
+  "paired_order": "implicit first in repetitions 0 and 2; streaming first in repetition 1",
+  "measurement": "perf_counter_ns wall time; fresh kernel and all construction/validation inside call; no stats or tracing in timed calls",
+  "aggregation": "median of the three full-call times for each input and method; speedup is streaming median divided by implicit median",
+  "precomputation": "None across calls; imported Python modules and interpreter warmup excluded equally.",
+  "input_design": "N=1000003*1000033, A=5, q=4. Both factors are primes congruent to 3 modulo 5, so 5 is a quadratic nonresidue modulo each. Every 4^k is a square; hence every 1-5*4^k is a unit modulo N. A and q are also units, so coefficient scaling preserves the full polynomial degree. The audit verifies primality and both nonresidue statements. No factor is provided as A or q, and no whole-product zero shortcut exists.",
+  "limits": {"maximum_modulus": 1099511627776, "maximum_implicit_length": 1048576, "maximum_degree_plus_points": 2048},
+  "timing_exclusions": "Correctness audit, instrumented operation-count calls, file writing, and JSON generation are outside the timed interval."
+}

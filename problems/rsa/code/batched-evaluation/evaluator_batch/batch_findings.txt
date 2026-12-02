@@ -1,0 +1,73 @@
+BATCHED FACTORIAL: MATHEMATICAL AND IMPLEMENTATION FINDINGS
+
+Main positive result
+For N=pq with primes q<=p and m=floor(sqrt(N)), gcd(N,m!)=q,
+including p=q. Therefore the requested pointwise value is exactly
+G_m(N)=1+gcd(N,m!). This uses N alone and no supplied factor certificate.
+The semiprime promise remains a domain assumption, not an identity for
+arbitrary composites.
+
+Exact batching
+Set B=ceil(sqrt(m)), t=m//B. Evaluate F_B(X)=product(X+j,j=1..B)
+modulo N at 0,B,...,(t-1)B and multiply the values with the fewer-than-B
+remaining integers. This computes exactly m! mod N. Overshooting to B^2!
+can include the larger prime: N=10403 has m=101, gcd(N,101!)=101, but
+gcd(N,121!)=N. The implemented factorial partition does not overshoot.
+
+Honest cost
+Monic product/remainder trees need no field or inverses of point
+differences. The cost is O(M_R(B) log B) ring operations and, with
+carry-safe integer packing, O(M_int(B(log N+log B)) log B) bit operations,
+plus lower-order modular/gcd work. The soft O(N^(1/4)) specialization
+requires quasi-linear integer multiplication. No claim is made that every
+Python big-integer backend has that asymptotic cost. All products remain
+modular; the full enormous integer factorial is not materialized.
+
+General recovery and gcd=N
+For B=ceil(N^(1/4)), the B full blocks cover 1..B^2, which contains every
+possible least prime factor and lies below N for N>=5. Pool the block
+values in a scalar product tree. Root gcd=1 proves primality. Otherwise
+nonunit bisection finds a bad block; splitting its integer product finds
+a proper divisor even if pooled or block gcd equals N. Additional cost
+is O(B) modular work and O(log B) gcd tests, rather than B separate gcds.
+The current recover_factor API may stop at a composite proper divisor.
+A mathematically optional complete left-first descent returns the least
+prime; that stronger output is not attributed to the early-return API.
+
+Strengthened structure after trial division through B
+Every individual leaf gcd in 1..B^2 is then 1 or a prime. Every block gcd
+is squarefree. There are at most three nonunit leaves per block because
+all prime factors exceed B and N<=B^4. A prime-power pooled root can still
+equal N as valuations accumulate across blocks.
+
+Shared-window extension
+K arbitrary width-B factor windows can share the same polynomial F_B;
+one multipoint evaluation computes every window product. Pooling and
+backtracking handles gcd=N and produces a proper factor from any bad
+window inside 1..N-1. Arbitrary widths <=B can be decomposed into dyadic
+chunks, grouped by length, and processed in quasi-linear B+K work up to
+logarithms with fast multiplication. Sparse windows guarantee only their
+own coverage. Covering all 1..m with K windows of width <=B requires
+KB>=m; this is a covering-budget fact, not a general factoring lower bound.
+
+Independent bounded audit
+23,022 exact checks passed. Covered forced schoolbook/Kronecker products,
+truncation and carry boundaries, signed normalization, Newton inversion,
+monic quotient/remainder, odd/repeated-point trees, exact factorial tails,
+prime inputs, 325 semiprimes including squares, prime powers, and gcd=N
+leaf expansion. No timing measurements were performed.
+Audited batch_kernel.py SHA-256:
+3ec33b67804ae981cb6ed32edf9fdabfb7b92478f87e2220eaaef7249406592e
+
+Files
+batch_proof.tex: self-contained proof source, with classical attribution.
+batch_independent_audit.py: reproducible independent bounded checks.
+batch_independent_audit.json: exact checks, examples, and source hash.
+The kernel source was not modified by this audit.
+
+Primary source
+Bostan, Gaudry, Schost (2007), SIAM Journal on Computing 36(6),1777-1806.
+DOI 10.1137/S0097539704443793.
+https://specfun.inria.fr/bostan/publications/BoGaSc07.pdf
+This source gives the classical block-polynomial/factorial construction
+and distinguishes its generic tree bound from a faster AP-specific method.

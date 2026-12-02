@@ -1,0 +1,551 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr,placeins}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Batched public evaluation}\rhead{\small Proofs and measurements}\cfoot{\thepage}
+\setlength{\headheight}{14pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\gord}{\operatorname{ord}}
+\hypersetup{pdftitle={Batched Public Evaluation and the Remaining Factoring Bottlenecks},pdfauthor={Dom the Developer}}
+\title{\textbf{Batched Public Evaluation and the Remaining Factoring Bottlenecks}\\\large Exact factorials, shared-sum collisions, and residue strides}
+\author{Dom the Developer}\date{December 1, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+We replace local constant-height rational blocks by global algebraic batches.
+An exact factorial gcd recovers the pointwise divisor target on semiprimes;
+we implement its classical polynomial evaluation and measure complete fresh
+calls. We establish the bridge from shared weighted sums to a public
+modular-collision family, including coverage, order checks, ambiguous
+products, and setup costs. A geometric evaluation primitive implements the
+corresponding convolution identity. We also classify uniform residue
+strides and give a conditional compression target with explicit unresolved
+assumptions. The established one-fourth and one-fifth exponents are prior
+work. No new general factoring exponent or large-RSA recovery is claimed.
+\end{abstract}
+
+\paragraph{Publication update and companion measurements.}
+The accompanying report \href{validation_1024.pdf}{Ten 1024-bit Products}
+records zero recovered factors in ten fixed-budget public-input attempts.
+The factors retained by the generator are verification data, not recovery
+outputs. The \href{implicit_collision_compression.pdf}{implicit-product
+companion} proves and measures a geometric product beginning from a short
+input description; its largest measured gain is $24.47$ times on a
+40-bit algebra corpus, with construction included. The
+\href{coverage_theorem.pdf}{coverage companion} gives exact pruning of a
+supplied dense-window family. These additions do not establish the
+remaining global compression hypothesis. The order discussion below
+incorporates the 2026 large-order theorem.
+
+\section{An exact replacement for the pointwise target}
+Let $m=\floor{\sqrt N}$ and
+\[
+G_m(N)=\sum_{\substack{d\mid N\\d\le m}}d
+=\sum_{d=1}^{m}d\left(\floor{N/d}-\floor{(N-1)/d}\right).
+\]
+The previous evaluator computes this sum for all positive integers.
+On the semiprime promise $N=pq$, with primes $q\le p$, it equals $1+q$.
+
+\begin{theorem}[Classical factorial gcd]
+For a semiprime $N=pq$ with primes $q\le p$,
+\[
+\boxed{q=\gcd(N,m!)=\gcd(N,m!\bmod N),\qquad G_m(N)=1+q.}
+\]
+\end{theorem}
+\begin{proof}
+If $q<p$, then $q\le m<p$, so $m!$ contains $q$ and excludes $p$.
+If $q=p$, then $m=q$ and $q!$ contains exactly one factor $q$.
+Both cases give the asserted gcd. Modular reduction preserves gcd.
+\end{proof}
+
+The substantive cost is evaluating the residue. The promise is explicit:
+at $N=12$, $G_3(12)=6$ but $1+\gcd(12,3!)=7$.
+The implementation provides separate generic factorial and recovery APIs.
+
+Set $B=\ceil{\sqrt m}$, $t=\floor{m/B}$, $r=m-tB$, and
+$P_B(X)=\prod_{j=1}^{B}(X+j)\pmod N$. Then
+\begin{equation}\label{factorial}
+m!\equiv\left(\prod_{i=0}^{t-1}P_B(iB)\right)
+\left(\prod_{j=tB+1}^{m}j\right)\pmod N.
+\end{equation}
+A product tree constructs $P_B$; monic product and remainder trees
+evaluate it at the $t$ points. The last $r<B$ terms are multiplied directly.
+This is the classical Strassen construction \cite{BGS07,CH14}.
+Exact truncation matters: for $N=10403=101\cdot103$, $101!$ gives gcd
+$101$, while extending to $B^2=121$ includes both primes and gives $N$.
+
+For the measured example $N=692150930777$,
+\[
+m=831956,\quad B=913,\quad t=911,\quad r=213,
+\qquad m!\bmod N=416447049939.
+\]
+Its gcd with $N$ is $780991$, giving $p=886247$ and $G_m(N)=780992$.
+The call receives only $N$; expected factors are external validation data.
+
+\section{Why the polynomial kernel is exact over a composite modulus}
+All coefficients are reduced to $[0,N)$. If two coefficient lists have
+lengths $u,v$, each coefficient of their unreduced convolution is at most
+$\min(u,v)(N-1)^2$. Choose a byte-aligned radix $R=2^{8w}$ larger than this
+bound. Packing the lists as base-$R$ integers and multiplying them yields
+the convolution without carries between coefficient cells. Unpacking and
+reducing each coefficient modulo $N$ is therefore exact. The program
+counts the large integer product and its operand sizes; it does not count
+that product as a constant-time operation.
+
+For a series $A$ with constant term $1$, Newton inversion uses
+\[
+ g\leftarrow g(2-Ag),\qquad
+ 1-A\,g(2-Ag)=(1-Ag)^2.
+\]
+The error order doubles in every step. The identity holds in any
+commutative ring and requires no division by $2$. Reversing a monic
+polynomial makes its constant coefficient $1$, so reversed-series
+division computes monic remainders modulo a composite $N$. Padding the
+reversed quotient before reversing it back is essential.
+
+A monic remainder tree propagates $P_B$ down to the linear leaves
+$X-x_i$, whose constant remainders are $P_B(x_i)$. Neither distinct
+evaluation points nor inverses of their differences are required.
+The separate general recovery routine pools block values in a scalar
+product tree. If its gcd is $N$, descent through the products and then
+through a bad block reaches an individual integer below $N$ with proper
+gcd. It returns any proper divisor, which may itself be composite.
+The full mathematical extension, including least-prime descent and
+arbitrary shared intervals, is in \texttt{batch\_proof.tex}.
+
+\paragraph{Bit complexity and its backend assumption.}
+Write $\mathsf M_{\rm int}(s)$ for the actual cost of multiplying $s$-bit
+integers. Product and remainder trees give the classical bound
+\[
+ O\!\left(\mathsf M_{\rm int}\bigl(B(\log N+\log B)\bigr)\log B\right),
+\]
+with linear scalar work and the final gcd. Suitable quasi-linear integer
+multiplication yields $N^{1/4+o(1)}$ bit complexity. This does not assume
+that the concrete Python runtime attains the optimal multiplication bound.
+The supplied implementation uses Python integers and measures their
+actual bounded behavior. It retains explicit coefficient and tree arrays;
+there is no constant-space claim.
+
+\section{Measured complete calls: the factorial batch}
+The fixed dataset has 48 generated semiprimes, eight at each listed bit
+length. Every call receives $N$ alone and returns the smaller prime on
+that promise. The rational method computes the full $G_m(N)$ and returns
+$G_m(N)-1$; trial division stops at its first divisor. All values below are
+milliseconds: the median of eight per-input medians, with five shuffled
+repetitions per input and method.
+\input{factorial_table.tex}
+The batch wins on all eight 40-bit inputs against streamed factorial
+evaluation. The ratio of group medians is $78.7093405/52.8906965=1.48815$.
+It wins on none of those eight against the previous rational evaluator or
+trial division. Thus the measured gain concerns factorial evaluation;
+this prototype does not improve our fastest measured factor recovery.
+\begin{figure}[ht]
+\centering\includegraphics[width=0.91\textwidth]{factorial_benchmark_plot.pdf}
+\caption{Measured fresh calls only; curves connect the six observed cohorts.
+The plot does not extrapolate to larger moduli.}
+\end{figure}
+
+All input-dependent construction, square roots, tree work, tail products,
+gcds, and local disposal are included. Imports, input loading, warmup,
+diagnostics and external answer checks are excluded. Garbage collection
+was disabled uniformly during timing. There is no cache between calls.
+The source and input hashes are recorded, and the kernel was frozen
+before the matched run. These are descriptive single-host observations,
+without confidence intervals or an inferred asymptotic runtime law.
+
+On $N=692150930777$, separate traced Python allocation peaks were
+1,270,148 bytes for the batch, 236 for streaming, 1,188 for rational
+blocks, and 152 for trial division. They are not process resident-set
+measurements. Cold-process startup was not timed.
+
+\section{The shared-tooth identity enters a global collision search}
+For this section let $N=pq$ with distinct primes $p>q$, and let $\alpha$
+be a unit modulo $N$. For $S=aq+bp$,
+\[
+\boxed{\alpha^{aN+b}\equiv\alpha^S\pmod p,}
+\qquad (aN+b)-S=(p-1)(aq-b).
+\]
+Fermat's theorem proves the congruence. This is the established modular
+extension used in the Hittmeir--Harvey line of work \cite{Har20,HH21}.
+It permits many candidate sums to be searched together.
+
+The original shared-tooth identity is
+$S^2-(aq-bp)^2=4abN$. Thus pairs with the same $M=ab$ share a
+discriminant scan. They need not share a modular giant, since its exponent
+also contains the individual coefficients. For example, at $N=35$,
+$M=6$, $C=29$, and $\alpha=2$, the pairs $(6,1)$ and $(3,2)$ give
+giants $4$ and $29$, respectively. Shared discriminants alone do not
+establish a compressed collision family.
+
+\subsection{A public family with proved coverage}
+Choose positive integers $\rho$ and $L$ as the multiplier bound and baby length.
+Suppose small-factor exclusion has established $q\ge\sqrt{N/\rho}$.
+For all positive ordered pairs $ab\le\rho$, put
+\[
+ C_M=\ceil{2\sqrt{MN}},\qquad
+ H_M=\frac{\sqrt N}{4\rho\sqrt M},\qquad
+ J_M=\ceil{H_M/L},\qquad M=ab.
+\]
+Include every triple $(a,b,C_M+tL)$ with $0\le t<J_M$.
+These quantities are functions of public integers. In particular $J_M$
+is the least positive integer with $16\rho^2L^2M J_M^2\ge N$.
+
+\begin{lemma}[Lehman coverage and a charged family size]
+Some pair in this public family satisfies
+\[
+0\le S-2\sqrt{abN}<H_{ab},
+\qquad S=C_{ab}+tL+j,\quad 0\le j<L,\quad 0\le t<J_{ab}.
+\]
+The total number $K$ of triples is at most
+\[
+\boxed{K\le(1+\log\rho)\left(\rho+\frac{\sqrt N}{2L\sqrt\rho}\right).}
+\]
+\end{lemma}
+\begin{proof}
+Put $\xi=q/p$ and $V=\sqrt{p\rho/q}$. Dirichlet approximation supplies
+$1\le D\le V$ and an integer $A$ with
+$|\xi-A/D|<1/(DV)$. The assumed lower bound on $q$ gives $\xi\ge1/V$,
+so $A>0$. Moreover,
+\[
+AD<\xi D^2+D/V\le\rho+1,\qquad
+|Ap-Dq|<p/V=\sqrt{N/\rho}.
+\]
+Hence $AD\le\rho$. Take $(a,b)=(D,A)$. Difference of squares gives
+\[
+S-2\sqrt{abN}=\frac{(aq-bp)^2}{S+2\sqrt{abN}}
+<\frac{\sqrt N}{4\rho\sqrt{ab}}.
+\]
+Since $S$ is integral, $S\ge C_{ab}$ and $S-C_{ab}<H_{ab}$.
+Division by $L$ gives the stated indices. A ceiling center is necessary
+for this exact window formula.
+
+There are at most $\rho(1+\log\rho)$ ordered pairs. Also
+\[
+\sum_{ab\le\rho}(ab)^{-1/2}
+\le2\sqrt\rho\sum_{a\le\rho}a^{-1}
+\le2\sqrt\rho(1+\log\rho).
+\]
+Summing $J_{ab}\le1+\sqrt N/(4\rho L\sqrt{ab})$ proves the bound.
+\end{proof}
+The argument is the classical coverage mechanism, with the formulation
+in \cite[Lemma 3.3]{Har20}. The unknown primes establish existence only;
+the construction enumerates the public family and charges that enumeration.
+
+\subsection{Exact recovery and the order condition}
+More generally suppose a family $(a_i,b_i,C_i)$ covers a true sum as
+$a_iq+b_ip=C_i+h j$, $0\le j<L$, for a common stride $h$.
+Define $\gamma=\alpha^h$, babies $x_j=\gamma^j\pmod N$, and giants
+$y_i=\alpha^{a_iN+b_i-C_i}\pmod N$.
+If the public checks
+\[
+\gcd(\gamma^k-1,N)=1\qquad(1\le k<L)
+\]
+pass, the babies are distinct modulo each unknown prime.
+Identify every global equality $y_i=x_j\pmod N$ and decode its proposed
+$S=C_i+h j$ through $b_iX^2-SX+a_iN=0$, retaining only integral proper
+divisors of $N$. If decoding fails, that matched giant may be removed:
+a true covered giant matching globally would have the unique correct
+index modulo $p$, and would already have decoded successfully.
+All metadata must be retained when giant residues coincide.
+
+Form $F(X)=\prod_{i\ \mathrm{remaining}}(X-y_i)$ and evaluate it at the
+babies. A covered surviving giant ensures that some $F(x_j)$ is divisible
+by $p$. A proper gcd gives a factor immediately. If the gcd equals $N$,
+inspect the constituent differences $x_j-y_i$. At least one has nonunit
+gcd, and none has gcd $N$ because global matches were removed. Thus a
+proper factor is recovered. This extra inspection is needed at most once
+before success and is charged as $O(K)$ gcds.
+
+An arbitrary fixed base does not provide a general order guarantee.
+The earlier large-order theorem quoted in \cite[Lemma 2.5]{HH21}
+required $D\ge N^{2/5}$. A material literature update is
+\cite[Theorem 1.1]{HH26}: for $N\ge3$ and $1\le D<N-1$, the algorithm
+returns a unit of order greater than $D$ or a proper divisor in
+\[
+ O\!\left(\frac{\sqrt D\log D\log N}{\sqrt{\log\log D}}\right)
+\]
+bit operations, with the usual small-argument logarithm convention.
+This is a cited 2026 preprint theorem, not a result first proved here.
+For the covering family above, $h=1$. Choose $D=\max(3,L)$ when
+$D<N-1$, handling the finitely small cases directly. Then
+$\gord_N(\gamma)>L$, so every failed check has proper gcd and
+the checks either factor $N$ or establish the uniqueness used above.
+For a general stride $h$, the corresponding order bound on
+$\gamma=\alpha^h$ needs its own justification; an order bound on
+$\alpha$ alone does not suffice. The cost of setup is included.
+
+For example, $N=35$, $\alpha=2$, $L=7$, and $(a,b,C)=(1,2,13)$ give
+$y=2^{24}\equiv1=x_0\pmod{35}$. The proposed sum $13$ is false, while
+the true sum in the ordering $p=7,q=5$ is $19=C+6$.
+Although $\gord_{35}(2)=12>L$, the prime order $\gord_7(2)=3<L$.
+Deleting this giant without the order checks would lose its valid match.
+The prescribed check $\gcd(2^3-1,35)=7$ resolves the case correctly.
+
+The full construction, setup, and batch costs have scale
+\[
+\widetilde O\left((N/\rho)^{1/4}+\sqrt L
+ +\rho+L+\frac{\sqrt N}{L\sqrt\rho}\right).
+\]
+Choosing $\rho,L\asymp N^{1/5}$ recovers the known one-fifth exponent.
+The sharper logarithmic analysis and residue/lattice refinement give
+\[
+O\left(\frac{N^{1/5}\log^{16/5}N}{(\log\log N)^{3/5}}\right)
+\]
+in \cite{HH21}. No new exponent is claimed here. The companion
+\texttt{collision\_bridge.tex} gives full cost, storage, coverage,
+label-orientation, and exceptional-case details.
+
+\section{A faster primitive: geometric evaluation by one convolution}
+The preceding search evaluates a polynomial on a geometric progression.
+For $F(X)=\sum_{i=0}^{d}f_iX^i$ and a unit $\gamma$, use
+\[
+ji=\binom j2+\binom{-i}2-\binom{j-i}2.
+\]
+It follows exactly that
+\begin{equation}\label{chirp}
+F(\gamma^j)=\gamma^{\binom j2}
+\sum_{i=0}^{d}\left(f_i\gamma^{\binom{-i}2}\right)
+\gamma^{-\binom{j-i}2}.
+\end{equation}
+The sums are consecutive coefficients of a single convolution. Their
+weights are generated by recurrences using $O(d+L)$ modular products.
+Only $\gamma$ is inverted. The identity applies over composite rings and
+allows repeated points, including $\gamma=1$.
+This is the geometric evaluation technique used in the published route
+\cite[Lemma 2.4]{Har20}; our bounded implementation and audit are supplied.
+
+For nonconstant input and nonempty output, the implementation performs
+exactly one packed convolution. Outside it and the two initial binary
+powers, it uses exactly $5d+5L-3$ modular products. It retains $d+L$
+convolution coefficients while charging the full packed product of length
+$2d+L$. No large integer multiplication is treated as free.
+
+\subsection{Measured algebra comparison}
+This is a separate task: the input polynomial is supplied. Four generated
+polynomials per degree were evaluated at the same number of points,
+modulo $692150930777$, with base $2$ and five shuffled repetitions.
+Every evaluation call includes normalization, inversion, power setup,
+point or weight construction, and output construction. Polynomial input
+generation and external comparisons are outside the timer.
+All times below are milliseconds.
+\input{geometric_table.tex}
+At degree $1024$ and $1024$ points, convolution took $6.6363095$ ms,
+against $50.956679$ ms for the generic tree and $119.011945$ ms for
+independent Horner evaluation: ratios $7.67847$ and $17.93345$.
+It won on all four polynomials against both controls at this size.
+At degree $16$, Horner was faster, so the gain is size-dependent.
+These dimensions refer to polynomial degree and point count over a
+40-bit modulus, not to a 1024-bit modulus.
+\begin{figure}[ht]
+\centering\includegraphics[width=0.91\textwidth]{geometric_benchmark_plot.pdf}
+\caption{A separate algebra benchmark. Constructing the collision family
+and its polynomial is not part of the supplied-polynomial input task.}
+\end{figure}
+
+The degree-$1024$ diagnostic uses one packed integer product, 10,269
+scalar modular products including power setup, and a largest packed
+operand of 196,550 bits. Separate peak traced allocations were 470,930
+bytes for convolution, 849,076 for the generic tree, and 50,916 for Horner.
+Geometric counters partition the kernel's scalar counts and must not be
+added to them again. These measured gains apply to evaluation, not to a
+complete factoring implementation whose family construction still costs work.
+
+\FloatBarrier
+\section{Exactly when a residue stride can be raised}
+The residue/lattice refinement in \cite{HH21} uses weighted sums that are
+constant modulo a square stride on a public residue class. A natural
+question is whether the same two primitive coefficients can provide a
+uniform cubic or higher stride. The following classification answers that
+specific question completely, including even moduli.
+
+\begin{theorem}[Uniform reciprocal-linear residues]
+Let $m>1$, $k\ge2$, $\gcd(N\sigma,m)=1$, and let $a,b$ be integers.
+On the class $x\equiv\sigma\pmod m$, interpret
+$F(x)=aNx^{-1}+bx$ modulo $m^k$. Then $F$ is constant on the entire
+class if and only if
+\[
+\boxed{m^{k-2}\mid2b,\qquad
+aN\equiv b\sigma(\sigma+m)\pmod{m^{k-1}}.}
+\]
+Checking the three points $\sigma,\sigma+m,\sigma+2m$ suffices.
+\end{theorem}
+\begin{proof}
+Write $A=b\sigma-aN\sigma^{-1}$ and $x=\sigma+mt$.
+Since $x$ is a unit,
+\[
+x(F(x)-F(\sigma))\equiv Q(t):=mAt+m^2bt^2\pmod{m^k}.
+\]
+The conditions $Q(1)=0$ and $Q(2)-2Q(1)=0$ modulo $m^k$ are exactly
+$m^{k-1}\mid A+mb$ and $m^{k-2}\mid2b$. Multiplying the first by
+$\sigma$ gives the displayed congruence. Conversely,
+\[
+Q(t)=tQ(1)+\binom t2\bigl(Q(2)-2Q(1)\bigr)
+\]
+vanishes for every integer $t$ under those conditions. The binomial
+coefficient is integral; division by $2$ in the modular ring is unnecessary.
+\end{proof}
+
+For odd $m$, the criterion reduces to
+\[
+m^{k-2}\mid a,b,\qquad aN\equiv b\sigma^2\pmod{m^{k-1}}.
+\]
+More generally, for a primitive pair $\gcd(a,b)=1$, a uniform cubic
+stride is impossible for every $m>2$. Indeed $m\mid2b$ forces
+$d=m/\gcd(m,2)$ to divide $b$; the other congruence forces $d\mid a$.
+Primitivity requires $d=1$, hence $m=2$.
+At $m=2,k=3$ there is a real exception: uniformity holds exactly when
+$aN+b\equiv0\pmod4$. For $m=2$ and $k\ge4$, both coefficients would be even.
+
+For a concrete failed lift, take $N=35$, $m=3$, $\sigma=1$, $a=1$, $b=2$:
+\[
+\begin{array}{c|ccc}
+x&1&4&7\\\hline
+F(x)\bmod9&1&1&1\\
+F(x)\bmod27&10&10&19.
+\end{array}
+\]
+Two agreeing values modulo $27$ would falsely suggest a constant class.
+The omitted third value is at a divisor of $35$.
+For the binary exception, $N=3,a=b=1$ gives constant $4$ modulo $8$ on
+every odd $x$.
+
+This theorem concerns a complete residue class, not a sparse selected
+subset or a different expression family. It rules out a free higher
+stride within this model. Any gain from refined subsets, additional
+coefficients, or nonlinear forms needs new coverage and cost arguments.
+The complete companion proof is \texttt{stride\_proof.tex}.
+Its audit checked 105,806 coefficient configurations, including 33,088
+primitive cases excluded at higher strides and 20 primitive binary
+exceptions, in rings of size at most $729$. All checks passed.
+
+\section{A quantitative target beyond the known one-fifth balance}
+Ignoring logarithmic factors, the explicit budget expression is
+\[
+\mathcal C_N(\rho,L)=(N/\rho)^{1/4}+\rho+L
+ +\frac{\sqrt N}{L\sqrt\rho}.
+\]
+If $C=\mathcal C_N(\rho,L)$, then $\rho,L\le C$, so
+\[
+C\ge\frac{\sqrt N}{L\sqrt\rho}
+ \ge\frac{\sqrt N}{C^{3/2}},\qquad C\ge N^{1/5}.
+\]
+Taking $\rho=L=N^{1/5}$ attains $C=4N^{1/5}$.
+This optimizes the displayed budget model; it is not a lower bound on
+factoring or a proof that every upper-bound term is paid on every input.
+Changing only the parameters in this analysis cannot produce a better exponent.
+
+\begin{proposition}[Conditional compression target]
+Suppose, for fixed $0<\theta\le1$, a complete exact procedure handles the
+implicit public collision family in
+\[
+\widetilde O\left(\rho^\theta+L+\frac{\sqrt N}{L\sqrt\rho}\right)
+\]
+bit operations, including construction, metadata, collision checks,
+ambiguous cases, and recovery. Let separately justified base/order setup
+cost $C_{\rm order}(N)$ be included. Then the known small-factor stage
+and coverage theorem give the conditional total bound
+\[
+\boxed{\widetilde O\left(C_{\rm order}(N)
+ +N^{\theta/(4\theta+1)}\right).}
+\]
+\end{proposition}
+\begin{proof}
+Set $\rho=N^{1/(4\theta+1)}$ and
+$L=N^{\theta/(4\theta+1)}$, up to integer rounding.
+Then $(N/\rho)^{1/4}$, $\rho^\theta$, $L$, and
+$\sqrt N/(L\sqrt\rho)$ all have exponent $\theta/(4\theta+1)$.
+The unchanged coverage theorem and assumed exact recovery procedure give
+the result, with setup added rather than hidden.
+\end{proof}
+
+The compression hypothesis is open in this work. For $\theta=1/2$ it
+would require $\rho=N^{1/3}$ and $L=N^{1/6}$, with the complete implicit
+family handled in square-root cost. For the $h=1$ covering family,
+\cite[Theorem 1.1]{HH26} supplies base construction in
+$\widetilde O(\sqrt L)=\widetilde O(N^{1/12})$; the explicit prime-order
+checks cost $\widetilde O(L)$ and are already within the displayed
+budget. Thus the earlier separate order-threshold obstruction is removed
+by this literature update. The complete implicit-family compression and
+recovery procedure remains the unresolved hypothesis. Arbitrary larger
+strides still require an order argument for the powered base itself.
+Explicitly emitting every pair or every dense giant-polynomial
+coefficient already entails order $\rho$ output. The proposed compression
+must avoid that representation or prove a smaller sufficient family.
+Faster evaluation after the full list has been built does not by itself
+meet this stronger hypothesis. See \texttt{frontier\_proposition.tex}.
+
+\section{Validation, cost record, and research status}
+The frozen composite-ring kernel passed 23,022 recorded independent checks:
+6,750 multiplication comparisons, 660 series inversions, 735 monic
+divisions, 5,040 multipoint/tree comparisons, 8,001 factorial residues,
+and additional factorial-gcd, recovery, semiprime, boundary, and
+backtracking checks. These are distinct checks, not 23,022 distinct inputs.
+The geometric primitive passed 321 independent Horner comparisons and
+13 invalid-input cases; all 298 nonconstant nonempty cases used exactly
+one packed product. The separate residue classification audit is recorded
+above. Mathematical proofs establish the general statements; these audits
+verify the bounded implementations and catch rounding and domain mistakes.
+
+\begin{center}
+\begin{tabular}{p{0.23\textwidth}p{0.68\textwidth}}
+\toprule
+Cost item & Treatment\\\midrule
+Persistent input index & None built; no input-specific data retained across calls.\\
+Per-input setup and online work & Timed together in each complete factorial call; both polynomial trees, all products, and gcd are included.\\
+Geometric evaluation input & Coefficients are supplied as the algebra-task input. Building a factoring collision polynomial remains a separate charged obligation.\\
+Verification & Exact algorithmic gcd and acceptance work is included. External known-answer audits are outside the timers.\\
+First answer and amortization & Every measured call rebuilds its input-dependent structures. No amortized index benefit is claimed. Cold-process imports/startup are excluded and unmeasured.\\
+Storage & Actual Python allocation peaks are reported separately. Full process peak RSS was not measured.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The original arithmetic experiments use $N\le2^{40}$, and the geometric kernel also
+requires effective degree plus point count at most $2048$.
+The new factorial implementation does not beat our previous evaluator
+on the reported cohort. The geometric primitive does show a substantial
+measured improvement for its supplied-polynomial task. The public-family
+bridge reaches established deterministic methods; it does not claim a
+new general algorithm. The residue theorem closes a specific proposed
+shortcut, while the compression proposition isolates the unresolved
+family-processing requirement for a stronger exponent after incorporating
+the 2026 order theorem.
+
+For a modulus of magnitude approximately $2^{2048}$, even a leading
+$N^{1/5}$ parameter is about $2^{409.6}$. This is a scale comparison,
+not an extrapolated runtime. A deterministic fixed-power improvement
+alone would not establish a practical advantage over the general number
+field sieve, whose customary complexity estimate is heuristic and
+subexponential \cite{Har20}. Efficient general RSA recovery remains open
+in this work. The next substantive target is implicit family evaluation
+with proved coverage, exception resolution, and full recovery cost. The
+unit-stride order construction can now use the cited 2026 theorem.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{BGS07} A. Bostan, P. Gaudry, and E. Schost,
+\emph{Linear recurrences with polynomial coefficients and application to integer factorization and Cartier--Manin operator},
+SIAM J. Comput. 36 (2007), 1777--1806.
+\url{https://specfun.inria.fr/bostan/publications/BoGaSc07.pdf}.
+\bibitem{CH14} E. Costa and D. Harvey,
+\emph{Faster deterministic integer factorization},
+Math. Comp. 83 (2014), 339--345.
+\url{https://arxiv.org/abs/1201.2116}.
+\bibitem{Har20} D. Harvey,
+\emph{An exponent one-fifth algorithm for deterministic integer factorisation},
+2020 preprint. \url{https://arxiv.org/abs/2010.05450}.
+\bibitem{HH21} D. Harvey and M. Hittmeir,
+\emph{A log-log speedup for exponent one-fifth deterministic integer factorisation},
+2021 preprint. \url{https://arxiv.org/abs/2105.11105}.
+\bibitem{HH26} D. Harvey and M. Hittmeir,
+\emph{Deterministic methods for finding elements of large multiplicative order},
+2026 preprint, version 2, June 5, 2026.
+\url{https://arxiv.org/abs/2601.11131}.
+\end{thebibliography}
+}
+\end{document}

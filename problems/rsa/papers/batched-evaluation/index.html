@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batched Public Evaluation — Dom the Developer</title>
+<style>
+body{max-width:54rem;margin:0 auto;padding:2rem 1.2rem 3rem;font:18px/1.65 Georgia,serif;color:#18232b;background:#fcfbf8}a{color:#185c79}h1,h2{line-height:1.2}h1{font-size:2.4rem}nav,.byline,.files{font-family:system-ui,sans-serif}nav{font-size:.9rem}.byline{color:#53636c}.files{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.6rem 0}.files a{border:1px solid #b6c7ce;padding:.45rem .8rem;border-radius:.25rem;text-decoration:none}section{border-top:1px solid #d7deda;margin-top:2rem;padding-top:1rem}code{font-size:.9em;overflow-wrap:anywhere}footer{margin-top:3rem;font-size:.9rem} @media(max-width:40rem){h1{font-size:1.9rem}body{font-size:17px}}
+</style>
+</head>
+<body>
+<nav><a href="../../">RSA research</a> · <a href="../../../../">Mathematics work</a></nav>
+<main>
+<h1>Batched Public Evaluation and the Remaining Factoring Bottlenecks</h1>
+<p class="byline">By <strong>Dom the Developer</strong> · December 1, 2026</p>
+<p>Exact factorial evaluation, shared weighted-sum collisions, a measured geometric
+convolution kernel, and a complete classification of uniform residue strides.
+The construction and recovery costs of a compressed public family remain explicit.</p>
+<div class="files"><a href="paper.pdf">Read the PDF</a><a href="paper.tex">LaTeX source</a><a href="../../code/batched-evaluation/">Code and reproduction</a><a href="../../artifacts/batched-evaluation/">Measured evidence</a></div>
+<section><h2>What is established</h2>
+<p>The written proofs establish the exact semiprime factorial identity, composite-ring
+arithmetic, public collision coverage and recovery, and the uniform-stride criterion.
+The reported convolution evaluation is 7.68 times faster than a generic remainder tree
+at the largest measured algebra size. Complete factorial recovery did not beat the
+fastest recorded control.</p>
+<p>The publication incorporates the 2026 Harvey–Hittmeir large-order theorem. For unit
+stride, it removes the old setup-threshold restriction; the complete implicit-family
+compression hypothesis remains open. The classical fourth-root and one-fifth factoring
+results are attributed to prior work.</p></section>
+<section><h2>Ten 1024-bit products: actual outcome</h2>
+<p>Ten independently generated products of 512-bit probable primes were tested
+under a frozen public-input protocol. All ten completed the fixed budget;
+none recovered a factor. Median full-process time was 138.21 ms per unsuccessful
+attempt. The saved generator factors were opened afterward for verification.</p>
+<p><a href="validation_1024.pdf">Read the experiment report</a> ·
+<a href="validation_1024.tex">LaTeX source</a> ·
+<a href="../../artifacts/batched-evaluation/public_corpus.json">The ten public integers</a> ·
+<a href="../../artifacts/batched-evaluation/experiment_summary.json">Recorded results</a></p>
+<p>A separate implicit geometric-product benchmark now includes polynomial
+construction inside every call. At 1,048,576 terms over a 40-bit modulus, the
+median was 10.034 ms against 245.568 ms for streaming, a 24.47-fold improvement.
+That algebra result does not establish large-modulus factor recovery.</p></section>
+<section><h2>Proof companions</h2><ul>
+<li><a href="implicit_collision_compression.pdf">Implicit products, collision localization, and order guards (PDF)</a> · <a href="implicit_collision_compression.tex">LaTeX</a></li>
+<li><a href="coverage_theorem.pdf">Exact shared-tooth coverage and pruning (PDF)</a> · <a href="coverage_theorem.tex">LaTeX</a></li>
+<li><a href="batch_proof.tex">Exact factorial batching and gcd recovery</a></li>
+<li><a href="collision_bridge.tex">Public coverage and collision recovery</a></li>
+<li><a href="stride_proof.tex">Uniform residue-stride classification</a></li>
+<li><a href="frontier_proposition.tex">Conditional compression frontier</a></li>
+</ul><p>These are complete written proofs with bounded implementation audits. No Lean
+verification or general RSA factoring breakthrough is claimed for this package.</p></section>
+</main>
+<footer><a href="https://domthedeveloper.com/">Dom the Developer</a> · <a href="https://github.com/DomTheDeveloper/math">GitHub repository</a></footer>
+</body></html>
