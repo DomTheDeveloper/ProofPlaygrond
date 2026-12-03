@@ -317,3 +317,13 @@ and characterize the exact integer sum optimum between sharp-family inputs.
 Each result should keep its finite-input statement, executable witness and
 verification record together. Lowering a conditional model exponent alone
 does not establish a faster general factoring algorithm.
+
+## Further verified comparison and general search
+
+The subsequent [Better status report](BETTER_STATUS.md) records a Lean-proved
+generic rational minimum-search constructor and its midpoint-query bound.
+It also proves the fixed-positive-power obstruction against literal L[1/3]
+and extends polynomial-time transport to every real L exponent with
+0 < alpha <= 1. The existing L[1/3] bridge on main is preserved. The generic
+search correctness obligation listed above is now closed; its full bit-cost
+analysis and the factoring-machine goal remain open.
