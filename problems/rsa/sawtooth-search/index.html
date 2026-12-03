@@ -58,6 +58,18 @@ print([table.index(n) for n in (6, 35, 143, 221)])
 <p>The largest index covers 2,147,450,880 distinct products, each at most 40 bits. General balanced inputs require the prime table to reach their larger factor. By the prime number theorem, covering factors of order √N requires Θ(√N/log N) primes. That cost grows exponentially with the bit length of N. A general inverse also contains exact prime ranks: for any odd prime p, g(2p) starts row π(p) − 1.</p>
 <p><a href="code/sawtooth_inverse.py">Inverse implementation</a> · <a href="code/verify.py">Exhaustive checks</a> · <a href="code/benchmark_inverse.py">Reproduce timings</a></p>
 </section>
+<section aria-labelledby="condensing-the-inverse">
+<h2 id="condensing-the-inverse">Condensing the inverse</h2>
+<p>On a 4,096-bit product with a 2,048-bit smaller factor, an exact lattice calculation recovered the factor with its last 906 bits unknown. The run took 24.07 seconds and received the first 1,142 factor bits as input. A faster continued-fraction calculation handled 681 unknown bits in 0.529 ms median when given the corresponding interval.</p>
+<table><caption>Supplied factor intervals, checked by exact division</caption>
+<thead><tr><th>Product bits</th><th>Unknown bits, dimension 5</th><th>Median time, 3 inputs</th><th>Unknown bits, dimension 9</th><th>Time, 1 input</th></tr></thead>
+<tbody><tr><td>512</td><td>98</td><td>6.9 ms</td><td>109</td><td>0.170 s</td></tr>
+<tr><td>1,024</td><td>200</td><td>18.2 ms</td><td>223</td><td>0.797 s</td></tr>
+<tr><td>2,048</td><td>405</td><td>76.9 ms</td><td>451</td><td>4.49 s</td></tr>
+<tr><td>4,096</td><td>815</td><td>450 ms</td><td>906</td><td>24.07 s</td></tr></tbody></table>
+<p>With only the product and equal factor bit lengths, an exhaustive interval search recovered all 35 smaller test inputs through 64 bits. A scan capped at the first 256 intervals recovered 0 of 72 large inputs. On nine independently generated 4,096-bit products with only the leading prime bit fixed before rejection for length, the median public search range still needed about 2<sup>1137</sup> uniform dimension-9 windows. A modular box filter with period at most the span of a window accepts every full box when it checks the two coordinate ranges and a product congruence alone.</p>
+<p><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/sawtooth-search/code/condensed">Proofs, source code and reproducible benchmarks</a></p>
+</section>
 <h2>The core exact identity</h2>
 <p>For <em>N = pq</em> with distinct primes <em>p &gt; q</em>, and a cut <em>R &gt; √N</em> that does not divide <em>N</em>, let <em>C = ⌊(N−1)/R⌋</em>. Then <em>p &gt; R</em> exactly when <em>q ≤ C</em>. A gcd with the product of candidates through <em>C</em> certifies the answer.</p>
 <h2>What is included</h2>
