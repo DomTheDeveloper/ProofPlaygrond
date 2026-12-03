@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+case ${1:-all} in
+  all) modules="AntiprimeCore AntiprimeProbability Chain DyadicArithmetic OrderArithmetic ArbitraryBudget CoveredGroups FiniteBudgetLaw PublicBounds BudgetThreshold MinimumBudget FirstSuccess EisensteinBudget EisensteinProbe Obstruction CRTWitness HardFamily MomentBound FixedDivisor Pocklington ModPowCert CertifiedWitness WitnessResidues Verified4096 Audit GeneralSieve SieveSelection ModularSieve SumCRT SumLift ExponentSieve DivisorTests BlockSieve RectangleSieve RectanglePolynomial FermatWindow TraceSieve ResidueWindow SumSieve PrimeSumBridge PrimeLift SieveComputability StageConstants SumSieveExample SieveAudit" ;;
+  sieves) modules="AntiprimeProbability GeneralSieve SieveSelection ModularSieve SumCRT SumLift ExponentSieve DivisorTests BlockSieve RectangleSieve RectanglePolynomial FermatWindow TraceSieve ResidueWindow SumSieve PrimeSumBridge PrimeLift SieveComputability StageConstants SumSieveExample SieveAudit" ;;
+  *) echo "Usage: bash verify.sh [all|sieves]" >&2; exit 2 ;;
+esac
 lake env bash -euo pipefail -c '
   lean --version
   proof_output="$PWD/.lake/build/lib/lean"
   mkdir -p "$proof_output"
   export LEAN_PATH="$proof_output:$LEAN_PATH"
-  for module in AntiprimeCore AntiprimeProbability Chain DyadicArithmetic OrderArithmetic ArbitraryBudget CoveredGroups FiniteBudgetLaw PublicBounds BudgetThreshold MinimumBudget FirstSuccess EisensteinBudget EisensteinProbe Obstruction CRTWitness HardFamily MomentBound FixedDivisor Pocklington ModPowCert CertifiedWitness WitnessResidues Verified4096 Audit; do
+  for module in $1; do
     echo "Checking $module.lean"
     lean -j1 -DwarningAsError=true -o "$proof_output/$module.olean" "$module.lean"
   done
-'
+' bash "$modules"

@@ -1,0 +1,318 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[top=.91in,bottom=.87in,left=.91in,right=.91in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{173842}\definecolor{accent}{HTML}{17665D}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+pdftitle={General sieves for semiprime factor recovery},pdfauthor={Dom the Developer}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.39em}
+\setlength{\headheight}{14pt}\pagestyle{fancy}\fancyhf{}
+\lhead{\small\textcolor{ink}{General sieves for semiprime factor recovery}}\rhead{\small Dom the Developer}\cfoot{\small\thepage}
+\newcommand{\Z}{\mathbb Z}\newcommand{\F}{\mathbb F}
+\newcommand{\soft}{\widetilde O}\newcommand{\ph}{\varphi}
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\key}[1]{\smallskip\noindent\textbf{\color{accent}#1.}\enspace}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\begin{document}\thispagestyle{plain}
+{\huge\bfseries\color{ink}General sieves for semiprime\\[2pt] factor recovery}\par
+{\large Dom the Developer}\hfill December 3, 2026\par\smallskip\hrule\smallskip
+\textbf{Abstract.} Given a candidate space, witnesses, and an observation, we classify all sound acceptance rules and characterize when a menu of tests isolates the witnesses. The general selection problem realizes Set Cover. For semiprimes we compute the exact modular factor-pair and sum projections, classify all separating menus of exponent-divisibility tests, and give a constructive criterion for batching candidates supplied as a sum of two sets. With only the product as input, Pollard--Strassen blocks and Fermat midpoints give a deterministic, input-sensitive recovery bound. More restrictive norm-one probes admit both a faster bounded-order evaluation and rigorous families of obstructions. We distinguish a cutoff bound, an operation count, and a measured runtime throughout.
+
+\head{1\quad Three different inputs to a sieve}
+Let $N=pq$, with $q\le p$ prime. A sieve retains candidates using information observable before the factors have been recovered. The output of a recovery algorithm is checked by exact multiplication; every proper nontrivial divisor of this promised input determines the prime pair.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.21\linewidth}>{\raggedright\arraybackslash}p{.33\linewidth}>{\raggedright\arraybackslash}p{.39\linewidth}@{}}
+\toprule
+Available input & What can be determined & Where the work occurs\\
+\midrule
+An observation and explicit witnesses & Every sound rule, including the strongest & Enumerating the witness labels and any requested optional labels\\
+$N$ and a certified cover $A+B$ & A factor when one covered integer shares a prime with $N$ & Batched polynomial evaluation in the lengths of $A,B$\\
+$N$ alone & Both prime factors of every semiprime & Adaptive midpoint and block searches, with a fourth-root worst-case scale\\
+\bottomrule
+\end{tabular}
+\end{center}
+A modular or geometric description can place many candidates in a short formula. Recovery needs a way to evaluate that formula in bulk, or a proof that only a small region remains. The additive-cover theorem gives a setting where both the factor-extraction step and the size of its input are explicit.
+
+Throughout, soft complexity bounds for factoring suppress polynomial factors in $\log N$ and logarithms of the stated list lengths. Coefficients modulo $N$ are stored as residues and integers are processed in binary. The norm-one portions assume distinct odd prime factors. The deterministic block algorithm also covers prime squares and products divisible by two.
+\newpage
+\head{2\quad The family of all sieves for a measurement}
+Let $X$ be a candidate space, $W\subseteq X$ the true witnesses, and
+$h:X\to Y$ the information a test is allowed to observe. A sieve is an
+acceptance set $A\subseteq Y$, acting on candidates by $x\mapsto[h(x)\in A]$.
+It is sound if every witness passes. In a factoring application, $X$ could
+consist of candidate factors, with $W$ the proper prime factors of the given
+product. The choice of $h$ determines the accessible information.
+
+\key{Classification} Put $R=h(W)$. All sound sieves are given,
+without duplication, by
+\[
+                 A=R\cup E,\qquad E\subseteq Y\setminus R.
+\]
+Indeed, soundness is precisely $W\subseteq h^{-1}(A)$, equivalent to
+$h(W)\subseteq A$. For a sound $A$, the inverse parameter is $E=A\setminus R$.
+Thus $R$ is the strongest sound filter, and for finite $Y$ there are exactly
+$2^{|Y|-|R|}$ sound label masks. Restricting $Y$ to $h(X)$ counts distinct
+actions on candidates, removing masks that differ only on unused labels.
+Given an explicit finite witness list, one can compute $R$ by deduplicating
+the observed labels and then enumerate the subsets of its complement.
+Computing $R$ from a succinctly represented $W$ is a separate problem.
+In a factoring problem, constructing that witness list may already require the hidden factors.
+
+The strongest candidate set is $h^{-1}(h(W))$, the union of all measurement
+fibers meeting $W$. Exactness is possible precisely when $W$ is a union of
+whole fibers. If a false candidate and a witness have equal measurement,
+every sound rule keeps them both.
+
+\key{Joint measurements} With arbitrary measurements $h_i$, let
+$H(x)=(h_i(x))_i$. The strongest joint acceptance set is $H(W)$. Independent
+strongest tests instead give the rectangle $\prod_i h_i(W)$. These sets are
+equal precisely when every tuple of individually attainable coordinates can
+be realized by one common witness. If only the candidate outputs $H(X)$
+matter, intersect both acceptance sets with $H(X)$ before comparing them.
+
+Dependence may have unrestricted dimension. In $X=\{0,1\}^d$, let $W$ consist
+of the vectors with at least one $1$, where $d\ge1$. Every pattern on a proper
+subset of coordinates extends to a witness by setting an omitted bit to $1$.
+All sound sieves inspecting a proper coordinate subset therefore accept the
+zero vector, even when every one of these tests is intersected. The full joint
+test rejects it.
+
+\key{Selecting a menu of tests}
+Given a menu $(h_i)_{i\in I}$, associate to each test the set
+$D_i=\{x\in X\setminus W:h_i(x)\notin h_i(W)\}$ of false candidates its
+strongest sound filter excludes. A selection $S\subseteq I$ leaves exactly $W$
+if and only if $\bigcup_{i\in S}D_i=X\setminus W$. Indeed, each false candidate
+must fail at least one selected test, and each witness passes all of them.
+
+Conversely, every finite Set Cover instance occurs with binary measurements
+and a single witness. For universe $U$ and subsets $D_i\subseteq U$, add one
+point $\star$ and let $W=\{\star\}$. Set $h_i(\star)=0$ and
+$h_i(u)=[u\in D_i]$. The strongest sound rule for each test accepts $0$.
+Choosing at most $k$ tests isolates $\star$ precisely when their subsets cover
+$U$. The transformation copies the incidence table and adds one row.
+With an explicit table and witness labels, a proposed selection is checked
+in polynomial time. Thus the general bounded-size selection problem in this
+model is NP-complete by Karp's Set Cover theorem. The reduction uses arbitrary incidence tables. Arithmetic test families can admit additional structure.
+See \cite{karp}.
+\newpage\head{3\quad Modular pairs, sums, and the factor coordinates}
+Fix $m\ge2$ coprime to $N$. The full residue information imposed by the single modular product equation is the set
+\[
+ \mathcal R_m(N)=\{(x,y)\in(\Z/m\Z)^2:xy=N\}.
+\]
+Each coordinate is a unit. The map $x\mapsto(x,Nx^{-1})$ is a bijection from $(\Z/m\Z)^\times$, hence exactly $\ph(m)$ ordered pairs survive. Every unit survives the first-coordinate projection. The result is sharp even for prime factors if only the product residue is observed. By Dirichlet's theorem, each admissible pair of unit residues has distinct prime representatives above any prescribed cutoff. Their product agrees with $N$ modulo $m$. Fixing the full integer $N$ imposes additional information. For coprime moduli $m,k$, the Chinese remainder theorem gives independent local choices and an exact bijection $\mathcal R_{mk}(N)\simeq\mathcal R_m(N)\times\mathcal R_k(N)$.
+
+\key{Projecting to the sum}
+Write $\mathcal S_m(N)=\{x+y:(x,y)\in\mathcal R_m(N)\}$. At an odd prime $\ell\nmid N$, a class $s$ survives precisely when $s^2-4N$ is square in $\F_\ell$, including zero. The coordinates are the roots of $T^2-sT+N$. Apart from a repeated root, the two points in a fiber differ by exchange. The number of repeated-root pairs is the number of solutions of $x^2=N$, namely $1+\leg{N}{\ell}$. Counting the $\ell-1$ ordered pairs therefore gives
+\[
+          |\mathcal S_\ell(N)|=\frac{\ell+\leg{N}{\ell}}{2}.
+\]
+Over a field, two pairs with the same sum and product agree up to exchange, by the factorization $(x-u)(x-v)=0$. Thus every swap-invariant predicate on a fixed-product fiber factors through the sum. Over a composite modulus, distinct local swaps need not give a global swap. For instance $(1,2)$ and $(11,7)$ have the same sum and product modulo $15$.
+
+\key{Even and composite moduli}
+For arbitrary positive $m$ the exact integer criterion, with no unit assumption, is
+\[
+   \exists x:\ m\mid x(s-x)-N
+   \quad\Longleftrightarrow\quad
+   \exists d:\ 4m\mid d^2-(s^2-4N).
+\]
+In the forward direction take $d=2x-s$. Conversely, $d^2\equiv s^2\pmod4$ forces $d$ and $s$ to have the same parity. Substitution of $x=(d+s)/2$ proves divisibility by $m$. CRT gives $\mathcal S_{mk}(N)\simeq\mathcal S_m(N)\times\mathcal S_k(N)$ when $\gcd(m,k)=1$. In particular, for a product of distinct odd primes coprime to $N$, multiply the displayed local counts. These congruences restrict the possible integer $p+q$. An exact integer sum gives the factors as $(s\pm\sqrt{s^2-4N})/2$, provided the verified roots are nontrivial. A residue class alone leaves a lifting problem.
+\key{A product-only calculation}
+For $N=221$, the unknown primes are odd and at least $3$. Their even sum satisfies $30\le s\le76$ by $s^2\ge4N$ and $(p-3)(q-3)\ge0$. The sum filters modulo $3,5,7$ leave precisely $30,60,72$. Modulo $11$ only $30$ survives among the three. Since $30^2-4\cdot221=16$, the roots are $13$ and $17$. The four moduli and the integer bounds require only the product. The local enumerations are checked in \texttt{SumSieveExample.lean}.
+\newpage\head{4\quad All separating families of exponent tests}
+Let a \emph{known, factored} integer $M=\prod_{i=1}^r\ell_i^{k_i}$ be a multiple of an unknown positive order $d$. The divisor model allows every $d\mid M$. A test at $t$ returns whether $d\mid t$, for instance by checking $z^t=1$ in a group. Only $g=\gcd(t,M)$ matters. The unknown and the test become vectors of valuations in the product of chains $\prod_i\{0,\ldots,k_i\}$, and the answer is whether the unknown vector is coordinatewise at most the test vector.
+
+\key{Separation theorem}
+A fixed menu of exponent tests distinguishes \emph{all} divisors of $M$ if and only if it contains, up to equality of their gcd with $M$, every test
+\[
+                    g=M/\ell_i^j,
+             \qquad 1\le i\le r,\quad 1\le j\le k_i.
+\]
+Consequently the unique least set of distinct normalized tests has cardinality $\sum_i k_i$. The empty menu suffices when $M=1$.
+
+To prove necessity, fix coordinate $i$ and level $a<k_i$. Consider the two divisor vectors equal to their maxima off $i$ and equal to $a$ and $a+1$ at $i$. A distinguishing test must accept the smaller vector and reject the larger. Every other threshold coordinate must be maximal, and the $i$th threshold must equal $a$. Its normalized exponent is exactly $M/\ell_i^{k_i-a}$. For sufficiency, these tests expose each coordinate threshold in turn, determining $v_{\ell_i}(d)$ and therefore $d$. Repeated or unnormalized queries add freedom but cannot remove a required normalized query from a fixed separating menu.
+
+This minimum applies to a menu fixed before any answers are seen. Adaptive binary search on each coordinate uses at most $\sum_i\lceil\log_2(k_i+1)\rceil$ such threshold queries along a single path. The model takes $M$ and its prime-power decomposition as input. Arithmetic cost includes the modular powering needed to answer a query. In particular, a recovered divisor vector is a group order; a factoring application must still prove that a discrepancy between local orders can be converted to a proper gcd.
+
+\key{An example}
+For $M=2^3 3^2=72$, the least normalized menu is $36,18,9,24,8$. Each of the first three clips the exponent of two and leaves that of three unrestricted. The remaining tests do the reverse. Each query is forced by an adjacent pair on the upper boundary of the valuation box. This argument classifies a structured test family for which the general Set Cover optimization has an explicit solution.
+\newpage\head{5\quad Turning an additive candidate cover into a factor}
+Let $A,B$ be finite lists of nonnegative integers, all of whose pairwise sums lie in $(0,N)$. These lists are supplied to the algorithm. Write
+\[
+   F_A(T)=\prod_{a\in A}(T+a)\pmod N,\qquad C_b=F_A(b)\pmod N .
+\]
+Compute the residues of all columns by constructing $F_A$ and evaluating it at $B$. For the first column with $g=\gcd(N,C_b)>1$, return $g$ if $g<N$. If $g=N$, scan that column's entries for a nontrivial gcd.
+
+\key{Rectangle theorem}
+This algorithm returns a proper divisor of $N$ if and only if some $a+b$ shares a prime divisor with $N$. A hit in a leaf gives a nonunit column product. Conversely a prime dividing both the column product and $N$ divides some leaf. Even if the product contains all the prime factors of $N$ with multiplicity, every positive leaf is less than $N$, so its gcd with $N$ is proper whenever it exceeds one. These facts justify stopping at the first nonunit column and scanning at most $|A|$ leaves. For $N=35$, the one column with leaves $5,7$ has full gcd, and its first leaf returns $5$.
+
+With monic subproduct and remainder trees, a polynomial of degree $u=|A|$ can be evaluated at $v=|B|$ points in $\soft(u+v)$ coefficient operations under fast polynomial arithmetic. This construction works over $\Z/N\Z$: division by monic polynomials requires no nonunit inversions. In bit complexity the bound is quasi-linear in $u+v$ up to logarithms of the lengths and of $N$, using fast integer arithmetic. A straightforward stored tree uses $O((u+v)\log(2+u+v))$ coefficient slots plus multiplication scratch. Constructing a suitable cover from other input has its own cost.
+
+\key{A window with residue information}
+Suppose a multiple of a hidden prime factor belongs to a certified cover of the form
+\[
+     r+m(t_0+j),\qquad r\in R,\quad 0\le j<K,
+\]
+where $|R|=\rho>0$, $K\ge1$, $m>0$. Require every listed value to be in $(0,N)$. The input contains $R,m,t_0,K$. For $b=\max(1,\lceil\sqrt{K/\rho}\rceil)$ write $j=hb+i$. Take babies $r+m(t_0+i)$ for $0\le i<b$ and giant offsets $mbh$. Process complete blocks and the one shorter last block separately so no padded out-of-window value is required. The total list size is $O(\rho b+\lceil K/b\rceil)=O(\rho+\sqrt{\rho K})$, including the tail. The rectangle theorem gives the same soft evaluation bound and returns the two factors of a semiprime. Here $K$ counts quotient positions per residue. An integer window of $H$ consecutive values has at most $\lceil H/m\rceil+1$ common quotient positions; its partially filled first and last rows can be handled directly.
+\newpage\head{6\quad Deterministic recovery from the product alone}
+For a promised semiprime $N=pq$, $q\le p$, take $b=\lceil N^{1/4}\rceil$. Blocks $jb+1,\ldots,jb+b$, $0\le j<b$, cover every positive integer up to $b^2$. In particular they contain $q$. Evaluate $F(T)=\prod_{i=1}^b(T+i)$ at $T=0,b,\ldots,(b-1)b$ and apply the gcd rule of Section~5. For semiprimes $N>4$, $b^2<N$; the input $4$ splits directly. Thus the algorithm deterministically returns $q,p$. This is the classical Pollard--Strassen method, with $\soft(N^{1/4})$ bit work. If a prime-square input is recognized by an integer square root, its two equal prime factors follow immediately.
+
+\key{Adaptive search}
+For odd primes write
+\[
+   a_*=(p+q)/2,\qquad d=(p-q)/2,\qquad x_0=\lceil\sqrt N\rceil .
+\]
+Fermat's scan tests whether $x^2-N$ is a square at successive $x\ge x_0$. It succeeds by $x=a_*$ because $a_*^2-N=d^2$, giving $a_*-d=q$ and $a_*+d=p$. The number of tests needed is at most
+\[
+  1+a_*-x_0\le 1+\frac{d^2}{a_*+\sqrt N}
+               \le 1+\frac{(p-q)^2}{8\sqrt N}.
+\]
+Run rounds of width $b=1,2,4,\ldots$, capped at $\lceil N^{1/4}\rceil$. In each round cover $b$ new midpoints and run the block algorithm on the prefix $[1,b^2]$, stopping on the first split. The first width with $b^2\ge q$ is $O(\sqrt q)$. The cumulative midpoint windows also reach any prescribed length $T$ in rounds whose maximal width is $O(T)$. The geometric series of preceding costs is bounded by the final scale up to logarithms. A constant-time parity check in the arithmetic model handles $q=2$. The resulting product-only bound, suppressing polynomial bit-length costs, is
+\[
+           \soft\!\left(\min\left\{\sqrt q,
+                        1+\frac{(p-q)^2}{\sqrt N}\right\}\right).
+\]
+The implemented midpoint stage uses a fixed residue table modulo $1155=3\cdot5\cdot7\cdot11$ in the larger rounds. It tests an integer square only if $x^2-N$ is a square modulo $1155$. This preserves the true midpoint and the bound above.
+
+The stages use $\soft(b)$ coefficients of storage at the largest attempted width. For large, well-separated balanced inputs this bound can take exponential time in the input bit length. Harvey and Hittmeir proved the stronger general deterministic bound $O(N^{1/5}\log^{16/5}N/(\log\log N)^{3/5})$ bit operations. Their result is a separate algorithm. The cost here describes the stated adaptive evaluator. See the references on the last page.
+
+\key{Implementation}
+The companion C++ implementation uses GMP integers, packed polynomial convolution, monic remainder trees, and exact gcds. The formal statements allow any evaluator supplying the specified column residues. Thus evaluation by a direct product, the polynomial identities, and candidate recovery can be verified independently.
+\newpage\head{7\quad Bounded local orders on the norm-one groups}
+Fix distinct odd primes $p,q$ and a discriminant $D$ coprime to their product. In the quadratic ring $(\Z/N\Z)[T]/(T^2-D)$ choose a uniformly random norm-one point, obtainable as $w/\bar w$ for a uniform unit $w$. Its two local components are independent and uniform on cyclic groups of orders $m_p=p-\leg{D}{p}$ and $m_q=q-\leg{D}{q}$. Write the public exponent $E=N-\leg{D}{N}=2^s v$, with $v$ odd. Check for identity on exactly one side at $v,2v,\ldots,E$. The symbol with denominator $N$ is the Jacobi symbol.
+
+Putting $g=\gcd(m_p,m_q)$ gives $\gcd(E,m_p)=\gcd(E,m_q)=g$. Thus the local orders of $z^E$ divide the coprime reduced orders $m_p/g,m_q/g$. For $D=-3$, when $3\nmid N$ both signed local orders are divisible by six. The smaller-prime side then has reduced order at most $L=\lfloor(\lfloor\sqrt N\rfloor+1)/6\rfloor$. With preliminary checks for $3\mid N$ and $N+1$ square, the earlier probability theorem guarantees success at least $3/4$ at this covering budget. We now give a different evaluation of the residual stage for this bounded-order situation.
+\key{Trace grid}
+Write $z$ for the point after the public exponent; its local orders $u_1,u_2$ are coprime.
+At residual entry test the identity at both
+components; a proper gcd splits and two identities finish the trial.
+Suppose $\min(u_1,u_2)\le L$ and $m=\lceil\sqrt L\rceil\ge1$.
+For $t_k=z^k+z^{-k}$, a scalar modulo $N$, use
+$t_0=2$ and $t_{k+1}=t_1t_k-t_{k-1}$ to tabulate the baby traces,
+then the same recurrence with $t_m$ to obtain the giant traces.
+Evaluate the monic polynomial $F(X)=\prod_{0\le i<m}(X-t_i)$ at
+$t_m,t_{2m},\ldots,t_{m^2}$ by a product and remainder tree.
+
+At least one row product is a nonunit: every $1\le d\le m^2$ is $jm-i$
+for some $1\le j\le m$, $0\le i<m$, so the smaller local order gives a
+collision. Scan a single nonunit row to find any nonunit difference.
+For nonzero field elements $a,b$, the identity
+$(a+a^{-1}-b-b^{-1})ab=(a-b)(ab-1)$ shows that equality of traces
+means equality or inverse equality. This also holds in the split torus,
+using either coordinate. Thus a local order divides one of the positive
+integers $T_-=jm-i$ and $T_+=jm+i$. Test $\gcd(N,t_T-2)$ for both;
+the trace of a local unit equals two exactly at the identity.
+A proper gcd splits. If the original difference is a proper gcd, it already supplies the factor. If that difference vanishes at both primes, the two sign tests supply a nonunit gcd. A gcd equal to $N$ means both local orders divide $T$.
+Factor this auxiliary integer and apply its prime factors successively
+from exponent one. The nontrivial coprime orders cannot first die at the same
+prime step, so some checkpoint has a proper gcd. Here $T\le m^2+m$,
+and trial division costs $O(m)$ divisions of $O(\log L)$-bit integers.
+
+The algorithm forms $O(m)$ traces and gcds. It scans at most $m$ leaves of a nonunit row.
+Fast monic product and remainder trees use $O(M(m)\log m)$ coefficient
+operations with a standard fast polynomial arithmetic bound $M(m)$.
+At the universal $D=-3$ budget $L=\lfloor(\lfloor\sqrt N\rfloor+1)/6\rfloor$,
+one local order is at most $L$. Thus this stage preserves the three-quarter
+guarantee, with $\widetilde O(N^{1/4})$ bit work per probe at that public width.
+An arbitrary grouped stage may cover a larger order merely because it divides
+$\operatorname{lcm}(1,\ldots,L)$; that condition alone does not imply grid
+coverage at the same $L$.
+\newpage\head{8\quad Why the stage cutoff can be large}
+The cost to evaluate a condition and the size of a cutoff sufficient to make that condition likely to split are different quantities. We prove a fixed-power lower bound for the usual stage consisting of the dyadic prefix and cumulative prime-power blocks, each prime power at most $L$. This obstruction holds uniformly over the choice of coprime discriminant.
+Fix $1<c<\sqrt2$. Write $I=(X,cX]$, let $H$ be the number of primes in $I$, and write $P^+(m)$ for the largest prime factor of $m>1$. There are constants $\gamma>0$, $d>0$, and $C_0,C_1>0$ with the following property. At each sufficiently large bit width $n$, take $X=2^{(n-1)/2}$. At least $dH^2$ distinct products $N=pq$ of primes in $I$ miss the preliminary tests by $3$ and by squareness of $N+1$. Simultaneously for every quadratic discriminant coprime to $N$ and every stage cutoff $L\le C_0 N^{1/4+\gamma}$, their uniform norm-one checkpoint success probability obeys
+\[
+                         P_L\le C_1 N^{-1/4-\gamma}.
+\]
+All constants are fixed before $X$ tends to infinity.
+
+\key{Logarithmic mass above the square root}
+Set $Y=(cX+1)^{1/2}$. For each sign $\sigma\in\{-1,1\}$,
+\[
+ \sum_{\substack{r\in I\\r\ \mathrm{prime}}}
+       \ \sum_{\substack{\ell\mid r+\sigma\\ \ell>Y,\ \ell\ \mathrm{prime}}}
+             \log\ell=(1/2+o(1))H\log X.                              \tag{A}
+\]
+Here the inner sum has at most one term, since $r+\sigma\le cX+1$. To verify (A), choose $Y_0=X^{1/2}/(\log X)^B$ with $B$ large enough for the prime-counting form of Bombieri--Vinogradov at error exponent $5$ and both endpoints of $I$. For each $d=\ell^j\le Y_0$ count primes in the reduced class $-\sigma\bmod d$. Summation with weights $\log\ell$ gives
+\[
+ \sum_{\ell^j\le Y_0}\log\ell\,\#\{r\in I\text{ prime}:\ell^j\mid r+\sigma\}
+       = H(\log Y_0+O(1))+O_c(X/\log^4 X).
+\]
+Indeed each prime power is a single modulus, the largest weight is $O(\log X)$, and the modulus-one error permits replacing the logarithmic-integral main term by $H$. Mertens' estimate and the convergence of the higher-power correction give $\sum_{\ell^j\le Y_0}\log\ell/\varphi(\ell^j)=\log Y_0+O(1)$. For $j\ge2$ and $\ell^j>Y_0$ the total omitted weight, even on counting all integers in the relevant classes, is
+\[
+ O_c\!\left(XY_0^{-1/4}\sum_{\ell,\ j\ge2}\frac{\log\ell}{\ell^{3j/4}}
+                +\sqrt X(\log X)^2\right)=o(H).
+\]
+This uses $1/\ell^j\le Y_0^{-1/4}/\ell^{3j/4}$ and the bound $O_c(\sqrt X\log X)$ on the number of higher powers up to $cX+1$.
+
+For first powers $Y_0<\ell\le Y$, Brun--Titchmarsh gives
+$\pi(cX;\ell,-\sigma)\le 2cX/((\ell-1)\log(cX/\ell))$. Their contribution is $O_c(H\log\log X)$ by $\sum_{\ell\le t}\log\ell/\ell=\log t+O(1)$. Subtracting these small-prime contributions from $\sum_r\log(r+\sigma)=H(\log X+O_c(1))$ proves (A).
+
+\newpage\head{9\quad Positive density above the fourth-root exponent}\key{A strict gain from one shift}
+Ding's published upper bound for the minus shift states, for $8/9\le u<1$,
+\[
+ \limsup_{x\to\infty}\frac{\#\{r\le x\text{ prime}: P^+(r-1)\ge r^u\}}{\pi(x)}
+                       \le 8(1/u-1).
+\]
+Choose a fixed $\varepsilon>0$ so small that $u=1-2\varepsilon\ge8/9$ and
+$c\,8(1/u-1)/(c-1)<1/4$. Let $V$ count the primes $r\in I$ with $P^+(r-1)>X^{1-\varepsilon}$. Since $(cX)^u<X^{1-\varepsilon}$ eventually, the prime number theorem and Ding's bound give $\limsup V/H<1/4$.
+
+Let $h_\sigma$ denote the fraction of primes $r$ in $I$ with $P^+(r+\sigma)>Y$. For the minus shift the summands in (A) are at most $(1-\varepsilon)\log X$, except on the $V$ exceptional primes where they are at most $\log(cX+1)$. For the plus shift the latter bound holds everywhere. Consequently
+\[
+ \liminf h_{-1}\ge\frac{1/2-\varepsilon/4}{1-\varepsilon}
+   =\frac12+\frac{\varepsilon}{4(1-\varepsilon)},\qquad
+ \liminf h_{+1}\ge\frac12.
+\]
+There is enough positive excess above a total of one to raise the threshold for both shifts. For $0<\delta<1/4$ and $y=X^{1/2+\delta}$, the fraction lost for each shift is at most
+\[
+ \frac1H\sum_{Y<\ell\le y}\pi(cX;\ell,-\sigma)
+   \le \frac{2c}{(c-1)(1/2-\delta)}\log(1+2\delta)+o(1),
+\]
+where $\ell$ runs over primes. This follows from Brun--Titchmarsh and the prime reciprocal sum on this band. The bound tends to zero with $\delta$. Fix $\delta>0$ so small that twice its limiting bound is strictly below the excess. Inclusion--exclusion now gives $\gg_c H$ primes $r\in I$ for which \emph{both} neighbors have a prime factor exceeding $y$.
+
+\key{From primes to hard products}
+For any one of these primes $p$, only $O_c(1)$ primes $\ell>y$ divide $p^2-1$. Discard $q\equiv\pm1\bmod\ell$ for these $\ell$ and discard $q=p,p\pm2$. This removes $O_c(X/y+1)=o(H)$ candidates. Consequently $\gg_c H^2$ distinct products have a private prime divisor above $y$ in each of $p-1,p+1,q-1,q+1$. Here private means that it divides neither neighbor of the opposite prime. Unique factorization identifies each product with its unordered pair.
+
+For clarity about the link to the probe, fix either signed local order $m_p=p\pm1$, $m_q=q\pm1$. Write $g=\gcd(m_p,m_q)$ and $a=m_p/g$, $b=m_q/g$. With $L\le y$, the stage product $K=\operatorname{lcm}(1,\ldots,L)$ omits a private prime in each reduced order. Hence $\gcd(a,K)/a<1/y$ and $\gcd(b,K)/b<1/y$. A checkpoint split requires one of the two residual components to be the identity by the end of the schedule, even when an earlier dyadic checkpoint first separated the pair. The two end-identity probabilities are the displayed gcd ratios, so a union bound gives $P_L<2/y$. The excluded twins are exactly the distinct semiprimes for which $N+1$ is square. For our width window, $2^{n-1}<N\le c^2 2^{n-1}<2^n$, and $y$ is within fixed multiplicative factors of $N^{1/4+\delta/2}$. Taking $\gamma=\delta/2$ proves the assertion. This is a bound on prime-power cutoffs for this probe family. The first applicable bit width and the density constant are existential.
+
+\newpage\head{10\quad An explicit exponent on an unbounded sequence}
+Ping Xi's Theorem~1.2 proves that a positive lower proportion of all primes $r$ have $P^+(r-1),P^+(r+1)>r^{19/36}$. This gives the numerical stage exponent $19/72$ on an unbounded sequence of balanced products. If the global lower proportion is $d_0>0$, choose a fixed $0<t<d_0/4$. Then $[tX,X]$ contains $\gg X/\log X$ such primes by the prime number theorem. Divide the interval into a bounded number of bins of ratio at most $c$. One bin contains $\gg X/\log X$ of the primes. In that bin repeat the private-divisor deletion with $y=(tX)^{19/36}/2$. It loses only $O(X/y+1)$ partners per prime and gives $P_L<2/y$ for all coprime discriminants and $L\le y$. Since $N$ is comparable to $X^2$, the stated exponent follows. Xi's theorem states a global proportion. The fixed-width conclusion above uses the separate interval argument.
+
+\bigskip
+\key{What the exponents measure}
+For every sufficiently large width the preceding interval proof gives a positive proportion of obstructing balanced pairs for some fixed exponent $1/4+\gamma$. The numerical exponent $19/72$ is obtained along an unbounded sequence, with no assertion about every width from Xi's global result. Once a private divisor survives in each reduced order, the finite-checkpoint upper bound follows for every discriminant. The cutoff may be much larger than an efficient batched evaluator's number of arithmetic operations. None of these cutoff estimates gives a runtime lower bound for general factoring.
+
+\key{An explicit gain at every sufficiently large width}
+Take $c=7/5$, $\varepsilon=1/250$, and $\delta=1/65536$ in Section~9. The exceptional fraction is bounded in the limit by $7/31<1/4$, giving an excess of at least $1/996$. By $\log(1+2\delta)\le2\delta$, the two band losses together have limiting upper bound $56/65534<1/996$. Thus the every-width stage exponent can be taken to be $1/4+1/131072$ for this fixed interval. The Lean file \texttt{StageConstants.lean} checks these rational inequalities.
+
+\bigskip\key{Two certified 4,096-bit recovery controls}
+The C++ trace probe and a direct grouped reference agreed on 58,464 specified draws over 406 small products at the public budget. A second sweep added 4,750 draws at grid width 64, including 194 cases resolved through a common multiple. All 63,214 outcomes agreed.
+
+The close-factor control sends only its 4,096-bit product $N$ to the adaptive executable. The two 2,048-bit primes differ by a 1,011-bit integer. The first midpoint $a=\lceil\sqrt N\rceil$ gives $a^2-N=b^2$ and hence the factors $a-b,a+b$. One run took $0.000177$ seconds inside the solver, with one square test and no block gcds. The independent verifier uses Pocklington certificates for both factors.
+
+The sparse-support control uses a different 4,096-bit product and supplies the fixed family of possible factor values
+\[
+ \left\{3\cdot2^{2046}+2^i+2^j+1:
+        1025\le i\le1152,\quad 1200\le j\le1327\right\}.
+\]
+Each of the 128 row offsets is $3\cdot2^{2046}+2^i$. Each of the 128 column offsets is $2^j+1$. The executable receives $N$ and these two lists, with both support indices left unknown. It recovered two 2,048-bit primes on column gcd 94, with no within-column scan, in $0.0966$ seconds. The verifier independently checks both primes using the known power of two dividing each predecessor. The support family contains 16,384 sums and expresses additional input information about this deliberately constructed product. Both reported times exclude file parsing and independent certificate verification.
+\newpage\head{11\quad Formal scope and paths forward}
+The Lean development proves the image description and enumeration of all sound rules for a given observation, exact fusion criteria, the binary Set Cover embedding, the modular projections, the computability result below, and the canonical exponent-test classification. Its constructive recovery theorems require exact column residues. They prove the existence and soundness of a returned divisor, including the case in which a product gcd equals the whole input. The trace arguments use the local fields, trace collisions and coprime local orders. The analytic number theory in Sections~8--10 and the bit-complexity estimates are paper arguments.
+
+The finite executable and the Lean specification play different roles. Arithmetic tests compare the batched evaluator against direct integer residues. Exact multiplication checks each returned pair. General prospective cover construction remains the costly step in many applications. To obtain fast general recovery from $N$ using a rectangle, one needs to produce its two lists inexpensively, prove a hit, and bound their total length. To use incomplete observations, one must show that their intersections retain a common witness and leave a feasible number of alternatives. The high-dimensional example in Section~2 shows why pairwise or even all proper-coordinate checks alone cannot supply that implication.
+
+There is also a computability boundary if an arbitrary program is allowed as the observation rule. From a program $P$ and input $x$, construct the total test that accepts $t\in\mathbb N$ exactly when $P(x)$ has not halted in its first $t$ steps. Declare every natural number to be a witness. The test is sound exactly when $P(x)$ never halts. For any fixed input, even these bounded simulations have a set of sound program codes that is co-recursively enumerable and is not recursively enumerable. A failing bounded simulation supplies a finite certificate of unsoundness. Finite-table enumeration in Section~2 has an explicit finite domain.
+
+\key{Open direction}
+Find a product-only, efficiently constructible cover whose list-size bound improves the existing deterministic factoring exponent, or whose improvement can be proved for a clearly specified infinite family. Progress on this question should charge the cost of generating and certifying the cover as well as the subsequent multipoint evaluation.
+
+\small
+\begin{thebibliography}{9}\raggedright
+\bibitem{karp} R. M. Karp, \emph{Reducibility among combinatorial problems}, in Complexity of Computer Computations, 1972, 85--103. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
+\bibitem{costa} E. Costa and D. Harvey, \emph{Faster deterministic integer factorization}, Mathematics of Computation \textbf{83} (2014), 339--345. \href{https://doi.org/10.1090/S0025-5718-2013-02707-X}{doi:10.1090/S0025-5718-2013-02707-X}.
+\bibitem{harvey} D. Harvey and M. Hittmeir, \emph{A log-log speedup for exponent one-fifth deterministic integer factorisation}, Mathematics of Computation \textbf{91} (2022). \href{https://doi.org/10.1090/mcom/3708}{doi:10.1090/mcom/3708}.
+\bibitem{comp} Dom the Developer, \emph{The first covering budget for quadratic norm-one splitting} (2026). \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/antiprime-budget-threshold}{Paper and verification material}.
+\bibitem{bomb} E. Bombieri, \emph{On the large sieve}, Mathematika \textbf{12} (1965), 201--225. \href{https://doi.org/10.1112/S0025579300005313}{doi:10.1112/S0025579300005313}. For the $\pi$-form see \href{https://pub.math.leidenuniv.nl/~evertsejh/Chapter\%2012.pdf}{Mastermath, Theorem 12.1.2}.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan, \emph{The large sieve}, Mathematika \textbf{20} (1973), 119--134. \href{https://doi.org/10.1112/S0025579300004708}{doi:10.1112/S0025579300004708}.
+\bibitem{ding} Y. Ding, \emph{On a conjecture on shifted primes with large prime factors, II}, Bulletin of the Australian Mathematical Society \textbf{111} (2025), 48--55. \href{https://doi.org/10.1017/S0004972724000534}{doi:10.1017/S0004972724000534}.
+\bibitem{xi} P. Xi, \emph{How strong can primes be}, Acta Arithmetica \textbf{179} (2017), 363--373. \href{https://doi.org/10.4064/aa8578-5-2017}{doi:10.4064/aa8578-5-2017}.
+\end{thebibliography}
+\end{document}

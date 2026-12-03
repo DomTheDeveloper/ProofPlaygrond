@@ -46,6 +46,14 @@ The [follow-up paper](../../../papers/antiprime-budget-threshold/paper.pdf) prov
 
 The paper uses Bombieri–Vinogradov and Mertens’ theorem to quantify the obstruction at each sufficiently large bit width. Those analytic estimates are proved on paper. A separate [4,096-bit certificate](../../../papers/antiprime-budget-threshold/obstruction_4096.json) and [standalone verifier](../../../papers/antiprime-budget-threshold/verify_4096.py) independently reproduce the same finite example. Lean checks its 16 modular conditions using binary modular exponentiation. The final probability theorem has no primality-oracle hypotheses. Run `python3 verify_4096.py` and `python3 check_examples.py` from the follow-up paper's directory.
 
+## General sieves for semiprime factor recovery
+
+The [paper](../../../papers/general-sieves/paper.pdf) uses this same project. The full replay below checks the observation and Set Cover results, modular sum and CRT theorems, exponent-test classification, batched gcd extraction, Fermat windows and trace identities. [GeneralSieve.lean](GeneralSieve.lean) gives the complete sound-rule enumeration. [RectangleSieve.lean](RectangleSieve.lean) proves when an additive candidate cover returns a proper factor, including a column whose gcd is N.
+
+After the dependency cache is installed, run `bash verify.sh sieves` for the focused replay and [axiom report](SieveAudit.lean).
+
+The [C++ replay and 4,096-bit controls](../../../papers/general-sieves/README.md) include both product-only recovery and searches with explicit side information. For the window example, the supplied residue 1 modulo 6 over [7,44] exposes 13 as a factor of 221.
+
 ## Verify
 
 The project pins Lean 4.35.0 and mathlib at commit 56a005855ea17e0b0958f73ec801ae140b0a1679. With elan and Lake installed, run these commands from the project directory.
