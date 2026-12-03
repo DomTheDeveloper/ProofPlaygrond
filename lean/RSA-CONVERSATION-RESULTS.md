@@ -2,7 +2,7 @@
 
 By **Dom the Developer**
 
-Five modules add 61 public theorems to the master entry point. The recovered conversations asked how much a partially visible product reveals about missing factor bits, when a sawtooth comparison first fails, and how many exponent XOR words fit a public sum. Historical conversation coverage remains incomplete. This crosswalk uses the available conversation attachments, papers and repository sources. [Master imports](Master.lean) · [Earlier results](RESULTS.md)
+Five modules add 61 public theorems to the master entry point. The recovered conversations asked how much a partially visible product reveals about missing factor bits, when a sawtooth comparison first fails, and how many exponent XOR words fit a public sum. Historical conversation coverage remains incomplete. This crosswalk uses the available conversation attachments, papers and repository sources. [Master imports](Master.lean) · [Earlier results](RESULTS.md) · [Parent claim register and corpus](CONVERSATION-CLAIMS.md)
 
 ## New proofs
 

@@ -7,6 +7,11 @@ import Research.AtlasRecurrences
 import Research.OEISQuadraticProducts
 import Research.PnScaling
 import Research.PnCosts
+import Research.CarrySupport
+import Research.SawtoothPathAgreement
+import Research.PrefixAmbiguity
+import Research.PrimeBitCompletion
+import Research.BitCompletionDecoder
 import Research.ConstantFloors
 import Research.Hilo
 import Research.Bitmaps
@@ -21,17 +26,13 @@ import better
 import Research.ContractionCover
 import Research.ContractionBoundary
 import Research.ContractionThreshold
+import RSA.LambertCoefficient
 import RSA.SharedCoordinateSpectrum
 import Reverse.FixedGapBitWindow
 import Research.ResidualCompletion
 import Research.HiloOptimality
 import Research.PnPrefixOrder
 import Research.SquareCollisionQuestion
-import Research.CarrySupport
-import Research.SawtoothPathAgreement
-import Research.PrefixAmbiguity
-import Research.PrimeBitCompletion
-import Research.BitCompletionDecoder
 
 /-!
 # Master proof and efficiency-question entry point
