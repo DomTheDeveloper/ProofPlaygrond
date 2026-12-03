@@ -1,0 +1,144 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.90in,top=0.84in,bottom=0.84in]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{183C49}
+\definecolor{accent}{HTML}{17665D}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+ pdftitle={Sharp success bounds for quadratic norm-one splitting of semiprimes},
+ pdfauthor={Dom the Developer}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.36em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\textcolor{ink}{Quadratic norm-one splitting of semiprimes}}
+\rhead{\small Dom the Developer}\cfoot{\small\thepage}
+\newcommand{\sect}[1]{\section*{\color{ink}#1}}
+\newcommand{\claim}[1]{\smallskip\noindent\textbf{\color{accent}#1.}\enspace}
+\newcommand{\F}{\mathbb F}\newcommand{\Z}{\mathbb Z}
+\newcommand{\leg}[2]{\bigl(\frac{#1}{#2}\bigr)}
+\newcommand{\Psu}{P_{\mathrm{split}}}
+\begin{document}\thispagestyle{plain}
+{\huge\bfseries\color{ink} Sharp success bounds for quadratic\\[2pt] norm-one splitting of semiprimes}\par
+{\large Dom the Developer}\hfill December 3, 2026\par
+\medskip\hrule\smallskip
+\textbf{Abstract.} A public exponent on a quadratic norm-one group removes the common divisor of its two hidden local orders. We compute the exact probability that the resulting probe finds a factor of an odd squarefree semiprime, for any prime-power stage budget. On products $s(2s-3)$ with both factors prime and $s\equiv7\bmod8$, a uniform probe succeeds with probability exactly $3/4$. For every $N<2^{2h}$ in the domain, a budget of $2^{h-1}$ guarantees at least $3/4$ success with two independent probes. Checking whether $N+1$ is a square first gives the same bound with one probe. Two 16-bit examples attain these bounds. The budget grows exponentially in the bit length.
+
+\sect{1\quad The splitting experiment}
+Let $N=pq$ with distinct odd primes $q<p$. Fix an integer $D$ coprime to $N$. Work in
+\[
+ R=(\Z/N\Z)[T]/(T^2-D),\qquad \overline{x+yT}=x-yT .
+\]
+For a uniform unit $w\in R^\times$, put $z=w/\overline w$. Then $\overline z=z^{-1}$. A power $z^k=x+yT$ yields a factor precisely when it equals $1$ in exactly one prime component. The integer $\gcd(N,x-1,y)$ recovers that prime. This test requires only $N$ and the two coordinates.
+
+Let $J=\leg{D}{N}$ be the Jacobi symbol and write $E=N-J=2^s u$ with $u$ odd. Fix a nonnegative integer budget $L$. The probe has two parts.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Test the powers with exponents $u,2u,\ldots,2^s u=E$.
+\item Starting from $z^E$, for each prime $\ell\le L$ in turn, raise the current element to the largest power of $\ell$ at most $L$, and test it. The product of these prime powers is $K=\operatorname{lcm}(1,\ldots,L)$, with $K=1$ for $L<2$.
+\end{enumerate}
+A proper gcd ends the probe. Once both components are the identity, all subsequent powers remain the identity. The initial probability model uses a uniformly sampled norm-one element. Section~3 also counts early gcds obtained during sampling.
+
+Williams' $p+1$ factoring method and Suwa's treatment of Lucas tests supply the classical quadratic-group setting \cite{williams,suwa}. Arnault counts parameter pairs $(P,Q)$ for which a composite passes a strong Lucas test \cite{arnault}. Here the discriminant is fixed, the sample is a norm-one group element, and success requires that a tested gcd return a proper factor. A compositeness witness alone does not meet that success criterion.
+\newpage
+\sect{2\quad The exact finite-budget law}
+For $r\in\{p,q\}$ set $\epsilon_r=\leg{D}{r}\in\{1,-1\}$ and $m_r=r-\epsilon_r$. Over $\F_r$, the quadratic algebra splits as $\F_r\times\F_r$ if $\epsilon_r=1$. Conjugation swaps the coordinates and the norm-one group consists of $(v,v^{-1})$, a cyclic group of order $r-1$. If $\epsilon_r=-1$, the algebra is $\F_{r^2}$. Conjugation is $v\mapsto v^r$, and the kernel of $v\mapsto v^{r+1}$ is cyclic of order $r+1$. In both cases $w\mapsto w/\bar w$ maps units onto the norm-one group. In the split case the first coordinate is the ratio of the two input coordinates. In the field case the image has order $(r^2-1)/(r-1)=r+1$. Equal homomorphism fibers give uniform local samples. The Chinese remainder theorem makes the two samples independent.
+
+Put
+\[
+ g=\gcd(m_p,m_q),\qquad a=m_p/g,\qquad b=m_q/g,\qquad e=v_2(g).
+\]
+Both local orders are even, hence $e\ge1$. The public exponent $E=pq-\epsilon_p\epsilon_q$ satisfies $E\equiv\epsilon_p(q-\epsilon_q)\pmod{m_p}$. Consequently $\gcd(E,m_p)=\gcd(E,m_q)=g$. Exponentiation by $E$ in either cyclic group has kernel of order $g$. Its two independent images are uniform in cyclic groups of coprime orders $a,b$.
+
+\claim{Theorem 1} Set $A=\gcd(a,K)$, $B=\gcd(b,K)$ and $c_e=(1+2/4^e)/3$. The probability of finding a factor is
+\begin{equation}
+ \boxed{\displaystyle \Psu=1-\frac{(a-A)(b-B)+c_e}{ab}.} \label{eq:law}
+\end{equation}
+\textit{Proof.} A residual element of order dividing $K$ has reached the identity by the last checkpoint. Exactly $A$ and $B$ elements have this property in the two residual groups. If both survive $K$, every checkpoint misses, with probability $(a-A)(b-B)/(ab)$. If exactly one is the identity at $E$, that checkpoint succeeds. If both are nonidentity at $E$ and one first dies later, the other cannot first die at the same step. Otherwise a single prime-power block would have killed two nonidentity elements of coprime orders. Testing after each block is essential here.
+
+It remains to consider the event that both are already the identity at $E$, of probability $1/(ab)$. Conditional on this event the original elements are independent uniforms in the kernels of order $g$. Their odd parts die at $u$, since $g\mid E$. Their first dyadic identity checkpoints coincide exactly when their 2-primary orders coincide. In a cyclic group of order $2^e$ the exact order layers have sizes $1,1,2,\ldots,2^{e-1}$. Their tie probability is
+\[
+ \frac{1+\sum_{j=1}^{e}4^{j-1}}{4^e}=\frac{1+2/4^e}{3}=c_e.
+\]
+The two failure events are disjoint, proving \eqref{eq:law}. \hfill$\square$
+
+\newpage
+\sect{3\quad When three quarters is exact}
+If $a\mid K$ or $b\mid K$, call the budget \emph{covering}. Equation \eqref{eq:law} simplifies to $\Psu=1-c_e/(ab)$. Since $c_e\le1/2$, for $ab\ge2$ this is at least $3/4$. Equality holds exactly at $ab=2$ and $e=1$. At $ab=2$, the exact rate is $5/6-1/(3\cdot4^e)$, increasing strictly with $e$.
+
+\claim{Theorem 2} Suppose $s\equiv7\pmod8$ and $s,t=2s-3$ are both prime. For $N=st$ and $D=2$, every budget gives $\Psu=3/4$. For any fixed norm-one element in the $s$ component, the same fraction of choices of the $t$ component succeeds.
+
+\textit{Proof.} Write $s=2m+1$, with $m$ odd. The supplementary law of quadratic reciprocity gives $\leg2s=1$ and $\leg2t=-1$ since $t\equiv3\pmod8$. The local orders are $2m$ and $4m$, and $E=N+1=2m(4m+1)$ has exactly one factor of 2. Let $i$ and $j$ be the independent uniform generator indices modulo $2m$ and $4m$. At $E/2$ the identities are detected by $2\mid i$ and $4\mid j$, respectively. At $E$ the left component is always the identity, and the right is the identity exactly when $2\mid j$. Both tests miss precisely when
+\[
+                         j\equiv2i\pmod4.
+\]
+For every fixed $i$, precisely $m$ of the $4m$ values of $j$ miss. Both components are then the identity at $E$. This proves the assertion for every $L$. \hfill$\square$
+
+For $r$ independent probes the success probability is $1-4^{-r}$. With eight probes it is $65{,}535/65{,}536$. The theorem applies at every width for which the stated prime pair exists.
+
+\claim{Counting early gcds} One can draw $w=x+yT$ from all of $R$ and compute $\gcd(N,x^2-Dy^2)$. A proper gcd is an immediate success. A gcd of $N$ discards the draw. A gcd of one gives the uniform unit experiment. For the family of Theorem 2 let $U$ count draws with two local units and $V$ draws with exactly one local unit. There are $(s-1)^2$ units on the split side and $t^2-1$ on the field side, giving
+\[
+ U=(s-1)^2(t^2-1),\qquad V=(s-1)^2+(2s-1)(t^2-1).
+\]
+A counted attempt conditions on retaining the draw, so its success probability is
+\[
+ \frac{3U/4+V}{U+V}=\frac34+\frac{V}{4(U+V)}>\frac34.
+\]
+At $N=77=7\cdot11$, $U=4320$ and $V=1596$, giving $403/493$. A fixed choice of $w$ produces a deterministic outcome.
+\newpage
+\sect{4\quad Sharp bounds for every input width}
+\claim{Theorem 3} For $h\ge1$, distinct odd primes $q<p$ with $N=pq<2^{2h}$, and any $D$ coprime to $N$, set $L=2^{h-1}$. One ordinary uniform probe succeeds with probability at least $1/2$, and two independent probes with probability at least $3/4$. The following modification succeeds with probability at least $3/4$ with one probe. First check whether $N+1$ is a square. If it is, split $N$ immediately. Otherwise perform the ordinary probe at budget $L$.
+
+\textit{Proof.} Since $q^2<N<2^{2h}$, we have $q+1\le2^h$. Both local orders are even, so $g\ge2$. Hence
+\[
+ b=\frac{m_q}{g}\le\frac{q+1}{2}\le 2^{h-1}.
+\]
+The public stage covers the residual group of order $b$. The formula for a covering budget gives $\Psu\ge1-1/(2ab)\ge1/2$. Squaring the failure bound yields the two-trial result.
+
+If $ab\ge2$, one ordinary probe already has the $3/4$ bound. In the remaining case $a=b=1$, so $p-\epsilon_p=q-\epsilon_q$. Since $p>q$, this forces $\epsilon_p=1$, $\epsilon_q=-1$, and $p=q+2$. Thus $N+1=(q+1)^2$. Whenever $N+1=v^2$, the numbers $v-1$ and $v+1$ are greater than one on this domain and multiply to $N$. The square test handles the entire exceptional case. \hfill$\square$
+
+For $n=2^k$ bits with $k\ge1$, take $h=2^{k-1}=n/2$. The size condition includes every $n$-bit semiprime in the domain. The budget is $L=2^{n/2-1}$. For arbitrary widths, $h=\lceil n/2\rceil$ also suffices.
+
+\claim{Examples attaining the bounds} At $N=39{,}203=197\cdot199$ and $D=2$, the local orders are both $198$. Hence $a=b=1$, $e=1$, and \eqref{eq:law} gives exactly $1/2$ for any $L$. Two independent probes give exactly $3/4$. The preliminary test finds $39{,}204=198^2$.
+At $N=55{,}277=167\cdot331$, the primes satisfy Theorem 2, and
+$235^2<55{,}278<236^2$. The preliminary test passes to the probe, whose probability is exactly $3/4$. Both examples have 16 bits.
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Procedure with $L=2^{h-1}$ & Uniform lower bound & Equality example\\
+\midrule
+One ordinary probe & $1/2$ & $39{,}203$\\
+Two independent ordinary probes & $3/4$ & $39{,}203$\\
+Square test and one probe & $3/4$ & $55{,}277$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\sect{5\quad Cost and formal verification}
+Repeated squaring computes the initial odd power and all dyadic checkpoints with $O(\log N)$ modular ring multiplications. Given the primes through $L$, the residual blocks require $O(\log K+\pi(L))$ further multiplications and at most $\pi(L)$ gcd checks, where $\pi(L)$ counts the primes through $L$. This follows by summing binary exponent lengths over the blocks. Generating the primes and storing or streaming the blocks are additional costs. The full sweep uses at most $1+v_2(E)+\pi(L)$ gcd checks on a unit trial. The preliminary test uses one integer square root and a multiplication check.
+
+At 4,096 bits Theorem 3 gives $L=2^{2047}$. This sufficient budget grows exponentially in the input length. Direct divisor search to $\sqrt N$ already has comparable exponential scale. At smaller budgets, \eqref{eq:law} quantifies the resulting success probability for a given input and discriminant.
+
+\claim{Lean companion} The \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/lean/projects/antiprime-probability}{companion project} uses Lean 4.35.0 and pins mathlib. Its counts range over the original pair of cyclic groups and use the actual checkpoint predicate.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.67\textwidth}@{}}
+\toprule
+Component & Checked statements\\
+\midrule
+Local algebra and sampling & Split and nonsplit local models, norm-one group orders, equal sampler fibers, and CRT counts.\\
+Theorem 1 & \texttt{FiniteBudgetLaw.success\_probability} counts both disjoint failure events on the sample space for any finite prime-power schedule.\\
+Theorem 2 & The six-of-eight cyclic count, its fixed-left refinement, counted sampling probabilities, and independent-trial amplification.\\
+Theorem 3 & \texttt{PublicBounds.public\_schedule\_bounds} proves all three bounds on actual group samples. Separate declarations certify the two 16-bit witnesses.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The replay script compiles the declarations with warnings treated as errors and reports their axioms. The formal sample space models uniform random draws. Equivalence with a particular random-number generator would require a separate program-level proof.
+
+\sect{Paths forward}
+Reducing the sufficient budget requires controlling the portions of both residual orders left after the stage, or finding public information that selects a more favorable $D$. Equation \eqref{eq:law} gives a reference probability for either approach. Changing $D$ accesses at most four combinations of $p\pm1$ and $q\pm1$ for each input.
+
+\begin{thebibliography}{3}\small
+\bibitem{arnault} F. Arnault, \emph{The Rabin--Monier theorem for Lucas pseudoprimes}, Mathematics of Computation \textbf{66} (1997), 869--881. \href{https://doi.org/10.1090/S0025-5718-97-00836-3}{doi:10.1090/S0025-5718-97-00836-3}.
+\bibitem{suwa} N. Suwa, \emph{Some remarks on Lucas pseudoprimes}, Mathematical Journal of Okayama University \textbf{54} (2012), 1--32. \href{https://doi.org/10.18926/mjou/47190}{doi:10.18926/mjou/47190}.
+\bibitem{williams} H. C. Williams, \emph{A $p+1$ method of factoring}, Mathematics of Computation \textbf{39} (1982), 225--234. \href{https://doi.org/10.1090/S0025-5718-1982-0658227-7}{doi:10.1090/S0025-5718-1982-0658227-7}.
+\end{thebibliography}
+\end{document}
