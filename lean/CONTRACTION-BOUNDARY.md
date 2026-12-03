@@ -175,7 +175,7 @@ seven cannot beat the 4D cap attained with six pieces. These finite counting
 explanations accompany the computed optima; the full numerical optimality
 statements are not presented as Lean-certified enumeration.
 
-## Stronger candidate retained as bounded evidence
+## Subsequent all-size formalization of the stronger bound
 
 For a mixed support of size k, the experiment checks
 
@@ -184,11 +184,17 @@ For a mixed support of size k, the experiment checks
 All 65,690 tested mixed supports satisfy it. Equality occurs exactly when there
 are two adjacent grades and one occurs once, in 720 tested supports. The proposed
 general argument counts at least k-1 cross-grade pairs, each contributing at
-least 36D/7. The complete all-size Lean formalization of this stronger
-k-dependent inequality and its equality cases is not included here. Finite
-confirmation is not used as a universal proof.
+least 36D/7. The subsequent [rigidity extension](CONTRACTION-RIGIDITY.md) now supplies an
+all-size Lean proof of this inequality and an attaining family. It also proves
+the exact t=3 two-piece cap independently of enumeration. The four new modules
+passed individual checks, while their combined Master integration remains
+unverified. The full equality classification, including necessity of the
+observed pattern, remains open; finite confirmation is not a universal proof.
 
 ## Verification and reproduction
+
+This section records the completed boundary-extension snapshot. It does not
+certify later imports, including the rigidity extension described above.
 
 The five new modules are imported by Master. The complete integration receipt
 and verifier are in [audit/contraction-boundary](audit/contraction-boundary).
@@ -223,7 +229,8 @@ Elapsed experiment time is not a factoring benchmark.
 
 ## Paths forward
 
-1. Formalize the stronger k-dependent mixed bound and its equality cases.
+1. Complete integrated verification of the now-proved k-dependent mixed bound,
+   then prove the full equality classification beyond the attaining family.
 2. Characterize the cap-versus-piece-count frontier for larger t, using the
    low-cap uniform-grade theorem to separate regimes.
 3. Prove the missing identification with the intended matrix-rank quantities,

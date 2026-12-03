@@ -366,9 +366,44 @@ The accompanying integer program exhaustively checks 65,814 supports and 4,158
 partitions in its explicit small domains; 12 separate closed Lean examples check
 the executable constructions. The finite optimum values are Python exhaustive
 results combined with a Lean-proved cover reduction, not Lean certification of
-the Python enumerator. A stronger size-dependent mixed-support inequality is
-retained as bounded evidence awaiting its full Lean formalization.
+the Python enumerator. The subsequent rigidity extension now proves the
+size-dependent mixed-support inequality for all sizes and independently proves
+the exact t=3 two-piece cap. The full equality classification and the remaining
+finite frontier entries retain their earlier evidence status.
 
 These are finite numerical support results. Matrix-rank identification and
 charged evaluator costs remain explicit obligations; no general factoring
 runtime lower bound or NFS improvement is inferred from them.
+
+## 11. Sharp mixing penalties and optimal-cover rigidity
+
+The [rigidity extension](CONTRACTION-RIGIDITY.md) adds four individually checked
+modules with 41 public theorem roots:
+
+- A mixed support of size k satisfies
+  `7 P_t(S) >= 448^t (7 k^2 + 36(k-1))`. The empty label together with all
+  singleton labels attains equality, giving an example for every k>=2 by
+  choosing t=k-1. This is not a classification of every equality support.
+- A full integer-budget cover attaining aggregate budget `2^t` has tight local
+  budgets, homogeneous supports, and pairwise disjoint supports. It needs at
+  least t+1 nonempty pieces; the layer construction attains exactly that count.
+- Every mixed support needs integer budget at least its cardinality plus two;
+  cardinality at least nine forces plus three. A full cover with fewer than
+  t+1 pieces therefore has total budget at least `2^t+2`. The uniform additive
+  two is attained at t=1.
+- At t=3, an arbitrary full cover with at most two pieces and uniform cap R
+  exists exactly when `2825912320 <= R`. The low/high-grade cover attains this
+  cap, and the lower bound allows overlapping supports.
+
+These are support-model results. Their cap and integer-budget objectives are
+distinct from actual factoring machine time. The exact cap theorem does not
+prove uniqueness of the attaining partition or optimum aggregate budget at
+every fixed piece count.
+
+All four new module compilations passed individually, with only the permitted
+standard axioms in their reports. Two attempted combined Master compilations
+were externally terminated before the complete axiom audit. The current
+integrated build is therefore unverified. The
+[transcribed summary](audit/rigidity/verification-summary.json) records the
+successful individual evidence, failed integration attempts, and exact-source
+hash recovery after the execution environment became unavailable.
