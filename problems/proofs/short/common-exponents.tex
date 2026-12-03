@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.84in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{hidelinks,pdftitle={Recovering the group of common rational exponents},pdfauthor={Dom the Developer}}
+\title{Recovering the group of common rational exponents}
+\author{Dom the Developer}
+\date{}
+\begin{document}
+\maketitle
+\begin{itemize}
+\item \textbf{Statement.} For distinct primes $p,q$ let
+$H=\{z\in\mathbb R:p^z,q^z\in\mathbb Q\}$. Either $H=\mathbb Z$, or any
+one noninteger $x\in H$ determines the whole group as follows.
+Write $v_\ell$ for the signed prime valuation on positive rationals. Set
+\[
+k=v_p(p^x),\quad R=p^x/p^k,\quad S=q^x/q^k,\qquad
+g=\gcd_{\ell\,\mathrm{prime}}\bigl(v_\ell(R),v_\ell(S)\bigr)>0 .
+\]
+Here the gcd uses the absolute values of all nonzero entries of the two
+factorizations. Then $H=\mathbb Z\oplus\beta\mathbb Z$ inside $\mathbb R$,
+where $\beta=|x-k|/g$. In particular $\beta$ is the unique positive
+generator of $\{z\in H:v_p(p^z)=0\}$, independent of the witness.
+\item \textbf{Bound the rational dimension.} The group $H$ is additive by
+the laws of real powers. The logarithms of $p,q$ are linearly independent
+over $\mathbb Q$ by unique factorization. If $H$ contained three
+$\mathbb Q$-linearly independent exponents, the Six Exponentials Theorem
+applied to them and these two logarithms would make at least one of the
+six powers transcendental. All six are rational. Thus the rational span
+of $H$ has dimension at most two. Also $H\cap\mathbb Q=\mathbb Z$: for
+$z=a/b\in H$ in lowest terms with $b>0$, the identity
+$(p^z)^b=p^a$ gives $b v_p(p^z)=a$.
+\item \textbf{Extract the primitive powers.} Put $y=x-k$. It is irrational
+and $R=p^y\ne1$, so $g$ exists and is positive. Set $h=y/g$.
+Unique factorization gives positive rationals $R^{1/g}=p^h$ and
+$S^{1/g}=q^h$. Thus $h\in H$, $v_p(p^h)=0$, and the combined valuation
+vector of $p^h,q^h$ has gcd one.
+\item \textbf{Recover every exponent.} For $z\in H$ put $m=v_p(p^z)$
+and $w=z-m$. The dimension bound gives $w=A+B h$ for rationals $A,B$,
+since $1,h$ are independent. Choose a positive common denominator $d$.
+From $(p^w)^d=p^{dA}(p^h)^{dB}$, the $p$-valuation gives $dA=0$.
+For each prime $\ell$ we likewise have
+$v_\ell(p^w)=Bv_\ell(p^h)$ and $v_\ell(q^w)=Bv_\ell(q^h)$ by
+clearing denominators. The left sides are integers. A B\'ezout combination
+of the primitive vector entries equals one, so $B$ is an integer.
+Conversely $1,h\in H$, hence every $m+Bh$ with integer coefficients lies
+in $H$. Irrationality gives uniqueness. The kernel of $z\mapsto v_p(p^z)$
+is $h\mathbb Z$, with unique positive generator $|h|$.
+\end{itemize}
+\noindent\small The original rational prime-powers question is due to
+\href{https://www.renyi.hu/~p_erdos/1944-03.pdf}{Alaoglu and Erd\H{o}s}.
+The dimension bound uses the classical
+\href{https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FourExponentialsSchanuel.pdf}{Six Exponentials Theorem}.
+This structure theorem leaves existence of an exceptional exponent open.
+\end{document}
