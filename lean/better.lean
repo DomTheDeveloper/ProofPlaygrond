@@ -10,6 +10,8 @@ import Research.ZeroExponent
 import Research.DiscreteToReal
 import Research.RealToDiscrete
 import Research.OddReduction
+import Research.FactorThreshold
+import Research.SeparatedSemiprimes
 
 /-!
 # Better: the master efficiency questions

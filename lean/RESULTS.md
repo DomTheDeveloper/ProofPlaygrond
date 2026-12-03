@@ -18,9 +18,16 @@ polynomial time.
 The next construction is an odd-input interval test. For public `N` and
 endpoints `2 ≤ lo ≤ hi ≤ floor(sqrt N)`, decide whether `[lo, hi]` contains a
 divisor. There is at most one such divisor on the distinct-semiprime promise.
-An executable test with a uniform polynomial bit bound yields a polynomial
-solver by interval bisection and exact division. The cost to bound is the
-interval test and its composition on the finite-control machine.
+The [threshold recovery](Research/FactorThreshold.lean) gets the ordered
+pair with exactly `ceil(b/2)` comparisons against the smaller prime and one
+exact division. The interval test supplies the comparisons. To conclude
+polynomial bit time, bound the implementation of the comparisons and compose
+them with the search and division on the finite-control machine.
+
+The [Fermat midpoint bound](Research/SeparatedSemiprimes.lean) shows that the
+consecutive midpoint scan crosses at least `floor(sqrt N)/24` candidates when
+the odd factors satisfy `2*q < p < 4*q`. Applying Bertrand's postulate twice
+supplies distinct prime pairs meeting these bounds at arbitrarily large sizes.
 
 The latest [better.lean foundation extension](BETTER-FOUNDATIONS.md) proves
 both general discrete/real L13 bridges, the zero-leading equivalence, the real
