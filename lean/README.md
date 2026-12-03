@@ -11,6 +11,8 @@ compression, transformations and reverse multiplication.
 is a definition of type `Prop`, never an added mathematical axiom or an unfinished
 theorem presented as a result.
 
+The [conversation claim index](CONVERSATION-CLAIMS.md) links earlier questions to their current Lean declarations. The [source snapshot](archive/README.md) covers 626 RSA Lean paths and 98 build files.
+
 The baseline integrated check, before the frontier extension, freshly compiled
 **123 modules** and audited **2,035 public
 theorem declarations**, with exact returned-name coverage. See the
@@ -50,15 +52,15 @@ There are three distinct evidence categories:
 
 - **Checked master imports:** source in the active import graph, with the exact
   compiler, file hashes and axiom reports in [audit](audit/).
-- **Preserved source:** the [archive](archive/rsa/) contains all 483 RSA Lean
-  sources found at the pinned repository snapshot, plus their available build
+- **Preserved source:** the [archive](archive/rsa/) contains all 626 RSA Lean
+  source paths found at the pinned repository snapshot, plus their available build
   configuration. Copying a historical file does not certify that file, its
   dependencies or its informal claims.
 - **Open obligations:** algorithm existence, missing public-input constructions,
   unproved model coverage, source claims not yet ported, and asymptotic bridges
   remain explicit questions. Their presence does not add facts to Lean's logic.
 
-The source snapshot is `5a551c3e328ff432b8ea5e566426f34a97748a98`.
+The current RSA source snapshot is `e30075d91d3fca4964ad22962b899d90fd94ccc8`.
 Historical duplicate declarations and concatenated transport files are not
 counted again as distinct new results.
 

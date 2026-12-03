@@ -17,10 +17,12 @@ times, and unconditional sublinear output-size exclusions. Its
 earlier closure counts for the current efficiency agenda; the historical
 inventories below retain their original scope.
 
+See the [conversation claim index](CONVERSATION-CLAIMS.md) for the latest proof additions and the [RSA archive](archive/README.md) for the expanded source inventory.
+
 ## 1. Inventory and evidence
 
-The pinned source snapshot is `5a551c3e328ff432b8ea5e566426f34a97748a98`.
-The [source manifest](audit/source-manifest.json) preserves **483 RSA Lean
+The earlier pinned source snapshot was `5a551c3e328ff432b8ea5e566426f34a97748a98`.
+Its [historical manifest](audit/source-manifest.json) records **483 RSA Lean
 sources and 75 build-metadata files**. The [paper inventory](audit/paper-inventory.json)
 lists **80 TeX sources, 272 theorem/lemma/proposition/corollary environments,
 and 267 proof environments**. These are

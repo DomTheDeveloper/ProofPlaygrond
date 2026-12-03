@@ -21,6 +21,7 @@ import better
 import Research.ContractionCover
 import Research.ContractionBoundary
 import Research.ContractionThreshold
+import RSA.LambertCoefficient
 import RSA.SharedCoordinateSpectrum
 import Reverse.FixedGapBitWindow
 import Research.ResidualCompletion
