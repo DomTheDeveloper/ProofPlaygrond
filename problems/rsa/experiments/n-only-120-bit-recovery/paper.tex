@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\definecolor{navy}{rgb}{0.09,0.20,0.34}
+\hypersetup{colorlinks=true,urlcolor=navy,linkcolor=navy}
+\title{\textbf{Verified N-Only Recovery of a 120-Bit Semiprime}\\[0.35em]\large A Bounded Quadratic-Relation Benchmark and Scaling Audit}
+\author{Dom the Developer}
+\date{December 2, 2026 (Pacific time)}
+\begin{document}
+\maketitle
+\begin{abstract}
+We report a reproducible bounded experiment in which a conventional root-sieved, single-polynomial quadratic-relation solver received only an unsigned 120-bit semiprime $N$ and recovered its two 60-bit prime factors. One of six preregistered exact-120-bit synthetic holdouts was factored; the other five exhausted the same search budget. The successful run used 17,760,256 scored positions, 1,683 fully smooth relations, two parity dependencies, and 4.713 seconds of measured local wall time. The factors were independently certified by deterministic 64-bit primality checks, division, and multiplication. A previously described nominal 120-bit cohort contained a 119-bit successful instance, so this follow-up explicitly establishes an \emph{actual} 120-bit recovery. This is a verification and engineering benchmark using established quadratic-sieve mathematics, not a new algorithm or an advance in factoring complexity. No factor of RSA-280 was found.
+\end{abstract}
+\section{The reproduced factorization}
+The selected, previously withheld semiprime was
+\begin{equation}\label{eq:factor}
+\begin{split}
+N&=1176867631818013292843077762515168571\\
+ &=1063490673864639899\\
+ &\qquad\times1106608323645538529.
+\end{split}
+\end{equation}
+Both factors have exactly 60 bits and were independently found prime. The input $N$ has exactly 120 bits. Both division equalities $N/p=q$ and $N/q=p$, with zero remainders, were checked in a separate verification program that does not import the factoring implementation.
+
+\section{Established factoring mechanism}
+Write $a=\lceil\sqrt{N}\rceil$ and $Q(t)=(a+t)^2-N$. Candidate $Q(t)$ values are sieved with modular roots of $X^2\equiv N\pmod{\ell^j}$ for small primes $\ell$. When $Q(t)$ factors completely over a factor base, its parity-of-exponents vector supplies a row over $\mathbb F_2$. A nonempty parity dependency gives
+\[X^2\equiv Y^2\pmod N.\]
+For a squarefree semiprime $N$ whose two primes are odd, if $X\not\equiv\pm Y\pmod N$ then $\gcd(X-Y,N)$ is a proper divisor. An implementation also tries $\gcd(X+Y,N)$. All candidate factors are verified by division and multiplication before reporting success. This congruence-of-squares argument is classical; the experiment claims no originality for it.
+
+\section{Frozen control design and actual costs}
+A private seeded harness sampled two distinct 60-bit primes from $[3\cdot 2^{58},2^{60})$ for each input, ensuring every product had \emph{exactly} 120 bits. The factoring function received $N$ and an identical public resource budget, but neither factor. Six cases were generated with seed \texttt{202612030812}. The solver used factor-base bound $B=35{,}000$, at most 1,200 blocks of 16,384 $x$-positions each, maximum prime-power modulus 262,144, log slack 9, and maximum 3,300 collected smooth relations. The records include failures and elapsed time, with no postselection of the test cohort.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+Case & Recovered? & Time (s) & Smooth relations & Dependencies & Positions scored \\
+\midrule
+0 & no  & 5.083 & 1068 & 0 & 19,660,800 \\
+1 & no  & 5.377 & 1454 & 0 & 19,660,800 \\
+2 & no  & 5.011 &  835 & 0 & 19,660,800 \\
+3 & no  & 5.060 & 1003 & 0 & 19,660,800 \\
+4 & yes & 4.713 & 1683 & 2 & 17,760,256 \\
+5 & no  & 4.950 &  842 & 0 & 19,660,800 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The successful case had 1,881 factor-base primes, 3,917 lifted root progressions, 1,723 sieve-score candidates and 1,723 exact smoothness checks. Of the 1,683 smooth relations, the final dependency yielded a proper factor. Its 4.713-second timing includes approximately 0.036 s setup, 4.522 s sieve scoring, 0.135 s exact smoothness testing and 0.014 s dependency handling (minor differences reflect independent timing accumulation). Sieve-score position counts are charged by complete processed blocks, not by a fabricated count of individually trial-divided integers. The measured harness-wide peak RSS was 132,004 KiB, inclusive of interpreter and imported modules; the array payload at one instant is only part of process memory.
+
+\section{Verification and evidence boundaries}
+The separate \texttt{verify.py} uses deterministic Miller--Rabin bases for unsigned 64-bit inputs and checks both prime factors, exact quotient identities, product, input bit widths, SHA-256 input hashes and uniqueness of the six holdouts. It prints a passing audit result for one recovered pair out of six exact-width controls. The original 80--120 \emph{nominal}-bit control study recovered 11 of 12 small products, but its nominal-120 successful product was actually 119 bits; the other was 120 bits and not recovered. These are different cohorts with different sampling domains and must not be pooled without stating their definitions.
+
+The heuristic sieve-score prefilter can miss useful smooth relations; only accepted complete relations and their modular-square identities are checked exactly. A failed bounded attempt is \emph{not} a proof that the number cannot be factored by this or any other method. Runtime is a single local sample, not a speedup comparison on equivalent hardware and optimized implementations.
+
+\section{Why this does not extrapolate to RSA-280}
+A previous bounded run on the public 928-bit RSA-280 challenge found zero fully smooth relations in 49,152 scanned positions under a much smaller factor base. A separate 128-bit input required 40,960,000 scored positions and produced 2,498 smooth relations with 4,740 base primes, but zero dependencies under its budget. These observations diagnose relation scarcity; they do not imply a mathematical limit or justify a runtime extrapolation.
+
+For moderate sizes the natural engineering progression is self-initializing multiple-polynomial quadratic sieving (SIQS), large-prime partial relations and cycle pairing, sparse dependency solving, and careful parameter selection. For a 280-decimal-digit semiprime the established relevant classical baseline is the general number field sieve (GNFS): polynomial selection, two-sided lattice sieving, relation filtering, sparse linear algebra and algebraic square-root extraction. An RSA-specific new idea must demonstrably lower the \emph{complete} cost per independently useful relation or locate factors without paying that cost; modular residue mask reductions alone do not establish this.
+
+\section{Reproducibility}
+Files \texttt{factor\_pair.py}, \texttt{replay.py}, \texttt{results.json}, and \texttt{verify.py} contain the implementation, fixed-seed generation and complete results. Install Python with NumPy and SymPy and run:
+\begin{verbatim}
+python replay.py results-recomputed.json
+python verify.py results-recomputed.json
+\end{verbatim}
+Recomputed times vary by hardware. Exact factor correctness, recovered counts and qualifying relations can be checked independently. No paid compute or external factoring service was used for these reported runs.
+
+\section*{Status and attribution}
+This is a verified reproducibility report for a standard quadratic sieve implementation, not a novel factoring theorem or a claim of superiority over SIQS, GNFS, ECM or the published state of the art. No Lean proof of a faster factoring bound is claimed. The public RSA-280 challenge remains unfactored by this work.
+\begin{thebibliography}{9}
+\bibitem{flint}\emph{FLINT documentation: The quadratic sieve.} \url{https://flintlib.org/doc/algorithms/number-theory/quadratic-sieve.html}.
+\bibitem{cado}\emph{CADO-NFS, official implementation documentation.} \url{https://cado-nfs.gitlabpages.inria.fr/}.
+\bibitem{siqs}\emph{SIQS.NET: How self-initializing quadratic sieve works.} \url{https://siqs.net/how-it-works.html}.
+\bibitem{repo}\emph{DomTheDeveloper/math repository.} \url{https://github.com/DomTheDeveloper/math}.
+\end{thebibliography}
+\end{document}
