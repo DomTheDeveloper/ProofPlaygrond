@@ -5,8 +5,10 @@ By **Dom the Developer**. Research date: **2 December 2026**.
 This extends the [frontier audit](FRONTIER-AUDIT.md) with executable finite
 constructions, exact surplus formulas, attained bounds, and bounded integer
 optimization. The statements concern the numerical support-dimension model.
-Identifying that model with matrix ranks and a charged factoring evaluator
-remains separate work. No new general factoring runtime bound is asserted.
+The subsequent [contraction frontier extension](CONTRACTION-FRONTIER.md) proves
+the stronger mixed bound and exact frontiers, and gives a conditional matrix-rank
+bridge. Instantiating its certificate and charging a factoring evaluator remain
+separate work. No new general factoring runtime bound is asserted.
 
 ## Model and preceding result
 
@@ -175,7 +177,12 @@ seven cannot beat the 4D cap attained with six pieces. These finite counting
 explanations accompany the computed optima; the full numerical optimality
 statements are not presented as Lean-certified enumeration.
 
-## Stronger candidate retained as bounded evidence
+## Stronger candidate: historical evidence and later proof work
+
+The subsequent integrated Lean extension proves the following all-size bound and
+its equality cases, along with the low-cap and complete t=3 frontiers. See
+[CONTRACTION-FRONTIER.md](CONTRACTION-FRONTIER.md) and its full integration receipt.
+The finite experiment below retains its original historical scope.
 
 For a mixed support of size k, the experiment checks
 
@@ -184,11 +191,11 @@ For a mixed support of size k, the experiment checks
 All 65,690 tested mixed supports satisfy it. Equality occurs exactly when there
 are two adjacent grades and one occurs once, in 720 tested supports. The proposed
 general argument counts at least k-1 cross-grade pairs, each contributing at
-least 36D/7. The complete all-size Lean formalization of this stronger
-k-dependent inequality and its equality cases is not included here. Finite
-confirmation is not used as a universal proof.
+least 36D/7. The later extension completes the all-size Lean proof and equality
+classification, now imported by Master and covered by the full integration audit.
+Finite confirmation is not used as a universal proof.
 
-## Verification and reproduction
+## Verification of the original construction tranche
 
 The five new modules are imported by Master. The complete integration receipt
 and verifier are in [audit/contraction-boundary](audit/contraction-boundary).
@@ -223,12 +230,11 @@ Elapsed experiment time is not a factoring benchmark.
 
 ## Paths forward
 
-1. Formalize the stronger k-dependent mixed bound and its equality cases.
-2. Characterize the cap-versus-piece-count frontier for larger t, using the
-   low-cap uniform-grade theorem to separate regimes.
-3. Prove the missing identification with the intended matrix-rank quantities,
-   retaining the exact support hypotheses.
-4. Connect a construction to an evaluator with enumeration, weighting, padding,
+1. Extend the now-proved cap-versus-piece-count frontier to larger t and the
+   first mixed-grade regime.
+2. Instantiate the conditional rank certificate for the intended tensor,
+   retaining the exact support, basis, normalization, and cut hypotheses.
+3. Connect a construction to an evaluator with enumeration, weighting, padding,
    and bit-operation costs before making a machine-time claim.
 5. Use sharpness to identify which model assumption must change for a smaller
    cost. Compressed descriptions alone do not establish cheap evaluation.
