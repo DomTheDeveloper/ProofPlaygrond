@@ -12,6 +12,7 @@ import Research.RealToDiscrete
 import Research.OddReduction
 import Research.FactorThreshold
 import Research.SeparatedSemiprimes
+import Research.IntervalGCD
 
 /-!
 # Better: the master efficiency questions
@@ -40,6 +41,12 @@ of exact worst times, and unboundedness of admitted inputs are now proved too.
 An explicit three-state machine handles even semiprimes in `2*b - 1`
 transitions. A verified one-transition dispatcher reduces the polynomial
 factoring conjecture to the odd-input promise.
+
+`Research.IntervalGCD` supplies a public-input arithmetic reference and exact
+threshold comparisons. Its scalar interval product has exponential cost for
+the first half-width query on even input lengths. This count concerns that
+evaluation strategy. The main conjecture still requires actual machine traces
+and a faster uniform bound.
 
 The reference cube 64/9 is fixed and conventional, not a claim to certify the
 latest state of the art. This is deterministic classical worst-case time in the

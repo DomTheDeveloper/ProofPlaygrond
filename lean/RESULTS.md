@@ -15,14 +15,14 @@ inputs in exactly `2*b - 1` transitions for `b` input bits. A one-transition
 dispatcher combines it with any candidate for odd inputs and preserves
 polynomial time.
 
-The next construction is an odd-input interval test. For public `N` and
-endpoints `2 ≤ lo ≤ hi ≤ floor(sqrt N)`, decide whether `[lo, hi]` contains a
-divisor. There is at most one such divisor on the distinct-semiprime promise.
-The [threshold recovery](Research/FactorThreshold.lean) gets the ordered
-pair with exactly `ceil(b/2)` comparisons against the smaller prime and one
-exact division. The interval test supplies the comparisons. To conclude
-polynomial bit time, bound the implementation of the comparisons and compose
-them with the search and division on the finite-control machine.
+The [interval GCD construction](INTERVAL-GCD.md) implements exact divisor
+interval tests using public `N`. It also gives a direct arithmetic reference
+that recovers both factors with one modular product, one GCD and one division.
+The [threshold recovery](Research/FactorThreshold.lean) still gives exactly
+`ceil(b/2)` comparisons when supplied with the exact comparator. For even
+input length `2*k+6`, the shorter-side reference comparator costs at least
+`2^k` modular multiplications on the first search call. The remaining
+construction is a faster uniform interval evaluator and its bit-machine cost.
 
 The [Fermat midpoint bound](Research/SeparatedSemiprimes.lean) shows that the
 consecutive midpoint scan crosses at least `floor(sqrt N)/24` candidates when
