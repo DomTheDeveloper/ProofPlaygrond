@@ -25,6 +25,23 @@ This calculation is not a matching lower bound for all interval procedures or
 all Hilo comparators. The cost of answering each query must be included.
 A product gcd equal to N may also require refinement to extract a proper divisor.
 
+## Preserved interval-cost calculation
+
+The geometric-sum calculation from the earlier draft is a conditional upper
+bound for the specified interval procedure. If each width-W query costs at most
+A sqrt(W) L for W <= D, with L accounting for shared arithmetic and logarithmic
+overhead, successive half-width queries satisfy
+
+\[
+T(D) \le AL\sum_{i=0}^{\infty}\sqrt{D/2^{i+1}}
+     = \frac{AL\sqrt D}{\sqrt 2-1}.
+\]
+
+For D = floor(sqrt(N)), this is at most AL N^(1/4)/(sqrt(2)-1).
+This calculation does not establish a matching lower bound, universal
+optimality, or impossibility for other algorithms. Any refinement needed
+after a product gcd equal to N must also be charged.
+
 ## Combination and representation statements
 
 A fixed finite portfolio may inherit an upper bound comparable to its best

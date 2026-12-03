@@ -941,6 +941,126 @@
           "sha256": "8eb9920a7de74e57b4d5c74326d665bf87d063bd0430edbdbe0e35f2d1bd2b71"
         }
       ]
+    },
+    {
+      "title": "Values missing from the proper-factor iteration",
+      "source_author": "Kevin L. Schwartz and Christian N. K. Anderson introduced the sequences. The earlier parity observation is credited to @nijv.",
+      "formalizer": "Dom the Developer",
+      "source_commit": "911177d28b6179f83347f06bf62e2dc6021dc4bc",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/911177d28b6179f83347f06bf62e2dc6021dc4bc/problems/proofs/lean/MissingValues.lean",
+      "verified_claim": "For every odd positive integer s, the number 3s² + 1 has no predecessor under the proper-factor step, over all natural inputs.",
+      "prior_work": [
+        "https://oeis.org/A362681",
+        "https://oeis.org/A362684",
+        "https://github.com/DomTheDeveloper/math/tree/main/problems/proofs/first-eight-step-orbit"
+      ],
+      "lean": "4.35.0",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "replay": "In the stated Mathlib checkout, run lake env lean on the immutable MissingValues.lean file. The four published files were retrieved from source_commit and the Lean theorem was replayed.",
+      "kernel_output": [
+        "'A362684.MissingValues.no_even_three_square_successor' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Independent local Lean kernel verification.",
+      "files": [
+        {
+          "path": "lean/MissingValues.lean",
+          "sha256": "d70b8584fead18c975be443701edfcc3d7b6205dc84a021108121c894aa523c0"
+        },
+        {
+          "path": "short/missing-values.html",
+          "sha256": "42c32db1e92ffe70c6fcb00d1fab26d48df03993794775e4397f9c9a17af10a0"
+        },
+        {
+          "path": "short/missing-values.pdf",
+          "sha256": "212b9110ef1766dd6c1539375bf28c651a16d064028e5d873648e2c7712d602e"
+        },
+        {
+          "path": "short/missing-values.tex",
+          "sha256": "04d0c66cf764fb1eb8bf1f4ea1f9f42e1d724b270f1e37d8079a407fef90f392"
+        }
+      ]
+    },
+    {
+      "title": "A square obstruction for the proper-factor iteration",
+      "source_author": "Kevin L. Schwartz and Christian N. K. Anderson introduced the iteration and first-starter sequences.",
+      "formalizer": "Dom the Developer",
+      "source_commit": "e9b4db3a89aab184a98ecc04bb77dcbed0f60a54",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/e9b4db3a89aab184a98ecc04bb77dcbed0f60a54/problems/proofs/lean/SquareExclusion.lean",
+      "verified_claim": "For every prime p > 8 congruent to 2 modulo 3 and e ≥ 1, the successor of 2p^e is neither a square nor twice a square. It differs from 2q^f whenever q ≡ 2 modulo 3 and f ≥ 0.",
+      "prior_work": [
+        "https://oeis.org/A362681",
+        "https://oeis.org/A362684",
+        "https://github.com/DomTheDeveloper/math/pull/290"
+      ],
+      "lean": "4.35.0",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "replay": "The four publication files and the dependency were re-fetched at source_commit. In problems/proofs/lean with the stated Mathlib and toolchain, run lake env lean -o ProperFactorPredecessors.olean ProperFactorPredecessors.lean, then lake env sh -c 'LEAN_PATH=\".:$LEAN_PATH\" lean SquareExclusion.lean'.",
+      "kernel_output": [
+        "'A362684.no_consecutive' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684.square_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Independent local Lean kernel verification.",
+      "files": [
+        {
+          "path": "lean/SquareExclusion.lean",
+          "sha256": "7f0bd9dbb8939d0476ed80bbceb8b225a237f8f1b1a53e0bb56fc82d3783aa5d"
+        },
+        {
+          "path": "lean/ProperFactorPredecessors.lean",
+          "sha256": "d7bc88b32019b21b24656b9963835f84db58b3a9360dbb4391e9ed5dd6885ba7"
+        },
+        {
+          "path": "short/square-exclusion.tex",
+          "sha256": "7328206a2a4232604dc1273f48b34b4295f4a4f3fdf9d043f3ff7b19be0f7656"
+        },
+        {
+          "path": "short/square-exclusion.html",
+          "sha256": "728bd777eb58193be28e2d02da9f4243c7c224116ffb0690ae79cde4bf8bd9aa"
+        },
+        {
+          "path": "short/square-exclusion.pdf",
+          "sha256": "29823f2245625561b1c8830afcc7b9b2aed8c19459a28fd206aa96c3dba48471"
+        }
+      ]
+    },
+    {
+      "title": "The first starter of lifetime eight misses every power of two",
+      "formalizer": "Dom the Developer",
+      "source_author": "Ruud H. G. van Tol proposed the inclusion. The iteration and first-starter sequence are due to Kevin L. Schwartz and Christian N. K. Anderson.",
+      "prior_work": [
+        "https://github.com/DomTheDeveloper/math/blob/f626ee1c4b016c4173fcc60cabe6791326cf61f4/problems/proofs/first-eight-step-orbit/paper.pdf",
+        "https://oeis.org/A394543",
+        "https://oeis.org/A362684",
+        "https://github.com/lefttosolve2/open-math-agents/pull/83288"
+      ],
+      "verified_claim": "The least positive starter of lifetime eight exists and its orbit misses all powers of two. OMA.disproof refutes the universal containment in the merged statement. The exact numerical minimum is established separately by the written proof.",
+      "source_commit": "7fd4fd1421d840268355324f6fde0585e8d91121",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/7fd4fd1421d840268355324f6fde0585e8d91121/problems/proofs/lean/oeis-a394543.lean",
+      "lean": "4.35.0",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "merged_statement": "https://github.com/lefttosolve2/open-math-agents/blob/0ff40e058c41fa48604898b3fa3af55ff23906da/statements/oeis-a394543.lean",
+      "statement_sha256": "dceba3a74f97be8ce064dadef597a2c56dd1b7bea5ba688e9f34ec944f0f4029",
+      "replay": "Stage the linked statement as OMAStatements/S_oeis_a394543.lean, compile it, and run Lean on the proof. Check the type against the negation of the root declaration and run #print axioms OMA.disproof.",
+      "kernel_output": [
+        "'OMA.disproof' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "The stock Left to Solve checker accepted the disproof on the Mathematics repository. Upstream registration is pending.",
+      "pinned_checker": {
+        "date": "2026-12-02",
+        "lean": "4.33.1",
+        "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+        "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+        "job": "https://github.com/DomTheDeveloper/math/actions/runs/46931788545/job/143642140102",
+        "verdict": "accepted",
+        "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
+      },
+      "files": [
+        {
+          "path": "lean/oeis-a394543.lean",
+          "sha256": "2cd154d9f646339ab44a8bac954187aaa3c70163e30c3a132a3245798ac8a11d"
+        }
+      ],
+      "pinned_replay": "https://github.com/DomTheDeveloper/math/actions/runs/46931788545"
     }
   ],
   "upstream_verdicts": [
