@@ -6,6 +6,10 @@ import Research.CertifiedSieves
 import Research.AtlasRecurrences
 import Research.OEISQuadraticProducts
 import Research.PnScaling
+import PNRecovery.SixIntervals
+import RSA.BoundedRecovery.Boxes
+import RSA.BoundedRecovery.Periodicity
+import Research.PeriodicWheelCost
 import Research.PnCosts
 import Research.ConstantFloors
 import Research.Hilo
