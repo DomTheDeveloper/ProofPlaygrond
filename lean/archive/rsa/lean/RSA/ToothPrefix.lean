@@ -201,7 +201,7 @@ theorem prefix_everywhere {p q : Nat} (hp : PrimeLaws p) (hq : PrimeLaws q)
       · omega
     have depth : T*T-p*q+p*q=T*T := Nat.sub_add_cancel (by omega)
     unfold countAt
-    rw [if_neg below]
+    rw [ite_eq_right below]
     exact exact_midpoint hp hq ord hs enough depth (certified_floor _)
 
 theorem semiprime_prefix {p q : Nat} (hp : primeByDivisors p) (hq : primeByDivisors q)

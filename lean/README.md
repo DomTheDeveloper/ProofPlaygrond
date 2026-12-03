@@ -50,15 +50,15 @@ There are three distinct evidence categories:
 
 - **Checked master imports:** source in the active import graph, with the exact
   compiler, file hashes and axiom reports in [audit](audit/).
-- **Preserved source:** the [archive](archive/rsa/) contains all 483 RSA Lean
-  sources found at the pinned repository snapshot, plus their available build
-  configuration. Copying a historical file does not certify that file, its
-  dependencies or its informal claims.
+- **Preserved source:** the [archive](archive/README.md) contains the 626 RSA
+  Lean paths and 98 additional project files at the pinned source commit.
+  [Check the archive](check_rsa_archive.py) against the corresponding committed
+  Git tree. Each project's own receipts describe its compilation history.
 - **Open obligations:** algorithm existence, missing public-input constructions,
   unproved model coverage, source claims not yet ported, and asymptotic bridges
   remain explicit questions. Their presence does not add facts to Lean's logic.
 
-The source snapshot is `5a551c3e328ff432b8ea5e566426f34a97748a98`.
+The refreshed RSA source snapshot is `e30075d91d3fca4964ad22962b899d90fd94ccc8`.
 Historical duplicate declarations and concatenated transport files are not
 counted again as distinct new results.
 
