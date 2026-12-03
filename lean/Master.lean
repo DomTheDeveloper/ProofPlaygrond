@@ -8,6 +8,11 @@ import Research.AtlasRecurrences
 import Research.OEISQuadraticProducts
 import Research.PnScaling
 import Research.PnCosts
+import Research.CarrySupport
+import Research.SawtoothPathAgreement
+import Research.PrefixAmbiguity
+import Research.PrimeBitCompletion
+import Research.BitCompletionDecoder
 import Research.ConstantFloors
 import Research.Hilo
 import Research.Bitmaps

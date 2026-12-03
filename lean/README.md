@@ -11,9 +11,13 @@ compression, transformations and reverse multiplication.
 is a definition of type `Prop`, never an added mathematical axiom or an unfinished
 theorem presented as a result.
 
-The [current master audit](audit/rsa-consolidation/README.md) covers all **151 modules** and **2,335 public theorem names**. All 13 supplemental audit and test entry points passed. The nine added or integrated proof modules have a separate 59-declaration audit.
+The [archive branch master audit](audit/rsa-consolidation/README.md), before the five conversation modules, covers **151 modules** and **2,335 public theorem names**. All 13 supplemental audit and test entry points passed. The nine added or integrated proof modules have a separate 59-declaration audit.
 
 The [conversation claim index](CONVERSATION-CLAIMS.md) links earlier questions to their current Lean declarations. The [source snapshot](archive/README.md) covers 626 RSA Lean paths and 98 build files.
+
+The [RSA conversation result map](RSA-CONVERSATION-RESULTS.md) links the carry-support, sawtooth path and partial-bit completion proofs to their input assumptions and open questions.
+
+The [combined master check](audit/rsa-conversations/master-summary.json) covers **156 modules and 2,396 public theorems**. The [complete directory inventory and audit receipts](audit/rsa-conversations/README.md) cover all 901 Lean paths.
 
 The baseline integrated check, before the frontier extension, freshly compiled
 **123 modules** and audited **2,035 public
