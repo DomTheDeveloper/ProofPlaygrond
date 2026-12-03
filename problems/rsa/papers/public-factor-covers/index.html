@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="Dom the Developer">
+  <meta name="description" content="Four product-only searches, their factor-recovery guarantees, and reproducible tests on 4,096-bit semiprimes.">
+  <link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/public-factor-covers/">
+  <title>Public candidate covers for semiprime factor recovery</title>
+  <style>
+    body { max-width: 43rem; margin: 3rem auto; padding: 0 1.2rem; color: #19323b; font: 1.15rem/1.55 Georgia, serif; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+    a { color: #12665d; }
+    nav, footer { font-size: 1rem; }
+    footer { border-top: 1px solid #bdcac7; margin-top: 2rem; padding-top: .8rem; }
+  </style>
+</head>
+<body>
+<nav><a href="../../">RSA collection</a></nav>
+<main>
+  <h1>Public candidate covers for semiprime factor recovery</h1>
+  <p>Dom the Developer · <time datetime="2026-12-03">3 December 2026</time></p>
+  <p><a href="paper.pdf">Read the paper (PDF)</a> · <a href="paper.tex">TeX source</a> · <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/projects/antiprime-probability/PublicCoverAudit.lean">Lean theorem audit</a></p>
+  <p>A modular power encodes the sum of the factors, a weighted midpoint detects primes near a specified ratio, and an integer square root gives a list of 49 possible divisors for an infinite family of balanced semiprimes. A binary construction searches for a sparse multiple of either factor.</p>
+  <h2>Run the searches</h2>
+  <p>In a certified 4,096-bit example, the true factor sum is 252,299 integers beyond the first possible sum. The default window finds it with one square test after matching modular powers. On a different 4,096-bit product, the binary construction uses two lists of 2,047 offsets each. A second product certifies when that same binary search exhausts its candidates.</p>
+  <p><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/papers/public-factor-covers/README.md">Commands and control cases</a> · <a href="sum_window.py">Factor-sum search</a> · <a href="affine_cover.py">Affine searches</a> · <a href="public_sparse.py">Sparse binary search</a></p>
+</main>
+<footer><a href="https://domthedeveloper.com/">Dom the Developer</a></footer>
+</body></html>
