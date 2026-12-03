@@ -9,6 +9,19 @@ Polynomial and linear bit-time factorization of distinct semiprimes, and a
 strict improvement over the conventional real L[1/3] reference, remain conjectures.
 Their definitions add no mathematical assumptions to the proof system.
 
+The [odd-input reduction](Research/OddReduction.lean) gives a construction
+target for polynomial factoring. A three-state machine factors all even
+inputs in exactly `2*b - 1` transitions for `b` input bits. A one-transition
+dispatcher combines it with any candidate for odd inputs and preserves
+polynomial time.
+
+The next construction is an odd-input interval test. For public `N` and
+endpoints `2 ≤ lo ≤ hi ≤ floor(sqrt N)`, decide whether `[lo, hi]` contains a
+divisor. There is at most one such divisor on the distinct-semiprime promise.
+An executable test with a uniform polynomial bit bound yields a polynomial
+solver by interval bisection and exact division. The cost to bound is the
+interval test and its composition on the finite-control machine.
+
 The latest [better.lean foundation extension](BETTER-FOUNDATIONS.md) proves
 both general discrete/real L13 bridges, the zero-leading equivalence, the real
 exponent hierarchy, exponent-zero/polynomial equivalence, attained exact worst
