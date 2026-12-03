@@ -20,7 +20,9 @@ Byline: Dom the Developer. Date: December 2, 2026.
 | Exactly 3n ring operations | `powerStateWithCost_spec` | Instrumented iterator; not bit complexity |
 | 2^(r+1)-1 expansion-tree nodes | `enumeration_nodes_exact` | Explicit tree model, not universal lower bound |
 
-Source: [preserved ATLAS moment notes](sources/recovered/atlas_moment_proofs.txt), sections 1–4. The grouped binomial all-score-moment formula, the complete O(rK+K²) arithmetic routine and its bit-cost analysis, monotonicity of every positive moment, optimal rational threshold degree, and quantile-compression error are not claimed to be formalized here. Fresh verification is recorded in `receipts/atlas-pn-verification.json`: all four modules compiled with warnings treated as errors; terminal axiom audits contain only the standard allowlisted axioms.
+Source: [preserved ATLAS moment notes](sources/recovered/atlas_moment_proofs.txt), sections 1–4. The grouped binomial all-score-moment formula, the complete O(rK+K²) arithmetic routine and its bit-cost analysis, monotonicity of every positive moment, optimal rational threshold degree, and quantile-compression error are not claimed to be formalized here. A later [rational threshold module](Research/AtlasRationalThreshold.lean) supplies
+the lower bound and the matching construction for section 7. Its integrated
+kernel audit is pending. Fresh verification of the earlier modules is recorded in `receipts/atlas-pn-verification.json`: all four modules compiled with warnings treated as errors; terminal axiom audits contain only the standard allowlisted axioms.
 
 ## Divisor-swap recurrence and literal cost
 

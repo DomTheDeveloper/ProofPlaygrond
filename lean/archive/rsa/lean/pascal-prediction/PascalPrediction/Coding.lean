@@ -1,4 +1,12 @@
-import Mathlib
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Data.Finset.Union
+import Mathlib.Data.List.OfFn
+import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
+import Lean.Elab.Tactic.Omega
 
 /-! Binary character rows, polynomial collisions and the public-word menu bound. -/
 namespace PascalPrediction.Coding

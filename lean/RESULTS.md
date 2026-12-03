@@ -19,7 +19,7 @@ inventories below retain their original scope.
 
 ## 1. Inventory and evidence
 
-The pinned source snapshot is `5a551c3e328ff432b8ea5e566426f34a97748a98`.
+The original audit's source snapshot is `5a551c3e328ff432b8ea5e566426f34a97748a98`.
 The [source manifest](audit/source-manifest.json) preserves **483 RSA Lean
 sources and 75 build-metadata files**. The [paper inventory](audit/paper-inventory.json)
 lists **80 TeX sources, 272 theorem/lemma/proposition/corollary environments,
@@ -151,12 +151,15 @@ and at least 2^k when q≥2^k. Each call still performs arithmetic. The exact co
 explains the poor scaling of this iterator; it does not exclude a faster direct
 endpoint evaluator.
 
-The recurrence obstruction is deliberately narrow: scalar homogeneous
+The original recurrence obstruction covers scalar homogeneous
 constant-coefficient rational recurrences of order k with k+1<q cannot fit all
 the specified windows through the first jump. Nonlinear recurrences, different
-states and other algorithms remain outside that theorem. A complete two-cycle
-description, the six-piece power representation and an exact global periodic
-recurrence order are not established by this module.
+states and other algorithms remain outside that theorem. The active import graph
+now includes [the two cycles](PnCycles.lean), [the general endpoint formula](PNRecovery/Endpoint.lean)
+and [the six-interval cover](PNRecovery/SixIntervals.lean). The original
+[PN build receipt](../problems/rsa/lean/projects/pn-recovery/receipts/verification.json)
+binds all three sources to their hashes. The [conversation crosswalk](CONVERSATION-RESULTS.md)
+records the new first-jump and full-period work and their verification status.
 
 ## 5. Constant floors: uniform witnesses and a conditional cutoff
 

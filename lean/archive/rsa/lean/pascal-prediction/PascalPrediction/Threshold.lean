@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Tactic.Positivity
+import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Ring
+import Lean.Elab.Tactic.Omega
 
 namespace PascalPrediction.Threshold
 

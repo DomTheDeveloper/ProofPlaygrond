@@ -1,4 +1,14 @@
-import Mathlib
+import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Algebra.Polynomial.Degree.Defs
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Data.Real.Sqrt
+import Mathlib.Data.Nat.Bitwise
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Data.Nat.Log
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import Lean.Elab.Tactic.Omega
 
 /-! Statements from the one-bit Pascal study. A named proposition records a
 mathematical obligation. Only declarations introduced with "theorem" supply a proof.
