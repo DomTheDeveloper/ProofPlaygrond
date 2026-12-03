@@ -1,0 +1,232 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.93in,includehead,headheight=15pt,headsep=.16in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{19353C}
+\definecolor{teal}{HTML}{08675D}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdftitle={Public candidate covers for semiprime factor recovery},
+pdfauthor={Dom the Developer}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Public candidate covers for semiprime factor recovery}
+\rhead{\small Dom the Developer}\cfoot{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.42em}
+\newcommand{\parthead}[1]{\section*{\color{ink}#1}}
+\newcommand{\point}[1]{\smallskip\textbf{\color{teal}#1.}\enspace}
+\newcommand{\soft}{\widetilde O}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Z}{\mathbb Z}
+\begin{document}
+\thispagestyle{plain}
+{\LARGE\bfseries\color{ink}Public candidate covers for semiprime\\[1pt] factor recovery}\par
+{\large Dom the Developer}\hfill December 3, 2026\par\smallskip\hrule
+\textbf{Abstract.} A useful factor sieve needs an inexpensive way to generate its candidates from the product. We study public covers for the sum of the primes and for individual factors. A public modular power encodes the factor sum and allows a certified sum interval to be searched in square-root time. A weighted midpoint splits products with primes near a fixed ratio. A second structured family has a list of 49 possible divisors derived from an integer square root and contains infinitely many balanced semiprimes. A public sparse binary template produces two polynomial-size lists whenever the permitted number of nonzero bits is fixed. Two certified 4,096-bit controls demonstrate a hit and a provable miss for this template.
+\parthead{1\quad Which information is public?}
+Let $N=pq$, where $p,q$ are primes. A public cover is a finite candidate set generated from $N$ and a specified rule. A family theorem assumes an input belongs to a stated set of products. The algorithm still receives only $N$ when the rule has fixed parameters. A theorem for a supplied interval includes its endpoints among the inputs. In each case exact multiplication verifies the output.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.33\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}@{}}
+\toprule
+Construction & Guarantee & Work that controls the search\\\midrule
+Exponent encoding of $p+q$ & The true sum lies in an interval of $W$ consecutive integers & $\soft(\sqrt W)$ with a suitable unit, including deterministic unit construction\\
+Doubled midpoint & One prime lies just above twice the other, as quantified in Section~4 & A single square test on $s^2-8N$ at a public $s$\\
+Affine products & The product belongs to the union indexed by $1\le d\le49$ & One integer square root and at most 49 candidate divisibility tests\\
+Anchored binary offsets & A permitted offset from the anchor is a multiple of a factor & Polynomial in $\log N$ for fixed support budget, with two shorter lists\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\soft$ for interval and list lengths suppresses logarithms of those lengths and polynomial factors in the input bit length. Separately supplied integers use binary representation. A candidate-sum interval can always be intersected with $[2,N]$. The earlier general-sieve paper proves the additive-list extraction theorem used for the binary construction \cite{general}.
+\newpage\parthead{2\quad An interval of factor sums}
+First test for an even factor and for a perfect square. Henceforth $p\ne q$ are odd. For every unit $g\bmod N$,
+\[
+   (N+1)-(p+q)=(p-1)(q-1)=\varphi(N),
+   \qquad g^{N+1}=g^{p+q}\pmod N.
+\]
+Given an integer interval $[L,U]$, put $W=U-L+1>0$ and $B=\lceil\sqrt W\rceil$. Tabulate the baby powers $g^{L+i}$ for $0\le i<B$. For $0\le t<\lceil W/B\rceil$, look up the giant power $g^{N+1}(g^{-B})^t$. A match with $i+Bt<W$ gives a candidate $s=L+i+Bt$. Write $o=\ord_N(g)$. If $p+q=L+j$, the equivalence is exact.
+\[
+  g^{L+i}=g^{N+1}(g^{-B})^t \pmod N
+  \ \Longleftrightarrow\ i+Bt\equiv j\pmod o .
+\]
+At $t=\lfloor j/B\rfloor$, $i=j\bmod B$ the true offset is inspected. At any match, check that $s^2-4N$ is a nonnegative square, that its square root has the same parity as $s$, and that $(s\pm\sqrt{s^2-4N})/2$ are proper factors. These tests handle false order aliases and intervals that miss the sum.
+\point{Cost and unit selection}
+If $o\ge B$, the babies are distinct and there is at most one match per giant. A sorted table gives deterministic logarithmic lookup. Thus $\soft(B)$ bit operations and $O(B)$ stored residues suffice. With arbitrary $o$, keep all relevant indices at repeated baby residues or enumerate their arithmetic progression. A matching residue class contains at most $1+\lfloor(W-1)/o\rfloor$ offsets, giving work $\soft(B+W/o)$. Uniqueness of the offset follows when $o\ge W$. The weaker condition $o\ge B$ suffices for the time bound.
+For odd $N$ of bit length $k$, $2^o-1\ge N$ at $o=\ord_N(2)$, hence $o\ge\lceil\log_2(N+1)\rceil\ge k$. Thus $W\le k^2$ guarantees enough order from $g=2$. For larger windows, Harvey and Hittmeir's Theorem~1.1 \cite{order} takes $1\le D<N-1$ and returns a proper divisor or a unit of order $>D$ in $\soft(\sqrt D)$ work. Taking $D=B$ includes unit construction in the interval bound. Finitely many small inputs can be checked directly.
+\point{The product-only near-square case}
+Take $L=\lceil 2\sqrt N\rceil$. The shortest initial window containing the sum has exactly
+\[
+ W_* =1+p+q-\lceil2\sqrt N\rceil
+     =1+\left\lfloor(\sqrt p-\sqrt q)^2\right\rfloor .
+\]
+The last identity uses the integrality of $p+q$. Trying widths $1,2,4,\ldots$ costs $\soft(\sqrt{W_*})=\soft(1+|\sqrt p-\sqrt q|)$ in total with the preceding deterministic choice of unit. Knowledge of $W_*$ or the factor gap is unnecessary.
+\newpage\parthead{3\quad An unconditional family with 49 factor candidates}
+
+Fix $c=256$, $b=257$, and the fifty positive integers
+$A_i=c^{2(49-i)}b^{2i}$ for $0\le i\le49$.
+For input $N$, compute $s=\lfloor\sqrt N\rfloor$ once. For each
+$d=1,\ldots,49$, test by division the candidate
+\[
+        q_d=1+c^{2d}\left\lfloor\frac{s}{(cb)^d}\right\rfloor .
+\]
+Discard candidates outside $(1,N)$. A successful division gives the pair
+$(q_d,N/q_d)$. This list is also an additive cover with first set $\{1\}$
+and second set consisting of the 49 proposed offsets $q_d-1$ before validation.
+
+Suppose $N=(A_i t+1)(A_jt+1)$ for $i<j$ and $t\ge1$. Put $d=j-i$ and
+$u=c^{2(49-j)}b^{2i}t$. The two factors are
+$q=c^{2d}u+1$ and $p=b^{2d}u+1$. Set $U=c^{2d}$, $V=b^{2d}$.
+Since $U,V>1$,
+\[
+   UVu^2 < (Uu+1)(Vu+1)< UV(u+1)^2.
+\]
+As $UV=(cb)^{2d}$, integer square root followed by division by $(cb)^d$
+recovers $u$ exactly. Thus $q_d=q$. The fixed powers have bounded size
+independent of $N$. With $n$ input bits the procedure uses
+$\widetilde O(n)$ bit operations with fast integer arithmetic.
+
+The fifty affine forms $A_it+1$ are distinct and admissible. For every prime
+$\ell$, $t=0\bmod\ell$ avoids all roots. Their pairwise determinants
+$A_i-A_j$ are nonzero. The quantitative Maynard--Tao--Polymath8b theorem,
+as stated in Kim, Lemma 5 \cite{kim},
+gives $\gg_A z/(\log z)^{50}$ parameter values for which at least two forms
+are prime and every form is at most $z$. Set $z=\sqrt Y$. For a given
+product and a specified index pair there is at most one positive parameter,
+since the polynomial product is strictly increasing. The multiplicity is at
+most $\binom{50}{2}$. Thus the decoder succeeds on
+\[
+       \gg_A \frac{\sqrt Y}{(\log Y)^{50}}
+\]
+distinct semiprimes up to $Y$ for all sufficiently large $Y$. The implied
+constant depends on these fifty forms.
+
+These pairs are balanced and separated. The upper ratio satisfies
+$p/q<(257/256)^{98}<2$, by the binomial theorem and
+$\sum_{j\ge0}(98/256)^j<2$. The lower bound
+$p-q\ge((257/256)^2-1)(q-1)$ holds throughout the family. Hence
+$(p+q)/2-\sqrt N=(\sqrt p-\sqrt q)^2/2=\Theta(\sqrt N)$.
+For distinct odd prime factors this gives the number of midpoint increments
+in ordinary Fermat search up to an additive constant.
+
+\point{Certified control} A 4,096-bit input with two 2,048-bit prime factors returned a divisor at $d=31$. Exhausting all 49 indices found this was the unique successful index. Its first doubled midpoint and ordinary first Fermat midpoint both missed.
+
+For $k$ distinct positive coefficients, a menu covering all their ratios
+greater than one needs at least $k-1$ entries. Indeed
+$a_j/a_1$, $2\le j\le k$, are distinct when $a_1<\cdots<a_k$.
+If there are exactly $k-1$ ratios, set $r=a_2/a_1$. For each $j\ge2$,
+$a_j/a_2$ is either one or is $a_i/a_1$ for some $i$.
+Consequently $a_j/r$ belongs to the coefficient set. Descent by $r$ proves
+that this set consists of consecutive powers of $r$ times $a_1$.
+Conversely every geometric progression attains equality. This proves
+minimality among complete ratio menus on the given number of coefficients.
+
+\newpage\parthead{4\quad How often the first doubled midpoint succeeds}
+
+For every sufficiently large integer $k$, set $X=2^{(k-2)/2}$ and
+$H=\lfloor\sqrt X\rfloor$. Consider all pairs of primes
+\[
+          X<q\le5X/4,\qquad 2q<p\le2q+H .
+\]
+There are asymptotically $X^{3/2}/(4(\log X)^2)$ such products.
+They all have $k$ bits, since $2X^2<pq\le(5X/4)(5X/2+H)<4X^2$
+for sufficiently large $X$. Their count is of order $2^{3k/4}/k^2$.
+For every such product the first doubled midpoint gives its factors. In fact,
+write $D=p-2q$ and $S=p+2q$. Then
+\[
+    S^2-8N=D^2,\qquad
+    0<S-\sqrt{8N}=\frac{D^2}{S+\sqrt{8N}}\le\frac{H^2}{8X}<1.
+\]
+Thus compute $S=\lceil\sqrt{8N}\rceil$, take the exact square root
+$D$ of $S^2-8N$, and return $(S-D)/4,(S+D)/2$ after exact verification.
+For any positive $p,q$, the exact criterion at the target $S=p+2q$ is
+\[
+ S=\lceil\sqrt{8pq}\rceil
+ \quad\Longleftrightarrow\quad (S-1)^2<8pq
+ \quad\Longleftrightarrow\quad (p-2q-1)^2<8q.
+\]
+The first equivalence uses $S^2\ge8pq$. Expanding the middle inequality
+gives the second. This includes both signs of $p-2q$. When $p,q$ are odd,
+exactly one of $S-|p-2q|$ and $S+|p-2q|$ is divisible by four. Its
+quotient by four is $q$. This uses the single weight $2$ for every $N$. In this family $p/q\to2$,
+so the ordinary unweighted midpoint search takes $\Theta(\sqrt N)$
+increments.
+
+Here is the count. Write $Q$ for the primes in $(X,5X/4]$ and let
+$C_q=\pi(2q+H)-\pi(2q)$. The input from analytic number theory is
+Zaccagnini's theorem \cite{zacc}, specialized to its parameter $\varepsilon(z)=0$.
+For $z^{1/6}\le H\le z$ it gives the unconditional estimate
+\[
+ J(z,H)=\int_z^{2z}\left|\pi(v)-\pi(v-H)-\frac H{\log v}\right|^2dv
+ \ll \frac{zH^2(\log\log z)^2}{(\log z)^4}.
+\]
+Use $z=2X$. For each $q\in Q$, the unit interval
+$I_q=[2q+H,2q+H+1)$ lies in $[2X,4X]$. The intervals are disjoint.
+Their endpoints and $H$ are integers, so the prime-count difference inside
+the integral is exactly $C_q$ on $I_q$. Cauchy--Schwarz gives
+\[
+ \left|\sum_{q\in Q} C_q-
+ \sum_{q\in Q}\int_{I_q}\frac H{\log v}\,dv\right|
+ \le (|Q|J(2X,H))^{1/2}
+ \ll \frac{XH\log\log X}{(\log X)^{5/2}}.
+\]
+By the prime number theorem $|Q|\sim X/(4\log X)$. Uniformly on these
+intervals $\log v=\log X+O(1)$, so the main sum is asymptotic to
+$XH/(4(\log X)^2)$. The error is of smaller order. Unique factorization
+and $q<p$ make all the counted products distinct.
+
+\point{Exact counts and a large control} At $k=42$, $X=2^{20}$ and $H=1024$. Enumerating the primes in the two displayed intervals gives exactly $1{,}308{,}009$ distinct products. On a separate certified 4,096-bit input with prime factors of 2,049 and 2,048 bits, the first doubled midpoint returned both factors. The ordinary first Fermat midpoint and all 49 affine candidates missed. The companion script \texttt{affine\_controls.py} supplies only the product to the solver and checks the prime certificates independently.
+
+More generally fix $B\ge0$ and take $H=\lfloor\sqrt X(\log X)^B\rfloor$.
+The same count gives $\sim XH/(4(\log X)^2)$ products. Checking successive
+integers from $\lceil\sqrt{8N}\rceil$ takes $O(1+(\log X)^{2B})$
+midpoints, since $S-\sqrt{8N}\le H^2/(8X)$. Both counting formulas concern
+the displayed family of products.
+\newpage\parthead{5\quad Public binary offsets}
+For an odd input $N\ge17$ of bit length $k$, the solver computes
+\[
+  w=\lceil k/2\rceil,\qquad C=1+3\cdot2^{w-2},
+  \qquad E=\{1,\ldots,w-2\}.
+\]
+Fix a budget $h$ of nonzero binary positions. For $s\ge0$ let
+$T_s=\{\sum_{e\in I}2^e:I\subseteq E,\ |I|\le s\}$.
+With $u=\lfloor h/2\rfloor$ and $v=\lceil h/2\rceil$, build the two lists
+\[
+ A=C+T_u,\qquad B=T_v .
+\]
+Splitting an ordered list of at most $h$ distinct positions after its first $u$ terms proves $C+T_h\subseteq A+B$. Each side is constructed from all the allowed positions. The two halves can overlap across a pair, so $A+B$ may include further candidates. The sizes are
+$|T_s|=\sum_{j=0}^{\min(s,w-2)}\binom{w-2}{j}$.
+For fixed $h$, the larger list has $O(k^{\lceil h/2\rceil})$ terms.
+
+\point{When the search succeeds}
+The wrapper checks $C+2\sum_{e\in E}2^e<N$, so every candidate is in $[1,N-1]$. Define $F(X)=\prod_{a\in A}(X+a)\bmod N$. A nonunit column $F(b)$ exists if and only if a covered sum shares a prime divisor with $N$. If $1<\gcd(F(b),N)<N$, that gcd splits the product. If the gcd equals $N$, scanning a single column exposes a proper divisor because each leaf is positive and smaller than $N$. Monic polynomial multiplication and remainder trees evaluate all columns in $\soft(|A|+|B|)$ work in our model \cite{general}. List generation fits this bound for fixed $h$. The hit condition includes cases in which a multiple of a prime factor belongs to the cover.
+
+\point{The two wide-gap controls}
+Both products have 4,096 bits and two certified 2,048-bit prime factors. The solver receives the product and the fixed rule $h=2$. The two lists each have $1+2046=2047$ terms, hence $2047^2=4{,}190{,}209$ ordered pairs before duplicate sums are identified. For the positive control one factor equals $C+2^{1559}+2^{1916}$. In the negative control the excess of each factor over $C$ has more than two one-bits. Every leaf is below twice the smaller factor in both controls. A nonunit leaf would therefore have to equal a factor. Its excess has at most two one-bits even when positions repeat, proving the negative prediction.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Case & Gap bit length & Column gcds & Leaf gcds & Result\\\midrule
+Positive & 2,046 & 1,560 & 0 & prime pair\\
+Negative & 2,043 & 2,047 & 0 & empty search\\\bottomrule
+\end{tabular}
+\end{center}
+The check scripts verify Proth certificates for both pairs and exact multiplication for the hit. These fixed tests measure the cost of the declared binary template. They give no estimate of its hit rate on randomly sampled semiprimes.
+\newpage\parthead{6\quad Verification and prior work}
+\point{An interval control}
+For $t=1208,1643$ define
+$P_t=3\cdot2^{2046}+t\cdot2^{1025}+1$. The product of the two values has 4,096 bits. Proth certificates with witness 3 prove both 2,048-bit values prime. Their gap has 1,034 bits. Starting at $L=\lceil2\sqrt N\rceil$, the sum occurs at offset $252{,}299$. The solver received $N$ for the default run. The second run changed only the public width.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Interval length & Baby powers & Giant probes to hit & Discriminants checked\\\midrule
+$4096^2=16{,}777{,}216$ & 4,096 & 62 & 1\\
+$2^{18}=262{,}144$ & 512 & 493 & 1\\\bottomrule
+\end{tabular}
+\end{center}
+The giant counts equal $1+\lfloor252299/B\rfloor$. One default run took $0.104$ seconds. The executable implements arbitrary base selection by argument, defaults to $2$, and enumerates offsets at a detected short period. The deterministic large-order algorithm belongs to the complexity theorem. These runs used only base $2$.
+\point{What Lean checks}
+The formal sources prove the weighted difference-of-squares identity, an exact integer criterion for a window, and correctness of extraction at the true weighted midpoint. They verify the sum-power identity, the collision congruence, and uniqueness at sufficient order. With multiple units the joint period is the least common multiple of the individual orders. The affine decoder generates and validates a proper divisor for every member of its 49-index union. The binary formalization proves representation and extraction with public padded slots, allowing repeated positions. The implementation enumerates distinct subsets within each half. The preceding splitting argument proves coverage for its specific anchor and positions. The finite Cauchy--Schwarz bound and its normalized asymptotic transfer are also formalized. The prime interval estimate, the affine family count, and the bit-complexity estimates use published mathematical results.
+\point{Priority and remaining question}
+Shanks introduced baby-step--giant-step discrete logarithm search \cite{shanks}. Hittmeir explicitly observes $g^{p+q}=g^{N+1}\pmod N$ and proves the weighted near-square interval search in Theorem~4.3, including the case of unit weights \cite{hitt}. The first weighted midpoint is a special case of Lawrence's extension of Fermat's method discussed there. The purposes here are to identify exact public covers, prove the stated family counts, and give executable and formal checks. A bound for constructing a short cover for every pair of large, well-separated primes remains open at polynomial cost in $\log N$.
+\begin{thebibliography}{9}\small\raggedright\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{general} Dom the Developer, \emph{General sieves for semiprime factor recovery}, 2026. \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/general-sieves}{Paper and verification material}.
+\bibitem{shanks} D. Shanks, \emph{Class number, a theory of factorization, and genera}, Proc. Sympos. Pure Math. \textbf{20} (1971), 415--440. \href{https://doi.org/10.1090/pspum/020/0316385}{doi:10.1090/pspum/020/0316385}.
+\bibitem{hitt} M. Hittmeir, \emph{A time-space tradeoff for Lehman's deterministic integer factorization method}, Math. Comp. \textbf{90} (2021), 1999--2010. \href{https://doi.org/10.1090/mcom/3623}{doi:10.1090/mcom/3623}.
+\bibitem{order} D. Harvey and M. Hittmeir, \emph{Deterministic methods for finding elements of large multiplicative order}, Res. Number Theory (2026), Theorem 1.1. \href{https://doi.org/10.1007/s40993-026-00824-0}{doi:10.1007/s40993-026-00824-0}.
+\bibitem{kim} S. Kim, \emph{Two remarks on the largest prime factors of $n$ and $n+1$}, J. Integer Sequences \textbf{23} (2020), Article 20.10.1, Lemma 5. \href{https://cs.uwaterloo.ca/journals/JIS/VOL23/Kim/kim22.pdf}{Full text}.
+\bibitem{zacc} A. Zaccagnini, \emph{Primes in almost all short intervals}, Acta Arith. \textbf{84} (1998), 225--244. \href{https://bibliotekanauki.pl/articles/1390756.pdf}{Full text}.
+\end{thebibliography}
+\end{document}
