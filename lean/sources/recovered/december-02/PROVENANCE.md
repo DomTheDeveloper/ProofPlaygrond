@@ -48,3 +48,7 @@ For the three Lean 4.19.0 groups, use the toolchain inside the group. The sieve-
 | `sieve-examples/ReducedDemo.lean` | `Generalized-Arithmetic-Sieves.zip / ReducedDemo.lean` | `d0cc0a502fdecd62f7cce420579b66997528a6afbdfded40e73cd3c8af4540df` |
 
 The original FiniteRestart SHA-256 was `17a65b9354590fcc3ea75c1bdef83752326d6d8882446974df7e582406d38be9`.
+
+## Replay
+
+From this directory run `python3 verify.py --receipt replay.json` with both Lean releases installed in elan. Binary paths can also be supplied through `--lean419` and `--lean435`. The script discovers the checked-in shared sieve sources, uses one Lean thread per process and defaults to two parallel jobs. Its temporary output is disposable. `verification.json` records each source, SHA-256, direct imports, compiler version, and result from the original verification runs.

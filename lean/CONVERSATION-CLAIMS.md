@@ -2,6 +2,8 @@
 
 The earlier declarations were identified on commit `e30075d91d3fca4964ad22962b899d90fd94ccc8`. The recovered sources include the December 2 reverse multiplication, PN, and sawtooth discussions and the master Lean inventory. Complete private conversation transcripts were unavailable. The [index of 30 research records](sources/recovered/rounds-iv-xv.md) gives the assumptions behind results and experiments from rounds IV–XV.
 
+The [line-level claim index](audit/rsa-rounds-claims.tsv) records 517 locations across those 30 documents. They include 231 theorem labels, 11 lemmas, 26 corollaries, 19 counterexamples, 130 named result sections and 100 open obligations. A nearby proof marker was identified for 193 entries. A repeated claim retains its separate source locations. The Lean links below identify statements with formal counterparts.
+
 ## New results in the master project
 
 | Question | What the Lean proof establishes | Declaration |
