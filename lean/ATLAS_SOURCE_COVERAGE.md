@@ -44,7 +44,7 @@ The recovered corpus contains **41 distinct OEIS identifiers**: structural seque
 | Divisor-swap endpoint components | A020639, A032742, A046388, A198512 | Least-factor/greatest-proper-divisor and half-gap source identities; no dedicated raw-endpoint OEIS entry verified |
 | Representation observables | A010060, A002487, A000120, A000045, A000032, A000108 | Thue--Morse, Stern, popcount, Fibonacci, Lucas, Catalan catalog labels; neither labels nor cost badges prove exact sequence matches or bit complexity |
 | Binary runs | A005811 | Code says “A005811-ish”; exact offset/convention remains to be verified |
-| Carry support and probabilities | A000045, A002487 | Carry-runs prose gives exact Fibonacci and transformed-bit Stern identities; those connections are not yet complete active Lean theorems |
+| Carry support and probabilities | A000045, A002487 | [CarrySupport](Research/CarrySupport.lean) proves the exact transformed-bit Stern count, the attained Fibonacci maximum and the total 3ⁿ over n-bit patterns. Probability claims retain their sampling assumptions |
 | Gray/Jacobsthal/Pascal background | A003188, A001045, A007814, A065040 | Located source references; Boolean XOR and arithmetic/parity lemmas do not prove the full sequence identifications |
 | Quadratic-product imaginary coefficients | A363410, A363412, A363414, A363416 | General all-prime divisibility statements for explicitly defined coefficients at d=2,3,4,5; freshly checked in the unique-root port |
 | Quadratic-product real-coefficient prime lists | A363409, A363413, A363415 | Prefix certificates through 101,79,197 respectively, general finite-test equivalence, and all-index nondivisibility for prime 139; freshly checked in the unique-root port |

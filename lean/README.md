@@ -11,6 +11,8 @@ compression, transformations and reverse multiplication.
 is a definition of type `Prop`, never an added mathematical axiom or an unfinished
 theorem presented as a result.
 
+The [RSA conversation result map](RSA-CONVERSATION-RESULTS.md) links the carry-support, sawtooth path and partial-bit completion proofs to their input assumptions and open questions. The [current archive inventory](archive/README.md) covers 626 RSA Lean paths and 98 build files.
+
 The baseline integrated check, before the frontier extension, freshly compiled
 **123 modules** and audited **2,035 public
 theorem declarations**, with exact returned-name coverage. See the
@@ -58,7 +60,7 @@ There are three distinct evidence categories:
   unproved model coverage, source claims not yet ported, and asymptotic bridges
   remain explicit questions. Their presence does not add facts to Lean's logic.
 
-The source snapshot is `5a551c3e328ff432b8ea5e566426f34a97748a98`.
+The earlier 483-source inventory records `5a551c3e328ff432b8ea5e566426f34a97748a98`.
 Historical duplicate declarations and concatenated transport files are not
 counted again as distinct new results.
 
