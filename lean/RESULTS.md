@@ -9,13 +9,22 @@ Polynomial and linear bit-time factorization of distinct semiprimes, and a
 strict improvement over the conventional real L[1/3] reference, remain conjectures.
 Their definitions add no mathematical assumptions to the proof system.
 
-The latest [better.lean foundation extension](BETTER-FOUNDATIONS.md) proves
+The [better.lean foundation extension](BETTER-FOUNDATIONS.md) proves
 both general discrete/real L13 bridges, the zero-leading equivalence, the real
 exponent hierarchy, exponent-zero/polynomial equivalence, attained exact worst
 times, and unconditional sublinear output-size exclusions. Its
 [integration receipt](audit/better-foundations/verification.json) supersedes
-earlier closure counts for the current efficiency agenda; the historical
+earlier closure counts for that verified efficiency extension; the historical
 inventories below retain their original scope.
+
+The subsequent [contraction frontier extension](CONTRACTION-FRONTIER.md) adds
+**94 public theorem declarations** in five modules: the sharp all-size
+mixed-support bound and equality cases, exact low-cap constructions, the complete
+t=3 frontier, and a conditional bridge to matrix ranks. Its
+[integration receipt](audit/contraction-frontier/verification.json) records a
+**fresh build of all 141 local modules** and an exact-name axiom audit of
+**2,270 public theorem roots**. External pinned package caches were reused.
+All five new modules are imported by Master.
 
 ## 1. Inventory and evidence
 
@@ -364,11 +373,16 @@ support model behind `Research.ContractionCover`. Its five new modules prove:
 
 The accompanying integer program exhaustively checks 65,814 supports and 4,158
 partitions in its explicit small domains; 12 separate closed Lean examples check
-the executable constructions. The finite optimum values are Python exhaustive
-results combined with a Lean-proved cover reduction, not Lean certification of
-the Python enumerator. A stronger size-dependent mixed-support inequality is
-retained as bounded evidence awaiting its full Lean formalization.
+the executable constructions. Those original optimum values came from finite
+Python enumeration combined with a Lean-proved cover reduction.
 
-These are finite numerical support results. Matrix-rank identification and
-charged evaluator costs remain explicit obligations; no general factoring
-runtime lower bound or NFS improvement is inferred from them.
+The subsequent [contraction frontier extension](CONTRACTION-FRONTIER.md) proves
+the all-size mixed-support bound, its equality cases, the exact low-cap frontier,
+and the complete t=3 frontier directly in Lean. Its explicit constructors attain
+the matching lower bounds. The bounded enumerator is not a premise of these
+optimization theorems.
+
+The matrix bridge derives exact ranks conditionally on an explicit simultaneous
+spectral certificate. Instantiating it for the intended crossing, proving
+coefficient-support coverage for a decomposition, and charging an evaluator
+remain obligations. No general factoring-runtime improvement is inferred.
