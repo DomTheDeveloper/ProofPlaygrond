@@ -9,6 +9,8 @@ import Research.RealRateHierarchy
 import Research.ZeroExponent
 import Research.DiscreteToReal
 import Research.RealToDiscrete
+import Research.OddRealL
+import Research.BoxCompletion
 
 /-!
 # Better: the master efficiency questions
@@ -33,6 +35,14 @@ the same machine and actual executions. The polynomial special case also has
 the direct proof in Research.PolynomialLBridge.
 The real exponent hierarchy, exponent-zero/polynomial equivalence, existence
 of exact worst times, and unboundedness of admitted inputs are now proved too.
+
+The odd-input reductions below preserve each odd run exactly. The completed
+machine factors even semiprimes in twice their input length.
+`Research.BoxCompletion.oneResidue` is an executable construction for a
+subclass of balanced odd inputs. It derives its modulus from N and makes at
+most 24 candidate tests. It succeeds when the smaller factor has residue one.
+The test count measures integer arithmetic. A uniform fast selector for the
+full odd-input domain remains open.
 
 The reference cube 64/9 is fixed and conventional, not a claim to certify the
 latest state of the art. This is deterministic classical worst-case time in the
@@ -192,6 +202,26 @@ theorem rate_barrier_global_of_complete {family : Machine → Prop}
 theorem linear_implies_polynomial : LinearFactoring → PolynomialFactoring :=
   RSAMap.Goals.linear_implies_polynomial
 
+/-- A witness on odd distinct semiprimes suffices. Its exact odd runs are preserved. -/
+theorem polynomial_iff_odd : PolynomialFactoring ↔
+    Research.OddReduction.OddFactorsWithRate PolynomialTime :=
+  Research.OddReduction.polynomial_iff_odd
+
+theorem linear_iff_odd : LinearFactoring ↔
+    Research.OddReduction.OddFactorsWithRate LinearTime :=
+  Research.OddReduction.linear_iff_odd
+
+/-- The same positive coefficient works on the odd promise and the full promise. -/
+theorem main_iff_odd : MainConjecture ↔
+    ∃ (M : Machine) (c : ℝ), 0 < c ∧ c ^ (3 : Nat) < (64 : ℝ) / 9 ∧
+      Research.OddRealL.OddFactorsWithinRealL13 M c := by
+  constructor
+  · rintro ⟨M, c, hc, strict, h⟩
+    exact ⟨M, c, hc, strict, Research.OddRealL.restrict_to_odd h⟩
+  · rintro ⟨M, c, hc, strict, h⟩
+    exact ⟨Research.OddReduction.complete M, c, hc, strict,
+      Research.OddRealL.complete_within hc h⟩
+
 theorem polynomial_iff_exponentZero : PolynomialFactoring ↔ ExponentZeroFactoring :=
   RealTargets.polynomial_iff_exists_realL_zero
 
@@ -306,6 +336,9 @@ end Better
 #print axioms Better.empty_family_barrier
 #print axioms Better.rate_barrier_global_of_complete
 #print axioms Better.linear_implies_polynomial
+#print axioms Better.polynomial_iff_odd
+#print axioms Better.linear_iff_odd
+#print axioms Better.main_iff_odd
 #print axioms Better.polynomial_iff_exponentZero
 #print axioms Better.polynomial_implies_smallerExponent
 #print axioms Better.smallerExponent_implies_everyPositive

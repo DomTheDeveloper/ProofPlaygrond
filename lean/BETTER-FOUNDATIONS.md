@@ -6,8 +6,8 @@ This contribution strengthens [`better.lean`](better.lean), the master agenda
 for the existence of faster factoring algorithms in a fixed classical bit-machine
 model. It proves relationships between its runtime targets, discharges the
 unbounded-input assumption, and connects pointwise execution comparisons to
-attained worst-case times. It supplies no new factoring machine or measured
-factoring speedup.
+attained worst-case times. The constructions below also give exact machine traces on even inputs and an
+input-only arithmetic algorithm on a residue class of balanced products.
 
 ## 1. Exact runtimes have attained finite maxima
 
@@ -242,18 +242,58 @@ The public interface contains two intentional signature changes: the
 `Better.no_eventual_self_speedup`. Their conclusions are now proved without
 those supplied assumptions. No existing goal definition was weakened.
 
+## 8. Exact odd-input reduction and balanced residue search
+
+One fixed parity dispatcher preserves each branch's transitions and output
+streams. Its even branch emits the suffix of the input and the binary word for
+2 in exactly `2b` transitions, where `b` is the input bit length. An odd
+machine bounded by `T(b)` therefore extends to the full distinct-semiprime
+promise with bound `max(T(b), 2b)`. The reduction preserves polynomial time,
+linear time and every discrete rational leading-cube target.
+
+For an odd integer `N ≥ 1024`, put `r = (floor(log₂ N) − 10) div 2` and
+`M = 2^(r+1)`. Suppose the smaller factor is `p`, the larger factor is
+`q ≤ 2p`, and `p ≡ 1 (mod M)`. Then `8M ≤ p < 32M`. The executable
+`oneResidue N` tries `p = jM + 1` for `8 ≤ j < 32` and verifies the
+quotient and product conditions. Both the scale and the candidate list come
+from N. The theorem counts at most 24 candidate tests, including on a miss.
+With ordinary binary long division, these fixed-many operations take
+`O(b²)` bit operations and `O(b)` bits of working space. The Lean proof counts
+candidate tests; the schoolbook bit-cost estimate is a separate algorithmic
+argument.
+
+The two 4,335-bit inputs below each have two 2,168-bit prime factors. Set
+`P = 17·2^2163 + 1`, `Q = 1114877·2^2147 + 1`, and
+`S = 1115985·2^2147 + 1`. For each integer `h = k·2^e + 1`, its odd
+coefficient is smaller than `2^e`. Proth's theorem verifies primality from
+`pow(a, (h-1)//2, h) == h-1`, with witnesses 3, 3 and 7, respectively.
+
+| Input passed to the search | Candidate tests | Returned |
+| --- | ---: | --- |
+| `P·Q` | 10 | `(P,Q)` |
+| `Q·S` | 24 | `none` |
+
+The bare congruence and balanced interval test retains exactly `2^r` residue
+pairs for every such odd N. The proof supplies mutually inverse maps between
+the survivors and their indices, and proves `N < 4096·(2^r)²`. A program
+that visits every survivor performs more than `√N/64` visits. One class can
+be tested cheaply; covering all classes still requires a different argument.
+
+[Parity completion](Research/OddReduction.lean) · [Frontier proof](Research/BalancedBoxFrontier.lean) · [Executable search and matched examples](Research/BoxCompletion.lean)
+
 ## Paths forward
 
 The normalization and implication gaps addressed here are closed. The positive
 algorithm-existence questions remain open in this project.
 
-1. Construct an explicit uniform machine for one of the conjectured positive
+1. On the odd inputs, construct an N-only procedure that selects a short list of residue classes or tests a whole interval of classes at once. Prove coverage and charge the selection cost. Balanced inputs and inputs with widely separated factors both need coverage.
+2. Construct an explicit uniform machine for one of the conjectured positive
    targets and prove its end-to-end bit cost, including preprocessing and output.
-2. Connect any proposed N-only selector or compressed cover to that machine
+3. Connect any proposed N-only selector or compressed cover to that machine
    contract. Correctness of a representation alone supplies no efficient
    procedure for selecting the useful witness.
-3. Treat finite-range experiments as measurements on their exact input family.
+4. Treat finite-range experiments as measurements on their exact input family.
    Require independent inputs, a declared cost model, and complete first-answer
    accounting before drawing scaling conclusions.
-4. Keep representation-specific barriers scoped to the representation. A global
+5. Keep representation-specific barriers scoped to the representation. A global
    impossibility statement still needs coverage of every correct machine.
