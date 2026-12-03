@@ -1,14 +1,17 @@
 import Std
 
 /-!
-# Large coefficients in a truncated Lambert series
+# Large coefficients and periods of truncated Lambert series
 
-By Dom the Developer. Source: Round XIII coefficient obstruction.
+By Dom the Developer. Sources include the Round XIII coefficient obstruction and
+the Round XV periodicity question.
 -/
 
 namespace RSA.LambertCoefficient
 
-/-- Coefficient of degree j in the Lambert series truncated after d=m. -/
+/-- For positive j, the coefficient of degree j in the weighted Lambert series
+truncated after d=m. At j=0 this divisor sum uses its periodic extension,
+giving the sum of the weights. The power series itself has constant term zero. -/
 def partialDivisorSum : Nat → Nat → Nat
   | 0, _ => 0
   | m+1, j => partialDivisorSum m j + (if m+1 ∣ j then m+1 else 0)
@@ -51,5 +54,44 @@ theorem constant_tail_barrier (m N : Nat) (hm : 3 ≤ m) (hN : m*m ≤ N)
   refine ⟨j,lo,hi,?_⟩
   rw [tail j lo]
   omega
+
+/-- Least common multiple of the indices with nonvanishing weights modulo ell. -/
+def indexLcm (ell : Nat) : Nat → Nat
+  | 0 => 1
+  | m + 1 =>
+    if ell ∣ m + 1 then indexLcm ell m else Nat.lcm (indexLcm ell m) (m + 1)
+
+theorem indexLcm_pos (ell m : Nat) : 0 < indexLcm ell m := by
+  induction m with
+  | zero => simp [indexLcm]
+  | succ m ih =>
+    unfold indexLcm
+    split
+    · exact ih
+    · exact Nat.lcm_pos ih (by omega)
+
+/-- The LCM is a period for the coefficients reduced modulo ell.
+A term whose index is divisible by ell has zero weight. -/
+theorem coefficient_shift (ell m T j : Nat) (period : indexLcm ell m ∣ T) :
+    partialDivisorSum m (j + T) % ell = partialDivisorSum m j % ell := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    have base : indexLcm ell m ∣ T := by
+      unfold indexLcm at period
+      split at period
+      · exact period
+      · exact Nat.dvd_trans (Nat.dvd_lcm_left _ _) period
+    have weight :
+        (if m + 1 ∣ j + T then m + 1 else 0) % ell =
+        (if m + 1 ∣ j then m + 1 else 0) % ell := by
+      by_cases vanishes : ell ∣ m + 1
+      · split <;> split <;> simp [Nat.mod_eq_zero_of_dvd vanishes]
+      · have shift : m + 1 ∣ T := by
+          rw [indexLcm, ite_eq_right vanishes] at period
+          exact Nat.dvd_trans (Nat.dvd_lcm_right _ _) period
+        simp only [← Nat.dvd_add_iff_left shift]
+    change (_ + _) % ell = (_ + _) % ell
+    rw [Nat.add_mod, Nat.add_mod (partialDivisorSum m j), ih base, weight]
 
 end RSA.LambertCoefficient

@@ -2,16 +2,12 @@ import RSA
 import RSA.GeneralizedFramework
 import Reverse
 import GraphConsolidation
+import GraphConsolidation.FiniteOptimality
 import Research.CertifiedSieves
 import Research.AtlasRecurrences
 import Research.OEISQuadraticProducts
 import Research.PnScaling
 import Research.PnCosts
-import Research.CarrySupport
-import Research.SawtoothPathAgreement
-import Research.PrefixAmbiguity
-import Research.PrimeBitCompletion
-import Research.BitCompletionDecoder
 import Research.ConstantFloors
 import Research.Hilo
 import Research.Bitmaps
@@ -47,3 +43,8 @@ asserting that their full source trees are part of this build.
 algorithm, literal real L-notation and actual machine executions. It is not an
 axiom. See RESULTS.md and audit/ for theorem-level scope and verification.
 -/
+import Research.CarrySupport
+import Research.SawtoothPathAgreement
+import Research.PrefixAmbiguity
+import Research.PrimeBitCompletion
+import Research.BitCompletionDecoder
