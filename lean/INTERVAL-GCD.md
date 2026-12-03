@@ -21,6 +21,14 @@ and the shorter-side reference scan costs at least 2^k modular multiplications
 before making the first decision. The proof uses the canonical input lower
 bound N ≥ 2^(b − 1) to lower-bound both candidate interval widths.
 
+The [dyadic reference search](Research/DyadicIntervalGCD.lean) starts at 2,
+uses disjoint doubling intervals clipped at U, and stops at the first
+nontrivial GCD. It recovers the smaller prime with at most
+min(U − 1, 2q − 2) reference modular multiplications and floor(log2 U)
+GCD calls. These are arithmetic counts. For a block evaluator with
+square-root width cost, the square roots of the doubling widths form a
+geometric sum of order sqrt(q), apart from backend polylogarithmic factors.
+
 The product splits over adjacent intervals. For an explicit block computation
 with degree s, k evaluation points, and a tail r < s, the width is W = sk + r.
 If s and k are both at most C, Lean proves W < C(C + 1). An interval evaluator

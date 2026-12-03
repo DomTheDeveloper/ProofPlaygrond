@@ -13,6 +13,7 @@ import Research.OddReduction
 import Research.FactorThreshold
 import Research.SeparatedSemiprimes
 import Research.IntervalGCD
+import Research.DyadicIntervalGCD
 
 /-!
 # Better: the master efficiency questions
@@ -47,6 +48,10 @@ threshold comparisons. Its scalar interval product has exponential cost for
 the first half-width query on even input lengths. This count concerns that
 evaluation strategy. The main conjecture still requires actual machine traces
 and a faster uniform bound.
+
+`Research.DyadicIntervalGCD` stops on the first recovered factor and avoids
+scanning the rest of the square-root range. Its charge depends on the smaller
+factor. It remains exponential for balanced products.
 
 The reference cube 64/9 is fixed and conventional, not a claim to certify the
 latest state of the art. This is deterministic classical worst-case time in the
