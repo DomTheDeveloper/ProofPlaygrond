@@ -21,11 +21,16 @@ import better
 import Research.ContractionCover
 import Research.ContractionBoundary
 import Research.ContractionThreshold
+import Research.PolynomialAccounting
 
 /-!
 # Master proof and efficiency-question entry point
 
 By Dom the Developer.
+
+DRAFT INTEGRATION: the clocked-frontier extension has separate successful
+checks for 44 new declarations, but its remaining proofs and this combined
+entrypoint have not completed kernel verification. See CLOCKED-FRONTIER.md.
 
 This import graph contains the checked mathematical core. Historical sources
 in archive/ and separately pinned projects are catalogued without silently
