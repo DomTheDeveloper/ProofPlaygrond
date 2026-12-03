@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="Dom the Developer">
+  <meta name="description" content="A general sieve classification, exact modular projections and certified semiprime recovery using batched gcds.">
+  <link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/general-sieves/">
+  <title>General sieves for semiprime factor recovery</title>
+  <style>
+    body { max-width: 43rem; margin: 3rem auto; padding: 0 1.2rem; color: #19323b; font: 1.15rem/1.55 Georgia, serif; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+    a { color: #12665d; }
+    nav, footer { font-size: 1rem; }
+    footer { border-top: 1px solid #bdcac7; margin-top: 2rem; padding-top: .8rem; }
+  </style>
+</head>
+<body>
+<nav><a href="../../">RSA collection</a></nav>
+<main>
+  <h1>General sieves for semiprime factor recovery</h1>
+  <p>Dom the Developer · <time datetime="2026-12-03">3 December 2026</time></p>
+  <p><a href="paper.pdf">Read the paper (PDF)</a> · <a href="paper.tex">TeX source</a> · <a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/lean/projects/antiprime-probability">Lean proofs</a></p>
+  <p>For a chosen observation, the strongest sound sieve keeps exactly the labels produced by witnesses. The paper classifies all sound rules and shows when separate observations lose information. For a semiprime it gives the exact local factor-pair and sum tests, and a complete separating menu for divisibility tests on a known factored exponent.</p>
+  <h2>Recovering the factors</h2>
+  <p>The <a href="block_sieve.cpp">C++ evaluator</a> combines Fermat midpoint tests with Pollard–Strassen blocks when given the product alone. With a supplied residue window or sum of two offset lists, it checks many candidates through polynomial evaluation and gcds. The replay includes a product-only 4,096-bit close-factor control and a 4,096-bit input with 128 × 128 possible offset sums.</p>
+  <p><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/papers/general-sieves/README.md">Build commands, window example, and certificate replay</a> · <a href="close_4096.py">Close-factor control</a> · <a href="sumset_4096.py">Sparse-support control</a></p>
+</main>
+<footer><a href="https://domthedeveloper.com/">Dom the Developer</a></footer>
+</body></html>
