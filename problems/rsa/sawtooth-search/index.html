@@ -19,6 +19,22 @@ body{max-width:52rem;margin:0 auto;padding:2rem 1.15rem 4rem;color:#20242b;font:
 <math display="block"><mrow><mi>hilo</mi><mo>(</mo><mi>N</mi><mo>,</mo><mi>R</mi><mo>)</mo><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd><mtext>HIGHER</mtext></mtd><mtd><mi>p</mi><mo>&gt;</mo><mi>R</mi></mtd></mtr><mtr><mtd><mtext>FOUND</mtext></mtd><mtd><mi>p</mi><mo>=</mo><mi>R</mi></mtd></mtr><mtr><mtd><mtext>LOWER</mtext></mtd><mtd><mi>p</mi><mo>&lt;</mo><mi>R</mi></mtd></mtr></mtable></mrow></mrow></math>
 <div class="links"><a href="paper.pdf">Research catalogue (PDF)</a><a href="FORMULAS.md">All formulas</a><a href="code/sawtooth_search.py">Current code</a><a href="code/hilo_catalog.py">Historical code catalogue</a><a href="README.md">Project notes</a></div>
 <p><a href="../papers/sawtooth-search-iii/">Sawtooth Search III</a> derives the larger-prime row comparison from Hurwitz class numbers.</p>
+<section aria-labelledby="choosing-a-sawtooth">
+<h2 id="choosing-a-sawtooth">Choosing a sawtooth</h2>
+<p>Given a position <var>i</var> starting at 1, which prime product occupies it? Read the triangle by rows in the order of <a href="https://oeis.org/A339116">OEIS A339116</a>. With <var>P</var><sub>j</sub> the <var>j</var>-th prime, row <var>r</var> contains the products of <var>P</var><sub>r+1</sub> with the first <var>r</var> primes. The first three rows are <code>6 | 10, 15 | 14, 21, 35</code>. Position 6 gives 35 here. In the <a href="https://oeis.org/A006881">increasing order of products</a>, 35 occupies position 10.</p>
+<p>Let <var>T</var><sub>r</sub> = <var>r</var>(<var>r</var> + 1)/2. Exactly <var>T</var><sub>r</sub> entries appear through row <var>r</var>, so the desired row is the unique one satisfying <var>T</var><sub>r−1</sub> &lt; <var>i</var> ≤ <var>T</var><sub>r</sub>. Solving the upper inequality gives <strong>r = ⌈(√(8i + 1) − 1)/2⌉</strong>. Subtract the preceding rows to get the column <strong>c = i − T<sub>r−1</sub></strong>. The product is <strong>N = P<sub>r+1</sub> P<sub>c</sub></strong>.</p>
+<p>For exact integer arithmetic, observe that (2r − 1)² ≤ 8i − 7 &lt; (2r + 1)² throughout row <var>r</var>. This gives the following implementation with a zero-based table of consecutive primes.</p>
+<pre><code>from math import isqrt
+
+def sawtooth_value(i, primes):
+    if i &lt; 1:
+        raise ValueError("positions start at 1")
+    r = (isqrt(8 * i - 7) + 1) // 2
+    c = i - r * (r - 1) // 2
+    return primes[r] * primes[c - 1]</code></pre>
+<p><strong>Cost.</strong> To cover positions through <var>I</var>, precompute the first <var>r(I)</var> + 1 primes, Θ(√<var>I</var>) table entries. Once the table is built, a query uses two lookups, one integer square root, and a fixed number of arithmetic operations. This gives O(1) online time in a word model where the intermediates fit and those operations have unit cost. Table construction is a separate cost. In the bit model, writing <var>N</var> alone costs Ω(log <var>N</var>).</p>
+<p><strong>Prime access.</strong> For <var>k</var> ≥ 2, position 1 + (<var>k</var> − 1)(<var>k</var> − 2)/2 starts row <var>k</var> − 1. Its value is 2<var>P</var><sub>k</sub>, so one evaluation and division by 2 recover the <var>k</var>-th prime. In the forward direction the position is supplied. Finding the row from a given product <var>N</var> is the inverse problem studied below.</p>
+</section>
 <h2>The core exact identity</h2>
 <p>For <em>N = pq</em> with distinct primes <em>p &gt; q</em>, and a cut <em>R &gt; √N</em> that does not divide <em>N</em>, let <em>C = ⌊(N−1)/R⌋</em>. Then <em>p &gt; R</em> exactly when <em>q ≤ C</em>. A gcd with the product of candidates through <em>C</em> certifies the answer.</p>
 <h2>What is included</h2>
