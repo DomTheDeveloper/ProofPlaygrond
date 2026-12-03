@@ -11,6 +11,8 @@ compression, transformations and reverse multiplication.
 is a definition of type `Prop`, never an added mathematical axiom or an unfinished
 theorem presented as a result.
 
+The [current master audit](audit/rsa-consolidation/README.md) covers all **151 modules** and **2,335 public theorem names**. All 13 supplemental audit and test entry points passed. The nine added or integrated proof modules have a separate 59-declaration audit.
+
 The [conversation claim index](CONVERSATION-CLAIMS.md) links earlier questions to their current Lean declarations. The [source snapshot](archive/README.md) covers 626 RSA Lean paths and 98 build files.
 
 The baseline integrated check, before the frontier extension, freshly compiled
@@ -37,7 +39,7 @@ first-owner disjointization, optimal aggregate integer budgets, and a sharp
 low-cap threshold. It includes exhaustive integer experiments and closed Lean
 examples. Its [separate receipt](audit/contraction-boundary/verification.json)
 records the current Master integration and distinguishes baseline reuse from
-new compilation. This latest check passed with **130 modules**, **2,096 public
+new compilation. That check passed with **130 modules**, **2,096 public
 theorem declarations**, and exact returned-name coverage.
 
 ## Reading the evidence

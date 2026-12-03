@@ -17,7 +17,7 @@ times, and unconditional sublinear output-size exclusions. Its
 earlier closure counts for the current efficiency agenda; the historical
 inventories below retain their original scope.
 
-See the [conversation claim index](CONVERSATION-CLAIMS.md) for the latest proof additions and the [RSA archive](archive/README.md) for the expanded source inventory.
+The [current master verification](audit/rsa-consolidation/master-verification.json) covers 151 modules and 2,335 unique public theorem names. See the [conversation claim index](CONVERSATION-CLAIMS.md) for the latest proof additions and the [RSA archive](archive/README.md) for the expanded source inventory.
 
 ## 1. Inventory and evidence
 
