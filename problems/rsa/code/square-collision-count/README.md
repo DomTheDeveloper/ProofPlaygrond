@@ -56,7 +56,7 @@ python benchmark_flint_factor.py --timeout 60
 
 The custom block tests include a 64-bit run with midpoint search disabled. The general factorization tests include five separated synthetic semiprimes from 80 through 160 bits. The two 4096-bit successes used a small prime factor and a bounded gap, respectively. The separated 4096-bit case exhausted its stated budget. Each positive 4096-bit result is supplied as a complete decimal integer. The prime certificates are checked outside the timed calls.
 
-[Block and midpoint results](benchmark-results.txt) · [Full-factorization results](flint-factor-benchmark.txt) · [Full 4096-bit inputs and counts](square-collision-counts-4096.json) · [Master entry point](../../../../lean/Master.lean)
+[Public RSA challenge results](challenge-coverage/README.md) · [Block and midpoint results](benchmark-results.txt) · [Full-factorization results](flint-factor-benchmark.txt) · [Full 4096-bit inputs and counts](square-collision-counts-4096.json) · [Master entry point](../../../../lean/Master.lean)
 
 ## Paths forward
 
