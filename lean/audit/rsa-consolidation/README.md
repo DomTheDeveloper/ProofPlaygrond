@@ -6,6 +6,13 @@ The [source inventory](../rsa-source-snapshot.json) records the archive at commi
 `e30075d91d3fca4964ad22962b899d90fd94ccc8`. The
 [conversation index](../../CONVERSATION-CLAIMS.md) gives the scope of the mathematical claims.
 
+## New and newly integrated declarations
+
+An [integrated kernel audit](integrated-claims.json) checked 59 public theorem
+declarations in the nine changed modules. It includes the complete source bodies
+of the required local dependencies. Fifteen of the declarations in the
+all-width checker module carry forward historical statements.
+
 ## Isolated projects
 
 | Proof family | Checked scope |
