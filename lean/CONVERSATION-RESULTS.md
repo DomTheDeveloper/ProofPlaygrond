@@ -15,7 +15,7 @@ Fifteen saved Lean files had no identical blob in the reference repository. Four
 | [Graphs](sources/recovered/conversations/graphs/) | `ExactlyTwoPaths` and `BitGraphConjecture` each declare `BitRouteCore`. They have independent entry points. The first describes paths using supplied factor structure. The second specifies a uniform efficiency question. |
 | [Counting and costs](sources/recovered/conversations/costs/) | `FiniteRestart`, `LargeCostBounds`, `UniformComposition`, `AsymptoticLimits` and `BatchAccounting` address retry counts, materialized candidates, uniform bounds, finite-size implications and shared build charges. |
 | [Coverage](sources/recovered/conversations/contracts/) | `CoverageContracts`, `PipelineContracts`, `ToyCoverage`, `CorpusCertificates` and `CoverageTransport` give list-search contracts, composition, finite educational cases and transport across representations. |
-| [Arithmetic certificates](sources/recovered/conversations/certificates/) | `PublishedProducts` checks two public multiplication identities. `RecoveredCases` checks supplied numerical witnesses and imports a separate `RecoveryCertificates` module, absent from the reference Git tree. |
+| [Arithmetic certificates](sources/recovered/conversations/certificates/) | `PublishedProducts` checks two public multiplication identities. `RecoveredCases` checks supplied numerical witnesses and imports a separate `RecoveryCertificates` module, absent from the reference Git tree. The independent integer replay checks every one of its 36 numerical claims. |
 | [Periodic wheel](Research/PeriodicWheelCost.lean) | Advancing by a positive period adds precisely the length of the list of allowed residues. The generated list retains duplicate occurrences. |
 
 ## Claims in the master import graph
@@ -48,7 +48,7 @@ At the reference commit, all 141 dependencies in the 142-module master graph mat
 
 Eleven of the 15 recovered conversation files have [exact SHA-256 matches](audit/conversation-source-hashes.json) to records of their Lean 4.19.0 builds. The two standalone graph files cite Lean 4.35.0 in their source. The contemporaneous 4.19.0 report lists the periodic wheel and numerical cases, without individual hashes for those modules.
 
-The four new research modules and the enlarged master entry point need a fresh Lean run. The pinned runner failed to initialize during this consolidation. A static scan found no proof placeholders in the RSA files. Independent finite checks used exact integer row operations and products.
+The enlarged master entry point resolves 154 local modules. The four new research modules and this combined entry point need a fresh Lean run. The pinned runner failed to initialize during this consolidation. A static scan found no proof placeholders in the RSA files. Independent finite checks used exact integer row operations and products.
 
 ```sh
 python3 lean/check_rsa_archive.py HEAD
@@ -68,6 +68,8 @@ lake env python3 check_master.py --target Master --output /tmp/rsa-master-audit
 | Low-bit collision constructions | 45 |
 | Bit lengths tested | 24 |
 | Nonconstant ATLAS labelings on two through nine nodes | 1,004 |
+| Supplied proper-product identities in `RecoveredCases` | 18 |
+| Supplied square identities in `RecoveredCases` | 18 |
 
 ## Paths forward
 

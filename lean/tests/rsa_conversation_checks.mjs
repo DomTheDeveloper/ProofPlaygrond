@@ -1,4 +1,6 @@
 // Finite checks for the conversation claims. Run with node lean/tests/rsa_conversation_checks.mjs.
+import { readFileSync } from 'node:fs'
+
 function requireTrue(test, label) {
   if (!test) throw new Error(label)
 }
@@ -102,4 +104,19 @@ for (let size = 2; size <= 9; size++) {
     atlasLabelings++
   }
 }
-console.log(JSON.stringify({pairs, systems, cyclicRanks, powers, collisions, bitLengths, atlasLabelings}))
+const recordedCases = readFileSync(new URL('../sources/recovered/conversations/certificates/RecoveredCases.lean', import.meta.url), 'utf8')
+const factorClaims = [...recordedCases.matchAll(/RecoveryCertificates\.checkFactor (\d+) (\d+) (\d+) = true/g)]
+const squareClaims = [...recordedCases.matchAll(/RecoveryCertificates\.SquareWitness (\d+) (\d+) (\d+) (\d+) :=/g)]
+requireTrue(factorClaims.length === 18 && squareClaims.length === 18, 'recorded statement count')
+requireTrue((recordedCases.match(/^theorem /gm) ?? []).length === factorClaims.length + squareClaims.length,
+  'every recorded theorem represented in the arithmetic replay')
+for (const match of factorClaims) {
+  const [n, p, q] = match.slice(1).map(BigInt)
+  requireTrue(1n < p && p < n && 1n < q && q < n && p*q === n, 'recorded proper factors')
+}
+for (const match of squareClaims) {
+  const [n, k, x, y] = match.slice(1).map(BigInt)
+  requireTrue(k > 0n && x > y && x*x === k*n + y*y, 'recorded square identity')
+}
+console.log(JSON.stringify({pairs, systems, cyclicRanks, powers, collisions, bitLengths, atlasLabelings,
+  recordedProperProducts: factorClaims.length, recordedSquareIdentities: squareClaims.length}))
