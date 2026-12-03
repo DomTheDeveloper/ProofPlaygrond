@@ -3,6 +3,7 @@ import RSA.GeneralizedFramework
 import Reverse
 import GraphConsolidation
 import Research.CertifiedSieves
+import Research.SawtoothTipCount
 import Research.AtlasRecurrences
 import Research.OEISQuadraticProducts
 import Research.PnScaling
