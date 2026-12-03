@@ -37,6 +37,32 @@ at least on the order of sqrt(W). At W = floor(sqrt(N)) − 1, that is exponenti
 in binary input length. Strassen batching and interval divisor algorithms
 provide the established comparisons. [Costa and Harvey](https://doi.org/10.1090/S0025-5718-2013-02707-X) · [Kim and Cheon](https://doi.org/10.1090/S0025-5718-2014-02840-8)
 
+## What the compressed summary buys
+
+[IntervalCompression.lean](Research/IntervalCompression.lean) proves that
+replacing each operand by its GCD with N preserves the GCD of their product.
+Two residues induce the same GCD under every continuation exactly when their
+summaries agree. The four possible interval summaries of a distinct semiprime
+are 1, q, p, and N. All four occur on singleton intervals. Below the larger
+prime the earlier interval theorem reduces the possibilities to 1 and q.
+
+When the factors are supplied, two quotient tests compute the summary of any
+half-open interval, including empty intervals. For each factor d, compute the
+last multiple of d at or below the right endpoint and compare it to the left
+endpoint. On b-bit factors and endpoints, two ordinary long divisions and
+fixed-size arithmetic take O(b²) bit operations. Conversely, a single exact
+summary on [2, floor(sqrt(N))] returns q, followed by a division to recover p.
+This proves a pair of arithmetic reductions. A verified charge in the
+repository's finite-control machine is a separate requirement.
+
+[IntervalWheelCost.lean](Research/IntervalWheelCost.lean) charges the size M of
+a full explicit wheel scan as well as the block degree and point count. If
+all three sizes are at most C, the original interval width is strictly below
+C²(C+1). The proof counts at least one survivor per complete wheel period.
+It also proves a sharper density bound. A wheel of 210 retains exactly 48
+residues in every complete period, giving W < 210 + 5C(C+1) when C caps the
+degree and point count. These limits apply to the explicit constructions.
+
 ## Synthetic measurements
 
 The [benchmark](../problems/rsa/artifacts/interval-threshold/benchmark.py)
@@ -58,9 +84,22 @@ it took 2.53 ms versus 32.14 ms for the same batched evaluator over the full
 odd prefix. At q = 150,001, the times were 38.36 ms and 39.66 ms. These are
 comparisons to full-prefix batching. [Doubling-band receipt](../problems/rsa/artifacts/interval-threshold/doubling_results.json)
 
-To reproduce from the repository root:
+Run these commands from the repository root.
 
 ```sh
 python3 problems/rsa/artifacts/interval-threshold/benchmark.py --output /tmp/interval-benchmark.json
 python3 problems/rsa/artifacts/interval-threshold/doubling_bands.py
+python3 problems/rsa/artifacts/interval-threshold/check_compression.py --large
 ```
+
+The [compression check](../problems/rsa/artifacts/interval-threshold/check_compression.py)
+matched 60,189 intervals against streamed multiplication. The optional
+large test used a supplied pair of 2,048-bit probable primes and checked
+seven intervals for their 4,096-bit product. Its full square-root interval
+has a 2,048-bit width. The wide checks use an independent first-multiple
+formula, and the short crossing also uses streamed multiplication. [Receipt](../problems/rsa/artifacts/interval-threshold/compression_results.json)
+
+The targeted Lean 4.35.0 build of the full `better` import closure passed.
+The audit covered 26 modules and 261 declarations with warnings treated as
+errors. Its only reported axioms were `propext`, `Classical.choice`, and
+`Quot.sound`.

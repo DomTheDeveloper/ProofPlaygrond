@@ -19,6 +19,60 @@ body{max-width:52rem;margin:0 auto;padding:2rem 1.15rem 4rem;color:#20242b;font:
 <math display="block"><mrow><mi>hilo</mi><mo>(</mo><mi>N</mi><mo>,</mo><mi>R</mi><mo>)</mo><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd><mtext>HIGHER</mtext></mtd><mtd><mi>p</mi><mo>&gt;</mo><mi>R</mi></mtd></mtr><mtr><mtd><mtext>FOUND</mtext></mtd><mtd><mi>p</mi><mo>=</mo><mi>R</mi></mtd></mtr><mtr><mtd><mtext>LOWER</mtext></mtd><mtd><mi>p</mi><mo>&lt;</mo><mi>R</mi></mtd></mtr></mtable></mrow></mrow></math>
 <div class="links"><a href="paper.pdf">Research catalogue (PDF)</a><a href="FORMULAS.md">All formulas</a><a href="code/sawtooth_search.py">Current code</a><a href="code/hilo_catalog.py">Historical code catalogue</a><a href="README.md">Project notes</a></div>
 <p><a href="../papers/sawtooth-search-iii/">Sawtooth Search III</a> derives the larger-prime row comparison from Hurwitz class numbers.</p>
+<section aria-labelledby="choosing-a-sawtooth">
+<h2 id="choosing-a-sawtooth">Choosing a sawtooth</h2>
+<p>Given a position <var>i</var> starting at 1, which prime product occupies it? Read the triangle by rows in the order of <a href="https://oeis.org/A339116">OEIS A339116</a>. With <var>P</var><sub>j</sub> the <var>j</var>-th prime, row <var>r</var> contains the products of <var>P</var><sub>r+1</sub> with the first <var>r</var> primes. The first three rows are <code>6 | 10, 15 | 14, 21, 35</code>. Position 6 gives 35 here. In the <a href="https://oeis.org/A006881">increasing order of products</a>, 35 occupies position 10.</p>
+<p>Let <var>T</var><sub>r</sub> = <var>r</var>(<var>r</var> + 1)/2. Exactly <var>T</var><sub>r</sub> entries appear through row <var>r</var>, so the desired row is the unique one satisfying <var>T</var><sub>r−1</sub> &lt; <var>i</var> ≤ <var>T</var><sub>r</sub>. Solving the upper inequality gives <strong>r = ⌈(√(8i + 1) − 1)/2⌉</strong>. Subtract the preceding rows to get the column <strong>c = i − T<sub>r−1</sub></strong>. The product is <strong>N = P<sub>r+1</sub> P<sub>c</sub></strong>.</p>
+<p>For exact integer arithmetic, observe that (2r − 1)² ≤ 8i − 7 &lt; (2r + 1)² throughout row <var>r</var>. This gives the following implementation with a zero-based table of consecutive primes.</p>
+<pre><code>from math import isqrt
+
+def sawtooth_value(i, primes):
+    if i &lt; 1:
+        raise ValueError("positions start at 1")
+    r = (isqrt(8 * i - 7) + 1) // 2
+    c = i - r * (r - 1) // 2
+    return primes[r] * primes[c - 1]</code></pre>
+<p><strong>Cost.</strong> To cover positions through <var>I</var>, precompute the first <var>r(I)</var> + 1 primes, Θ(√<var>I</var>) table entries. Once the table is built, a query uses two lookups, one integer square root, and a fixed number of arithmetic operations. This gives O(1) online time in a word model where the intermediates fit and those operations have unit cost. Table construction is a separate cost. In the bit model, writing <var>N</var> alone costs Ω(log <var>N</var>).</p>
+<p><strong>Prime access.</strong> For <var>k</var> ≥ 2, position 1 + (<var>k</var> − 1)(<var>k</var> − 2)/2 starts row <var>k</var> − 1. Its value is 2<var>P</var><sub>k</sub>, so one evaluation and division by 2 recover the <var>k</var>-th prime. In the forward direction the position is supplied. Finding the row from a given product <var>N</var> is the inverse problem studied below.</p>
+</section>
+<section aria-labelledby="inverting-the-sawtooth">
+<h2 id="inverting-the-sawtooth">Inverting the sawtooth</h2>
+<p>For the one-based order above, write <var>N</var> = <var>P</var><sub>a</sub><var>P</var><sub>b</sub> with <var>a</var> &gt; <var>b</var>. The inverse is <strong>g(N) = (a − 1)(a − 2)/2 + b</strong>. The preceding rows contain (a − 1)(a − 2)/2 products, and the smaller prime occupies column b. For instance, 35 = 7 × 5 gives ranks (4, 3) and position 6. The function <code>sawtooth_index(n)</code> uses the existing factor search, then calls the prime-counting function on each factor. The search budget applies only to factor recovery. For inputs above 64 bits the factor search inherits SymPy’s probable-prime checks.</p>
+<h3>One gcd per covered product</h3>
+<p>Suppose a reusable table contains all primes through its largest entry <var>P</var>. For a covered product <var>N = pq</var> with <var>p &gt; q</var>, the interval from <strong>L = ⌈N/P⌉</strong> to <strong>U = ⌊√N⌋</strong> contains <var>q</var> and excludes <var>p</var>. Hence</p>
+<p><strong>q = gcd(N, product of the primes in [L, U]).</strong></p>
+<p>The lower bound follows from p ≤ P. The upper bound separates the two distinct factors. Since both are prime, the gcd is exactly q. The implementation divides to obtain p, checks that both factors are distinct entries, and reads their ranks from the sorted table. These checks reject nonmembers, including squares and products with a factor above the cap.</p>
+<p>A balanced product tree stores the product for each contiguous block formed by recursively halving the prime list. Any query interval is a disjoint union of O(log K) such blocks for K primes. Reduce each selected block product modulo N, multiply the residues modulo N, and take one gcd. Building the tree takes O(K) multiplications after generating the primes. Its integer payload uses O(K log P log K) bits, since each prime occurs in one product per level. Reducing a block product modulo N can require reading a large integer. Both its bit length and the precomputation cost matter for query timing.</p>
+<pre><code>from sawtooth_inverse import SawtoothIndex
+
+table = SawtoothIndex(prime_cap=17)
+print([table.index(n) for n in (6, 35, 143, 221)])
+# [1, 6, 15, 21]</code></pre>
+<p><strong>Verification.</strong> Direct row enumeration checked all 101,025 positions formed by the first 450 primes. Both inverse methods agreed with the enumeration on all 1,035 products of primes below 200. A separate test compared every integer from −1 through 362 against the complete table through prime 19, including rejection of inputs outside the image.</p>
+<p><strong>Measured costs.</strong> Each row used 2,048 fixed-seed queries sampled uniformly from distinct prime-rank pairs, with replacement between queries. The scan uses the same candidate interval and sorted primes. The first-answer time includes construction and the first tree query. The amortized time includes construction and all tree queries. Imports, input generation, and external verification are excluded. Memory is traced Python allocation during a separate build. Timings are from one Python 3.12 run.</p>
+<div style="overflow-x:auto"><table><caption>Bounded product-to-position queries</caption>
+<thead><tr><th>Primes</th><th>Prime cap</th><th>Build (ms)</th><th>First answer (ms)</th><th>Tree median (µs)</th><th>Scan median (µs)</th><th>Tree amortized (µs)</th><th>Retained / peak (MiB)</th></tr></thead>
+<tbody><tr><td>1,024</td><td>8,161</td><td>1.66</td><td>1.67</td><td>2.76</td><td>3.76</td><td>3.78</td><td>0.10 / 0.10</td></tr>
+<tr><td>8,192</td><td>84,017</td><td>26.27</td><td>26.29</td><td>8.13</td><td>24.45</td><td>24.33</td><td>0.86 / 0.92</td></tr>
+<tr><td>65,536</td><td>821,641</td><td>574.43</td><td>574.57</td><td>95.07</td><td>210.30</td><td>378.38</td><td>7.67 / 8.29</td></tr></tbody></table></div>
+<p>The largest index covers 2,147,450,880 distinct products, each at most 40 bits. General balanced inputs require the prime table to reach their larger factor. By the prime number theorem, covering factors of order √N requires Θ(√N/log N) primes. That cost grows exponentially with the bit length of N. A general inverse also contains exact prime ranks: for any odd prime p, g(2p) starts row π(p) − 1.</p>
+<p><a href="code/sawtooth_inverse.py">Inverse implementation</a> · <a href="code/verify.py">Exhaustive checks</a> · <a href="code/benchmark_inverse.py">Reproduce timings</a></p>
+</section>
+<section aria-labelledby="condensing-the-inverse">
+<h2 id="condensing-the-inverse">Condensing the inverse</h2>
+<p>On a 4,096-bit product with a 2,048-bit smaller factor, an exact lattice calculation recovered the factor with its last 906 bits unknown. The run took 24.07 seconds and received the first 1,142 factor bits as input. A faster continued-fraction calculation handled 681 unknown bits in 0.529 ms median when given the corresponding interval.</p>
+<table><caption>Supplied factor intervals, checked by exact division</caption>
+<thead><tr><th>Product bits</th><th>Unknown bits, dimension 5</th><th>Median time, 3 inputs</th><th>Unknown bits, dimension 9</th><th>Time, 1 input</th></tr></thead>
+<tbody><tr><td>512</td><td>98</td><td>6.9 ms</td><td>109</td><td>0.170 s</td></tr>
+<tr><td>1,024</td><td>200</td><td>18.2 ms</td><td>223</td><td>0.797 s</td></tr>
+<tr><td>2,048</td><td>405</td><td>76.9 ms</td><td>451</td><td>4.49 s</td></tr>
+<tr><td>4,096</td><td>815</td><td>450 ms</td><td>906</td><td>24.07 s</td></tr></tbody></table>
+<p>With only the product and equal factor bit lengths, an exhaustive interval search recovered all 35 smaller test inputs through 64 bits. A scan capped at the first 256 intervals recovered 0 of 72 large inputs. On nine independently generated 4,096-bit products with only the leading prime bit fixed before rejection for length, the median public search range still needed about 2<sup>1137</sup> uniform dimension-9 windows. A modular box filter with period at most the span of a window accepts every full box when it checks the two coordinate ranges and a product congruence alone.</p>
+<p><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/sawtooth-search/code/condensed">Proofs, source code and reproducible benchmarks</a></p>
+</section>
+<section><h2>Intersection sieve boxing</h2>
+<p>Two tilted row coordinates can be tested against the same candidate factor pair. A number-field relation can contribute a certified restriction on both factors or a matching square class for the final gcd. The paper proves when these intersections crop a box and reports their measured cost.</p>
+<p><a href="../papers/intersection-sieve-boxing/">Intersection Sieve Boxing</a> · <a href="../papers/intersection-sieve-boxing/paper.pdf">Paper (PDF)</a></p></section>
 <h2>The core exact identity</h2>
 <p>For <em>N = pq</em> with distinct primes <em>p &gt; q</em>, and a cut <em>R &gt; √N</em> that does not divide <em>N</em>, let <em>C = ⌊(N−1)/R⌋</em>. Then <em>p &gt; R</em> exactly when <em>q ≤ C</em>. A gcd with the product of candidates through <em>C</em> certifies the answer.</p>
 <h2>What is included</h2>

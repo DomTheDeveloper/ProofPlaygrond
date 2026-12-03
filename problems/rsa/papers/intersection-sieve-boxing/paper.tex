@@ -1,0 +1,483 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Intersection Sieve Boxing},pdfauthor={Dom the Developer}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\units}{^{\times}}
+\newcommand{\ord}{\operatorname}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\raggedbottom
+\begin{document}
+{\color{MidnightBlue}\LARGE\bfseries Intersection Sieve Boxing\par}
+{\large Shared witnesses for sawtooth rows, modular sieves and number-field relations\par}
+Dom the Developer \hfill December 3, 2026
+
+\section*{1. What it means to crop a vertex}
+
+Let $N=pq$ with distinct odd primes $q<p$. The hidden integer point is
+$v=(q,p)$. Writing $P_j$ for the $j$th prime, the sawtooth traverses the
+points $(P_b,P_a)$ by increasing $a$, then by $1\le b<a$. The row label is
+$p$. Its one-based product address is $\binom{\pi(p)-1}{2}+\pi(q)$.
+This article extends the repository's earlier \emph{Intersection Principle}
+\cite{prior} from sets of candidates to computations that check several
+coordinates of the same candidate.
+
+A factor box starts with $L\le x\le U\le\lfloor\sqrt N\rfloor$ and the
+reciprocal range $\lceil N/U\rceil\le y\le\lfloor N/L\rfloor$. A sawtooth
+row cut is a bound on $y$. Each evidence source supplies a map $h_j$ and an
+allowed set $A_j$ with the proved property $h_j(v)\in A_j$. The maps may be
+different and the observations may be completely dependent.
+
+\begin{theorem}[Common witness and sound subdivision]\label{thm:box}
+For a finite integer box $B$, retain
+\[
+    S(B)=\{w\in B:\ h_j(w)\in A_j\text{ for all }j\}.
+\]
+If $v\in B$, then $v\in S(B)$. A proved empty $S(B)$ excludes $B$. If
+children cover $B$, then $S(B)$ is the union of their survivor sets with the
+same tests. Any coordinate projection of $S(B)$ gives a sound crop, as does
+any proved outer approximation of that projection. A unique surviving prime
+pair can be certified by multiplication and the ordering convention.
+\end{theorem}
+\begin{proof}
+Each necessary condition holds at $v$. Intersection distributes over the union
+of the child domains. Projection preserves membership of the image of $v$.
+An exhausted budget leaves the box unresolved.
+\end{proof}
+
+\textbf{A failure of independent box flags.} Take $N=2183=37\cdot59$ and
+$B=[39,43]\times[51,55]$. The only prime pairs are $(41,53),(43,53)$.
+Modulo 3 the product test retains only $(43,53)$. Modulo 5 it retains only
+$(41,53)$. Both flags report a possible box and both project to the same
+larger prime 53. Their shared-witness intersection is empty. Locating the
+disagreement requires retaining a coordinate or another checkable witness.
+
+\newpage
+\section*{2. A computable intersection of two tilted strips}
+
+Use positive integer weights and write $s=ax+by$, $t=cx+dy$,
+$\Delta=ad-bc\ne0$. On a true factor pair the first weight equals
+$F(x)=ax+bN/x$. Its maximum on $[L,U]$ is at an endpoint. Its minimum is at
+the nearer endpoint to the stationary point if $\sqrt{bN/a}$ lies outside,
+and is $2\sqrt{abN}$ otherwise. Rounding the extrema inward gives a certified
+integer range for $s$. The same calculation gives the range for $t$.
+For a modulus $m$ one may further keep only values in
+$\{a i+b j\bmod m:ij\equiv N\bmod m\}$.
+
+\begin{theorem}[Two-strip pullback and modular scaling]\label{thm:pull}
+Given proposed integers $(s,t)$, put $u=ds-bt$ and $w=at-cs$.
+They have a common integer preimage precisely when $\Delta\mid u,w$.
+That preimage is $(u/\Delta,w/\Delta)$. It has product $N$ precisely when
+$uw=\Delta^2N$. Its product is congruent to $N$ modulo $M\ge1$ precisely when
+\[
+                   \Delta^2 M\mid uw-\Delta^2N .
+\]
+Box, order and further certificate constraints can now be applied to the
+same decoded pair. If the two strip ranges have real spans $W_s,W_t$, the
+smaller-coordinate span is at most
+\[
+             (|d|W_s+|b|W_t)/|\Delta|.
+\]
+A bound strictly below one leaves at most one integer in that coordinate.
+\end{theorem}
+\begin{proof}
+Elimination gives $(u,w)=\Delta(x,y)$. Dividing both coordinates reconstructs
+both strip equations. Substitution proves the exact and modular product tests.
+The coordinate bound follows by allowing each term in $ds-bt$ to vary over
+its full interval. It also applies if the tighter set of actually supported
+strip values is unknown.
+\end{proof}
+
+\textbf{Determinants and work.} If $\gcd(a,b)=1$, choose $aH+bK=1$.
+The entire integer row with first coordinate $s$ is
+\[
+ x=Hs+bj,\quad y=Ks-aj,\quad t=(cH+dK)s-\Delta j,\qquad j\in\Z .
+\]
+Thus only one progression of second-strip values needs attention. For
+$\Delta=\pm1$ all strip pairs decode integrally. With $(s,t)=(x+y,y-x)$,
+$\Delta=2$. At $N=15$, $M=4$, the pair $(10,4)$ decodes to $(3,7)$.
+The scaled residual $6\cdot14-4\cdot15=24$ passes divisibility by 4 and
+fails the required divisibility by 16.
+
+\textbf{A complete local example.} For $N=589$ and $20\le x\le22$, the integer
+ranges for $s=3x+2y$ and $t=x+y$ are $\{119\}$ and $\{49\}$ on the
+hyperbola. Modulo 15 the pairs $(4,1)$ and $(2,2)$ separately support the two
+values. The only joint lift is $(21,28)$ with product $588$, which fails even
+modulo 15. This excludes the entire box without inspecting its rows one by one.
+
+\newpage
+\section*{3. What an axis-aligned modular wheel can exclude}
+
+If $b^2\le N$ and $b-a\ge M$, both $[a,b]$ and its reciprocal range contain
+representatives of every residue modulo $M$. The cofactor interval before
+rounding has span $N(b-a)/(ab)\ge b-a$. Choosing $x\equiv1$ and
+$y\equiv N$ therefore passes the product test. If $\gcd(M,N)=1$, both
+residues are units. Stacking congruences is equivalent to using their least
+common multiple when testing a fixed product congruence. A larger wheel
+does not by itself guarantee an empty box.
+
+An analytic form of the obstruction follows from counts on modular
+hyperbolas \cite{shparlinski}. It concerns the rectangular integer domain,
+before actual primality, narrow tilted strips or exact multiplication.
+
+\begin{theorem}[A finite obstruction for squarefree wheels]\label{thm:wheel}
+Consider a full tile containing $2^{906}$ consecutive integers below
+$\sqrt N$ and its reciprocal cofactor range. Every squarefree $M\le 2^{1090}$
+coprime to $N$ admits an integer pair in those ranges with $xy\equiv N\bmod M$.
+\end{theorem}
+\begin{proof}
+Write $W=2^{906}-1$. The elementary argument covers $M\le W$. Otherwise
+choose $U=V=W$ consecutive integers in each coordinate. In general for
+lengths $U,V\le M$, put $k=\omega(M)$. Fourier completion gives
+\[
+\left|C-\frac{\varphi(M)UV}{M^2}\right|
+\le 2^k\left(\frac{U+V}{M}+3\sqrt M(1+\log M)^2\right),
+\tag{1}
+\]
+where $C$ counts product-congruence pairs and $\log$ is natural.
+Here are details of the constants. Normalize interval Fourier coefficients
+by $1/M$. The two single-axis contributions are bounded by
+$2^k(U+V)/M$ from inclusion--exclusion for unit counts on an interval
+(rounding each multiple count incurs error $<1$). For nonzero frequencies
+$h,j$ the Chinese remainder theorem and the prime Weil bound for Kloosterman
+sums give $|K_M(h,jN)|\le 2^k\sqrt M\gcd(h,j,M)^{1/2}$.
+The prime factor with both local frequencies zero contributes $\ell-1$,
+which also meets this bound. Majorize the gcd factor by
+$\sum_{d\mid h,j,M}\sqrt d$. For a fixed $d\mid M$, the normalized absolute
+interval coefficients on nonzero multiples of $d$ sum to at most
+$(1+\log M)/d$: pair opposite frequencies and use
+$|\sin(\pi h/M)|\ge 2\min(h,M-h)/M$. Summing the product of the two bounds
+uses $\sum_{d\ge1}d^{-3/2}<3$, proving (1).
+
+The first 140 primes have a product of bit length 1105, so $k\le139$.
+The $i$th prime is at least $i+1$, whence $\varphi(M)/M\ge1/(k+1)>2^{-8}$.
+As $W^2>2^{1811}$, the main term exceeds $2^{713}$. The right side of
+(1) is below $2^{707}$ using $\sqrt M\le2^{545}$, $U,V\le M$ and
+$1+\log M<757$. Thus $C>0$.
+\end{proof}
+The threshold is a sufficient finite obstruction for the indicated wheel
+family. Results for boxes intersected with other predicates depend on the
+additional predicates.
+
+\newpage
+\section*{4. Bringing number-field relations into the same calculation}
+
+In GNFS, relation coordinates $(a,b)$ index smooth norms on two polynomial
+sides with a common root modulo $N$. They are different coordinates from
+the sought prime pair. Standard GNFS combines relations, handles ideal and
+unit issues, extracts square roots and maps the roots into $\Z/N\Z$
+\cite{rsa768}. Our interface accepts a congruence after verification. On a
+rational side one can target a remaining square class instead of requiring
+every exponent to be even. The algebraic side must supply an actual square
+root with any necessary normalization. Even norm exponents alone do not
+establish that an algebraic element is a square.
+
+\begin{theorem}[Residual square classes, independent cuts and collisions]\label{thm:tag}
+Suppose $U^2\equiv D V^2\bmod N$ and $\gcd(DUV,N)=1$, with $D$ a signed
+squarefree integer. For each true prime factor $r$, $\leg{D}{r}=+1$.
+For several records choose a common multiple $M$ of their quadratic
+conductors coprime to $N$, and let $\rho$ be the binary rank of their Dirichlet characters
+on $G=(\Z/M\Z)\units$. Exactly $\varphi(M)/2^\rho$ unit residues survive
+on a complete period. On the product fiber the compatible cofactor class
+is $N x^{-1}$ and has the same signs as $x$.
+
+If $(U_1,V_1)$ and $(U_2,V_2)$ certify the same $D$, put $X=U_1V_2$,
+$Y=U_2V_1$. Then $X^2\equiv Y^2\bmod N$. For distinct odd prime factors,
+opposite sign choices at the two primes yield the two factors as
+$\gcd(N,X-Y)$ and $\gcd(N,X+Y)$. Uniform signs yield $1$ and $N$.
+\end{theorem}
+\begin{proof}
+Reduce the relation at $r$ and divide by $V^2$. Quadratic reciprocity
+identifies the resulting sign at odd primes with the Kronecker character
+of discriminant $D$ if $D\equiv1\bmod4$, and $4D$ otherwise. The map from
+$G$ into the vector of signs is a homomorphism with image size $2^\rho$.
+All emitted factors lie in its kernel, and so does $N$. This proves the count
+and the paired sign assertion. Cross multiplication of equal-class records
+gives the stated square congruence. Each prime then divides one of $X-Y,X+Y$.
+Oddness and the unit hypothesis prevent it from dividing both.
+\end{proof}
+
+\textbf{Using the record.} Check the congruence by modular arithmetic. Test
+nonunits individually by gcd, returning any proper divisor. A verified
+$D=1$ record admits the ordinary GNFS terminal gcd. For small conductors,
+store sorted kernel residues and compute population in $[L,U]$ by two prefix
+counts, using complete periods and binary search in the remainder. Apply the
+same wheel to the decoded coordinates of Theorem~\ref{thm:pull}. A single
+extra record that reproduces a previous character adds no new cut.
+
+Smoothness heuristics can prioritize relation generation. They supply no
+box-rejection rule until a necessary factor predicate has been proved. The
+cost of producing useful small residuals and their algebraic roots is part
+of total setup.
+
+\newpage
+\section*{5. A cubic example with a verified mixed-source finish}
+
+Take $N=511919$, $m=80$ and $f(T)=T^3-T-1$. The rational-root test proves
+irreducibility, and $f(m)=N$. With $f(\alpha)=0$, evaluation
+$\alpha\mapsto m\bmod N$ maps the cubic order into $\Z/N\Z$. The norms
+of $\alpha,\alpha+1,\alpha+5$ are $1,1,121$. Their rational counterparts
+are $80,81,85$. Direct reduction by $\alpha^3=\alpha+1$ gives
+\begin{align*}
+(\alpha^2)^2 &= \alpha(\alpha+1),\\
+(\alpha^2-2\alpha-2)^2 &= \alpha(\alpha+5),\\
+(2\alpha^2+\alpha-1)^2 &= (\alpha+1)(\alpha+5).
+\end{align*}
+The mapped relations have the following exact residual classes.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule $D$ & $U$ & $V$ & rational product $DV^2$\\
+\midrule 5 & 6400 & 36 & $80\cdot81$\\
+17 & 6238 & 20 & $80\cdot85$\\
+85 & 12879 & 9 & $81\cdot85$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All three satisfy the unit condition. Of the 64 unit residues modulo 85,
+the $D=5$ record leaves 32. Adding $D=17$ leaves 16. Adding $D=85$ leaves
+the same 16 because $\chi_{85}=\chi_5\chi_{17}$. In the candidate interval
+$[262,269]$ the prime candidates are 263 and 269. The first record retains
+only 269 and the second retains only 263. Together they exclude that
+interval. The implementation can also exclude all odd integers in the box
+directly by periodic rank counting.
+
+\textbf{A collision across two methods.} Independently search
+$k=1,\dots,11$, $v=1,2$ for a square $u^2=kN+5v^2$. The 22nd square test
+gives $2373^2=11N+5\cdot2^2$. Combine it with the first cubic record:
+\[
+ \gcd(511919,36\cdot2373-2\cdot6400)=271,\qquad
+ \gcd(511919,36\cdot2373+2\cdot6400)=1889 .
+\]
+Indeed $271\cdot1889=511919$. The calculation begins with the public
+modulus and the stated search ranges. As an independent check, a search
+of 67 coefficient pairs in the cubic order found another class-five
+certificate $(U,V)=(10790,872)$ with a mixed sign. The example was chosen
+for its favorable algebraic structure. It exercises an actual number-field
+evaluation and relation match on a 19-bit modulus. The benchmarks in
+Section~7 do not include a production GNFS run.
+
+\textbf{Sawtooth coordinate.} With the factors verified, $271$ is the smaller
+prime and $1889$ is the row label. Their exact prime ranks are $\pi(271)=58$ and $\pi(1889)=290$.
+The vertex therefore occupies row 289 and column 58 in the one-based
+triangle, at address $\binom{289}{2}+58=41674$.
+
+\newpage
+\section*{6. How much information can public intersections encode?}
+
+The following experiment separates a compact description of a unique
+survivor from an efficient procedure for finding it. Let $\mathcal P$ be
+any fixed set of candidate odd primes at most $\sqrt N$ containing the true
+smaller prime. A deterministic public sieve may produce $\mathcal P$ before
+the following independent probes.
+
+\begin{theorem}[One-sided prime-row isolation]\label{thm:probes}
+Sample each $k_j$ independently and uniformly from $0$ through $N-1$.
+For each $D_j=1+k_jN$ require $\leg{D_j}{r}=+1$ on the candidate prime $r$.
+The smaller prime $q$ always survives. The expected number of
+false survivors is at most $(|\mathcal P|-1)2^{-t}$, which also bounds the
+probability that any false candidate survives.
+\end{theorem}
+\begin{proof}
+For $r=q$, $D_j\equiv1\bmod q$. For a false prime $r$, multiplication by
+$N$ is invertible modulo $r$. A period of $r$ consecutive choices of $k$
+visits every residue $1+kN$ once and passes exactly $(r-1)/2$ times.
+The number of successes in $N$ choices is at most
+\[
+ \frac{r-1}{2}\left\lceil N/r\right\rceil
+ \le \frac{(r-1)(N+r-1)}{2r}\le \frac N2
+\]
+because $(r-1)^2\le N$. Independence across probes bounds a particular
+false prime's survival probability by $2^{-t}$. Linearity of expectation
+and the union bound finish the proof. No independence between primes or
+between earlier filters is required.
+\end{proof}
+For a 4096-bit $N$, 2112 probes suffice for a failure bound of $2^{-64}$
+using $|\mathcal P|<2^{2048}$. Storing the 4096-bit multipliers directly
+would use 1,081,344 bytes. This bound assumes genuine independent uniform
+sampling. Tabulation of all character periods is unnecessary to state or
+evaluate the predicate at a given prime. Their periods can be enormous.
+
+\textbf{What this buys.} Public divisibility $r\mid N$ already characterizes
+the desired row exactly when evaluated at a specified candidate. The point
+of the character formulation is that selected small-conductor records can
+be counted or combined periodically. The random-probe theorem gives no
+efficient range counter, sampler of survivors, or locator for large
+conductors. Charging only for the number of probes would omit the expensive
+part of inversion.
+
+\textbf{Finite check.} For $N=1673130187$, the reproducible seeded example
+explicitly enumerated the 4,283 candidate odd primes. After 1, 2, 4, 8, 10
+and 13 probes it retained 2,197, 1,078, 240, 17, 3 and 1 candidates.
+The survivor was 38,011, and exact division gave 44,017. Seeded sampling is
+used for reproducibility in this check.
+
+\newpage
+\section*{7. Measurements and comparison with one strip}
+
+We fixed the product wheel $8\cdot3\cdot5\cdot7\cdot11=9240$ and used
+two neighboring continued-fraction slopes for $N/c^2$, where $c$ is the
+box midpoint. Each box covers at most $4\lfloor N^{1/6}\rfloor$ candidate
+integers. Marginal strip lists are enumerated when their spans contain at
+most 128 integers. A longer list is deferred. A definitive failure in the
+other list still excludes the box. A single surviving short list can finish
+by checking $s^2-4abN$ for a square. Otherwise a complete shared join
+checks the integer products. These are exact finite calculations.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Sample & Boxes & Geometry & Strip 1 & Strip 2 & Both flags & Joint or deferred\\
+\midrule
+24-bit, full & 147 & 140 & 39 & 84 & 20 & 12\\
+32-bit, full & 776 & 760 & 142 & 414 & 75 & 12\\
+40-bit, full & 5515 & 5428 & 1072 & 2920 & 511 & 27\\
+512-bit, sample & 288 & 273 & 51 & 134 & 23 & 5\\
+1024-bit, sample & 288 & 277 & 51 & 151 & 23 & 0\\
+2048-bit, sample & 288 & 276 & 44 & 136 & 21 & 4\\
+4096-bit, sample & 288 & 273 & 63 & 149 & 29 & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At each small size 12 generated products were covered completely. All 36
+factors were recovered. At 40 bits, the 27 retained boxes include 10 with
+a deferred second projection. The final checks returned 12 true boxes.
+An independent exhaustive comparison checked all integer divisors in
+32,503 small windows.
+
+At each large size, nine generated products of equal-width probable primes
+were tested with 32 evenly spaced boxes per product. The selection used
+only $N$ and the equal-width promise. None of those 1,152 boxes contained
+the true smaller factor, and all were excluded on final checks. In 36
+separate positive controls the containing box was selected using the
+known smaller factor. Both solvers recovered all 36.
+
+\textbf{Cost of the stronger filter.} The 40-bit full sweep used 1,132
+square tests with one strip, versus 950 candidate-pair tests plus 10 square
+tests with the joint solver. Across the 288 public 4096-bit boxes the figures
+were 68 square tests versus 33 candidate-pair tests plus 3 square tests.
+Median times over three warmed passes on the same boxes were respectively
+26.3 versus 89.8 ms and 101.6 versus 132.8 ms for one versus two strips. The additional
+projection and shared-witness work outweighed the saved square tests in this
+implementation. Timing includes box processing and answer checks. Instance
+generation and independent GNFS relation collection are outside the measurement.
+
+\textbf{Calibration.} The full 40-bit run generated all qualifying boxes for
+that cover. The large-input measurements demonstrate local rejection and
+conditional recovery. They cannot be multiplied across levels to claim a
+global search rate. The measured joint and individual columns retain boxes
+with deferred evidence until a separate empty or exact certificate exists.
+
+\newpage
+\section*{8. End-to-end methodology and the remaining complexity theorem}
+
+\begin{enumerate}
+\item Start with proved factor bounds. For $m$-bit primes forming a $2m$-bit
+product take
+\[
+     L=\max(2^{m-1},\lceil N/(2^m-1)\rceil),\qquad U=\lfloor\sqrt N\rfloor.
+\]
+Attach row cuts, cavities and residue observations
+only with their implication at the true pair.
+\item Apply cheap empty-range counts first. Record the modulus, rank or
+interval and the reason for each exclusion. Shared-factor moduli require
+compatible lifts, and dependent characters consume no additional rank.
+\item Choose nonparallel strips. Compute their actual spans and joint
+integer pullback. A row-coordinate crop can feed a certified interval
+solver directly, or translate back to a cofactor bound by division. Finish
+a short list with the cheaper of the available exact tests.
+\item Operate the number-field pipeline in its own relation coordinates.
+Accept verified residual characters, common-class collisions or a terminal
+gcd at the interface. Count relation setup and failed attempts. GNFS can
+also run as a fallback on the original $N$.
+\item Subdivide undecided boxes. Return factors only after exact division.
+The public sawtooth row index and full sequence address follow from prime
+counting if needed. For each run distinguish rejected, verified and deferred.
+\end{enumerate}
+
+\begin{theorem}[Cost of a constructive boxing proof]\label{thm:cost}
+Suppose each nonterminal level has at most $A_i$ surviving boxes,
+each has at most $b_i$ children, and testing one child costs at most $C_i$
+bit operations including preparation of all its witnesses. Suppose terminal
+solvers return verified factors or complete exclusions on every remaining
+box. With global setup $T_0$, total work is bounded by
+\[
+ T_0+\sum_i A_i b_i C_i+\sum_{B\ {\rm terminal}} T_{\rm finish}(B).
+\]
+In particular polynomial bounds in $\log N$ for all the charged terms,
+including total terminal work and the number of levels, suffice for polynomial
+factoring on the promised input family.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:box} preserves the true vertex. Charge each tested child to
+its parent once and charge every terminal solve. The candidate containing
+the vertex cannot receive a complete exclusion.
+\end{proof}
+
+\textbf{Paths forward.} The current full sweep uses boxes of width
+$\Theta(N^{1/6})$ through an interval of width $O(\sqrt N)$, hence up to
+$O(N^{1/3})$ local calls. For fixed wheel and cap, calls cost polynomially
+many bit operations in $\log N$. Appendix A proves the short first strip
+always fits for this balanced sweep. A faster global bound needs an
+economical method to skip groups of boxes with a certified common witness
+test. For a competitive hybrid one must also measure setup, first-answer
+and amortized work, including number-field relation collection. The GNFS
+heuristic for general inputs has scale
+$L_N[1/3,(64/9)^{1/3}]$ \cite{rsa768}. The results here establish no
+improvement on that scale.
+
+\newpage
+\section*{Appendix A. Why one strip suffices to finish the balanced sweep}
+
+Let $w=U-L+1\le4 N^{1/6}$, $c=\lfloor(L+U)/2\rfloor$ and
+$h_0=\sqrt{c^3/(Nw)}$. Use $h=\max(1,\lfloor h_0\rfloor)$.
+The last convergent $a/b$ of $N/c^2$ with $b\le h$ satisfies
+$|a-bN/c^2|\le1/h$, with error zero if the rational is exact.
+For $x$ in the box, Taylor expansion with exact remainder gives
+\[
+ ax+bN/x=ac+bN/c+(a-bN/c^2)(x-c)+
+                \frac{bN(x-c)^2}{c^2x}.
+\]
+Since $|x-c|\le w/2$, its span is at most
+$w/h+hNw^2/(4c^2 L)$. The equal-width public bounds give
+$L\ge\sqrt N/\sqrt2$ and $c/L\le\sqrt2$.
+If $h_0\ge1$, then $h\ge h_0/2$ and the span is at most
+\[
+ (2+c/(4L))\sqrt{Nw^3/c^3}
+ \le (2+\sqrt2/4)\,8\,2^{3/4}<32.
+\]
+If $h_0<1$, then $w>\sqrt N/2^{3/2}$, giving $N^{1/3}<4\cdot2^{3/2}$
+and $w<14$. With $h=1$ the quadratic term is at most
+$8\sqrt2 N^{-1/6}<12$. Thus the first strip always has at most 32 integers,
+which fits the implementation's cap of 128. This gives the stated
+$O(N^{1/3}\operatorname{poly}(\log N))$ bit bound for the balanced sweep
+and fixed wheel. The cap controls a list length, not the number of intervals
+in the full search. Related short-interval factoring techniques appear
+in Hiary \cite{hiary}.
+
+\section*{Verification record}
+The master Lean module \texttt{Research.IntersectionSieveBoxing} checks
+shared-witness preservation and pruning, the primitive row parametrization,
+the exact and modular two-strip pullbacks, and the mixed-sign square split.
+It was checked with Lean 4.35.0 against the repository's pinned mathlib,
+with warnings treated as errors. The analytic wheel estimate, character
+rank and random-row probability have written proofs in this note.
+The Python programs reproduce the finite computations with independent
+factor labels used only for validation or expressly supplied boxes.
+
+\begin{thebibliography}{9}\small
+\bibitem{prior} Dom the Developer, \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/intersection-principle}{The Intersection Principle}, 2026.
+\bibitem{rsa768} T. Kleinjung et al., \href{https://eprint.iacr.org/2010/006}{Factorization of a 768-bit RSA modulus}, CRYPTO 2010.
+\bibitem{shparlinski} I. E. Shparlinski, \href{https://arxiv.org/abs/1103.2879}{Modular hyperbolas}, Japanese Journal of Mathematics 7 (2012), 235--294.
+\bibitem{hiary} G. A. Hiary, \href{https://arxiv.org/abs/1408.2608}{A deterministic algorithm for integer factorization}, Mathematics of Computation 85 (2016), 2065--2069.
+\end{thebibliography}
+\end{document}

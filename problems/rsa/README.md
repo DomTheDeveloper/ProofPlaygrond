@@ -1,5 +1,7 @@
 # RSA, factorization and cryptography
 
+**[Verified 120-bit N-only recovery benchmark](experiments/n-only-120-bit-recovery/)** — complete fixed-seed six-case experiment using a conventional single-polynomial quadratic sieve. One exact 120-bit semiprime was factored from N alone in 4.713 s; five other exact-width holdouts exhausted the same bounded search. [Paper source](experiments/n-only-120-bit-recovery/paper.tex) · [Replay and independent audit](experiments/n-only-120-bit-recovery/) · [Raw results](experiments/n-only-120-bit-recovery/results.json). A reproducible benchmark, not a new factoring algorithm or RSA-280 solution.
+
 ## Master proofs and efficiency questions
 
 The root [master Lean project](../../lean/) consolidates the active proof graph and preserves source provenance. [Master.lean](../../lean/Master.lean) imports the checked results; [better.lean](../../lean/better.lean) states open questions about faster algorithms, literal L[1/3], polynomial time and linear time. The [result map](../../lean/RESULTS.md) records proved statements, cost models and remaining obligations.

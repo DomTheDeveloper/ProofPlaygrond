@@ -14,6 +14,8 @@ import Research.FactorThreshold
 import Research.SeparatedSemiprimes
 import Research.IntervalGCD
 import Research.DyadicIntervalGCD
+import Research.IntervalCompression
+import Research.IntervalWheelCost
 
 /-!
 # Better: the master efficiency questions
@@ -52,6 +54,13 @@ and a faster uniform bound.
 `Research.DyadicIntervalGCD` stops on the first recovered factor and avoids
 scanning the rest of the square-root range. Its charge depends on the smaller
 factor. It remains exponential for balanced products.
+
+`Research.IntervalCompression` proves that the GCD summary loses no information
+for later product GCDs. A full-range summary recovers the factors, and a known
+factor pair supplies every interval summary using two quotient tests. The
+summary has four possible values. `Research.IntervalWheelCost` bounds how
+much width an explicit wheel table and block evaluator can cover under a
+common representation cap.
 
 The reference cube 64/9 is fixed and conventional, not a claim to certify the
 latest state of the art. This is deterministic classical worst-case time in the

@@ -22,6 +22,10 @@ predictive experiments developed for that question.
 
 ## Contents
 
+- [Inverting the sawtooth](https://domthedeveloper.com/math/problems/rsa/sawtooth-search/#inverting-the-sawtooth) proves the product-to-position formula and reports build and query costs.
+  Run `python code/sawtooth_inverse.py 35` for the existing factor-search path or
+  `python code/sawtooth_inverse.py --prime-cap 17 6 35 143 221` to reuse one bounded prime-product tree.
+
 - [Sawtooth Search III](../papers/sawtooth-search-iii/) gives an exact comparator from two class-number sums.
 - [Formula catalogue](FORMULAS.md) gives the mathematical statement behind
   every comparator family and records its cost and logical status.

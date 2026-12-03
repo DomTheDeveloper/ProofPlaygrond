@@ -24,6 +24,12 @@ input length `2*k+6`, the shorter-side reference comparator costs at least
 `2^k` modular multiplications on the first search call. The remaining
 construction is a faster uniform interval evaluator and its bit-machine cost.
 
+The [compressed summary analysis](INTERVAL-GCD.md#what-the-compressed-summary-buys)
+proves that a single GCD state preserves all future product-GCD observations.
+Supplied factors yield every interval summary via two quotient tests, and the
+public full-range summary yields the factors. Explicit wheel and block sizes
+have a joint width bound even when the wheel is chosen per input.
+
 The [Fermat midpoint bound](Research/SeparatedSemiprimes.lean) shows that the
 consecutive midpoint scan crosses at least `floor(sqrt N)/24` candidates when
 the odd factors satisfy `2*q < p < 4*q`. Applying Bertrand's postulate twice

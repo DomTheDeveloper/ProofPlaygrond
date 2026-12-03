@@ -80,9 +80,13 @@ def hilo_fast(n, r):
     raise NotImplementedError("No such implementation in the audited record")
 
 
-def row_index(p, q):
-    a, b = int(primepi(p)), int(primepi(q))
+def index_from_prime_ranks(a, b):
+    """One-based index of the product of primes of ranks a > b >= 1."""
     return (a - 1) * (a - 2) // 2 + b
+
+
+def row_index(p, q):
+    return index_from_prime_ranks(int(primepi(p)), int(primepi(q)))
 
 
 def row_from_index(i):

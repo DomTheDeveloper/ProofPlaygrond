@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intersection Sieve Boxing — Dom the Developer</title>
+<style>
+body{max-width:48rem;margin:auto;padding:2rem 1.2rem 4rem;color:#20242b;font:1.1rem/1.58 Georgia,serif}
+h1,h2{line-height:1.15}h1{font-size:clamp(2.2rem,6vw,3.5rem)}h2{font-size:1.5rem}
+a{color:#174b75}nav,.links,small{font-family:system-ui,sans-serif}.links{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem}td,th{padding:.4rem .65rem;border-bottom:1px solid #ddd;text-align:right}th:first-child,td:first-child{text-align:left}table{border-collapse:collapse;font-size:.96em}
+</style></head><body>
+<nav><a href="../../sawtooth-search/">Sawtooth search</a> · <a href="../intersection-principle/">The Intersection Principle</a></nav>
+<main><h1>Intersection Sieve Boxing</h1>
+<p>Shared witnesses for sawtooth rows, modular sieves and number-field relations<br><small>Dom the Developer · December 3, 2026</small></p>
+<p class="links"><a href="paper.pdf">Read the paper (PDF)</a><a href="paper.tex">TeX source</a><a href="https://github.com/DomTheDeveloper/math/blob/main/lean/Research/IntersectionSieveBoxing.lean">Lean theorems</a><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/intersection-sieve-boxing/code">Run the experiments</a></p>
+<h2>When can two sieves exclude a box?</h2>
+<p>A factor pair must satisfy every observation at the same integer point. Two tilted strips identify a single candidate pair for each pair of strip values. Testing its divisibility, bounds and product can exclude a whole box even when each strip succeeds separately.</p>
+<table><thead><tr><th>Test set</th><th>Boxes</th><th>Both strip flags pass</th><th>Joint check passes or defers</th><th>Final verified boxes</th></tr></thead><tbody><tr><td>40-bit full sweep</td><td>5,515</td><td>511</td><td>27</td><td>12</td></tr><tr><td>4,096-bit public sample</td><td>288</td><td>29</td><td>4</td><td>0</td></tr></tbody></table>
+<p>The join took 132.8 ms for the 4,096-bit sample. A single strip with exact square tests took 101.6 ms. None of those sampled boxes contained the factor. Both methods recovered all nine 4,096-bit factors when the containing box was supplied.</p>
+<h2>What GNFS can contribute</h2>
+<p>A verified residual square class constrains the hidden prime factors by quadratic reciprocity. Independent characters restrict the admissible residues. Two certificates in the same class can also produce a congruence of squares. On a favorable cubic fixture, joining a number-field record to a rational square gave 511919 = 271 × 1889, at sawtooth position 41674. The paper derives the records and accounts for the search.</p>
+<h2>Open question</h2>
+<p>Can an efficiently computed intersection exclude a whole range of sawtooth rows before visiting its individual boxes? The paper gives the required cost bound and proves an obstruction for axis-aligned product congruences.</p></main>
+</body></html>
