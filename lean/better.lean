@@ -17,6 +17,7 @@ import Research.DyadicIntervalGCD
 import Research.IntervalCompression
 import Research.IntervalWheelCost
 import Research.PrefixSummaryRecurrence
+import Research.PowerGCDRecovery
 
 /-!
 # Better: the master efficiency questions
@@ -67,6 +68,11 @@ common representation cap.
 capped factorial GCD. The first change requires a window of length q, and an
 autonomous state generator needs q+1 reachable states. Given q, saturated
 addition computes any checkpoint directly.
+
+`Research.PowerGCDRecovery` gives a public-input construction when a bounded
+power schedule separates the local multiplicative orders. It proves exact
+refinement after a saturated GCD, counts the modular-power probes, and links
+a recovered factor pair to the compressed interval summary.
 
 The reference cube 64/9 is fixed and conventional, not a claim to certify the
 latest state of the art. This is deterministic classical worst-case time in the

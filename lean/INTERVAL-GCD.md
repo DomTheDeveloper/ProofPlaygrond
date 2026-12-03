@@ -83,6 +83,52 @@ For balanced products with p ≤ 2q and even bit length b = 2k + 2, Lean proves
 that every such window update needs lag at least 2^k. At 4,096 bits this means
 at least 2^2047 past outputs. This follows from N ≥ 2^(b−1) and N ≤ 2q².
 
+## Recovering a factor after a saturated power GCD
+
+[PowerGCDRecovery.lean](Research/PowerGCDRecovery.lean) uses a public base a
+and a public exponent E supplied as a list of prime factors. The first probe
+computes gcd(N, a^E − 1). If it returns N, the search tests one prime deletion
+at a time. A deletion is accepted when both local congruences survive and
+rejected when both fail. If exactly one survives, the GCD yields its prime.
+The implementation uses binary modular powering. [Pollard p−1 baseline](https://cacr.uwaterloo.ca/hac/about/chap3.pdf)
+
+Lean proves that the saturated search returns a factor exactly when the orders
+of a modulo p and q differ. If every probe gives 1 or N, each retained prime is
+necessary for both local orders. Each order divides the final exponent. If
+one were a proper divisor, a prime divisor of the quotient could be deleted
+while retaining that order, a contradiction. The final exponent is therefore
+both orders. The full search returns both factors after a successful probe and
+supplies the compressed interval-GCD evaluator.
+
+At most one modular-power and GCD probe is spent per listed prime factor of E,
+in addition to the initial probe. With E = lcm(1, …, B), its bit length and
+prime list length are O(B log B). For B polynomial in the input bit length,
+schedule construction, arithmetic, and the probe loop take polynomial bit
+time using ordinary integer arithmetic. The success criterion retains the
+local-order divisibility conditions. The probe count is kernel-checked. An
+end-to-end runtime in the repository's finite-control model remains open.
+
+The [experiment and replay](../problems/rsa/artifacts/interval-threshold/exponent_refinement.py)
+tested 4,560 small odd semiprimes at four bounds. At B = 128, the first GCD
+found 704 factors, returned 1 in 28 cases, and saturated in 3,828 cases. Full
+refinement recovered 3,823 of the saturated cases. The 2-only control recovered
+2,799. The five saturated misses had equal local orders for base 2.
+
+The deliberately structured 4,096-bit input used B = 4,096 and E of 5,925 bits.
+One initial probe and 24 refinement probes recovered the factor pair in 4.63 s
+of search time, excluding fixture and schedule construction. The refinement
+read the modulus and the public schedule. Both recovered factors passed
+Pocklington certificate verification using small primes certified by trial
+division. The Lean executable independently recovered a factor in the same
+25 probes. The receipt includes the synthetic modulus and both certificates.
+[Replay receipt](../problems/rsa/artifacts/interval-threshold/exponent_refinement_results.json) · [Pocklington's criterion](https://androma.org/theorems/12101)
+
+Replay from the repository root without regenerating the input.
+
+```sh
+python3 problems/rsa/artifacts/interval-threshold/exponent_refinement.py --replay problems/rsa/artifacts/interval-threshold/exponent_refinement_results.json
+```
+
 ## Synthetic measurements
 
 The [benchmark](../problems/rsa/artifacts/interval-threshold/benchmark.py)
@@ -120,6 +166,6 @@ has a 2,048-bit width. The wide checks use an independent first-multiple
 formula, and the short crossing also uses streamed multiplication. [Receipt](../problems/rsa/artifacts/interval-threshold/compression_results.json)
 
 The targeted Lean 4.35.0 build of the full `better` import closure passed.
-The audit covered 27 modules and 271 declarations with warnings treated as
+The audit covered 28 modules and 281 declarations with warnings treated as
 errors. Its only reported axioms were `propext`, `Classical.choice`, and
 `Quot.sound`.

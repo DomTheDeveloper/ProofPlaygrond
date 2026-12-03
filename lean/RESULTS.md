@@ -35,6 +35,12 @@ proves that the capped factorial GCD has exact fixed lag q, even with a nonlinea
 window update. An autonomous generator requires q+1 reachable states. The
 explicit counter attains that bound with the cut q supplied.
 
+The [power-GCD refinement](INTERVAL-GCD.md#recovering-a-factor-after-a-saturated-power-gcd)
+uses public modular powers to supply the cut on a structured family. It splits
+a saturated exponent exactly when the local orders differ. The replayable
+4,096-bit example recovered both prime-certified factors in 25 power-GCD
+probes, including the initial saturated probe.
+
 The [Fermat midpoint bound](Research/SeparatedSemiprimes.lean) shows that the
 consecutive midpoint scan crosses at least `floor(sqrt N)/24` candidates when
 the odd factors satisfy `2*q < p < 4*q`. Applying Bertrand's postulate twice

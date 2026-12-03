@@ -85,6 +85,32 @@ private theorem primes_coprime {N p q : Nat} (factors : OrderedFactors N p q) :
   · have := factors.2.2.1
     omega
 
+/-- For a distinct semiprime its GCD selects precisely the prime divisors
+of the value, even when that value is zero. -/
+theorem gcd_prime_mask {N p q : Nat} (factors : OrderedFactors N p q) (value : Nat) :
+    (if p ∣ value then p else 1) * (if q ∣ value then q else 1) =
+      Nat.gcd N value := by
+  rw [← factors.2.2.2]
+  by_cases pHit : p ∣ value
+  · by_cases qHit : q ∣ value
+    · rw [ite_eq_left pHit, ite_eq_left qHit]
+      obtain ⟨k, proof⟩ := pHit
+      have qDiv : q ∣ p * k := proof ▸ qHit
+      have coprime := primes_coprime factors
+      have qDivK := (Nat.dvd_gcd_mul_iff_dvd_mul (k := q) (n := p) (m := k)).mpr qDiv
+      rw [coprime, Nat.one_mul] at qDivK
+      obtain ⟨j, hj⟩ := qDivK
+      apply (Nat.gcd_eq_left _).symm
+      exact ⟨j, by rw [proof, hj, Nat.mul_assoc]⟩
+    · have qOne := one_of_not_dvd factors.2.1 qHit
+      rw [ite_eq_left pHit, ite_eq_right qHit, Nat.mul_one,
+        Nat.gcd_mul_left_left_of_gcd_eq_one qOne, Nat.gcd_eq_left (pHit)]
+  · have pOne := one_of_not_dvd factors.1 pHit
+    rw [ite_eq_right pHit, Nat.one_mul, Nat.gcd_mul_right_left_of_gcd_eq_one pOne]
+    by_cases qHit : q ∣ value
+    · rw [ite_eq_left qHit, Nat.gcd_eq_left (qHit)]
+    · rw [ite_eq_right qHit, one_of_not_dvd factors.2.1 qHit]
+
 /-- Both quotient tests remain exact on intervals containing multiples of both
 factors. The theorem also includes empty intervals and a zero start. -/
 theorem fromFactors_exact {N p q : Nat} (factors : OrderedFactors N p q) (lo width : Nat) :
@@ -95,28 +121,9 @@ theorem fromFactors_exact {N p q : Nat} (factors : OrderedFactors N p q) (lo wid
     (prime_dvd_product_iff factors.1 lo width).symm
   have hitQ := (hasMultiple_correct qPos lo width).trans
     (prime_dvd_product_iff factors.2.1 lo width).symm
-  rw [intervalGCD, gcd_of_residue N lo width _ (modularProduct_exact N lo width).1,
-    ← factors.2.2.2]
+  rw [intervalGCD, gcd_of_residue N lo width _ (modularProduct_exact N lo width).1]
   unfold fromFactors
-  by_cases pHit : hasMultiple p lo width = true
-  · by_cases qHit : hasMultiple q lo width = true
-    · rw [ite_eq_left pHit, ite_eq_left qHit]
-      obtain ⟨k, proof⟩ := hitP.mp pHit
-      have qDiv : q ∣ p * k := proof ▸ hitQ.mp qHit
-      have coprime := primes_coprime factors
-      have qDivK := (Nat.dvd_gcd_mul_iff_dvd_mul (k := q) (n := p) (m := k)).mpr qDiv
-      rw [coprime, Nat.one_mul] at qDivK
-      obtain ⟨j, hj⟩ := qDivK
-      apply (Nat.gcd_eq_left _).symm
-      exact ⟨j, by rw [proof, hj, Nat.mul_assoc]⟩
-    · have qOne := one_of_not_dvd factors.2.1 (fun dvd => qHit (hitQ.mpr dvd))
-      rw [ite_eq_left pHit, ite_eq_right qHit, Nat.mul_one,
-        Nat.gcd_mul_left_left_of_gcd_eq_one qOne, Nat.gcd_eq_left (hitP.mp pHit)]
-  · have pOne := one_of_not_dvd factors.1 (fun dvd => pHit (hitP.mpr dvd))
-    rw [ite_eq_right pHit, Nat.one_mul, Nat.gcd_mul_right_left_of_gcd_eq_one pOne]
-    by_cases qHit : hasMultiple q lo width = true
-    · rw [ite_eq_left qHit, Nat.gcd_eq_left (hitQ.mp qHit)]
-    · rw [ite_eq_right qHit, one_of_not_dvd factors.2.1 (fun dvd => qHit (hitQ.mpr dvd))]
+  simpa only [hitP, hitQ] using gcd_prime_mask factors (product lo width)
 
 /-- All four summary values occur on singleton intervals. -/
 theorem interval_summary_range {N p q value : Nat} (factors : OrderedFactors N p q) :
@@ -180,6 +187,7 @@ end Research.IntervalCompression
 #print axioms Research.IntervalCompression.summary_iff_same_continuations
 #print axioms Research.IntervalCompression.interval_join
 #print axioms Research.IntervalCompression.hasMultiple_correct
+#print axioms Research.IntervalCompression.gcd_prime_mask
 #print axioms Research.IntervalCompression.fromFactors_exact
 #print axioms Research.IntervalCompression.interval_summary_range
 #print axioms Research.IntervalCompression.interval_summary_values_distinct
