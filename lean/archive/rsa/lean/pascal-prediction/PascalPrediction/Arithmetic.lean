@@ -1,4 +1,15 @@
-import Mathlib
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Filter
+import Mathlib.Data.Finset.Range
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.RingTheory.Coprime.Basic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Lean.Elab.Tactic.Omega
 
 namespace PascalPrediction.Arithmetic
 

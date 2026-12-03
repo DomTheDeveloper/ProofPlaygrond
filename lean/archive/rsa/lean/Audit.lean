@@ -42,3 +42,9 @@ open RSA.CoverageCore in
     let j := rowOffset 77 3 5 1 L u
     (u.a, u.b 3 g, L, j) = (1, 2, 3, -2) ∧
       (7, 11) ∈ decode 77 u.a (u.b 3 g) (j + 3^2*3)
+
+-- Bounded recovery is part of the shared main entry point.
+#print axioms RSA.bounded_recovery_exact
+#print axioms RSA.bounded_recovery_square_test_bound
+#print axioms RSA.bounded_recovery_factor_gap_limit
+#print axioms RSA.bounded_recovery_cost_envelopes
