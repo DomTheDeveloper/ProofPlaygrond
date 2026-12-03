@@ -28,7 +28,10 @@ import Reverse.FixedGapBitWindow
 import Research.ResidualCompletion
 import Research.HiloOptimality
 import Research.PnPrefixOrder
-import Research.SquareCollisionQuestion
+import Research.SquareCollisionAccuracyQuestion
+import Research.SquareCollisionBlock
+import Research.SquareCollisionFactorProduct
+import Research.SquareCollisionInterval
 
 /-!
 # Master proof and efficiency-question entry point
