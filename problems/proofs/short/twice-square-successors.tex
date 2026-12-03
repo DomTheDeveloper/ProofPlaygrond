@@ -1,0 +1,19 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{pdftitle={Twice-square successors of twice prime squares},pdfauthor={Dom the Developer},hidelinks}
+\pagestyle{empty}
+\begin{document}
+\section*{Twice-square successors of twice prime squares}
+\textit{Dom the Developer}
+\begin{itemize}
+\item Write $F(n)=\max(0,4n+1-\sigma(2n))$ for $n>0$, where $\sigma$ sums the positive divisors. Among positive values $F(2p^2)=2s^2$ for odd primes $p$, the greatest common divisor is exactly $72$. Every such value goes to zero on the next step.
+\item Since $\sigma(4p^2)=7(1+p+p^2)$, positivity gives $p^2-7p-6=2s^2$ and $p>8$. Thus $x=2p-7>0$ satisfies $x^2=8s^2+73$.
+\item For all nonnegative solutions of $x^2=8y^2+73$, we claim that $x\equiv1\pmod4$ for odd $y$, and $x\equiv3\pmod4$ for even $y$. For $0\le y\le8$ the nine right sides are $73,81,105,145,201,273,361,465,585$. Only $81=9^2$ and $361=19^2$ are squares, and both satisfy the claim.
+\item For $y\ge9$ put $u=3x-8y$ and $v=3y-x$. The equation gives $8y<3x$ and $2y<x<3y$, so $u>0$ and $0<v<y$. Expansion gives $u^2-8v^2=x^2-8y^2=73$. As $x$ is odd, $v$ has the opposite parity to $y$, and $u\equiv-x\pmod4$. Induction on $y$ proves the claim. Here $x=2p-7\equiv3\pmod4$, so $s$ is even.
+\item Modulo $p$ we have $s^2\equiv-3$. Thus $z=(s-1)/2$ in $\mathbb F_p$ satisfies $z^2+z+1=0$. It has order three, since $z^3=1$ and $z=1$ would imply $p=3$. Hence $p\equiv1\pmod3$. Reducing $2s^2=p^2-7p-6$ modulo three gives $3\mid s$. This uses the order-three argument in the earlier \href{https://github.com/DomTheDeveloper/math/pull/320}{square-exclusion proof}.
+\item Thus $6\mid s$ and $72\mid 2s^2$. Equality occurs at $p=13$, since $F(338)=72=2\cdot6^2$. For any such output $n$, the five distinct positive divisors $1,n/3,2n/3,n,2n$ of $2n$ already sum to $4n+1$. Hence $F(n)=0$.
+\end{itemize}
+\small Sequence sources: Kevin L. Schwartz and Christian N. K. Anderson,
+\href{https://oeis.org/A362681}{OEIS A362681} and \href{https://oeis.org/A362684}{A362684}.
+\end{document}

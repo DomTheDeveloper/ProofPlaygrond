@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Dom the Developer"><title>Twice-square successors of twice prime squares</title><link rel="stylesheet" href="../proofs.css"></head>
+<body class="note"><nav><a href="../../../">Mathematics work</a> / <a href="../">Proofs and formalizations</a></nav>
+<main><header><h1>Twice-square successors of twice prime squares</h1><p>Dom the Developer</p></header>
+<ul class="steps">
+<li>For positive <i>n</i>, let F(n) = max(0, 4n + 1 − σ(2n)), where σ sums positive divisors. The positive values F(2p²) = 2s² for odd primes p have greatest common divisor <strong>72</strong>. Every such value goes to zero on the next step.</li>
+<li>Since σ(4p²) = 7(1 + p + p²), positivity gives p² − 7p − 6 = 2s² and p &gt; 8. Thus x = 2p − 7 is positive and satisfies x² = 8s² + 73.</li>
+<li>For all nonnegative solutions of x² = 8y² + 73, we claim that x ≡ 1 (mod 4) for odd y and x ≡ 3 (mod 4) for even y. For 0 ≤ y ≤ 8 the nine right sides are 73, 81, 105, 145, 201, 273, 361, 465 and 585. Only 81 = 9² and 361 = 19² are squares, and both satisfy the claim.</li>
+<li>For y ≥ 9 put u = 3x − 8y and v = 3y − x. The equation gives 8y &lt; 3x and 2y &lt; x &lt; 3y, so u &gt; 0 and 0 &lt; v &lt; y. Expansion gives u² − 8v² = x² − 8y² = 73. As x is odd, v and y have opposite parity, and u ≡ −x (mod 4). Induction on y proves the claim. Here x = 2p − 7 ≡ 3 (mod 4), so s is even.</li>
+<li>Modulo p we have s² ≡ −3. Hence z = (s − 1)/2 in the field of residues modulo p satisfies z² + z + 1 = 0. It has order three, since z³ = 1 and z = 1 would imply p = 3. Thus p ≡ 1 (mod 3). Reducing 2s² = p² − 7p − 6 modulo three gives 3 ∣ s. <a href="square-exclusion.html">Earlier order-three argument</a></li>
+<li>It follows that 6 ∣ s and 72 ∣ 2s². Equality occurs at p = 13, since F(338) = 72 = 2 · 6². For any such output n, the five distinct positive divisors 1, n/3, 2n/3, n and 2n of 2n sum to 4n + 1. Hence F(n) = 0.</li>
+</ul>
+<p>Kevin L. Schwartz and Christian N. K. Anderson introduced the sequences. <a href="https://oeis.org/A362681">OEIS A362681</a> · <a href="https://oeis.org/A362684">A362684</a></p>
+<p><a href="twice-square-successors.pdf">One-page PDF</a> · <a href="twice-square-successors.tex">TeX</a> · <a href="../lean/TwiceSquareContent.lean">Lean proof</a> · <a href="../verification.json">Verification record</a></p></main></body></html>
