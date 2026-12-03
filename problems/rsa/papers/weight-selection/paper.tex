@@ -1,0 +1,440 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.86in,includehead,headheight=14pt,headsep=.13in,footskip=.31in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{19353C}
+\definecolor{teal}{HTML}{08675D}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdftitle={Selecting a multiplier from a semiprime},pdfauthor={Dom the Developer}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Selecting a multiplier from a semiprime}\rhead{\small Dom the Developer}\cfoot{\small\thepage}
+\emergencystretch=1.3em
+\setlength{\parindent}{0pt}\setlength{\parskip}{.42em}
+\setlength{\abovedisplayskip}{.65em}\setlength{\belowdisplayskip}{.65em}
+\setlength{\abovedisplayshortskip}{.4em}\setlength{\belowdisplayshortskip}{.4em}
+\renewcommand{\sectionmark}[1]{}
+\newcommand{\subhead}[1]{\par\smallskip{\large\bfseries\color{ink}#1}\par}
+\begin{document}
+\thispagestyle{plain}
+{\LARGE\bfseries\color{ink}Selecting a multiplier from a semiprime}\par
+{\large Dom the Developer}\hfill December 3, 2026\par\smallskip\hrule
+\textbf{Abstract.} We give a rule that rounds a rational expression in the product of two unknown primes to select a weighted midpoint. At every sufficiently large bit width $k$, one test splits a specified family of order $2^{2k/3}/k^2$ products. Almost every one of the $\asymp 2^{k/6}$ possible numerator values is realized by that family. We determine separately the sharp worst-case tradeoff between a cap on the multipliers and the search depth per multiplier. Its normalized limiting constant on balanced prime products is $1/4$. A second explicit rule on a near-diagonal family gives an unbounded multiplier asymptotic to the smallest possible for its first checkpoint.
+\section{The search model}
+Write $N=pq$ with $p>q$ distinct odd primes. For $m\ge1$ start at
+$x_0(m)=\lceil\sqrt{4mN}\rceil$. The raw checkpoint at offset $j\ge0$
+tests whether $(x_0(m)+j)^2-4mN$ is a square $y^2$. If it is, the
+resulting integers $(x_0(m)+j\pm y)/2$ multiply to $mN$. A proper gcd with $N$ gives the split. Cheap divisibility checks on a proposed multiplier may be performed first. All outputs are verified by exact division. The results with a worst-case cap $K$ use $K<q$.
+
+For a factorization $m=ab$, the hidden integers $S=ap+bq$ and $D=ap-bq$
+satisfy $S^2-4mN=D^2$. If $a,b$ are coprime to $N$, then $S$ is a
+splitting checkpoint. This weighted difference-of-squares construction belongs to Lawrence's method and Lehman's deterministic search \cite{lehman,hittmeir}. Hart's one-line method tests initial weighted midpoints as it varies the multiplier \cite{hart}. The question is how to choose $a,b$ with only $N$ available and how far the first useful checkpoint can be from the public starting point.
+\smallskip
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.67\linewidth}@{}}\toprule
+Quantity & Meaning\\\midrule
+One test & The solver computes a multiplier from $N$ and inspects its raw offset zero.\\
+Minimum depth & Given $K$, the least offset among all proper splits at all $1\le m\le K$. This can be defined even when the optimal weight is unknown.\\
+Population & Distinct prime products in a specified family and bit width. Counting that population requires prime-distribution input.\\
+\bottomrule\end{tabular}
+\end{center}
+\subhead{All filters using one square residue}
+Fix a public modulus $h\ge1$. For a discriminant $D=x^2-4mN$, suppose a yes-or-no filter depends only on $D\bmod h$ and must pass every nonnegative integer square. Its accepted set $R\subseteq\mathbb Z/h\mathbb Z$ is admissible exactly when $R$ contains
+\[
+ Q_h=\{u^2\bmod h:0\le u<h\}.
+\]
+Every integer square reduces to an element of $Q_h$, and every element of $Q_h$ has a square representative. Thus the $2^{h-|Q_h|}$ supersets of $Q_h$ are exactly these filters, and $Q_h$ gives the smallest accepted set. For pairwise coprime moduli, the Chinese remainder theorem identifies the square classes of their product with the product of their square classes. This classification assumes the filter sees the single residue of $D$ and must be sound on all squares. A restricted family of checkpoint discriminants can admit additional information.
+
+\newpage
+\section{A slope selected by rounding the product}
+
+Let $k$ denote the bit length of $N$. For odd $k$ take $Q=2^{(k-1)/2}$,
+and for even $k\ge4$ take $Q=3\cdot2^{k/2-2}$. Let $A$ be the largest
+power of two with $A^3\le Q$, and put $H=\lfloor\sqrt{Q/A}\rfloor$.
+In particular $Q^{1/3}/2<A\le Q^{1/3}$. Compute
+\[
+ \widehat b=\left\lfloor\frac{2AN+Q^2}{2Q^2}\right\rfloor,
+ \qquad x=\left\lceil\sqrt{4A\widehat bN}\right\rceil .
+\]
+Test $x^2-4A\widehat bN$ for squareness. For an exact square $y^2$, test
+the candidate $\gcd((x+y)/2,N)$, verifying that it is a proper divisor.
+The two roots have the same parity because $x^2-y^2$ is divisible by four.
+The number of divisions, multiplications, integer square roots and gcds
+is bounded by an absolute constant. All have $O(k)$-bit inputs. With fast
+integer arithmetic this uses $\widetilde O(k)$ bit operations.
+
+\paragraph{A growing collection of recoverable weights.}
+Let $q$ range over the primes in $Q<q\le Q(1+1/(32A))$ and let
+$b$ range over the integers $5A/4\le b\le 3A/2$. For each such pair,
+let $p$ be any prime in the $H$-integer interval
+\[
+ v_{q,b}\le p\le v_{q,b}+H-1,\qquad v_{q,b}=\lfloor bq/A\rfloor .
+\]
+For all sufficiently large $k$, every such $N=pq$ has $k$ bits, and the
+formula for $\widehat b$ recovers its designated $b$. Indeed
+$-1<p-bq/A<H$ and therefore
+\[
+ \left|\frac{AN}{Q^2}-b\right|
+ \le \frac{3A}{2}\left[\left(1+\frac1{32A}\right)^2-1\right]
+      +\left(1+\frac1{32A}\right)\frac{AH}{Q}<\frac12
+\]
+eventually. The first term tends to $3/32$ and the second tends to zero.
+Uniformly, $N/Q^2$ lies between $5/4-o(1)$ and $3/2+o(1)$;
+$Q^2/2^k$ is either $1/2$ or $9/16$. This proves the bit-width assertion.
+
+Write $S=Ap+bq$ and $D=Ap-bq$. Since $|D|\le AH$,
+$D^2\le AQ<2S-1$. From $S^2-D^2=4AbN$ it follows that
+$(S-1)^2<4AbN\le S^2$, giving $x=S$. Then $(x+y)/2$ is one of
+$Ap$ and $bq$. Both multipliers are positive and smaller than both primes
+for large $k$, so the gcd recovers a prime factor. Although the admissible
+$b$ comprise $\asymp A$ integers and $Ab\asymp N^{1/3}$, the solver
+tests one multiplier. Membership in the family describes the inputs on
+which this calculation is guaranteed to work.
+
+\subhead{A numerical example}
+Take $N=3{,}096{,}055{,}331$, whose bit length is 32. The product gives $Q=49{,}152$, $A=32$ and $\widehat b=41$, hence $m=1{,}312$. The first checkpoint is $x=4{,}030{,}893$. Its discriminant is $361=19^2$, so
+\[
+ \gcd((x+19)/2,N)=62{,}983,\qquad N/62{,}983=49{,}157.
+\]
+For comparison the ordinary Fermat half-sum occurs 427 increments after $\lceil\sqrt N\rceil$.
+
+\newpage\subhead{Counting the prime products and realized labels}
+There are asymptotically
+\[
+              \frac{QH}{128(\log Q)^2}
+\]
+distinct products in this family as $k\to\infty$, of order
+$2^{2k/3}/k^2$ at each sufficiently large bit width.
+Write $L=\log Q$, $n_q$ for the number of admissible primes $q$, and
+$n_b$ for the number of candidate integers $b$. The prime number theorem
+in short intervals yields $n_q\sim Q/(32AL)$. Indeed the interval length
+is $\asymp Q^{2/3}$, exceeding $Q^{7/12+\varepsilon}$ for a fixed
+$\varepsilon>0$. We use Huxley's unconditional theorem, as stated in the
+introduction to \href{https://doi.org/10.1017/S1446788709000020}
+{\emph{Prime numbers in intervals starting at a fixed power of the integers}}.
+Since $n_b\sim A/4$, there are $M=n_bn_q\sim Q/(128L)$ interval centers.
+
+Put $T_{q,b}=v_{q,b}+H-1$. All unit intervals
+$I_{q,b}=[T_{q,b},T_{q,b}+1)$ are disjoint in $[Q,2Q]$. At fixed $b$,
+increasing $q$ by an integer increases $bq/A$ by more than one.
+The unfloored centers for each $b$ range from $bQ/A$ to at most
+$bQ/A+3Q/(64A)$ before the common shift. Consecutive $b$ have starting
+points $Q/A$ apart, so flooring preserves separation. The desired prime
+count $C_{q,b}$ equals $\pi(t)-\pi(t-H)$ throughout $I_{q,b}$.
+For $Q^{1/6}\le H\le Q$, Zaccagnini's
+\href{https://doi.org/10.4064/aa-84-3-225-244}
+{\emph{Primes in almost all short intervals}} bounds the Selberg integral by
+\[
+ J(Q,H)=\int_Q^{2Q}\left|\pi(t)-\pi(t-H)-H/\log t\right|^2dt
+ \ll QH^2 (\log L)^2/L^4 .
+\]
+Thus the total discrepancy from summing $H/\log t$ over the $M$ cells
+is at most $\sqrt{M J(Q,H)}=o(MH/L)$. The integrated main term is
+$\sim MH/L$, proving the formula. For fixed $q$, the starting points of
+successive prime windows are separated by $\asymp Q/A\gg H$, so no $p$
+is counted twice. Since $q<p$, unique factorization identifies different
+prime pairs with different products.
+
+Moreover the number of distinct realized labels is $(1-o(1))n_b$.
+Write $C_b=\sum_q C_{q,b}$.
+With $\mu_b=\sum_q\int_{I_{q,b}}H/\log t\,dt$,
+disjointness and Cauchy--Schwarz give
+$\sum_b(C_b-\mu_b)^2\le n_qJ(Q,H)$.
+Uniformly $\mu_b\sim n_q H/L$, hence
+$n_b^{-1}\sum_b(C_b/\mu_b-1)^2\ll (\log L)^2/L\to0$.
+In particular only $o(n_b)$ labels can have $C_b=0$.
+
+\newpage
+\section{The two weights that attain the first split}
+Let $N=pq$ with primes $q<p\le 2q$, and let $2\le K<q$ be a cap on
+$m$. Starting at $\lceil\sqrt{4mN}\rceil$, inspect successive integers
+$x$ for which $x^2-4mN=y^2$. Let $J_K(N)$ be the least offset at which
+some $m\le K$ gives a proper factor by taking the gcd of $(x+y)/2$
+or $(x-y)/2$ with $N$. Index the first checkpoint by zero. Write
+$r=p/q$, $z=\sqrt r$. Then
+\[
+ J_K(N)=\left\lfloor q\min_{a,b\ge1,\ ab\le K}
+      (\sqrt a\,z-\sqrt b)^2\right\rfloor.
+\]
+Indeed the ordered allocation $U=ap,V=bq$ gives the integer sum $x=U+V$
+and the square $(U-V)^2$. Since $m=ab<q$, it splits. Conversely a splitting
+square gives positive integers $U=(x+y)/2,V=(x-y)/2$ with $UV=mN$.
+The two primes must lie on different sides, and neither divides $m$, so
+after interchanging sides $U=ap,V=bq$ with $ab=m$. Finally
+$x-\lceil\sqrt{4mN}\rceil=\lfloor x-\sqrt{4mN}\rfloor$ for integer $x$.
+
+Keep primitive rays $(a,b)$, ordered by $b/a$. A common divisor of $a,b$
+multiplies the squared error by that divisor. Consecutive rays
+$u=(a,b)$ and $v=(c,d)$ in the ordered cap have $ad-bc=1$.
+To see this, start from $(1,0),(0,1)$ and insert $u+v$ between any
+consecutive rays if its coordinate product is at most $K$. Each child
+pair still has determinant one. Any integer ray strictly inside a
+determinant-one interval is $h u+j v$ with positive integers $h,j$,
+by the inverse of its integer matrix. Both its coordinates are at least
+those of the mediant, so stopping precisely discards intervals with no
+interior permitted rays. The insertion process is finite since the
+positive permitted set is finite.
+
+Suppose $b/a\le r\le d/c$ with both endpoints positive. Put
+$E_w=|\sqrt{w_1 r}-\sqrt{w_2}|$. Every ray $w$ strictly left of $u$ is
+$hu-jv$ with integers $h,j\ge1$. Then
+\[
+ w_1r-w_2=h(ar-b)+j(d-cr)\ge h(ar-b),\qquad
+ \sqrt{w_1r}+\sqrt{w_2}\le\sqrt h(\sqrt{ar}+\sqrt b).
+\]
+Rationalizing gives $E_w\ge\sqrt h E_u\ge E_u$. The same calculation
+with signs reversed proves $E_w\ge E_v$ for every ray strictly right of
+$v$. Thus the optimum is attained by one of the two neighboring rays.
+Rounding can introduce further ties. They exchange priority at
+\[
+ z_*=\frac{\sqrt b+\sqrt d}{\sqrt a+\sqrt c}.
+\]
+In particular, on this entire cell the two products $ab,cd$ have exactly
+the same earliest splitting offset as all $m\le K$. The cell may be
+unknown for an input given only by $N$. A certified ratio interval lets
+one keep the rays of all cells it intersects. One also gets an exact
+real-valued bound for each complete cell:
+\[
+ \max_{\sqrt{b/a}\le z\le\sqrt{d/c}}
+    \frac{\min(E_u^2,E_v^2)}{z}
+ = \frac{1}{(\sqrt a+\sqrt c)(\sqrt b+\sqrt d)
+                 (\sqrt{ad}+\sqrt{bc})^2}.
+\]
+The left error squared divided by $z$ increases to the crossing and the
+right error squared divided by $z$ decreases from it, by differentiation.
+At the crossing, use $(\sqrt{ad}-\sqrt{bc})(\sqrt{ad}+\sqrt{bc})=1$.
+
+\newpage\section{The sharp multiplier-depth constant}
+Let $X=2^{(k-1)/2}$ and let $\mathcal S_k$ consist of the $k$-bit products
+of distinct primes $q<p\le2q$. For any integer cap $K=K_k\to\infty$
+with $K=o(X)$,
+\[
+ \lim_{k\to\infty}\max_{N\in\mathcal S_k}
+           \frac{K J_K(N)}{\sqrt N}=\frac14 .
+\]
+The range ensures $K<q$ for every member at sufficiently large widths.
+Lehman's 1974 theorem, in the form of Hittmeir's Theorem~2.1 \cite{lehman,hittmeir}, already gives a sharper finite upper estimate. For odd $N=pq$, $1\le K<\sqrt N$ and $\sqrt{N/(K+1)}<q\le\sqrt N$, some $ab\le K$ satisfies $ap+bq-2\sqrt{abN}\le\sqrt N/(4\sqrt{ab}(K+1))$. We give a short Lean-checked proof of the upper constant and prove a matching lower constant on actual prime products.
+
+For the upper bound let $A=\lfloor\sqrt{K/r}\rfloor$.
+Two of the $A+1$ fractional parts of $0,r,\ldots,Ar$ have circular
+distance at most $1/(A+1)$ by the circular-gap pigeonhole principle.
+There are positive integers $a\le A,b$ with $|ar-b|\le1/(A+1)$.
+As $ab\le A^2r+A/(A+1)<K+1$, the multiplier fits the cap. Hence
+\[
+ (\sqrt{ap}-\sqrt{bq})^2
+ \le \frac{q^2}{4\sqrt{abN}(A+1)^2}
+ < \frac{\sqrt N}{4K\sqrt{ab}}\le \frac{\sqrt N}{4K}.
+\]
+The ratio here selects an allocation in the existence proof. Scanning the
+public cap requires neither prime.
+
+For sharpness let $M$ be the largest positive integer with $M(M+1)\le K$.
+Immediately above $1/1$ the next admissible ray has ratio $(M+1)/M$.
+Indeed $b>a$ implies $a\le M$ and $b/a\ge1+1/M$. The crossing of these
+two rays is $z_*=1+\delta$, where
+\[
+ \delta=\frac{1}{(1+\sqrt M)(\sqrt{M+1}+\sqrt M)}
+            \sim \frac{1}{2\sqrt K}.
+\]
+On $1\le z\le z_*$ the minimum error is exactly $z-1$.
+Take $\epsilon=1/\log X$, $r_-=(1+(1-2\epsilon)\delta)^2$,
+$r_+=(1+(1-\epsilon)\delta)^2$ and
+$H=\lfloor X(r_+-r_-)/2\rfloor$. Thus $H\asymp X/(\sqrt K\log X)$.
+For primes $X<q\le 11X/10$, count primes
+\[
+ \lfloor r_-q\rfloor<p\le\lfloor r_-q\rfloor+H .
+\]
+The ratios lie in $[r_-,r_+]$ and the products have $k$ bits for large
+$k$. For all such pairs the real offset equals $q(z-1)^2$. Since
+$z\to1$ uniformly on the band, $4K(z-1)^2/z\to1$. The floor changes
+$KJ_K(N)/\sqrt N$ by at most $K/\sqrt N=o(1)$.
+
+Here is the prime-counting input. Write $Q$ for the indicated $q$ and
+$T_q=\lfloor r_-q\rfloor+H$. The unit intervals $[T_q,T_q+1)$ are
+disjoint in $[X,2X]$, since $r_->1$. The difference
+$\pi(t)-\pi(t-H)$ is constant on each interval. Zaccagnini's main theorem,
+with parameter zero, gives
+\[
+  \int_X^{2X}\left|\pi(t)-\pi(t-H)-H/\log t\right|^2 dt
+     \ll XH^2(\log\log X)^2/(\log X)^4
+\]
+for $X^{1/6}\le H\le X$, covering our choice. See A. Zaccagnini,
+\emph{Primes in almost all short intervals}, Acta Arith. 84 (1998),
+225--244, \href{https://doi.org/10.4064/aa-84-3-225-244}{main theorem}.
+Cauchy--Schwarz over the unit intervals bounds the total error by
+$O(XH\log\log X/(\log X)^{5/2})$. The prime number theorem gives
+$|Q|\sim X/(10\log X)$ and the main sum is
+$\sim XH/(10\log^2 X)$. Unique factorization makes the products distinct.
+
+\newpage\subhead{The cap for a fixed search depth}
+For a fixed positive integer $W$ of consecutive checkpoints, the critical
+worst-case cap has leading coefficient $1/(4W)$ on the scale $\sqrt N$.
+The bound above guarantees a hit by the first $W$ checkpoints with
+$K=\lceil\sqrt N/(4W)\rceil$ for all sufficiently large balanced inputs.
+For $0<\lambda<1/(4W)$, fix small $\eta>0$ with
+$4W(1+2\eta)\lambda<1$. In the lower construction restrict
+$X<q\le(1+\eta)X$, put $K=\lfloor(1+2\eta)\lambda X\rfloor$ and use the
+same shrinking ratio band. Here $K\ge\lfloor\lambda\sqrt N\rfloor$ and
+$K<q$ for large $X$. The real offset is at least
+$(1-o(1))X/(4K)>W$, hence no $m\le\lambda\sqrt N$ splits by these $W$
+checkpoints. The preceding prime count still applies.
+These bounds govern consecutive checkpoint offsets, including all
+splitting allocations at the permitted multipliers. They permit a selector
+to inspect $N$ arbitrarily when choosing a multiplier inside the cap.
+They give no complexity lower bound for a method that skips checkpoints,
+batches them, chooses weights outside the cap, or uses other factor tests.
+
+\section{Selecting an unbounded multiplier from the product}
+
+Let $q<p$ be primes, $N=pq$, $d=p-q$ and $c=\sqrt5$. Write
+\[
+ d=c\sqrt q+tq^{1/4}.
+\]
+For a fixed $T$ all error terms below are uniform for $|t|\le T$ as
+$q\to\infty$. Choose, using $N$ alone,
+\[
+ a=\left\lfloor (N/25)^{1/4}\right\rfloor,\qquad b=a+1,\qquad m=a(a+1).
+\]
+The fourth root is computed exactly by taking two integer square roots of
+$\lfloor N/25\rfloor$. This gives a single multiplier, which grows as
+$\sqrt N/5$.
+
+\paragraph{The success window.}
+The designated weighted sum $S=ap+bq$ is the first integer checkpoint
+$\lceil 2\sqrt{mN}\rceil$ precisely when $E=S-2\sqrt{mN}<1$.
+With $s=q^{1/4}$ one has $a=s^2/c+O_T(1)$ by expanding
+$(1+d/q)^{1/4}$. Therefore
+\[
+ ad-q=(t/c)s^3+O_T(s^2),\qquad
+ S+2\sqrt{mN}=(4/c)s^6+O_T(s^4).
+\]
+The identity $S^2-4mN=(ad-q)^2$ yields the uniform estimate
+\[
+ E=\frac{t^2}{4c}+O_T(q^{-1/4}).
+\]
+Thus any closed subinterval of $|t|<2\sqrt c$ gives first-checkpoint
+recovery for all sufficiently large $q$. On closed bounded subsets of
+$|t|>2\sqrt c$ the chosen multiplier misses. The limit at
+$|t|=2\sqrt c$ equals one and does not decide the integer rounding.
+For large $q$, $1<m<q$, so either weighted root, divided by two in the
+usual difference-of-squares factorization, yields a proper factor by gcd.
+
+\newpage\subhead{The exact least multiplier}
+Let $m_*$ be the least multiplier giving a proper gcd precheck or a proper
+gcd at the first checkpoint. For every bounded $t$ and sufficiently large
+$q$, put
+\[
+ A_- = \left(\frac{\sqrt{q(d+1)}-\sqrt p}{d}\right)^2,\qquad
+ A_0=\lfloor A_-\rfloor+1.
+\]
+Then $m_*=A_0(A_0+1)$. To prove this, any proper first-checkpoint split
+with $m<q$ gives an allocation $m=AB$ satisfying
+$|\sqrt{Ap}-\sqrt{Bq}|<1$: indeed the positive integers
+$(x+y)/2,(x-y)/2$ multiply to $mN$, and the proper gcd separates $p,q$.
+Conversely any allocation with this inequality and $AB<q$ gives a split.
+For the particular public $m=a(a+1)\sim q/5$, there is no alternate
+allocation that can conceal a miss: the inequality implies
+$|\sqrt{Ap/q}-\sqrt B|<q^{-1/2}$, whence $B/(Ap/q)\to1$ and
+$A,B\sim\sqrt q/c$. Thus
+$B-A=Ad/q+O_T(q^{-1/4})\to1$, so the integer $B-A$ equals one and
+$A=a$. This proves the claimed two-sided limiting boundary for the
+actual first check.
+If $B\le A$, the squared distance is at least
+$A(\sqrt p-\sqrt q)^2$, and $(\sqrt p-\sqrt q)^2=5/4+O_T(q^{-1/4})>1$.
+Hence $B\ge A+1$ and
+\[
+ \sqrt{(A+1)q}<\sqrt{Ap}+1
+ \quad\Longleftrightarrow\quad
+ Ad+2\sqrt{Ap}>q-1
+ \quad\Longleftrightarrow\quad A>A_- .
+\]
+The last equivalence follows by solving an increasing quadratic in
+$\sqrt A$. In particular $AB\ge A_0(A_0+1)$. The defining equality
+$A_-d+2\sqrt{A_-p}=q-1$ gives $A_-\le q/d$,
+$A_-\sim q/d$, and
+\[
+ q/d-A_-=(1+2\sqrt{A_-p})/d\sim 2q^{1/4}/c^{3/2}.
+\]
+Here $A_-\sim q/d$ follows by inserting $A_-\le q/d$ into the equality.
+Consequently $A_0\le q/d$ eventually, so that
+$\sqrt{A_0p}\le\sqrt{(A_0+1)q}<\sqrt{A_0p}+1$.
+These two coefficients give a split. Their product is asymptotic to $q/5$,
+which is below $q$ and excludes an earlier gcd precheck.
+
+More precisely $q/d=s^2/c-(t/c^2)s+O_T(1)$ and
+$A_-=s^2/c+O_T(s)$. Substituting the latter estimate into
+$(1+2\sqrt{A_-p})/d$ gives $2s/c^{3/2}+O_T(1)$. Thus
+\[
+ m_*=\frac{q}{c^2}-
+ \left(\frac{2t}{c^3}+\frac{4}{c^{5/2}}\right)q^{3/4}
+ +O_T(\sqrt q).
+\]
+In the success window the publicly selected multiplier therefore differs
+from the optimum by $O_T(q^{3/4})$ and their ratio tends to one.
+The unweighted target is exactly the second raw integer checkpoint, since its excess above $2\sqrt N$ tends to $5/4$. In the conventional Fermat search on integer half-sums, the excess of $(p+q)/2$ above $\sqrt N$ tends to $5/8$. Its \emph{first} candidate therefore already splits. The minimum multiplier result concerns the raw offset-zero model and supplies no speed advantage over parity-aware Fermat on this family.
+
+\newpage\subhead{Counting prime products on the near-diagonal strip}
+For each sufficiently large $k$, set $X=2^{(k-1)/2}$, $H=\lfloor X^{1/4}\rfloor$.
+Take primes $q\in(X,11X/10]$ and
+\[
+ L_q=q+\lfloor\sqrt{5q}\rfloor,qquad L_q<p\le L_q+H.
+\]
+These products have $k$ bits, since $X^2<N<(11X/10)(11X/10+O(\sqrt X))<2X^2$.
+All have $0<t\le1$. Their number is asymptotic to
+\[
+ \frac{X^{5/4}}{10(\log X)^2}.
+\]
+Indeed the integer endpoints $L_q+H$ are strictly increasing. Their
+disjoint unit intervals lie in $[X,2X]$. On each, the prime-count
+difference $\pi(v)-\pi(v-H)$ is exactly
+$\pi(L_q+H)-\pi(L_q)$. Zaccagnini's mean-square
+theorem (\emph{Acta Arith.} 84 (1998), 225--244,
+\href{https://doi.org/10.4064/aa-84-3-225-244}{doi:10.4064/aa-84-3-225-244})
+applies because $X^{1/6}\le H\le X$. If $Q$ denotes the permitted primes $q$,
+the summed discrepancy from the integrals of $H/\log v$ is bounded by
+Cauchy--Schwarz by
+\[
+ O\!\left((|Q|XH^2)^{1/2}\frac{\log\log X}{(\log X)^2}\right)
+ =o\!\left(\frac{XH}{(\log X)^2}\right).
+\]
+The prime number theorem gives $|Q|\sim X/(10\log X)$, and
+$\log v=\log X+O(1)$ uniformly. The count follows, with distinct products
+by unique factorization. In particular one fixed product-only formula
+recovers at least a constant times $2^{5k/8}/k^2$ products at every
+sufficiently large width.
+
+\section{Checks, scope and further questions}
+\subhead{Arithmetic and population checks}
+All controls use the product as the argument to the search. Factors known to the replay program are reserved for certification, measurement of the hidden slope or offset, and independent verification of the returned pair. This distinction is important whenever a constructed input carries a promise about its factors.
+
+On the near-diagonal strip, exhaustive enumeration at widths 24, 32, 40 and 42 gives respectively 26, 551, 11{,}506 and 24{,}640 products in the specified one-sided prime intervals. Every product split at the fourth-root rule's selected first checkpoint. At width 42 the selected multipliers ranged from 296{,}480 to 326{,}612. The reference comparison also confirmed that the true unweighted sum lay at raw offset one for each product.
+
+The separated family at widths 32, 36, 40 and 42 contains respectively 184, 895, 3,273 and 8,666 products. Every available label occurs at those widths (9, 9, 17 and 17 labels), and each family member split at its selected first checkpoint. Of all 3,792 balanced 20-bit products, the rounded-ratio rule splits 208. Scanning the cap $K=64$ splits 3,457 on the first checkpoint; offset two suffices for every product. On the first-checkpoint scans, filtering modulo $64\cdot3\cdot5\cdot7$ skipped 77,868 of the 86,777 square tests visited by the reference ordered searches and preserved every result. At 16 bits the same cap splits all 358 balanced products at offset zero.
+
+On a certified prime pair $q=70{,}368{,}744{,}177{,}679$, $p=70{,}373{,}006{,}109{,}269$, the cap $K=2^{28}$ gives $J_K=64{,}529$. The normalized value $KJ_K/\sqrt N\approx0.246151$ illustrates approach to the limiting $1/4$. A 509-bit Proth-certified product at $K=2^{100}$ gives $0.2499999850$.
+
+\newpage\subhead{Certified large inputs}
+Each row below uses a constructed semiprime with certified factors. The final column is the bit length of the exact number of increments needed to reach $(p+q)/2$ from $\lceil\sqrt N\rceil$ in conventional Fermat search. Zero denotes an immediate success.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Rule & Product bits & Multiplier bits & Square tests & Fermat increments (bits)\\\midrule
+Rounded ratio & 4,096 & 1,365 & 1 & 2,042\\
+Rounded ratio & 8,192 & 2,731 & 1 & 4,090\\
+Fourth root, strip center & 4,096 & 2,046 & 1 & 0\\
+Fourth root, strip center & 8,192 & 4,094 & 1 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+
+For the two rounded-ratio examples $b$ is odd, $A=2^{682}$ or $2^{1365}$, and $p=\lfloor bq/A\rfloor$. At each width, a second certified product returns the identical multiplier and fails its square test. At 4,096 bits the fourth-root selector succeeds at $t\approx-2.974$ and misses at $t\approx-3.040$, on opposite sides of $-2\,5^{1/4}\approx-2.991$. The replay scripts verify the supplied Proth or Pocklington certificates before checking the solver.
+
+\subhead{What is formalized}
+The Lean files prove soundness of the modular discriminant gate, its invariance of an ordered search, and the equivalence of first-checkpoint splitting with the existence of a weighted allocation when the multiplier is coprime to $N$. Lean proves the complete rounded-ratio selector supplies a proper factor on the stated arithmetic conditions, the two-endpoint residual theorem for a determinant-one cell whose mediant exceeds the cap, and the universal $1/(4K)$ real upper bound, including existence of a permitted integer approximation. The fourth-root rule has an executable definition and exact integer recovery criteria. The limiting lower constant on prime inputs, the population estimates and the near-diagonal asymptotic expansions are paper proofs. The proofs of population asymptotics use the explicit number-theoretic inputs given in the text. All estimates in $k$ use binary input size; the logarithms in the analytic main terms are natural logarithms.
+
+\subhead{Paths forward}
+The product-based rule in Section~2 uses a public approximation to one factor; the fourth-root rule uses a relation between the size of the gap and the size of a factor. To extend a single-test guarantee to arbitrary balanced inputs, a selector must justify how it obtains comparably restrictive information from $N$. The cap theorem describes a different obligation: even when the selected weights can depend arbitrarily on $N$, bounded weights and consecutive raw checkpoints must sometimes reach the proved depth. Batched evaluations, parity skips, and other factoring algorithms have separate cost models. These results leave general polynomial-time factoring open.
+
+\begin{thebibliography}{9}\small\raggedright\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{lehman} R. Sherman Lehman, \emph{Factoring large integers}, Math. Comp. \textbf{28} (1974), 637--646. \href{https://doi.org/10.1090/S0025-5718-1974-0340163-2}{Article}.
+\bibitem{hittmeir} M. Hittmeir, \emph{A time-space tradeoff for Lehman's deterministic integer factorization method}, Math. Comp. \textbf{90} (2021), 1999--2010, Theorem 2.1. \href{https://doi.org/10.1090/mcom/3623}{Article}.
+\bibitem{hart} W. B. Hart, \emph{A one line factoring algorithm}, J. Aust. Math. Soc. \textbf{92} (2012), 61--69. \href{https://doi.org/10.1017/S1446788712000146}{Article}.
+\bibitem{previous} Dom the Developer, \emph{Public candidate covers for semiprime factor recovery}, 2026. \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/public-factor-covers}{Paper, proofs and programs}.
+\end{thebibliography}
+\end{document}

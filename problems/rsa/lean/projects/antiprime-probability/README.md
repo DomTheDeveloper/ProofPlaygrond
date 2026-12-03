@@ -58,6 +58,10 @@ The [C++ replay and 4,096-bit controls](../../../papers/general-sieves/README.md
 
 The [follow-up paper](../../../papers/public-factor-covers/paper.pdf) develops first weighted midpoints, exponential sum matching, geometric candidates and sparse multiples. Run `bash verify.sh public-covers` for the [focused theorem audit](PublicCoverAudit.lean). The population transfer theorems certify the deduction from moment estimates. The number-theoretic estimates are supplied on paper.
 
+## Multiplier selection from the product
+
+The [paper](../../../papers/weight-selection/paper.pdf) gives two product-only selectors and a sharp worst-case bound on consecutive weighted midpoint checks. Run `bash verify.sh weights` for the [theorem audit](WeightSelectionAudit.lean). [RoundedAnchor.lean](RoundedAnchor.lean) proves the public decoder recovers a divisor under explicit inequalities. [Envelope.lean](Envelope.lean) proves the two-neighbor reduction and [DepthUpper.lean](DepthUpper.lean) proves the uniform geometric upper bound. The prime counts and the matching asymptotic lower bound on prime products are proved in the paper.
+
 ## Verify
 
 The project pins Lean 4.35.0 and mathlib at commit 56a005855ea17e0b0958f73ec801ae140b0a1679. With elan and Lake installed, run these commands from the project directory.
