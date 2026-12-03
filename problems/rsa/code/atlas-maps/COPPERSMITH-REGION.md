@@ -1,64 +1,92 @@
-# The Coppersmith region oracle: the N^{1/4} wall, measured and extended
+# Certified divisor regions: correction to the finite Coppersmith cutoff
 
-Going harder on the one real lever (a public, poly-time factor-locator) means
-building the strongest tool that exists and pinning its wall exactly. That tool
-is Coppersmith/Howgrave-Graham. This module (`coppersmith_region.py`, on the
-repo's exact-LLL `residue-lifts/lattice_recovery.py`) turns it into a REGION/EMPTY
-oracle, measures its sharp `N^{1/4}` wall, and genuinely extends it with a
-residue-class hybrid. Verified (`all_ok`).
+December 3, 2026 · Dom the Developer
 
-## 1. The strongest public region/empty oracle, and its exact wall
+The earlier finite region oracle treated recovery failure below the nominal
+N^(1/4) width as an empty interval. That inference was unsound: an asymptotic
+small-root theorem does not guarantee that a particular finite lattice,
+parameter choice, or root-extraction implementation succeeds.
 
-`region_oracle(N, lo, hi)` returns **found** `p` or, for width `<= ~N^{1/4}`,
-**empty** — a public, polynomial-time decision on whether `N` has a factor in the
-window. It is the strongest such oracle known. Its wall is Coppersmith's
-determinant bound, and the measurement is unambiguous (window `2 N^beta` around
-the true factor, 170-bit `N`):
+## Exact counterexample
 
-| `beta` | 0.18 | 0.22 | **0.26** | 0.30 |
-| --- | ---: | ---: | ---: | ---: |
-| found / 4 | 4 | 4 | **0** | 0 |
+At parent commit a9310c8d6d311f8f84271fc707476f9b36ab3069, call the region oracle
+with m=1, N=781254085156725114137057, L=981145134907, U=981146075058.
+The width 940152 equals floor(N^(1/4)). Yet
+N=796266916699 * 981145981043, and the larger factor lies inside [L,U].
+The finite recovery path returned None and the old wrapper therefore reported
+empty. The exact reduced polynomials have coefficient lists (ascending):
 
-The transition is **exactly at `beta = 1/4`**. Below it the oracle always
-recovers; above it, never. And emptiness is **sound**: over 15 windows placed
-away from both factors (width `<= N^{1/4}`), `15/15` were certified empty with
-`0` false "found".
+* [981145604982, 1, 0]
+* [-339931238921, 69972606, -926]
+* [137918908235, -822797702, -491]
 
-## 2. The residue-class extension (new): width `M * N^{1/4}`
+The linear root lies outside the radius 470076. The quadratic discriminants
+3637060281467852 and 677266931152254344 are nonsquares. Thus trying every root of
+these particular polynomials cannot recover the factor. This is a failure of
+the finite implementation, not a counterexample to Coppersmith's theorem.
 
-The honest core of the "combine two weak evaluators" hybrid. If, in addition to a
-window, one knows `q ≡ r (mod M)`, substitute `q = r + M z`; the monic shift
-`f(z) = z + r M^{-1} (mod N)` has the small root `z0=(q-r)/M` modulo the divisor,
-so Coppersmith on `z` recovers it when `|z0| <= ~N^{1/4}`. The recoverable
-`q`-window therefore widens by a factor `M`, to `~ M * N^{1/4}`.
+## Exact replacement
 
-Verified: with only **12 bits** of `q mod M` (`M = 2^12`), recovery succeeds on
-`q`-windows of width `~ M * N^{1/4}` that plain Coppersmith cannot touch —
-`4/4` at both 128- and 170-bit `N` (and the `M=1` baseline recovers only the
-`~N^{1/4}` window). The hybrid decoder is real and now in the repo.
+`certified_regions.py` supports a single region or a finite union of equal-radius
+integer regions. Let the centers be c_1,...,c_d, radius X>=1, and
+B=min(c_i)-X>=2. All windows must be contained in [2,N-1]. Define
+f(z)=product_i(z+c_i). If D is a divisor of N in a window centered at c_i,
+then z=D-c_i is an integer with |z|<=X, and D divides f(z).
 
-## 3. Why this pins the open problem (and does not cross it)
+For integers m,t>=1 construct the coefficient lattice of
 
-Both faces of the frontier are now a single, sharp statement:
+    N^(m-i) f(z)^i z^j,   0<=i<m, 0<=j<d
+    f(z)^m z^j,           0<=j<t.
 
-- **Window width.** The oracle covers windows of width `~N^{1/4}`. Covering the
-  factor domain `q in [sqrt(N/2), sqrt N]` (width `~sqrt N`) needs
-  `~sqrt N / N^{1/4} = N^{1/4}` oracle calls — the box. A poly-time oracle for a
-  window of width `N^{1/4 + eps}` would give `N^{1/4 - eps}` factoring — i.e. it
-  would **improve Coppersmith's bound**, which is believed essentially tight for
-  this problem.
-- **Residue bits.** `M` genuine bits of `q mod M` cut the calls to `N^{1/4}/M`.
-  Killing the exponent needs `M ~ N^{1/4}` *public* gap-residue bits produced with
-  **vanishing density** — the same wall the residue sieve (density
-  `prod (ell+(N|ell))/(2 ell)`, non-vanishing) does not cross.
+Its dimension is dm+t; coefficient column k is multiplied by X^k.
+Every lattice polynomial P vanishes at the offset modulo D^m. Consequently
+any nonzero integer lattice combination with
 
-So the two open doors — "a wider-than-`N^{1/4}` public window" and "`~N^{1/4}`
-public gap-residue bits with vanishing density" — are the *same* wall, now stated
-exactly. The decoder side is maxed out and verified; the public information side
-is the breakthrough that remains. No crack; RSA-280 stands.
+    sum_k |P_k| X^k < B^m
 
-### Sources
-Coppersmith, *J. Cryptology* 1997; Howgrave-Graham (1997); May, survey of
-Coppersmith's method (2010). Exact LLL + Howgrave-Graham:
-`residue-lifts/lattice_recovery.py`. Oracle, wall, and residue extension:
-`coppersmith_region.py`.
+satisfies |P(z)|<B^m<=D^m, hence P(z)=0 over the integers. This is a
+sufficient certificate, independent of whether LLL finishes or is optimal.
+The implementation verifies the lattice combination by exact triangular
+back-substitution and checks scaling divisibility and the strict norm bound.
+
+For the root step take the squarefree part of P and use an exact Sturm chain.
+Variations at half-integer boundaries count real roots in each bin (left
+endpoint excluded, right included, by the usual zero-skipping convention
+for a squarefree Sturm chain). An integer root belongs to exactly one bin.
+Subdivide any bin with a nonzero count until its integer range is a singleton;
+check that integer by exact evaluation. Roots outside the integer set are
+harmless. This terminates with all integer roots in [-X,X], or abstains on
+the node budget. For each root and center, check properness and exact division.
+If none divides N, no divisor occurs in the union by the norm implication.
+
+The public statuses are FOUND (verified divisor in the requested region),
+EMPTY (direct exhaustive scan or a complete exact certificate), UNKNOWN
+(no conclusion). A symmetric enclosure may include one extra endpoint;
+an outside hit yields UNKNOWN. No absence claim is based on heuristic failure.
+
+## Measurements and scope
+
+Fresh seeded checks compared exact integer-root isolation against direct
+evaluation on 1,200 random polynomials plus six explicit boundary cases.
+Two hundred random small windows had 104 certified empty, 95 unknown, and
+one verified divisor, all compared against direct division. The above
+counterexample abstains rather than falsely excluding its known divisor.
+
+A bounded RSA-280 control, under the equal-464-bit-factor assumption used
+only to choose the public center, certified a window of radius 2^192 using
+m=3,t=4. The center was chosen as L+floor(73*(U-L)/101), where
+L=floor(sqrt(N))+1 and U=min(2^464-1,floor(N/2^463)).
+This is an application of classical small-root techniques, not a new
+factoring exponent, a global candidate selector, or a GNFS speedup.
+Batching windows with a higher-degree polynomial was slower than independent
+linear certificates in the tested cases. No RSA-280 factor was found.
+
+The residue-class helper remains conditional: the substitution D=r+Mz can
+expand a physical window by M for a supplied correct residue (when M is a
+unit modulo N). It does not recover secret residue bits from N, and a failure
+is not a certified exclusion. The prior finite experiments are historical
+recovery observations, not a sharp cutoff theorem.
+
+References: Coppersmith, J. Cryptology (1997); Howgrave-Graham (1997);
+Sturm's theorem. Reproduce the correction with
+`python3 test_certified_regions.py` in this directory.
