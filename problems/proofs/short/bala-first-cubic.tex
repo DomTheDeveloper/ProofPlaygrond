@@ -1,0 +1,29 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype}
+\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={First cubic congruences for two Apery diagonals}]{hyperref}
+\pagestyle{empty}
+\begin{document}
+\noindent{\LARGE\bfseries First cubic congruences for two Ap\'ery diagonals}\par
+\smallskip\noindent Dom the Developer
+\begin{itemize}
+\item Let $u$ be either of Peter Bala's sequences A362727 and A362729. For every prime $p\ge7$ and integer $N>0$ with $t=v_p(N)\ge1$,
+\[
+ u_N\equiv u_{N/p}\pmod{p^{2t+1}}.
+\]
+In particular $u_{mp}\equiv u_m\pmod{p^3}$ for every $m\ge1$.
+\item Write $A_k=\mathrm{A208675}(k)$ and $B_k=\mathrm{A108628}(k-1)$ for $k\ge1$. For $c=A,B$, respectively, the two sequences are $u_N=[x^N]H_c(x)^N$, where $H_c(x)=\exp(2\sum_{k\ge1,\ k\ {\rm odd}} c_k x^k/k)$. Define the harmonic sum in $\mathbb F_p$ by
+\[
+ S_p(c)=\sum_{k=1}^{p-1}\frac{c_k c_{p-k}}{k^2}.
+\]
+\item Theorem 2 of the multiplier reduction by Dom the Developer gives the stated $p^{2t+1}$ divisibility for both sequences when $S_p(A)=0$. Its reflection identity is $S_p(A)=-S_p(B)$. Thus it suffices to establish $S_p(B)=0$.
+\item The harmonic-moment theorem of \texttt{@jiyongparkphysics}, \texttt{first\_moment\_zero\_Ico}, gives
+\[
+ \sum_{k=1}^{p-1}\frac{\mathrm{A108628}(k-1)\,\mathrm{A108628}(p-k-1)}{k^2}=0
+ \quad\text{in }\mathbb F_p.
+\]
+Both indices are nonnegative throughout the sum. By the definition of $B$ this is exactly $S_p(B)=0$, proving the divisibility. Substituting $N=mp$ gives $t\ge1$, so $2t+1\ge3$.
+\end{itemize}
+\small\noindent Dependencies: \href{https://github.com/DomTheDeveloper/math/blob/a5da06edd1c9bacc2b363ce82afb198c50035081/proofs/oeis-bala/prime-level-multipliers/README.md}{Multiplier reduction and reflection}; \href{https://gist.github.com/jiyongparkphysics/0d290989fe85c4a42b4c26ad7844071b/2e01e9f43b015e8165554170417879e8a76e3e9a}{Harmonic-moment proof and formalization}.
+\end{document}
