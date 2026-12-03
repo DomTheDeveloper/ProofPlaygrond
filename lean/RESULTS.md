@@ -30,6 +30,11 @@ Supplied factors yield every interval summary via two quotient tests, and the
 public full-range summary yields the factors. Explicit wheel and block sizes
 have a joint width bound even when the wheel is chosen per input.
 
+The [prefix recurrence boundary](INTERVAL-GCD.md#can-the-compressed-state-skip-ahead)
+proves that the capped factorial GCD has exact fixed lag q, even with a nonlinear
+window update. An autonomous generator requires q+1 reachable states. The
+explicit counter attains that bound with the cut q supplied.
+
 The [Fermat midpoint bound](Research/SeparatedSemiprimes.lean) shows that the
 consecutive midpoint scan crosses at least `floor(sqrt N)/24` candidates when
 the odd factors satisfy `2*q < p < 4*q`. Applying Bertrand's postulate twice

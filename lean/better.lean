@@ -16,6 +16,7 @@ import Research.IntervalGCD
 import Research.DyadicIntervalGCD
 import Research.IntervalCompression
 import Research.IntervalWheelCost
+import Research.PrefixSummaryRecurrence
 
 /-!
 # Better: the master efficiency questions
@@ -61,6 +62,11 @@ factor pair supplies every interval summary using two quotient tests. The
 summary has four possible values. `Research.IntervalWheelCost` bounds how
 much width an explicit wheel table and block evaluator can cover under a
 common representation cap.
+
+`Research.PrefixSummaryRecurrence` gives the exact fixed-lag bound for the
+capped factorial GCD. The first change requires a window of length q, and an
+autonomous state generator needs q+1 reachable states. Given q, saturated
+addition computes any checkpoint directly.
 
 The reference cube 64/9 is fixed and conventional, not a claim to certify the
 latest state of the art. This is deterministic classical worst-case time in the

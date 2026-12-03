@@ -63,6 +63,26 @@ It also proves a sharper density bound. A wheel of 210 retains exactly 48
 residues in every complete period, giving W < 210 + 5C(C+1) when C caps the
 degree and point count. These limits apply to the explicit constructions.
 
+## Can the compressed state skip ahead?
+
+[PrefixSummaryRecurrence.lean](Research/PrefixSummaryRecurrence.lean) proves the
+exact capped factorial GCD. At width k, take the GCD of N and the factorial of
+min(k, floor(sqrt(N))). The sequence is 1 for k < q and q for k ≥ q.
+
+The minimum fixed lag is exactly q. Any shorter lag sees two identical windows
+of ones, one followed by 1 and one followed by q. The update may be nonlinear
+and may depend on the modulus. It receives just the past outputs and uses one
+rule at every position. The lag is the window span. An autonomous hidden-state generator also needs q+1
+distinct reachable states. If it repeats at i < j ≤ q, advancing both states by
+q − j forces equal outputs at i + q − j and q. A saturated counter with q supplied
+attains the state count, and saturated addition jumps directly to any position.
+These are state and lag bounds for the stated models. The counter can store
+its state in O(log(q)) bits. Public construction of the cut remains open.
+
+For balanced products with p ≤ 2q and even bit length b = 2k + 2, Lean proves
+that every such window update needs lag at least 2^k. At 4,096 bits this means
+at least 2^2047 past outputs. This follows from N ≥ 2^(b−1) and N ≤ 2q².
+
 ## Synthetic measurements
 
 The [benchmark](../problems/rsa/artifacts/interval-threshold/benchmark.py)
@@ -100,6 +120,6 @@ has a 2,048-bit width. The wide checks use an independent first-multiple
 formula, and the short crossing also uses streamed multiplication. [Receipt](../problems/rsa/artifacts/interval-threshold/compression_results.json)
 
 The targeted Lean 4.35.0 build of the full `better` import closure passed.
-The audit covered 26 modules and 261 declarations with warnings treated as
+The audit covered 27 modules and 271 declarations with warnings treated as
 errors. Its only reported axioms were `propext`, `Classical.choice`, and
 `Quot.sound`.
