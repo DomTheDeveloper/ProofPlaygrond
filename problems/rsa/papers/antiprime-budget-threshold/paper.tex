@@ -1,0 +1,170 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.92in,top=0.86in,bottom=0.86in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{183C49}
+\definecolor{accent}{HTML}{17665D}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+pdftitle={The first covering budget for quadratic norm-one splitting},pdfauthor={Dom the Developer}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.37em}\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\textcolor{ink}{The first covering budget for quadratic norm-one splitting}}\rhead{\small Dom the Developer}\cfoot{\small\thepage}
+\newcommand{\sect}[1]{\section*{\color{ink}#1}}
+\newcommand{\claim}[1]{\smallskip\noindent\textbf{\color{accent}#1.}\enspace}
+\newcommand{\leg}[2]{\bigl(\frac{#1}{#2}\bigr)}
+\begin{document}\thispagestyle{plain}
+{\huge\bfseries\color{ink} The first covering budget for\\[2pt] quadratic norm-one splitting}\par
+{\large Dom the Developer}\hfill December 3, 2026\par
+\medskip\hrule\smallskip
+\textbf{Abstract.} For a fixed quadratic discriminant and a product of distinct odd primes, we determine the first prime-power stage budget at which a uniform norm-one probe succeeds with probability at least $3/4$, whenever the reduced local orders have product at least two. Below that budget the probability is strictly smaller than $2/3$. Choosing $D=-3$ makes six divide both local orders. Together with two elementary prechecks, this gives the sharp one-probe lower bound $3/4$ at public budget $\lfloor(\lfloor\sqrt N\rfloor+1)/6\rfloor$. Six is the largest fixed divisor one can force for the signed orders of all sufficiently large primes. Using Bombieri--Vinogradov, we also construct balanced products at every sufficiently large bit width on which all coprime discriminants have small success probability up to a budget of order $N^{1/4}/(\log N)^B$. For every fixed $0<\eta<1/4$, a positive proportion of pairs in the specified width interval resist every budget $L\le N^\eta$. An explicit 4,096-bit product has one-probe probability below $2^{-999}$ for every coprime discriminant at $L\le2^{1000}$.
+
+\sect{1\quad The probability measured}
+Fix $N=pq$ with distinct odd primes $q<p$, and a discriminant $D$ coprime to $N$. In the quadratic algebra $(\mathbb Z/N\mathbb Z)[T]/(T^2-D)$, conjugation sends $T$ to $-T$. Choose a uniform unit $w$ and put $z=w/\bar w$. A checkpoint $z^k=x+yT$ gives a factor exactly when $\gcd(N,x-1,y)$ is a proper divisor, equivalently when exactly one local component equals $1$.
+
+Write $\epsilon_r=\leg{D}{r}$ and $m_r=r-\epsilon_r$ for $r=p,q$. The independent local norm-one groups are cyclic of orders $m_r$. For $\epsilon_r=1$, the local algebra is the product of two copies of $\mathbb F_r$ with coordinates interchanged by conjugation, and norm-one points are $(u,u^{-1})$. For $\epsilon_r=-1$, the algebra is $\mathbb F_{r^2}$ and its norm is $u\mapsto u^{r+1}$. In each case $w\mapsto w/\bar w$ has image the entire norm-one group and all fibers have equal size. CRT gives independence. These are the norm-one groups used in Lucas-type constructions \cite{suwa}.
+
+Set $E=N-\leg DN=2^su$, $u$ odd. Check the successive exponents $u,2u,\ldots,E$. For stage budget $L\ge0$, start at $z^E$ and successively raise the current point to the largest power of each prime $\ell\le L$ that is at most $L$, testing after each block. Write $K_L=\operatorname{lcm}(1,\ldots,L)$, with $K_0=K_1=1$. Success means returning a factor. The probabilities concern a uniform norm-one point. A preliminary gcd found while drawing $w$ can give additional successes.
+
+\newpage
+\sect{2\quad The exact threshold}
+Define $g=\gcd(m_p,m_q)$, $a=m_p/g$, $b=m_q/g$, and $e=v_2(g)\ge1$. The public exponent $E$ is congruent to $\epsilon_p(q-\epsilon_q)$ modulo $m_p$, and symmetrically at $m_q$. Thus $\gcd(E,m_p)=\gcd(E,m_q)=g$. The two independent residual points at $E$ are uniform in cyclic groups of coprime orders $a,b$.
+
+Put $A=\gcd(a,K_L)$, $B=\gcd(b,K_L)$ and $c_e=(1+2/4^e)/3$. The exact uniform probability is \cite{prior}
+\begin{equation}
+ P_L=1-\frac{(a-A)(b-B)+c_e}{ab}.                  \label{law}
+\end{equation}
+To see this, both residual points survive every checkpoint with probability $(1-A/a)(1-B/b)$. If one dies in the prime-power stage, the other cannot first die in the same block, since their residual orders are coprime. If one alone is already the identity at $E$, that checkpoint succeeds. The remaining event, of probability $1/(ab)$, is that both are the identity at $E$. Conditional on it, the initial elements are independent uniforms in the kernels of order $g$. Their odd parts die at $u$. The dyadic checkpoints fail precisely when their 2-primary orders agree. The successive layer sizes are $1,1,2,\dots,2^{e-1}$, so their tie probability is $(1+\sum_{j=1}^{e}4^{j-1})/4^e=c_e$. These two failure events give \eqref{law}.
+
+\claim{Theorem 1} Suppose $ab\ge2$. Then $P_L\ge3/4$ if and only if $a\mid K_L$ or $b\mid K_L$. If both divisibilities fail, $P_L<2/3$.
+
+\textit{Proof.} Under coverage, \eqref{law} gives $P_L=1-c_e/(ab)\ge3/4$, using $c_e\le1/2$. Otherwise $c=a/A$ and $d=b/B$ are coprime integers exceeding one. At least one is at least three. The product of their survival probabilities satisfies
+\[
+ (1-1/c)(1-1/d)\ \ge\ (1-1/2)(1-1/3)=1/3 .
+\]
+The further loss $c_e/(ab)>0$ in \eqref{law} proves the strict upper bound. \hfill$\square$
+
+\claim{Corollary 2} Define $Q(1)=0$ and $Q(t)=\max_{\ell\mid t}\ell^{v_\ell(t)}$ for $t>1$, with $\ell$ prime. The first successful budget in the sense $P_L\ge3/4$ is exactly
+\[
+                 L_*=\min\{Q(a),Q(b)\}\qquad (ab\ge2).
+\]
+Indeed $t\mid K_L$ if and only if $Q(t)\le L$. If $ab=1$ the uniform probe success stays $1-c_e<2/3$ at every budget. This case is recognized by the preliminary square test in Section~3. The expression for $L_*$ uses the hidden local orders, so by itself it gives a retrospective threshold.
+
+\newpage
+\sect{3\quad A public budget using \texorpdfstring{$D=-3$}{D = -3}}
+First test $\gcd(3,N)$ and return $3$ if it divides $N$. On the remaining inputs take $D=-3$. For an odd prime $r\ne3$, quadratic reciprocity and its supplementary law give
+\[
+ \leg{-3}{r}=\leg{-1}{r}\leg 3r
+ =(-1)^{(r-1)/2}(-1)^{(r-1)/2}\leg r3=\leg r3 .
+\]
+Consequently $m_r=r-1$ for $r\equiv1\bmod3$ and $m_r=r+1$ for $r\equiv2\bmod3$. Each $m_r$ is divisible by both two and three. Thus $6\mid g$.
+
+\claim{Theorem 3} Test whether $N+1=v^2$ using integer square root, and return $(v-1,v+1)$ if so. With the preceding gcd check and $D=-3$, a single uniform probe succeeds with probability at least $3/4$ at budget
+\[
+                      L_N=\left\lfloor\frac{\lfloor\sqrt N\rfloor+1}{6}\right\rfloor.
+\]
+
+\textit{Proof.} The smaller prime satisfies $q\le\lfloor\sqrt N\rfloor$. The residual order $b=m_q/g$ is a positive integer at most $(q+1)/6$, hence $b\le L_N$. Therefore $b\mid K_{L_N}$. When $ab=1$ the signed orders are equal; with $q<p$ this requires $p=q+2$. In that case $N+1=(q+1)^2$, so the preliminary check has already split $N$. Every remaining input has $ab\ge2$, and Theorem~1 applies. The product $55=5\cdot11$ attains exactly $3/4$: its local orders are $6$ and $12$, $e=1$, and $56$ is not a square. \hfill$\square$
+
+For input width $n=2^k$, $k\ge1$, $N<2^n$ implies $\lfloor\sqrt N\rfloor+1\le2^{n/2}$. A width-only sufficient budget is therefore
+\[
+                    L(n)=\left\lfloor 2^{n/2}/6\right\rfloor.
+\]
+At 4,096 bits this is $\lfloor2^{2048}/6\rfloor=\lfloor 2^{2047}/3\rfloor$. The earlier bound, which applies to any coprime discriminant, was $2^{2047}$. This factor-of-three reduction retains exponential dependence on $n$.
+
+\claim{Example} For $N=90{,}581=239\cdot379$, the local orders are $240$ and $378$; their gcd is $6$. Here $a=63$, $b=40$, $Q(a)=9$, $Q(b)=8$. The exact first budget is $8$, while the public formula gives $50$. At $L=7$ the unresolved quotients are $3$ and $2$. Equation \eqref{law} gives $P_7=3359/5040<2/3$, then $P_8=5039/5040$. This jump measures the effect of incorporating the block $2^3$.
+
+\newpage
+\sect{4\quad Maximality of the fixed divisor}
+The choice $D=-3$ forces a divisor of six in every local order. The following elementary obstruction describes exactly what that form of argument can achieve.
+
+\claim{Theorem 4} Let $M$ be a positive integer. Suppose that for every prime $r$ outside some finite set one can choose a sign $\epsilon_r\in\{-1,1\}$ such that $M\mid r-\epsilon_r$. Then $M\in\{1,2,3,4,6\}$. In particular, six is the largest fixed common divisor that a choice of quadratic discriminant can enforce at all admissible primes.
+
+\textit{Proof.} Let $u$ be any unit modulo $M$. Choose a positive representative $x\equiv u\bmod M$ with $x\equiv1\bmod r$ at every exceptional prime $r$ not dividing $M$. The Chinese remainder theorem permits this choice. The representative is already coprime to the exceptional primes dividing $M$. Every prime factor of $x$ is therefore $1$ or $-1$ modulo $M$. Their product is also $1$ or $-1$, so the unit group modulo $M$ has at most two elements. If $\varphi(M)\le2$, the formula $\varphi(\ell^j)=\ell^{j-1}(\ell-1)$ shows that the only possible odd prime factor is $3$, to exponent at most one, and the exponent of $2$ is at most two. The product $12$ has four units. Exactly the five listed possibilities remain. Theorem~3 realizes six. \hfill$\square$
+
+The quantifier here concerns a single integer dividing all the signed orders. An input-dependent discriminant or an input-dependent lower bound on $g$ may use additional information. The theorem by itself gives no lower bound on the complexity of factoring.
+
+\claim{Proposition 5 (four private divisors)} Fix $y>3$. Suppose each of $p-1,p+1$ has a prime divisor $>y$ that divides neither $q-1$ nor $q+1$, and conversely with $p,q$ exchanged. For every $D$ coprime to $N$ and every $L\le y$ the uniform success probability satisfies $P_L<2/y$.
+
+\textit{Proof.} Each of the two chosen signed orders has a prime divisor $>y$ absent from the other order. These two primes survive division by $g$, and neither divides $K_L$. Hence $A/a<1/y$ and $B/b<1/y$. Expanding \eqref{law} gives $P_L=A/a+B/b-AB/(ab)-c_e/(ab)<2/y$. \hfill$\square$
+
+There are elementary examples at arbitrarily large widths for any fixed $y$. Take distinct primes $r_1,r_2,r_3,r_4>y$ and prescribe the residues
+\[
+ p:(1,-1,2,2),\qquad q:(2,2,1,-1)\pmod{(r_1,r_2,r_3,r_4)}
+\]
+coordinatewise. CRT gives two unit classes modulo their product. Dirichlet's theorem gives infinitely many primes in both classes, so $p,q$ can be chosen distinct with $|p-q|>2$. These primes satisfy Proposition~5. The argument leaves the size of the chosen primes unspecified.
+
+\claim{A certified 4,096-bit example} The accompanying \href{obstruction_4096.json}{certificate} supplies two 2,048-bit primes $p,q$ whose product has 4,096 bits. In the order $p-1,p+1,q-1,q+1$, the four private primes have the form $k\,2^{985}+1$ with
+\[
+                       k=33725,\quad35111,\quad33363,\quad33405.
+\]
+Each exceeds $2^{1000}$, divides its designated neighbor, and divides neither neighbor of the opposite prime. Lean verifies all six primalities by Pocklington's criterion, the four divisibility conditions and the bit sizes. A \href{verify_4096.py}{standalone verifier} independently checks the certificate. Also $3\nmid N$ and $N+1$ lies strictly between consecutive squares. Proposition~5 gives $P_L<2^{-999}$ for every coprime $D$ and every $L\le2^{1000}$. Thus a budget sufficient to guarantee $3/4$ for \emph{all} 4,096-bit products must exceed $2^{1000}$ in this probe model. This finite example is independent of the asymptotic onset in the following sections.
+
+\newpage
+\sect{5\quad Large prime divisors of both neighbors}
+Fix $1<c<\sqrt2$ and let $I=(X,cX]$, $H=\pi(cX)-\pi(X)$. By the prime number theorem, $H\sim(c-1)X/\log X$. For an integer $m\ge1$ let
+\[
+ S_y(m)=\sum_{\ell\le y,\ \ell\ {\rm prime}} v_\ell(m)\log\ell .
+\]
+It is the logarithm of the part of $m$ supported on primes at most $y$. Call a prime $r\in I$ \emph{good at $y$} if both $r-1$ and $r+1$ have a prime factor exceeding $y$. Write $G$ for their number.
+
+\claim{Lemma 6 (two shifted moments)} There is a constant $B>0$ such that for any fixed $\delta>0$ and $X^\delta\le y\le\sqrt X/(\log X)^B$, uniformly for large $X$,
+\[
+ \frac1H\sum_{\substack{r\in I\\ r\ {\rm prime}}} S_y(r\pm1)=\log y+O_{c,\delta}(1)
+\]
+for each sign. Consequently $G/H\ge1-(2\log y+O_{c,\delta}(1))/\log(X-1)$.
+
+\textit{Proof.} Use the $\pi$-form of the Bombieri--Vinogradov theorem \cite{bombieri,bvnotes}, with error exponent $5$. With suitable $B$, it bounds the sum, over $d\le y$, of maximal absolute reduced-class errors at each of $X,cX$ by $O_c(X/\log^5 X)$. The reference main term at an endpoint $t$ is $\operatorname{Li}(t)/\varphi(d)$. Increase $B$ if necessary to cover both endpoints. Apply this estimate to the progression $r\equiv\mp1\pmod d$ for $d=\ell^j\le y$. Each modulus occurs once; its weight $\log\ell$ is at most $\log(cX)$. The total weighted error is $O_c(X/\log^4 X)$. The modulus $d=1$ gives $H=\operatorname{Li}(cX)-\operatorname{Li}(X)+O_c(X/\log^5 X)$. Replacing the logarithmic-integral difference by $H$ costs $O_c(X/\log^4 X)$ since
+\[
+ \sum_{\ell^j\le y}\frac{\log\ell}{\varphi(\ell^j)}
+   =\log y+O(1).
+\]
+Here and below sums over prime powers use $j\ge1$. The last estimate follows from Mertens' estimate $\sum_{\ell\le y}\log\ell/\ell=\log y+O(1)$ \cite{mertens}: the corrections for replacing $\ell$ by $\ell-1$ and the contributions of $j\ge2$ are absolutely summable.
+
+The omitted powers $d=\ell^j>y$, $\ell\le y$, have $j\ge2$ and $d\le cX+1$. Count even the nonprime integers in each class, at most $O_c(X/d+1)$. The total additional weight is
+\[
+ \ll_c Xy^{-1/4}\sum_{\ell}\sum_{j\ge2}\frac{\log\ell}{\ell^{3j/4}}
+       +\sqrt X\,(\log X)^2=o(H).
+\]
+The double sum converges. The second term allows all $O(\sqrt X)$ bases, $O(\log X)$ exponents and weight $O(\log X)$. This proves both moment bounds. Every prime that fails goodness contributes at least $\log(X-1)$ to $S_y(r-1)+S_y(r+1)$. Summing gives the asserted bound on $G$. \hfill$\square$
+\newpage
+\sect{6\quad Obstructions inside every sufficiently large width}
+For any fixed good prime $p\in I$, the number of distinct primes exceeding $y$ dividing $p^2-1$ is at most $\log(p^2-1)/\log y=O_{c,\delta}(1)$. For each such prime $\ell$ exclude $q\equiv\pm1\bmod\ell$; exclude $p$ and $p\pm2$ as well. At most $O_{c,\delta}(X/y+1)$ integers in $I$ are removed. Any good prime $q$ remaining gives a pair in Proposition~5. Neither the factor $3$ nor the twin-prime square test gives a split for such a pair at sufficiently large $X$. The number of ordered pairs so obtained is at least $G(G-O_{c,\delta}(X/y+1))$. Each unordered pair is counted twice.
+
+\claim{Theorem 7 (endpoint with a logarithmic loss)} Take $X=2^{(n-1)/2}$ and $y=\sqrt X/(\log X)^B$ with $B$ as in Lemma~6. At all sufficiently large integer widths $n$, there are
+\[
+ \gg_c H^2\left(\frac{\log\log X}{\log X}\right)^2
+\]
+distinct products $N$ of two primes of $I$ for which, simultaneously for every coprime $D$ and every budget $L\le C_0 N^{1/4}/(\log N)^B$, the one-probe probability satisfies
+\[
+                      P_L\le C_1\,\frac{(\log N)^B}{N^{1/4}}
+\]
+with positive constants $C_0,C_1$ independent of $n$.
+
+\textit{Proof.} In Lemma~6, $2\log y=\log X-2B\log\log X$. Thus $G\gg_c H\log\log X/\log X$, and $X/y+1=o(G)$. The preceding count gives the stated lower bound, and unique prime factorization gives distinct products. Since $X^2<N\le c^2X^2<2X^2$, each has precisely $n$ bits. On this interval $y$ is within constant factors of $N^{1/4}/(\log N)^B$. Choose $C_0$ so the displayed budget is at most $y$, and $C_1$ so $2/y\le C_1(\log N)^B/N^{1/4}$. Proposition~5 finishes the proof. \hfill$\square$
+
+\claim{Theorem 8 (positive density below the endpoint)} Fix $0<\eta<1/4$ and sample uniformly an unordered pair of distinct primes in $I$. As $n\to\infty$, the lower limiting fraction of pairs with $P_L<2N^{-\eta}$ for \emph{all} coprime $D$ and $L\le N^\eta$, and which miss both preliminary checks, is at least $(1-4\eta)^2$.
+
+\textit{Proof.} Use $y=(cX)^{2\eta}$, so $N^\eta\le y$. This lies in the range of Lemma~6 for large $X$, for example with $\delta=\eta$. The bound on $G$ gives $\liminf G/H\ge1-4\eta$. Also $(X/y+1)/H=o(1)$. Dividing the pair count by $H(H-1)$ for ordered pairs gives the same fraction as for unordered pairs. Proposition~5 gives $P_L<2/y\le2N^{-\eta}$. \hfill$\square$
+
+At $\eta=1/5$ the lower limiting fraction is at least $1/25$. These theorems are asymptotic; their proofs give no specific onset at 4,096 bits.
+
+\newpage
+\sect{7\quad Repetition and scope}
+\claim{Corollary 9} In the width-interval experiment of Theorem~8, suppose a procedure performs at most $N^{o(1)}$ probes, each at a budget at most $N^{o(1)}$, with both bounds uniform over transcripts and inputs. It may select coprime discriminants and budgets adaptively before drawing a fresh uniform norm-one point for each probe. Its average probability of returning a factor by the prescribed checkpoint gcds or the two preliminary tests tends to zero.
+
+\textit{Proof.} Fix $0<\eta<1/4$. On every good pair selected in Theorem~8 and for sufficiently large $N$, all budgets are at most $N^\eta$. Conditional on any transcript before the next fresh draw, the next-probe success probability is at most $2N^{-\eta}$. A union bound over the allowed number of probes is $o(1)$ uniformly on these pairs. Bound success on the rest by one. The upper limiting average is at most $1-(1-4\eta)^2$ for every such fixed $\eta$. Letting $\eta$ decrease to zero proves the result. \hfill$\square$
+
+The fraction in Theorem~8 is taken among products of two uniformly selected distinct primes of $I$. The bound for adaptive procedures concerns checkpoint gcds from fresh uniform points and coprime discriminants. A procedure that extracts a factor while choosing a discriminant, or exploits other information in the sampled values, uses a different success event.
+
+\claim{Formal scope} The \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/lean/projects/antiprime-probability}{Lean project} verifies the coverage cutoff, minimal budget, discriminant $-3$ guarantee, fixed-divisor classification, CRT obstruction, and finite counting inequality. The declaration \texttt{verified\_all\_signs} proves the concrete 4,096-bit bound using kernel-checked Pocklington certificates. The analytic mean estimates, asymptotic pair counts, and limiting density argument above are paper proofs using the cited analytic inputs.
+
+\sect{Paths forward}
+The sufficient public upper budget has scale $N^{1/2}$. Theorem~7 gives inputs requiring more than a constant multiple of $N^{1/4}/(\log N)^B$ to achieve $3/4$ with these probes, even if the discriminant may vary. Closing this exponent gap, or certifying small $Q(a)$ or $Q(b)$ from the product on favorable inputs, would sharpen the first-budget result.
+
+\begin{thebibliography}{5}\small
+\bibitem{prior} Dom the Developer, \emph{Sharp success bounds for quadratic norm-one splitting of semiprimes} (2026).
+\href{../antiprime-probability/paper.pdf}{Companion paper in the mathematics repository}.
+\bibitem{suwa} N. Suwa, \emph{Some remarks on Lucas pseudoprimes}, Mathematical Journal of Okayama University \textbf{54} (2012), 1--32. \href{https://doi.org/10.18926/mjou/47190}{doi:10.18926/mjou/47190}.
+\bibitem{bombieri} E. Bombieri, \emph{On the large sieve}, Mathematika \textbf{12} (1965), 201--225. \href{https://doi.org/10.1112/S0025579300005313}{doi:10.1112/S0025579300005313}.
+\bibitem{bvnotes} Mastermath, \emph{Analytic Number Theory}, Chapter 12, Theorem 12.1.2, $\pi$-form of Bombieri--Vinogradov. \href{https://pub.math.leidenuniv.nl/~evertsejh/Chapter\%2012.pdf}{Leiden lecture notes}.
+\bibitem{mertens} P. Pollack, \emph{Not Always Buried Deep: A Second Course in Elementary Number Theory}, AMS, 2009, Chapter 3, Section 4, equation (3.25). \href{https://www.pollack-math.net/NABDofficial.pdf}{Author's copy}.
+\end{thebibliography}
+\end{document}

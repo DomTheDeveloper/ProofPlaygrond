@@ -28,6 +28,24 @@ For a product below 2^(2h), h≥1, choose L=2^(h−1). The smaller prime q is be
 
 Keep the same public budget. If ab=1, the two signed orders are equal. For p>q this forces p−1=q+1, so p=q+2 and N+1=(q+1)². First check whether N+1 is a square t²; when it is, return t−1 and t+1. Otherwise ab≥2 and one uniform norm-one probe has success probability at least 3/4. This bound is sharp even at 16 bits. The product 55,277=167·331 belongs to the structured family, misses the square test, and attains exactly 3/4 on the uniform probe. The square test is a modification of the earlier algorithm.
 
+## First successful budget
+
+The [follow-up paper](../../../papers/antiprime-budget-threshold/paper.pdf) proves an exact threshold for three-quarter success. Write Q(m) for the largest full prime power in m, with Q(1) = 0. For ab ≥ 2 the first successful budget is min(Q(a), Q(b)). At every smaller budget the uniform success rate is strictly below 2/3. With D = −3, the square precheck and gcd(N, 3) give the three-quarter guarantee at floor((isqrt(N) + 1)/6).
+
+| Statement | Declaration |
+| --- | --- |
+| Three-quarter threshold and strict gap on uniform group samples | [BudgetThreshold.actual_probability_threshold](BudgetThreshold.lean) |
+| Exact first crossing on the grouped public schedule | [MinimumBudget.probability_first_crossing](FirstSuccess.lean) |
+| Reciprocity and equal orders for the −3 twist | [Eisenstein.equal_orders_iff_twins](EisensteinBudget.lean) |
+| Actual samples at the improved product and bit-width budgets | [Eisenstein.actual_sqrt_probe and actual_width_probe](EisensteinProbe.lean) |
+| Largest common fixed divisor obtainable for all sufficiently large primes | [FixedDivisor.six_is_largest](FixedDivisor.lean) |
+| A large prime dividing just one local order bounds the success rate | [Obstruction.actual_probability_lt](Obstruction.lean) |
+| Arbitrarily large prime pairs obstruct every sign at any fixed stage cutoff | [HardFamily.all_signs_arbitrarily_large](HardFamily.lean) |
+| All six large primality certificates and 4,096-bit all-sign probability ceiling | [CertifiedWitness.fixture_primes and verified_all_signs](Verified4096.lean) |
+| Two-event counting inequality and compatible-pair existence | [MomentBound.rough_card_lower and exists_pair_outside_exclusions](MomentBound.lean) |
+
+The paper uses Bombieri–Vinogradov and Mertens’ theorem to quantify the obstruction at each sufficiently large bit width. Those analytic estimates are proved on paper. A separate [4,096-bit certificate](../../../papers/antiprime-budget-threshold/obstruction_4096.json) and [standalone verifier](../../../papers/antiprime-budget-threshold/verify_4096.py) independently reproduce the same finite example. Lean checks its 16 modular conditions using binary modular exponentiation. The final probability theorem has no primality-oracle hypotheses. Run `python3 verify_4096.py` and `python3 check_examples.py` from the follow-up paper's directory.
+
 ## Verify
 
 The project pins Lean 4.35.0 and mathlib at commit 56a005855ea17e0b0958f73ec801ae140b0a1679. With elan and Lake installed, run these commands from the project directory.
