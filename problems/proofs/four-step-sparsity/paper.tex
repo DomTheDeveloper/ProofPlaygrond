@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={How often does the proper-factor iteration survive four steps?}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\title{How often does the proper-factor iteration survive four steps?}
+\author{Dom the Developer}
+\date{}
+\begin{document}
+\maketitle
+Write $T(0)=0$ and $T(n)=\max(0,4n+1-\sigma(2n))$ for $n\ge1$, where $\sigma$ sums the positive divisors. Kevin L. Schwartz and Christian N. K. Anderson introduced the lifetime in \href{https://oeis.org/A362681}{OEIS A362681} and its first occurrences in \href{https://oeis.org/A362684}{A362684}. The terminal states are $0,1,2$. We count all positive starters, including those which do not set a record.
+
+\textbf{Theorem.} Let $S_4(X)$ count positive $n\le X$ with $T^4(n)>2$, where the superscript denotes iteration. Let $Q(X)$ count positive $n\le X$ for which $T(n)$ is a positive square. For each fixed $0<c<1/(2\log 2)$ and all sufficiently large $X$,
+\[
+ \max\{S_4(X),Q(X)\}\le X\exp\!\left[-c(\log\log X)(\log\log\log X)\right].
+\]
+In particular, for each fixed $h\ge0$ the series $\sum_{n\ge2,\ T^4(n)>2}(\log n)^h/n$ converges. All logarithms are natural.
+
+\textbf{1. Reduction to one square image.} Call $n$ special if its odd part is a square. Such $n$ are squares or twice squares, so there are at most $2\sqrt X$ up to $X$. If $n$ is nonspecial, an odd prime occurs to odd exponent in $2n$, making $\sigma(2n)$ even. A positive $T(n)$ is then odd.
+
+Every odd nonsquare reaches a terminal state in at most three steps (\href{https://github.com/DomTheDeveloper/math/blob/f626ee1c4b016c4173fcc60cabe6791326cf61f4/problems/proofs/proper-factor-stopping/paper.pdf}{earlier stopping-time theorem}). Here is the argument. For odd $v$, $\sigma(2v)=3\sigma(v)$, hence a positive image is $v+1$ modulo three. A multiple $v=3k>0$ has $T(v)\le1$ since $k,2k,3k,6k$ divide $2v$ and sum to $4v$. An odd nonsquare has an odd first image if positive. Any first later active even image would follow two active odd values $v,w$. The parity of the divisor sum would force $w$ to be square. Divisibility by three would kill its next step, so $w\equiv1\pmod3$. This forces $3\mid v$, contradicting $T(v)=w>2$. Thus all active values in the run are odd, and three consecutive ones encounter a multiple of three. Since the terminal set is invariant, $T^4(n)>2$ for a nonspecial $n$ forces $T(n)$ to be an odd square. Hence $S_4(X)\le Q(X)+2\sqrt X$.
+
+\textbf{2. Spacing of square roots.} Given integers $A\ge1,B\ge0$, consider the roots $0\le r\le R$ of $A\mid r^2+B$. If there is a root, let $b$ be the least one. Classify each root by $d=\gcd(A,r-b)$ and write $e=A/d$. Since $A\mid(r-b)(r+b)$ and $(r-b)/d$ is coprime to $e$, we have $e\mid r+b$. In a fixed class both $d$ and $e$ divide the gap between any two roots. Every positive gap is at least $\max(d,e)\ge\sqrt A$, including when $b$ itself belongs to the class. Thus the total root count is at most
+\[
+              \tau(A)(1+R/\sqrt A),
+\]
+where $\tau$ counts positive divisors. This bound also covers empty root sets and $A=1$.
+
+\newpage
+\textbf{3. Counting by the largest prime.} For $2\le Y\le X$, let $\Psi(X,Y)$ count integers $1\le n\le X$ with all prime factors at most $Y$. Integers divisible by $p^2$ for some prime $p>Y$ contribute at most $X\sum_{j>Y}j^{-2}\ll X/Y$. Each remaining nonsmooth $n$ has the form $mp$ with largest prime $p>Y$, $p\nmid 2m$ and $m\le X/Y$. If $T(mp)=r^2>0$, multiplicativity gives
+\[
+ r^2=Ap-B,\qquad A=4m-\sigma(2m),\qquad B=\sigma(2m)-1.
+\]
+In particular $1\le A\le4m$, $B\ge0$ and $r\le\sqrt{AX/m}$. For fixed $m$, each root gives at most one $p$. With $D(t)=\max_{1\le j\le t}\tau(j)$, the spacing bound and $\sum_{m\le M}m^{-1/2}\le2\sqrt M$ give
+\[
+ Q(X)\ll \Psi(X,Y)+X/Y+
+ D(4X)\sum_{m\le X/Y}\bigl(1+\sqrt{X/m}\bigr)
+ \ll \Psi(X,Y)+D(4X)X/\sqrt Y.
+\]
+
+\textbf{4. Choosing the cutoff.} Write $L=\log X$, $L_2=\log L$ and $L_3=\log L_2$. Choose a constant $2\log 2<K<1/c$ and take $\log Y=KL/L_2$. We include elementary estimates for both terms.
+
+For $t=4X$ put $z=\log t/(\log\log t)^3$. For each $j\le t$ the primes $p\le z$ contribute at most $z\log(1+\log t/\log 2)$ to $\log\tau(j)$. For $p>z$ the sum of the exponents in $j$ is at most $\log t/\log z$ and $a+1\le 2^a$ for integral $a\ge0$. Hence $\log D(4X)\le(\log 2+o(1))L/L_2$, the upper bound of Wigert. The second term divided by $X$ is at most $\exp[-(K/2-\log 2+o(1))L/L_2]$.
+
+For the smooth term put $u=L/\log Y=L_2/K$ and $\delta=(\log u)/\log Y$. Eventually $0<\delta<1/4$. Weighting each smooth $n\le X$ by $(X/n)^{1-\delta}\ge1$ gives
+\[
+ \Psi(X,Y)\le X^{1-\delta}\prod_{p\le Y}(1-p^{-1+\delta})^{-1}.
+\]
+In the logarithm of the product all prime powers of exponent at least two contribute $O(1)$, by comparison with $\sum_{j\ge2}j^{-3/2}$. Convexity on $[0,\log Y]$ gives $p^\delta\le1+(u-1)\log p/\log Y$. We have $\sum_{p\le y}(\log p)/p\ll\log y$: with $N=\lfloor y\rfloor$, compare $\sum_{p\le N}\lfloor N/p\rfloor\log p\le\log(N!)$ and $\lfloor N/p\rfloor\ge N/(2p)$. Partial summation then gives $\sum_{p\le y}1/p\ll1+\log\log y$. Consequently the log product is $O(L_2+u)$ and
+\[
+ \log(\Psi(X,Y)/X)\le-u\log u+O(L_2+u)
+ =-(1/K+o(1))L_2L_3.
+\]
+Since $1/K>c$ and $L/L_2$ grows faster than $L_2L_3$, these estimates absorb all constant factors and the special starters. Finally $S_4(X)\ll_h X/(\log X)^{h+2}$, so the series on $2^j\le n<2^{j+1}$ contributes $O_h(j^{-2})$. This completes the proof.
+
+\small\textbf{Formal verification.} Dom the Developer formalized the root-class packing inequality in \texttt{SquareSpacing.lean}: $k+1$ ordered roots of one class up to $R$ imply $k^2A\le R^2$. The counting and asymptotic estimates above are written proofs.
+\end{document}

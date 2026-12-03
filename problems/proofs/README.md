@@ -130,6 +130,8 @@ These files prove the specific statements below. The project records explain why
 
 ## Papers and complete arguments
 
+- **How often does the proper-factor iteration survive four steps?** For each fixed positive power of log X, the proportion of starters still active after four steps decays faster than its reciprocal. The same bound holds for all positive square images, counted by starter. [Full proof](four-step-sparsity/) · [PDF](four-step-sparsity/paper.pdf) · [TeX](four-step-sparsity/paper.tex) · [Lean packing lemma](four-step-sparsity/SquareSpacing.lean)
+
 - **Stopping times and the power-of-two basin of the proper-factor iteration**. Every odd nonsquare stops in three steps or fewer. For any fixed H, almost every starter reaches a signed value below −H within three steps. The complete power-of-two basin has upper Buck density zero. [Proof](proper-factor-stopping/index.html) · [PDF](proper-factor-stopping/paper.pdf) · [Finite checks](proper-factor-stopping/verify.py)
 
 - **The first eight-step proper-factor orbit**. The exact value A362684(8) = 15,742,220,288 disproves van Tol’s containment conjecture for A394543. [Full proof](first-eight-step-orbit/index.html) · [PDF](first-eight-step-orbit/paper.pdf) · [Python checker](first-eight-step-orbit/verify.py) · [Independent C++ checker](first-eight-step-orbit/independent.cpp) · [Lean disproof of A394543](lean/oeis-a394543.lean)
