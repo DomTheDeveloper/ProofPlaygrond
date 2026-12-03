@@ -6,6 +6,7 @@ The [main RSA papers](../main/) now collect seven principal results under `probl
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| [The first covering budget for quadratic norm-one splitting](antiprime-budget-threshold/) | [PDF](antiprime-budget-threshold/paper.pdf) · [TeX](antiprime-budget-threshold/paper.tex) | [Lean](../lean/projects/antiprime-probability/) · [4,096-bit certificate](antiprime-budget-threshold/obstruction_4096.json) |
 | [Sharp success bounds for quadratic norm-one splitting of semiprimes](antiprime-probability/) | [PDF](antiprime-probability/paper.pdf) · [TeX](antiprime-probability/paper.tex) | [Lean project and verification](../lean/projects/antiprime-probability/) |
 | [Prime-Pair Function Map](pq-function-map/) | [PDF](pq-function-map/paper.pdf) · [TeX](pq-function-map/paper.tex) | [Lean](../lean/RSA/FunctionMap.lean) |
 | [Sawtooth Search V: A Map of 100 Functions of p and q](sawtooth-search-v/) | [PDF](sawtooth-search-v/paper.pdf) · [TeX](sawtooth-search-v/paper.tex) | [Lean](../lean/RSA/FunctionMapResidues.lean) |
