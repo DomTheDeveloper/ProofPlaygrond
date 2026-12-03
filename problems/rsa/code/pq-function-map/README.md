@@ -45,3 +45,7 @@ The catalogue tags describe an inverse given only the displayed value. The [comp
 - The given q = 3 path is always valid and attains minimum length on 162 of 259 inputs. For q ≥ 5, 490 of 721 have an anchor in every shortest word. On 676, at least one shortest word hits an anchor. Three admit a root-free optimum. The 15–20% bin has the largest mean depth. The fitted work exponent is 0.4588 with log-space R² of 0.226.
 
 The recurrence checks also enumerate every adjacent pair of composites through 5,000 and all odd input and solution residues at widths one through eight. The Lean module proves the bit-count formula at every positive width.
+
+## Historical reproduction variants
+
+The distinct [Sawtooth Search V source from PR #244](history/sawtooth-v-pr244/README.md) is preserved with immutable blob references. It includes additional measurements, plotting, route counters, and residue-audit checks that were skipped during the additive integration. This partial historical snapshot is documented separately from the active reproduction procedure above.

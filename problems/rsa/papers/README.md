@@ -1,11 +1,17 @@
 # RSA formula papers
 
-The [main RSA papers](../main/) now collect six principal results under `problems/rsa/main/`, with a PDF and LaTeX source for every paper. [Download the collection](../main/rsa-main-papers.zip).
+The [main RSA papers](../main/) now collect seven principal results under `problems/rsa/main/`, with a PDF and LaTeX source for every paper. [Download the collection](../main/rsa-main-papers.zip).
 
 [Euclidean Descent in Reverse Multiplication](reverse-route-blocks/) develops exact affine rectangle counting and direct selection of the least compatible witness, evaluated through 4096-bit coordinate precision. All 4,042 fixed small `N`-only controls recover their factors, and the companion project adds 43 public Lean theorems. No 4096-bit factorizer or polynomial-cost global selector is claimed.
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| [Prime-Pair Function Map](pq-function-map/) | [PDF](pq-function-map/paper.pdf) · [TeX](pq-function-map/paper.tex) | [Lean](../lean/RSA/FunctionMap.lean) |
+| [Sawtooth Search V: A Map of 100 Functions of p and q](sawtooth-search-v/) | [PDF](sawtooth-search-v/paper.pdf) · [TeX](sawtooth-search-v/paper.tex) | [Lean](../lean/RSA/FunctionMapResidues.lean) |
+| [Residue Crossings and the Factor Sum](residue-crossings/) | [PDF](residue-crossings/paper.pdf) · [TeX](residue-crossings/paper.tex) | [Lean](../lean/projects/residue-crossings/) |
+| [Euclidean Descent in Reverse Multiplication](reverse-route-blocks/) | [PDF](reverse-route-blocks/paper.pdf) · [TeX](reverse-route-blocks/paper.tex) | [43-theorem Lean project](../lean/projects/reverse-route-blocks/) · [Verification receipt](../artifacts/reverse-route-blocks/lean-verification.json) · [Code](../code/reverse-route-blocks/) · [Evidence](../artifacts/reverse-route-blocks/) |
+| [Precision Doubling and the Cost of Reverse Multiplication](reverse-route-scaling/) | [PDF](reverse-route-scaling/paper.pdf) · [TeX](reverse-route-scaling/paper.tex) · [Current claim register](reverse-route-scaling/CLAIMS.md) | [196-theorem Lean project](../lean/projects/reverse-route-scaling/) · [Verification receipt](../artifacts/reverse-route-scaling/lean-verification.json) · [Code](../code/reverse-route-scaling/) |
+| [Reversible Ordered-Prime Multiplication](reversible-prime-multiplication/) | [PDF](reversible-prime-multiplication/paper.pdf) · [TeX](reversible-prime-multiplication/paper.tex) | [Verifier](../code/reversible-prime-multiplication/) · [Recorded checks](../artifacts/reversible-prime-multiplication/) |
 | [Algebraic Sequences for Prime Products](algebraic-sequences/) | [PDF](algebraic-sequences/paper.pdf) · [TeX](algebraic-sequences/paper.tex) · [Markdown](algebraic-sequences/paper.md) | [Lean core](../lean/projects/algebraic-sequences/) · [Fixed checks](../code/algebraic-sequences/) · [Exact records](../artifacts/algebraic-sequences/) |
 | [Geometric Aggregation and the Cost of Curved Centers](../main/geometric-aggregation/) | [PDF](../main/geometric-aggregation/paper.pdf) · [TeX](../main/geometric-aggregation/paper.tex) | [Code](../code/geometric-aggregation/) · [Recorded evidence](../artifacts/geometric-aggregation/) |
 | [Reversible Prime-Pair Graphs](reversible-prime-graphs/) | [PDF](reversible-prime-graphs/paper.pdf) · [TeX](reversible-prime-graphs/paper.tex) | [Lean](reversible-prime-graphs/lean/) · [C++ checks and costs](reversible-prime-graphs/verification/) |

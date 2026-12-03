@@ -113,6 +113,24 @@ by Dom the Developer
 
 ## RSA and integer factorization
 
+- [Prime-Pair Function Map](problems/rsa/papers/pq-function-map/) · [Lean](problems/rsa/lean/RSA/FunctionMap.lean) — Fixed-polynomial classification and rounded-norm recovery when N and an additional observation are supplied; no fast N-only evaluator is claimed.
+
+- [Sawtooth Search V: A Map of 100 Functions of p and q](problems/rsa/papers/sawtooth-search-v/) · [Lean](problems/rsa/lean/RSA/FunctionMapResidues.lean) — A finite 100-row reconstruction map, local sum and gap residues, and explicit inverse inputs. The residue identities do not recover unknown factors.
+
+- [Knowing N: Exact Reversible Dynamics and the Missing Factor Selector](problems/rsa/main/known-n-reversibility/) · [PDF](problems/rsa/main/known-n-reversibility/paper.pdf) · [Lean](problems/rsa/main/known-n-reversibility/lean/) — Exact orbits, public-seed coverage, fast coordinates, conditional gap recovery, and mixed-end completion. The 26 Lean theorems certify the algebraic core; efficient general factor selection remains open.
+
+- [Faster Bounded Factor Recovery](problems/rsa/papers/reverse-route-speed/) · [PDF](problems/rsa/papers/reverse-route-speed/paper.pdf) · [LaTeX](problems/rsa/papers/reverse-route-speed/paper.tex) · [Fixed experiments and receipts](problems/rsa/artifacts/reverse-route-speed/) · [Main Lean proofs](problems/rsa/lean/RSA/BoundedRecovery/README.md) — Faster affine-row traversal and a separately evaluated classical Fermat residue-wheel control, on fixed synthetic experiments through 32 product bits with only `N` supplied to each solver. The main Lean file imports 172 public theorems for finite N-only recovery, first-answer square-test comparison, wheel limits and declared arithmetic-model bounds. Timings and implementation cost correspondence remain separate; no polynomial-time or cryptographic-scale factor recovery is claimed.
+
+- [Euclidean Descent in Reverse Multiplication](problems/rsa/papers/reverse-route-blocks/) · [PDF](problems/rsa/papers/reverse-route-blocks/paper.pdf) · [Code](problems/rsa/code/reverse-route-blocks/) · [43-theorem Lean project](problems/rsa/lean/projects/reverse-route-blocks/) · [Evidence](problems/rsa/artifacts/reverse-route-blocks/) — Exact affine rectangle counting and direct selection of the least compatible witness, evaluated through 4096-bit coordinate precision. All 4,042 fixed small `N`-only controls recover their factors. No 4096-bit factorizer or polynomial-cost global selector is claimed.
+
+- [Precision Doubling and the Cost of Reverse Multiplication](problems/rsa/papers/reverse-route-scaling/) · [Lean project](problems/rsa/lean/projects/reverse-route-scaling/) · [Verification receipt](problems/rsa/artifacts/reverse-route-scaling/lean-verification.json) — The [all-width degree law](problems/rsa/lean/projects/reverse-route-scaling/OddPartnerDegree.lean) is now proved end to end in Lean. A [four-bit top-slot obstruction](problems/rsa/lean/projects/reverse-route-scaling/FourBitTopObstruction.lean) has an [exact 64-edge repair](problems/rsa/lean/projects/reverse-route-scaling/FourBitTopRemedy.lean), and [Newton precision doubling](problems/rsa/lean/projects/reverse-route-scaling/NewtonPartner.lean) evaluates the modular partner of a supplied odd operand, with measurements through 8192-bit precision. The new project audits 196 public theorems: 128 degree, 37 routing, and 31 precision. An efficient uniform factor selector from `N` alone remains open.
+
+- [Exact Degree Laws and Optimal Autonomous Routes](problems/rsa/papers/reverse-route-followup/) · [PDF](problems/rsa/papers/reverse-route-followup/paper.pdf) · [Lean](problems/rsa/lean/projects/reverse-route-followup/) — Complete all-width written degree classification, a Lean-verified five-bit current-word decoder, and the exact 316-edge optimum across all 32 constant codes for the smaller prime two. The efficient uniform selector remains open.
+
+- [Exact Routes for Reverse Prime Multiplication](problems/rsa/papers/reverse-route-atlas/) · [PDF](problems/rsa/papers/reverse-route-atlas/paper.pdf) · [Lean](problems/rsa/lean/projects/reverse-route-atlas/) · [Route atlas](problems/rsa/artifacts/reverse-route-atlas/) — Complete bounded shortest-path catalogs, a verified optimal three-bit current-word decoder, and all-width next-bit lifting. Efficient general factor selection remains open.
+
+- [Generalized finite sieves and equation families](problems/rsa/lean/projects/generalized-sieve/README.md) · [Lean entry point](problems/rsa/lean/RSA/GeneralizedFramework.lean) · [Kernel audit](problems/rsa/lean/projects/generalized-sieve/receipts/axioms.txt) — 337 completed public theorems for preservation, exact representative reconstruction, shared tests, periodic aggregates, and explicit cost accounting.
+
 - **[Reversible Ordered-Prime Multiplication](problems/rsa/papers/reversible-prime-multiplication/)** · [PDF](problems/rsa/papers/reversible-prime-multiplication/paper.pdf) · [LaTeX](problems/rsa/papers/reversible-prime-multiplication/paper.tex). Same-register existence, an eight-gate circuit proved in Lean, and uniform fixed-factor families. The width-only compact-circuit conjecture remains open.
 
 - [Reversible Prime-Pair Graphs](problems/rsa/papers/reversible-prime-graphs/) · [PDF](problems/rsa/papers/reversible-prime-graphs/paper.pdf) · [LaTeX](problems/rsa/papers/reversible-prime-graphs/paper.tex) · [Lean](problems/rsa/papers/reversible-prime-graphs/lean/) — Universal reversible existence, complete cost accounting, and 21,488 bounded strict-prime-pair checks; no GNFS advantage claimed.
@@ -189,3 +207,5 @@ by Dom the Developer
 
 [Proof review and prior work](problems/REVIEW.md) · [domthedeveloper.com](https://domthedeveloper.com/)
 
+
+- [Residue Crossings and the Factor Sum](problems/rsa/papers/residue-crossings/) · [Formal companion](problems/rsa/lean/projects/residue-crossings/) — 60 theorems and 70 audited declarations covering characters, CRT, two-squares criteria, and fixed-residue ambiguity.

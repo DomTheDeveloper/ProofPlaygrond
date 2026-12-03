@@ -2,6 +2,36 @@
 
 [Preserved research record: rounds VI–XIII](research-record/) · [Collective evaluation and new exact checks](../experiments/collective-evaluation/) — 65 byte-preserved historical files, plus the separately located evaluator. Proof notes, historical receipts, generator-known answers, and new executed structural checks have explicit provenance and scope.
 
+[Faster Bounded Factor Recovery](reverse-route-speed/) ·
+[Code](../code/reverse-route-speed/) ·
+[Historical 21-theorem Lean project](../lean/projects/reverse-route-speed/) ·
+[Historical formal verification receipt](reverse-route-speed/formal/lean-verification.json).
+Fixed synthetic experiments through 32 product bits compare faster
+affine-row traversal with a separately evaluated classical Fermat
+residue-wheel control. Solvers receive only `N`; expected factors are kept
+separate for verification. The formal claims concern arithmetic identities
+and local invariants. No polynomial-time or cryptographic-scale factor
+recovery is claimed.
+
+[Euclidean Descent in Reverse Multiplication](../papers/reverse-route-blocks/) ·
+[Data and reproduction evidence](reverse-route-blocks/) ·
+[Integrated receipt: 43 new public Lean theorems](reverse-route-blocks/lean-verification.json) ·
+[Code](../code/reverse-route-blocks/).
+Exact affine rectangle counting and direct selection of the least compatible
+witness are evaluated through 4096-bit coordinate precision. All 4,042 fixed
+small `N`-only controls recover their factors. No 4096-bit factorizer or
+polynomial-cost global selector is claimed.
+
+[Precision Doubling and the Cost of Reverse Multiplication](../papers/reverse-route-scaling/)
+now supplies an end-to-end Lean degree theorem, the four-bit top-slot code-14
+obstruction and exact 64-edge repair, and supplied-operand Newton evaluation.
+[Integrated receipt: 196 new public theorems](reverse-route-scaling/lean-verification.json)
+(128 degree, 37 routing, 31 precision) ·
+[Routing evidence](reverse-route-scaling/obstruction/README.md) ·
+[8192-bit supplied-operand measurements](reverse-route-scaling/arithmetic/kernel_benchmark.json) ·
+[Scaling and cost scope](reverse-route-scaling/scaling/SCALING_NOTES.md).
+An efficient uniform selector of ordinary factors from `N` alone remains open.
+
 [The Missing Sum: completed solver, challenge attempts, exact CRT counts and proofs](missing-sum-extraction/)
 
 [From Residues to Recovery: 29 actual challenge attempts, bounded solve(x), exact continuation and multiplier measurements](challenge-solver/) · [Per-target results](challenge-solver/summary.csv)
