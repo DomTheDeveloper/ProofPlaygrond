@@ -27,6 +27,11 @@ import Research.ResidualCompletion
 import Research.HiloOptimality
 import Research.PnPrefixOrder
 import Research.SquareCollisionQuestion
+import Research.CarrySupport
+import Research.SawtoothPathAgreement
+import Research.PrefixAmbiguity
+import Research.PrimeBitCompletion
+import Research.BitCompletionDecoder
 
 /-!
 # Master proof and efficiency-question entry point
