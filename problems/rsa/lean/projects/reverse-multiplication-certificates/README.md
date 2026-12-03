@@ -2,8 +2,24 @@
 
 By **Dom the Developer**.
 
-This project adds **73 public theorems**. A fresh isolated compilation of every
-current source and both local dependencies passed with **zero warnings**.
+## Dyadic valuation extension: verification pending
+
+This draft adds eight modules containing **53 public theorem statements with
+complete proof bodies**, for a proposed package total of **126**. Four new
+core modules containing **28 theorems** passed individual compilation before
+the execution environment became unavailable. The expanded build and exhaustive
+axiom audit are pending.
+
+The [dyadic extension report](DYADIC-PROGRESS.md) gives the arithmetic period
+formula, all-time return criterion, two-index congruence law, remaining proof
+drafts, and exact verification boundaries. The existing receipts below record
+the original eight-module bundle.
+
+## Verified baseline
+
+The original eight-module bundle adds **73 public theorems**. Its recorded
+fresh isolated compilation of the original sources and both local dependencies
+passed with **zero warnings**.
 The terminal audit checked **130 theorem constants**, including generated and
 private helpers, with only `propext`, `Classical.choice`, and `Quot.sound` as
 axiom dependencies. See the [receipt](verification/receipt.json) and
@@ -164,9 +180,10 @@ These hypotheses concern scalar multiplication in the modular ring; they do
 not assume a period. The proof converts them to a return at `2^r` and a
 non-return at the preceding power, then applies the prime-power minimal-period
 lemma. The `r=0` case is a fixed point and the return-time theorem includes
-`n=0`. An explicit specialization using the truncated two-adic valuation of
-`h`, the full orbit census, and the stronger orbit-index valuation law remain
-further formal obligations.
+`n=0`. The [dyadic extension](DYADIC-PROGRESS.md) now supplies the explicit valuation
+specialization in individually compiled modules and complete source for the
+stronger orbit-index valuation law. Its combined verification remains pending;
+the full orbit census is still open.
 
 ## Candidate-list size in the specified information model
 
@@ -225,18 +242,21 @@ lake build
 lake env lean Audit.lean
 ```
 
-The [ordinary Lake build](verification/lake-build.log) also passed, completing
-1,327 jobs. It reports five module-format advisories for the unchanged imported
-`KnownNReversibility` source. The isolated proof compilation reports zero warnings.
+The preserved [ordinary Lake build](verification/lake-build.log) covers the
+original eight-module bundle and passed, completing 1,327 jobs. It does not
+serve as a build receipt for the pending extension. It reports five module-format advisories for the unchanged imported
+`KnownNReversibility` source. The original isolated proof compilation reports zero warnings.
 
-The audit discovers every theorem constant defined by the eight mathematical
-modules, including private and generated helpers, and follows its axiom
-dependencies. Any dependency outside the three standard axioms fails the audit.
+The current audit selects all sixteen mathematical modules, including private
+and generated helpers, and follows their axiom dependencies. Any dependency
+outside the three standard axioms fails the audit. The preserved 130-constant
+receipt covers the original eight modules; the expanded audit is pending.
 
-For the isolated fresh-build procedure used for the supplied receipt:
+To run the isolated fresh-build procedure on the expanded source set:
 
 ```sh
-python verify.py --lean /path/to/lean --mathlib /path/to/prepared/mathlib
+python verify.py --lean /path/to/lean --mathlib /path/to/prepared/mathlib \
+  --output-dir verification/2026-12-02-dyadic-extension
 ```
 
 The verifier checks the compiler commit, actual Mathlib checkout revision,
@@ -246,7 +266,10 @@ writes a success receipt after all checks pass. The receipt records source
 hashes, timings, and exact declaration names. Prepared dependency objects are
 used; Mathlib itself is not independently rebuilt by this script.
 
-## Remaining proof obligations
+## Obligations after the original bundle
+
+The [extension report](DYADIC-PROGRESS.md) records the progress on the first two
+items and the checks still required for its current proof drafts.
 
 1. Identify the scalar annihilation exponent from the truncated two-adic
    valuation of the signature, then establish the full orbit census.

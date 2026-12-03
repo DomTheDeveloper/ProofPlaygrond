@@ -6,3 +6,11 @@ import DyadicOrbitIsometry
 import DyadicMatrixBridge
 import DyadicReturnCriterion
 import DyadicReturnTimes
+import DyadicValuationPeriod
+import DyadicAllReturns
+import DyadicOrbitReduction
+import DyadicIndexDistance
+import DyadicValuationAlgebra
+import DyadicIndexValuation
+import DyadicFullCycle
+import DyadicPeriodBounds
