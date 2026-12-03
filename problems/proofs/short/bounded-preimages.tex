@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={Finitely many predecessors at bounded odd rank}]{hyperref}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+\begin{document}
+{\LARGE\bfseries Finitely many predecessors at bounded odd rank}\par
+\medskip
+Dom the Developer\par
+\bigskip
+\begin{itemize}
+\item \textbf{Statement.} Write $\sigma(n)$ for the sum of the positive divisors of $n$.
+For $x>0$ let $F(x)=\max(0,4x+1-\sigma(2x))$, the step in OEIS A362684.
+Fix $y>2$ and nonnegative integers $a,r$. Only finitely many integers $x=2^a m^2$, with $m$ odd and divisible by at most $r$ distinct primes, satisfy $F(x)=y$.
+
+\item \textbf{The ratio forced by a predecessor.}
+Set $u=2^a$, $M=4u-1$ and $N=m^2$. Since $2u$ and $N$ are coprime and $\sigma(2u)=M$, the equation is
+\[
+M\frac{\sigma(N)}{N}=4u-\frac{y-1}{N}.
+\]
+Infinitely many distinct predecessors would give a sequence $N\to\infty$. Its divisor-sum ratios would tend to $4u/M$.
+
+\item \textbf{The limits allowed by the prime powers.}
+Write $N=\prod_{i=1}^r p_i^{2e_i}$ with distinct odd primes, padding with exponent zero as needed. For each of the finitely many sequences $p_i,e_i$, pass successively to a subsequence on which it is constant or tends to infinity. This is possible because a bounded sequence of integers has a value occurring infinitely often, while an unbounded one has a subsequence tending to infinity.
+The local factor is
+\[
+\frac{\sigma(p^{2e})}{p^{2e}}=1+\frac{1-p^{-2e}}{p-1}.
+\]
+If $p\to\infty$, this factor tends to $1$, uniformly in $e$. For fixed $p$ and $e\to\infty$, it tends to $p/(p-1)$. For fixed $p,e$ its numerator $1+p+\cdots+p^{2e}$ is odd. Thus in each case the limit is a ratio with odd numerator and positive integer denominator.
+
+\item \textbf{Contradiction.} By multiplicativity, the full ratio tends to a product $A/B$ with $A$ odd and $B>0$. Equality with $4u/M$ would give $MA=4uB$. The left side is odd and the right side is even. This excludes an unbounded sequence and proves finiteness.
+\end{itemize}
+\smallskip
+{\small Sequence by Kevin L. Schwartz and Christian N. K. Anderson, \href{https://oeis.org/A362684}{OEIS A362684}. The bounded-rank limit method follows the approach surveyed by Paul Pollack in \href{https://www.pollack-math.net/dickson-fixed.pdf}{\emph{Finiteness theorems for perfect numbers and their kin}}, sections 2--4. Proof and Lean formalization by Dom the Developer.}
+\end{document}

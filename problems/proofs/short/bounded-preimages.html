@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Dom the Developer"><title>Finitely many predecessors at bounded odd rank</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;color:#20272c;background:white;font:1.05rem/1.47 Georgia,serif}h1{font-size:1.85rem;line-height:1.12;margin-bottom:.3rem}.author{margin-top:.3rem}li{padding-left:.25rem}ul{padding-left:1.4rem}a{color:#204d70}math[display=block]{margin:.65em 0}nav{font: .9rem sans-serif}footer{border-top:1px solid #aaa;padding-top:.6rem}@page{size:letter;margin:.68in .78in}@media print{body{margin:0;padding:0;max-width:none;font:11.2pt/1.40 Georgia,serif}h1{font-size:21pt}nav{display:none}a{color:inherit}footer{font-size:9.5pt}}</style></head><body>
+<nav><a href="../index.html">Proof catalogue</a> · <a href="bounded-preimages.pdf">PDF</a> · <a href="bounded-preimages.tex">TeX</a> · <a href="../lean/BoundedPreimages.lean">Lean</a></nav><h1>Finitely many predecessors at bounded odd rank</h1>
+<p class="author">Dom the Developer</p>
+<ul>
+<li><p><strong>Statement.</strong> Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sigma(n)</annotation></semantics></math>
+for the sum of the positive divisors of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math>
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(x)=\max(0,4x+1-\sigma(2x))</annotation></semantics></math>,
+the step in OEIS A362684. Fix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y&gt;2</annotation></semantics></math>
+and nonnegative integers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">a,r</annotation></semantics></math>.
+Only finitely many integers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msup><mn>2</mn><mi>a</mi></msup><msup><mi>m</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">x=2^a m^2</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+odd and divisible by at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+distinct primes, satisfy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">F(x)=y</annotation></semantics></math>.</p></li>
+<li><p><strong>The ratio forced by a predecessor.</strong> Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mn>2</mn><mi>a</mi></msup></mrow><annotation encoding="application/x-tex">u=2^a</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>4</mn><mi>u</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">M=4u-1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><msup><mi>m</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">N=m^2</annotation></semantics></math>.
+Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>u</mi></mrow><annotation encoding="application/x-tex">2u</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+are coprime and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">\sigma(2u)=M</annotation></semantics></math>,
+the equation is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mfrac><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>N</mi></mfrac><mo>=</mo><mn>4</mn><mi>u</mi><mo>−</mo><mfrac><mrow><mi>y</mi><mo>−</mo><mn>1</mn></mrow><mi>N</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">M\frac{\sigma(N)}{N}=4u-\frac{y-1}{N}.</annotation></semantics></math>
+Infinitely many distinct predecessors would give a sequence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">N\to\infty</annotation></semantics></math>.
+Its divisor-sum ratios would tend to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>u</mi><mi>/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">4u/M</annotation></semantics></math>.</p></li>
+<li><p><strong>The limits allowed by the prime powers.</strong> Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><msubsup><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>r</mi></msubsup><msubsup><mi>p</mi><mi>i</mi><mrow><mn>2</mn><msub><mi>e</mi><mi>i</mi></msub></mrow></msubsup></mrow><annotation encoding="application/x-tex">N=\prod_{i=1}^r p_i^{2e_i}</annotation></semantics></math>
+with distinct odd primes, padding with exponent zero as needed. For each
+of the finitely many sequences
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo><msub><mi>e</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">p_i,e_i</annotation></semantics></math>,
+pass successively to a subsequence on which it is constant or tends to
+infinity. This is possible because a bounded sequence of integers has a
+value occurring infinitely often, while an unbounded one has a
+subsequence tending to infinity. The local factor is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>p</mi><mrow><mn>2</mn><mi>e</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msup><mi>p</mi><mrow><mn>2</mn><mi>e</mi></mrow></msup></mfrac><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>p</mi><mrow><mi>−</mi><mn>2</mn><mi>e</mi></mrow></msup></mrow><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\sigma(p^{2e})}{p^{2e}}=1+\frac{1-p^{-2e}}{p-1}.</annotation></semantics></math>
+If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">p\to\infty</annotation></semantics></math>,
+this factor tends to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>,
+uniformly in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>.
+For fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">e\to\infty</annotation></semantics></math>,
+it tends to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p/(p-1)</annotation></semantics></math>.
+For fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>,</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">p,e</annotation></semantics></math>
+its numerator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>p</mi><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>p</mi><mrow><mn>2</mn><mi>e</mi></mrow></msup></mrow><annotation encoding="application/x-tex">1+p+\cdots+p^{2e}</annotation></semantics></math>
+is odd. Thus in each case the limit is a ratio with odd numerator and
+positive integer denominator.</p></li>
+<li><p><strong>Contradiction.</strong> By multiplicativity, the full
+ratio tends to a product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">A/B</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+odd and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B&gt;0</annotation></semantics></math>.
+Equality with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>u</mi><mi>/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">4u/M</annotation></semantics></math>
+would give
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>A</mi><mo>=</mo><mn>4</mn><mi>u</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">MA=4uB</annotation></semantics></math>.
+The left side is odd and the right side is even. This excludes an
+unbounded sequence and proves finiteness.</p></li>
+</ul><footer>
+<p><span>Sequence by Kevin L. Schwartz and Christian N. K. Anderson, <a
+href="https://oeis.org/A362684">OEIS A362684</a>. The bounded-rank limit
+method follows the approach surveyed by Paul Pollack in <a
+href="https://www.pollack-math.net/dickson-fixed.pdf"><em>Finiteness
+theorems for perfect numbers and their kin</em></a>, sections 2–4. Proof
+and Lean formalization by Dom the Developer.</span></p>
+</footer></body></html>
