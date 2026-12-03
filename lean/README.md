@@ -11,6 +11,14 @@ compression, transformations and reverse multiplication.
 is a definition of type `Prop`, never an added mathematical axiom or an unfinished
 theorem presented as a result.
 
+The [clocked-frontier extension](CLOCKED-FRONTIER.md) is a **draft integration**.
+Its bounded interpreter, cost accounting and regression modules passed their
+separate Lean checks: **34 mathematical declarations and 10 regression proofs**.
+Another **40 declarations**, including entrypoint wrappers, remain unverified
+because the execution environment became unavailable. The full combined audit
+did not run. See the [partial verification record](audit/clocked-frontier/verification.json).
+All new algorithm-existence conjectures remain open.
+
 The baseline integrated check, before the frontier extension, freshly compiled
 **123 modules** and audited **2,035 public
 theorem declarations**, with exact returned-name coverage. See the
@@ -34,8 +42,8 @@ explicit cardinality-layer and singleton covers, exact mixing surplus,
 first-owner disjointization, optimal aggregate integer budgets, and a sharp
 low-cap threshold. It includes exhaustive integer experiments and closed Lean
 examples. Its [separate receipt](audit/contraction-boundary/verification.json)
-records the current Master integration and distinguishes baseline reuse from
-new compilation. This latest check passed with **130 modules**, **2,096 public
+records that stage of Master integration and distinguishes baseline reuse from
+new compilation. That check passed with **130 modules**, **2,096 public
 theorem declarations**, and exact returned-name coverage.
 
 ## Reading the evidence

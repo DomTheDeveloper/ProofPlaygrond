@@ -9,11 +9,18 @@ import Research.RealRateHierarchy
 import Research.ZeroExponent
 import Research.DiscreteToReal
 import Research.RealToDiscrete
+import Research.ClockedFrontier
+import Research.ExactInputLengths
 
 /-!
 # Better: the master efficiency questions
 
 Author: Dom the Developer
+
+DRAFT INTEGRATION: the new ClockedFrontier and ExactInputLengths imports and
+five wrappers below still require kernel verification. The bounded interpreter,
+its regression proofs and PolynomialAccounting passed their separate checks.
+See CLOCKED-FRONTIER.md and audit/clocked-frontier/verification.json for status.
 
 Every conjecture is a `def ... : Prop`, not an additional premise of the proof
 system. A positive result must give one fixed finite-control bit-machine, prove
@@ -29,8 +36,10 @@ the family covers every correct candidate machine.
 `MainConjecture` uses literal real L[1/3] with a strictly smaller conventional
 leading constant. The discrete leading-cube goals remain separately named.
 Their equivalence with real L-notation is now proved in both directions, with
-the same machine and actual executions. The polynomial special case also has
-the direct proof in Research.PolynomialLBridge.
+the same machine and actual executions. Research.PolynomialLBridge proves the
+rate comparison conditional on an already supplied polynomial-time factorer.
+It does not prove that such a factorer exists. The explicit-clock formulation
+below makes that missing machine witness visible.
 The real exponent hierarchy, exponent-zero/polynomial equivalence, existence
 of exact worst times, and unboundedness of admitted inputs are now proved too.
 
@@ -96,6 +105,17 @@ def ZeroLeadingDiscreteL13 : Prop := StrongerConjecture
 
 /-- OPEN: polynomial time in the input bit length. -/
 def PolynomialFactoring : Prop := PolynomialConjecture
+
+/-- OPEN: the equivalent polynomial question stated using an executable clock. -/
+def ClockedPolynomialFactoring : Prop := Research.ClockedFrontier.PolynomialClockedFactoring
+
+/-- OPEN, implied by polynomial factoring: a fixed quasipolynomial clock. -/
+def ClockedQuasipolynomialFactoring : Prop :=
+  Research.ClockedFrontier.QuasipolynomialClockedFactoring
+
+/-- OPEN, implies polynomial factoring: the same machine also uses linear space. -/
+def LinearSpacePolynomialFactoring : Prop :=
+  Research.ClockedFrontier.LinearSpacePolynomialClockedFactoring
 
 /-- OPEN: linear time in input bit length, including explicit factor outputs. -/
 def LinearFactoring : Prop := LinearConjecture
@@ -294,7 +314,35 @@ theorem linear_baseline_has_no_asymptotic_improvement {baseline : Baseline}
   rintro ⟨candidate, _, faster⟩
   exact Research.UnboundedInputs.linear_reference_has_no_littleO_speedup correct linear faster
 
+/-- Finite exceptional sizes do not change the polynomial algorithm question. -/
+theorem polynomial_iff_clocked : PolynomialFactoring ↔ ClockedPolynomialFactoring :=
+  Research.ClockedFrontier.polynomialClocked_iff_polynomial.symm
+
+theorem polynomial_implies_clockedQuasipolynomial :
+    PolynomialFactoring → ClockedQuasipolynomialFactoring :=
+  fun h => Research.ClockedFrontier.polynomialClocked_implies_quasipolynomial
+    (polynomial_iff_clocked.mp h)
+
+theorem linearSpacePolynomial_implies_polynomial :
+    LinearSpacePolynomialFactoring → PolynomialFactoring :=
+  Research.ClockedFrontier.linearSpacePolynomial_implies_polynomial
+
+theorem admitted_lengths_exact (bits : Nat) : NonemptySize bits ↔ 3 ≤ bits :=
+  Research.ExactInputLengths.nonemptySize_iff bits
+
+/-- A doubled-prime input forces its larger factor's n-1 output bits. -/
+theorem accepted_bound_has_strong_floor {M : Machine} {T : Nat → Nat}
+    (correct : FactorsWithin M T) (bits : Nat) (large : 3 ≤ bits) :
+    bits - 1 ≤ T bits :=
+  Research.ExactInputLengths.factorsWithin_strong_output_floor_every_length correct bits large
+
 end Better
+
+#print axioms Better.polynomial_iff_clocked
+#print axioms Better.polynomial_implies_clockedQuasipolynomial
+#print axioms Better.linearSpacePolynomial_implies_polynomial
+#print axioms Better.admitted_lengths_exact
+#print axioms Better.accepted_bound_has_strong_floor
 
 #print axioms Better.asymptoticallyBetter_implies_better
 #print axioms Better.better_implies_betterWorstCase

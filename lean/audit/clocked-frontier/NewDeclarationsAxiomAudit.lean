@@ -1,0 +1,93 @@
+import better
+import Research.PolynomialAccounting
+import Research.BoundedExecutionTests
+
+/-!
+Prepared new-declaration audit by Dom the Developer.
+This file has NOT been executed. See verification.json for the partial status.
+-/
+
+#print axioms Better.accepted_bound_has_strong_floor
+#print axioms Better.admitted_lengths_exact
+#print axioms Better.linearSpacePolynomial_implies_polynomial
+#print axioms Better.polynomial_iff_clocked
+#print axioms Better.polynomial_implies_clockedQuasipolynomial
+#print axioms RSAMap.BoundedExecution.factorsInFuel_iff
+#print axioms RSAMap.BoundedExecution.factorsInFuel_mono
+#print axioms RSAMap.BoundedExecution.factorsInFuel_output_floor
+#print axioms RSAMap.BoundedExecution.factorsWithin_iff_runFor
+#print axioms RSAMap.BoundedExecution.not_factorsInFuel_of_below_output_floor
+#print axioms RSAMap.BoundedExecution.runFor_complete
+#print axioms RSAMap.BoundedExecution.runFor_eq_none_iff
+#print axioms RSAMap.BoundedExecution.runFor_eq_none_of_lt
+#print axioms RSAMap.BoundedExecution.runFor_eq_some_iff
+#print axioms RSAMap.BoundedExecution.runFor_mono
+#print axioms RSAMap.BoundedExecution.runFor_of_halted
+#print axioms RSAMap.BoundedExecution.runFor_results_unique
+#print axioms RSAMap.BoundedExecution.runFor_sound
+#print axioms RSAMap.BoundedExecution.runFor_succeeds_iff
+#print axioms RSAMap.BoundedExecution.runFor_zero_of_active
+#print axioms Research.BoundedExecutionTests.constant_pair_does_not_factor_fifteen
+#print axioms Research.BoundedExecutionTests.extra_fuel_preserves_two_step_result
+#print axioms Research.BoundedExecutionTests.larger_budget_does_not_inflate_time
+#print axioms Research.BoundedExecutionTests.loop_exhausts_every_budget
+#print axioms Research.BoundedExecutionTests.loop_has_no_halting_trace
+#print axioms Research.BoundedExecutionTests.one_transition_is_insufficient
+#print axioms Research.BoundedExecutionTests.six_is_factored_in_two_transitions
+#print axioms Research.BoundedExecutionTests.two_transitions_return_exact_time
+#print axioms Research.BoundedExecutionTests.zero_fuel_accepts_halted
+#print axioms Research.BoundedExecutionTests.zero_fuel_rejects_active
+#print axioms Research.ClockedFrontier.clock_gives_space_bound
+#print axioms Research.ClockedFrontier.factorsWithin_mono
+#print axioms Research.ClockedFrontier.linearSpacePolynomial_implies_polynomial
+#print axioms Research.ClockedFrontier.linearSpacePolynomial_implies_polynomialClocked
+#print axioms Research.ClockedFrontier.no_quasipolynomial_excludes_polynomial
+#print axioms Research.ClockedFrontier.polynomialClock_polynomial
+#print axioms Research.ClockedFrontier.polynomialClocked_iff_polynomial
+#print axioms Research.ClockedFrontier.polynomialClocked_implies_quasipolynomial
+#print axioms Research.ClockedFrontier.polynomialTime_global_bound
+#print axioms Research.ClockedFrontier.polynomialTime_iff_global_bound
+#print axioms Research.ClockedFrontier.quasipolynomialClock_zero_level
+#print axioms Research.ClockedFrontier.universal_polynomial_clock_degree_positive
+#print axioms Research.ExactInputLengths.admissible_length_ge_three
+#print axioms Research.ExactInputLengths.bitBand_length_unique
+#print axioms Research.ExactInputLengths.canonical_length_of_bitBand
+#print axioms Research.ExactInputLengths.exactWorstTime_attained_every_length
+#print axioms Research.ExactInputLengths.exactWorstTime_output_floor
+#print axioms Research.ExactInputLengths.exactWorstTime_positive_iff
+#print axioms Research.ExactInputLengths.exactWorstTime_strong_output_floor
+#print axioms Research.ExactInputLengths.exactWorstTime_zero_iff
+#print axioms Research.ExactInputLengths.exists_admissible_exact_length
+#print axioms Research.ExactInputLengths.exists_admissible_prime_double_exact_length
+#print axioms Research.ExactInputLengths.exists_prime_double_in_band
+#print axioms Research.ExactInputLengths.factorsWithin_output_floor_every_length
+#print axioms Research.ExactInputLengths.factorsWithin_strong_output_floor_every_length
+#print axioms Research.ExactInputLengths.nonemptySize_iff
+#print axioms Research.ExactInputLengths.ordered_factor_of_prime_double
+#print axioms Research.ExactInputLengths.prime_double_execution_floor
+#print axioms Research.ExactInputLengths.prime_in_dyadic_band
+#print axioms Research.ExactInputLengths.runs_left_length_bound
+#print axioms Research.ExactInputLengths.semiprime_ge_six
+#print axioms Research.ExactInputLengths.step_left_length_bound
+#print axioms Research.ExactInputLengths.worstTime_output_floor
+#print axioms Research.ExactInputLengths.worstTime_positive_iff
+#print axioms Research.ExactInputLengths.worstTime_strong_output_floor
+#print axioms Research.PolynomialAccounting.amortized_total_le
+#print axioms Research.PolynomialAccounting.exponential_batch_constant_amortization
+#print axioms Research.PolynomialAccounting.nonpolynomial_build_forces_nonpolynomial_count
+#print axioms Research.PolynomialAccounting.phase_bounds_certify_execution
+#print axioms Research.PolynomialAccounting.polynomial_add
+#print axioms Research.PolynomialAccounting.polynomial_add_iff
+#print axioms Research.PolynomialAccounting.polynomial_amortized_total
+#print axioms Research.PolynomialAccounting.polynomial_charged_batch_execution
+#print axioms Research.PolynomialAccounting.polynomial_constant
+#print axioms Research.PolynomialAccounting.polynomial_identity
+#print axioms Research.PolynomialAccounting.polynomial_max
+#print axioms Research.PolynomialAccounting.polynomial_max_iff
+#print axioms Research.PolynomialAccounting.polynomial_mul
+#print axioms Research.PolynomialAccounting.polynomial_of_eventually_le
+#print axioms Research.PolynomialAccounting.polynomial_of_le
+#print axioms Research.PolynomialAccounting.polynomial_peak_storage_envelope
+#print axioms Research.PolynomialAccounting.polynomial_phaseTotal_iff
+#print axioms Research.PolynomialAccounting.polynomial_phases_certify_factoring
+#print axioms Research.PolynomialAccounting.polynomial_preprocessing_of_amortized
