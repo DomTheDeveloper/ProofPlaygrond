@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Data.Nat.GCD.Basic
+import Lean.Elab.Tactic.Omega
 
 /-! Finite arithmetic certificates for the public RSA-280 integer. -/
 namespace PascalPrediction.Challenge

@@ -16,7 +16,7 @@ private def blocked (i : Nat) : Bool :=
 
 set_option maxRecDepth 300000 in
 set_option maxHeartbeats 6000000 in
-private theorem noHits : rows.any blocked = false := by native_decide
+private theorem noHits : rows.any blocked = false := by decide
 
 private theorem impossible (r : Nat) (h : r < 65537) : possible r = false := by
   cases e : possible r with
