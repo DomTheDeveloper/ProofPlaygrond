@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{pdftitle={The second cubic level at seven for an Apery exponential diagonal},pdfauthor={Dom the Developer},hidelinks}
+\newcommand{\CT}{\operatorname{CT}}
+\newcommand{\ord}{v_7}
+\newcommand{\cC}{\mathcal C}
+\title{The second cubic level at seven for an Ap\'ery exponential diagonal}
+\author{Dom the Developer}
+\date{}
+\setlength{\emergencystretch}{1em}
+\begin{document}
+\maketitle
+\section*{The result}
+For $n\ge1$ put
+\[
+ c_n=\sum_{j=0}^{n-1}\binom{n-1}{j}\binom n j\binom{n+j}j,\quad
+ E(x)=\exp\!\left(\sum_{n\ge1}c_n x^n/n\right),\quad
+ u_N^{(b)}=[x^N]E(x)^{bN}.
+\]
+Here $b$ is any integer. The case $b=1$ is Peter Bala's
+\href{https://oeis.org/A362728}{A362728}, with seed
+$c_n=\mathrm{A108628}(n-1)$.
+\textbf{Theorem.} For every $N>0$ with $t=\ord(N)\ge1$,
+\[
+ 7^{2t+\min(t,2)}\ \mid\ u_N^{(b)}-u_{N/7}^{(b)} .
+\]
+In particular $u_{49m}^{(b)}\equiv u_{7m}^{(b)}\pmod{7^6}$ for every $m\ge1$.
+The proof uses finite polynomial identities over $\mathbb Z/2401$ to control all indices.
+
+\paragraph{Seed congruences and integrality.}
+Let $F_n=\sum_j\binom nj^2\binom{n+j}j$. We use the contiguous identity
+$5c_n=2F_n-F_{n-1}$ (see the \href{https://gist.github.com/jiyongparkphysics/0d290989fe85c4a42b4c26ad7844071b/2e01e9f43b015e8165554170417879e8a76e3e9a}{checked Ap\'ery bridge} of \texttt{@jiyongparkphysics}).
+Straub's \href{https://doi.org/10.2140/ant.2014.8.1985}{Theorem 3.2 and Example 3.4}
+give congruent Ap\'ery diagonals at indices $n,n/\ell$ modulo $\ell^{2v_\ell(n)}$ for primes $\ell\mid n$, and modulo $\ell^{3v_\ell(n)}$ if $\ell\ge5$.
+The diagonal extension $F_{-n}=(-1)^{n-1}F_{n-1}$ gives the same comparison for the adjacent indices whenever the signs agree. In particular
+\[
+ v_7(c_{7j}-c_j)\ge 3(1+v_7(j)).
+\]
+At every prime $\ell$ we obtain $v_\ell(c_n-c_{n/\ell})\ge v_\ell(n)$: at five division by five loses just one power, and at two the signs agree if $4\mid n$. In the remaining case $v_2(n)=1$, every $c_n$ is odd: for $j>0$ the two factors $\binom n j,\binom{n+j}j$ cannot both be odd, by the binary digit criterion. Hence $b_j'=j^{-1}\sum_{d\mid j}\mu(d)c_{j/d}$ is integral by pairing terms at each prime dividing $j$. Taking logarithms gives $E=\prod_{j\ge1}(1-x^j)^{-b_j'}$, so all $u_N^{(b)}$ are integers.
+
+\section*{Removing the multiplier}
+Write $p=7$, $M=N/p$, $\delta=x\,d/dx$, and let $\cC$ extract coefficients at multiples of $p$, dividing their indices by $p$. Define
+\[
+ C=\sum_{n\ge1} c_nx^n,\quad D=\log E(x)-p^{-1}\log E(x^p),
+ \qquad U=\delta^{-1}\cC D
+\]
+where the primitive has constant term zero. At indices prime to $p$, $D_i=c_i/i$. At $i=pj$ we have $D_{pj}=(c_{pj}-c_j)/(pj)$, so $v_p(D_{pj})\ge2+2v_p(j)$.
+In particular $D$ is $p$-integral and $v_p(U_j/p)\ge1+v_p(j)$.
+Let $G=E^b/x$ and $K=\tfrac12\cC(D^2)-(C-1)U/p$, with $K_0=0$.
+The difference of the two diagonals is the constant term of
+$G(x^p)^M(\exp(bND)-1)$. In this exponential all terms of order $h\ge3$ vanish modulo $p^{3t}$ since $v_7(h!)\le h-3$ for $h\ge3$ (Legendre's formula). The identity
+$\CT(G^M\delta U)=-M\CT(G^M(b C-1)U)$, obtained by differentiating the product, gives
+\[
+ u_N^{(b)}-u_M^{(b)}
+ \equiv N^2\CT\{G^M[b^2K+(b-b^2)U/p]\}\pmod {p^{3t}} .
+\]
+We prove below that $K_j\equiv0\pmod p$ for every $j$, and
+$K_{pm}\equiv0\pmod {p^2}$ for every $m$. Thus $K=p\delta V+p^2 W$ with
+$p$-integral $V,W$: take $V_j=K_j/(pj)$ at unit indices and zero otherwise.
+The series $U/p$ even has the form $p\delta V'$ by the preceding estimate.
+The constant term of $p G^M\delta V$ is divisible by $pM$, again by the product rule. Both $pM$ and $p^2$ are divisible by $p^{\min(t,2)}$, proving the theorem.
+
+\section*{Two finite polynomial identities}
+For a sequence $f$, write $T_r^{(q)}f(n)=f(qn+r)$, write $Sf(n)=f(n-1)$ with zero at $n=0$, and use $*$ for Cauchy convolution. Set $c_0=0$ and $d_n=c_{pn}-c_n$. Grouping the two indices of each convolution by their remainders gives the following three sequences (all sums use unit remainders $0<r<q$):
+\begin{align*}
+ A&=-\sum_{r\ (q=p)} r^{-2}\,T_r^{(p)}c * S T_{p-r}^{(p)}c,\\
+ B&=-p^2\sum_{r\ (q=p^2)}r^{-2}\,T_r^{(p^2)}c * S T_{p^2-r}^{(p^2)}c,\\
+ J&=-2\sum_{r\ (q=p)} r^{-2}\,T_r^{(p)}d * S T_{p-r}^{(p)}c .
+\end{align*}
+Here $2K_n\equiv A_n\pmod p$ and $2p^2K_{pn}\equiv B_n+J_n\pmod{p^4}$.
+Indeed, terms of $D^2$ with both indices divisible by $p$ vanish modulo $p^2$.
+For the others, $1/(i(qn-i))\equiv-i^{-2}\pmod q$. For $J$ use
+$U_i/p=d_i/(p^2i^2)$, which vanishes modulo $p^2$ at nonunit indices;
+the isolated term $U_{pn}/p$ vanishes there too. The inverses in $J$ may
+therefore be taken modulo $p$ since $d_i$ is divisible by $p^3$ at unit indices.
+
+The following identities give all nonzero coefficients after collecting the finite identities. Put
+$Q=(1+Y)(1+X)/Y$, $L=Q(1+(1+Y)/X)$, and
+$H_s(n)=\CT_{X,Y}L^{n+s}$ with negative exponents assigned zero.
+\[
+ A=0\pmod 7,\qquad B=1029\,(H_{-1}*H_0),\qquad
+ J=1372\,(H_{-1}*H_0)\pmod{2401}.
+\]
+Since $1029+1372=2401$, this proves both assertions about $K$.
+
+\paragraph{How to reproduce the table.}
+Binomial expansion in $X$, then $Y$, gives $c_n=\CT Q L^{n-1}$.
+Represent a sequence by a linear combination of atoms
+$n^i\CT X^uY^v L^{n+s}$, with $0^0=1$ and value zero if $n+s<0$.
+Put $R=(L^p-L(X^p,Y^p))/p$, an integral Laurent polynomial.
+For input digit $r$, write $s+r=pq+z$ with $0\le z<p$.
+The section at $pn+r$ replaces the atom by
+\[
+ (pn+r)^i\sum_{h=0}^3p^h\binom{n+q}{h}
+ \CT\big[\Lambda_p(X^uY^vL^zR^h)L^{n+q-h}\big]\pmod{p^4},
+\]
+where $\Lambda_p$ keeps monomials whose two exponents are multiples of $p$ and divides those exponents by $p$. This is the binomial expansion of
+$(L(X^p,Y^p)+pR)^{n+q}$. When $n+q<0$ both sides are zero by convention.
+To shift back one index, replace $n^i$ by $(n-1)^i$ and $s$ by $s-1$.
+All atoms used before a shift have $s\le0$, so the endpoint convention is preserved. Expand the displayed polynomials in $n$ ($h!$ is a unit), use two successive sections for $q=p^2$ in $B$ (least significant digit first), and collect each pair of convolution atoms in sorted order. The accompanying \texttt{verify.py} performs precisely these finite operations over the integers and residue rings and checks all three rows, without an index cutoff.
+
+\paragraph{Dependencies and credit.}
+The sequence and full cubic conjecture are due to Peter Bala. Coster and Straub supply the seed congruences. The earlier first-harmonic-moment proof is by \texttt{@jiyongparkphysics}. Dom the Developer derived the combined coefficient criterion in Left to Solve note 1134159 and gives the second-level certificate here. At $t>2$ the theorem gives exponent $2t+2$; the full $3t$ assertion for A362728 is a separate question.
+\end{document}

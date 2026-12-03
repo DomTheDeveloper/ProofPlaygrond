@@ -18,6 +18,7 @@ by Dom the Developer
 
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
+- **The second cubic level at seven for an Apéry exponential diagonal.** For A362728 and every integer framing, the difference at N and N/7 is divisible by 7 to the power 2t + min(t,2), where t is the positive exponent of 7 in N. [Proof](seven-adic-apery/) · [PDF](seven-adic-apery/paper.pdf) · [Exact checker](seven-adic-apery/verify.py)
 - **Finitely many predecessors at bounded odd rank.** For fixed y > 2 and fixed nonnegative a and r, only finitely many predecessors of y have the form 2ᵃm² with m odd and at most r distinct primes dividing m. [One-page proof](short/bounded-preimages.html) · [PDF](short/bounded-preimages.pdf) · [TeX](short/bounded-preimages.tex) · [Lean](lean/BoundedPreimages.lean)
 - **Values missing from the proper-factor iteration.** For every odd positive integer s, the number 3s² + 1 has no predecessor under the proper-factor step, over all natural inputs. [One-page proof](short/missing-values.html) · [PDF](short/missing-values.pdf) · [TeX](short/missing-values.tex) · [Lean](lean/MissingValues.lean)
 - **A square obstruction for the proper-factor iteration.** For primes p > 8 congruent to 2 modulo 3, no positive power of p times two maps to a square or twice a square. [One-page proof](short/square-exclusion.html) · [PDF](short/square-exclusion.pdf) · [TeX](short/square-exclusion.tex) · [Lean](lean/SquareExclusion.lean)
