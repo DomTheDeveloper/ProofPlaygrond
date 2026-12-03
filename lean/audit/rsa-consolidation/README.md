@@ -22,14 +22,28 @@ all-width checker module carry forward historical statements.
 | Arithmetic sieves | The [original-project checks](isolated-projects-verification.json) cover the Lean 4.19 release and both forms of its extension, with 462 distinct audited theorem names. |
 
 The source project under `problems/rsa/lean` has its own `RSA` import root.
-Its historical `AuditAll.lean` driver timed out in the direct replay.
-An [equivalent driver](AuditModules.lean) checked the same selection of
+The original `AuditAll.lean` driver passed in a source- and object-matched compilation.
+An independent [equivalent driver](AuditModules.lean) confirmed the same selection of
 2,093 theorem constants, including generated and private declarations.
 The [receipt](equivalent-audit.json) binds the [returned names and axioms](AuditModules.log)
 to this run.
 
 The [per-path replay and historical evidence](archive-proof-coverage.json)
-covers all 626 archived Lean paths. Each row identifies its verification route.
+covers all 626 archived Lean paths.
+
+| Evidence for a path | Paths |
+| --- | ---: |
+| Current direct compiler check | 98 |
+| Earlier successful check with matching source | 511 |
+| Checked copy with identical source, module and pins, or identical project tree | 15 |
+| Validated Lake configuration written in Lean | 1 |
+| Joint upstream build unverified | 1 |
+
+The last row is `gcd-sunflowers/supplement/published/WithFixedBase.lean`.
+Its local supplement compiled under Lean 4.35.0. The imported upstream theorem
+uses a separate Lean 4.34.1 project. The optional adapter has no verified
+joint build across those pins. The ledger gives the full paths and source revisions.
+
 Run `python lean/audit/rsa-consolidation/verify_public_coverage.py . lean/audit/rsa-consolidation/archive-proof-coverage.json`
 at the repository root to verify the recorded source hashes and the cited
 historical receipts.
