@@ -1,0 +1,19 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{pdftitle={Density zero for square-return exponents},pdfauthor={Dom the Developer},hidelinks}
+\pagestyle{empty}
+\begin{document}
+\section*{Density zero for square-return exponents}
+\textit{Dom the Developer}
+\begin{itemize}
+\item Let $F(x)=\max(0,4x+1-\sigma(2x))$ for $x>0$, where $\sigma$ is the sum of positive divisors. Let $E$ consist of the positive integers $m$ for which $F(2^a p^{2m})$ is a positive square for some integer $a\ge0$ and some odd prime $p$. Then $E$ has natural density zero. In fact every odd prime divisor of every $m\in E$ is $1$ or $7$ modulo $8$.
+\item Write $G_b(j)=1+b+\cdots+b^{j-1}$. Suppose $F(2^ap^{2m})=s^2>0$. The maximum then selects the signed expression. Since $\sigma(2^{a+1}p^{2m})=(2^{a+2}-1)(p^{2m}+G_p(2m))$ and $p^{2m}-1=(p-1)G_p(2m)$, we have
+\[
+s^2-2=(p-2^{a+2})G_p(2m).
+\]
+\item For any divisor $d$ of $m$, write $k=m/d$ and $D=G_{p^{2k}}(d)$. Grouping the terms in $G_p(2m)$ into $d$ blocks of length $2k$ gives $G_p(2m)=D G_p(2k)$. Thus $s^2\equiv2\pmod D$. As $p^2\equiv1\pmod8$, we have $D\equiv d\pmod8$. If $d\equiv3$ or $5\pmod8$, then $D$ is odd and the supplementary law gives the Jacobi symbol $(2/D)=-1$. But $s^2\equiv2\pmod D$ implies $\gcd(s,D)=1$ and $(2/D)=(s^2/D)=1$. This contradiction excludes every such divisor.
+\item For $y\ge3$ take the finite set of primes $q\le y$ with $q\equiv3\pmod8$. By the Chinese remainder theorem the integers avoiding all these primes occupy exactly the fraction $\prod_q(1-1/q)$ of the residue classes modulo their product. This bounds the upper natural density of $E$. Mertens' theorem for arithmetic progressions gives $\prod_q(1-1/q)\to0$ as $y\to\infty$, since $3$ is coprime to $8$. Hence the natural density of $E$ exists and equals zero.
+\end{itemize}
+\small The iteration is from Kevin L. Schwartz and Christian N. K. Anderson (\href{https://oeis.org/A362681}{A362681} and \href{https://oeis.org/A362684}{A362684}). The divisor obstruction is formalized by Dom the Developer using the \href{https://github.com/DomTheDeveloper/math/pull/290}{earlier prime-power identity}. The density deduction uses K. S. Williams, \href{https://doi.org/10.1016/0022-314X(74)90032-8}{Mertens' theorem for arithmetic progressions} (1974).
+\end{document}
