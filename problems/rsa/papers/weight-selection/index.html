@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="Dom the Developer">
+  <meta name="description" content="Two rules for choosing a multiplier from a semiprime, a sharp one-quarter limit for capped searches, and certified examples through 8,192 bits.">
+  <link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/weight-selection/">
+  <title>Selecting a multiplier from a semiprime</title>
+  <style>
+    body { max-width: 43rem; margin: 3rem auto; padding: 0 1.2rem; color: #19323b; font: 1.15rem/1.55 Georgia, serif; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+    a { color: #12665d; }
+    nav, footer { font-size: 1rem; }
+    footer { border-top: 1px solid #bdcac7; margin-top: 2rem; padding-top: .8rem; }
+  </style>
+</head>
+<body>
+<nav><a href="../../">RSA collection</a></nav>
+<main>
+  <h1>Selecting a multiplier from a semiprime</h1>
+  <p>Dom the Developer · <time datetime="2026-12-03">3 December 2026</time></p>
+  <p><a href="paper.pdf">Read the paper (PDF)</a> · <a href="paper.tex">TeX source</a> · <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/projects/antiprime-probability/WeightSelectionAudit.lean">Lean theorem audit</a></p>
+  <p>Rounding a ratio computed from the product selects a multiplier before either factor is known. At every sufficiently large bit width <i>k</i>, the first checkpoint splits a specified family of order 2<sup>2<i>k</i>/3</sup>/<i>k</i><sup>2</sup> products. A separate fourth-root rule selects an asymptotically minimal multiplier for factors with a gap near √(5<i>q</i>), where <i>q</i> is the smaller prime.</p>
+  <p>When every multiplier up to <i>K</i> is available, how far must the search advance? Let <i>J</i> be the least splitting offset across those multipliers. On balanced prime products of a given bit width, the maximum of <i>KJ</i>/√<i>N</i> tends to exactly 1/4 in the growing-cap regime proved in the paper. Each offset advances the tested integer by one.</p>
+  <h2>Reproduce the results</h2>
+  <p>The examples include certified hits and misses through 8,192 bits, exhaustive small-product counts and a modular filter that preserves the first split.</p>
+  <p><a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/papers/weight-selection/README.md">Commands and controls</a> · <a href="weight_search.py">Python solver</a></p>
+</main>
+<footer><a href="https://domthedeveloper.com/">Dom the Developer</a></footer>
+</body></html>

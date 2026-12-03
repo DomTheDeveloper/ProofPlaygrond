@@ -6,6 +6,7 @@ The [main RSA papers](../main/) now collect seven principal results under `probl
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| [Selecting a multiplier from a semiprime](weight-selection/) | [PDF](weight-selection/paper.pdf) · [TeX](weight-selection/paper.tex) | [Lean audit](../lean/projects/antiprime-probability/WeightSelectionAudit.lean) · [Python selectors and controls](weight-selection/README.md) |
 | [Public candidate covers for semiprime factor recovery](public-factor-covers/) | [PDF](public-factor-covers/paper.pdf) · [TeX](public-factor-covers/paper.tex) | [Lean audit](../lean/projects/antiprime-probability/PublicCoverAudit.lean) · [Product-only searches and controls](public-factor-covers/README.md) |
 | [General sieves for semiprime factor recovery](general-sieves/) | [PDF](general-sieves/paper.pdf) · [TeX](general-sieves/paper.tex) | [Lean and replay](../lean/projects/antiprime-probability/) · [C++ and 4,096-bit controls](general-sieves/README.md) |
 | [The first covering budget for quadratic norm-one splitting](antiprime-budget-threshold/) | [PDF](antiprime-budget-threshold/paper.pdf) · [TeX](antiprime-budget-threshold/paper.tex) | [Lean](../lean/projects/antiprime-probability/) · [4,096-bit certificate](antiprime-budget-threshold/obstruction_4096.json) |
