@@ -21,6 +21,12 @@ An [equivalent driver](AuditModules.lean) checked the same selection of
 The [receipt](equivalent-audit.json) binds the [returned names and axioms](AuditModules.log)
 to this run.
 
+The [per-path replay and historical evidence](archive-proof-coverage.json)
+covers all 626 archived Lean paths. Each row identifies its verification route.
+Run `python lean/audit/rsa-consolidation/verify_public_coverage.py . lean/audit/rsa-consolidation/archive-proof-coverage.json`
+at the repository root to verify the recorded source hashes and the cited
+historical receipts.
+
 ## Source checks
 
 Run the following commands from the repository root to reproduce the SHA-256
