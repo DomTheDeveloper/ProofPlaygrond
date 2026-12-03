@@ -32,6 +32,9 @@ import Research.SquareCollisionAccuracyQuestion
 import Research.SquareCollisionBlock
 import Research.SquareCollisionFactorProduct
 import Research.SquareCollisionInterval
+import Research.SquareCollisionCoverage
+import Research.SquareCollisionRSA280Window
+import Research.SquareCollisionLocalCRT
 
 /-!
 # Master proof and efficiency-question entry point
