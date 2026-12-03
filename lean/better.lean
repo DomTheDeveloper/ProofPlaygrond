@@ -9,6 +9,9 @@ import Research.RealRateHierarchy
 import Research.ZeroExponent
 import Research.DiscreteToReal
 import Research.RealToDiscrete
+import Research.PolynomialLGeneral
+import Research.CompressionLBarrier
+import Research.BetterReference
 
 /-!
 # Better: the master efficiency questions
@@ -34,6 +37,12 @@ the direct proof in Research.PolynomialLBridge.
 The real exponent hierarchy, exponent-zero/polynomial equivalence, existence
 of exact worst times, and unboundedness of admitted inputs are now proved too.
 
+The separate PolynomialLGeneral module supplies a direct general-alpha proof.
+The current fixed-positive-power compression budget is proved not to fit any
+literal L[1/3,c] envelope. This is a model-cost barrier, not a global factoring
+lower bound. The stricter MNFS reference is separately named; neither reference
+goal is a proved factoring-machine construction.
+
 The reference cube 64/9 is fixed and conventional, not a claim to certify the
 latest state of the art. This is deterministic classical worst-case time in the
 declared finite-control bit model. Randomized, quantum, average-case and oracle
@@ -49,6 +58,7 @@ namespace Better
 
 open RSAMap.MachineModel RSAMap.Rates RSAMap.ExecutionComparison
 open RSAMap.Goals RSAMap.StrongerTarget
+open Filter Asymptotics
 
 /-- A comparison names its baseline and supplies semantic correctness. -/
 structure Baseline where
@@ -109,6 +119,18 @@ def ExponentZeroFactoring : Prop :=
 
 /-- Main OPEN question: literal L[1/3,c], with 0 < c and c^3 < 64/9. -/
 def MainConjecture : Prop := RealTargets.BetterThanConventionalL13
+
+/-- OPEN: same machine contract, with the stricter named MNFS coefficient. -/
+def BelowMNFSReference : Prop := Reference.MNFSReferenceTarget
+
+/-- A question about the current model budget, separate from machine time. -/
+def CurrentModelFitsL13 (c : ℝ) : Prop :=
+  (fun N : Nat => (Research.CompressionInteger.ceilSixthRoot N : ℝ)) =O[atTop]
+    RealTargets.L13 c
+
+def FixedFrontierFitsL13 (theta c : ℝ) : Prop :=
+  (fun N : Nat => (N : ℝ) ^ Research.CompressionFrontier.optimum theta) =O[atTop]
+    RealTargets.L13 c
 
 /-- OPEN and distinct: improve the exponent itself to alpha < 1/3. -/
 def SmallerLExponent : Prop := RealTargets.SmallerLExponent
@@ -294,6 +316,29 @@ theorem linear_baseline_has_no_asymptotic_improvement {baseline : Baseline}
   rintro ⟨candidate, _, faster⟩
   exact Research.UnboundedInputs.linear_reference_has_no_littleO_speedup correct linear faster
 
+theorem polynomial_implies_everyPositiveReal :
+    PolynomialFactoring → EveryPositiveRealL13Constant :=
+  Research.PolynomialLGeneral.polynomial_implies_everyPositive_realL13
+
+/-- Compatibility wrapper; the existing polynomial_implies_smallerExponent has the same conclusion. -/
+theorem polynomial_implies_smallerLExponent :
+    PolynomialFactoring → SmallerLExponent :=
+  Research.PolynomialLGeneral.polynomial_implies_smaller_real_exponent
+
+theorem belowMNFS_implies_main : BelowMNFSReference → MainConjecture :=
+  Reference.mnfs_target_implies_conventional
+
+theorem polynomial_implies_belowMNFS : PolynomialFactoring → BelowMNFSReference :=
+  fun h => Reference.every_positive_implies_mnfs_target
+    (polynomial_implies_everyPositiveReal h)
+
+theorem current_model_does_not_fit_L13 (c : ℝ) : ¬ CurrentModelFitsL13 c :=
+  Research.CompressionLBarrier.ceilSixthRoot_not_isBigO_literalL13 c
+
+theorem fixed_frontier_does_not_fit_L13 {theta : ℝ} (htheta : 0 < theta) (c : ℝ) :
+    ¬ FixedFrontierFitsL13 theta c :=
+  Research.CompressionLBarrier.fixed_frontier_not_isBigO_literalL13 htheta c
+
 end Better
 
 #print axioms Better.asymptoticallyBetter_implies_better
@@ -329,3 +374,9 @@ end Better
 #print axioms Better.no_sublinear_factoring
 #print axioms Better.no_logDigits_factoring
 #print axioms Better.linear_baseline_has_no_asymptotic_improvement
+#print axioms Better.polynomial_implies_everyPositiveReal
+#print axioms Better.polynomial_implies_smallerLExponent
+#print axioms Better.belowMNFS_implies_main
+#print axioms Better.polynomial_implies_belowMNFS
+#print axioms Better.current_model_does_not_fit_L13
+#print axioms Better.fixed_frontier_does_not_fit_L13

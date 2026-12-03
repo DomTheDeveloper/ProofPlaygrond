@@ -21,6 +21,10 @@ import better
 import Research.ContractionCover
 import Research.ContractionBoundary
 import Research.ContractionThreshold
+import Research.CompressionSearch
+import Research.PolynomialLGeneral
+import Research.CompressionLBarrier
+import Research.BetterReference
 
 /-!
 # Master proof and efficiency-question entry point
