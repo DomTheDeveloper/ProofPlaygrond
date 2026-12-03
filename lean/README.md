@@ -7,7 +7,7 @@ ATLAS, generalized sieves, sawtooth/Hilo, bitmaps, graph representations,
 compression, transformations and reverse multiplication.
 
 **Start with [better.lean](better.lean) for the main efficiency questions and
-[Master.lean](Master.lean) for the checked import graph.** An unresolved question
+[Master.lean](Master.lean) for the active import graph.** An unresolved question
 is a definition of type `Prop`, never an added mathematical axiom or an unfinished
 theorem presented as a result.
 
@@ -34,9 +34,23 @@ explicit cardinality-layer and singleton covers, exact mixing surplus,
 first-owner disjointization, optimal aggregate integer budgets, and a sharp
 low-cap threshold. It includes exhaustive integer experiments and closed Lean
 examples. Its [separate receipt](audit/contraction-boundary/verification.json)
-records the current Master integration and distinguishes baseline reuse from
-new compilation. This latest check passed with **130 modules**, **2,096 public
+records that historical Master snapshot and distinguishes baseline reuse from
+new compilation. That check passed with **130 modules**, **2,096 public
 theorem declarations**, and exact returned-name coverage.
+
+The [foundation extension](BETTER-FOUNDATIONS.md) subsequently proves the general
+analytic bridges and strengthens the actual-machine efficiency contracts. Its
+receipt describes its own import snapshot, rather than every later addition.
+
+The [rigidity extension](CONTRACTION-RIGIDITY.md) adds a sharp size-dependent
+mixing bound, optimal-cover rigidity, sharp integer-budget gaps, and the exact
+two-piece cap at three coordinates. Its **four modules and 41 public theorem
+roots passed individual Lean checks**. Two combined Master builds were
+externally terminated, and the execution environment then became unavailable.
+**The complete current Master integration remains unverified.** The
+[transcribed verification summary](audit/rigidity/verification-summary.json)
+records observed individual results, exact recovered source hashes, and the
+failed integration attempts; it is not a successful integrated-build receipt.
 
 ## Reading the evidence
 
@@ -48,8 +62,10 @@ covers every TeX paper in the RSA subtree at the recorded source commit.
 
 There are three distinct evidence categories:
 
-- **Checked master imports:** source in the active import graph, with the exact
-  compiler, file hashes and axiom reports in [audit](audit/).
+- **Master imports and their verification scope:** source in the active import
+  graph, with compiler, file hashes and axiom reports in [audit](audit/).
+  Read each receipt's exact scope. Individual module checks do not certify a
+  later complete integration; the rigidity extension currently has that gate open.
 - **Preserved source:** the [archive](archive/rsa/) contains all 483 RSA Lean
   sources found at the pinned repository snapshot, plus their available build
   configuration. Copying a historical file does not certify that file, its
