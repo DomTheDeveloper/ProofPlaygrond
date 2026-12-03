@@ -118,5 +118,69 @@ for (const match of squareClaims) {
   const [n, k, x, y] = match.slice(1).map(BigInt)
   requireTrue(k > 0n && x > y && x*x === k*n + y*y, 'recorded square identity')
 }
+
+// Each loop consumes two input bits. The partial root and remainder have
+// linear bit length. All candidate tests below use integer arithmetic.
+function binarySqrt(n) {
+  const bits = n.toString(2)
+  const pairs = bits.padStart(bits.length + bits.length % 2, '0')
+  let root = 0n, rem = 0n
+  for (let i = 0; i < pairs.length; i += 2) {
+    const digit = 2 * Number(pairs[i]) + Number(pairs[i+1])
+    rem = 4n*rem + BigInt(digit)
+    const increment = 4n*root + 1n
+    root *= 2n
+    if (rem >= increment) {
+      rem -= increment
+      root++
+    }
+  }
+  return root
+}
+
+function testLabel(N, k) {
+  if (k > N) return {pair: false, square: false}
+  const gap = N-k, disc = gap*gap + 4n*N
+  const root = binarySqrt(disc)
+  const p = (root+gap)/2n, q = (root-gap)/2n
+  return {pair: 1n < q && q < p && p*q === N && p-q === gap,
+    square: k >= 2n && root*root === disc}
+}
+
+let fullPeriods = 0, labels = 0, acceptedLabels = 0, cyclicDifferences = 0, sparseRelations = 0
+const periodPrimes = Array.from({length: 60}, (_, n) => n).filter(isPrime)
+for (const p of periodPrimes) for (const q of periodPrimes.filter(q => q < p)) {
+  const n = p*q, N = BigInt(n), d = p-q, L = n-d, x = [0]
+  for (let t = 1; t <= L; t++) x.push(pn(n, x[t-1]))
+  const mid = Math.floor(n/2)
+  requireTrue(x[mid]-mid === d && n < 2*L, 'public midpoint and period size')
+  for (let t = 1; t <= L; t++) {
+    const increment = 1 + (t === q ? d : 0) - (t === L ? n : 0)
+    requireTrue(x[t]-x[t-1] === increment, 'cyclic difference of literal orbit')
+    cyclicDifferences++
+  }
+  for (let k = 0n; k <= N+1n; k++) {
+    const verdict = testLabel(N, k), expected = k === BigInt(L)
+    requireTrue(verdict.pair === expected && verdict.square === expected, 'candidate period')
+    if (verdict.pair) acceptedLabels++
+    labels++
+  }
+  // The cancelling middle terms of (T^L - 1)(1 + T^L + ... + T^((m-1)L))
+  // leave a companion m periods away, so simply taking the gap would fail.
+  for (const m of [1, 2, 3, 5]) {
+    const shift = 7, span = m*L, K = Math.ceil(span/n), found = new Set()
+    for (let h = 1; h < 2*K; h++) {
+      if (span % h === 0 && testLabel(N, BigInt(span/h)).pair) found.add(span/h)
+    }
+    requireTrue(found.size === 1 && found.has(L), 'bounded-span sparse period')
+    for (const t of [0, q-1, L-1]) {
+      requireTrue(x[(shift+t+span)%L] === x[(shift+t)%L], 'shifted sparse recurrence')
+    }
+    sparseRelations++
+  }
+  fullPeriods++
+}
+
 console.log(JSON.stringify({pairs, systems, cyclicRanks, powers, collisions, bitLengths, atlasLabelings,
-  recordedProperProducts: factorClaims.length, recordedSquareIdentities: squareClaims.length}))
+  recordedProperProducts: factorClaims.length, recordedSquareIdentities: squareClaims.length,
+  fullPeriods, labels, acceptedLabels, cyclicDifferences, sparseRelations}))

@@ -12,6 +12,9 @@ import RSA.BoundedRecovery.Boxes
 import RSA.BoundedRecovery.Periodicity
 import Research.PeriodicWheelCost
 import Research.PnFirstJump
+import Research.PnFullPeriod
+import Research.PnPeriodConstruction
+import Research.PnSparsePeriod
 import Research.OddProductResidues
 import Research.PnCosts
 import Research.ConstantFloors

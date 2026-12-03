@@ -40,7 +40,22 @@ The [PN notes](sources/recovered/pn_sequence_findings.txt) give a generating-fun
 
 Suppose the cyclic convolution `sum_j c[j]*x[i-j]` vanishes for every i. Its difference gives `N*c[i] = S + d*c[i-q]`, where S is the sum of the coefficients. Set `b[i]=L*c[i]-S`. Then `N*b[i]=d*b[i-q]`. After L shifts, `(N^L-d^L)*b[i]=0`. Since N>d and L>0, every b[i] vanishes. The common value of c[i] must also vanish since the original convolution is zero and the sum of the orbit entries is positive. Thus the L cyclic shifts are linearly independent. A shorter homogeneous recurrence would yield a dependence with one coefficient equal to one. Periodicity supplies order L.
 
-`PnScaling.FullOrbitOrderClaim` specifies this rational result. `periodic_scaled_zero` and `full_orbit_order_attained` supply Lean proof text for the scaling step and upper bound. The lower bound still needs a Lean derivation connecting the convolution to the actual orbit.
+The new [full-period Lean proof](Research/PnFullPeriod.lean) derives the two cyclic jumps from the actual orbit and uses a finite maximum and minimum to force all coefficients in a vanishing shift combination to be equal. The positive sum of the orbit forces that common coefficient to be zero. An order `r<L` would give a dependence on `r+1` distinct shifts with last coefficient one. The terminal declaration is `PnScaling.full_orbit_order : PnScaling.FullOrbitOrderClaim`. Its pinned kernel and axiom checks are pending.
+
+### Polynomial constructions and the public input
+
+Let b be the binary length of N. The sparse recurrence consists of the exponent L and the rule `x[t+L]=x[t]`. With N,p,q supplied, two subtractions produce its O(b)-bit description in O(b) bit operations. If only p and q are supplied, schoolbook multiplication first computes N in O(b²). A dense period has L>N/2 entries, so writing it costs at least L output operations.
+
+Given N and an order candidate k, [acceptsPeriod](Research/PnPeriodConstruction.lean) uses one integer square root and checks the reconstructed ordered pair, product and gap. The candidate is accepted exactly when k=L on the distinct-semiprime promise. For b-bit candidates a digit-by-digit square root uses O(b) steps, each costing O(b) bit operations. Schoolbook multiplication has the same quadratic bound. These are ordinary algorithmic bit bounds. The Lean statements certify the intended arithmetic specification once compiled; a trace bound on the particular machine in `better.lean` is a separate obligation.
+
+An equivalent pencil-and-paper test is `2 ≤ k ≤ N` with `(N-k)^2 + 4N` a square. If the square root is s, then s and d=N−k have the same parity. The integers `(s-d)/2` and `(s+d)/2` multiply to N. A factor equal to one would force k=1, excluded by the range. The converse follows from `(p-q)^2+4pq=(p+q)^2`.
+
+At the public index t=⌊N/2⌋, one has q≤t<L, so `x[t]=t+(p-q)`. A single exact fast-forward to this index gives L by subtraction. Conversely, with L supplied the quadratic formula recovers both factors, and the [two-cycle formula](PnCycles.lean) gives random access. An N-only polynomial-time procedure producing the exact sparse order, or evaluating just this public entry, would solve the distinct-semiprime factoring problem in polynomial bit time.
+
+For a list of s candidates of at most b bits, verification costs O(s b²), plus the cost of generating the list. A public generator with polynomial construction cost, polynomial list length and guaranteed coverage suffices. For example, with a fixed k and an explicit promise `p−q≤b^k`, the `b^k+1` integers from `N−b^k` through N (clipped to the valid range) meet these requirements. Coverage on unrestricted inputs remains open.
+
+The [sparse relation proof](Research/PnSparsePeriod.lean) treats nonminimal recurrences too. Combine identical exponents and consider the least exponent e with a nonzero coefficient. Independence forces the coefficient sum in each residue class modulo L to vanish. Some other nonzero term therefore occurs at `e+mL` for m>0. If the support span is at most K N, then m<2K because N<2L. For a supplied s-term relation, the differences from e yield at most `(s−1)(2K−1)` proposed labels by trying the possible integer multipliers. A polynomial-time N-only generator of a valid, explicitly encoded nonzero relation with polynomial s and K would likewise suffice. Testing this finite list presupposes the promised relation and its coverage.
+
 
 ## Verification
 
@@ -48,7 +63,7 @@ At the reference commit, all 141 dependencies in the 142-module master graph mat
 
 Eleven of the 15 recovered conversation files have [exact SHA-256 matches](audit/conversation-source-hashes.json) to records of their Lean 4.19.0 builds. The two standalone graph files cite Lean 4.35.0 in their source. The contemporaneous 4.19.0 report lists the periodic wheel and numerical cases, without individual hashes for those modules.
 
-The enlarged master entry point resolves 154 local modules. The four new research modules and this combined entry point need a fresh Lean run. The pinned runner failed to initialize during this consolidation. A static scan found no proof placeholders in the RSA files. Independent finite checks used exact integer row operations and products.
+The original consolidation resolved 154 local modules. The three full-period and construction modules extend that graph. The combined entry point and new research modules need a fresh Lean run. The pinned runner failed to initialize during this consolidation. A static scan found no proof placeholders in the RSA files. Independent finite checks used exact integer row operations and products.
 
 ```sh
 python3 lean/check_rsa_archive.py HEAD
@@ -70,10 +85,14 @@ lake env python3 check_master.py --target Master --output /tmp/rsa-master-audit
 | Nonconstant ATLAS labelings on two through nine nodes | 1,004 |
 | Supplied proper-product identities in `RecoveredCases` | 18 |
 | Supplied square identities in `RecoveredCases` | 18 |
+| Distinct-semiprime orbits for midpoint and unique-label checks | 136 |
+| Candidate labels checked by both the pair and square tests | 88,694 |
+| Literal cyclic first differences checked, including wrap | 85,486 |
+| Sparse relations with tested multiplier bounds | 544 |
 
 ## Paths forward
 
-- Complete the cyclic-convolution lower bound in Lean for the full-period order.
+- Run the pinned kernel and axiom audit on the new full-period proof. For the public-input construction, derive a polynomial-size candidate list with a proved inclusion of the true period.
 - Port the incidence rank and ordered-state width results in [the rank notes](sources/recovered/atlas_rank_proofs.txt), and the one-sided CDF error in [the moment notes](sources/recovered/atlas_moment_proofs.txt).
 - Port the [quantized counting obstruction](../problems/rsa/artifacts/research-record/round_viii/audit/proof_notes.txt), [fixed-degree mixed floor moments](../problems/rsa/artifacts/research-record/round_ix/floor_theory/polynomial_floor_moment_closure.txt), and [periodic floor-profile block bound](../problems/rsa/artifacts/research-record/round_xii/periodic_cover_bound.txt). Each written proof has a restricted mathematical scope.
 - The root question in [better.lean](better.lean) needs one machine with a proved bound on complete executions from the public input. Constructing an efficient PN endpoint evaluator from that input remains open.

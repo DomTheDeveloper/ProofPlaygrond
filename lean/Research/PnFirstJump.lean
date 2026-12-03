@@ -126,7 +126,7 @@ theorem full_orbit_order_attained {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hqp
   rw [orbit_periodic hp hq hqp n]
   simp [ite_mul, z]
 
-/-- The full-period homogeneous claim has a separate proof obligation. -/
+/-- Full-period homogeneous order. The theorem is in Research.PnFullPeriod. -/
 def FullOrbitOrderClaim : Prop :=
   ∀ p q : ℕ, p.Prime → q.Prime → q < p →
     IsLeast {r : ℕ | ∃ c : Fin r → ℚ, ∀ n : ℕ,
