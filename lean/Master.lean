@@ -2,6 +2,7 @@ import RSA
 import RSA.GeneralizedFramework
 import Reverse
 import GraphConsolidation
+import GraphConsolidation.FiniteOptimality
 import Research.CertifiedSieves
 import Research.AtlasRecurrences
 import Research.OEISQuadraticProducts
