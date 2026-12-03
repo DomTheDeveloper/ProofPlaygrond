@@ -21,6 +21,12 @@ import better
 import Research.ContractionCover
 import Research.ContractionBoundary
 import Research.ContractionThreshold
+import RSA.SharedCoordinateSpectrum
+import Reverse.FixedGapBitWindow
+import Research.ResidualCompletion
+import Research.HiloOptimality
+import Research.PnPrefixOrder
+import Research.SquareCollisionQuestion
 
 /-!
 # Master proof and efficiency-question entry point
