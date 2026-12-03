@@ -1,4 +1,6 @@
 import Research.PnFirstJump
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Finset.Max
 import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic

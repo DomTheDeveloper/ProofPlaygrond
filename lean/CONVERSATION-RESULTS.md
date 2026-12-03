@@ -63,7 +63,7 @@ At the reference commit, all 141 dependencies in the 142-module master graph mat
 
 Eleven of the 15 recovered conversation files have [exact SHA-256 matches](audit/conversation-source-hashes.json) to records of their Lean 4.19.0 builds. The two standalone graph files cite Lean 4.35.0 in their source. The contemporaneous 4.19.0 report lists the periodic wheel and numerical cases, without individual hashes for those modules.
 
-The original consolidation resolved 154 local modules. The three full-period and construction modules extend that graph. The combined entry point and new research modules need a fresh Lean run. The pinned runner failed to initialize during this consolidation. A static scan found no proof placeholders in the RSA files. Independent finite checks used exact integer row operations and products.
+The full-period and construction additions bring the resolved master import graph from 154 to 157 local modules. The combined entry point and new research modules need a fresh Lean run. The pinned runner failed to initialize during this consolidation. A static scan found no proof placeholders in the RSA files. Independent finite checks used exact integer row operations and products.
 
 ```sh
 python3 lean/check_rsa_archive.py HEAD
