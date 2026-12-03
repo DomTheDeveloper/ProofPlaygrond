@@ -1,0 +1,219 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.91in,top=0.88in,bottom=0.86in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{19323B}
+\definecolor{teal}{HTML}{12665D}
+\definecolor{rust}{HTML}{A74925}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+  pdftitle={Counting sawtooth tips and the Riemann hypothesis},pdfauthor={Dom the Developer}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\textsc{Counting sawtooth tips}}
+\rhead{\small Dom the Developer}\cfoot{\small\thepage}
+\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newtheorem{thm}{Theorem}\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Li}{\operatorname{li}}
+\newcommand{\RH}{\mathrm{RH}}
+\newcommand{\Oh}{\mathcal O}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\pageheading}[1]{{\LARGE\bfseries\color{ink}#1\par}\medskip}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+{\huge\bfseries\color{ink}Counting sawtooth tips and\par the Riemann hypothesis\par}
+\vspace{6pt}
+{\large Dom the Developer}\hfill 3 December 2026\par
+\medskip
+\textbf{Abstract.} List all products of two distinct primes by increasing larger
+factor and, within each row, by increasing smaller factor. The resulting graph has
+rising rows and abrupt drops. We prove that its row-tip counting function $C(y)$
+takes one of just two values, $\pi(\sqrt y)-1$ and $\pi(\sqrt y)$. This gives a
+reformulation of the classical von Koch criterion. The Riemann hypothesis is
+equivalent to $C(y)=R(\sqrt y)+\Oh(y^{1/4}\log y)$, where $R$ is Riemann's
+smooth prime-counting approximation. A Lean formalization verifies the counting
+identity, the comparison of smooth functions, and the transfer in both directions.
+
+\section*{1. The rows and the resets}
+Write $p_1=2,p_2=3,\ldots$ for the primes. Row $r\ge2$ consists of the
+$r-1$ products $p_rp_s$ for $1\le s<r$. The horizontal coordinate starts at
+one for $6$, one less than the published OEIS offset for A339116 \cite{oeis}.
+Column $s$ of row $r$ has index $\binom{r-1}{2}+s$. The tip is the last entry
+$p_{r-1}p_r$, at index $\binom r2$. The singleton row contributes the tip $6$.
+
+\begin{center}
+\begin{tikzpicture}[x=.41cm,y=.024cm,font=\small]
+  \foreach \y in {0,50,100,150}{
+    \draw[gray!25] (1,\y)--(16.3,\y);
+    \node[left] at (.85,\y){\y};}
+  \foreach \x in {1,3,6,10,15}{\node[below] at (\x,-2){\x};}
+  \draw[teal,thick] plot coordinates {(1,6)(2,10)(3,15)};
+  \draw[rust,dashed,thick] (3,15)--(4,14);
+  \draw[teal,thick] plot coordinates {(4,14)(5,21)(6,35)};
+  \draw[rust,dashed,thick] (6,35)--(7,22);
+  \draw[teal,thick] plot coordinates {(7,22)(8,33)(9,55)(10,77)};
+  \draw[rust,dashed,thick] (10,77)--(11,26);
+  \draw[teal,thick] plot coordinates {(11,26)(12,39)(13,65)(14,91)(15,143)};
+  \draw[rust,dashed,thick] (15,143)--(16,34);
+  \foreach \x/\y in {1/6,3/15,6/35,10/77,15/143}{\fill[ink] (\x,\y) circle (2.1pt);}
+  \node[right] at (16.5,100){product};
+  \node[right] at (16.5,0){index};
+\end{tikzpicture}
+
+{\small Figure 1. A339116 through the first vertex of row $r=7$.
+Dots mark row ends. Dashed segments join a tip to a lower row start.}
+\end{center}
+
+Every within-row increment is $p_r(p_{s+1}-p_s)>0$. The first boundary
+goes from $6$ to $10$; the first drop is $15$ to $14$. For $r\ge4$,
+Bertrand's postulate gives $p_{r+1}<2p_r$, so the next row begins at
+$2p_{r+1}<4p_r<p_{r-1}p_r$. The row order and an elementary prime bound
+therefore explain the entire pattern of rises and drops \cite{bertrand}.
+
+\newpage
+\pageheading{2. Exactly how many tips lie below a height?}
+Index the tips by their smaller prime and write
+\[
+ t_j=p_jp_{j+1},\qquad C(y)=\#\{j\ge1:t_j\le y\}.
+\]
+These are the consecutive-prime products of OEIS A006094 \cite{oeis}.
+Counting with $\le$ fixes the value at each jump. The horizontal index of a tip
+has already been determined by the row lengths. Here the independent variable
+$y$ measures the \emph{height} of that tip.
+
+\begin{thm}\label{th:count}
+For real $y\ge4$, let $m=\pi(\sqrt y)$. Then
+\[
+  C(y)=m-1+\mathbf 1_{\{p_mp_{m+1}\le y\}}.
+\]
+In particular, $0\le\pi(\sqrt y)-C(y)\le1$ for every $y\ge0$, and
+$C(p_m^2)=m-1$ for every $m\ge1$.
+\end{thm}
+\begin{proof}
+For every $j\ge1$ we have $p_j^2<t_j<p_{j+1}^2$.
+If $j<m$, then $t_j<p_{j+1}^2\le p_m^2\le y$.
+If $j>m$, then $y<p_{m+1}^2\le p_j^2<t_j$.
+This leaves exactly the term $j=m$ to test. At $y=p_m^2$ this test fails.
+For $0\le y<4$, both counts are zero.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Height interval & $\pi(\sqrt y)$ & $C(y)$ & Event at the left endpoint \\
+\midrule
+$[49,77)$   & 4 & 3 & $7^2$ raises the prime count \\
+$[77,121)$  & 4 & 4 & $7\cdot11$ contributes a tip \\
+$[121,143)$ & 5 & 4 & $11^2$ raises the prime count \\
+$[143,169)$ & 5 & 5 & $11\cdot13$ contributes a tip \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+More generally, each gap between successive prime squares has two pieces:
+\[
+ \pi(\sqrt y)-C(y)=
+ \begin{cases}
+  1,&p_m^2\le y<p_mp_{m+1},\\
+  0,&p_mp_{m+1}\le y<p_{m+1}^2.
+ \end{cases}
+\]
+Both values occur in every gap, so the uniform upper bound of one is sharp.
+For a comparison function $F$, subtracting $F(\sqrt y)$ from both counts
+preserves this signed difference. Thus any error scale growing to infinity
+absorbs the full geometric correction. In particular, evaluating at $y=x^2$
+recovers a prime-counting approximation from a tip-counting approximation with
+at most one additional unit of error.
+
+\newpage
+\pageheading{3. The analytic criterion}
+For $x>1$, let $R(x)$ denote Riemann's smooth prime-counting function and
+$\Li(x)$ the principal-value logarithmic integral. Put $u=\log x$. The
+Gram series and the exponential-integral series give \cite{gram,dlmf}
+\begin{align*}
+ R(x)&=1+\sum_{j\ge1}\frac{u^j}{j\,j!\,\zeta(j+1)},&
+ \Li(x)&=\gamma+\log u+\sum_{j\ge1}\frac{u^j}{j\,j!}.
+\end{align*}
+
+\begin{prop}\label{prop:gram}
+As $x\to\infty$, $\Li(x)-R(x)=\Oh(\sqrt{x})$.
+\end{prop}
+\begin{proof}
+Let $B=\sum_{n\ge2}n^{-2}<\infty$. For $j\ge1$, the Dirichlet series for
+$\zeta(j+1)$ gives
+\[
+ 0\le 1-\frac1{\zeta(j+1)}\le \zeta(j+1)-1
+ =\sum_{n\ge2}\frac{n^{-(j-1)}}{n^2}\le B\,2^{-(j-1)} .
+\]
+Consequently, the difference of the series parts lies between zero and
+$2B\sum_{j\ge1}(u/2)^j/j!=2B(e^{u/2}-1)$. Here $e^{u/2}=\sqrt{x}$,
+and the remaining term $\gamma-1+\log u$ is $\Oh(\sqrt{x})$.
+\end{proof}
+
+\begin{thm}\label{th:rh}
+The following statements are equivalent as $x,y\to\infty$:
+\begin{enumerate}
+\item The Riemann hypothesis for $\zeta(s)$ holds.
+\item $\pi(x)=\Li(x)+\Oh(\sqrt{x}\log x)$.
+\item $\pi(x)=R(x)+\Oh(\sqrt{x}\log x)$.
+\item $C(y)=R(\sqrt y)+\Oh(y^{1/4}\log y)$.
+\end{enumerate}
+\end{thm}
+\begin{proof}
+The equivalence of (1) and (2) is the classical von Koch criterion
+\cite{koch,aim}. Proposition~\ref{prop:gram} gives (2) if and only if (3).
+For (3) implies (4), substitute $x=\sqrt y$. The error scale becomes
+$\tfrac12 y^{1/4}\log y$, and Theorem~\ref{th:count} changes the left side
+by at most one. Conversely, set $y=x^2$ in (4). Then
+$y^{1/4}\log y=2\sqrt{x}\log x$, and the same one-count bound recovers (3).
+\end{proof}
+
+The exponent $1/4$ comes from expressing the prime-counting error in product
+height. One sees it already in $\sqrt{\sqrt y}=y^{1/4}$. The conclusion applies
+to the cumulative distribution of row endpoints. Identifying the particular row
+containing a given semiprime requires additional information.
+
+\newpage
+\pageheading{4. What the Lean proof checks}
+The companion module is \code{Research.SawtoothTipCount}. It uses the
+repository's Lean 4.35.0 toolchain and pinned mathlib. In Lean,
+\code{Nat.nth Nat.Prime 0} equals $2$, so a source index $k$ denotes the
+paper's $p_{k+1}$. For an integer height $n$, the definition of
+\code{tipCount} filters all indices $i<n$ by the actual product inequality.
+The lemma \code{index\_lt\_of\_tip\_le} proves that this finite range contains
+every qualifying index. Real heights are handled by taking their natural floor.
+
+\begin{description}
+\item[Geometry.] \code{row\_rise}, \code{row\_drop}, and \code{tip\_interleaves}
+prove the shape and the strict inequalities between prime squares.
+\code{tipCount\_exact}, \code{tipCount\_prime\_square}, and
+\code{count\_error\_le\_one} prove Theorem~\ref{th:count}, including real heights.
+\item[Analytic transfer.] \code{li\_sub\_riemannR} proves
+Proposition~\ref{prop:gram} from the series definitions.\par
+\code{tipEstimate\_iff\_vonKochBound} proves (4) if and only if (2) using
+mathlib's eventual big-$O$ relation on the reals.
+\item[Classical input.] \code{rh\_iff\_tipEstimate} takes (1) if and only if (2)
+as an explicit hypothesis and derives (1) if and only if (4). RH in this
+declaration is mathlib's \code{RiemannHypothesis} about zeros of the zeta
+function. The proof of the classical input is supplied by the cited literature.
+\end{description}
+
+From the repository's \code{lean/} directory, run
+\begin{quote}\small\ttfamily lake env lean Research/SawtoothTipCount.lean\end{quote}
+The paper, TeX source, and formalization are linked from the
+\href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/sawtooth-tip-count}{paper directory}.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\bibitem{oeis} OEIS Foundation. \href{https://oeis.org/A339116}{A339116},
+squarefree semiprimes grouped by larger prime; \href{https://oeis.org/A006094}{A006094},
+products of two successive primes.
+\bibitem{bertrand} D. Galvin. \href{https://academicweb.nd.edu/~dgalvin1/pdf/bertrand.pdf}{Erd\H{o}s's proof of Bertrand's postulate}.
+\bibitem{koch} H. von Koch. \href{https://doi.org/10.1007/BF02403071}{Sur la distribution des nombres premiers}.
+\emph{Acta Mathematica} \textbf{24} (1901), 159--182.
+\bibitem{aim} American Institute of Mathematics. \emph{The Riemann Hypothesis},
+\href{https://www.aimath.org/WWN/rh/rh.pdf}{Appendix C.1.b}, on equivalent prime-counting bounds.
+\bibitem{gram} E. W. Weisstein. \href{https://mathworld.wolfram.com/GramSeries.html}{Gram Series}.
+\emph{MathWorld}.
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions.
+\href{https://dlmf.nist.gov/6.6.E1}{Eq.~6.6.1}, the exponential-integral series;
+\href{https://dlmf.nist.gov/27.12}{\S27.12}, prime-counting estimates.
+\end{thebibliography}
+\end{document}
