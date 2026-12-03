@@ -1,30 +1,8 @@
-"""The strongest public REGION/EMPTY oracle (Coppersmith) and its exact N^{1/4} wall.
+"""Bounded Coppersmith-style region certificates and conditional residue recovery.
 
-Everything else in this program narrows the factor location with non-vanishing
-density. Coppersmith/Howgrave-Graham is the strongest PUBLIC, polynomial-time
-localizer known: given a window for the larger factor, it recovers the factor or
-certifies the window empty -- but ONLY up to window width ~N^{1/4} (the lattice
-determinant bound). Building on the repo's `residue-lifts/lattice_recovery.py`,
-this module:
-
-  (1) REGION/EMPTY oracle: recover(found) or certify(empty) for width <= ~N^{1/4};
-      measures the SHARP success wall at window-exponent beta = 1/4.
-  (2) RESIDUE-CLASS extension (new): if additionally q ≡ r (mod M), substitute
-      q = r + M z and run Coppersmith on z. The recoverable q-window widens by a
-      factor M, to ~ M * N^{1/4}. This is the honest core of the "combine two weak
-      evaluators" hybrid: a coarse interval + gap-residue bits -> lattice finish.
-
-HONEST FRAME. (1) and (2) are real, verified, public, poly-time. But:
- - the window wall is EXACTLY Coppersmith's N^{1/4}; covering the sqrt(N)-wide
-   factor domain needs ~sqrt(N)/N^{1/4} = N^{1/4} oracle calls = the box. Beating
-   the N^{1/4} window width would improve Coppersmith's bound -- the sharp open
-   problem (believed essentially tight);
- - the residue extension needs ~log2(M) genuine bits of q mod M; obtaining those
-   publicly with growing M (vanishing density) is the same wall. The decoder
-   extends; the public information source does not.
-
-So this builds the frontier tool and pins the open problem; it does not cross it.
-Verified in __main__.
+A finite lattice recovery failure is not an emptiness proof. The region oracle
+uses exact lattice-membership, norm and integer-root certificates; the residue
+helper remains a conditional recovery heuristic. No global factoring claim.
 """
 import os
 import sys
@@ -33,18 +11,12 @@ from math import gcd, isqrt, log
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "..", "residue-lifts"))
 import lattice_recovery as L   # noqa: E402  (exact LLL + Howgrave-Graham)
+from certified_regions import certified_interval
 
 
 def region_oracle(N, lo, hi, *, m=6):
-    """('found', p) | ('empty', None) [width <= N^{1/4}] | ('unknown', None)."""
-    width = hi - lo + 1
-    bound = L.feasible_bound(N)                 # ~ N^{1/4}
-    p = L.recover_from_interval(N, lo, hi, m=m)
-    if p is not None and 1 < p < N and N % p == 0:
-        return "found", p
-    if width <= bound:                          # Coppersmith guarantees recovery here
-        return "empty", None
-    return "unknown", None
+    """Return found, certified empty, or unknown (never infer empty from failure)."""
+    return certified_interval(N, lo, hi, m=m)
 
 
 def recover_in_residue_class(N, lo, hi, r, M, *, m=6):
@@ -111,12 +83,12 @@ if __name__ == "__main__":
     report = {}
     MM = 4
 
-    # (1) the sharp beta = 1/4 wall: window of width 2*N^beta around the true q
+    # (1) finite conditional recovery measurements, not a sharp asymptotic wall
     wall = []
     for nb in (128, 170):
         half = nb // 2
         for beta in (0.18, 0.22, 0.26, 0.30):
-            ok = tot = 0
+            ok = tot = unknown = 0
             for _ in range(4):
                 p, q = rp(half + 1), rp(half)
                 while p == q or p < q:
@@ -129,12 +101,16 @@ if __name__ == "__main__":
                 res, f = region_oracle(N, lo, hi, m=MM)
                 if res == "found" and f in (p, q):
                     ok += 1
-            wall.append({"N_bits": nb, "beta": beta, "found": ok, "of": tot})
+                elif res == "unknown":
+                    unknown += 1
+                else:
+                    raise AssertionError("a known nonempty window was misclassified")
+            wall.append({"N_bits": nb, "beta": beta, "found": ok, "unknown": unknown, "of": tot})
     report["coppersmith_beta_wall"] = wall
     print("(1) beta-wall done", flush=True)
 
-    # (2) emptiness certification: windows NOT containing q, width <= N^{1/4}
-    emp_ok = emp_tot = false_found = 0
+    # (2) certificate attempts on supplied empty control windows
+    emp_ok = emp_tot = false_found = emp_unknown = 0
     for _ in range(15):
         p, q = rp(80), rp(79)
         while p == q or p < q:
@@ -152,8 +128,10 @@ if __name__ == "__main__":
             emp_ok += 1
         elif res == "found":
             false_found += 1
+        else:
+            emp_unknown += 1
     report["emptiness_certification"] = {"certified_empty": emp_ok, "of": emp_tot,
-                                         "false_found": false_found}
+                                         "false_found": false_found, "unknown": emp_unknown}
     print("(2) emptiness done", flush=True)
 
     # (3) RESIDUE-CLASS extension: q ≡ r (mod M) widens recovery to ~M*N^{1/4}
@@ -186,22 +164,10 @@ if __name__ == "__main__":
     print("(3) residue-extension done", flush=True)
 
     report["honest_frame"] = (
-        "Coppersmith is the strongest PUBLIC poly-time region/empty oracle, and its "
-        "window wall is EXACTLY N^{1/4} (sharp transition measured at beta=1/4). "
-        "Emptiness is certified for width <= N^{1/4}. The residue-class extension "
-        "(q ≡ r mod M) widens recovery to ~M*N^{1/4} -- verified -- but needs log2(M) "
-        "genuine bits of q mod M. Covering the sqrt(N) domain still needs "
-        "~N^{1/4}/M oracle calls; killing the exponent needs M ~ N^{1/4} PUBLIC "
-        "gap-residue bits with vanishing density, or a wider-than-N^{1/4} window "
-        "(= improving Coppersmith). Both are the same open wall. No crack.")
-    # success criteria: wall present (fails at beta>=0.26, works at beta<=0.20),
-    # emptiness sound (no false_found), residue extension recovers with M>1.
-    lowbeta = [w for w in wall if w["beta"] <= 0.20]
-    hibeta = [w for w in wall if w["beta"] >= 0.30]
-    report["all_ok"] = bool(
-        all(w["found"] == w["of"] for w in lowbeta)
-        and all(w["found"] == 0 for w in hibeta)
-        and false_found == 0
-        and any(r["recovered"] == r["of"] and r["residue_bits(log2 M)"] > 0
-                for r in res_rows))
+        "Finite-dimensional LLL recovery failures are inconclusive. Only a verified "
+        "norm, lattice membership and complete exact root check certify an empty window. "
+        "The usual small-root asymptotic scale is not a universal finite cutoff. "
+        "Residue-class recovery requires additional genuine factor information. "
+        "No global factoring improvement is established.")
+    report["all_ok"] = (false_found == 0)
     print(json.dumps(report, indent=1))
