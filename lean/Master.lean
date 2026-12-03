@@ -4,12 +4,15 @@ import Reverse
 import GraphConsolidation
 import Research.CertifiedSieves
 import Research.AtlasRecurrences
+import Research.AtlasRationalThreshold
 import Research.OEISQuadraticProducts
 import Research.PnScaling
 import PNRecovery.SixIntervals
 import RSA.BoundedRecovery.Boxes
 import RSA.BoundedRecovery.Periodicity
 import Research.PeriodicWheelCost
+import Research.PnFirstJump
+import Research.OddProductResidues
 import Research.PnCosts
 import Research.ConstantFloors
 import Research.Hilo

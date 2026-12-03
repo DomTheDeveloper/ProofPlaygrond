@@ -4,6 +4,7 @@ import RSAMap.RealLTargets
 import RSAMap.PatternQuestions
 import Research.PolynomialLBridge
 import Research.UnboundedInputs
+import Research.AdmissibleSizes
 import Research.ExactWorstCase
 import Research.RealRateHierarchy
 import Research.ZeroExponent
@@ -260,6 +261,11 @@ theorem accepted_bound_has_output_floor {M : Machine} {T : Nat → Nat}
     input.length ≤ 2 * T input.length :=
   bound_has_linear_floor correct inputOK.1 inputOK.2
 
+/-- The explicit-output floor applies at every bit length admitted by the machine. -/
+theorem output_floor_at_every_size {M : Machine} {T : Nat → Nat}
+    (correct : FactorsWithin M T) {bits : Nat} (large : 3 ≤ bits) :
+    bits ≤ 2 * T bits := Research.AdmissibleSizes.output_floor_at_every_size correct large
+
 /-- A failing input refutes the proposed bound, not factoring in general. -/
 theorem reject_bound_below_output_floor {M : Machine} {T : Nat → Nat}
     {input : List Bool} (inputOK : Admissible input)
@@ -323,6 +329,7 @@ end Better
 #print axioms Better.no_polynomial_implies_no_linear
 #print axioms Better.charged_phases_suffice_for_main
 #print axioms Better.accepted_bound_has_output_floor
+#print axioms Better.output_floor_at_every_size
 #print axioms Better.reject_bound_below_output_floor
 #print axioms Better.no_eventual_self_speedup
 #print axioms Better.no_worstCase_self_speedup

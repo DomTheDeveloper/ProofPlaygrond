@@ -38,6 +38,9 @@ records the current Master integration and distinguishes baseline reuse from
 new compilation. This latest check passed with **130 modules**, **2,096 public
 theorem declarations**, and exact returned-name coverage.
 
+The [conversation result crosswalk](CONVERSATION-RESULTS.md) lists recovered proof sources,
+new mathematical claims, and their verification status.
+
 ## Reading the evidence
 
 The [result map](RESULTS.md) records what each theorem actually proves and the
