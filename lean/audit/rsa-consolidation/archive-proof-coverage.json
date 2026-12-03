@@ -5,9 +5,9 @@
  "scope": "Per-path source compilation evidence. A module receipt does not prove a proposition merely defined in that module. Current object hashes can result from different project import roots. Earlier source matches do not imply this run replayed their complete dependency closures.",
  "counts": {
   "prior_receipt_source_match": 511,
-  "checked_this_run": 92,
-  "equivalence_or_compatibility_only": 17,
-  "unverified": 5,
+  "checked_this_run": 98,
+  "equivalence_or_compatibility_only": 15,
+  "unverified": 1,
   "build_configuration": 1
  },
  "files": {
@@ -225,12 +225,22 @@
     {
      "module": "HistoricalFunctionMapAudit",
      "object_sha256": "1d54781cdcb5cbde9b5d260a22c59c15cc21d9b5525dd6fc6768679c61038b37",
-     "closure_sha256": "861277bbf904a5b7eb3bd89524be3cfec96f433e8f9cddc2a68518e69388c1da"
+     "closure_sha256": "861277bbf904a5b7eb3bd89524be3cfec96f433e8f9cddc2a68518e69388c1da",
+     "compiler_log_sha256": "7344f84412a5c3d0ff00213bffc40119e13d8378ea5a8befd3c1c9764239065f",
+     "verification": "fresh_compilation",
+     "exit_code": 0,
+     "embedded_axiom_reports": 16,
+     "compiler": "Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc)"
     },
     {
      "module": "FunctionMapAudit",
      "object_sha256": "5e0f284dd6f4836726c8a833bc126945df1132caf9f79aa8579aeb93f14fdc01",
-     "closure_sha256": "4ef3199bd59f02158c72815fd965a5405070aa9f1e38c2e131244636835b22f7"
+     "closure_sha256": "4ef3199bd59f02158c72815fd965a5405070aa9f1e38c2e131244636835b22f7",
+     "compiler_log_sha256": "7344f84412a5c3d0ff00213bffc40119e13d8378ea5a8befd3c1c9764239065f",
+     "verification": "fresh_compilation",
+     "exit_code": 0,
+     "embedded_axiom_reports": 16,
+     "compiler": "Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc)"
     }
    ],
    "classification": "checked_this_run"
@@ -253,6 +263,27 @@
      "seconds": 600.04
     }
    ],
+   "current_checks": [
+    {
+     "module": "AuditAll",
+     "object_sha256": "c4364f886d19ecfe7d0fcba4ebf6a88055a7867fbbf05d09dbb979bf2339fbc8",
+     "closure_sha256": "68c8d94da22ef9847f55c44052f38f3ec1ad7b59673e6b9a1a02e7b32700b11c",
+     "compiler_log_sha256": "3296df23bc80d32a826243f0c2c22e4466ee57d401f9eeefb4533ec58a4e0306",
+     "defining_module_theorem_constants_checked": 2093,
+     "observed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+     ],
+     "verification": "fresh_compilation",
+     "exit_code": 0,
+     "compiler": "Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc)",
+     "direct_project_imports_sha256": {
+      "RSA": "f7f3f6586868602655549206cf6e52f3bc86e4a9372453f8b719c124e4d60776"
+     },
+     "axiom_sets_match_alternate_driver_for_each_constant": true
+    }
+   ],
    "equivalent_or_compatibility_checks": [
     {
      "kind": "different driver with exact theorem-name set comparison",
@@ -268,7 +299,7 @@
      "scope": "Alternate audit over the exact imported source objects. Compares the entire returned theorem-name set against the original defining-module predicate."
     }
    ],
-   "classification": "equivalence_or_compatibility_only"
+   "classification": "checked_this_run"
   },
   "lean/BoundedRecoveryAudit.lean": {
    "source_sha256": "b886cd27a845e618c7602615736ebad10168bb1cd3c548b5bc41a5a3cb50a5ce",
@@ -284,7 +315,13 @@
    "current_checks": [
     {
      "module": "FunctionMapAudit",
-     "object_sha256": "e764dcb5f4890ac0b67028e4618379657ac941b7d8f553c43bbe439292697b6c"
+     "object_sha256": "e764dcb5f4890ac0b67028e4618379657ac941b7d8f553c43bbe439292697b6c",
+     "compiler_log_sha256": "4f532337c1e49ba3e100fd9218e05147e55504ff42f628bcca910741bea53846",
+     "verification": "fresh_compilation",
+     "exit_code": 0,
+     "embedded_axiom_reports": 15,
+     "verified_import_closure_sha256": "11dfd5099b0340fdc15ad26d74ea125c4b90a079c21061f68aad1b109f96a1eb",
+     "compiler": "Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc)"
     },
     {
      "pass": "priority",
@@ -310,7 +347,17 @@
     {
      "module": "RSA",
      "object_sha256": "f7f3f6586868602655549206cf6e52f3bc86e4a9372453f8b719c124e4d60776",
-     "closure_sha256": "c71d1b96aff8d7d1c62a4656cafdd31eb02fc7ac7bfc9262f15aec78ee0e8101"
+     "closure_sha256": "c71d1b96aff8d7d1c62a4656cafdd31eb02fc7ac7bfc9262f15aec78ee0e8101",
+     "verification": "fresh_compilation",
+     "exit_code": 0,
+     "audited_theorem_names": [
+      "RSA.bounded_recovery_exact",
+      "RSA.bounded_recovery_square_test_bound",
+      "RSA.bounded_recovery_factor_gap_limit",
+      "RSA.bounded_recovery_cost_envelopes"
+     ],
+     "axiom_log_sha256": "b5a0ac97c248b986e94c5f158c432ded0c00585b174a9a272fb9a297646b21b9",
+     "compiler": "Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc)"
     },
     {
      "pass": "priority",
@@ -635,7 +682,11 @@
     {
      "module": "RSA.FunctionMap",
      "object_sha256": "52706127c090b70efe97829805c0b623ed77352bb05fde36dfb7a1fb7b7fdbd4",
-     "closure_sha256": "11dfd5099b0340fdc15ad26d74ea125c4b90a079c21061f68aad1b109f96a1eb"
+     "closure_sha256": "11dfd5099b0340fdc15ad26d74ea125c4b90a079c21061f68aad1b109f96a1eb",
+     "compiler_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "verification": "fresh_compilation",
+     "exit_code": 0,
+     "compiler": "Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc)"
     }
    ],
    "classification": "checked_this_run"
@@ -647,7 +698,11 @@
     {
      "module": "RSA.FunctionMapResidues",
      "object_sha256": "b600ad48d35b12daed7532f5a768ae779cd6eb249b04026995f2f6c7ebeb5002",
-     "closure_sha256": "361231a0da3645adc94dd583aec78b0893053cb21c51eb878b674b26e9fb8120"
+     "closure_sha256": "361231a0da3645adc94dd583aec78b0893053cb21c51eb878b674b26e9fb8120",
+     "compiler_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "verification": "fresh_compilation",
+     "exit_code": 0,
+     "compiler": "Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc)"
     }
    ],
    "classification": "checked_this_run"
@@ -1452,8 +1507,77 @@
   "lean/projects/certified-trial-factor/CertifiedTrialFactor.lean": {
    "source_sha256": "141c3aa31e30e2af9cb0a78f181c7f50650696097b11eb52776eccca5850e71f",
    "profile": "v4.33.1",
-   "classification": "unverified",
-   "reason": "Waiting for the assigned Lean 4.33.1 Mathlib objects for Nat.Prime.Basic and NumberTheory.Bertrand."
+   "current_checks": [
+    {
+     "module": "CertifiedTrialFactor",
+     "compiler": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+     "import_object_sha256": {
+      "Mathlib.Data.Nat.Prime.Basic": "9c30e231156e61a8947f6997857b3dc6641982127baaa54c44bea5b901e4912b",
+      "Mathlib.NumberTheory.Bertrand": "92c0aa0fe6676de5d01fcb02de610f945af3c373eeed688948ccba81931d8d7c"
+     },
+     "object_sha256": "03cf91d71e779269c6e8fa408c715993d16266ea3eb9a5eaff39fa7724ba8991",
+     "seconds": 1779.64,
+     "log_sha256": "29ebea56ae43dae361a12819522a7ee7f21183bd498c02f155a5b352cf0bf9aa",
+     "axiom_reported_names": [
+      "CertifiedTrialFactor.divide_spec",
+      "CertifiedTrialFactor.factor_correct",
+      "CertifiedTrialFactor.run_cost",
+      "CertifiedTrialFactor.semiprime_run",
+      "CertifiedTrialFactor.exceeds_every_polynomial",
+      "CertifiedTrialFactor.BinaryMachine.factorInteger_correct",
+      "CertifiedTrialFactor.BinaryMachine.smooth_bit_bound",
+      "CertifiedTrialFactor.BinaryMachine.factorInteger_smooth",
+      "CertifiedTrialFactor.BinaryMachine.general_bound_fails"
+     ],
+     "axiom_dependencies": {
+      "CertifiedTrialFactor.divide_spec": [
+       "propext",
+       "Quot.sound"
+      ],
+      "CertifiedTrialFactor.factor_correct": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ],
+      "CertifiedTrialFactor.run_cost": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ],
+      "CertifiedTrialFactor.semiprime_run": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ],
+      "CertifiedTrialFactor.exceeds_every_polynomial": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ],
+      "CertifiedTrialFactor.BinaryMachine.factorInteger_correct": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ],
+      "CertifiedTrialFactor.BinaryMachine.smooth_bit_bound": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ],
+      "CertifiedTrialFactor.BinaryMachine.factorInteger_smooth": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ],
+      "CertifiedTrialFactor.BinaryMachine.general_bound_fails": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   ],
+   "classification": "checked_this_run"
   },
   "lean/projects/contraction/BitRoots.lean": {
    "source_sha256": "8817f02a0ab4c5928a491e8e5f33eba8352e31f5c2a06208812a2e757ca19c4c",
@@ -1728,6 +1852,45 @@
   "lean/projects/factor-ratio-bounds/FactorRatioBounds.lean": {
    "source_sha256": "f9f8c15bd2febee79e9527e60b41c5db961b1967a70303dbc80e104093615b13",
    "profile": "v4.33.1",
+   "current_checks": [
+    {
+     "module": "FactorRatioBounds",
+     "compiler": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+     "import_object_sha256": {
+      "Mathlib.Analysis.Real.Sqrt": "2fe25b99eee8ed6abe2c640c973778ef93990f04977c75895426fabe4f34cf2f",
+      "Mathlib.Algebra.Order.BigOperators.Group.Finset": "deef5869524e749a7fdc811e9a0860b9174a143f204eea0b345adf2dab511987",
+      "Mathlib.Order.Interval.Finset.Nat": "6a37af5aa3ae7fc4697e3c718aab62c9dea8da782d7144296c4f0682087451cb",
+      "Mathlib.Tactic.FieldSimp": "70c6925cd9edb780a85b5bf695d5ecc45eb1bb650c57e2729c8dbfd8b8c902d4",
+      "Mathlib.Tactic.Linarith": "f87d414cd6ee07958edb9eb1ccb405173ee00e2df9dbbbffdb526a485c92d322",
+      "Mathlib.Tactic.NormNum.NatSqrt": "f44fed5d96f2669307a438ae289c9dff541007b971b1c125dcebff2448cb70d3",
+      "Mathlib.Tactic.Ring": "0d6d9cfc5fb5f47b125e7a85bb0126257337c279edd7a735f4c5aaf810e38061"
+     },
+     "object_sha256": "34ab7462867a8cd4a278298a5a0d5287f6eb5520dd3c1b33173f688fa2ff47e3",
+     "seconds": 291.03,
+     "log_sha256": "1ca42bb937994d97f5bacd19c7df83112e12771dc780c0c4411a1b4888ed2ff3",
+     "axiom_reported_names": [
+      "FactorRatioBounds.factor_error_of_ratio",
+      "FactorRatioBounds.block_cover",
+      "FactorRatioBounds.ratio_list_capacity"
+     ],
+     "axiom_dependencies": {
+      "FactorRatioBounds.factor_error_of_ratio": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ],
+      "FactorRatioBounds.block_cover": [
+       "propext",
+       "Quot.sound"
+      ],
+      "FactorRatioBounds.ratio_list_capacity": [
+       "propext",
+       "Classical.choice",
+       "Quot.sound"
+      ]
+     }
+    }
+   ],
    "equivalent_or_compatibility_checks": [
     {
      "module": "FactorRatioBounds",
@@ -1738,7 +1901,7 @@
      "kind": "fresh_checked_compatibility_without_full_run_axiom_receipt"
     }
    ],
-   "classification": "equivalence_or_compatibility_only"
+   "classification": "checked_this_run"
   },
   "lean/projects/factoring-exponents/AffineBatches.lean": {
    "source_sha256": "a40f20e8443e434fadb035af5698b2df787e8540c69b44324d7bcc1ff701dd26",
@@ -2072,9 +2235,57 @@
   "lean/projects/gcd-sunflowers/supplement/AuditSupplement.lean": {
    "source_sha256": "b4187da00b1713d169b56e73b15e386401d9c776edd158ab086b2fdfd8e963ba",
    "profile": "v4.35.0",
-   "classification": "unverified",
-   "reason": "No assigned-profile passing receipt matched at this snapshot",
-   "unbound_prior_evidence": "artifacts/gcd-sunflowers/supplement-audit.txt"
+   "current_checks": [
+    {
+     "module": "AuditSupplement",
+     "compiler": "Lean 4.35.0 eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+     "mathlib_manifest_sha256": "e091da1f5360f7139e641902cbddcc928b18dd9088ba5cdbd5f90747891adcef",
+     "object_sha256": "1f8d6a902653e6048dcf0a92aebe2b3f0849f540242b1ae9a9a6ec590aaedd3b",
+     "log_sha256": "1e3e597c9b221edb3c0087b7796e4bbfa2213d8d11a4e158bf4bc8a8d5532fa4",
+     "seconds": 32.99,
+     "exit_code": 0,
+     "direct_project_imports_sha256": {
+      "Semiprimes": "d1836c364ccc88af17eaf7c32cff419d36acc1ee9027a6920be6158ad9246554",
+      "Equality": "83eeb246274e53ce4ad22b488befebaad0510eceed18fb4f8a8750ea740ca43f",
+      "GraphBudget": "95ee0b50daa1312b52cbf5e60e686bf4f6de1229e47b1384630b425eb131b6f6",
+      "CapacityRanks": "6711f43c73338c7a2681263a0d9b89caf6cf782623ab4559a07862601c2d2efb"
+     },
+     "axiom_reported_names": [
+      "PrimeProductProofs.seven_is_least_including_squares",
+      "PrimeProductProofs.six_obstruction_iff",
+      "SunflowerEquality.equality_classification",
+      "SunflowerEquality.exact_equality",
+      "SunflowerGraphBudget.component",
+      "SunflowerGraphBudget.matching_budget",
+      "SunflowerGraphBudget.threshold_table",
+      "SunflowerGraphBudget.even_degree",
+      "SunflowerGraphBudget.odd_degree",
+      "SunflowerCapacity.f_le_of_power_bounds",
+      "SunflowerCapacity.majorant_limit",
+      "SunflowerCapacity.upper_eventually",
+      "SunflowerCapacity.capacity_limits",
+      "SunflowerCapacity.block_lower",
+      "SunflowerCapacity.sharp_capacity",
+      "SunflowerCapacity.rank_one",
+      "SunflowerCapacity.sigma_eq_rank_sup",
+      "SunflowerCapacity.limits_of_published_statement",
+      "SunflowerCapacity.four_product_sum"
+     ],
+     "axiom_log_matches_published_19_reports": true
+    }
+   ],
+   "classification": "checked_this_run",
+   "unbound_prior_evidence": {
+    "first_commit": "a4609d3d283d30f54e873d3ef6dde6eff45d6640",
+    "paired_log_path": "problems/rsa/artifacts/gcd-sunflowers/supplement-audit.txt",
+    "log_sha256": "9255aaff9be831153cde5003bb04bb9e9e0df15c768b037c50a561e686f8a9c5",
+    "log_git_blob": "c74f7bded7c7263d60ab9694dfad8afca10f4ba0",
+    "summary": "Build completed successfully (2874 jobs).",
+    "audit_matches_19_prints": true,
+    "declared_names_in_log": [],
+    "status": "historical, same-commit published successful default build and axiom output; log does not contain per-file source hashes"
+   }
   },
   "lean/projects/gcd-sunflowers/supplement/Capacity.lean": {
    "source_sha256": "998d69fc0ebe6567d1425a30dfb8a9ada366e5aa7dce6f2f359927ae2199a78e",
@@ -2082,20 +2293,67 @@
    "current_checks": [
     {
      "module": "Capacity",
-     "compiler_profile": "v4.35.0",
+     "compiler": "Lean 4.35.0 eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+     "mathlib_manifest_sha256": "e091da1f5360f7139e641902cbddcc928b18dd9088ba5cdbd5f90747891adcef",
      "object_sha256": "d10500dc0cd9f335a2dcaa7b23339bb96be0e66614fd250948f6fba13fedd011",
-     "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "seconds": 669.12,
+     "exit_code": 0,
+     "direct_project_imports_sha256": {
+      "CapacityCounting": "034292d134be71b81d152050ecafe24d87133fab57eb6e33f34ac92a2235cbe7"
+     }
     }
    ],
    "classification": "checked_this_run",
-   "unbound_prior_evidence": "artifacts/gcd-sunflowers/supplement-audit.txt"
+   "unbound_prior_evidence": {
+    "first_commit": "a4609d3d283d30f54e873d3ef6dde6eff45d6640",
+    "paired_log_path": "problems/rsa/artifacts/gcd-sunflowers/supplement-audit.txt",
+    "log_sha256": "9255aaff9be831153cde5003bb04bb9e9e0df15c768b037c50a561e686f8a9c5",
+    "log_git_blob": "c74f7bded7c7263d60ab9694dfad8afca10f4ba0",
+    "summary": "Build completed successfully (2874 jobs).",
+    "audit_matches_19_prints": true,
+    "declared_names_in_log": [
+     "SunflowerCapacity.majorant_limit",
+     "SunflowerCapacity.upper_eventually",
+     "SunflowerCapacity.capacity_limits"
+    ],
+    "status": "historical, same-commit published successful default build and axiom output; log does not contain per-file source hashes"
+   }
   },
   "lean/projects/gcd-sunflowers/supplement/CapacityBridge.lean": {
    "source_sha256": "1522e32a21e80309a2429911a52dd6ec5f237a4af2ee62dc65bbfd206456ee02",
    "profile": "v4.35.0",
-   "classification": "unverified",
-   "reason": "No assigned-profile passing receipt matched at this snapshot",
-   "unbound_prior_evidence": "artifacts/gcd-sunflowers/supplement-audit.txt"
+   "current_checks": [
+    {
+     "module": "CapacityBridge",
+     "compiler": "Lean 4.35.0 eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+     "mathlib_manifest_sha256": "e091da1f5360f7139e641902cbddcc928b18dd9088ba5cdbd5f90747891adcef",
+     "object_sha256": "b507bbb70ed5668ed9cc197cdc35587e6b3a8feda5260a962371197dcf6c51fb",
+     "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "seconds": 1121.0,
+     "exit_code": 0,
+     "direct_project_imports_sha256": {
+      "Capacity": "d10500dc0cd9f335a2dcaa7b23339bb96be0e66614fd250948f6fba13fedd011",
+      "Research.Lower": "a3333ed02da25658aa2e8db3443b87f02ba81a5eede051ffe7194fbb3342ed35"
+     }
+    }
+   ],
+   "classification": "checked_this_run",
+   "unbound_prior_evidence": {
+    "first_commit": "a4609d3d283d30f54e873d3ef6dde6eff45d6640",
+    "paired_log_path": "problems/rsa/artifacts/gcd-sunflowers/supplement-audit.txt",
+    "log_sha256": "9255aaff9be831153cde5003bb04bb9e9e0df15c768b037c50a561e686f8a9c5",
+    "log_git_blob": "c74f7bded7c7263d60ab9694dfad8afca10f4ba0",
+    "summary": "Build completed successfully (2874 jobs).",
+    "audit_matches_19_prints": true,
+    "declared_names_in_log": [
+     "SunflowerCapacity.block_lower",
+     "SunflowerCapacity.sharp_capacity"
+    ],
+    "status": "historical, same-commit published successful default build and axiom output; log does not contain per-file source hashes"
+   }
   },
   "lean/projects/gcd-sunflowers/supplement/CapacityCounting.lean": {
    "source_sha256": "1159b49116fc9ebc9c873c176b8ddd17aa74b79e0d4132f1f0f9119ff68f491a",
@@ -2104,14 +2362,53 @@
     "lean/receipts/2026-12-02-audit/directory-coverage.json"
    ],
    "classification": "prior_receipt_source_match",
-   "unbound_prior_evidence": "artifacts/gcd-sunflowers/supplement-audit.txt"
+   "unbound_prior_evidence": {
+    "first_commit": "a4609d3d283d30f54e873d3ef6dde6eff45d6640",
+    "paired_log_path": "problems/rsa/artifacts/gcd-sunflowers/supplement-audit.txt",
+    "log_sha256": "9255aaff9be831153cde5003bb04bb9e9e0df15c768b037c50a561e686f8a9c5",
+    "log_git_blob": "c74f7bded7c7263d60ab9694dfad8afca10f4ba0",
+    "summary": "Build completed successfully (2874 jobs).",
+    "audit_matches_19_prints": true,
+    "declared_names_in_log": [
+     "SunflowerCapacity.f_le_of_power_bounds"
+    ],
+    "status": "historical, same-commit published successful default build and axiom output; log does not contain per-file source hashes"
+   }
   },
   "lean/projects/gcd-sunflowers/supplement/CapacityRanks.lean": {
    "source_sha256": "c686bcf4eae6a2571dc854ea981ff73039c0a52719ffa1c00083b42202f1055f",
    "profile": "v4.35.0",
-   "classification": "unverified",
-   "reason": "No assigned-profile passing receipt matched at this snapshot",
-   "unbound_prior_evidence": "artifacts/gcd-sunflowers/supplement-audit.txt"
+   "current_checks": [
+    {
+     "module": "CapacityRanks",
+     "compiler": "Lean 4.35.0 eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+     "mathlib_manifest_sha256": "e091da1f5360f7139e641902cbddcc928b18dd9088ba5cdbd5f90747891adcef",
+     "object_sha256": "6711f43c73338c7a2681263a0d9b89caf6cf782623ab4559a07862601c2d2efb",
+     "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "seconds": 219.79,
+     "exit_code": 0,
+     "direct_project_imports_sha256": {
+      "CapacityBridge": "b507bbb70ed5668ed9cc197cdc35587e6b3a8feda5260a962371197dcf6c51fb"
+     }
+    }
+   ],
+   "classification": "checked_this_run",
+   "unbound_prior_evidence": {
+    "first_commit": "a4609d3d283d30f54e873d3ef6dde6eff45d6640",
+    "paired_log_path": "problems/rsa/artifacts/gcd-sunflowers/supplement-audit.txt",
+    "log_sha256": "9255aaff9be831153cde5003bb04bb9e9e0df15c768b037c50a561e686f8a9c5",
+    "log_git_blob": "c74f7bded7c7263d60ab9694dfad8afca10f4ba0",
+    "summary": "Build completed successfully (2874 jobs).",
+    "audit_matches_19_prints": true,
+    "declared_names_in_log": [
+     "SunflowerCapacity.rank_one",
+     "SunflowerCapacity.sigma_eq_rank_sup",
+     "SunflowerCapacity.limits_of_published_statement",
+     "SunflowerCapacity.four_product_sum"
+    ],
+    "status": "historical, same-commit published successful default build and axiom output; log does not contain per-file source hashes"
+   }
   },
   "lean/projects/gcd-sunflowers/supplement/Equality.lean": {
    "source_sha256": "11b94d1ffd1fb2e3429db5b5286ea50ff139ae1919b99c756a6ebdf161eaad31",
@@ -2120,7 +2417,19 @@
     "lean/receipts/2026-12-02-audit/directory-coverage.json"
    ],
    "classification": "prior_receipt_source_match",
-   "unbound_prior_evidence": "artifacts/gcd-sunflowers/supplement-audit.txt"
+   "unbound_prior_evidence": {
+    "first_commit": "a4609d3d283d30f54e873d3ef6dde6eff45d6640",
+    "paired_log_path": "problems/rsa/artifacts/gcd-sunflowers/supplement-audit.txt",
+    "log_sha256": "9255aaff9be831153cde5003bb04bb9e9e0df15c768b037c50a561e686f8a9c5",
+    "log_git_blob": "c74f7bded7c7263d60ab9694dfad8afca10f4ba0",
+    "summary": "Build completed successfully (2874 jobs).",
+    "audit_matches_19_prints": true,
+    "declared_names_in_log": [
+     "SunflowerEquality.equality_classification",
+     "SunflowerEquality.exact_equality"
+    ],
+    "status": "historical, same-commit published successful default build and axiom output; log does not contain per-file source hashes"
+   }
   },
   "lean/projects/gcd-sunflowers/supplement/GraphBudget.lean": {
    "source_sha256": "adcffda84a2f9adf2709933747eee987395483082744f1c832fd77046dadf4e7",
@@ -2129,7 +2438,22 @@
     "lean/receipts/2026-12-02-audit/directory-coverage.json"
    ],
    "classification": "prior_receipt_source_match",
-   "unbound_prior_evidence": "artifacts/gcd-sunflowers/supplement-audit.txt"
+   "unbound_prior_evidence": {
+    "first_commit": "a4609d3d283d30f54e873d3ef6dde6eff45d6640",
+    "paired_log_path": "problems/rsa/artifacts/gcd-sunflowers/supplement-audit.txt",
+    "log_sha256": "9255aaff9be831153cde5003bb04bb9e9e0df15c768b037c50a561e686f8a9c5",
+    "log_git_blob": "c74f7bded7c7263d60ab9694dfad8afca10f4ba0",
+    "summary": "Build completed successfully (2874 jobs).",
+    "audit_matches_19_prints": true,
+    "declared_names_in_log": [
+     "SunflowerGraphBudget.component",
+     "SunflowerGraphBudget.matching_budget",
+     "SunflowerGraphBudget.threshold_table",
+     "SunflowerGraphBudget.even_degree",
+     "SunflowerGraphBudget.odd_degree"
+    ],
+    "status": "historical, same-commit published successful default build and axiom output; log does not contain per-file source hashes"
+   }
   },
   "lean/projects/gcd-sunflowers/supplement/Semiprimes.lean": {
    "source_sha256": "ae76e1875486008f5aadfe89904f6b2d5ecbe3d10cad180a0d36ecb1338fe6a9",
@@ -2137,14 +2461,22 @@
    "earlier_passing_receipts": [
     "lean/receipts/2026-12-02-audit/directory-coverage.json"
    ],
-   "classification": "prior_receipt_source_match",
-   "unbound_prior_evidence": "artifacts/gcd-sunflowers/supplement-audit.txt"
+   "classification": "prior_receipt_source_match"
   },
   "lean/projects/gcd-sunflowers/supplement/published/WithFixedBase.lean": {
    "source_sha256": "2003345a5bd9588dfd426e706fedfc54d61662d922cee15fc64ac3059090c784",
    "profile": "v4.35.0",
    "classification": "unverified",
-   "reason": "Optional adapter imports a separately pinned Lean 4.34.1 theorem into a Lean 4.35.0 supplement. See lean/projects/gcd-sunflowers/supplement/README.md."
+   "reason": "Optional adapter imports a separately pinned Lean 4.34.1 theorem into a Lean 4.35.0 supplement. See lean/projects/gcd-sunflowers/supplement/README.md.",
+   "external_dependency": {
+    "repository": "https://github.com/openai/math",
+    "revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+    "module": "OAI.Combinatorics.Sunflower.FixedBase",
+    "declaration": "OAI.Combinatorics.Sunflower.erdosRadoSunflower",
+    "upstream_profile": "v4.34.1",
+    "local_profile": "v4.35.0",
+    "project_explanation": "lean/projects/gcd-sunflowers/supplement/README.md"
+   }
   },
   "lean/projects/general-factor-models/CompleteFactoring.lean": {
    "source_sha256": "7b8febba5f0069f7e6ecf6de3a6d7052871ebc1a524cfe26b78b9a26abdeab38",
@@ -6210,6 +6542,23 @@
     "job_id": 143054706394,
     "job_conclusion": "success",
     "job_completed_at": "2026-12-01T22:46:15Z",
+    "lean_pin": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+    "tracked_project_file_blobs_on_audited_and_current_commits": [
+     {
+      "path": "problems/rsa/papers/spectral-cancellation/lean/SpectralCancellation.lean",
+      "blob": "afb06f7ce06693046e62f642c9d023c3da82d078"
+     },
+     {
+      "path": "problems/rsa/papers/spectral-cancellation/lean/lakefile.toml",
+      "blob": "4d18228a2a77503d03e1fc4e680350bdff572879"
+     },
+     {
+      "path": "problems/rsa/papers/spectral-cancellation/lean/lean-toolchain",
+      "blob": "a6aff065db2882c535684f8c5bcd4f16e9a23915"
+     }
+    ],
+    "decoded_job_log_sha256": "2b299a4c0f690a8fb5e6f938c889355cd9d450154a07402086b6fbf1eee504b2",
     "source_sha256": "6f9fcb290708145cddd3bfe70288039cd74ffadf2af09d96df98c45d67ffa82d",
     "source_git_blob": "afb06f7ce06693046e62f642c9d023c3da82d078",
     "workflow_path": ".github/workflows/spectral-one-shot-audit.yml",
@@ -6281,5 +6630,35 @@
    },
    "classification": "prior_receipt_source_match"
   }
+ },
+ "earlier_receipt_sha256": {
+  "artifacts/reverse-route-speed/formal/component-verification.json": "35012bb62bbf4d9abb0ceb390acb747ca6096de1a2cddbdc9cb8385bdd62c49e",
+  "lean/projects/algebraic-sequences/verification.json": "d828e4785b4da7aa67186cf02e28ef34d86feb6976ebf3fedacd66cf2ab86c1f",
+  "lean/projects/factor-error/verification.json": "8731a01707ce994c08a958b0f641c3c34d772349054b5651ce512cfb88655070",
+  "lean/projects/generalized-sieve/receipts/external-growth-verification.json": "3ad86b17215825250f7423f6067cf302c2835e28480998adfcb685009a3744dc",
+  "lean/projects/generalized-sieve/receipts/external-kernel-replay.json": "f5b7b13498b67cfefece1cf813aa8046295d72cd65548f1e0f85d354cef2b5bb",
+  "lean/projects/generalized-sieve/receipts/external-rate-verification.json": "b27f8abd2f202eaef1b36818b15f3ba41a168f3be176c9339ee2ed5b88ea721f",
+  "lean/projects/generalized-sieve/receipts/verification.json": "e6c1c0f4d65511b9df1027adda6a203d6347b58dd14b94f78d4fa42e729ce746",
+  "lean/projects/pn-recovery/receipts/verification.json": "ca6d8b9967d166a5a85697e4749da7a9c6ad6582a74f192d555bee258031d961",
+  "lean/projects/quadratic-residue-structure/receipts/verification.json": "3b264e89eee1b3aa19bbf0264ba40a2118e304a0b32b56b3537526a44dc11a03",
+  "lean/projects/residue-crossings/receipts/verification.json": "7f6dd6e65aba2a39be0c609394cd32a4e2b41a37f34102066a92c3be3d179e14",
+  "lean/projects/reverse-carry-certificates/verification.json": "5f6b772c003c61fd539b63d6de4d0c974cca29eb34127c8c09b2b2e771664e29",
+  "lean/projects/reverse-multiplication-certificates/verification/lake-build-receipt.json": "71cff9dd5f2fc2ff067835e95a06fdff69898d1fcba8c09779e130a3380a17c4",
+  "lean/projects/reverse-multiplication-certificates/verification/receipt.json": "9df283d38da15b40646494b9e6a8f9041631d013bf6ea48b9f243e2aaa0d211d",
+  "lean/receipts/2026-12-02-audit/directory-coverage.json": "7391389600458b2caeb95d4b92e79af2706ee33a3032b2642f232330c5fb08eb",
+  "lean/receipts/2026-12-02-audit/shared-receipt.json": "b39460b434561477f736a0e58d746918cc8cfbb33eedc7a95046dc6dad3e15db",
+  "lean/receipts/bounded-recovery.json": "ba7e0f436bb576e4744b66903e86f06e835a84495e71512cb3c35090eeb8e65f",
+  "lean/receipts/fresh-historical-builds.json": "1dc50052b7507f3e037d3a6547281e3570bc6ccd7c3e37b3daeca94ba26af8f2",
+  "lean/receipts/lean-directory-audit-20261202/historical-kernel-audit.json": "71d20e06a4074e73c797544d809af7f369b623c69bb48b2e762d9b59fc849e56",
+  "lean/receipts/lean-directory-audit-20261202/reverse-route-verification.json": "960c98194c45279ebeb71ccf2efe493a404339d7fd22b60924c79a28f5dfa48a",
+  "lean/reversible-prime-multiplication/verification.json": "3d1364793c6b52e8c2a314992f61a16f2b489df03414720837254f01c8c631d9",
+  "main/full-period-barrier/verification/verification.json": "f8a3bbe5dff97c1d3b54ab2a00f12a0998f03a276d622bc32273cff968d599bc",
+  "main/known-n-reversibility/lean/verification.json": "7d6e3eca64ffd72891d0755b64b9619579191cbc448f62ed08bb1ddd753f969f",
+  "main/small-width-circuits/lean/SmallWidthCircuits.verification.json": "1d8109847f6cfefdaa809edc0d5cf95b3a84781f93902f1f0e2801050ed33465",
+  "papers/adjacent-quotient-cancellation/lean/adjacent-verification.json": "71254771c19cd48bbe5dfaa8ab180add79345867de5272a8dc17f8bb1b0eb724",
+  "papers/binary-collision-graphs/lean/binary-verification.json": "1f2e7ec83902825ec4afdef9104a7857f4f7fc8a078aed1c1e97cf5f4f39ea03",
+  "papers/reversible-prime-graphs/lean/verification.json": "38bba0e2b607f49eeac6034ce4d7420a408ce0bc353fb1a7e3e72e89218f1718",
+  "papers/sparse-collision-graphs/lean/quotient-verification.json": "1499a902ec54abdc0645fe4eb2f8e15ee58bff658e579d301bf675d27b957599",
+  "papers/sparse-collision-graphs/lean/sparse-verification.json": "527b90653e02a9b469f0f5f007adac39f111b2d21d137fd23062fd0a75ac9cde"
  }
 }

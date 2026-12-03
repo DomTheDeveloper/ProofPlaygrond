@@ -4,6 +4,8 @@ The earlier declarations were identified on commit `e30075d91d3fca4964ad22962b89
 
 The [line-level claim index](audit/rsa-rounds-claims.tsv) records 517 locations across those 30 documents. They include 231 theorem labels, 11 lemmas, 26 corollaries, 19 counterexamples, 130 named result sections and 100 open obligations. A nearby proof marker was identified for 193 entries. A repeated claim retains its separate source locations. The Lean links below identify statements with formal counterparts.
 
+The [verification report](audit/rsa-consolidation/README.md) records the full master build, isolated recovered-source checks and per-path archive evidence.
+
 ## New results in the master project
 
 | Question | What the Lean proof establishes | Declaration |
