@@ -15,6 +15,11 @@ import better
 import Research.ContractionCover
 import Research.ContractionBoundary
 import Research.ContractionThreshold
+import Research.ContractionMixed
+import Research.ContractionCapFrontier
+import Research.ContractionThree
+import Research.ContractionThreeFull
+import Research.ContractionRankBridge
 
 /-!
 # Master proof and efficiency-question entry point
