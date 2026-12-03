@@ -70,6 +70,9 @@ print([table.index(n) for n in (6, 35, 143, 221)])
 <p>With only the product and equal factor bit lengths, an exhaustive interval search recovered all 35 smaller test inputs through 64 bits. A scan capped at the first 256 intervals recovered 0 of 72 large inputs. On nine independently generated 4,096-bit products with only the leading prime bit fixed before rejection for length, the median public search range still needed about 2<sup>1137</sup> uniform dimension-9 windows. A modular box filter with period at most the span of a window accepts every full box when it checks the two coordinate ranges and a product congruence alone.</p>
 <p><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/sawtooth-search/code/condensed">Proofs, source code and reproducible benchmarks</a></p>
 </section>
+<section><h2>Intersection sieve boxing</h2>
+<p>Two tilted row coordinates can be tested against the same candidate factor pair. A number-field relation can contribute a certified restriction on both factors or a matching square class for the final gcd. The paper proves when these intersections crop a box and reports their measured cost.</p>
+<p><a href="../papers/intersection-sieve-boxing/">Intersection Sieve Boxing</a> · <a href="../papers/intersection-sieve-boxing/paper.pdf">Paper (PDF)</a></p></section>
 <h2>The core exact identity</h2>
 <p>For <em>N = pq</em> with distinct primes <em>p &gt; q</em>, and a cut <em>R &gt; √N</em> that does not divide <em>N</em>, let <em>C = ⌊(N−1)/R⌋</em>. Then <em>p &gt; R</em> exactly when <em>q ≤ C</em>. A gcd with the product of candidates through <em>C</em> certifies the answer.</p>
 <h2>What is included</h2>
