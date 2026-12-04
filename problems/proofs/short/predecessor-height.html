@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Dom the Developer"><title>An explicit height bound for proper-factor predecessors</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;color:#20272c;background:white;font:1.05rem/1.47 Georgia,serif}h1{font-size:1.85rem;line-height:1.12;margin-bottom:.3rem}.author{margin-top:.3rem}li{padding-left:.25rem}ul{padding-left:1.4rem}a{color:#204d70}math[display=block]{margin:.65em 0}nav{font: .9rem sans-serif}footer{border-top:1px solid #aaa;padding-top:.6rem}@page{size:letter;margin:.68in .78in}@media print{body{margin:0;padding:0;max-width:none;font:11.2pt/1.40 Georgia,serif}h1{font-size:21pt}nav{display:none}a{color:inherit}footer{font-size:9.5pt}}</style></head><body><nav><a href="../">Proof catalogue</a> · <a href="predecessor-height.pdf">PDF</a> · <a href="predecessor-height.tex">TeX</a> · <a href="../lean/PredecessorHeight.lean">Lean lemmas</a> · <a href="../verification.json">Verification record</a></nav><main><h1>An explicit height bound for proper-factor predecessors</h1><p class="author">Dom the Developer</p><ul>
+<li><p><strong>Statement.</strong> Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N&gt;1</annotation></semantics></math>
+be an odd square with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+distinct prime divisors. Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>rad</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{rad}(N)</annotation></semantics></math>
+for their product and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+for the divisor sum. For every positive even integer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+and positive odd integer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>K</mi><mi>N</mi><mo>−</mo><mi>M</mi><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">E=|KN-M\sigma(N)|</annotation></semantics></math>.
+Then
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>rad</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.222em"></mspace><mo>≤</mo><mspace width="0.222em"></mspace><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>E</mi><mo>+</mo><mi>M</mi><mi>r</mi><msup><mn>2</mn><mi>r</mi></msup><msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mrow><mspace width="0.167em"></mspace><msup><mn>4</mn><mi>r</mi></msup><mo>−</mo><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">N\operatorname{rad}(N)\ \le\ \big(E+Mr2^r\big)^{\,4^r-1}.</annotation></semantics></math>
+In particular, fix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a\ge0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r\ge1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">Y&gt;2</annotation></semantics></math>.
+All inputs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msup><mn>2</mn><mi>a</mi></msup><mi>N</mi></mrow><annotation encoding="application/x-tex">x=2^a N</annotation></semantics></math>
+of this form with at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+odd prime divisors and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>&lt;</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">2&lt;F(x)\le Y</annotation></semantics></math>
+can be enumerated by testing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>−</mo><mn>1</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mrow><mi>a</mi><mo>+</mo><mn>2</mn></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>r</mi><msup><mn>2</mn><mi>r</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><msup><mn>4</mn><mi>r</mi></msup><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">(Y-1+(2^{a+2}-1)r2^r)^{4^r-1}</annotation></semantics></math>.
+Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(x)=\max(0,4x+1-\sigma(2x))</annotation></semantics></math>.
+Indeed, for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msup><mn>2</mn><mrow><mi>a</mi><mo>+</mo><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">K=2^{a+2}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">M=K-1</annotation></semantics></math>,
+multiplicativity gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">E=F(x)-1</annotation></semantics></math>
+at a positive image. The bound increases with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.</p></li>
+<li><p><strong>Order the factors by size.</strong> For each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>∣</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">p\mid N</annotation></semantics></math>
+write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msup><mi>p</mi><mrow><msub><mi>v</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup></mrow><annotation encoding="application/x-tex">P=p^{v_p(N)}</annotation></semantics></math>.
+Sort the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">2r</annotation></semantics></math>
+numbers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>,</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">p,P</annotation></semantics></math>
+into increasing order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>h</mi><mrow><mn>2</mn><mi>r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">h_1,\ldots,h_{2r}</annotation></semantics></math>.
+Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>j</mi></msub><mo>=</mo><msubsup><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>j</mi></msubsup><msub><mi>h</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">D_j=\prod_{i=1}^j h_i</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">D_0=1</annotation></semantics></math>.
+The exact local divisor-sum ratio is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>p</mi></msub><mo>=</mo><mfrac><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>P</mi></mfrac><mo>=</mo><mfrac><mi>p</mi><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>−</mo><mfrac><mn>1</mn><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f_p=\frac{\sigma(P)}P=\frac p{p-1}-\frac1{(p-1)P}.</annotation></semantics></math>
+After the first
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+numbers, approximate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>p</mi></msub><annotation encoding="application/x-tex">f_p</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>p</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">g_p=1</annotation></semantics></math>
+if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+has yet to appear, by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p/(p-1)</annotation></semantics></math>
+if only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+has appeared, and by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>p</mi></msub><annotation encoding="application/x-tex">f_p</annotation></semantics></math>
+if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+has appeared. Each numerator is odd, since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+is an odd square with an odd number of divisors. The product of these
+fractions has a representation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">A/d</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+odd and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>d</mi><mo>≤</mo><msub><mi>D</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">1\le d\le D_j</annotation></semantics></math>:
+each denominator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p-1</annotation></semantics></math>
+is at most the observed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+and each exact denominator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+has already appeared.</p></li>
+<li><p><strong>Bound the next number.</strong> For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>&lt;</mo><mn>2</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">j&lt;2r</annotation></semantics></math>
+put
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><msub><mi>h</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">H=h_{j+1}</annotation></semantics></math>.
+When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+has yet to appear,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>f</mi><mi>p</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>2</mn><mi>/</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">|f_p-1|\le1/(p-1)\le2/H</annotation></semantics></math>.
+When only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+is still missing,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>f</mi><mi>p</mi></msub><mo>−</mo><msub><mi>g</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>1</mn><mi>/</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">|f_p-g_p|=1/((p-1)P)\le1/H</annotation></semantics></math>.
+All factors lie between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>.
+Replacing them one at a time therefore gives
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mfrac><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>N</mi></mfrac><mo>−</mo><mfrac><mi>A</mi><mi>d</mi></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>r</mi><mspace width="0.167em"></mspace><msup><mn>2</mn><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msup><mfrac><mn>2</mn><mi>H</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\left|\frac{\sigma(N)}N-\frac Ad\right|\le r\,2^{r-1}\frac2H.</annotation></semantics></math>
+The integer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>d</mi><mo>−</mo><mi>M</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">Kd-MA</annotation></semantics></math>
+is odd, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>K</mi><mo>−</mo><mi>M</mi><mi>A</mi><mi>/</mi><mi>d</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≥</mo><mn>1</mn><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">|K-MA/d|\ge1/d</annotation></semantics></math>.
+As
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>≤</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">H\le N</annotation></semantics></math>,
+the triangle inequality gives
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><msub><mi>D</mi><mi>j</mi></msub></mfrac><mo>≤</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><mo>≤</mo><mfrac><mi>E</mi><mi>N</mi></mfrac><mo>+</mo><mi>M</mi><mfrac><mrow><mi>r</mi><msup><mn>2</mn><mi>r</mi></msup></mrow><mi>H</mi></mfrac><mo>≤</mo><mfrac><mrow><mi>E</mi><mo>+</mo><mi>M</mi><mi>r</mi><msup><mn>2</mn><mi>r</mi></msup></mrow><mi>H</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac1{D_j}\le\frac1d\le\frac EN+M\frac{r2^r}{H}\le\frac{E+Mr2^r}{H}.</annotation></semantics></math></p></li>
+<li><p><strong>Multiply the bounds.</strong> Put
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mi>E</mi><mo>+</mo><mi>M</mi><mi>r</mi><msup><mn>2</mn><mi>r</mi></msup></mrow><annotation encoding="application/x-tex">C=E+Mr2^r</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>H</mi><msub><mi>D</mi><mi>j</mi></msub><mo>≤</mo><mi>C</mi><msubsup><mi>D</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">D_{j+1}=H D_j\le C D_j^2</annotation></semantics></math>.
+Starting with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">D_0=1</annotation></semantics></math>,
+induction yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>j</mi></msub><mo>≤</mo><msup><mi>C</mi><mrow><msup><mn>2</mn><mi>j</mi></msup><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">D_j\le C^{2^j-1}</annotation></semantics></math>.
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>2</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">j=2r</annotation></semantics></math>
+the product is exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>rad</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N\operatorname{rad}(N)</annotation></semantics></math>,
+giving the stated bound.</p></li>
+</ul>
+<p>Sequence by Kevin L. Schwartz and Christian N. K. Anderson (<a
+href="https://oeis.org/A362684">OEIS A362684</a>). The parity argument
+builds on the <a
+href="https://github.com/DomTheDeveloper/math/pull/333">bounded-rank
+finiteness proof</a> and the divisor-ratio limit method surveyed by <a
+href="https://www.pollack-math.net/dickson-fixed.pdf">Paul Pollack</a>.
+Proof and formalization of the accompanying algebraic lemmas by Dom the
+Developer.</p>
+</main></body></html>

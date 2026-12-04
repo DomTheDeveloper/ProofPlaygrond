@@ -1,0 +1,31 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.82in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={An explicit height bound for proper-factor predecessors}]{hyperref}
+\pagestyle{empty}
+\begin{document}
+\noindent{\LARGE\bfseries An explicit height bound for proper-factor predecessors}\\[3pt]
+Dom the Developer
+\begin{itemize}
+\item \textbf{Statement.} Let $N>1$ be an odd square with $r$ distinct prime divisors. Write $\operatorname{rad}(N)$ for their product and $\sigma$ for the divisor sum. For every positive even integer $K$ and positive odd integer $M$, set $E=|KN-M\sigma(N)|$. Then
+\[
+ N\operatorname{rad}(N)\ \le\ \big(E+Mr2^r\big)^{\,4^r-1}.
+\]
+In particular, fix $a\ge0$, $r\ge1$ and $Y>2$. All inputs $x=2^a N$ of this form with at most $r$ odd prime divisors and $2<F(x)\le Y$ can be enumerated by testing $N$ up to $(Y-1+(2^{a+2}-1)r2^r)^{4^r-1}$. Here $F(x)=\max(0,4x+1-\sigma(2x))$. Indeed, for $K=2^{a+2}$ and $M=K-1$, multiplicativity gives $E=F(x)-1$ at a positive image. The bound increases with $r$.
+\item \textbf{Order the factors by size.} For each $p\mid N$ write $P=p^{v_p(N)}$. Sort the $2r$ numbers $p,P$ into increasing order $h_1,\ldots,h_{2r}$. Let $D_j=\prod_{i=1}^j h_i$, with $D_0=1$. The exact local divisor-sum ratio is
+\[
+ f_p=\frac{\sigma(P)}P=\frac p{p-1}-\frac1{(p-1)P}.
+\]
+After the first $j$ numbers, approximate $f_p$ by $g_p=1$ if $p$ has yet to appear, by $p/(p-1)$ if only $p$ has appeared, and by $f_p$ if $P$ has appeared. Each numerator is odd, since $P$ is an odd square with an odd number of divisors. The product of these fractions has a representation $A/d$ with $A$ odd and $1\le d\le D_j$: each denominator $p-1$ is at most the observed $p$, and each exact denominator $P$ has already appeared.
+\item \textbf{Bound the next number.} For $j<2r$ put $H=h_{j+1}$. When $p$ has yet to appear, $|f_p-1|\le1/(p-1)\le2/H$. When only $P$ is still missing, $|f_p-g_p|=1/((p-1)P)\le1/H$. All factors lie between $1$ and $2$. Replacing them one at a time therefore gives
+\[
+ \left|\frac{\sigma(N)}N-\frac Ad\right|\le r\,2^{r-1}\frac2H.
+\]
+The integer $Kd-MA$ is odd, so $|K-MA/d|\ge1/d$. As $H\le N$, the triangle inequality gives
+\[
+ \frac1{D_j}\le\frac1d\le\frac EN+M\frac{r2^r}{H}\le\frac{E+Mr2^r}{H}.
+\]
+\item \textbf{Multiply the bounds.} Put $C=E+Mr2^r$. Then $D_{j+1}=H D_j\le C D_j^2$. Starting with $D_0=1$, induction yields $D_j\le C^{2^j-1}$. At $j=2r$ the product is exactly $N\operatorname{rad}(N)$, giving the stated bound.
+\end{itemize}
+\small Sequence by Kevin L. Schwartz and Christian N. K. Anderson (\href{https://oeis.org/A362684}{OEIS A362684}). The parity argument builds on the \href{https://github.com/DomTheDeveloper/math/pull/333}{bounded-rank finiteness proof} and the divisor-ratio limit method surveyed by \href{https://www.pollack-math.net/dickson-fixed.pdf}{Paul Pollack}. Proof and formalization of the accompanying algebraic lemmas by Dom the Developer.
+\end{document}
