@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Dom the Developer"><title>A sharp five-step bound for continuous prime-factor families</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;color:#20272c;background:white;font:1.05rem/1.47 Georgia,serif}h1{font-size:1.85rem;line-height:1.12;margin-bottom:.3rem}.author{margin-top:.3rem}li{padding-left:.25rem}ul{padding-left:1.4rem}a{color:#204d70}math[display=block]{margin:.65em 0}nav{font: .9rem sans-serif}footer{border-top:1px solid #aaa;padding-top:.6rem}@page{size:letter;margin:.68in .78in}@media print{body{margin:0;padding:0;max-width:none;font:11.2pt/1.40 Georgia,serif}h1{font-size:21pt}nav{display:none}a{color:inherit}footer{font-size:9.5pt}}</style></head><body><nav><a href="../">Proof catalogue</a> · <a href="continuous-factor-families.pdf">PDF</a> · <a href="continuous-factor-families.tex">TeX</a> · <a href="../lean/ContinuousFactors.lean">Lean proof</a> · <a href="../verification.json">Verification record</a></nav><main><h1>A sharp five-step bound for continuous prime-factor families</h1><p class="author">Dom the Developer</p><ul>
+<li><p><strong>Statement.</strong> Define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F(0)=0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(n)=\max(0,4n+1-\sigma(2n))</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n&gt;0</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+sums the positive divisors. Start at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math>,
+set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>=</mo><msup><mi>F</mi><mi>i</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">n_i=F^i(x)</annotation></semantics></math>,
+and suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>0</mn></msub><mo>,</mo><msub><mi>n</mi><mn>1</mn></msub><mo>,</mo><msub><mi>n</mi><mn>2</mn></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n_0,n_1,n_2&gt;0</annotation></semantics></math>.
+For each of these three integers write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>=</mo><msup><mn>2</mn><msub><mi>a</mi><mi>i</mi></msub></msup><msub><mo>∏</mo><mi>p</mi></msub><msup><mi>p</mi><msub><mi>e</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub></msup></mrow><annotation encoding="application/x-tex">n_i=2^{a_i}\prod_p p^{e_{ip}}</annotation></semantics></math>,
+with the product over its odd prime factors. For each such
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+choose a continuous
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub><mo>:</mo><mi>ℝ</mi><mo>→</mo><mi>ℝ</mi></mrow><annotation encoding="application/x-tex">g_{ip}:\mathbb R\to\mathbb R</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">g_{ip}(b)=p</annotation></semantics></math>
+at a common parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+Define
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mn>2</mn><msub><mi>a</mi><mi>i</mi></msub></msup><munder><mo>∏</mo><mi>p</mi></munder><msub><mi>g</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>e</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>D</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4</mn><msub><mi>V</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>⋅</mo><msup><mn>2</mn><msub><mi>a</mi><mi>i</mi></msub></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><munder><mo>∏</mo><mi>p</mi></munder><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><msub><mi>e</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub></munderover><msub><mi>g</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>j</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">V_i(t)=2^{a_i}\prod_p g_{ip}(t)^{e_{ip}},\qquad
+ D_i(t)=4V_i(t)+1-(4\cdot2^{a_i}-1)\prod_p\sum_{j=0}^{e_{ip}} g_{ip}(t)^j.</annotation></semantics></math>
+Suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>0</mn></msub><mo>=</mo><msub><mi>V</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">D_0=V_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>1</mn></msub><mo>=</mo><msub><mi>V</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">D_1=V_2</annotation></semantics></math>
+as functions. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">V_0(s)\le0</annotation></semantics></math>
+for some real
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mn>5</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">F^5(x)\le2</annotation></semantics></math>.
+Five is best possible.</p></li>
+<li><p><strong>Pass through a zero.</strong> If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">V_i(s)\le0</annotation></semantics></math>,
+some factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g_{ip}(s)</annotation></semantics></math>
+is nonpositive. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+all factors are positive. Their finite pointwise minimum is continuous,
+so it equals zero somewhere between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+There every factor is nonnegative, one vanishes,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">V_i=0</annotation></semantics></math>,
+and each geometric sum is at least one. Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>≤</mo><mn>1</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>⋅</mo><msup><mn>2</mn><msub><mi>a</mi><mi>i</mi></msub></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">D_i\le1-(4\cdot2^{a_i}-1)\le-2</annotation></semantics></math>.
+Apply this argument for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i=0,1</annotation></semantics></math>.
+Each of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo><msub><mi>V</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">V_1,V_2</annotation></semantics></math>
+takes a strictly negative value, so both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mn>1</mn></msub><annotation encoding="application/x-tex">n_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mn>2</mn></msub><annotation encoding="application/x-tex">n_2</annotation></semantics></math>
+have an odd prime factor with odd exponent.</p></li>
+<li><p><strong>Force a stop.</strong> Suppose all iterates through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mn>5</mn></msub><annotation encoding="application/x-tex">n_5</annotation></semantics></math>
+exceed two. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">i=1,2</annotation></semantics></math>
+the odd exponent makes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msub><mi>n</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sigma(2n_i)</annotation></semantics></math>
+even, by its geometric sum at that prime. Hence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>,</mo><msub><mi>n</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">n_2,n_3</annotation></semantics></math>
+are odd. For odd
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+with positive successor,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sigma(2n)=3\sigma(n)</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≡</mo><mi>n</mi><mo>+</mo><mn>1</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(n)\equiv n+1\pmod3</annotation></semantics></math>.
+Thus one of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>,</mo><msub><mi>n</mi><mn>3</mn></msub><mo>,</mo><msub><mi>n</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">n_2,n_3,n_4</annotation></semantics></math>
+is divisible by three. At any positive multiple
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+of three, the distinct divisors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>m</mi><mo>,</mo><mi>m</mi><mo>,</mo><mn>2</mn><mi>m</mi><mi>/</mi><mn>3</mn><mo>,</mo><mi>m</mi><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2m,m,2m/3,m/3</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>m</mi></mrow><annotation encoding="application/x-tex">2m</annotation></semantics></math>
+sum to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>m</mi></mrow><annotation encoding="application/x-tex">4m</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F(m)\le1</annotation></semantics></math>.
+This contradicts survival through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mn>5</mn></msub><annotation encoding="application/x-tex">n_5</annotation></semantics></math>.
+The set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{0,1,2\}</annotation></semantics></math>
+is closed under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>.</p></li>
+<li><p><strong>Attainment.</strong> The orbit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>242</mn><mo>,</mo><mn>38</mn><mo>,</mo><mn>13</mn><mo>,</mo><mn>11</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">242,38,13,11,9,0</annotation></semantics></math>
+first stops at step five. Use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">b=11</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>242</mn><mo>=</mo><mn>2</mn><mo>⋅</mo><msup><mn>11</mn><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">242=2\cdot11^2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>38</mn><mo>=</mo><mn>2</mn><mo>⋅</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">38=2\cdot19</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>13</mn><annotation encoding="application/x-tex">13</annotation></semantics></math>,
+use the respective single factor functions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>t</mi><mn>2</mn></msup><mo>−</mo><mn>7</mn><mi>t</mi><mo>−</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">h(t)=(t^2-7t-6)/2</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">h(t)-6</annotation></semantics></math>.
+They specialize to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mo>,</mo><mn>19</mn><mo>,</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">11,19,13</annotation></semantics></math>.
+Substitution gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mi>h</mi><mo>=</mo><msub><mi>V</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">D_0=2h=V_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>1</mn></msub><mo>=</mo><mi>h</mi><mo>−</mo><mn>6</mn><mo>=</mo><msub><mi>V</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">D_1=h-6=V_2</annotation></semantics></math>,
+while
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">V_0(0)=0</annotation></semantics></math>.</p></li>
+</ul>
+<p>Sequence by Kevin L. Schwartz and Christian N. K. Anderson (<a
+href="https://oeis.org/A362684">OEIS A362684</a>). Proof and
+formalization by Dom the Developer. The Lean proof uses the prior <a
+href="https://github.com/DomTheDeveloper/formal-conjectures/blob/5c3a6ddc20845bc03e0c05e68cd1553cbafff761/_research/a362684/SquareReturns.lean">square-in-two
+theorem</a> for the stopping argument.</p>
+</main></body></html>
