@@ -84,6 +84,49 @@
   ],
   "written_proofs": [
     {
+      "title": "Two consecutive perfect-power lifts in the proper-factor iteration",
+      "author": "Dom the Developer",
+      "formalizer": "Dom the Developer",
+      "source_authors": "Kevin L. Schwartz and Christian N. K. Anderson (OEIS A362681 and A362684)",
+      "kind": "Complete written proof with checked Lean algebra and nonsingularity",
+      "source_commit": "286d8ff55b2180c19f8b6f85516ba4fdb46c3d8d",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/286d8ff55b2180c19f8b6f85516ba4fdb46c3d8d/problems/proofs/short/power-lifts.tex",
+      "verified_claim": "For fixed positive X, Y, Z there are effectively finitely many tuples (p,q,r,b,e) satisfying F(Xp²)=Yqᵇ and F(Yqᵇ)=Zrᵉ, with p and q prime and r,b,e integers at least two.",
+      "dependencies": [
+        "A. Bérczes, J.-H. Evertse and K. Győry, Theorems 2.1, 2.2 and 2.3, https://doi.org/10.5486/PMD.2013.5748",
+        "https://github.com/DomTheDeveloper/formal-conjectures/blob/7771c75ca17fb5a81613b2e8d33d9fc655d2aa9c/_research/a362684/Unbounded.lean",
+        "Earlier fixed-cofactor identity, https://github.com/DomTheDeveloper/math/pull/291"
+      ],
+      "replay": "Use Lean 4.35.0 and mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. Save the immutable iteration source as Unbounded.lean (SHA-256 e539619906e44029cafede285448f7e9cd20e271525fad26d739ea40a5aef64f). In a mathlib environment run lean -o Unbounded.olean Unbounded.lean, then LEAN_PATH=\".:$LEAN_PATH\" lean PowerLifts.lean from the directory containing both modules.",
+      "kernel_scope": "Lean proves the positive-output step equivalence, divisor-sum lower bound, leading coefficient positivity, square-square elimination, and absence of repeated complex roots for the resulting product of quadratics under the stated signs. The effective finiteness deduction uses the cited height theorems in the written proof.",
+      "output": [
+        "'A362684PowerLifts.divisor_sum_gt_one' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684PowerLifts.quad_pos_leading' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684PowerLifts.square_step' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684PowerLifts.square_lift' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684PowerLifts.quartic_nonsingular' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Independent Mathematics proof.",
+      "files": [
+        {
+          "path": "lean/PowerLifts.lean",
+          "sha256": "6e88311bc2fbeabd751b479a4e86584ef7e7ec7b1cf4e02c7f4732692e72da2d"
+        },
+        {
+          "path": "short/power-lifts.tex",
+          "sha256": "dabf0be5c6e8980cfe45c533c1e4b8b7d37ae2db5ef1d3febe211cc0972dad7f"
+        },
+        {
+          "path": "short/power-lifts.pdf",
+          "sha256": "fb5094658a940159e42a6db9d9d901a16c62afcc0707b08e6b19056d9e082da6"
+        },
+        {
+          "path": "short/power-lifts.html",
+          "sha256": "0282f9e1f0918ca4fbce6287cf31f1ce6ca280e60af143990e9ea1a0a01725b1"
+        }
+      ]
+    },
+    {
       "title": "Cycles of clocked XOR recurrences",
       "author": "@DomTheDeveloper",
       "formalizer": null,
