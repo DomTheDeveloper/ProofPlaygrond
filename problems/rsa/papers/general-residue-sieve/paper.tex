@@ -1,0 +1,191 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=.9in,top=.84in,bottom=.82in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,tabularx,xcolor,fancyhdr,hyperref}
+\definecolor{navy}{HTML}{153848}\definecolor{teal}{HTML}{236A60}\definecolor{muted}{HTML}{50636B}\definecolor{tint}{HTML}{ECF4F2}
+\hypersetup{colorlinks=true,urlcolor=teal,pdftitle={The general residue sieve theorem},pdfauthor={Dom the Developer}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\sffamily\color{muted}ANTIPRIME GEOMETRY}\rhead{\small\sffamily\color{muted}RESIDUE SIEVES}\rfoot{\small\sffamily\thepage}\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\sect}[1]{{\sffamily\Large\bfseries\color{navy}#1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{2pt}{\sffamily\bfseries\color{teal}#1\par}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\txtbox}[1]{\par\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{3pt}#1\vspace{3pt}}}\par}
+\newcommand{\Z}{\mathbb Z}\newcommand{\F}{\mathbb F}\newcommand{\ord}{\operatorname{ord}}
+\begin{document}
+{\sffamily\bfseries\color{navy}\fontsize{30}{32}\selectfont The general residue sieve theorem\par}
+{\sffamily\large How to recognize a factor, and how much it costs to expose one\par}
+{\small\color{muted}Dom the Developer\hfill 3 December 2026\par}\vspace{5pt}\hrule\vspace{5pt}
+Let a procedure generate finitely many residues from an integer \(N\). The residue sieve theorem gives an exact test of whether their divisibility information exposes a factor. It applies to arbitrary finite streams and nested lists, including the realized paths of adaptive procedures. A second result identifies the optimal width exponent of a specific power sieve on balanced inputs.
+
+\sub{Theorem 1. One gcd decides the entire stream}
+For every \(N\ge2\), a proper factor can be extracted by the following decoder if and only if some input \(t\) satisfies \(1<\gcd(t,N)<N\).
+\txtbox{Start with \(A=1\). Reduce each \(t\) modulo \(N\) to \(r\), skipping \(r=0\). Compute \(B=Ar\bmod N\). If \(B=0\), return \(\gcd(A,N)\) and its complementary quotient. Otherwise replace \(A\) by \(B\). At the end compute \(\gcd(A,N)\) and return a split exactly when it exceeds one.}
+\textit{Proof.} Immediately before a zero product both \(A\) and \(r\) are nonzero. An invertible \(A\) would imply \(r=0\), so \(1<\gcd(A,N)<N\). At least one retained term must have been a nonunit, since products of units are units. If the accumulator never reaches zero, it is a nonzero product, and it is invertible exactly when every retained term is invertible. Zero inputs have gcd \(N\) and cannot witness the criterion. This proves both directions for all moduli, including prime powers. The decoder uses one gcd, constant working storage in residues and at most one modular multiplication per retained term.\hfill\(\square\)
+
+\sub{The factor coordinates}
+For a product of distinct odd primes \(p<q\), a proper gcd is the prime dividing a term exclusively. From the factors set \(h=(p+q)/2\), \(d=(q-p)/2\). The green and orange points are \((h,d)\) and \((d,h)\). Their reflections give all four quadrants. They satisfy \(h^2-d^2=N\), \(h-d=p\) and \(h+d=q\). For example, a layer containing only 14 splits 77 by one gcd and yields \((9,2)\) and \((2,9)\). Requiring two nonzero residues with zero product would miss that layer.
+
+\sub{How much search remains}
+An integer block sieve supplies an unconditional generator at classical cost \(\widetilde O(N^{1/4})\). For ordinary powers of fresh uniform units on balanced semiprimes, the exponent \(1/4\) is also necessary in the total-width model on page 4. A public factored exponent gives a different complete and affordable test for the families classified on page 5.
+
+\newpage
+\sect{The information in a Boolean sieve}
+For squarefree \(N=\prod_{r\mid N,\ r\ {\rm prime}}r\), each prime receives the signature
+\[
+ s(r)=\big(\mathbf 1_{r\mid t_1},\ldots,\mathbf 1_{r\mid t_m}\big).
+\]
+The finest distinguishable classes for Boolean combinations of the supplied tests are exactly the equal-signature classes. The integer attached to an occupied string \(v\) is \(B_v=\prod_{s(r)=v}r\). Every Boolean expression is constant on equal signatures. Conversely the conjunction of the signed literals specified by \(v\) selects precisely that class. Generating another arithmetic residue adds a test and can refine the old classes.
+
+Start with block \(N\). For each test \(t\), replace each current block \(C\) by the children \(\gcd(C,t)\) and \(C/\gcd(C,t)\), dropping ones. Squarefreeness ensures that each prime occupies exactly one child. Induction gives precisely \(B_v\) after the final test. The algorithm costs at most \(mw\) gcds when \(w\) final signatures occur. All primes become separate when their signatures are pairwise distinct.
+
+\sub{One more measurement}
+For \(N=85,085=5\cdot7\cdot11\cdot13\cdot17\), use \(t_e=2^e-1\). Exponents \(4,6,10\) separate \(5,7,11\) and leave the single block \(221=13\cdot17\). Appending \(e=8\) splits this last block. The atoms describe why the first three measurements could never separate 13 and 17 by Boolean postprocessing.
+
+\sub{Collisions and higher dimensions}
+A list of labels \(x_i\) induces a partition of its indices modulo each hidden prime. The partitions differ exactly when some difference \(x_i-x_j\) yields a proper gcd. Discard duplicate labels modulo \(N\) and construct \(F(T)=\prod_i(T-x_i)\). Its derivative obeys
+\[
+ F'(x_i)=\prod_{j\ne i}(x_i-x_j)\pmod N .
+\]
+Multipoint evaluation gives all derivative values over \(\Z/N\Z\). A product tree descends from a nonunit product to a nonunit derivative, then to a nonunit difference in its row. Global deduplication makes the final difference nonzero modulo \(N\), even when every derivative vanishes. With \(s\) distinct labels the polynomial work costs \(O(M_R(s)\log s)\) ring operations with fast monic division, where \(M_R(s)\) is the multiplication cost. The implementation makes at most \(2+2\lceil\log_2s\rceil\) gcd calls [1].
+
+A full-vector partition discrepancy implies a discrepancy in some scalar coordinate. Scalar projections may also expose a factor when the full-vector partitions agree. Among 35,700 small comparisons, 16,495 admitted a full-vector witness and 12,739 additional comparisons exposed such an incidental scalar factor.
+
+\newpage
+\sect{A complete power sieve with sharp guarantees}
+Choose \(a\) uniformly among the units modulo \(N=pq\), \(2<p<q\). Write \(o_p,o_q\) for its local multiplicative orders. The test \(a^e-1\) separates the primes exactly when precisely one order divides \(e\). Equal orders give identical observations at every exponent. If the orders differ, the \textbf{first} separating positive exponent is \(\min(o_p,o_q)\). The larger order cannot divide the smaller, and no smaller positive exponent is divisible by either. Since \(o_p\le p-1<\sqrt N\), exponents through \(\lfloor\sqrt N\rfloor\) cover that first exponent.
+
+Let \(m=p-1,\ n=q-1,\ h=\gcd(m,n)\). CRT makes the two local components of a uniform unit independent and uniform. A cyclic group has \(\varphi(d)\) elements of order \(d\) for each divisor of its size. The full-window failure probability is therefore exactly
+\[
+ \Pr(o_p=o_q)=\frac{1}{mn}\sum_{d\mid h}\varphi(d)^2 .
+\]
+The result samples one unit for one fixed \(N\). No distribution on semiprimes appears in the guarantees below.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xcc@{}}\toprule
+Distinct odd primes \(p<q\) & Minimum success & Equality example\\\midrule
+All such products & \(3/4\) & \(15=3\cdot5\)\\
+\(N>15\) & \(5/6\) & \(21=3\cdot7\)\\
+\(N>15,\ q\le2p\) & \(31/36\) & \(91=7\cdot13\)\\
+\(q<2p-1\) & \(11/12\) & \(35=5\cdot7\)\\\bottomrule
+\end{tabularx}\end{center}
+
+\sub{Why the constants are sharp}
+Let \(m=hu,\ n=hv\) with \(u<v\), and put \(F(h)=h^{-2}\sum_{d\mid h}\varphi(d)^2\). Multiplicativity and summation over powers of a prime \(\ell\) give
+\[
+ F(h)=\prod_{\ell^t\parallel h}
+ \left(\frac{\ell-1}{\ell+1}+\frac{2}{(\ell+1)\ell^{2t}}\right).
+\]
+Each factor is at most one. Even \(h\) gives \(F(h)\le1/2\), and \(6\mid h\) strengthens this to \(F(h)\le(1/2)(5/9)=5/18\). Failure equals \(F(h)/(uv)\). Since \(uv\ge2\), the first bound follows. For \(uv=2\) the primes are \(h+1,2h+1\). Once \(h>2\), reducing both primes modulo three forces \(3\mid h\). Failure in that case is at most \(5/36\). All cases with \(uv\ge3\) give failure at most \(1/6\). Under \(q\le2p\), either \(u=1,v=2\), or \(u\ge2,v\ge3\). The strict condition \(q<2p-1\) excludes the former. These alternatives give the last two bounds. Substituting the four displayed prime pairs proves equality.
+\newpage
+\sect{The optimal width exponent for uniform powers}
+At width \(w\), generate \(2w\) power labels with exponent marks \(0,1,\ldots,w-1,w,2w,\ldots,w^2\). Every \(1\le e\le w^2\) is \(jw-i\) for \(0\le i<w\) and \(1\le j\le w\). Equality of two unit-power labels at a prime means that its local order divides the exponent difference. The collision sieve thus covers all exponents through \(w^2\).
+
+\sub{Theorem 2. Lower and upper bounds match in exponent}
+For balanced distinct primes \(p<q\le2p\), a plain, uniform-unit window of width \(w\) has success at most \(w^2 N^{-1/2+o(1)}\) as \(N\to\infty\). A cyclic group of order \(m\) places at most \(D\tau(m)\) of its elements at orders \(d\le D\): each of the at most \(\tau(m)\) eligible divisors contributes \(\varphi(d)\le D\). Both group sizes are of order \(\sqrt N\). The elementary divisor bound \(\tau(m)=m^{o(1)}\) therefore gives the estimate after summing both local proportions with \(D=w^2\). For completeness, fix \(\epsilon>0\). For primes \(\ell\ge2^{1/\epsilon}\), \(a+1\le 2^a\le\ell^{\epsilon a}\). Each smaller prime contributes at most \(\sup_{a\ge0}(a+1)/\ell^{\epsilon a}<\infty\) times \(\ell^{\epsilon a}\). Multiplication proves \(\tau(m)=O_\epsilon(m^\epsilon)\).
+
+If a width is chosen before each fresh independent unit and total width is at most \(W\) on every path, conditional union bounds give success at most \(N^{-1/2+o(1)}\sum_i w_i^2\) for fixed widths, and at most \(N^{-1/2+o(1)} W^2\) also for adaptive widths. Hence constant success needs \(W\ge N^{1/4-o(1)}\). One choice \(w=\lceil\sqrt{\lfloor\sqrt N\rfloor}\rceil\) reaches success at least \(31/36\) on balanced products above 15. This lower bound concerns the specified unprojected windows, their allowed exponents and their fresh uniform bases.
+
+\sub{Measuring the gap at 16,384 bits}
+For an optional public projection \(a\mapsto a^K\), put \(m'=m/\gcd(m,K)\), \(n'=n/\gcd(n,K)\), \(T=w^2\). Define \(A=\sum_{d\mid m',\,d\le T}\varphi(d)\), \(B=\sum_{d\mid n',\,d\le T}\varphi(d)\) and \(C=\sum_{d\mid\gcd(m',n'),\,d\le T}\varphi(d)^2\). The projected components are independent and uniform in their images. Counting the union of small orders and removing equal covered orders gives
+\[
+ \rho_{T,K}=(A n'+B m'-AB-C)/(m'n').
+\]
+On an ordinary 16,384-bit control with \(h=2\), the complete window misses with probability below \(2^{-16382}\). At \(w=1,024,\ K=1\), the exact success probability lies in \([2^{-8170},2^{-8169})\). For \(K=\mathrm{lcm}(1,\ldots,4096)\) its base-two logarithm has floor \(-8153\). These are label-assisted evaluations of a probability law. The online sieve sees only \(N\), its public parameters and its chosen base. Literal unit enumeration verified 192 small input/parameter combinations.
+
+\newpage
+\sect{An affordable complete family of exponents}
+Supply the prime factorization of a public integer \(L\ge1\) and consider every \(e\mid L\). This entire divisor lattice can be searched without enumerating its divisors. For a unit \(a\), the lattice exposes a factor if exactly one of \(o_p,o_q\) divides \(L\), or if both divide \(L\) and they differ. The other cases give identical local divisor signatures.
+
+\sub{Recovery by valuation}
+First compute \(a^L\bmod N\). If it differs from one, \(\gcd(a^L-1,N)\) decides the entire lattice, since an order that fails to divide \(L\) cannot divide any \(e\mid L\). If it equals one, both orders divide \(L\). For each \(\ell^v\parallel L\), the sequence
+\[
+  a^{L/\ell^j}\equiv1\pmod N,\qquad 0\le j\le v,
+\]
+is true through \(j=v-\max(v_\ell(o_p),v_\ell(o_q))\) and then false. Binary-search the boundary by equality alone. At the first false term its difference from one yields a proper gcd exactly when the valuations at \(\ell\) differ. The total search needs at most \(1+\sum_{\ell^v\parallel L}\lceil\log_2(v+1)\rceil\) modular powers, each costing \(O(\log L)\) modular multiplications. The bit length of \(L\) and cost of obtaining its factorization enter any end-to-end complexity claim. This mechanism refines classical order-based methods [3].
+
+\sub{Which families give useful coverage?}
+Put \(A=\gcd(m,L)\), \(B=\gcd(n,L)\), \(H=\gcd(A,B)\), where \(m=p-1,n=q-1\). For a uniform unit,
+\[
+ \rho_L=\frac{A}{m}+\frac{B}{n}-\frac{AB}{mn}
+          -\frac{1}{mn}\sum_{d\mid H}\varphi(d)^2 .
+\]
+Writing \(M=\max(A/m,B/n)\), one has \(M/2\le\rho_L\le2M\). The upper bound counts the union of covered local subgroups. If the smaller coverage fraction is at most \(1/2\), hitting the more likely side alone gives the lower bound. Otherwise both coverages equal one since each is a reciprocal integer. The full-window \(3/4\) theorem then applies. Consequently the success probability is at least inverse-polynomial in bit length exactly for families where \(\min(m/A,n/B)\) is polynomially bounded. Evaluating the formula presumes knowledge of the factors for auditing.
+
+\sub{Measurements}
+Five balanced Proth-product constructions from 511 through 8,190 bits had both local orders covered. For four fixed bases \(2,3,5,7\), the terminal gcd was \(N\) and the valuation search recovered a factor for every base on every input. At 8,190 bits, construction took 6.72 s and running all four bases took 2.79 s. The same menu missed all ten ordinary controls. A deliberately catalog-based test yielded a separate 44,910-bit unequal-factor example in 24.86 s. Its \(L\) had 1,360 bits and more than \(4.4\times10^{29}\) divisors. An exhaustive comparison checked 189,144 base and envelope instances on small products.
+
+\newpage
+\sect{Guaranteed search and observed one-sided recovery}
+Use integer labels in place of power labels. For \(w^2<N\), construct
+\[
+ B(T)=\prod_{i=0}^{w-1}(T-i),\qquad T=w,2w,\ldots,w^2 .
+\]
+The block products cover all integers from 1 through \(w^2\). A nonunit block contains a nonunit leaf, and every leaf is strictly between 0 and \(N\). This yields a proper factor if and only if the least prime divisor lies at most \(w^2\). For a composite \(N>4\), choosing \(w=\lceil\sqrt{\lfloor\sqrt N\rfloor}\rceil\) covers it. With fast polynomial arithmetic this is the classical Pollard--Strassen construction, with bit cost \(\widetilde O(N^{1/4})\) [2]. It supplies an unconditional deterministic generator and makes the exponential dependence on input bits explicit.
+
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+Product bits&Width \(w\)&Integers covered&Online seconds\\\midrule
+32&231&53,361&0.00251\\
+48&3,682&13,557,124&0.0437\\
+64&56,859&3,232,945,881&2.487\\
+72&237,248&56,286,613,504&12.244\\\bottomrule
+\end{tabular}\end{center}
+The table gives one generated input per width. At 72 bits the exact certificate gives \[3168138414521164122221=55991841533\cdot56582143537.\]
+
+\sub{What changes when one side is sufficient}
+In the frozen order-stream study, each base \(2,\ldots,64\) supplied \(a^r-1\) at the 97 prime exponents \(r\le512\). The four deliberately constructed balanced inputs of 571 through 3,907 bits each had two bases that already exposed a proper gcd individually. Each individual base had failed the stricter requirement of two nonzero residues with zero product. Among 66 previously frozen small inputs, one-sided extraction recovered two and the strict criterion recovered none. Both criteria missed 14 earlier ordinary quadratic-sieve inputs and the ten ordinary controls from 512 through 16,384 bits.
+
+Five fresh balanced Mersenne--Proth products through 19,378 bits had precisely one covered side across the full scanned stream. The single final gcd recovered all five. At the largest size the public bases \(8,9,25,100\) took 0.367 s. The verified base-8 residue exposing the Mersenne side was a nontrivial multiple of its prime. The Proth cofactor search took 30.90 s after presieving and independent primality checks took 0.371 s. A separate previously studied 166,258-bit repunit product split with base 2 alone in 3.495 s and base 10 alone in 8.153 s on their original 6,542 terms each. All these large products deliberately favor the local-order probe.
+\newpage
+\sect{A public projection adapted to the input}
+The quantity \(h=\gcd(p-1,q-1)\) in the probability formula depends on the hidden factors. Nevertheless the public exponent \(N-1\) acts on both prime fields exactly as required to remove this common part of their image sizes. This gives an algorithm whose stopping width depends on \(h\) without computing it.
+
+\sub{The projected local groups have coprime sizes}
+With \(m=hu,\ n=hv\), one has \(\gcd(u,v)=1\). Reduction of \(N-1=pq-1\) modulo \(p-1\) gives \(q-1\), and reduction modulo \(q-1\) gives \(p-1\). Hence
+\[
+ \gcd(N-1,p-1)=h=\gcd(N-1,q-1).
+\]
+In a cyclic group of order \(m\), raising to a fixed exponent \(E\) has image size \(m/\gcd(m,E)\). For a uniform unit \(a\), the value \(z=a^{N-1}\bmod N\) therefore has independent local components uniform in groups of sizes \(u,v\). Their orders are coprime. If the two orders are equal, they must both be one and \(z=1\bmod N\).
+
+\sub{A width selected without the factors}
+Draw units until \(z\ne1\), checking the gcd when sampling so that an accidental factor is returned at once. A unit gives \(z=1\) with probability \(1/(uv)\le1/2\). For the accepted value of \(z\), try widths \(1,2,4,8,\ldots\), reusing that same base. The two local orders certainly differ, and the smaller is at most \(u\) because the order on the \(p\)-side divides \(u\). By width \(w\ge\sqrt{u}\) the exponent difference cover therefore separates the primes. Geometric growth bounds the sum of the widths by \(O(\sqrt{u})\).
+
+Using fast polynomial evaluation, the expected modular-arithmetic cost is
+\[
+ O(\log N)+\widetilde O\!\left(\sqrt{\frac{p-1}{\gcd(p-1,q-1)}}\right)
+\]
+up to the cost of unit sampling and its gcds. The first term is the expected powering cost before a nonidentity image appears. Conversion to bit complexity charges the cost of arithmetic on residues modulo \(N\). If \((p-1)/h\) is polynomial in the input bit length, the construction has expected polynomial bit cost on that family. If \(h\) is small, it retains essentially the quarter-power search scale on balanced products.
+
+\sub{An 8,873-bit test with a large common odd prime}
+Take \(r=2^{2203}-1\) and select certified primes whose predecessors are \(20577\,r\,2^{2219}\) and \(24333\,r\,2^{2219}\). The image groups have sizes \(u=6859,\ v=8111\). Searching from \(N\) alone reached a verified factor at width 128 in 2.047 s. Prime construction took 32.671 s. The same projected search missed all ten ordinary controls at widths 16 and 128.
+
+For one uniform unit, an identity test at an exponent coprime to \(r\) can hit only a local order coprime to \(r\). Here \(r\) divides both group sizes exactly once, so even the union of every such identity test has hit probability at most \(2/r-1/r^2\). This comparison concerns individual exponent tests on the same base. Arbitrary differences of exponents can introduce \(r\). The projection uses \(N-1\), which contains the missing prime automatically.
+
+\newpage
+\sect{Formal scope and paths forward}
+\sub{What a uniform general algorithm would require}
+Let \(s(N)\) be the probability that a public random generator outputs any separating residue. For independent fresh layers the failure probability after \(t\) trials is \((1-s(N))^t\). For an adaptive schedule, let \(h_i\) be the conditional hit probability at stage \(i\) given prior misses. Exact miss probability is \(\prod_i(1-h_i)\) whenever the conditioning event has positive probability.
+
+If each trial costs polynomially many bit operations and \(s(N)\ge1/P(b)\) for a fixed polynomial \(P\), uniformly on \(b\)-bit semiprimes, at most \(P(b)\) trials are expected. Every claimed split can be verified by multiplication. Conversely a Las Vegas factorer of uniformly polynomial expected cost can be cut off at twice its bound, giving success at least \(1/2\) by Markov's inequality. Emitting the verified factor yields a separating residue. This equivalence leaves open the construction of a general inexpensive generator with the required success rate.
+
+Arbitrary generator programs also resist complete automatic classification. On inputs \(N=3q\) with prime \(q>3\), simulate a fixed machine for \(\operatorname{bits}(N)\) steps. Output 3 if it halts and 1 otherwise. This polynomial-time generator ever succeeds on the family exactly when that machine halts. Reversing the outputs makes universal success equivalent to nonhalting.
+
+\sub{Lean statements and tests}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.83in}>{\raggedright\arraybackslash}X@{}}\toprule
+Module & Formal statement\\\midrule
+\code{Separator.lean}&Arbitrary-modulus stream and tree decoding, proper gcd versus exclusive local divisibility for semiprimes, and tree depth bound.\\
+\code{SignatureAtoms.lean}&Boolean definability and equal signatures, gcd observations, and the prime-membership rule for squarefree buckets.\\
+\code{DifferenceCover.lean}&Cover of every positive difference through \(w^2\), mark bounds and the distinguishing pair of integer exponents.\\
+\code{OrderWindow.lean}, \code{OrderStrict.lean}&Earliest separating period, counting inequality and the strict two-sided period criterion.\\
+\code{ProjectedOrders.lean}&Predecessor gcd, coprime image sizes and exclusion of equal nontrivial projected periods.\\
+\code{DivisorSieve.lean}&Criterion for local-period separation over all divisors of \(L\), its power-test formulation under local-order hypotheses, and finite examples.\\\bottomrule
+\end{tabularx}
+Lean checked the cyclic order census and its CRT transport in \code{OrderGroups.lean}. At most one quarter of the units modulo \(pq\) miss the complete window. Pages 3--4 give written proofs of all probability constants and the window lower bound. A census checked 300 prime pairs, including 9,428 literal unit scans. The Boolean code checked 65,536 two-test combinations and the stream verifier checked 112,847 further cases.
+
+\sub{References and reproduction}
+{\small
+[1] FLINT. \emph{Multipoint evaluation and interpolation}. \href{https://flintlib.org/doc/algorithms/polynomials/subproduct-tree.html}{Algorithm documentation}.\par
+[2] E. Costa and D. Harvey. \emph{Faster deterministic integer factorization}. Mathematics of Computation 83 (2014). \href{https://arxiv.org/abs/1201.2116}{Preprint and publication details}.\par
+[3] A. Menezes, P. van Oorschot and S. Vanstone. \emph{Handbook of Applied Cryptography}, Chapter 3, Algorithm 3.14. \href{https://cacr.uwaterloo.ca/hac/about/chap3.pdf}{Chapter text}.\par}
+
+\end{document}

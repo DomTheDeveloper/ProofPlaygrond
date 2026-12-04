@@ -6,6 +6,7 @@ The [main RSA papers](../main/) now collect seven principal results under `probl
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| [The general residue sieve theorem](general-residue-sieve/) | [Paper](general-residue-sieve/paper.pdf) · [Addendum](general-residue-sieve/addendum.pdf) | [Lean proof scope](general-residue-sieve/lean/FORMAL.md) · [Code and controls](general-residue-sieve/research/README.md) |
 | [Constructive sieves for first-checkpoint factor recovery](constructive-sieves/) | [PDF](constructive-sieves/paper.pdf) · [TeX](constructive-sieves/paper.tex) | [Lean audit](../lean/projects/antiprime-probability/ConstructiveSieveAudit.lean) · [Python solvers and controls](constructive-sieves/README.md) |
 | [Selecting a multiplier from a semiprime](weight-selection/) | [PDF](weight-selection/paper.pdf) · [TeX](weight-selection/paper.tex) | [Lean audit](../lean/projects/antiprime-probability/WeightSelectionAudit.lean) · [Python selectors and controls](weight-selection/README.md) |
 | [Public candidate covers for semiprime factor recovery](public-factor-covers/) | [PDF](public-factor-covers/paper.pdf) · [TeX](public-factor-covers/paper.tex) | [Lean audit](../lean/projects/antiprime-probability/PublicCoverAudit.lean) · [Product-only searches and controls](public-factor-covers/README.md) |
