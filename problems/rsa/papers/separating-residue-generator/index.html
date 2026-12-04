@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generating a separating residue from the product · Dom the Developer</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 1.05rem/1.55 system-ui, sans-serif; max-width: 46rem; margin: 2.5rem auto; padding: 0 1.2rem; }
+    h1, h2 { line-height: 1.16; }
+    h2 { margin-top: 1.5rem; }
+    a { text-underline-offset: .15em; }
+  </style>
+</head>
+<body>
+  <nav><a href="../../">RSA, factorization and cryptography</a></nav>
+  <main>
+    <h1>Generating a separating residue from the product</h1>
+    <p><a href="https://domthedeveloper.com/">Dom the Developer</a> · <time datetime="2026-12-03">3 December 2026</time></p>
+    <p>Given only an integer <i>N</i> ≥ 2, the complete generator either identifies a prime or returns a residue whose gcd with <i>N</i> is a proper divisor. For example, it produces 99 from 319, giving gcd(319, 99) = 11 and the complementary factor 29.</p>
+    <p><a href="paper.pdf">Paper (PDF)</a> · <a href="paper.tex">LaTeX</a> · <a href="paper.md">Markdown</a> · <a href="residue_generator.zip">Download the original research package</a></p>
+    <h2>How many weighted sums cover the balanced hyperbola?</h2>
+    <p>The Farey-cell generator searches balanced factor pairs with one fewer logarithmic factor in the mark count. Four fresh 64-bit products took a median of 0.293 seconds, compared with 2.407 seconds for the earlier implementation. A matching geometric lower bound specifies which coverage requirement forces fifth-root growth.</p>
+    <p><a href="addendum.pdf">Read the addendum (PDF)</a> · <a href="addendum.tex">TeX</a> · <a href="weighted_cover.zip">Download the updated generator</a> · <a href="research/COVER_BENCHMARKS.md">Benchmark records</a></p>
+    <h2>Complete and bounded searches</h2>
+    <p>The complete algorithm adapts Harvey’s fifth-root search. It returned a proper divisor for each of the 17,737 composites through 20,000. A separate signed projection split a constructed 8,192-bit product in 0.832 seconds. All nine ordinary controls at 512 through 8,192 bits missed at the same width cap of 256.</p>
+    <p><a href="research/README.md">Run the generators</a> · <a href="lean/README.md">Lean proof guide</a> · <a href="research/complete_results.json">Complete test results</a> · <a href="research/smooth_results.json">Signed projection results</a></p>
+  </main>
+</body>
+</html>
