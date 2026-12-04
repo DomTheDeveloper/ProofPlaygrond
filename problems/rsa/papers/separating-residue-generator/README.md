@@ -10,7 +10,7 @@ Given an integer $N\ge 2$, the deterministic generator returns a primality decis
 
 The Farey-first generator covers all balanced prime pairs with $O(N^{1/5})$ explicit baby and giant marks. It falls back to the earlier complete search when needed. A corresponding lower bound applies to covering a positive fraction of the **real** balanced hyperbola in the weighted-sum bin model. On four fresh 64-bit balanced products, the ratio of median runtimes was 8.21 in favor of the Farey search. On the earlier 72-bit product it generated 3,794 giant marks compared with 213,380.
 
-[Addendum (PDF)](addendum.pdf) · [TeX](addendum.tex) · [Markdown](addendum.md) · [Download the updated generator](weighted_cover.zip) · [Farey cell implementation](research/farey_generator.py) · [Complete benchmark record](research/COVER_BENCHMARKS.md)
+[Addendum (PDF)](addendum.pdf) · [TeX](addendum.tex) · [Markdown](addendum.md) · [Download the updated generator](weighted_cover.zip) · [Farey cell implementation](research/farey_generator.py) · [Checked endpoint identities](lean/FareyCells.lean) · [Complete benchmark record](research/COVER_BENCHMARKS.md)
 
 ## Reproduce the results
 
