@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Dom the Developer"><title>Finitely many predecessors at fixed two-adic valuation and bounded odd rank</title><style>
+body{max-width:46rem;margin:2rem auto;padding:0 1.2rem;color:#20272c;background:white;font:1.05rem/1.47 Georgia,serif}h1{font-size:1.85rem;line-height:1.12;margin-bottom:.3rem}.author{margin-top:.3rem}li{padding-left:.25rem}ul{padding-left:1.4rem}a{color:#204d70}math[display=block]{margin:.65em 0}nav{font: .9rem sans-serif}footer{border-top:1px solid #aaa;padding-top:.6rem}@page{size:letter;margin:.68in .78in}@media print{body{margin:0;padding:0;max-width:none;font:11.2pt/1.40 Georgia,serif}h1{font-size:21pt}nav{display:none}a{color:inherit}footer{font-size:9.5pt}}</style></head><body><nav><a href="../">Proof catalogue</a> · <a href="general-preimages.pdf">PDF</a> · <a href="general-preimages.tex">TeX</a> · <a href="../lean/GeneralPreimages.lean">Lean proof</a> · <a href="../verification.json">Verification record</a></nav><main><h1>Finitely many predecessors at fixed two-adic valuation and bounded odd rank</h1><p class="author">Dom the Developer</p><ul>
+<li><p><strong>Statement.</strong> Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F(0)=0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(x)=\max(0,4x+1-\sigma(2x))</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+sums the positive divisors. Fix integers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y&gt;2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>r</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a,r\ge0</annotation></semantics></math>.
+Only finitely many
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+satisfy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">F(x)=y</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">v_2(x)=a</annotation></semantics></math>,
+and have at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+distinct odd prime factors. Their exponents are arbitrary.</p></li>
+<li><p><strong>Normalize.</strong> If the set were infinite, take an
+increasing sequence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msup><mn>2</mn><mi>a</mi></msup><mi>N</mi></mrow><annotation encoding="application/x-tex">x=2^aN</annotation></semantics></math>
+in it. Pass to a subsequence on which the number of odd primes is
+constant, and index them in increasing order. Put
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msup><mn>2</mn><mrow><mi>a</mi><mo>+</mo><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">K=2^{a+2}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">M=K-1</annotation></semantics></math>.
+Multiplicativity of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+and positivity of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+give
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mfrac><mrow><mi>y</mi><mo>−</mo><mn>1</mn></mrow><mi>N</mi></mfrac><mo>+</mo><mi>M</mi><munder><mo>∏</mo><mrow><msup><mi>p</mi><mi>e</mi></msup><mo>∥</mo><mi>N</mi></mrow></munder><mfrac><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>p</mi><mi>e</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msup><mi>p</mi><mi>e</mi></msup></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>p</mi><mi>e</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msup><mi>p</mi><mi>e</mi></msup></mfrac><mo>=</mo><mfrac><mrow><mi>p</mi><mo>−</mo><msup><mi>p</mi><mrow><mi>−</mi><mi>e</mi></mrow></msup></mrow><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">K=\frac{y-1}{N}+M\prod_{p^e\parallel N}\frac{\sigma(p^e)}{p^e},
+ \qquad \frac{\sigma(p^e)}{p^e}=\frac{p-p^{-e}}{p-1}.</annotation></semantics></math></p></li>
+<li><p><strong>Take limits.</strong> For each of the finitely many prime
+coordinates, pass to a subsequence where the prime is constant or tends
+to infinity. For each constant prime do the same for its exponent. These
+choices can be made successively since an integer sequence has a
+constant subsequence or a subsequence tending to infinity. A growing
+prime contributes limit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+since its ratio lies between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1+1/(p-1)</annotation></semantics></math>.
+A fixed prime
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+with fixed exponent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+contributes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>p</mi><mi>e</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msup><mi>p</mi><mi>e</mi></msup></mrow><annotation encoding="application/x-tex">\sigma(p^e)/p^e</annotation></semantics></math>.
+A fixed prime
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+whose exponent grows contributes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p/(p-1)</annotation></semantics></math>.
+Write the product of these limits as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">A/B</annotation></semantics></math>
+using the displayed numerators and denominators, without cancellation.
+Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">N\to\infty</annotation></semantics></math>,
+we have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>=</mo><mi>M</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">KB=MA</annotation></semantics></math>.</p></li>
+<li><p><strong>Exclude a growing exponent at a fixed prime.</strong>
+Take the largest such prime
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.
+It divides
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.
+It divides neither
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>,
+a power of two, nor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>.
+Indeed the nontrivial denominators in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+are powers of fixed primes distinct from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+with constant exponents, or numbers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p-1</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p\le q</annotation></semantics></math>.
+This contradicts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>B</mi><mo>=</mo><mi>M</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">KB=MA</annotation></semantics></math>.</p></li>
+<li><p><strong>Finish.</strong> The remaining factors are constant or
+have limit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>.
+Every actual factor is at least its limit. Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>N</mi><mo>≥</mo><mi>M</mi><mi>A</mi><mi>/</mi><mi>B</mi><mo>=</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">M\sigma(N)/N\ge MA/B=K</annotation></semantics></math>
+along the subsequence. The positive term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">(y-1)/N</annotation></semantics></math>
+in the normalized identity gives the contradiction.</p></li>
+</ul><footer>
+<p>Sequence by Kevin L. Schwartz and Christian N. K. Anderson (<a
+href="https://oeis.org/A362684">OEIS A362684</a>). The proof extends the
+<a
+href="https://github.com/DomTheDeveloper/math/pull/333">square-odd-part
+theorem</a> and uses the bounded-rank argument of H. N. Shapiro as
+presented by <a
+href="https://www.pollack-math.net/dickson-fixed.pdf">Paul Pollack</a>.
+Proof and Lean formalization by Dom the Developer.</p>
+</footer></main></body></html>
