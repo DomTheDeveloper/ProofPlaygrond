@@ -6,6 +6,7 @@ The [main RSA papers](../main/) now collect seven principal results under `probl
 
 | Paper | Formats | Reproducibility |
 | --- | --- | --- |
+| [Ranked interval covers for semiprime factor recovery](ranked-factor-covers/) | [PDF](ranked-factor-covers/paper.pdf) · [TeX](ranked-factor-covers/paper.tex) | [Lean audit](../lean/projects/antiprime-probability/RankedCoverAudit.lean) · [Solver and controls](ranked-factor-covers/README.md) |
 | [Constructive sieves for first-checkpoint factor recovery](constructive-sieves/) | [PDF](constructive-sieves/paper.pdf) · [TeX](constructive-sieves/paper.tex) | [Lean audit](../lean/projects/antiprime-probability/ConstructiveSieveAudit.lean) · [Python solvers and controls](constructive-sieves/README.md) |
 | [Selecting a multiplier from a semiprime](weight-selection/) | [PDF](weight-selection/paper.pdf) · [TeX](weight-selection/paper.tex) | [Lean audit](../lean/projects/antiprime-probability/WeightSelectionAudit.lean) · [Python selectors and controls](weight-selection/README.md) |
 | [Public candidate covers for semiprime factor recovery](public-factor-covers/) | [PDF](public-factor-covers/paper.pdf) · [TeX](public-factor-covers/paper.tex) | [Lean audit](../lean/projects/antiprime-probability/PublicCoverAudit.lean) · [Product-only searches and controls](public-factor-covers/README.md) |

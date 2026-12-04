@@ -1,0 +1,527 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Ranked interval covers for semiprime factor recovery},pdfauthor={Dom the Developer}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\softO}{\widetilde{O}}
+\setlength{\emergencystretch}{2em}
+\title{Ranked interval covers for semiprime factor recovery}
+\author{Dom the Developer}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An ordered list of integer predictions for a divisor of $N$ defines a deterministic search. A prediction of rank $i$ at distance $d$ from a positive multiple of the smaller prime earns a search budget of $\max(i,\lceil\sqrt{id}\rceil)$. The algorithm needs neither the successful rank nor its error. It merges intervals, covers them with a common list of row offsets, and tests their column products by multipoint evaluation modulo $N$. An initial prediction of $1$ gives unconditional recovery of every semiprime. We establish the sharp worst-case size of the covering lists and exhibit a family of balanced products on which the fourth prediction gives a $\softO(N^{3/16})$ bound. For almost all prime pairs in a specified balanced range, the default ranked search requires fourth-root work up to logarithmic factors. We bound the number of ratio lists required for early recovery and construct a family attaining that bound to within logarithmic factors. Lean proofs cover finite search and factor reconstruction.
+\end{abstract}
+\section{A search budget for ranked predictions}
+Let $N=pq$ with primes $2\le q\le p$, let $U=\lfloor\sqrt N\rfloor$, and put $k=\lfloor\log_2N\rfloor+1$. A predictor returns a nonnegative integer $c_i(N)$ from $N$ and a rank $i\ge1$. Fix $c_1(N)=1$. The predictor used below needs only integer arithmetic. In general its evaluation cost must be charged.
+
+For a positive budget $B$, examine ranks $1$ through $B$ with radii $r_i=\lfloor B^2/i\rfloor$. Retain the integer intervals
+\[
+ I_i=[c_i(N)-r_i,c_i(N)+r_i]\cap[1,U]\cap\mathbb Z .
+\]
+Write $P_B=|\bigcup_{i\le B} I_i|$. Empty intersections contribute zero. Rank one ensures $P_B\ge1$.
+\begin{theorem}[Constructive recovery]\label{thm:rank}
+Define the error against all eligible multiples and the resulting budget by
+\[
+ d_i^*=\min_{1\le h\le\lfloor U/q\rfloor}|hq-c_i(N)|,\qquad
+ T=\min_{i\ge1}\max\{i,\lceil\sqrt{i d_i^*}\rceil\}.
+\]
+The algorithm in Sections~\ref{sec:tiles}--\ref{sec:recovery} returns $(p,q)$ by a dyadic budget $B<2T$. Across all stages it uses $O(T\sqrt{\log(2T)})$ row and column entries. If each prediction takes $\operatorname{poly}(k,\log(2i))$ bit operations, the total bit cost is $\softO(T)\operatorname{poly}(k)$. Always
+\[
+ T\le\max\{1,\lceil\sqrt{q-1}\rceil\}\le\lceil N^{1/4}\rceil .
+\]
+\end{theorem}
+The algorithm takes $N$ alone. The quantity $T$ certifies an upper bound after the fact. A padded block can succeed earlier by meeting a multiple outside the requested intervals. Taking $h=1$ recovers the bound for distance to $q$ itself. Rank one recovers the classical fourth-root exponent of Pollard--Strassen block search~\cite{costa}. Harvey and Hittmeir give an unconditional fifth-root bound for general factorisation~\cite{hh}. Here the question is how cheaply a single search can accommodate different prediction errors.
+
+\section{One polynomial for a union of intervals}\label{sec:tiles}
+Sort the intervals by left endpoint and merge overlaps and adjacent intervals. Let the resulting $h\le B$ disjoint runs have total length $P=P_B$. Take $w=\lceil\sqrt P\rceil$ and row offsets $A=\{0,\ldots,w-1\}$. Since $1\le P\le U$, we have $1\le w\le U$. For each run $[L,H]$, take column indices from $\lfloor(L-1)/w\rfloor$ through $\lfloor(H-1)/w\rfloor$, inclusive. The column start for index $j$ is
+\[
+                     s_j=\min(1+jw,U+1-w).
+\]
+Merge the ranges of column indices before enumeration and retain each resulting start once in a list $D$. This avoids iterating over all $P$ integer positions.
+\begin{lemma}[Coverage and size]\label{lem:cover}
+The sumset $A+D$ contains the requested union and lies in $[1,U]$. Its number of starts satisfies $|D|\le P/w+2h$, and $|A|+|D|\le 2\sqrt P+2h+1$.
+\end{lemma}
+\begin{proof}
+For $x$ in a run take $j=\lfloor(x-1)/w\rfloor$. The tile $[1+jw,(j+1)w]$ contains $x$. If its right end exceeds $U$, slide it left to end at $U$. Its new left end is at most $x$, so $0\le x-s_j<w$. Every resulting tile lies in $[1,U]$. A run of length $\ell$ meets at most $\ell/w+2$ grid tiles, by subtracting its endpoint quotients. Sum over runs, use distinctness, and apply $w<\sqrt P+1$ and $P/w\le\sqrt P$.
+\end{proof}
+Over $R=\mathbb Z/N\mathbb Z$ construct
+\[
+                     F(X)=\prod_{a\in A}(X+a).
+\]
+A product tree forms $F$. A tree of monic divisors $X-s$ for $s\in D$ evaluates $F$ at every column start via remainders. Monicity permits these divisions over $R$. The identity $F(s)\equiv\prod_{a\in A}(s+a)\pmod N$ holds at each leaf. With fast polynomial multiplication this takes $\softO(|A|+|D|)\operatorname{poly}(k)$ bit operations and bits of working storage. The C++ implementation uses integer coefficient packing and GMP multiplication. The theoretical bound assumes quasi-linear integer multiplication.
+
+\section{Extracting the ordered factors}\label{sec:recovery}
+Compute $g=\gcd(N,F(s))$ for each column. If $g=1$, continue. If $1<g<N$, return it. If $g=N$, inspect the $w$ cells of that column individually. Some prime dividing $N$ divides a cell. Every cell lies in $[1,U]$ and $U<N$, so that cell has a proper nonunit gcd. This also handles repeated prime factors. At most $w$ additional gcds suffice over the whole run. Division and sorting a proper divisor and its complementary divisor give $(p,q)$.
+
+In fact a stage succeeds precisely when $q$ divides an element of $A+D$. For $p>q$ every cell lies below $p$; for $p=q$ only the one prime can divide the product. Either way a column product is a nonunit exactly when one of its cells is a multiple of $q$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:rank}]
+Start at $B=1$ and double after a miss. Given $i$, the conditions $i\le B$ and $id_i^*\le B^2$ put at least one eligible multiple $hq$ in $I_i$. The least dyadic budget at least $T$ satisfies $T\le B<2T$ and meets these two conditions for a minimizing rank. Lemma~\ref{lem:cover} supplies the cell. Rank one has $d_1^*=q-1$, giving the universal bound. When $B^2\ge U-1$, the entire interval $[1,U]$ is covered and the search may stop. The first exponent sufficient for this full coverage by rank one is $J=0$ for $U\le2$ and $J=1+\lfloor\log_2\lfloor\sqrt{U-2}\rfloor\rfloor$ otherwise, since $(2^j)^2\ge U-1$ is equivalent to $2^j>\lfloor\sqrt{U-2}\rfloor$ when $U>2$.
+
+The sum of interval lengths before merging is at most $2B^2 H_B+B$, where $H_B=\sum_{i=1}^B 1/i$. The lemma gives per-stage side cost $O(B\sqrt{\log(2B)})$. Summing geometrically proves the total. Sorting intervals and ranges of indices needs $O(B\log(2B))$ comparisons. Enumerating the merged index ranges takes $O(|D|+B)$ steps. Adding predictor evaluation, gcds, and polynomial evaluation proves the time bound.
+\end{proof}
+\paragraph{Cost accounting.}
+There is no input-independent search index, so its build time and storage are zero. Per input and per stage, setup consists of predictor evaluation and the interval and column construction. The online algebraic cost is the polynomial evaluation and gcd scan above. Final verification uses a division and a multiplication of $O(k)$-bit integers together with proper-divisor checks. Peak storage is $\softO(B+\sqrt{P_B})\operatorname{poly}(k)$ bits for the default predictor and arithmetic trees. These bounds include the first answer and assume no reuse across inputs. An expensive predictor adds its own setup cost and memory.
+
+\section{Explicit centers and a complete small example}
+Take $c_1=1$, $c_2=\lfloor\sqrt N\rfloor$, and $c_3=\lfloor\sqrt{N/2}\rfloor$. For $i\ge4$ set $j=i-3$, $a=2^{1+\lfloor\log_2j\rfloor}$, $b=2j+1$, and
+\[
+                          c_i=\left\lfloor\sqrt{aN/b}\right\rfloor .
+\]
+These centers correspond to trial ratios $p/q$ in the order $1,2,3/2,5/4,7/4,9/8,\ldots$ after the initial center $1$. Each center costs $\operatorname{poly}(k,\log(2i))$ bit operations. Taking the integer quotient before the integer square root gives the displayed floor exactly.
+
+For $N=14\,453$ the first four centers are $1,120,85,98$. Direct evaluation gives the following stages.
+\begin{center}
+\begin{tabular}{rrrrrl}
+\toprule
+$B$ & $P_B$ & $w$ & $|D|$ & $w|D|$ & First nonunit cell by column order \\
+\midrule
+1 & 2  & 2 & 1  & 2  & none\\
+2 & 8  & 3 & 3  & 9  & none\\
+4 & 46 & 7 & 10 & 70 & $92+5=97$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The column starting at $92$ has $\gcd(F(92),14\,453)=97$. Direct division yields $149$, and $97\cdot149=14\,453$. The fourth center errs by one. Its rank fixes its first eligible stage even though $4\cdot1<4^2$.
+
+\section{The sharp cost of a rank--distance stage}
+\label{sec:rank-lower}
+Fix an integer $B\ge1$. We first work on the whole integer line, without
+clipping at a search boundary. For arbitrary integer centers $c_1,\ldots,c_B$, put
+$r_i=\lfloor B^2/i\rfloor$, $I_i=[c_i-r_i,c_i+r_i]\cap\mathbb Z$,
+$S=\bigcup_{i=1}^B I_i$, and $L=|S|$. The total width before overlaps is
+\[
+ W=\sum_{i=1}^B(2r_i+1)=2B^2 H_B+O(B),\qquad
+ H_B=\sum_{i=1}^B\frac1i .
+\]
+In fact $|W-2B^2H_B|\le B$, since $|2\lfloor x\rfloor+1-2x|\le1$.
+A rectangle is the sum $A+D$ of two finite lists of integers. For a
+family of rectangles its side cost is $C=\sum_j(|A_j|+|D_j|)$ and its
+area is $P=\sum_j |A_j||D_j|$. These quantities count list entries and
+pairs, respectively. The time to test a represented set depends on the
+available test operation.
+
+\paragraph{Lower bound.}
+For every rectangle family whose union contains $S$,
+\[
+                   L\le P\le C^2/4.
+\]
+The first inequality follows by counting pairs. For the second use
+$2\sqrt{|A_j||D_j|}\le |A_j|+|D_j|$, sum in $j$, and square. The
+inequalities permit repeated entries, overlapping rectangles and arbitrary
+extra covered points. Centers $c_i=(2B^2+2)i$ have disjoint intervals
+with a positive gap, so $L=W$. Thus a single rectangle and any collection
+of rectangles must both pay side cost at least $2\sqrt W$ on some input.
+
+\paragraph{One rectangle with padding.}
+Take $A=\{0,\ldots,b-1\}$ for an integer $b\ge1$.
+For each interval of length $\ell_i=2r_i+1$ add to $D$ the starts of
+$\lceil\ell_i/b\rceil$ consecutive blocks of length $b$. This covers
+$S$, with $C\le b+W/b+B$ and $P\le W+Bb$. Taking
+$b=\lceil\sqrt W\rceil$ gives $C\le2\sqrt W+B+1$. The trailing parts
+of the final blocks may extend beyond the requested union.
+
+\paragraph{Two rectangles with exact coverage.}
+Merge overlapping or adjacent intervals into runs. This takes
+$O(B\log(2B))$ comparisons by sorting endpoints and sweeping them.
+Let $s=2B+1$ and $b=\lceil\sqrt L\rceil$. Every run has length at
+least $s$. Use one consecutive row of length $b$ for runs with length
+$\ell\ge b$, and another of length $s$ for the remaining runs.
+Omit an unused row. To tile a run $[u,u+\ell-1]$ with row length
+$t\le\ell$, place $\lfloor\ell/t\rfloor$ consecutive full blocks from
+$u$. If $t\nmid\ell$, add the block with start $u+\ell-t$. The final
+block overlaps its predecessor while staying within the run. Each
+component uses exactly $\lceil\ell/t\rceil$ blocks. The resulting
+union equals $S$.
+
+Writing $L_{<b}$ for the total length of the short merged runs, this
+construction has
+\[
+ C\le b+s+L/b+L_{<b}/s+B .
+\]
+Every original interval contributing to $L_{<b}$ has $\ell_i<b$.
+Since $\ell_i>2B^2/i-1$, these indices satisfy $i>2B^2/(b+1)$. Summing
+$2B^2/i+1$ over this tail by integral comparison gives
+\[
+ L_{<b}=O\!\left(B^2\bigl[1+\log(2+b/B)\bigr]\right).
+\]
+For $b\le s$ the short group is empty. In all cases $L\ge2B^2+1$, and hence
+\[
+ 2\sqrt L\ \le\ C_{\min}(S)\ \le\
+ 2\sqrt L+O\!\left(B\,[1+\log(2+\sqrt L/B)]\right)=O(\sqrt L).
+\]
+Here $C_{\min}$ is the least side cost for exact coverage; the upper
+bound uses at most two rectangles. When $L/B^2\to\infty$ the error is
+$o(\sqrt L)$. In particular, the worst-case minimum has the sharp
+asymptotic $2\sqrt W\,(1+o(1))\sim2\sqrt2\,B\sqrt{\log B}$. This also
+follows uniformly by bounding the additive error at $L=W$.
+For separated centers the two-rectangle area is $W+O(B^2)$. Indeed, at most
+$2B^2/(b-1)$ intervals have length at least $b$, and all other
+intervals waste fewer than $s$ paired entries each.
+
+A single consecutive row required to cover the union \emph{exactly}
+has a larger worst-case cost. In the separated configuration no individual
+block can cross the gap between runs. Covering the shortest interval
+therefore forces its row length to be at most $2B+1$ and its number of
+blocks to be at least $W/(2B+1)$. A row of length $2B+1$ gives the
+matching $O(B\log(2B))$ bound by the flush-right construction. The stronger bound uses the consecutive-row hypothesis.
+
+\paragraph{Finite ambient domains.}
+If the search is restricted to $[1,V]\cap\mathbb Z$ with $V\ge1$,
+intersect each interval with that domain. The maximum possible union size
+is now $\min(V,W)$. To attain it, first lay the original intervals
+end to end starting at $1$. Move every center exceeding $V$ back to
+$V$. This preserves coverage of every point in $[1,\min(V,W)]$,
+since moving an outlying center to the right endpoint can only shorten
+its distance to any point in the domain. Consequently $2\sqrt{\min(V,W)}$
+is a worst-case side-cost lower bound on this finite domain. The
+two-row exact theorem above uses the original, untruncated widths.
+For the bounded padded construction let $L$ be the clipped union size,
+$m$ its number of merged runs and $b=\lceil\sqrt L\rceil\le V$.
+Use all width-$b$ tiles on the grid starting at $1$ that meet a run.
+Move the last tile left if needed to end at $V$. A run of length $h$
+meets at most $h/b+2$ grid tiles, since only the first and the last
+may be partial. Taking distinct tiles gives
+\[
+              C\le 2\sqrt L+2m+1,\qquad P\le L+2mb .
+\]
+Extra represented integers stay within the domain.
+
+\paragraph{Rank and distance.}
+If an integer is at distance $d$ from $c_i$, the least stage guaranteed
+by that witness is $B_* =\max\{i,\lceil\sqrt{id}\rceil\}$. This includes
+$d=0$. Doubling integer stages stops at a stage less than $2B_*$, and
+summing the costs of the stages gives $O(B_*\sqrt{\log(2B_*)})$ list
+entries when padding is permitted. Other ranks can cover the same
+integer earlier. In a model with only individual membership queries,
+certifying absence over a union of size $L$ can require all $L$ queries.
+\section{A family at every sufficiently large bit width}\label{sec:family}
+The fourth public center already gives a separation from two direct searches. Fix
+$2/3<\gamma<1$. Given a target bit length $k$, put $X=2^{(k-1)/2}$ and
+$H=\lfloor X^\gamma\rfloor$. Choose primes by the following rule:
+\[
+ X<q\le 21X/20,\quad v_q=\lfloor 3q/2\rfloor,\qquad
+ v_q+H<p\le v_q+2H.
+\]
+Only the demonstration uses these defining conditions. To recover the factors
+the ranked algorithm receives the integer $N=pq$.
+
+\paragraph{Size and count.}
+For large $k$, $q<p<2q$ and $X^2<N<2X^2$, since
+$(3/2)(21/20)^2<2$ and $H=o(X)$. Thus every such $N$ has exactly $k$
+bits. The prime number theorem gives $(1+o(1))X/(20\log X)$ choices for $q$.
+The unconditional prime number theorem in short intervals, in the classical
+range of Huxley (see~\cite{huxley,bazzanella}), gives
+$(1+o(1))H/\log X$ choices for $p$ uniformly here:
+the left endpoints are comparable to $X$, and $\gamma>7/12$.
+Distinct ordered choices give distinct products by unique factorization and $q<p$.
+Consequently the family contains
+\[
+ (1+o(1))\frac{X^{1+\gamma}}{20(\log X)^2}
+\]
+products at that exact width. Logarithms in this count are natural.
+
+\paragraph{Cost with the fourth center.}
+Write $p=3q/2+\Delta$, so $\Delta\asymp X^\gamma$. The identity
+\[
+ \sqrt{2N/3}-q=\frac{(2/3)\Delta}{1+\sqrt{1+2\Delta/(3q)}}
+\]
+gives $d_4=|\lfloor\sqrt{2N/3}\rfloor-q|\asymp X^\gamma$.
+The rank certificate therefore gives a recovery bound
+$\widetilde O(X^{\gamma/2})=\widetilde O(N^{\gamma/4})$.
+For comparison, a prefix of consecutive possible divisors must extend to $q$;
+the usual square-root blocking of that prefix uses order $X^{1/2}$ side entries.
+
+\paragraph{Exact obstruction for consecutive weighted-square scans.}
+Fix any $K=K(k)$ with $6\le K\le k^A$ for a constant $A$. For $1\le m\le K$,
+start at $x_0=\lceil 2\sqrt{mN}\rceil$ and test consecutive integers
+$x=x_0+t$ for $x^2-4mN=y^2$, $y\ge0$. Call a solution splitting if the
+two positive factors $(x-y)/2,(x+y)/2$ place $p$ and $q$ on opposite sides.
+This definition describes the first square usable for this gcd split. Then,
+for all sufficiently large $k$, the smallest such $t$ among these multipliers
+is exactly
+\[
+  \left\lfloor(\sqrt{2p}-\sqrt{3q})^2\right\rfloor
+     =\Theta(X^{2\gamma-1}).
+\]
+Indeed $x,y$ have equal parity, the two factors multiply to $mN$, and $m<q<p$.
+In a splitting solution the factors must be $up,vq$ in some order,
+with positive integers $uv=m$. Conversely every allocation gives a splitting
+square at $x=up+vq$. Its offset is the floor of
+$E_{u,v}=(\sqrt{up}-\sqrt{vq})^2$ because $x$ is integral.
+If $v/u=3/2$, then $(u,v)=(2j,3j)$ and $E_{u,v}=jE_{2,3}$.
+The value $E_{2,3}$ is of order $\Delta^2/q\asymp X^{2\gamma-1}$,
+by rationalizing its square roots.
+For every other allocation $|3u/2-v|\ge1/2$.
+Since $u|\Delta|/q\le K O(X^{\gamma-1})=o(1)$, it follows that
+$|u(p/q)-v|\ge1/4$. Hence
+\[
+ E_{u,v}=q\frac{(u(p/q)-v)^2}
+                     {(\sqrt{u(p/q)}+\sqrt v)^2}
+        \ \ge\ \frac{q}{16(\sqrt2+1)^2K}.
+\]
+This eventually exceeds $E_{2,3}$ because $2\gamma-1<1$ and $K$ grows at
+most polynomially in $k$. The allocation $(2,3)$ is available at $m=6$.
+This proves the claimed exact minimum; it concerns scanning consecutive offsets
+from zero, even when all the stated weights are available.
+
+At $\gamma=3/4$ the ranked bound is $\widetilde O(N^{3/16})$, whereas
+the consecutive scan has depth $\Theta(N^{1/4})$. As
+$\gamma/2<2\gamma-1$ throughout the stated range, the separation holds for a
+continuum of neighborhood widths. Algorithms that skip offsets or use other
+measurements have different cost models.
+
+\paragraph{A polynomial-bit-time family in every large width.}
+Take all the primes in $(X,5X/4]$ in increasing order. There are
+$(1+o(1))X/(4\log X)$ of them, and the sum of all consecutive gaps is at most $X/4$.
+The number of gaps exceeding $4\log X$ is therefore at most $X/(16\log X)$.
+In particular there are $\gg X/\log X$ consecutive pairs $q<p$ with
+$p-q\le4\log X$. Their distinct products have exactly $k$ bits, since
+$(5/4)^2<2$. By the arithmetic--geometric mean inequality
+$0\le\lfloor\sqrt{pq}\rfloor-q\le (p-q)/2$.
+The second center gives $T=O(\sqrt{k})$ on
+$\Omega(2^{k/2}/k)$ distinct products at each sufficiently large width.
+Thus the default ranked algorithm has polynomial bit cost on this entire family.
+The classical Fermat algorithm also succeeds at its first midpoint here for large $k$:
+$(\sqrt p-\sqrt q)^2=o(1)$ and the odd primes have even sum.
+This population bound uses only the ordinary prime number theorem.
+\section{How often the default ratio list reaches a factor}
+\label{sec:typical}
+For real $X\ge 2$, let $\mathcal F_X$ consist of the products $N=pq$
+with both factors prime and
+\[
+                X<q\le 21X/20,\qquad 4q/3\le p\le 3q/2.
+\]
+The factorization with $q<p$ is unique, so proportions of products in
+this family equal proportions of pairs. For $X=2^{(k-1)/2}$ the products
+all have exactly $k$ bits, since
+$X^2<N\le (3/2)(21/20)^2X^2<2X^2$.
+
+\begin{theorem}[Density bound for fixed ratio lists]\label{thm:typical}
+Use rank one $c_1=1$, and for $i\ge2$ use
+$c_i(N)=\lfloor\sqrt{N/\rho_i}\rfloor$ with fixed real
+$1\le\rho_i\le2$. At each dyadic stage allow an arbitrary rule,
+depending on $N$ and on earlier results, to select one of at most $D$
+such lists fixed independently of $N$. The catalogue may depend on
+the stage and on $X$. Use the radii, clipping and padded tiles of
+Section~\ref{sec:tiles}. For $1\le B\le\sqrt{X}/2$ and all sufficiently
+large $X$, the fraction of $\mathcal F_X$ hit by a stage of budget
+at most $B$ is
+\[
+ O\!\left(\min\!\left\{1,\frac{D B^2\log X}{X}\right\}\right).
+\]
+Counting all candidate integers in place of prime candidates gives the
+elementary upper bound $O(D B^2\log(2B)\log X/X)$ using only the prime
+number theorem to count the family. The implied constants are absolute.
+The default program is the case $D=1$.
+\end{theorem}
+
+\begin{proof}
+Throughout the family, $q\le U=\lfloor\sqrt{pq}\rfloor<p$ and $U<2q$.
+Thus $q$ is the unique integer in $[1,U]$ having a nontrivial common
+divisor with $N$. The column-product test can succeed precisely when a
+represented tile contains $q$.
+
+Fix a dyadic stage $s\le B$. Its number $P_s$ of requested positions
+and its row width $w_s$ satisfy
+\[
+ P_s\le 2s^2 H_s+s,\qquad
+ w_s\le v_s:=\lceil\sqrt{2s^2H_s+s}\rceil
+       = O(s\sqrt{\log(2s)}).
+\]
+Each selected grid tile meets a requested interval before its final
+boundary adjustment. The shifted last tile still contains the original
+tile's intersection with $[1,U]$. Consequently each selected tile
+contains a requested integer $a$ and every cell in it lies within
+$w_s-1$ of $a$. If $q$ occurs, some $i\le s$ therefore satisfies
+$|q-c_i|\le\lfloor s^2/i\rfloor+w_s-1$. Rank one would require
+$q\le 1+B^2+v_{\lfloor B\rfloor}<X$ for sufficiently large $X$,
+uniformly for $B\le\sqrt X/2$. It remains to count the slope ranks.
+
+Fix $q$, one list, and one $i\ge2$. With $z=\sqrt{pq/\rho_i}$ and
+$e_i=s^2/i+v_s+1$, the floor in $c_i$ gives $|q-z|\le e_i$.
+The identity
+\[
+ |p-\rho_i q|
+  =\left(\rho_i+\sqrt{\rho_i p/q}\right)|z-q|
+  \le (2+\sqrt3)e_i
+\]
+places all eligible $p$ in an interval depending only on $q,i,s$ and
+the list. This replacement of the input-dependent tile width by $v_s$
+is essential to the count. Each such interval contains $O(e_i)$
+integers. Summing over the ranks gives
+\[
+  \sum_{i=2}^s O(e_i)
+    = O(s^2H_s+s v_s+s)=O(s^2\log(2s)).
+\]
+There is a stronger prime count. The interval's prime candidates fit
+in a half-open interval $(x_i,x_i+y_i]$ with $x_i\ge1$ and
+$y_i=\lceil 2(2+\sqrt3)e_i+2\rceil$ (move a negative left endpoint
+to $1$). For $2\le i\le s$ we have $y_i\gg s$.
+The Montgomery--Vaughan bound
+$\pi(x+y)-\pi(x)\le 2y/\log y$ for $x>0$, $y>1$
+\cite[Theorem~2, Eq.~(1.12)]{mv}
+therefore bounds the number of prime $p$ for a rank by
+$O(e_i/\log(2s))$. Summation gives $O(s^2)$ primes for one list at
+this stage. At $s=1$ there are no slope ranks.
+
+Taking the union over all lists at each dyadic stage costs at most
+$D\sum_{2^j\le B} O(4^j)=O(DB^2)$ prime candidates for each fixed
+$q$. This union covers every outcome of the selection rule. The
+integer count instead gives $O(DB^2\log(2B))$. By the prime number
+theorem~\cite{pnt}, uniformly over the stated $q$-interval, the number
+of eligible prime $p$ is $(1+o(1))q/(6\log q)$, and there are
+$(1+o(1))X/(20\log X)$ prime choices for $q$. Uniformity follows by
+applying $\pi(t)\sim t/\log t$ at $4q/3$ and $3q/2$, both bounded
+below by $4X/3$. Dividing the per-$q$ estimates and summing over $q$
+gives the claimed fractions.
+\end{proof}
+
+\begin{corollary}[Typical budget and number of lists]\label{cor:typical}
+For every fixed $\varepsilon>0$, a fraction
+$1-O((\log X)^{-2\varepsilon})$ of this family takes more than
+$B=\sqrt X/(\log X)^{1/2+\varepsilon}$ in dyadic stage budget under the
+default search. It writes
+$\Omega_\varepsilon(N^{1/4}/(\log N)^{1/2+\varepsilon})$ row entries
+on those inputs. More generally, a success fraction at least
+$\delta>0$ by budget $B\le\sqrt X/2$ requires
+\[
+                      D\gg \frac{\delta X}{B^2\log X}.
+\]
+For the exact $k$-bit slice and $B$ polynomial in $k$, this gives
+$\log_2D\ge k/2-O(\log k)$ for fixed $\delta$.
+\end{corollary}
+
+\begin{proof}
+Substitute the indicated $B$ in Theorem~\ref{thm:typical}.
+At the last dyadic stage $s\le B$ we have $s>B/2$. Its rank-one
+interval contains $s^2+1$ integers since $s^2+1\le U$, hence its row
+contains at least $s$ entries. Every input that misses all these stages
+has paid this row cost. Finally $N\asymp X^2$. The menu bound follows
+by rearranging the theorem and substituting $X=2^{(k-1)/2}$.
+\end{proof}
+
+The lower bound concerns the actual clipped and padded search on
+$\mathcal F_X$. The menu bound measures the number of available fixed
+slope lists. A short formula can describe a large catalogue, and the
+time to compute a particular list requires a separate analysis.
+\paragraph{An explicit family of menus with nearly matching size.}
+Fix a dyadic budget $B\ge2$, the integer $Y=\lceil21X/20\rceil$, and the strip
+$4/3\le\rho=p/q\le3/2$, $q\le Y$. Define
+\[
+ R_i=\lfloor B^2/i\rfloor,\qquad S_B=\sum_{i=2}^B R_i .
+\]
+There is a family of at most
+\[
+                 \left\lceil\frac{Y}{6S_B}\right\rceil
+           =O\!\left(1+\frac{X}{B^2\log(2B)}\right)
+\]
+menus that between them cover every product in the strip by budget $B$.
+The family depends only on the bit width and budget.
+
+Start at the left endpoint $4/3$. Within a menu, for each rank $i=2,\ldots,B$,
+use the current left endpoint $r$ as the trial ratio, and advance by $R_i/Y$.
+Begin the next menu where the previous one ended. Stop upon covering $3/2$,
+filling unused ranks with $3/2$. Rank one remains fixed. All rates constructed
+this way are rational. If $r\le\rho\le r+R_i/Y$, then
+\[
+  0\le \sqrt{N/r}-q
+     =\frac{q(\rho-r)}{r(1+\sqrt{\rho/r})}\le R_i .
+\]
+The integer center therefore lies within $R_i$ of $q$, and the rank-$i$
+certificate applies. Each full menu covers $S_B/Y$ in ratio space, giving the
+stated count. The harmonic sum gives $S_B\asymp B^2\log(2B)$ for $B\ge2$.
+For fixed $0<\beta<1/2$ and $B\asymp X^\beta$, this upper bound matches the
+prime-counting menu lower bound to a constant factor. For polynomial $B$ in
+the bit length, both bounds give $k/2+O(\log k)$ bits in the menu address.
+
+\paragraph{Exactly what selection would solve.}
+For polynomial dyadic $B\ge2$, a polynomial-time algorithm which takes $N$ in
+the strip and returns the address of any successful menu in this explicit
+family is equivalent to polynomial-time factor recovery on the strip.
+Given the address, the ranks are generated in polynomial bit time by integer
+arithmetic: menu $j$, indexed from zero, starts at $4/3+jS_B/Y$. Testing the
+one menu at budget $B$ takes polynomial time. Conversely, given the factors,
+form $\rho=p/q$ and choose
+$\lfloor Y(\rho-4/3)/S_B\rfloor$, clipping the address to the final
+menu at the right endpoint. This address is computable in polynomial time
+and the construction proves it succeeds. Ceilings involving $X$ in the width
+parameter can be evaluated by integer square roots. Exhaustive evaluation of
+the whole family would incur the cost of all tested menus.
+
+\section{Verification and remaining questions}
+The modules \texttt{RankCover}, \texttt{RankRecovery}, and \texttt{RectangleCost} distinguish coverage by clipped tiles at any positive width, correctness of modular column recovery and sorted reconstruction for every semiprime, and the finite cardinality bound for arbitrary additive rectangles. The Lean reference search allows repeated column starts. The optimized program merges the index ranges and removes duplicates, preserving the set of cells. The analytic prime count, the complexity of fast polynomial arithmetic, and the asymptotic optimal constants are proved or referenced in the manuscript. The native code and the Lean search are separate implementations.
+
+The construction converts a prediction theorem into an algorithm. Suppose every product in a specified family has a rank $i$ with $i\le f(k)$ and $id_i^*\le f(k)^2$. Recovery on that family then takes $\softO(f(k))\operatorname{poly}(k)$ bit operations for cheap predictors. Section~\ref{sec:typical} rules out such a guarantee for the default list. The open problem is to compute a successful list address from $N$ alone in polynomial time, or to prove such a guarantee for a different input-dependent predictor. The general fourth-root fallback supplies exponential dependence on $k$. The separated-interval bounds concern the cost of additive representations.
+
+\section{Finite checks}
+An independent prime sieve enumerated every semiprime $N\le32768$.
+The C++ evaluator returned the correct pair on all 8,110 products, including
+42 squares and 1,900 even products. All 17,851 stages agreed with a second
+procedure that constructs the requested positions and tests each padded cell
+directly. In 681 cases padding found a divisor before any requested interval
+contained a nonunit. Five prime controls exhausted their search.
+The entries below sum the row and column list lengths across all attempted
+stages. Both variants use the same C++ evaluator. The prefix column uses
+only center 1.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule Input & Bits & Ranked entries & Prefix entries \\ \midrule
+Seeded product & 40 & 1,640 & 3,873 \\
+Seeded product & 48 & 3,623 & 15,673 \\
+Seeded product & 64 & 133,558 & 252,323 \\
+Near the ratio $3/2$ & 61 & 67,285 & 131,086 \\
+$257\cdot65537$ & 25 & 27 & 67 \\
+$31\cdot65537$ & 21 & 65 & 34 \\ \bottomrule
+\end{tabular}
+\end{center}
+The fourth row has $q=1{,}073{,}754{,}191$ and $p=1{,}616{,}562{,}989$.
+The fourth center misses $q$ by $1{,}975{,}417$. The first successful budgets
+were $4{,}096$ and $32{,}768$ respectively; elapsed times in this run were
+$2.33$ and $3.40$ seconds. The last row shows the cost of consulting extra
+predictions. The counts and the factor products are reproducible.
+
+We also generated consecutive probable primes at fixed, public starting
+positions, supplied only their product to the solver, and verified each
+returned factor by multiplication. Products of 512, 1,024, 2,048 and 4,096
+bits had respective gaps 60, 382, 1,178 and 2,672. Ranked search used
+4, 6, 7 and 7 stages. At 4,096 bits it used 770 cumulative list entries
+and took 0.40 seconds in this run, excluding fixture generation.
+All eight factors passed GMP probable-prime tests; the multiplication checks
+are exact. Every close pair also yielded to the first Fermat midpoint.
+
+As a finite check on the fixed-list obstruction, fix each prime $q$ below
+and enumerate every prime $p$ between $4q/3$ and $3q/2$, inclusive.
+The exact padded-stage criterion gives the following cumulative counts.
+\begin{center}\begin{tabular}{rrrr}
+\toprule $q$ & eligible $p$ & hits through $B=8$ & hits through $B=16$ \\ \midrule
+4,099 & 80 & 18 & 79 \\
+65,537 & 957 & 9 & 60 \\
+1,048,583 & 12,295 & 9 & 47 \\ \bottomrule
+\end{tabular}\end{center}
+For this enumeration the program checks whether a tile contains the known row
+prime. The small-domain control above independently verifies the equivalence
+with native polynomial evaluations.
+
+The explicit menu construction passed all 2,565 arithmetic certificates
+on the 855 products in the prescribed strip of up to 20 bits at budgets
+2, 4 and 8. The native backend decoded 256 representative occupied addresses.
+At $N=12{,}912{,}826{,}036{,}704{,}670{,}969$ and budget 4, the construction
+has 31,263,241 possible addresses. Address 12,505,297 returned
+$4{,}251{,}818{,}029\cdot3{,}037{,}012{,}861$ with a six-by-six rectangle.
+The reverse calculation used the factors to choose this address.
+\begin{thebibliography}{9}
+\bibitem{costa} E. Costa and D. Harvey, Faster deterministic integer factorization, \emph{Mathematics of Computation} \textbf{83} (2014), 339--345. \url{https://doi.org/10.1090/S0025-5718-2013-02707-X}.
+\bibitem{huxley} M. N. Huxley, \emph{The Distribution of Prime Numbers}, Oxford Mathematical Monographs, Clarendon Press, 1972.
+\bibitem{bazzanella} D. Bazzanella, Prime numbers in intervals starting at a fixed power of the integers, \emph{Journal of the Australian Mathematical Society} \textbf{87} (2009), 83--99. \url{https://doi.org/10.1017/S1446788709000020}.
+\bibitem{hh} D. Harvey and M. Hittmeir, A log-log speedup for exponent one-fifth deterministic integer factorisation, \emph{Mathematics of Computation} \textbf{91} (2022), 1367--1379. \url{https://doi.org/10.1090/mcom/3708}.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan, The large sieve, \emph{Mathematika} \textbf{20} (1973), 119--134. \url{https://doi.org/10.1112/S0025579300004708}.
+\bibitem{pnt} NIST Digital Library of Mathematical Functions, Sect.~27.2(i), Eq.~27.2.3. \url{https://dlmf.nist.gov/27.2.E3}.
+\end{thebibliography}
+\end{document}
