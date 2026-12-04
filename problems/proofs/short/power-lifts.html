@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Dom the Developer"><title>Two consecutive perfect-power lifts in the proper-factor iteration</title><link rel="stylesheet" href="../proofs.css">
+<style>@page{size:letter;margin:.65in .77in}math{font-family:math} @media print{body.note,main,header{margin:0!important;padding:0!important;max-width:none!important}body.note{font:11pt/1.23 Georgia,serif;color:#111}nav,.download{display:none!important}h1{font-size:21pt;line-height:1.1;margin:0}ul.steps{padding-left:18pt}ul.steps li{margin:6pt 0;padding:0}li p{margin:3pt 0}main>p{font-size:9.5pt}a{color:inherit;text-decoration:none}}</style></head><body class="note"><nav><a href="../../../">Mathematics work</a> / <a href="../">Proofs and formalizations</a></nav><main><header><h1>Two consecutive perfect-power lifts in the proper-factor iteration</h1><p class="meta">Dom the Developer</p></header><ul class="steps">
+<li><p><strong>Statement.</strong> Put
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>4</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">F(n)=\max\{0,4n+1-\sigma(2n)\}</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n&gt;0</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+sums the positive divisors. Fix positive integers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">X,Y,Z</annotation></semantics></math>.
+One can compute the complete finite list of tuples
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(p,q,r,b,e)</annotation></semantics></math>
+satisfying
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><msup><mi>p</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Y</mi><msup><mi>q</mi><mi>b</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><msup><mi>q</mi><mi>b</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Z</mi><msup><mi>r</mi><mi>e</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>p</mi><mo>,</mo><mi>q</mi><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>r</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>e</mi><mo>≥</mo><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">F(Xp^2)=Yq^b,\qquad F(Yq^b)=Zr^e,
+ \qquad p,q\ \mathrm{prime},\quad r,b,e\ge2.</annotation></semantics></math>
+In particular, a fixed pair of consecutive active steps admits only
+finitely many simultaneous lifts of these forms, even when the two
+output exponents may vary.</p></li>
+<li><p><strong>The input polynomial.</strong> Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>s</mi></msub><mo>=</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_s=\sigma(2s)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>4</mn><mi>s</mi><mo>−</mo><msub><mi>B</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">A_s=4s-B_s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>A</mi><mi>s</mi></msub><msup><mi>t</mi><mn>2</mn></msup><mo>−</mo><msub><mi>B</mi><mi>s</mi></msub><mi>t</mi><mo>+</mo><mn>1</mn><mo>−</mo><msub><mi>B</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">G_s(t)=A_st^2-B_st+1-B_s</annotation></semantics></math>.
+For a prime
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∤</mo><mn>2</mn><mi>s</mi></mrow><annotation encoding="application/x-tex">t\nmid 2s</annotation></semantics></math>
+with positive successor, multiplicativity gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>G</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(st^2)=G_s(t)</annotation></semantics></math>.
+Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>s</mi></msub><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">B_s&gt;1</annotation></semantics></math>,
+a positive value at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math>
+forces
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A_s&gt;0</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>s</mi></msub><annotation encoding="application/x-tex">G_s</annotation></semantics></math>
+has two distinct real roots of opposite signs. First handle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>∣</mo><mn>2</mn><mi>X</mi></mrow><annotation encoding="application/x-tex">p\mid 2X</annotation></semantics></math>
+by evaluating the two steps directly. Each fixed positive output has
+finitely many perfect-power representations of base and exponent at
+least two, enumerable by trial up to the output and its base-two
+logarithm.</p></li>
+<li><p><strong>Exponents exceeding two.</strong> We use Theorems 2.1–2.3
+of Bérczes, Evertse and Győry over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℚ</mi><annotation encoding="application/x-tex">\mathbb Q</annotation></semantics></math>
+with only the infinite place in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.
+For a squarefree integer polynomial
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+of degree at least two and a fixed nonzero integer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
+Theorem 2.3 effectively bounds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>D</mi><msup><mi>u</mi><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">G(t)=D u^m</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">u\ge2</annotation></semantics></math>.
+For each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">m\ge3</annotation></semantics></math>,
+Theorem 2.1 effectively bounds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>,</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">t,u</annotation></semantics></math>.
+Apply these bounds to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>X</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Y</mi><msup><mi>q</mi><mi>b</mi></msup></mrow><annotation encoding="application/x-tex">G_X(p)=Yq^b</annotation></semantics></math>
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">b\ge3</annotation></semantics></math>,
+then evaluate the second step and enumerate the representations of its
+output. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">b=2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>∣</mo><mn>2</mn><mi>Y</mi></mrow><annotation encoding="application/x-tex">q\mid 2Y</annotation></semantics></math>,
+enumerate those finitely many
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+and solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>X</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Y</mi><msup><mi>q</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">G_X(p)=Yq^2</annotation></semantics></math>.
+For the remaining
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">e\ge3</annotation></semantics></math>,
+apply the same two bounds to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>Y</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Z</mi><msup><mi>r</mi><mi>e</mi></msup></mrow><annotation encoding="application/x-tex">G_Y(q)=Zr^e</annotation></semantics></math>,
+then solve the first quadratic for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.</p></li>
+<li><p><strong>The two square outputs.</strong> It remains to consider
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>e</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">b=e=2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>∤</mo><mn>2</mn><mi>X</mi></mrow><annotation encoding="application/x-tex">p\nmid 2X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>∤</mo><mn>2</mn><mi>Y</mi></mrow><annotation encoding="application/x-tex">q\nmid 2Y</annotation></semantics></math>.
+Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>4</mn><msub><mi>A</mi><mi>X</mi></msub><mi>Y</mi></mrow><annotation encoding="application/x-tex">H=4A_XY</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msubsup><mi>B</mi><mi>X</mi><mn>2</mn></msubsup><mo>+</mo><mn>4</mn><msub><mi>A</mi><mi>X</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mi>X</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">K=B_X^2+4A_X(B_X-1)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mn>2</mn><msub><mi>A</mi><mi>X</mi></msub><mi>p</mi><mo>−</mo><msub><mi>B</mi><mi>X</mi></msub></mrow><annotation encoding="application/x-tex">U=2A_Xp-B_X</annotation></semantics></math>.
+Completing the square gives
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mn>2</mn></msup><mo>=</mo><mi>H</mi><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mi>K</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mi>r</mi><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>Z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mi>K</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>G</mi><mi>Y</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">U^2=Hq^2+K,\qquad (ZrU)^2= Z(Hq^2+K)G_Y(q).</annotation></semantics></math>
+Both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>,</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">H,K</annotation></semantics></math>
+are positive. The first quadratic factor has two distinct nonreal roots.
+The second has two distinct real roots. Thus the polynomial on the right
+is a squarefree quartic. Theorem 2.2 gives an effective height bound for
+its integral points, hence a computable bound on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.
+For each remaining
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>X</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Y</mi><msup><mi>q</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">G_X(p)=Yq^2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><msup><mi>r</mi><mn>2</mn></msup><mo>=</mo><msub><mi>G</mi><mi>Y</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Zr^2=G_Y(q)</annotation></semantics></math>,
+check primality and the two original equations. These cases exhaust all
+tuples.</p></li>
+</ul>
+<p>Sequence by Kevin L. Schwartz and Christian N. K. Anderson, <a
+href="https://oeis.org/A362684">OEIS A362684</a>. The fixed-cofactor
+divisor-sum identity also appears in <a
+href="https://github.com/DomTheDeveloper/math/pull/291">Mathematics
+#291</a>. Height bounds by A. Bérczes, J.-H. Evertse and K. Győry, <a
+href="https://doi.org/10.5486/PMD.2013.5748">Effective results for
+hyper- and superelliptic equations over number fields</a>, Publ. Math.
+Debrecen 82 (2013), 727–756. The accompanying Lean file checks the step
+formula, square elimination and nonsingularity. The effective bounds
+enter through the cited theorems.</p>
+<p class="download"><a href="power-lifts.pdf">PDF</a> · <a href="power-lifts.tex">TeX</a> · <a href="../lean/PowerLifts.lean">Lean algebra and nonsingularity</a> · <a href="../verification.json">Verification</a></p></main></body></html>

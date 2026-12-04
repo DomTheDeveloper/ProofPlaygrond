@@ -1,0 +1,25 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,margin=.78in]{geometry}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={Two consecutive perfect-power lifts in the proper-factor iteration}]{hyperref}
+\pagestyle{empty}
+\begin{document}
+\noindent{\large\bfseries Two consecutive perfect-power lifts in the proper-factor iteration}\\[4pt]
+Dom the Developer
+\begin{itemize}
+\item \textbf{Statement.} Put $F(n)=\max\{0,4n+1-\sigma(2n)\}$ for $n>0$, where $\sigma$ sums the positive divisors. Fix positive integers $X,Y,Z$. One can compute the complete finite list of tuples $(p,q,r,b,e)$ satisfying
+\[
+ F(Xp^2)=Yq^b,\qquad F(Yq^b)=Zr^e,
+ \qquad p,q\ \mathrm{prime},\quad r,b,e\ge2.
+\]
+In particular, a fixed pair of consecutive active steps admits only finitely many simultaneous lifts of these forms, even when the two output exponents may vary.
+\item \textbf{The input polynomial.} Write $B_s=\sigma(2s)$, $A_s=4s-B_s$ and $G_s(t)=A_st^2-B_st+1-B_s$. For a prime $t\nmid 2s$ with positive successor, multiplicativity gives $F(st^2)=G_s(t)$. Since $B_s>1$, a positive value at $t>0$ forces $A_s>0$. Then $G_s$ has two distinct real roots of opposite signs. First handle $p\mid 2X$ by evaluating the two steps directly. Each fixed positive output has finitely many perfect-power representations of base and exponent at least two, enumerable by trial up to the output and its base-two logarithm.
+\item \textbf{Exponents exceeding two.} We use Theorems 2.1--2.3 of B\'erczes, Evertse and Gy\H{o}ry over $\mathbb Q$ with only the infinite place in $S$. For a squarefree integer polynomial $G$ of degree at least two and a fixed nonzero integer $D$, Theorem 2.3 effectively bounds $m$ in $G(t)=D u^m$ with $u\ge2$. For each $m\ge3$, Theorem 2.1 effectively bounds $t,u$. Apply these bounds to $G_X(p)=Yq^b$ when $b\ge3$, then evaluate the second step and enumerate the representations of its output. For $b=2$ and $q\mid 2Y$, enumerate those finitely many $q$ and solve $G_X(p)=Yq^2$. For the remaining $q$ with $e\ge3$, apply the same two bounds to $G_Y(q)=Zr^e$, then solve the first quadratic for $p$.
+\item \textbf{The two square outputs.} It remains to consider $b=e=2$, $p\nmid 2X$ and $q\nmid 2Y$. Set $H=4A_XY$, $K=B_X^2+4A_X(B_X-1)$ and $U=2A_Xp-B_X$. Completing the square gives
+\[
+ U^2=Hq^2+K,\qquad (ZrU)^2= Z(Hq^2+K)G_Y(q).
+\]
+Both $H,K$ are positive. The first quadratic factor has two distinct nonreal roots. The second has two distinct real roots. Thus the polynomial on the right is a squarefree quartic. Theorem 2.2 gives an effective height bound for its integral points, hence a computable bound on $q$. For each remaining $q$, solve $G_X(p)=Yq^2$ and $Zr^2=G_Y(q)$, check primality and the two original equations. These cases exhaust all tuples.
+\end{itemize}
+\small\noindent Sequence by Kevin L. Schwartz and Christian N. K. Anderson, \href{https://oeis.org/A362684}{OEIS A362684}. The fixed-cofactor divisor-sum identity also appears in \href{https://github.com/DomTheDeveloper/math/pull/291}{Mathematics \#291}. Height bounds by A. B\'erczes, J.-H. Evertse and K. Gy\H{o}ry, \href{https://doi.org/10.5486/PMD.2013.5748}{Effective results for hyper- and superelliptic equations over number fields}, Publ. Math. Debrecen 82 (2013), 727--756. The accompanying Lean file checks the step formula, square elimination and nonsingularity. The effective bounds enter through the cited theorems.
+\end{document}
