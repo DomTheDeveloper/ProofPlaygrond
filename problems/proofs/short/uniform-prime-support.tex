@@ -1,0 +1,27 @@
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[letterpaper,margin=.74in]{geometry}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={A uniform prime-support bound for active proper-factor orbits}]{hyperref}
+\pagestyle{empty}
+\begin{document}
+\noindent{\Large\bfseries A uniform prime-support bound for active proper-factor orbits}\\[3pt]
+Dom the Developer
+\begin{itemize}
+\item \textbf{Statement.} Let $F(0)=0$ and $F(x)=\max(0,4x+1-\sigma(2x))$ for positive integers $x$, where $\sigma$ sums positive divisors. Fix prime sets $S,T$ of sizes $s,t$. At most $C(s,t)$ positive integers supported on $S$ have successor $y=F(x)>2$ supported on $T$ (support means the set of prime divisors is contained in the given set). One valid bound, independent of the primes, is
+\[
+ N=2^{s+1}+1,\qquad H=\left\lceil\exp\!\big((6N)^{3N}(s+t+2)\big)\right\rceil,\qquad
+ C(s,t)=(2^N H)^{s+1}.
+\]
+On any orbit active through depth $b$ (that is, $F^b(x)>2$), at most $C(s,t)$ of its first $b$ edges have these supports. In particular, if the union of the prime factors of all $b+1$ values has size at most $s$, then $b\le C(s,s)$.
+\item \textbf{Expose the exponents.} Allow the prime two in the input even if it lies outside $S$. Set $z=2^a$ and $X_i=p_i^{e_i}$ at each odd prime in $S$, allowing zero exponents. We bound the possible inputs recursively after fixing any subset of exponents. Write $d$ for the product of the fixed odd prime powers, $B=\sigma(d)$ and $D=\prod_i(p_i-1)$ over the remaining odd primes. With $r$ such primes, $x=zd\prod_i X_i$. Multiplicativity of $\sigma$ gives
+\[
+ Dy=4zdD\prod_iX_i+D-(4z-1)B\prod_i(p_iX_i-1).
+\]
+After collecting, the right side is multilinear in at most $s+1$ free variables. Including the output term $-Dy$, there are at most $N$ nonzero terms.
+\item \textbf{Two distinct input monomials survive at every nonterminal stage with solutions.}
+For $r\ge2$ take the monomials missing exactly one $X_i$ and containing no free $z$. Their coefficients are nonzero multiples of $B$ from the product expansion. For $r=1$ with $z$ free, the coefficients of $z$ and $X_1$ alone are $4B$ and $Bp_1$. With $z$ fixed, the constant is $D+(4z-1)B>0$ and the coefficient of $X_1$ is $4zd(p_1-1)-(4z-1)Bp_1\not\equiv0\pmod{p_1}$. Finally, if only $z$ is free, $y=4z(d-B)+1+B$. For $d>1$ we have $B>d$. For $d=1$ the output is two, excluded here.
+\item \textbf{Fix one more exponent with bounded branching.} At any solution partition the terms into minimal zero subsums by removing one such subsum at a time. Each has at least two terms. Only one term is the output, so some block contains two input monomials. There are at most $2^N$ choices for this block. In each choice pick two distinct input monomials in a fixed order. Divide the equation for the block by the negative of the first term, leaving scalar coefficients outside the variables. The resulting unit equation has no vanishing subsum. Its tuple of monomial ratios belongs to a group of rank at most $s+t+1$: it is the image of an integer lattice with one coordinate per free input exponent and one per prime exponent of $y$. Fixed powers contribute only to the coefficients. By the quantitative unit equation theorem of Evertse, Schlickewei and Schmidt, Theorem 1.1, the number of tuples is at most $H$ (a one-variable equation has at most one solution).
+\item The selected monomials differ at a free prime $p$. The $p$-valuation of their coefficient-free ratio is precisely the free exponent at $p$ or its negative, since each variable has its own prime. Thus each tuple freezes that exponent, with at most $2^NH$ branches overall. After at most $s+1$ freezes the input is determined. This gives $C(s,t)$. Active iterates decrease strictly by the earlier descent theorem, and the terminal set is closed. The counted edges therefore have distinct sources, which proves both orbit bounds. If lifetimes are unbounded, the active-iterate criterion supplies a prefix of length $k+C(s,s)$. For every choice of at most $s$ primes, at least $k$ edges of this same prefix have a prime outside that set at an endpoint (enlarge the set to size $s$ if necessary). Conversely, such active prefixes for all $k$ imply unboundedness.
+\end{itemize}
+\small Sequence by Kevin L. Schwartz and Christian N. K. Anderson (\href{https://oeis.org/A362684}{A362684}). Proof and supporting Lean lemmas by Dom the Developer. Dependencies: \href{https://arxiv.org/abs/math/0409604}{Evertse--Schlickewei--Schmidt, Ann. Math. 155 (2002), 807--836}; \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/7771c75ca17fb5a81613b2e8d33d9fc655d2aa9c/_research/a362684/Unbounded.lean}{descent and active-iterate criterion}; \href{https://github.com/DomTheDeveloper/math/blob/17f6bf792ba82787ac069854d6969f07eefce850/problems/proofs/short/smooth-transitions.pdf}{earlier qualitative finiteness proof}.
+\end{document}
