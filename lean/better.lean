@@ -9,6 +9,15 @@ import Research.RealRateHierarchy
 import Research.ZeroExponent
 import Research.DiscreteToReal
 import Research.RealToDiscrete
+import Research.OddReduction
+import Research.FactorThreshold
+import Research.SeparatedSemiprimes
+import Research.IntervalGCD
+import Research.DyadicIntervalGCD
+import Research.IntervalCompression
+import Research.IntervalWheelCost
+import Research.PrefixSummaryRecurrence
+import Research.PowerGCDRecovery
 
 /-!
 # Better: the master efficiency questions
@@ -33,6 +42,37 @@ the same machine and actual executions. The polynomial special case also has
 the direct proof in Research.PolynomialLBridge.
 The real exponent hierarchy, exponent-zero/polynomial equivalence, existence
 of exact worst times, and unboundedness of admitted inputs are now proved too.
+
+An explicit three-state machine handles even semiprimes in `2*b - 1`
+transitions. A verified one-transition dispatcher reduces the polynomial
+factoring conjecture to the odd-input promise.
+
+`Research.IntervalGCD` supplies a public-input arithmetic reference and exact
+threshold comparisons. Its scalar interval product has exponential cost for
+the first half-width query on even input lengths. This count concerns that
+evaluation strategy. The main conjecture still requires actual machine traces
+and a faster uniform bound.
+
+`Research.DyadicIntervalGCD` stops on the first recovered factor and avoids
+scanning the rest of the square-root range. Its charge depends on the smaller
+factor. It remains exponential for balanced products.
+
+`Research.IntervalCompression` proves that the GCD summary loses no information
+for later product GCDs. A full-range summary recovers the factors, and a known
+factor pair supplies every interval summary using two quotient tests. The
+summary has four possible values. `Research.IntervalWheelCost` bounds how
+much width an explicit wheel table and block evaluator can cover under a
+common representation cap.
+
+`Research.PrefixSummaryRecurrence` gives the exact fixed-lag bound for the
+capped factorial GCD. The first change requires a window of length q, and an
+autonomous state generator needs q+1 reachable states. Given q, saturated
+addition computes any checkpoint directly.
+
+`Research.PowerGCDRecovery` gives a public-input construction when a bounded
+power schedule separates the local multiplicative orders. It proves exact
+refinement after a saturated GCD, counts the modular-power probes, and links
+a recovered factor pair to the compressed interval summary.
 
 The reference cube 64/9 is fixed and conventional, not a claim to certify the
 latest state of the art. This is deterministic classical worst-case time in the
@@ -234,6 +274,10 @@ theorem polynomial_implies_main :
     PolynomialFactoring → MainConjecture :=
   RealTargets.polynomial_implies_conventional_realL13
 
+/-- It suffices to construct a polynomial machine on the odd semiprime promise. -/
+theorem polynomial_iff_odd : PolynomialFactoring ↔ Research.OddReduction.PolynomialOnOdd :=
+  Research.OddReduction.polynomial_iff_odd
+
 theorem linear_implies_main :
     LinearFactoring → MainConjecture :=
   fun h => polynomial_implies_main (linear_implies_polynomial h)
@@ -317,6 +361,7 @@ end Better
 #print axioms Better.everyPositiveReal_implies_main
 #print axioms Better.main_negative_excludes_everyPositive
 #print axioms Better.polynomial_implies_main
+#print axioms Better.polynomial_iff_odd
 #print axioms Better.linear_implies_main
 #print axioms Better.main_negative_implies_no_polynomial
 #print axioms Better.main_negative_implies_no_smallerExponent

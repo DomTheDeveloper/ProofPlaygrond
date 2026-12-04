@@ -9,6 +9,43 @@ Polynomial and linear bit-time factorization of distinct semiprimes, and a
 strict improvement over the conventional real L[1/3] reference, remain conjectures.
 Their definitions add no mathematical assumptions to the proof system.
 
+The [odd-input reduction](Research/OddReduction.lean) gives a construction
+target for polynomial factoring. A three-state machine factors all even
+inputs in exactly `2*b - 1` transitions for `b` input bits. A one-transition
+dispatcher combines it with any candidate for odd inputs and preserves
+polynomial time.
+
+The [interval GCD construction](INTERVAL-GCD.md) implements exact divisor
+interval tests using public `N`. It also gives a direct arithmetic reference
+that recovers both factors with one modular product, one GCD and one division.
+The [threshold recovery](Research/FactorThreshold.lean) still gives exactly
+`ceil(b/2)` comparisons when supplied with the exact comparator. For even
+input length `2*k+6`, the shorter-side reference comparator costs at least
+`2^k` modular multiplications on the first search call. The remaining
+construction is a faster uniform interval evaluator and its bit-machine cost.
+
+The [compressed summary analysis](INTERVAL-GCD.md#what-the-compressed-summary-buys)
+proves that a single GCD state preserves all future product-GCD observations.
+Supplied factors yield every interval summary via two quotient tests, and the
+public full-range summary yields the factors. Explicit wheel and block sizes
+have a joint width bound even when the wheel is chosen per input.
+
+The [prefix recurrence boundary](INTERVAL-GCD.md#can-the-compressed-state-skip-ahead)
+proves that the capped factorial GCD has exact fixed lag q, even with a nonlinear
+window update. An autonomous generator requires q+1 reachable states. The
+explicit counter attains that bound with the cut q supplied.
+
+The [power-GCD refinement](INTERVAL-GCD.md#recovering-a-factor-after-a-saturated-power-gcd)
+uses public modular powers to supply the cut on a structured family. It splits
+a saturated exponent exactly when the local orders differ. The replayable
+4,096-bit example recovered both prime-certified factors in 25 power-GCD
+probes, including the initial saturated probe.
+
+The [Fermat midpoint bound](Research/SeparatedSemiprimes.lean) shows that the
+consecutive midpoint scan crosses at least `floor(sqrt N)/24` candidates when
+the odd factors satisfy `2*q < p < 4*q`. Applying Bertrand's postulate twice
+supplies distinct prime pairs meeting these bounds at arbitrarily large sizes.
+
 The latest [better.lean foundation extension](BETTER-FOUNDATIONS.md) proves
 both general discrete/real L13 bridges, the zero-leading equivalence, the real
 exponent hierarchy, exponent-zero/polynomial equivalence, attained exact worst
