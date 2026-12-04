@@ -84,6 +84,47 @@
   ],
   "written_proofs": [
     {
+      "title": "An explicit height bound for proper-factor predecessors",
+      "author": "Dom the Developer",
+      "formalizer": "Dom the Developer",
+      "kind": "Complete written proof with Lean algebraic lemmas",
+      "verified_claim": "For odd square N>1, r distinct prime divisors, positive even K, positive odd M, and E=abs(K*N-M*sigma(N)), one has N*rad(N) <= (E+M*r*2^r)^(4^r-1). Taking K=2^(a+2), M=K-1 bounds the full search for positive A362684 predecessors at fixed a, bounded rank and bounded active endpoint.",
+      "dependencies": [
+        "OEIS A362684 by Kevin L. Schwartz and Christian N. K. Anderson.",
+        "Bounded-rank finiteness by Dom the Developer, Mathematics PR #333. Divisor-ratio limit method surveyed in Paul Pollack, Finiteness theorems for perfect numbers and their kin."
+      ],
+      "verification_scope": "The written proof supplies the prime-power approximation, telescoping product estimate and application to the iteration. Lean checks integer_gap, next_height, and event_bound.",
+      "source_commit": "ff11dc8c30ebbc962099443aaea1e03d208c28ee",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/ff11dc8c30ebbc962099443aaea1e03d208c28ee/problems/proofs/short/predecessor-height.pdf",
+      "lean_version": "4.35.0",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "replay": "With the indicated Mathlib on LEAN_PATH, run lean problems/proofs/lean/PredecessorHeight.lean.",
+      "output": [
+        "'PredecessorHeight.integer_gap' depends on axioms: [propext, Quot.sound]",
+        "'PredecessorHeight.next_height' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PredecessorHeight.event_bound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "files": [
+        {
+          "path": "lean/PredecessorHeight.lean",
+          "sha256": "0f3385d8e7fe42268e9964638c78261dd048bc997728f75ba628a19160b79acf"
+        },
+        {
+          "path": "short/predecessor-height.tex",
+          "sha256": "f4db69c92d17416b45a1e80526a5af1f06231c78e7faed05d6145c7785d67499"
+        },
+        {
+          "path": "short/predecessor-height.pdf",
+          "sha256": "e232a077676cad7bf8aa87f330a98b500d864488ffe00f60eefb390e970378d5"
+        },
+        {
+          "path": "short/predecessor-height.html",
+          "sha256": "0faa7d7925342fbcf2f0627032972168c153a97614f5f85777fd34b3ad264259"
+        }
+      ],
+      "project_status": "Independent Mathematics proof."
+    },
+    {
       "title": "Cycles of clocked XOR recurrences",
       "author": "@DomTheDeveloper",
       "formalizer": null,
