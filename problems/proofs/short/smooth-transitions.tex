@@ -1,0 +1,22 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.78in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={Finiteness of smooth transitions in the proper-factor iteration}]{hyperref}
+\pagestyle{empty}
+\begin{document}
+\noindent{\Large\bfseries Finiteness of smooth transitions in the proper-factor iteration}\\[4pt]
+Dom the Developer
+\begin{itemize}
+\item \textbf{Statement.} Write $F(x)=\max(0,4x+1-\sigma(2x))$ for positive integers $x$, where $\sigma$ sums the positive divisors. Call an integer $S$-smooth if every prime factor belongs to $S$. For any finite sets of primes $S,T$, only finitely many $S$-smooth $x$ have $T$-smooth successor $y=F(x)>2$. Neither the exponents nor $y$ are fixed.
+\item \textbf{Bound the exponent of two.} Write $x=2^a m$ with $m$ odd and $K=2^{a+2}$. Then $y=Km+1-(K-1)\sigma(m)$. If $m=1$, this gives $y=2$ for every $a$, explaining the cutoff. Otherwise choose a prime $p\mid m$. The divisors $m,m/p$ give $p\sigma(m)\ge(p+1)m$. Since $y>2$, we get $Kpm>(K-1)(p+1)m$ and hence $K\le p$. There are only finitely many $a$.
+\item \textbf{Separate the varying primes.} Suppose infinitely many distinct inputs exist. Pass to a sequence with $a$ fixed. For each odd prime in $S$, pass to a subsequence on which its exponent is constant or strictly increasing. Thus $x=c\prod_{i=1}^r X_i$, where $r\ge1$, $c$ is fixed, $X_i=p_i^{e_i}$, the $p_i$ are distinct odd primes outside $c$, and every $e_i$ tends to infinity. Write $B=\sigma(2c)$ and $D=\prod_i(p_i-1)$. Multiplicativity and the geometric sum give
+\[
+ D y=4cD\prod_i X_i+D-B\prod_i(p_iX_i-1).
+\]
+\item \textbf{At least two monomials survive.} For $r\ge2$, the $r$ terms missing exactly one $X_i$ are distinct and have nonzero coefficients $B\prod_{j\ne i}p_j$. For $r=1$, the constant term is $D+B>0$. The linear coefficient $4c(p_1-1)-Bp_1$ is nonzero by reduction modulo $p_1$, since $p_1\nmid4c$.
+\item \textbf{Apply the unit equation theorem.} Move $Dy$ to the right and collect like input monomials. Every term belongs to one fixed finitely generated subgroup of $\mathbb Q^\times$: include $S,T,-1,D$ and the nonzero coefficients among the generators. For each solution partition the terms into minimal vanishing subsums; pass to a subsequence with the same partition. In each block, divide by the negative of a chosen term. The resulting sum equals $1$ with no vanishing subsum. The theorem of Evertse, Schlickewei and Schmidt gives finitely many normalized tuples, so all within-block ratios can be fixed on a further subsequence.
+\item \textbf{Contradiction.} Every block has at least two terms. There is only one output term and at least two input terms, so some block contains two distinct input monomials. Pick an index $i$ occurring in exactly one. The $p_i$-valuation of their ratio is a fixed integer plus $e_i$ or minus $e_i$, contradicting constancy.
+\item \textbf{Consequence for depth.} For fixed $S$, the exceptional sources of active $S$-smooth to $S$-smooth steps have a finite maximum $M$ (take $0$ for the empty set). If lifetimes are unbounded, choose an orbit active at depth $b+M+1$. Active steps strictly decrease, so its first $b$ edges have sources above $M$ and active targets. Each such edge has a prime outside $S$ in at least one endpoint. Conversely, active prefixes of every length with this property witness unboundedness by the active-iterate criterion.
+\end{itemize}
+\small Sequence by Kevin L. Schwartz and Christian N. K. Anderson (\href{https://oeis.org/A362684}{OEIS A362684}). Proof by Dom the Developer. Unit equation theorem: J.-H. Evertse, H. P. Schlickewei and W. M. Schmidt, \href{https://doi.org/10.4007/annals.2002.155.807}{Annals of Mathematics 155 (2002), 807--836}. Strict descent and the \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/7771c75ca17fb5a81613b2e8d33d9fc655d2aa9c/_research/a362684/Unbounded.lean}{active-iterate criterion} have prior Lean proofs.
+\end{document}
