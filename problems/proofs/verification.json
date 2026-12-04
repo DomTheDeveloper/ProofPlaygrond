@@ -84,6 +84,54 @@
   ],
   "written_proofs": [
     {
+      "title": "Two-step predecessors with variable powers of two",
+      "author": "Dom the Developer",
+      "formalizer": "Dom the Developer",
+      "kind": "Complete written proof with Lean identities",
+      "source_commit": "230c438aa60d38b8354a320fc6c1997b5fc1b588",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/230c438aa60d38b8354a320fc6c1997b5fc1b588/problems/proofs/short/dyadic-bridges.pdf",
+      "verified_claim": "For every integer z > 2 and every fixed strip L <= h*a+k*b <= H with integer coefficients (h,k) != (0,0), all bridges T(2^a*p²)=2^b*q, T(2^b*q)=z with nonnegative a,b and odd primes p,q form an effectively computable finite set. For fixed positive odd c,d with at least one greater than 1, all bridges T(2^a*c²*p²)=2^b*d*q, T(2^b*d*q)=z with p not dividing c and q not dividing d form an effectively computable finite set with a,b unrestricted.",
+      "sequence_source": "Kevin L. Schwartz and Christian N. K. Anderson, OEIS A362681 and A362684.",
+      "dependencies": [
+        "Dom the Developer, prime-power formula and earlier residue-class exclusion using the two-step square identity",
+        "Béla Brindza (1984), effective integral solutions of hyperelliptic equations when the polynomial has three distinct zeros of odd multiplicity; see Csaba Rakaczki, On the simple zeros of shifted Euler polynomials, p. 624."
+      ],
+      "lean_version": "4.35.0",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "replay": "In problems/proofs/lean with the indicated Mathlib on LEAN_PATH, compile lean -o ProperFactorPredecessors.olean ProperFactorPredecessors.lean, include that directory in LEAN_PATH, and run lean DyadicBridges.lean.",
+      "output": [
+        "'A362684.DyadicBridges.cofactor_square' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684.DyadicBridges.cofactor_discriminant' depends on axioms: [propext, Quot.sound]",
+        "'A362684.DyadicBridges.bridge_square' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684.DyadicBridges.fixed_middle' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'A362684.DyadicBridges.fixed_outer' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "verification_scope": "Lean verifies the square identity for two actual steps, both fixed-coordinate factorizations, and the cofactor quadratic completion and its discriminant. The cofactor bounds, lattice decomposition, and applications of the effective integral-point theorem are proved in the paper. The source commit was fetched and the published Lean file replayed.",
+      "project_status": "Independent Mathematics proof.",
+      "files": [
+        {
+          "path": "lean/DyadicBridges.lean",
+          "sha256": "3b698faf17f17d35175d1a622ecc09cd114d9b8553a5d11a8b444ce7c00fb6e6"
+        },
+        {
+          "path": "lean/ProperFactorPredecessors.lean",
+          "sha256": "d7bc88b32019b21b24656b9963835f84db58b3a9360dbb4391e9ed5dd6885ba7"
+        },
+        {
+          "path": "short/dyadic-bridges.html",
+          "sha256": "ad8251e456933b70aa946e48d304b9ce104db7bac4caa87d3bf6bc9c21c4336e"
+        },
+        {
+          "path": "short/dyadic-bridges.pdf",
+          "sha256": "7478ec51022659977ad4f68c557b1b3b1f4d2bbb0c5f900ccbb0191ad9a3748b"
+        },
+        {
+          "path": "short/dyadic-bridges.tex",
+          "sha256": "cdfd9648606e31475b22af07fdea5cdd24fe7a417875ccb14a0d9be11879bfaa"
+        }
+      ]
+    },
+    {
       "title": "Cycles of clocked XOR recurrences",
       "author": "@DomTheDeveloper",
       "formalizer": null,
