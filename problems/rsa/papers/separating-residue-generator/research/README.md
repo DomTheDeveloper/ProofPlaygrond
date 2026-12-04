@@ -4,6 +4,17 @@ Dom the Developer · 3 December 2026
 
 [Read the three-page report](../paper.pdf). The complete deterministic generator accepts any integer of at least two. For each composite it returns a residue, its verified proper gcd with the input and the complementary divisor. For two odd factors it also returns the green and orange coordinates for the recovered pair. On inputs with more than two prime factors a returned divisor may itself be composite.
 
+## Run the Farey-first generator
+
+```sh
+python -m pip install -r requirements.txt
+python generate.py 2911 --farey
+```
+
+This example emits 2788, with gcd 41 and complementary factor 71. Given 1037, the same command takes the complete fallback and returns 17 and 61. For separate complete comparisons use `--primitive` or `--balanced-first`. The optional wheel and translated-mask experiments have individual replay scripts.
+
+[Cell construction](farey_cells.md) · [Menu counts and geometric lower bound](menu_geometry.md) · [Coprime weighted slopes](primitive_cover.md) · [Single congruence wheel](single_class_wheel.md) · [Translated-mask counting pilot](translated_mask.md) · [Benchmark records](COVER_BENCHMARKS.md)
+
 ## Run
 
 Use Python 3.12 and python-flint 0.9.0. From the research directory run

@@ -34,6 +34,27 @@ def giant_step_count(n, r, m, ab):
     return 1 + isqrt((n-1) // ((4*r*m)**2 * ab))
 
 
+def primitive_b_range(n, r, a, lower_p, upper_p, difference_limit):
+    """Possible denominators for an oriented Dirichlet witness and p in [lower_p, upper_p]."""
+    lower = max(a, -((difference_limit*upper_p-a*n)//(upper_p*upper_p)))
+    upper = min(r//a, (a*n+difference_limit*lower_p)//(lower_p*lower_p))
+    return range(lower, upper+1)
+
+
+def primitive_trace_count(n, a, b, m, difference_limit):
+    """Original center and upper count of retained j, rounded with exact integer arithmetic."""
+    k = a*b
+    center = 1 + isqrt(4*k*n-1)
+    top = isqrt(4*k*n+difference_limit*difference_limit)
+    first = center
+    if n % 2:
+        parity = (a+b) % 2
+        first += (parity-first) % 2
+        top -= (top-parity) % 2
+    count = 0 if top < first else 1 + (top-center)//m
+    return center, count
+
+
 def _row_products(n, babies, giant_values):
     """Evaluate the baby-root polynomial at the giants over Z/nZ."""
     from flint import fmpz_mod_poly_ctx
@@ -96,7 +117,7 @@ def batched_cross(n, babies, giants, counts):
     return h, i, differences[i]
 
 
-def harvey_window(n, r, m, base=2, *, j_cap=None, route=False):
+def harvey_window(n, r, m, base=2, *, j_cap=None, route=False, primitive=False, factor_floor=None, denominator_range=None):
     """Search all ab <= r, optionally capping the number of j's per pair.
 
     A 'no_factor' is conclusive for distinguishing primes from distinct-prime
@@ -104,6 +125,10 @@ def harvey_window(n, r, m, base=2, *, j_cap=None, route=False):
     if present, satisfies p^2*r >= n. The function checks the base order
     exceeds m before completing the window. It emits no primality claim.
     Fixed r,m,j_cap bound the menu even as the bit length of n increases.
+    primitive=True uses coprime oriented slopes and exact trace clipping.
+    factor_floor may strengthen the certified lower endpoint for p.
+    denominator_range=(lo, hi) restricts the primitive menu to lo <= b <= hi.
+    A restricted denominator search returns an inconclusive miss.
     route=True tests the public power fingerprint at |a-b|. If its gcd is
     n, a true weighted sum must be a global match, so we can omit other
     giant values of this pair from the polynomial phase. This retains
@@ -111,10 +136,18 @@ def harvey_window(n, r, m, base=2, *, j_cap=None, route=False):
     """
     if n < 3 or r < 1 or m < 1 or (j_cap is not None and j_cap < 1):
         raise ValueError("Require N >= 3, r >= 1, m >= 1, and positive optional j_cap")
+    if factor_floor is not None and (not primitive or factor_floor < 1):
+        raise ValueError("factor_floor requires primitive mode and a positive lower bound")
+    if denominator_range is not None:
+        den_min, den_max = denominator_range
+        if not primitive or den_min < 1 or den_max < den_min:
+            raise ValueError("denominator_range requires primitive mode and 1 <= lo <= hi")
     base %= n
     counts = dict(gcd_calls=1, pairs_visited=0, giant_steps=0, exact_matches=0,
-                  truncated_pairs=0, baby_steps=0)
+                  truncated_pairs=0, baby_steps=0, center_powers=0)
 
+    if primitive:
+        counts.update(nonprimitive_rows=0, empty_trace_rows=0)
     if route:
         counts.update(route_gcd_calls=0, global_only_pairs=0, skipped_giants=0)
 
@@ -160,10 +193,32 @@ def harvey_window(n, r, m, base=2, *, j_cap=None, route=False):
     center_cache = [None] * (r+1)
     power_an = 1
     giants = []
-    for a in range(1, r+1):
+    if primitive:
+        difference_limit = isqrt((n-1)//r)
+        lower_p = max(1 + isqrt((n-1)//r), factor_floor or 1)
+        upper_p = isqrt(n-1)
+    last_a = isqrt(r) if primitive else r
+    for a in range(1, last_a+1):
         power_an = power_an*base_n % n
-        power_b = 1
-        for b in range(1, r//a+1):
+        b_values = (primitive_b_range(n, r, a, lower_p, upper_p, difference_limit)
+                    if primitive else range(1, r//a+1))
+        if denominator_range is not None:
+            b_values = range(max(b_values.start, den_min), min(b_values.stop, den_max+1))
+        if not b_values:
+            continue
+        power_b = pow(base, b_values.start-1, n)
+        for b in b_values:
+            power_b = power_b*base % n
+            if primitive:
+                if gcd(a,b) != 1:
+                    counts["nonprimitive_rows"] += 1
+                    continue
+                center, count = primitive_trace_count(n, a, b, m, difference_limit)
+                if not count:
+                    counts["empty_trace_rows"] += 1
+                    continue
+            else:
+                count = giant_step_count(n, r, m, a*b)
             counts["pairs_visited"] += 1
             skip_partial = False
             if route:
@@ -180,17 +235,17 @@ def harvey_window(n, r, m, base=2, *, j_cap=None, route=False):
                 skip_partial = global_only[h]
                 if skip_partial:
                     counts["global_only_pairs"] += 1
-            count = giant_step_count(n, r, m, a*b)
             if j_cap is not None and count > j_cap:
                 count = j_cap
                 counts["truncated_pairs"] += 1
             k = a*b
             if center_cache[k] is None:
-                center = 1 + isqrt(4*k*n-1)
+                if not primitive:
+                    center = 1 + isqrt(4*k*n-1)
+                counts["center_powers"] += 1
                 inverse_center = int(pow(pow(generator, center, modulus), -1, modulus))
                 center_cache[k] = (center, inverse_center)
             center, inverse_center = center_cache[k]
-            power_b = power_b*base % n
             value = (power_an*power_b % n)*inverse_center % n
             for j in range(count):
                 counts["giant_steps"] += 1
@@ -215,7 +270,7 @@ def harvey_window(n, r, m, base=2, *, j_cap=None, route=False):
             h, i, difference = collision
             _, a, b, j = giants[h]
             return split(difference, "partial_collision", a=a, b=b, j=j, i=i)
-    return dict(status="no_factor", full_window=(counts["truncated_pairs"] == 0), **counts)
+    return dict(status="no_factor", full_window=(counts["truncated_pairs"] == 0 and denominator_range is None), **counts)
 
 
 if __name__ == "__main__":
@@ -225,9 +280,10 @@ if __name__ == "__main__":
     parser.add_argument("--m", type=int, required=True)
     parser.add_argument("--base", type=int, default=2)
     parser.add_argument("--j-cap", type=int)
+    parser.add_argument("--primitive", action="store_true", help="use coprime oriented weights and exact trace clipping")
     parser.add_argument("--route", action="store_true",
                         help="skip partial work on certified global-only slopes")
     args = parser.parse_args()
     started = perf_counter()
-    result = harvey_window(args.N, args.r, args.m, args.base, j_cap=args.j_cap, route=args.route)
+    result = harvey_window(args.N, args.r, args.m, args.base, j_cap=args.j_cap, route=args.route, primitive=args.primitive)
     print(json.dumps(compact(dict(seconds=perf_counter()-started, **result)), indent=2))

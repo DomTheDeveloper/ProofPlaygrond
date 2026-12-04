@@ -159,7 +159,7 @@ def prepare(n, r, m):
     return dict(**refine_order(n, m), **screen_details)
 
 
-def generate(n, *, route=False):
+def generate(n, *, route=False, primitive=False, balanced_first=False):
     """From N alone return a verified proper factor, or certify that N is prime."""
     from collision_generator import harvey_window
 
@@ -167,18 +167,37 @@ def generate(n, *, route=False):
     preprocessing = prepare(n, r, m)
     if preprocessing["status"] != "ready":
         return dict(**preprocessing, r=r, m=m)
-    run = harvey_window(n, r, m, base=preprocessing["alpha"], route=route)
+    primitive = primitive or balanced_first
+    args = dict(base=preprocessing["alpha"], route=route, primitive=primitive)
+    if primitive:
+        args["factor_floor"] = preprocessing["screen_width"]**2 + 1
+    phases = []
+    split_at = isqrt(2*r)
+    if balanced_first and split_at < r:
+        for limits in ((1, split_at), (split_at+1, r)):
+            run = harvey_window(n, r, m, denominator_range=limits, **args)
+            phases.append(dict(denominator_range=list(limits), **run))
+            if run["status"] != "no_factor":
+                break
+        details = dict(phases=phases)
+        complete_miss = len(phases) == 2 and all(phase["status"] == "no_factor" for phase in phases)
+    else:
+        run = harvey_window(n, r, m, **args)
+        details = dict(window=run)
+        complete_miss = run["status"] == "no_factor" and run["full_window"]
     if run["status"] == "factor":
         return _factor(n, run["factor"], "harvey_window", run["residue"], r=r, m=m,
-                       preprocessing=preprocessing, window=run)
-    if run["status"] == "no_factor" and run["full_window"]:
+                       preprocessing=preprocessing, **details)
+    if complete_miss:
         return dict(status="prime", stage="harvey_window", r=r, m=m,
-                    preprocessing=preprocessing, window=run)
+                    preprocessing=preprocessing, **details)
     raise ArithmeticError("unexpected status from the complete certified window: " + run["status"])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("N", type=lambda s: int(s, 0))
-    n = parser.parse_args().N
-    print(json.dumps(compact(generate(n)), indent=2))
+    parser.add_argument("--primitive", action="store_true")
+    parser.add_argument("--balanced-first", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(compact(generate(args.N, primitive=args.primitive, balanced_first=args.balanced_first)), indent=2))
