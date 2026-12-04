@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={Two-step predecessors with variable powers of two}]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+{\LARGE\bfseries Two-step predecessors with variable powers of two}\par
+\smallskip Dom the Developer\par
+\begin{itemize}
+\item \textbf{Theorem.} For $n>0$ write $T(n)=\max(0,4n+1-\sigma(2n))$, with $\sigma$ the sum of positive divisors. Fix an integer $z>2$, integers $h,k$ not both zero, and integers $L\le H$. There are only finitely many quadruples $(a,b,p,q)$ with $a,b\ge0$ integers and $p,q$ odd primes satisfying
+\[
+ T(2^a p^2)=2^b q,\qquad T(2^b q)=z,\qquad L\le ha+kb\le H .
+\]
+All quadruples can be determined effectively from the given data. For example, $49\mapsto26\mapsto7$ is a bridge with $(a,b,p,q)=(0,1,7,13)$.
+\item \textbf{Eliminate $q$.} Put $u=2^a,v=2^b$. Both images are positive, so multiplicativity of $\sigma$ gives $vq=2+(p-4u)(p+1)$ and $z=q-4v+2$. Thus $z$ is odd and $q=4v+z-2$. The \href{https://github.com/DomTheDeveloper/math/blob/f3de459abf98ea9384aa4dfbac6a68e5d5612ede/problems/proofs/lean/PrimeSquareReturn.lean}{earlier residue-class exclusion} used the following square identity to rule out specific endpoints. Here we use it for arbitrary $z$:
+\[
+ w^2=(4u+1)^2+16v^2+4v(z-2)-8,\qquad w=2p+1-4u.
+\]
+Each pair $(a,b)$ gives at most two candidates for $p$ and one for $q$.
+\item \textbf{Reduce the strip to rays.} For each integer $j\in[L,H]$, solve $ha+kb=j$ by the Euclidean algorithm. Its lattice points are an arithmetic progression with primitive direction $(k,-h)/\gcd(|h|,|k|)$. Its intersection with the nonnegative quadrant is empty, a computable finite segment, or a ray $(a,b)=(a_0,b_0)+n(r,s)$, $n\ge0$, where $r,s\ge0$ and $r+s>0$.
+\item \textbf{Rays parallel to the axes.} With $v$ fixed, the two integer factors $w\pm(4u+1)$ have product $4v(4v+z-2)-8>0$. With $u$ fixed, the factors $2w\pm(8v+z-2)$ have product $4(4u+1)^2-32-(z-2)^2$, an odd integer. In each case the finitely many signed divisor pairs determine the variable power of two.
+\item \textbf{Rays with $r,s>0$.} Put $U=2^{a_0}, V=2^{b_0}$ and
+\[
+ P(X)=(4UX^r+1)^2+16V^2 X^{2s}+4V(z-2)X^s-8 .
+\]
+Then $P(2^n)=w^2$. Since $P(0)=-7$ and its leading coefficient is positive, $P$ has a positive real root $\alpha$ of odd multiplicity. For each $i=0,1,2$ the polynomial $P(2^i X^3)$ has at least three distinct complex roots of odd multiplicity: the three cube roots of $\alpha/2^i$ are nonzero, and the derivative of $2^i X^3$ is nonzero there. Brindza's theorem for $Y^2=f(X)$ therefore gives an effective finite set of integral solutions for each $i$. Writing $n=3t+i$ puts $(2^t,w)$ in one of these three sets. Filter by the power-of-two condition, primality, and the two original steps to recover exactly the claimed quadruples.
+\end{itemize}
+\newpage
+{\Large\bfseries Fixed odd cofactors remove the strip restriction}\par
+\begin{itemize}
+\item \textbf{Theorem.} Fix positive odd integers $c,d$, with $c>1$ or $d>1$, and an integer $z>2$. All quadruples $(a,b,p,q)$ of nonnegative integers $a,b$ and odd primes $p,q$ satisfying
+\[
+ p\nmid c,\quad q\nmid d,\qquad
+ T(2^a c^2p^2)=2^b d q,\qquad T(2^b d q)=z
+\]
+form an effectively computable finite set. Both dyadic exponents can vary independently.
+\item \textbf{Cofactor bounds.} Write $u=2^a$, $v=2^b$, $y=vdq$, $B=(4u-1)\sigma(c^2)$, $A=4uc^2-B$, $E=(4v-1)\sigma(d)$ and $D=4vd-E$. Multiplicativity and positivity of both images give
+\[
+ y=Ap^2-B(p+1)+1,\qquad z=Dq-E+1 .
+\]
+Thus $A,D>0$. If $c>1$, then $4u(\sigma(c^2)-c^2)<\sigma(c^2)$, giving an explicit upper bound on $a$. If $d>1$, then $4v(\sigma(d)-d)<\sigma(d)$, bounding $b$ in the same way.
+\item \textbf{When $d>1$.} For every candidate $b$, the linear equation for $z$ determines $q$ and hence $y$. If $c>1$, the finitely many $a$ each give a quadratic equation for $p$ with positive leading coefficient. If $c=1$, the first equation on page one gives $(2p+1-4u)^2-(4u+1)^2=4y-8$. Since $y=vdq>2$, signed factor pairs of the positive integer $4y-8$ give a finite list of candidates for $u$ and $p$.
+\item \textbf{When $d=1$ and $c>1$.} Fix one of the finitely many possible $a$. Now $q=4v+z-2$, so $z$ is odd. Completing the square in $p$ gives $(2Ap-B)^2=G(v)$, where
+\[
+ G(X)=16AX^2+4A(z-2)X+B^2+4A(B-1).
+\]
+The odd square $c^2$ has odd divisor sum by pairing divisors. Hence $B$ and $A$ are odd. The discriminant of $G$ is
+\[
+ 16A\left[A(z-2)^2-4\{B^2+4A(B-1)\}\right].
+\]
+The bracket is odd, so the two complex roots are distinct, and both are nonzero since $G(0)>0$. For $i=0,1,2$, each root splits into three distinct simple roots of $G(2^iX^3)$. Brindza's theorem again gives effectively all integral points on the three square equations. Setting $b=3t+i$ recovers $X=2^t$; each resulting $v$ yields one $q$ and at most two $p$. Testing the original equations finishes the enumeration.
+\end{itemize}
+\small Sequence by Kevin L. Schwartz and Christian N. K. Anderson, \href{https://oeis.org/A362684}{OEIS A362684}. The effective finiteness input is B. Brindza, On $S$-integral solutions of the equation $y^m=f(x)$ (1984), in the odd-multiplicity form stated by \href{https://publi.math.unideb.hu/load_doc.php?p=1630&t=pap}{C. Rakaczki, p. 624}. Proof and formalization by Dom the Developer. Lean checks the bridge identity and both axis factorizations on page one, and the quadratic completion and discriminant calculation on page two. The finiteness deduction is given above.
+\end{document}
