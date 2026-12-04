@@ -84,6 +84,87 @@
   ],
   "written_proofs": [
     {
+      "title": "A uniform prime-support bound for active proper-factor orbits",
+      "author": "Dom the Developer",
+      "source_authors": "Kevin L. Schwartz and Christian N. K. Anderson (OEIS A362684)",
+      "formalizer": "Dom the Developer (counting and orbit lemmas)",
+      "kind": "Complete written proof using the quantitative unit equation theorem, with supporting Lean lemmas",
+      "source_commit": "630b4cacc466b87a50c5ef30d04813ba2c57340e",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/630b4cacc466b87a50c5ef30d04813ba2c57340e/problems/proofs/short/uniform-prime-support.tex",
+      "verified_claim": "The number of S-smooth sources with T-smooth successor greater than two is bounded solely by the cardinalities of S and T, uniformly in the primes. Any orbit active at depth b whose first b+1 values together use at most s primes satisfies b ≤ C(s,s), with C explicit in the proof.",
+      "dependencies": [
+        "Evertse, Schlickewei and Schmidt, Theorem 1.1, https://arxiv.org/abs/math/0409604",
+        "Immutable iteration definitions, strict descent and active-iterate equivalence: https://github.com/DomTheDeveloper/formal-conjectures/blob/7771c75ca17fb5a81613b2e8d33d9fc655d2aa9c/_research/a362684/Unbounded.lean",
+        "Earlier qualitative finiteness proof: https://github.com/DomTheDeveloper/math/blob/17f6bf792ba82787ac069854d6969f07eefce850/problems/proofs/short/smooth-transitions.tex"
+      ],
+      "replay": "Use Lean 4.35.0 and mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. Save the linked iteration source as Unbounded.lean in a working directory, alongside UniformSupport.lean at source_commit. With the mathlib environment active, run lean -o Unbounded.olean Unbounded.lean followed by LEAN_PATH=\".:$LEAN_PATH\" lean UniformSupport.lean. The dependency SHA-256 is e539619906e44029cafede285448f7e9cd20e271525fad26d739ea40a5aef64f.",
+      "kernel_scope": "Lean checks the cardinality bound for bounded branching, the number of visits to a finite source set, and the equivalence between unbounded lifetimes and uniform escape given the source bound. The derivation of the source bound from the quantitative unit equation theorem is written.",
+      "output": [
+        "'UniformSupport.unbounded_iff_uniform_escape' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'UniformSupport.cover_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'UniformSupport.count_visits' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Independent Mathematics proof.",
+      "files": [
+        {
+          "path": "short/uniform-prime-support.tex",
+          "sha256": "901e6a9f7021f698dbbea6f42055e6418533cd6f0b445341b470a0138edc14a5"
+        },
+        {
+          "path": "short/uniform-prime-support.pdf",
+          "sha256": "ed5fd408f7deae116154d4713c1e8244fbb71460065b090f4c6354b1e9d3fb00"
+        },
+        {
+          "path": "short/uniform-prime-support.html",
+          "sha256": "9f1101f9ecb141c8f5aa378b6acd45e08eb591a6338773c39159f79e58d74fe7"
+        },
+        {
+          "path": "lean/UniformSupport.lean",
+          "sha256": "dea2a59f8cbe29dd005a9c02fa9753395e31ec2c0fde4bff717fb7112e86e5e6"
+        }
+      ]
+    },
+    {
+      "title": "Finiteness of smooth transitions in the proper-factor iteration",
+      "author": "Dom the Developer",
+      "source_authors": "Kevin L. Schwartz and Christian N. K. Anderson (OEIS A362681 and A362684)",
+      "formalizer": "Dom the Developer (supporting arithmetic lemmas)",
+      "kind": "Written proof using the published nondegenerate S-unit equation theorem, with separately checked Lean arithmetic lemmas",
+      "source_commit": "17f6bf792ba82787ac069854d6969f07eefce850",
+      "source_url": "https://github.com/DomTheDeveloper/math/blob/17f6bf792ba82787ac069854d6969f07eefce850/problems/proofs/short/smooth-transitions.tex",
+      "verified_claim": "For any finite prime sets S,T, finitely many positive S-smooth x have T-smooth successor F(x)>2. Hence unbounded lifetimes are equivalent to arbitrarily long active prefixes in which every adjacent pair has a prime outside any prescribed finite S.",
+      "dependencies": [
+        "Evertse, Schlickewei and Schmidt, Ann. of Math. 155 (2002), 807–836, https://doi.org/10.4007/annals.2002.155.807",
+        "Strict descent and active-iterate criterion: https://github.com/DomTheDeveloper/formal-conjectures/blob/7771c75ca17fb5a81613b2e8d33d9fc655d2aa9c/_research/a362684/Unbounded.lean"
+      ],
+      "replay": "In Lean 4.35.0 with mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679, run lake env lean problems/proofs/lean/SmoothTransitions.lean. PDF author, page count, both catalogue links and the source hashes were checked at source_commit.",
+      "kernel_scope": "The kernel checked the dyadic scale bound from the divisor inequality, the finite-product expansion and the nonvanishing linear coefficient. The finiteness proof invokes the published S-unit theorem in writing.",
+      "output": [
+        "'SmoothTransitions.scale_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'SmoothTransitions.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'SmoothTransitions.linear_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "project_status": "Independent Mathematics proof.",
+      "files": [
+        {
+          "path": "short/smooth-transitions.tex",
+          "sha256": "ed3af43d3e11ad2834fdd6d2443fc910523159bc76f4a13fab1729598900a7fc"
+        },
+        {
+          "path": "short/smooth-transitions.pdf",
+          "sha256": "74708194980617c3e29a4d06fc667fe224fef1bfa8bb0f76a57544ae3f2f049c"
+        },
+        {
+          "path": "short/smooth-transitions.html",
+          "sha256": "0fd9db3f5ce02faad931c6ae7ac0100df7c1b0353679cf394d853156feba8936"
+        },
+        {
+          "path": "lean/SmoothTransitions.lean",
+          "sha256": "206f7d7f814c3371bfa434e0f5f4f286b9b710cdcb2b0a33b5e0f9b08573492e"
+        }
+      ]
+    },
+    {
       "title": "Cycles of clocked XOR recurrences",
       "author": "@DomTheDeveloper",
       "formalizer": null,
