@@ -62,6 +62,10 @@ The [follow-up paper](../../../papers/public-factor-covers/paper.pdf) develops f
 
 The [paper](../../../papers/weight-selection/paper.pdf) gives two product-only selectors and a sharp worst-case bound on consecutive weighted midpoint checks. Run `bash verify.sh weights` for the [theorem audit](WeightSelectionAudit.lean). [RoundedAnchor.lean](RoundedAnchor.lean) proves the public decoder recovers a divisor under explicit inequalities. [Envelope.lean](Envelope.lean) proves the two-neighbor reduction and [DepthUpper.lean](DepthUpper.lean) proves the uniform geometric upper bound. The prime counts and the matching asymptotic lower bound on prime products are proved in the paper.
 
+## Constructive first-checkpoint recovery
+
+The [paper](../../../papers/constructive-sieves/paper.pdf) gives an explicit semiprime recovery algorithm and a separate one-weight family. Run `bash verify.sh constructive` for the [theorem audit](ConstructiveSieveAudit.lean). [AllSemiprimes.lean](AllSemiprimes.lean) defines the all-range search and the function returning the ordered factor pair.
+
 ## Verify
 
 The project pins Lean 4.35.0 and mathlib at commit 56a005855ea17e0b0958f73ec801ae140b0a1679. With elan and Lake installed, run these commands from the project directory.

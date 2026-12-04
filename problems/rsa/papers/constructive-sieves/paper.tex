@@ -1,0 +1,468 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.87in,includehead,headheight=14pt,headsep=.15in,footskip=.32in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{19353C}\definecolor{accent}{HTML}{08675D}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={Constructive sieves for first-checkpoint factor recovery},pdfauthor={Dom the Developer}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Constructive sieves for first-checkpoint factor recovery}\rhead{\small Dom the Developer}\cfoot{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.40em}\emergencystretch=1.4em
+\setlength{\abovedisplayskip}{.63em}\setlength{\belowdisplayskip}{.63em}
+\setlength{\abovedisplayshortskip}{.35em}\setlength{\belowdisplayshortskip}{.35em}
+\newcommand{\subhead}[1]{\par\smallskip{\large\bfseries\color{ink}#1}\par}
+\begin{document}\thispagestyle{plain}
+{\LARGE\bfseries\color{ink}Constructive sieves for first-checkpoint factor recovery}\par
+{\large Dom the Developer}\hfill December 3, 2026\par\smallskip\hrule
+\textbf{Abstract.} We construct a deterministic factor search for every semiprime. After division through the cube root, each surviving multiplier requires only its first weighted-square checkpoint. The total number of trial divisors, cell visits and weighted tests is $O(N^{1/3}\log(2N))$. On a balanced factor ratio in $[1,2]$, a pruned tree of rational slopes guarantees excess below $\sqrt N/(4K)$ using $O(K^{2/3})$ directed allocations with multipliers at most $K$. A matching lower bound holds for fixed lists, including lists tested against actual prime products. A separate product-only decoder selects one multiplier for $\Theta(2^{17k/24}/k^2)$ semiprimes at each sufficiently large bit width $k$. We distinguish arithmetic operation counts, factor search, and the cost of obtaining a certified ratio interval.
+
+\section{Weighted-square checkpoints}
+Let $N=pq$, $q\le p$. For $m\ge1$ the first raw integer checkpoint is
+$x_0=\lceil\sqrt{4mN}\rceil$. When $x_0^2-4mN=y^2$, the integers
+$(x_0\pm y)/2$ multiply to $mN$. A proper gcd with $N$ gives a verified
+factor. For a directed allocation $m=ab$, put $r=p/q$ and $S=ap+bq$.
+Then
+\[
+ S^2-4abN=(ap-bq)^2,\qquad
+ S-2\sqrt{abN}=\sqrt N\,\frac{(\sqrt{ar}-\sqrt b)^2}{\sqrt r}.
+\]
+Its integer offset is the floor of this excess. When $a,b$ are both
+coprime to $N$, $S$ splits $N$ at that offset. The sieve constructed here
+retains allocations by bounding the error throughout a ratio interval.
+At any checkpoint an additional modular screen can discard a discriminant
+whose residue is absent from $\{u^2\bmod h:0\le u<h\}$ for a positive
+modulus $h$. Such a rejection preserves all integer-square hits.
+
+Lawrence's weighted version of Fermat's method, Lehman's deterministic
+search \cite{lehman}, and Hart's first-midpoint algorithm \cite{hart} provide the historical setting. Hart also describes using first candidates in Lehman's one-integer search intervals and retaining the full Lehman search as a guarantee.
+For $N$ odd, $1\le K<\sqrt N$ and $\sqrt{N/(K+1)}<q\le\sqrt N$, Lehman's
+theorem gives an allocation $ab\le K$ with excess at most
+$\sqrt N/(4\sqrt{ab}(K+1))$ \cite[Theorem~2.1]{hittmeir}.
+Prior work established the matching normalized worst-case constant $1/4$
+for balanced semiprimes over growing sub-root caps, and an exact
+two-neighbor description for every complete product-capped cell \cite{previous}.
+
+With $k$ binary input bits, a positive power of $N$ is exponential in $k$.
+Hittmeir obtains deterministic factorization in $N^{2/9+o(1)}$ bit
+operations \cite{hittmeir}. Harvey and Hittmeir prove the bound
+$O(N^{1/5}\log^{16/5}N/(\log\log N)^{3/5})$ \cite{hh}. The contribution here concerns an explicit sparse list and its first-checkpoint guarantee.
+
+\newpage
+\section{An optimal-size public menu of directed slopes}
+\label{sec:sparse-menu}
+For integer $K\ge2$, use positive directed slopes $b/a$, of multiplier
+$ab$, and measure their error by
+\[
+ D_{a,b}(r)=(\sqrt{ar}-\sqrt b)^2/\sqrt r,\qquad 1\le r\le2.
+\]
+For $r=p/q$ and $N=pq$, the checkpoint offset from $\lceil2\sqrt{abN}\rceil$
+to the allocation $ap+bq$ is exactly $\lfloor\sqrt N D_{a,b}(r)\rfloor$.
+For distinct primes $q<p$ and $ab<q$, this allocation gives both primes by gcd.
+
+\paragraph{Sparse menu theorem.}
+There is an algorithm depending only on $K$ that produces at most
+$2+4K^{2/3}$ directed slopes of multiplier at most $K$. For every
+$1\le r\le2$, some output slope satisfies $D_{a,b}(r)<1/(4K)$.
+The algorithm takes $O(K^{2/3})$ integer arithmetic operations on
+$O(\log K)$-bit operands. Conversely, any fixed list with the corresponding
+weak inequality for every real $r\in[1,2]$ contains $\Omega(K^{2/3})$
+directed slopes.
+
+\paragraph{Integer construction.}
+Include $1/1$ and $2/1$. Starting with this interval, consider endpoints
+$b/a<d/c$. Stop on either of the comparisons
+\[
+ ac(a+c)\ge K\qquad\text{or}\qquad(a+c)(b+d)\ge K. \tag{S}\label{eq:sparse-pruning}
+\]
+Otherwise insert $(b+d)/(a+c)$ and visit its two child intervals.
+The initial determinant $ad-bc$ is one, and mediant insertion preserves
+it on both sides. Every inserted multiplier is strictly below $K$.
+The original endpoints have multipliers $1,2$. Termination follows since
+all inserted slopes are distinct and there are finitely many allowed pairs.
+
+Set $x=\sqrt a$, $y=\sqrt b$, $u=\sqrt c$, $v=\sqrt d$, $z=\sqrt r$.
+On $y/x\le z\le v/u$, the residuals $xz-y,v-uz$ are nonnegative.
+Their squares divided by $z$ respectively increase and decrease, by
+differentiation. They agree at $z_*=(y+v)/(x+u)$. Using
+$(xv-yu)(xv+yu)=ad-bc=1$ shows that the maximum of their minimum is
+$1/F$, where $F=(x+u)(y+v)(xv+yu)^2$. Here $x,y,u,v\ge1$, $y\ge x$,
+$v\ge u$, and $xv>yu$. We have $(xv+yu)^2>4xyuv$ and
+$xu(x+u)=x^2u+u^2x\ge x^2+u^2$, $yv(y+v)\ge y^2+v^2$.
+It follows that $F>4(a+c)(b+d)$. Also
+$F\ge4ac(x+u)^2>4ac(a+c)$. Either stop in \eqref{eq:sparse-pruning}
+therefore gives $1/F<1/(4K)$. The terminal intervals cover $[1,2]$
+and their endpoints belong to the menu.
+
+\paragraph{Counting the splits.}
+An ordered denominator pair $(a,c)$ determines at most one interval.
+Indeed $a\le b<2a$ and $bc\equiv-1\pmod a$ determine $b$ since
+$\gcd(a,c)=1$, and then $d=(bc+1)/a$. Every split has $ac(a+c)<K$.
+If $a\le c$, then $a<(K/2)^{1/3}$ and $c<\sqrt{K/a}$.
+Counting both orders bounds the number of splits by
+\[
+ 2\sqrt K\sum_{1\le a\le(K/2)^{1/3}}a^{-1/2}\le4K^{2/3}.
+\]
+Each split adds one slope and creates two children, proving the size
+and construction cost.
+
+
+\newpage
+\section{A product-only construction for every semiprime}
+\label{sec:universal}
+Let $N=pq$ with primes $q\le p$, allowing $q=2$ and $q=p$. We give a deterministic algorithm that returns both factors using $O(N^{1/3}\log(2N))$ trial divisions, cell visits and weighted tests in total. Every multiplier visit uses at most its first weighted midpoint. The list is constructed without a factor estimate, and the algorithm needs no index built for earlier inputs.
+
+\paragraph{Algorithm.}
+Return $(\sqrt N,\sqrt N)$ if $N$ is square. Put
+\[
+ T=\lceil N^{1/3}\rceil,\qquad
+ K=\max\{2,T,1+\lfloor\sqrt N/4\rfloor\}.
+\]
+Try divisors $2,\ldots,T$, returning a divisor and its quotient on success. Otherwise generate the integer slopes $1,\ldots,T$ and the following interior slopes of each unit interval $[j,j+1]$, $1\le j<T$. Start with $b/a=j/1$ and $d/c=(j+1)/1$. Split at the mediant $(b+d)/(a+c)$ exactly when both
+\[
+ (a+c)(b+d)<K,\qquad ac(a+c)\,bd(b+d)<K^2.
+\]
+Emit each inserted slope and visit its two children. For every emitted slope $b/a$, including the integer endpoints, test $m=ab$. First try $\gcd(m,N)$. If this gives a proper divisor, return it and its quotient. Otherwise set $x=\lceil\sqrt{4mN}\rceil$. If $x^2-4mN=y^2$, test $\gcd((x+y)/2,N)$ and return a proper divisor and its quotient. Repeated numerical multipliers are harmless; the reference implementation streams them. The semiprime guarantee is independent of traversal order.
+
+\paragraph{Correctness.}
+After the square and trial steps, $q>T$ and $1<p/q=N/q^2<T$ since $N\le T^3$. Consider the terminal cell containing $p/q$ in its unit interval, using either side at a boundary. With $F$ as in Section~\ref{sec:sparse-menu}, its determinant gives $F>4(a+c)(b+d)$. Write $B=ac(a+c)bd(b+d)$. The arithmetic--geometric mean inequality gives
+\[
+ F\ge 4\sqrt{abcd}(\sqrt a+\sqrt c)(\sqrt b+\sqrt d)>4\sqrt B .
+\]
+Thus either stopping comparison implies $F>4K$. One endpoint has normalized error at most $1/F<1/(4K)$. The corresponding real excess $(\sqrt{ap}-\sqrt{bq})^2$ is less than $\sqrt N/(4K)<1$. Hence the integer $ap+bq$ equals the first midpoint $x$, and $x^2-4mN=(ap-bq)^2$.
+
+All endpoint multipliers satisfy $m\le K<N$ for the inputs reaching this stage. If $m$ is a nonunit modulo $N$, its gcd gives a proper factor. Otherwise $(x+y)/2$ equals one of $ap,bq$ and has gcd $p$ or $q$ with $N$. This proves termination with both factors for every semiprime.
+
+\newpage\subhead{Counting all visited cells}
+Fix $j$. Throughout this interval $b\ge ja$ and $d\ge jc$, so $B\ge j^3[ac(a+c)]^2$. Each split satisfies $ac(a+c)<H_j=K/j^{3/2}$. Given an ordered denominator pair $(a,c)$, there is at most one such cell in $[j,j+1]$. Indeed $ad-bc=1$ determines $b$ modulo $a$ and the left endpoint lies in $[j,j+1)$, after which $d$ is fixed. For $a\le c$, one has $a<(H_j/2)^{1/3}$ and $c<\sqrt{H_j/a}$. Summing over $a$, and allowing the opposite ordering, bounds the number of split cells by $O(H_j^{2/3})$. If $H_j\le 1$ there are no splits. Counting the root of each interval separately, the whole traversal costs
+\[
+ O\!\left(T+\sum_{j<T}\frac{K^{2/3}}j\right)
+       =O\!\left(N^{1/3}\log(2N)\right).
+\]
+The operands have $O(k)$ bits for $k=\operatorname{bitlength}(N)$. Including integer roots, divisions and gcds gives $\widetilde O(N^{1/3})$ bit operations. On any branch the mediant denominator strictly increases. Every inserted denominator $e$ satisfies $e^2\le e(b+d)<K$, so the depth-first stack holds $O(\sqrt K)$ cells and uses $O(\sqrt K\log(2K))$ bits, in addition to arithmetic scratch. No cross-input storage is needed. This construction realizes the classical cubic-root exponent using just the first square candidate at each visited multiplier. Faster deterministic factoring algorithms are known.
+
+\paragraph{An unbalanced example.}
+For $N=33{,}431$ the public parameters are $T=33$, $K=46$. After the trial divisions, the fifth weight visit reaches $m=30$. Here $x=2{,}003$ and $x^2-4mN=289=17^2$. The gcd of $1{,}010$ and $33{,}431$ is $101$; division gives $331$. The allocation is $a=3,b=10$. Neither the ratio nor its unit interval was supplied to the solver.
+
+\paragraph{Why the sum over unit intervals is harmonic.}
+For integers $K\to\infty$ and $2\le R\le K^{2/3}$, every single directed
+menu satisfying $\min D_{a,b}(r)\le1/(4K)$ throughout $1\le r\le R$
+contains $\Omega(K^{2/3}\log(2R))$ slopes. In particular the order
+of the preceding list, including the logarithm, is sharp for the
+uniform real-ratio certificate when $R\asymp K^{2/3}$.
+Indeed put $H_j=K/j^{3/2}$ and consider $j+1/4\le r\le j+3/4$
+for $1\le j\le\min(R-1,(K/576)^{2/3})$. The error condition gives
+$|\sqrt r-\sqrt{b/a}|\le r^{1/4}/(2\sqrt{aK})$. Consequently
+\[
+ |r-b/a|\le\frac{r^{3/4}}{\sqrt{aK}}+\frac{r^{1/2}}{4aK}
+ <\frac3{\sqrt{aH_j}}\le\frac18.
+\]
+Only slopes in $(j,j+1)$ can cover this half-unit interval. If $T_j$
+such slopes occur, there are at most $2a$ choices of numerator at
+denominator $a$. Sorting by increasing denominator as in the balanced
+case gives $\sum_{i\le T_j}a_i^{-1/2}\ll T_j^{3/4}$. Adding the lengths
+of the covered intervals gives $1/2\ll T_j^{3/4}/\sqrt{H_j}$.
+Thus $T_j\gg K^{2/3}/j$. The open unit intervals use disjoint slopes,
+so their bounds add. This proves the claimed lower bound. It concerns a
+common list and a continuum of real ratios; the balanced prime-input
+statement in Section~\ref{sec:lower} has its own counting proof.
+
+\newpage
+\section{How few fixed multipliers suffice?}\label{sec:lower}
+\paragraph{Matching coverage lower bound.}
+For $1\le z\le\sqrt2$, the condition $D_{a,b}(z^2)\le1/(4K)$ implies
+\[
+ |z-\sqrt{b/a}|\le\frac{2^{1/4}}{2\sqrt{aK}}.
+\]
+This radius is less than $1/2$ for $K\ge2$. Every slope whose interval
+meets the target range has $b<4a$. Order $T$ distinct relevant slopes by
+increasing denominator $a_i$. Then $i\le\sum_{j\le a_i}4j\le4a_i^2$.
+Adding the covering lengths gives
+\[
+ \sqrt2-1\le\frac{2^{1/4}}{\sqrt K}\sum_{i\le T}a_i^{-1/2}
+ \le\frac{4\,2^{3/4}}{3}\frac{T^{3/4}}{\sqrt K}.
+\]
+This lower bound permits arbitrary positive integer multipliers.
+
+\subhead{The lower bound on actual semiprimes}
+Let $X=2^{(k-1)/2}$, $K\to\infty$, and $K\le X$. A fixed menu of $T$
+directed allocations with $ab\le K$ that attains a splitting offset
+strictly below $\lceil\sqrt N/(4K)\rceil$ on every balanced $k$-bit
+semiprime must have $T\gg K^{2/3}$. Indeed, choose one prime
+$q\in[X,1.05X]$ and vary $p$ over the primes in $[1.2q,1.5q]$.
+The prime number theorem gives $\gg q/\log q$ choices, all in the
+required bit width. A successful allocation has
+$D_{a,b}(p/q)\le1/(4K)+1/\sqrt N\le5/(4K)$.
+Thus $|z-\sqrt{b/a}|<2/\sqrt{aK}$ for $z=\sqrt{p/q}$. For large $K$
+this implies $a/4\le b<4a$, so $a\le2\sqrt K$. The possible values of
+$p=qz^2$ for this pair lie in an interval of length at most
+$Y=16q/\sqrt{aK}$, which may be enlarged to exactly $Y$. Since
+$Y\gg q/K^{3/4}\gg q^{1/4}$, the Brun--Titchmarsh bound at modulus
+one gives $O(Y/\log q)$ primes there, uniformly in the slope.
+Summing as above bounds the fraction of successful primes by
+$O(T^{3/4}/\sqrt K)$. This proves the lower bound. For the interval bound see Montgomery and Vaughan \cite[Theorem~2]{mv}.
+
+A multiplier $m$ implicitly tests every ordered factorization $m=ab$.
+Expanding a fixed list of $M$ multipliers $m\le K$ gives at most
+$M\max_{m\le K}\tau(m)=M K^{o(1)}$ directed pairs, by the elementary
+divisor bound. Hence at least $K^{2/3-o(1)}$ distinct multipliers are
+needed in this fixed-menu model. The proof compares a single menu
+against a range of products. A selector choosing its menu after
+inspecting each individual $N$ lies outside the lower bound.
+
+\paragraph{From a menu to factors.}
+On a balanced input $N=pq$ with $K<q$, scan each distinct output
+multiplier for $\lceil\sqrt N/(4K)\rceil$ checkpoints from
+$\lceil2\sqrt{mN}\rceil$. A proper factor is guaranteed within
+$O(K^{2/3}+\sqrt N\,K^{-1/3})$ square tests. In particular
+$K=\lceil\sqrt N/4\rceil$ gives one checkpoint per multiplier and
+$O(N^{1/3})$ tests. Here $K<q$ at all sufficiently large balanced
+inputs since $q\ge\sqrt{N/2}$. This recovers the classical Lehman
+exponent for balanced semiprimes with an explicit one-checkpoint
+guarantee. At $K=\operatorname{poly}(k)$ the menu has polynomial size
+but its certified checkpoint depth still grows exponentially in $k$.
+
+\newpage
+\section{Querying the complete product-capped menu}
+A public certified interval for $p/q$ can reduce the list of multipliers
+while preserving the earliest splitting offset. This section describes
+the exact query for the complete menu of primitive $(a,b)$ with $ab\le K$,
+ordered by slope $b/a$. Include the boundary symbols $(1,0)$ and $(0,1)$.
+The input to a point query is an ordinary rational $P/Q\ge0$, $Q>0$.
+A slope in the menu gives a singleton answer. Otherwise the answer gives
+the two consecutive rays on opposite sides.
+
+\paragraph{Batched point search.}
+Start from the two boundary symbols. At consecutive search bounds
+$u=(a,b),v=(c,d)$ with $ad-bc=1$, maintain residuals
+$L=aP-bQ$ and $R=dQ-cP$. Both are positive before a hit if $P>0$.
+If $L\ge R$, update $u\gets u+t v$ and $L\gets L-tR$ with
+$t=\min(\lfloor L/R\rfloor,T)$. When $cd>0$,
+\[
+ T=\left\lfloor\frac{\lfloor\sqrt{1+4cdK}\rfloor-ad-bc}{2cd}\right\rfloor.
+\]
+This is the largest $t$ for which $(a+tc)(b+td)\le K$, since the
+discriminant of the bounding quadratic is $(ad-bc)^2+4cdK$.
+For $cd=0$ take $T=\lfloor(K-ab)/(ad+bc)\rfloor$.
+If $R>L$, interchange the roles of the two bounds. The absolute
+determinant is still one. A zero residual gives equality. If $t=T$ and
+neither residual is zero, the next mediant exceeds $K$. Every strictly
+intermediate integer ray has the form $i u+j v$ with $i,j\ge1$,
+so the two current bounds are then consecutive in the complete menu.
+The case $P=0$ returns the lower boundary symbol directly.
+
+If $J$ counts positive updates, ordinary Euclidean division gives
+$J=O(1+\log(1+\min(P,Q)))$. Successive full updates alternate sides.
+Every two such updates at least double the sum of the two ray heights,
+where the height of $(a,b)$ is $a+b$. Each height is at most $K+1$,
+giving independently $J=O(1+\log(K+1))$.
+For $K=M(M+1)$ the query $(M+2)/(M+1)$ needs two updates but $M+1$
+positive unary mediant moves when $M\ge2$.
+Consecutive Fibonacci inputs $P=F_{j+2},Q=F_{j+1}$ with $K=PQ$
+take exactly $j$ batched updates for $j\ge1$. Hence the logarithmic
+worst-case order occurs on exact queries.
+
+\subhead{Streaming a certified interval}
+Find the outer bracketing rays of the two endpoints and emit every
+positive ray from the lower bound for the left endpoint through the
+upper bound for the right. If the left endpoint is itself a positive
+admissible ray $u=(a,b)$ and another ray is needed, take
+$0\le c_0<a$ with $b c_0\equiv-1\pmod a$ (take $c_0=0$ when $a=1$),
+$d_0=(1+bc_0)/a$. The pair $(c_0,d_0)$ has product at most $ab$:
+for $c_0>0$, one has $c_0<a$ and $d_0\le b$.
+The right determinant-one neighbors are precisely
+$(c_0,d_0)+j(a,b)$, $j\ge0$. Choose the largest $j$ permitted by the
+same cap formula. The next mediant fails the cap, proving adjacency.
+The first positive ray after $(1,0)$ is $(K,1)$.
+
+\newpage\subhead{The successor of an adjacent pair}
+Given successive rays $u=(a,b),v=(c,d)$ with $cd>0$, the successor is
+$w=t v-u$, where
+\[
+ t=\left\lfloor\frac{ad+bc+\lfloor\sqrt{1+4cdK}\rfloor}{2cd}\right\rfloor .
+\]
+Indeed all right determinant-one solutions for $v$ have that form.
+The preceding construction gives one nonnegative feasible solution;
+the upper quadratic root selects the largest feasible $t$, and $v+w$
+then fails the cap. Stop before computing a successor of $(0,1)$.
+
+Let $B$ be the greatest bit length among $K$ and the rational input
+components, and $H$ the number of positive rays emitted. With fast integer
+arithmetic the bit cost is
+\[
+ \widetilde O\!\left((1+J_{\rm left}+J_{\rm right})B+
+                              (1+H)\log(K+2)\right).
+\]
+The endpoint searches use multiplication, exact division and integer
+square root on $O(B)$-bit operands. Thereafter one modular inverse may be
+required and each emitted ray costs a bounded number of operations on
+$O(\log(K+2))$-bit operands. This is an arithmetic model bound.
+Even $[1,2]$ has $\Theta(K)$ outputs. For $D=\lfloor\sqrt{K/2}\rfloor$,
+every coprime $1\le j\le a\le D$ yields a distinct ray $(a,a+j)$.
+At most $D^2\sum_{d\ge2}d^{-2}\le 3D^2/4$ points in the full
+$D$ by $D$ square share a divisor, leaving at least $D^2/8$ coprime
+points in the lower triangle. Conversely each $a\le\sqrt K$
+allows at most $a+1$ numerators in this slope interval.
+
+For balanced distinct prime factors and $2\le K<q$, the
+two-endpoint minimum theorem of the preceding work gives the same first
+splitting offset on the returned interval menu as on the entire cap
+provided the interval contains $p/q$. Selecting the products of the
+emitted rays and removing duplicate products preserves that conclusion.
+The query accepts a public bound from any source. A certified exact
+ratio already determines the prime factors by fraction reduction.
+A certified positive interval $[l,h]$ also confines $q$ to
+$[\sqrt{N/h},\sqrt{N/l}]$, giving a direct divisor interval against
+which to compare a proposed source of ratio information.
+
+\newpage
+\section{Selecting one rational approximation from the product}
+Let $k$ be the bit length of $N$. Set $Q=2^{(k-1)/2}$ for odd $k$ and
+$Q=3\cdot2^{k/2-2}$ for even $k\ge4$. Define
+\[
+ A=\lfloor Q^{1/6}\rfloor,\qquad W=\lfloor Q/(32A^2)\rfloor,
+ \qquad H=\lfloor\sqrt{Q/A}\rfloor.
+\]
+From $N$ alone find a nearest reduced fraction $b/a$ to $N/Q^2$ with
+$1\le a\le A$. Test $x=\lceil\sqrt{4abN}\rceil$ and, if
+$x^2-4abN=y^2$, return a verified proper gcd of $(x+y)/2$ with $N$.
+
+\paragraph{Single-checkpoint family.}
+Use all reduced labels $r=b/a$ with $A/2<a\le A$ and
+$5/4\le r\le3/2$. For each label take primes
+\[
+ Q<q\le Q+W,\qquad \lfloor rq\rfloor\le p<\lfloor rq\rfloor+H.
+\]
+Every such $pq$ has $k$ bits and splits at the public first checkpoint
+for sufficiently large $k$. The number of distinct products is asymptotic to
+\[
+ \frac{9QH}{512\pi^2(\log Q)^2}
+       =\Theta\!\left(\frac{2^{17k/24}}{k^2}\right).
+\]
+A proportion $1-o(1)$ of the $\Theta(2^{k/6})$ primitive rational labels
+occur. On these inputs $ab=\Theta(2^{k/6})$; different labels can have equal
+products.
+
+Indeed put $u=(q-Q)/Q$ and $e=p-rq$. Since $|e|\le H$,
+\[
+ A^2|N/Q^2-r|
+ \le rA^2(2u+u^2)+(1+u)A^2H/Q\le3/32+o(1)<1/2.
+\]
+Any two distinct permitted fractions differ by at least $A^{-2}$ by
+their nonzero integer cross-determinant. Thus $r$ is the unique nearest
+fraction. Also $N/Q^2=r+o(1)$, and $Q^2/2^k$ is $1/2$ or $9/16$;
+these give the asserted bit length. With $S=ap+bq$,
+$|ap-bq|^2\le a^2H^2\le aQ<2S-1$. The identity
+$S^2-(ap-bq)^2=4abN$ gives $x=S$. Since $a,b$ are smaller than both
+primes, the gcd yields a factor.
+
+\paragraph{Exact decoding cost.}
+An accelerated Farey search maintains adjacent lower and upper bounds
+$L=l/s$ and $R=h/t$ with $sh-tl=1$, initially consecutive integers
+around $u/v=N/Q^2$. If neither is exact and $s+t\le A$, move the
+lower endpoint to $(l+jh)/(s+jt)$, or the upper endpoint to
+$(h+jl)/(t+js)$, using the largest integer $j$ on the correct side
+whose denominator fits. The left and right slacks are $us-vl$ and
+$vh-ut$. A lower move subtracts $j$ times the right slack from the
+left; an upper move is symmetric. One integer division gives the
+Euclidean quotient and a second division imposes the cap. A capped move
+ends the search. Otherwise the slacks execute the Euclidean algorithm.
+At termination an exact endpoint is optimal; if $s+t>A$, every interior
+reduced fraction has denominator at least $s+t$ by the determinant-one
+identity. The nearer endpoint is therefore optimal. The algorithm uses
+$O(k)$ integer divisions and updates on $O(k)$-bit integers and one
+weighted square test. This uses a classical bounded rational
+approximation algorithm; the recoverable input family arises from
+applying it to $N/Q^2$.
+
+\newpage\subhead{Counting the represented prime products}
+Write $L=\log Q$. In the $(a,b)$-plane the label region has area
+$3A^2/32$; summing the lattice-point count at scale $A/d$ with weights
+$\mu(d)$ gives
+$n_r=9A^2/(16\pi^2)+O(A\log A)$, using
+$\sum_{d\ge1}\mu(d)/d^2=6/\pi^2$.
+The prime number theorem in short intervals gives
+$n_q\sim W/L$, since $W\asymp Q^{2/3}$ exceeds Huxley's
+$Q^{7/12+\varepsilon}$ threshold for a fixed $\varepsilon>0$.
+See also Bazzanella \cite{baz}.
+Thus there are $M=n_r n_q\sim 9Q/(512\pi^2 L)$ prime-counting windows.
+
+Their right endpoints $T_{q,r}=\lfloor rq\rfloor+H-1$ are all distinct.
+For fixed $r>1$ this follows by increasing $q$; for successive
+$r<r'$ the unfloored starting points are separated by at least
+$Q/A^2-3W/2\gg1$. The intervals $[T_{q,r},T_{q,r}+1)$ lie in $[Q,2Q]$.
+On each the required count is $\pi(t)-\pi(t-H)$. Zaccagnini's mean-square theorem \cite{zac} gives
+\[
+ J=\int_Q^{2Q}|\pi(t)-\pi(t-H)-H/\log t|^2\,dt
+      \ll QH^2(\log L)^2/L^4
+\]
+as $Q^{1/6}\le H\le Q$. The total error from summing the integrated
+main terms is at most $\sqrt{MJ}=o(MH/L)$ by disjointness. For fixed
+$q$ the prime windows of different labels are disjoint since
+$Q/A^2\gg H$; distinct prime pairs give distinct products.
+If $C_r$ is the count for label $r$ and $B_r$ its integrated main term,
+then $B_r\sim n_q H/L$ uniformly and
+$\sum_r(C_r-B_r)^2\le n_q J$. Consequently
+$n_r^{-1}\sum_r(C_r/B_r-1)^2\ll(\log L)^2/L\to0$.
+This proves the assertion concerning represented labels.
+It also gives $A^{2-o(1)}$ distinct numerical multipliers since every
+integer $m\ll A^2$ has at most $m^{o(1)}$ factor pairs.
+
+For comparison, the fixed-denominator construction in \cite{previous}
+allows $\Theta(2^{k/6})$ numerator labels and counts
+$\Theta(2^{2k/3}/k^2)$ products. Varying the reduced denominator here
+preserves the order of the label count and raises the population exponent
+from $2/3$ to $17/24$. These are asymptotic comparisons of two specified
+families; their finite counts need not be ordered by exponent.
+
+\paragraph{Numerical check.}
+At width 42 the family contains 4,203 products and all five available
+labels occur. For $N=3{,}180{,}754{,}782{,}547$, the decoded fraction
+is $9/7$ and $m=63$. The first checkpoint $28{,}311{,}662$ gives
+residual $400=20^2$, recovering $1{,}572{,}869$ and $2{,}022{,}263$.
+
+\paragraph{Certified controls at large widths.}
+At each width below two semiprimes give the same reduced label and the same
+multiplier. One lies in both specified prime windows and splits at its first
+square test. The other retains the same interval for the smaller prime and falls
+outside the prime window for the larger factor. Its first discriminant is
+a nonsquare. In both cases the initial multiplier gcd is one.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Product bits & $a$ bits & $b$ bits & $ab$ bits & Fermat increments (bits)\\\midrule
+4,096 & 342 & 342 & 683 & 2,042\\
+8,192 & 683 & 683 & 1,365 & 4,090\\\bottomrule
+\end{tabular}\end{center}
+The final column is the bit length of the number of standard Fermat
+half-sum increments from $\lceil\sqrt N\rceil$ to $(p+q)/2$.
+The replay verifies Proth and Pocklington certificates before checking
+the solver on the products alone.
+
+\newpage\section{Verification and remaining questions}\small\setlength{\parskip}{.28em}
+The public programs receive the integer product. The control programs generate or certify the factors independently and compare them with the returned integers.
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Exhaustive semiprime control, $N\le1{,}000{,}000$ & Count\\\midrule
+Distinct products including prime squares & 210,035\\
+Resolved by an initial square & 168\\
+Resolved by cube-root trial division & 159,455\\
+Resolved by a multiplier's first square & 50,412\\
+Of these last products, $p>2q$ & 42,317\\\bottomrule
+\end{tabular}\end{center}
+Every product split. The largest number of square tests on a single input was 143, for $N=982{,}727$. On the 64-bit input $N=12{,}991{,}473{,}057{,}730{,}000{,}013$, the general search took 2,350,820 trial divisions and 455,579 first-checkpoint tests. Multiplier $36{,}572$ recovered $4{,}203{,}000{,}001$ and $3{,}091{,}000{,}013$.
+
+The product-capped point and interval queries agreed with sorted exhaustive enumeration in 57,600 point and 31,680 interval cases. A 4,097-bit cap required two batched updates in the first-cell example. A Fibonacci query required 511 updates for a 710-bit cap. The denominator-capped rational decoder matched an independent nearest-fraction implementation on 18,525 rational input triples. At widths 32, 36, 40, 42 and 44 its specified prime windows contained 99, 597, 2,218, 4,203 and 13,236 products, respectively. Every product split on its first test.
+
+\subhead{Formal and mathematical scope}
+The Lean development defines a product-only function \texttt{getPairs}. Its theorem gives \texttt{getPairs}$(pq)=\mathrm{some}(p,q)$ whenever $p,q$ are prime and $q\le p$. Its proof composes a finite mediant tree, the terminal-cell inequalities, and a gcd-producing square test with the small-divisor search. The reference Python implementation adds an initial square check and streams the same covering slopes. Orders of visiting weights can differ without affecting completeness. A separate Lean file verifies bounded-denominator uniqueness and factor recovery under the rational selector's interval conditions, using finite reconstruction. The accelerated fraction queries, menu sizes, bit costs, lower bounds and asymptotic prime counts are proved in the text.
+
+\subhead{Open question}
+For a fixed cap, the lower bound constrains a list shared by all products. The rational decoder instead chooses its allocation after reading each $N$ and succeeds on its proved family. Can a product-dependent selector obtain a comparable near-factor from substantially more balanced inputs, while keeping both selection and verification polynomial in the bit length? A certified complexity claim must account for obtaining the ratio information, choosing the multiplier, and testing the checkpoint.
+
+\begin{thebibliography}{9}\small\raggedright\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{lehman} R. Sherman Lehman, \emph{Factoring large integers}, Math. Comp. \textbf{28} (1974), 637--646. \href{https://doi.org/10.1090/S0025-5718-1974-0340163-2}{Article}.
+\bibitem{hart} W. B. Hart, \emph{A one line factoring algorithm}, J. Aust. Math. Soc. \textbf{92} (2012), 61--69. \href{https://doi.org/10.1017/S1446788712000146}{Article}.
+\bibitem{hittmeir} M. Hittmeir, \emph{A time-space tradeoff for Lehman's deterministic integer factorization method}, Math. Comp. \textbf{90} (2021), 1999--2010. \href{https://doi.org/10.1090/mcom/3623}{Article}.
+\bibitem{hh} D. Harvey and M. Hittmeir, \emph{A log-log speedup for exponent one-fifth deterministic integer factorisation}, Math. Comp. \textbf{91} (2022), 1367--1379. \href{https://doi.org/10.1090/mcom/3708}{Article}.
+\bibitem{previous} Dom the Developer, \emph{Selecting a multiplier from a semiprime}, 2026. \href{https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/weight-selection}{Paper, proofs and programs}.
+\bibitem{baz} D. Bazzanella, \emph{Prime numbers in intervals starting at a fixed power of the integers}, J. Aust. Math. Soc. \textbf{87} (2009), 83--99. \href{https://doi.org/10.1017/S1446788709000020}{Article}.
+\bibitem{zac} A. Zaccagnini, \emph{Primes in almost all short intervals}, Acta Arith. \textbf{84} (1998), 225--244. \href{https://doi.org/10.4064/aa-84-3-225-244}{Article}.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan, \emph{The large sieve}, Mathematika \textbf{20} (1973), 119--134. \href{https://doi.org/10.1112/S0025579300004708}{Article}.
+\end{thebibliography}\end{document}
