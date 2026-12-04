@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="author" content="Dom the Developer">
+  <meta name="description" content="A constructive proof and an executable ranked search for factors from a semiprime product.">
+  <link rel="canonical" href="https://domthedeveloper.com/math/problems/rsa/papers/ranked-factor-covers/">
+  <title>Ranked interval covers for semiprime factor recovery</title>
+  <style>
+    body { max-width: 43rem; margin: 3rem auto; padding: 0 1.2rem; color: #19323b; font: 1.15rem/1.55 Georgia, serif; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+    a { color: #12665d; }
+    nav, footer { font-size: 1rem; }
+    footer { border-top: 1px solid #bdcac7; margin-top: 2rem; padding-top: .8rem; }
+  </style>
+</head>
+<body>
+<nav><a href="../../">RSA collection</a></nav>
+<main>
+<h1>Ranked interval covers for semiprime factor recovery</h1>
+<p>Dom the Developer · <time datetime="2026-12-03">3 December 2026</time></p>
+<p><a href="paper.pdf">Read the paper (PDF)</a> · <a href="paper.tex">LaTeX</a> · <a href="https://github.com/DomTheDeveloper/math/blob/main/problems/rsa/lean/projects/antiprime-probability/RankedCoverAudit.lean">Lean audit</a></p>
+<p>For a semiprime <i>N</i>, estimate the smaller prime from several candidate factor ratios. At each stage the algorithm searches intervals around those estimates with a single modular polynomial. One additional interval starting at 1 guarantees eventual recovery, even when the estimates miss.</p>
+<p>The paper gives an exact stopping condition, sharp bounds on the size of an interval cover, and a count of the inputs at each bit length for which an early stage suffices. An independent check recovered all 8,110 semiprimes through 32,768.</p>
+<p>In the balanced range studied here, almost all products still require fourth-root work up to logarithmic factors with a fixed list of trial ratios. An explicit collection of ratio lists covers the whole range. Selecting a successful list from the product is equivalent to factoring in this range at polynomial budget.</p>
+<p><a href="https://github.com/DomTheDeveloper/math/tree/main/problems/rsa/papers/ranked-factor-covers">Run the solver and reproduce the comparisons</a></p>
+</main><footer><a href="https://domthedeveloper.com/">Dom the Developer</a></footer></body></html>
