@@ -1,0 +1,54 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=.9in,top=.84in,bottom=.82in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,tabularx,xcolor,fancyhdr,hyperref}
+\definecolor{navy}{HTML}{153848}\definecolor{teal}{HTML}{236A60}\definecolor{muted}{HTML}{50636B}\definecolor{tint}{HTML}{ECF4F2}
+\hypersetup{colorlinks=true,urlcolor=teal,pdftitle={Signed projections and finite-field towers},pdfauthor={Dom the Developer}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\sffamily\color{muted}ANTIPRIME GEOMETRY}\rhead{\small\sffamily\color{muted}FINITE-FIELD PROJECTIONS}\rfoot{\small\sffamily\thepage}\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}\setlength{\emergencystretch}{1.4em}\raggedbottom
+\newcommand{\sect}[1]{{\sffamily\Large\bfseries\color{navy}#1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{2pt}{\sffamily\bfseries\color{teal}#1\par}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\txtbox}[1]{\par\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{3pt}#1\vspace{3pt}}}\par}
+\newcommand{\Z}{\mathbb Z}\newcommand{\F}{\mathbb F}\newcommand{\ord}{\operatorname{ord}}
+\begin{document}
+{\sffamily\bfseries\color{navy}\fontsize{25}{28}\selectfont Signed projections and finite-field towers\par}
+{\small\color{muted}Dom the Developer\hfill Addendum to \emph{The general residue sieve theorem}\par}\vspace{3pt}\hrule\vspace{3pt}
+Let \(N=pq\) for distinct odd primes \(p<q\). A quadratic norm-one group gives access to all four combinations of \(p-1,p+1\) and \(q-1,q+1\). The solver needs only \(N\) and a public random parameter.
+
+\sub{The quadratic projection}
+Choose a uniform unit \(D\bmod N\) and form \(R=(\Z/N\Z)[T]/(T^2-D)\). Conjugation sends \(T\) to \(-T\). At a prime \(r\mid N\), the norm-one group is cyclic of size \(r-(D/r)\). In the split algebra it consists of \((v,v^{-1})\). In the quadratic field it is the norm kernel of size \(r+1\). Sampling a uniform invertible \(z=x+yT\) and taking \(z/\bar z\) gives a uniform norm-one element. This map is onto with constant-size fibers in each local group [1]. Invertibility is checked by \(\gcd(x^2-Dy^2,N)\). A proper gcd already supplies a factor.
+
+Write \(\sigma=(D/p)\), \(\tau=(D/q)\), \(J=(D/N)=\sigma\tau\). The Jacobi symbol \(J\) is public. For \(A=p-\sigma,\ B=q-\tau,\ g=\gcd(A,B)\) and \(E=N-J\), the identities \(E=qA+\sigma B=pB+\tau A\) give \(\gcd(E,A)=\gcd(E,B)=g\). Raising to \(E\) gives coprime image sizes \(A/g,B/g\). After rejecting the identity, the local periods differ and their minimum is at most \(U_{\sigma,\tau}=\min(A,B)/g\).
+
+\begin{center}\small
+\begin{tabular}{ccrrrr}\toprule
+\(\sigma\)&\(\tau\)&\(E\) at \(101\cdot151\)&\(g\)&\(A/g\)&\(B/g\)\\\midrule
+ \(+\)&\(+\)&15,250&50&2&3\\
+ \(+\)&\(-\)&15,252&4&25&38\\
+ \(-\)&\(+\)&15,252&6&17&25\\
+ \(-\)&\(-\)&15,250&2&51&76\\\bottomrule
+\end{tabular}\end{center}
+Each sign pair has probability \(1/4\). First handle twin primes by the square test \(N+1=t^2\). Otherwise \(A\ne B\) in every lane. At each dyadic width \(w\), try four independent choices of \(D\). A nonidentity projection in a best lane gives a separating coefficient difference once \(w^2\ge U_*=\min_{\sigma,\tau}U_{\sigma,\tau}\). Failure past a sufficient width has conditional probability at most \((3/4)^4<1/2\). Consequently the expected total search width is \(O(\sqrt{U_*})\), with modular powering and polynomial arithmetic charged separately.
+
+For \(N=15,251,\ D=3\), the implementation with seed 17 produced \(11182+7223T\). At width 8 its powers of exponents 5 and 56 had coefficients \((5973,2364)\) and \((6680,11353)\). The first difference modulo \(N\) is \(14544\), with \(\gcd(14544,15251)=101\). This is a full pair of coincident local vectors.
+\sub{Measured signed recovery}
+Six deliberately constructed balanced products from 256 through 8,192 bits yielded factors with fixed \(D=-1\). On the 8,192-bit input the signed image sizes were \(27,993\) and \(32,765\). The solver recovered its factors at width 128 in 2.984 s, after 7.342 s of input construction. The ordinary multiplicative projection missed all six of the same products at the shared width cap of 256. These inputs deliberately give \(p+1\) and \(q+1\) a large common divisor.
+
+\newpage
+\sect{What changes in dimension \(d\)}
+Choose a uniform monic polynomial \(F\bmod N\) of degree \(d\ge1\), and a uniform \(z\) with \(d\) coefficients in the public algebra \(R_F=(\Z/N\Z)[T]/F\). Compute \(y=z^{N^d-1}\). When \(F\) is irreducible at both primes, the two local fields have sizes \(p^d,q^d\). Their unit groups are cyclic, and
+\[
+ h_d=\gcd(p^d-1,q^d-1)=\gcd(N^d-1,p^d-1)=\gcd(N^d-1,q^d-1).
+\]
+The projected image sizes are coprime. Let \(U_d=(p^d-1)/h_d\). For a projected nonidentity unit the smaller local period is at most \(U_d\). Use coefficient comparisons at exponent marks \(0,\ldots,w-1,w,2w,\ldots,w^2\). At \(w^2\ge U_d\), equality at one prime and inequality at the other give a proper gcd in at least one coefficient. A reducible algebra can yield useful evidence as well. The guarantee only needs the simultaneous-field event.
+
+\sub{Cost and towers}
+Over \(\F_r\), at least \(1/(2d)\) of monic degree-\(d\) polynomials are irreducible for odd \(r\). For \(d\ge2\), the elements in proper subfields number at most \(\sum_{j=1}^{\lfloor d/2\rfloor}r^j\le r^d/2\), and each degree-\(d\) irreducible accounts for \(d\) remaining elements. CRT gives simultaneous irreducibility with probability at least \(1/(4d^2)\). On that event \(z\) is a unit with probability at least \(1/2\). Conditional on being a unit, its projection is nonidentity with probability at least \(1/2\). Thus \(32d^2\) fresh trials at a sufficient width give failure at most \(e^{-2}\). Summing dyadic widths gives expected bit cost \((1+\sqrt{U_d})\operatorname{poly}(d,\log N)\). A finite menu of degrees up to \(k\) can be interleaved with polynomial overhead in \(k\).
+
+Two successful extensions of relative degrees \(d,e\) have total degree \(de\). For this multiplicative-group measurement the parameter becomes \(U_{de}\). On \(N=2911=41\cdot71\) the best degree-one signed parameter is 3, and \(U_2=1\) because \(1680\mid5040\). Taking \(F=T^2-7,\ z=2+T\) gives \(z^{2911^2-1}=1313+410T\). Both \(\gcd(1312,2911)\) and \(\gcd(410,2911)\) equal 41. The fixed example uses a polynomial irreducible at both primes. The construction above samples from \(N\) alone.
+
+\sub{Evidence and scope}
+Among distinct primes sampled in \([X,2X]\), counting the four shifted residue classes gives \(\Pr(\max g_{\sigma,\tau}\ge H)=O((\log X)^2/H+(\log X)^3/X)\) for \(2\le H\le2X\). Thus \(U_*\ge(X-1)/(\log X)^3\) on a density-one set. This bounds a parameter for the sufficient window. Other residues can expose a factor earlier. The extension implementation passed all 24 recorded input/degree checks through degree four. \code{SignedProjection.lean} formalizes the signed gcd arithmetic and coprime-period implications. The sampling and field-tower bounds here are mathematical proofs in prose.
+
+{\small [1] S. Kopparty. \emph{Introduction to finite fields}, including Theorem 14. \href{https://www.math.toronto.edu/swastik/courses/finitefields-F23/intro.pdf}{Lecture notes}.}
+\end{document}
