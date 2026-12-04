@@ -16,6 +16,7 @@ by Dom the Developer
 
 ## Short proofs
 
+- **A sharp five-step bound for continuous prime-factor families.** For A362684, two identities between continuous prime-factor families and a nonpositive value in the first family force a stop by the fifth step. The orbit from 242 attains the bound. [One-page proof](short/continuous-factor-families.html) · [PDF](short/continuous-factor-families.pdf) · [TeX](short/continuous-factor-families.tex) · [Lean](lean/ContinuousFactors.lean)
 Each note gives the statement, the entire argument and its attribution. The two inverse-integrality results share one matrix proof.
 
 - **Finitely many predecessors at bounded odd rank.** For fixed y > 2 and fixed nonnegative a and r, only finitely many predecessors of y have the form 2ᵃm² with m odd and at most r distinct primes dividing m. [One-page proof](short/bounded-preimages.html) · [PDF](short/bounded-preimages.pdf) · [TeX](short/bounded-preimages.tex) · [Lean](lean/BoundedPreimages.lean)

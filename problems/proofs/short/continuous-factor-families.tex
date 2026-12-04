@@ -1,0 +1,21 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.78in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks,pdfauthor={Dom the Developer},pdftitle={A sharp five-step bound for continuous prime-factor families}]{hyperref}
+\pagestyle{empty}
+\begin{document}
+\noindent{\LARGE\bfseries A sharp five-step bound for continuous prime-factor families}\\[3pt]
+Dom the Developer
+\begin{itemize}
+\item \textbf{Statement.} Define $F(0)=0$ and $F(n)=\max(0,4n+1-\sigma(2n))$ for $n>0$, where $\sigma$ sums the positive divisors. Start at $x>0$, set $n_i=F^i(x)$, and suppose $n_0,n_1,n_2>0$. For each of these three integers write $n_i=2^{a_i}\prod_p p^{e_{ip}}$, with the product over its odd prime factors. For each such $p$ choose a continuous $g_{ip}:\mathbb R\to\mathbb R$ with $g_{ip}(b)=p$ at a common parameter $b$. Define
+\[
+ V_i(t)=2^{a_i}\prod_p g_{ip}(t)^{e_{ip}},\qquad
+ D_i(t)=4V_i(t)+1-(4\cdot2^{a_i}-1)\prod_p\sum_{j=0}^{e_{ip}} g_{ip}(t)^j.
+\]
+Suppose $D_0=V_1$ and $D_1=V_2$ as functions. If $V_0(s)\le0$ for some real $s$, then $F^5(x)\le2$. Five is best possible.
+\item \textbf{Pass through a zero.} If $V_i(s)\le0$, some factor $g_{ip}(s)$ is nonpositive. At $b$ all factors are positive. Their finite pointwise minimum is continuous, so it equals zero somewhere between $s$ and $b$. There every factor is nonnegative, one vanishes, $V_i=0$, and each geometric sum is at least one. Thus $D_i\le1-(4\cdot2^{a_i}-1)\le-2$. Apply this argument for $i=0,1$. Each of $V_1,V_2$ takes a strictly negative value, so both $n_1$ and $n_2$ have an odd prime factor with odd exponent.
+\item \textbf{Force a stop.} Suppose all iterates through $n_5$ exceed two. For $i=1,2$ the odd exponent makes $\sigma(2n_i)$ even, by its geometric sum at that prime. Hence $n_2,n_3$ are odd. For odd $n$ with positive successor, $\sigma(2n)=3\sigma(n)$ gives $F(n)\equiv n+1\pmod3$. Thus one of $n_2,n_3,n_4$ is divisible by three. At any positive multiple $m$ of three, the distinct divisors $2m,m,2m/3,m/3$ of $2m$ sum to $4m$, so $F(m)\le1$. This contradicts survival through $n_5$. The set $\{0,1,2\}$ is closed under $F$.
+\item \textbf{Attainment.} The orbit $242,38,13,11,9,0$ first stops at step five. Use $b=11$. For $242=2\cdot11^2$, $38=2\cdot19$, and $13$, use the respective single factor functions $t$, $h(t)=(t^2-7t-6)/2$, and $h(t)-6$. They specialize to $11,19,13$. Substitution gives $D_0=2h=V_1$ and $D_1=h-6=V_2$, while $V_0(0)=0$.
+\end{itemize}
+\small\noindent Sequence by Kevin L. Schwartz and Christian N. K. Anderson (\href{https://oeis.org/A362684}{OEIS A362684}). Proof and formalization by Dom the Developer. The Lean proof uses the prior \href{https://github.com/DomTheDeveloper/formal-conjectures/blob/5c3a6ddc20845bc03e0c05e68cd1553cbafff761/_research/a362684/SquareReturns.lean}{square-in-two theorem} for the stopping argument.
+\end{document}
